@@ -1,0 +1,310 @@
+{
+  "version": "0.60",
+  "archive": {
+    "path": "/workspace/scratch/5b3ae1e1082c/CQC_Versus_v0.60_Jeux_et_Sources.zip",
+    "bytes": 141680555,
+    "sha256": "7f91f6b656b9f2242fe7ba184155908b0a9bcafd1fbc28551be953587f598f24",
+    "entries": 301,
+    "manifestFiles": 300,
+    "crcErrors": 0,
+    "missing": 0,
+    "sizeDifferences": 0,
+    "shaDifferences": 0
+  },
+  "compact": {
+    "path": "/workspace/scratch/5b3ae1e1082c/CQC_v0.60_Source_Compacte.zip",
+    "bytes": 38187451,
+    "sha256": "0e08be9eef6543cda239840bd0d58a13fa2cb40f4b08082aba28c4601e924609",
+    "entries": 241,
+    "manifestFiles": 240,
+    "crcErrors": 0,
+    "missing": 0,
+    "sizeDifferences": 0,
+    "shaDifferences": 0
+  },
+  "extraction": {
+    "directory": "/workspace/scratch/5b3ae1e1082c/verification-extraction-v060/cqc-versus-v060",
+    "verifiedBeforeTests": true,
+    "testsRerun": true,
+    "banksPassed": 21,
+    "banksFailed": 0,
+    "nonTestFilesUnchanged": 178,
+    "regeneratedTestOutputs": [
+      "tests/fury-story-v060.json",
+      "tests/story-integration-results-v060.json",
+      "tests/story-standalone-results-v060.json",
+      "tests/validation-v060.json"
+    ],
+    "validation": {
+      "version": "0.60",
+      "method": "Production scripts in Node VM, controlled DOM/events, native Canvas and independent ZIP fixtures. No browser or physical-controller certification.",
+      "complete": true,
+      "banks": [
+        {
+          "name": "engine-regression",
+          "command": [
+            "node",
+            "tests/test_engine_regression_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 18.629,
+          "log": "tests/runs-v060/engine-regression.log"
+        },
+        {
+          "name": "engine-fixes",
+          "command": [
+            "node",
+            "tests/test_engine_fixes_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 1.198,
+          "log": "tests/runs-v060/engine-fixes.log"
+        },
+        {
+          "name": "controls",
+          "command": [
+            "node",
+            "tests/test_combat_controls_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 4.102,
+          "log": "tests/runs-v060/controls.log"
+        },
+        {
+          "name": "journal",
+          "command": [
+            "node",
+            "tests/test_journal_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 1.163,
+          "log": "tests/runs-v060/journal.log"
+        },
+        {
+          "name": "journal-standalone",
+          "command": [
+            "node",
+            "tests/test_journal_v060.cjs",
+            "--standalone"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 1.63,
+          "log": "tests/runs-v060/journal-standalone.log"
+        },
+        {
+          "name": "freeplay",
+          "command": [
+            "node",
+            "tests/test_freeplay_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 1.738,
+          "log": "tests/runs-v060/freeplay.log"
+        },
+        {
+          "name": "freeplay-standalone",
+          "command": [
+            "node",
+            "tests/test_freeplay_v060.cjs",
+            "--standalone"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 8.62,
+          "log": "tests/runs-v060/freeplay-standalone.log"
+        },
+        {
+          "name": "resources",
+          "command": [
+            "node",
+            "tests/test_roster_resources_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 0.28,
+          "log": "tests/runs-v060/resources.log"
+        },
+        {
+          "name": "tunnel-arena",
+          "command": [
+            "node",
+            "tests/test_arena_tunnels_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 19.283,
+          "log": "tests/runs-v060/tunnel-arena.log"
+        },
+        {
+          "name": "fury-story",
+          "command": [
+            "node",
+            "tests/test_story_integration_v060.cjs",
+            "--uid",
+            "core__fury",
+            "--output",
+            "tests/fury-story-v060.json",
+            "--captures",
+            "tests/review-fury-story-v060"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 6.784,
+          "log": "tests/runs-v060/fury-story.log"
+        },
+        {
+          "name": "dojo",
+          "command": [
+            "node",
+            "tests/test_dojo_coach_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 0.587,
+          "log": "tests/runs-v060/dojo.log"
+        },
+        {
+          "name": "camera",
+          "command": [
+            "node",
+            "tests/test_combat_camera_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 27.107,
+          "log": "tests/runs-v060/camera.log"
+        },
+        {
+          "name": "defeat",
+          "command": [
+            "node",
+            "tests/test_defeat_presentation_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 3.165,
+          "log": "tests/runs-v060/defeat.log"
+        },
+        {
+          "name": "cinema",
+          "command": [
+            "node",
+            "tests/test_cinema_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 17.03,
+          "log": "tests/runs-v060/cinema.log"
+        },
+        {
+          "name": "narrative",
+          "command": [
+            "python3",
+            "tests/test_narrative_v060.py"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 0.399,
+          "log": "tests/runs-v060/narrative.log"
+        },
+        {
+          "name": "installer",
+          "command": [
+            "python3",
+            "tests/test_install_v060.py"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 0.703,
+          "log": "tests/runs-v060/installer.log"
+        },
+        {
+          "name": "story-modules",
+          "command": [
+            "node",
+            "tests/test_story_integration_v060.cjs",
+            "--captures",
+            "tests/review-story-integration-v060"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 7.354,
+          "log": "tests/runs-v060/story-modules.log"
+        },
+        {
+          "name": "playable-modules",
+          "command": [
+            "node",
+            "tests/test_playable_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 6.187,
+          "log": "tests/runs-v060/playable-modules.log"
+        },
+        {
+          "name": "finisher-library",
+          "command": [
+            "node",
+            "tests/test_finisher_library_v060.cjs"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 1.384,
+          "log": "tests/runs-v060/finisher-library.log"
+        },
+        {
+          "name": "story-standalone",
+          "command": [
+            "node",
+            "tests/test_story_integration_v060.cjs",
+            "--standalone",
+            "--captures",
+            "tests/review-story-standalone-v060"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 10.866,
+          "log": "tests/runs-v060/story-standalone.log"
+        },
+        {
+          "name": "playable-standalone",
+          "command": [
+            "node",
+            "tests/test_playable_v060.cjs",
+            "--standalone"
+          ],
+          "passed": true,
+          "exitCode": 0,
+          "seconds": 6.774,
+          "log": "tests/runs-v060/playable-standalone.log"
+        }
+      ],
+      "passed": 21,
+      "failed": 0
+    }
+  },
+  "compactRebuild": {
+    "passed": true,
+    "files": [
+      {
+        "path": "JOUER_CQC_v0.60.html",
+        "identical": true,
+        "sha256": "c1fbf7c8ced8495529d77750c4064b85751783daccc4b8497b546a772f8225ef",
+        "bytes": 58535950
+      },
+      {
+        "path": "VERSUS_CQC_v0.60.html",
+        "identical": true,
+        "sha256": "fec3f0ee44b7cb4e35ae6491765c5247ff77630ca376559d6351ec1cc38c54ba",
+        "bytes": 20365592
+      }
+    ]
+  }
+}
