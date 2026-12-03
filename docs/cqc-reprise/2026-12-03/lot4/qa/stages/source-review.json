@@ -1,0 +1,714 @@
+{
+  "schema": "cqc.lot4-stage-source-review/1",
+  "status": "source-and-isolated-rendering-accepted",
+  "stages": [
+    {
+      "id": "mgs1_blast_furnace",
+      "module": "public/cqc/src/cqc-lot4-blast-furnace-20261203.js",
+      "moduleSHA256": "980eb1aa921f32e0cbcf4a22358e9e253f6525a6363332858d00fc54669cd231",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/blast-furnace/architecture.png",
+          "bytes": 2629582,
+          "sha256": "864e88c43302a38461a920119ad0cd90d650f4c99035c257c9264f4f315e8d3d",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/blast-furnace/ground.png",
+          "bytes": 492037,
+          "sha256": "51edd550a1145a3d34417808254c582f28edf09beb3fe07ddcc8eb7ca1e37df4",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/blast-furnace/foreground.png",
+          "bytes": 481020,
+          "sha256": "80fc984f7af7929329d5d9aeb40d8baaca7253c539b88e09afb5ec395a822d96",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/blast-capture.jpg",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-warehouse-geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved original copper-brown reinforced wall bays, clustered pipes, grated back catwalk, long right-descending stair, yellow crane beam and two rectangular bright molten-metal baths from original-game capture and extracted geometry. The top-down original arrangement is deliberately projected into a side-on combat lane: exact bath dimensions, hidden walls, relative depth and the foreground lane are adaptations. The original moving crane arm, ledge traversal and furnace hazard collision are not implemented by this art extension. The beam and rigid architecture remain stationary; authored ember motion does not certify original timing. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs1_cargo_elevator",
+      "module": "public/cqc/src/cqc-lot4-cargo-elevator-20261203.js",
+      "moduleSHA256": "46d08bef2c72b44f45c2709dc3a9aa23438ea85743290a96bb21cdc98f5c7dbf",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/cargo-elevator/architecture.png",
+          "bytes": 2274381,
+          "sha256": "59c2745aff3850ee2e87d7830c0ca389069b4bf1cfac7c6116f1a4b6b3018949",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/cargo-elevator/ground.png",
+          "bytes": 763233,
+          "sha256": "d9799f8dfaa5bf1a532cf2c6fcbe14a6792bc4eb8cfe0aefd3e470c2f9600b29",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/cargo-elevator/foreground.png",
+          "bytes": 477248,
+          "sha256": "9b01fd9a2686a1cf20bf78eb614c34e476f8d015a6faeec733d1c7df95a5ee92",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/cargo-elevator/elevator-capture.jpg",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-warehouse-geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/cargo-elevator/elevator-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the large square blue-grey freight deck, faded white cross deck marking, dense vertical shaft pipes, black guide rails, massive riveted square supports, low safety edge, two cool wall lamps and small right control box. Original top-down cage geometry is reprojected to a lateral arena, with authored shaft breadth, exposed rear wall and a clear foreground lane. The original descending elevator ride, enemies and control-panel interaction are not implemented by this art extension. The floor is fixed in world coordinates during fighting; no artificial up/down platform oscillation or moving architecture is claimed. Sparse dust is authored ambiance. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs1_wolf_cave",
+      "module": "public/cqc/src/cqc-lot4-wolf-cave-20261203.js",
+      "moduleSHA256": "03b866606baf336481886a4ee159bb5665a7744e25c71fcb18760abd2c7a1f2e",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/wolf-cave/architecture.png",
+          "bytes": 2793590,
+          "sha256": "256a9229a5d7d149e292ea1e85eb30fa9453a876e92d31e538cd83963a98d296",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/wolf-cave/ground.png",
+          "bytes": 746960,
+          "sha256": "4353707750a381c3cd665a3feafa58e6d7fd4e01d2d5a6e6270c3dc902f4c5ea",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/wolf-cave/foreground.png",
+          "bytes": 505712,
+          "sha256": "d9fbcc4440273e9d51526132e64f996bb3269415081b4b06248d0bd1f2db90f0",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/wolf-cave/wolf-capture-71.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/wolf-cave/wolf-capture-74.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/wolf-cave/cave-passage-geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/wolf-cave/cave-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the original low angular dark olive rock, cyan-white snow tongues, narrow low crawl opening and green military door frame at the Underground Passage side. Actual normal-view original-model cave screenshots and a secondary original-geometry reconstruction were compared; the night-vision capture is retained as contextual reference only, not a color target. This lateral fighting view combines the attested cave material and two endpoints into a widened clear lane. Relative doorway/opening position, unseen ceiling surfaces, precise rock contours, hidden wet patch and brightness balance are authored adaptations. No wolves, pups, Meryl, Snake, box, HUD or item icons are painted into the scene. The original eye adaptation and wolf/box interaction remain gameplay systems outside this art extension. Fine cold dust is authored ambiance, not falling snow or canonical timing. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs1_jeep_escape",
+      "module": "public/cqc/src/cqc-lot4-jeep-escape-20261203.js",
+      "moduleSHA256": "186b8e6a43f2bbc934369a6f54e0f2cde7e7b8a2755de39b850d13cc6896f57f",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/jeep-escape/architecture.png",
+          "bytes": 2020432,
+          "sha256": "1b60d3b3c162b781a371d95d9b030cc7b05b42082d9b0ea0127c26be45401e6e",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/jeep-escape/ground.png",
+          "bytes": 568843,
+          "sha256": "46731e89ec021fc6e57745f604ed93741be75e7508bdbd974a82a6852494e670",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/jeep-escape/foreground.png",
+          "bytes": 593584,
+          "sha256": "4a6255ab01371225ead694fa42d53c0c992268c88c4e7e7ff9985e9661dcc5e2",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/jeep-escape/escape-capture.jpg",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/jeep-escape/escape-route-geometry.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the original supply-route pursuit tunnel identity: dirty brown-grey square concrete piers, dark rectangular recessed wall bays, plain low concrete impact curb, overhead beams, warm simple wall lamps and faded broken white road line. The selected location is the interior tunnel, not the REX garage, snowy exit or Twin Snakes remake. Actual original-model forward-driving capture and original-geometry reconstruction inform this lateral reprojected fighting lane. Wall bay spacing, lamp count within the wider composition, unseen lateral surfaces, road breadth and light-cone positions are adaptations. No jeep, Liquid, companion, driver, guns, countdown, HUD or checkpoint enemies are baked into the background. The original vehicle chase, scrolling journey and branching endings are not implemented by this art extension. The fixed floor remains camera-aligned; sparse dust is authored ambiance. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs2_engine_room",
+      "module": "public/cqc/src/cqc-lot4-mgs2-engine-room-20261203.js",
+      "moduleSHA256": "e49f97cd2ff7b62718b15aa3d2af175d9bd9447ca5ddf82c02789461eed83dd5",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-engine-room/architecture.png",
+          "bytes": 2223409,
+          "sha256": "45d8eed6687fcb1119eb9c55fe69759c18f3253901ff6b903905922626e1fca0",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-engine-room/ground.png",
+          "bytes": 702609,
+          "sha256": "3ec4ed55cc8c582f9d4a2c7498a45e9be7653835a66425500473bc47d4655e97",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-engine-room/foreground.png",
+          "bytes": 558773,
+          "sha256": "556e6732fbb1e01f355fb82782def8a64f371566a9336a30369e1b12124de1d8",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-engine-room/capture-24.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-engine-room/capture-27.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-engine-room/geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-engine-room/geometry-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the USS Discovery lower-deck engine-room identity: long chunky grey-green ship-engine bank, four large bright right-angle exhaust bends, smaller mechanical units and corrugated hoses, narrow olive-metal catwalks, thin square rails, pale angular columns and diagonal steel stairs. The actual original-era model captures and secondary extracted geometry establish these features. The original north-south engine axis and multiple floors are deliberately projected into a lateral combat composition; exact hidden connections, engine bay count, apparent depths, unseen rear wall and ceiling lighting are authored adaptations. The foreground walking deck is widened for CQC. No guard, Snake, weapon, HUD, Portforward watermark or map annotations are painted into the scene. The original tanker traversal, guard patrols, laser-trap controls, moving-engine mechanism and ship events are not implemented by this art extension. Sparse dust is authored ambiance; the architecture does not deform or move with fighters. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-mgs2-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser-mgs2.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs2_strut_b",
+      "module": "public/cqc/src/cqc-lot4-mgs2-strut-b-20261203.js",
+      "moduleSHA256": "e376c34d24362bd7e3038d5ffce2807ed090b55adc6215d3a53aec0d51d5adfd",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-b/architecture.png",
+          "bytes": 2206966,
+          "sha256": "afd028599c579f8ea90dd8f87651cd750c5ee893a9ad84a84949be318b2a29f6",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-b/ground.png",
+          "bytes": 882234,
+          "sha256": "668a3006301b429065103c775d76f698beabd1c1d878c0d5b03f153f65839cfd",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-b/foreground.png",
+          "bytes": 548824,
+          "sha256": "7646caeaa645ca1f9b11f544e5fe0f91a176bd1ad8ce007977bd724776243151",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-b/capture-51.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-b/capture-57.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-b/geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-b/geometry-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved StrutB transformer-room identity: two large green electrical installations with pale ceramic insulators, black/olive wire safety cages, narrow metal-grating passages, pale grey-green wall panels, squat lockers near the exit, practical fluorescent fixtures and a few attested dark blood residues from the occupied room. No bodies or living actors are baked into the image. Original top-down cells are projected side by side for a lateral CQC lane, rather than copying the original north-south floor plan. Exact insulator depths and hidden rows, cabinet labels, wall stains, back-wall details, light spacing and the widened foreground are adaptations. Reference capture51 establishes the actual transformer-cage context and capture57 the locker-side bomb corner; it does not prove a frontal full-room view. The original Vamp scene, Pliskin encounter, bomb puzzle and door gameplay are not implemented by this art extension. Sparse dust is authored ambiance; transformers and floor remain fixed. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-mgs2-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser-mgs2.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs2_strut_c",
+      "module": "public/cqc/src/cqc-lot4-mgs2-strut-c-20261203.js",
+      "moduleSHA256": "d8c2ff3074dd29b22f00d376b553cdd6fca101c6d4db8d70bbb8e15319493a38",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-c/architecture.png",
+          "bytes": 1961930,
+          "sha256": "21829659906205bb406ac54c101723653f3bf5d674be86f0249777a08d3ac69a",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-c/ground.png",
+          "bytes": 621928,
+          "sha256": "e52332652ff51f5db3d7049069b5f8528c1f255bee72f92d7bc5a966b5cc0d4f",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-c/foreground.png",
+          "bytes": 480776,
+          "sha256": "bdc70dbb2c285a8b9e985ea5c5cf27f4b8e0f0d369c77b7eae7b06b8ae0b25d9",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-c/capture-54.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-c/capture-55.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-c/geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-c/geometry-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the StrutC dining hall rather than a generic mess: three rectangular cream tables, restrained olive metal chairs and simple thin legs, grey square floor panels, rear-left green node/cabinet, and the right-side kitchen/service partition with stainless worktop, cream cupboards and dark rectangular extraction canopy. Secondary extracted geometry establishes the full dining layout; the physically inspected Stillman/kitchen captures establish original materials and green-grey lighting. These captures do not by themselves show the complete cafeteria frontage. The side-on composition rearranges the original table orientations into one rear row and widens a clear foreground lane. Exact chair placement, unseen ceiling surfaces, number of fluorescent panels, poster art, cabinet text, countertop fittings and relative room depths are authored adaptations. No Stillman, Raiden, Snake, weapon, item icons, HUD or Portforward watermark is painted into the scene. The original bomb-disposal briefing, kitchen items and restroom puzzle are not implemented by this art extension. Tiny dust motion is authored ambiance; tables and floor are rigid. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-mgs2-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser-mgs2.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "mgs2_strut_f",
+      "module": "public/cqc/src/cqc-lot4-mgs2-strut-f-20261203.js",
+      "moduleSHA256": "f0ba8f4adcf6dc33751092f6f8fd0e99bf33493a5a10228efc175f3e6c39445f",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-f/architecture.png",
+          "bytes": 1809698,
+          "sha256": "5591158c5c82d857077081d4d7106dfa393efe83937ea0c944f97a3f16856d5c",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-f/ground.png",
+          "bytes": 603543,
+          "sha256": "29b8303a0a6414f302dda03d07df92beb639bd6f5cd723fba1e12aa4850be5da",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/mgs2-strut-f/foreground.png",
+          "bytes": 338153,
+          "sha256": "cef7d7d2f44f2ccf06aac2729c1760f9158cce161500e56a2425144e7494fcf7",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-f/capture-65.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-f/capture-66.webp",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-f/geometry.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/mgs2-strut-f/geometry-study.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "Preserved the StrutF two-level warehouse: olive cardboard carton clusters, dark blue-grey metal equipment trunks with pale lids, broad grey-green secured doors with small amber/red readers, thin olive upper railing, covered upper storage equipment and a narrow right-wall stair. Original-era game captures establish crate materials and the inaccessible bomb alcove; secondary extracted geometry establishes secured rooms and the two levels. A coherent lateral cutaway condenses the original separate upper and lower storage views. Exact box count and hidden surfaces, doorway spacing, upper-room connections, access-reader details, tarpaulin shape, apparent floor depth and the foreground lane are adaptations. No Raiden, guards, weapons, item markers, HUD or Portforward watermark is baked into the scene. This art extension does not implement the original card-access weapons rooms, hanging/drop routes, collectible weapons or bomb puzzle. Sparse dust is authored ambiance; architecture, crates and floor remain fixed. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-mgs2-stages-20261203.mjs",
+          "passed": 4,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser-mgs2.json",
+          "compositions": 36,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    },
+    {
+      "id": "tts_rex_hangar",
+      "module": "public/cqc/src/cqc-lot4-tts-rex-hangar-20261203.js",
+      "moduleSHA256": "9262f5c4bfbec87c993b72cbcd0c914e43418cf332b18c181089e878e8e4fba0",
+      "images": [
+        {
+          "file": "assets/lot4-20261203/stages/tts-rex-hangar/architecture.png",
+          "bytes": 1876584,
+          "sha256": "7720df8fb6ed6bfddba381afb26b61aaaf113d2f97c579b88271067b722ed611",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/tts-rex-hangar/ground.png",
+          "bytes": 534221,
+          "sha256": "260c64b4ddcc21834c93f5b5eb30145c394d5bfdc32acea40a48c9bd77ba9d3f",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        },
+        {
+          "file": "assets/lot4-20261203/stages/tts-rex-hangar/foreground.png",
+          "bytes": 494183,
+          "sha256": "3a6d28274907bde0cb2510aab3805a1d64af7cd444bc277550614eecbe3abef2",
+          "dimensions": [
+            1672,
+            941
+          ],
+          "nativeUHD": false,
+          "pixelsEdited": false
+        }
+      ],
+      "sourceFiles": [
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/tts-rex-hangar/rear-wall-study.png",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/tts-rex-hangar/rex-fight-2004.jpg",
+        "docs/cqc-reprise/2026-12-03/lot4/references/stages/tts-rex-hangar/rex-fight-camera.png"
+      ],
+      "review": {
+        "status": "accepted_closest",
+        "absolute1to1Certified": false,
+        "fidelity": "closest_supported",
+        "notes": "GameCube2004 TheTwinSnakes edition only. Preserved the actual SupplyRoute REX-fight rear wall seen in the combat photo: recessed rectangular horizontal-louver banks, a narrow central vertical pipe/rib cluster and small rectangular white fixture on its horizontal beam. The contemporary GameSpot2004 REX cutscene establishes high steel ceiling trusses, plain square building supports, cool white wall lights and the broad grey industrial arena floor. The photo-album foreground angled hydraulic masses are REX legs, not building pillars, and are deliberately absent from the newly drawn scene. This is not the pre-PAL UndergroundBase catwalk/control-room chamber, the1998PS1 arena or the ruined2014MGS4 hangar. The attested rear-wall motif is extended laterally for CQC. Exact bay counts, obscured side walls, light positions/counts, distant floor-panel relief, drainage fascia and apparent room breadth are authored adaptations because REX obscures these surfaces in the references. No REX, Snake, ghost portrait, boss health, album frame, logos or HUD is painted into the backdrop. SupplyRoute is the source guide's fight-location name; the stageID uses the established REX-hangar convention without merging editions. This art extension does not implement the original PAL puzzle, cutscenes, boss behavior or scripted destruction. Sparse dust is authored ambiance; the building and floor remain fixed. Three separate independently generated native1672x941PNG planes retain unchanged source pixels. Metadata source crops preserve aspect ratio and use a fully opaque horizontal ground row as support; no image resampling, color editing or fake UHD enlargement was performed. Ground registration is568, ground overscan2200, architecture overscan1520, foreground starts620 and clips below609. Camera +/-220 at zoom0.9..1.15 is covered without repeating architecture. These images are not native UHD4K. Full Core/Versus/Academy/Chronicles route and live-combat QA remains pending parent integration.",
+        "reviewer": "2026-12-03 lot4_stages comparison of original-model captures, original-geometry reconstruction and independent native planes; parent route QA pending",
+        "runtimeIntegrationValidated": false
+      },
+      "qa": {
+        "focusedTests": {
+          "command": "node --test scripts/test-lot4-tts-stage-20261203.mjs",
+          "passed": 5,
+          "failed": 0
+        },
+        "isolatedBrowser": {
+          "artifact": "docs/cqc-reprise/2026-12-03/lot4/qa/stages/planes-browser-tts.json",
+          "compositions": 9,
+          "stageCompositions": 9,
+          "cameras": [
+            -220,
+            0,
+            220
+          ],
+          "zooms": [
+            0.9,
+            1,
+            1.15
+          ],
+          "errors": [],
+          "qualification": "Isolated actual renderer, ceiling/side/floor coverage verified; normal game entry routes and live combat pending parent integration."
+        }
+      }
+    }
+  ],
+  "stageCount": 9,
+  "nativePlanes": 27,
+  "nativeDimensions": [
+    1672,
+    941
+  ],
+  "nativeUHD": false,
+  "absolute1to1Certified": false,
+  "focusedTests": 13,
+  "isolatedCompositions": 81,
+  "pending": "Normal game routes, stage selections, live Core/Versus combat and boss-stage mapping require parent integration QA."
+}

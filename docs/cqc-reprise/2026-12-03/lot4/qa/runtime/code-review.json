@@ -1,0 +1,216 @@
+{
+  "schema": "cqc.lot4-independent-code-review/1",
+  "reviewer": "lot4_code_qa",
+  "status": "PASS",
+  "scope": "Source review of LOT4 loader/hooks, system metadata/init and prototype motion integration; costume data remains a progressive production snapshot, not an all-assets/game completion certificate.",
+  "blockingFindings": [],
+  "files": [
+    {
+      "file": "public/cqc/src/cqc-pass19-roster-native.js",
+      "sha256AtReview": "6dc7eb3b4a43cb7d8c9689bd89c134bfdcb8c138f5b5f5219113c904e82e3525",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass40-r00-native.js",
+      "sha256AtReview": "bfde0b6571182f37114251a5fca38ea2f3f63d3267d34aff9f57051bc7f6b492",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-machine-parts-renderer-v1.js",
+      "sha256AtReview": "0ef70efe772e8b9032f71d68930c1cfdc7826fbeaf90af57fc33d87fb282ec8f",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass28-rig-setup.js",
+      "sha256AtReview": "ca3afdcd8828a0617f4051a8037a9f6ed2631e3495dc815414ce7dd08584ec17",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass18-machine-bridge.js",
+      "sha256AtReview": "4ff415e986fbee87e540e1c70a8afd17a832714ca27aceb3922bb7c0e74b24d8",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass27-arsenal-native-scenes.js",
+      "sha256AtReview": "b4cdea82fd8269fadb000d02b7d796e7341691be71e9a818e5e6e591331aa21f",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-lot4-static-costumes-20261203.js",
+      "sha256AtReview": "b01eda101eff501b1c842862c6c67f112b7cd72672214baa88d9de9f746d6a9d",
+      "scope": "loader control flow; progressive costume payload not final"
+    },
+    {
+      "file": "public/cqc/modules/chronicles-v056.html",
+      "sha256AtReview": "846fe034deefa3963b25812751168d07e2f2be366b97dea5d5a6f4fa51853a0a",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/modules/arsenal-files-v044.html",
+      "sha256AtReview": "42cfe7bbc47052c155d1619a201f7a95079ce3a287b150e5d4e014a495da5b52",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "scripts/test-lot4-system-links-20261203.mjs",
+      "sha256AtReview": "1228b702b3e3a4dff569764de72b53e596469759f794a5afde811dc68e19be47",
+      "scope": "source as reviewed"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass27-arsenal-player-catalog.js",
+      "sha256AtReview": "9bfa3071b0431f36d11990721c36462fefe51acdebce8afecbc968a69e4f9167",
+      "scope": "late Core pilot installation preserves the owning native roster"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass27-arsenal-native-player.js",
+      "sha256AtReview": "ba3d87fc83f505e650b3fcce1ffd4a4d508249cac8ffcac0111c63b2f7e5a482",
+      "scope": "late Core pilot installation preserves the owning native roster"
+    },
+    {
+      "file": "scripts/test-lot4-core-native-roster-20261203.mjs",
+      "sha256AtReview": "be6c10638e0af59eb1f261c7800afd0cef30e95158f4e21c8ae67b9255cbd1a7",
+      "scope": "late Core pilot installation preserves the owning native roster"
+    },
+    {
+      "file": "public/cqc/modules/combat-academy-v053.html",
+      "sha256AtReview": "a5574b407a9116b7cea7a96519cd49fa3eb22e48b5a3effc3a3bee6005ade617",
+      "scope": "actual parent native rig admission before academy linking"
+    },
+    {
+      "file": "scripts/test-lot4-academy-native-roster-20261203.mjs",
+      "sha256AtReview": "60b15397bd01ef7ac6a512b99b389a7f246bef44da5a085722ef017db9958b4a",
+      "scope": "actual HTML order and379to380 regression with prior profiles preserved"
+    },
+    {
+      "file": "public/cqc/src/cqc-lot4-machine-prototypes-20261203.js",
+      "sha256AtReview": "41a92352923d69a2b2396f7fc6e92742f4b8c83ab9bd7c2e77e1eb456cf6bc68",
+      "scope": "prior motion review plus source review of two-ID neutral relative calibration; local projection qualified, no metric or absolute1to1 certificate"
+    },
+    {
+      "file": "public/cqc/src/cqc-pass36-machine-scale.js",
+      "sha256AtReview": "c603943de70754280744b1ee01900d21d843ff4e869f518fff9859166c002206",
+      "scope": "optional two-ID relative calibration delegation; existing metric path retained"
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "machine-catalog-capacity",
+      "priority": "P1",
+      "status": "fixed_and_reproduced_tests_pass",
+      "file": "public/cqc/src/cqc-machine-parts-renderer-v1.js",
+      "issue": "Appending two reviewed rigs to the existing64 exceeded the hard64-machine validation limit and aborted all rig installation in real page initialization.",
+      "resolution": "Explicit MAX_MACHINES128 preserves catalog validation; real66 and boundary128 accepted,129 rejected."
+    },
+    {
+      "id": "prototype-stomp-foot-anchor",
+      "priority": "P1",
+      "status": "fixed_and_real_engine_impact_checked",
+      "file": "public/cqc/modules/arsenal-files-v044.html",
+      "issue": "Default schedule targeted stomp at playerX, while the prototype rigs lift the foot vertically without translatingX.",
+      "resolution": "Optional provider stompPoint anchors event position/nativeContact to the actual neutral foot in owner world geometry. Tests prove impact under that foot, safety away, independence from player proximity, unchanged historicalREX/PW schedules."
+    },
+    {
+      "id": "rex-frontal-capot-roll",
+      "priority": "visual-fidelity",
+      "status": "resolved_with_independently_drawn_open_pose",
+      "file": "public/cqc/src/cqc-lot4-machine-prototypes-20261203.js",
+      "issue": "The original frontal large carapace rotated laterally in screenZ during cockpit opening, unlike the source3D opening projection.",
+      "resolution": "A seventh unchanged native PNG supplies an open pose; closed/open pieces are exclusive, carapace stays horizontal and the target part is cockpit_open."
+    },
+    {
+      "id": "late-pilot-catalog-roster-loss",
+      "priority": "P1",
+      "status": "fixed_real_Core_order_test_and_browser_native_draw_confirmed",
+      "file": "public/cqc/src/cqc-pass27-arsenal-native-player.js",
+      "issue": "The late MGR Arsenal subset publisher replaced the global355-entry catalog with15 pilots, then its installer cleared the renderer to this subset. Quiet and other nonpilots reverted to procedural bodies.",
+      "resolution": "Private publication merges with the owning catalog without replacing existing sources. Pilot installation retains all global entries and already-admitted pilot metadata, adds only action routing, and checks its own15 admissions separately. Two real-source tests preserve355 entries,95 gameplay profiles, seven reviewed costume options and standalone15 pilot decoding gates. Runtime QA confirmed core__quiet present, PNG action-frames ready, base draw true, without import or manual flags."
+    },
+    {
+      "id": "lot4-prototype-native-pilot-edition-contract",
+      "priority": "P1",
+      "status": "fixed_real_Arsenal_launches_native_draw_metrics_and_targeted_tests_pass",
+      "file": "public/cqc/src/cqc-lot4-machine-prototypes-20261203.js",
+      "issue": "The new RAY display edition METAL GEAR SOLID2 differs from native player MGS2 key. THE TWIN SNAKES has no native pilot in the standalone15-player subset. Real browser RAY launch fails Exact native edition unavailable; TTS follows same unsupported contract. Must explicitly map source-correct pilots, with no silent MGS1 replacement for TTS.",
+      "resolution": "Explicit METAL GEAR SOLID2 title normalization to MGS2 plus named prototype contract keeps RaidenMGS2. TTS has its own THE TWIN SNAKES edition and archive__snake_tts source, copied byte-identical as metadata from the existing modern catalog, extending private pilots15to16. Existing15 sources/geometry/actions remain identical. No provider, image pixel or MGS1 pilot changes."
+    },
+    {
+      "id": "academy-hammerhead-parent-admission",
+      "priority": "P1",
+      "status": "fixed_actual_order_regression_and_browser_fight_pass",
+      "file": "public/cqc/modules/combat-academy-v053.html",
+      "issue": "Academy parent had no native machine bridge and the shared filter excluded its one non-Gekko rig Hammerhead, despite the real iframe roster already admitting it. Parent379 did not match iframe380.",
+      "resolution": "Load existing Hammerhead module and create the real bridge with its published catalog/playable/state mappings before Academy linking. All379 other fighters and mastery profiles remain identical; both native directions pass schema validation, no Original sprite or gameplay data manufactured. Browser confirms380 options, zero missing iframe IDs,380 mastery profiles/3040trials, actual Hammerhead combat frames184to215, both source SHA-pinned native rigs ready and zero network/runtime failures."
+    }
+  ],
+  "checks": {
+    "finisherMetadataDerivedFromRealProfiles": "PASS",
+    "lateR00Recount": "PASS",
+    "raptorIncludesAndRealChroniclesRendererOrder": "PASS",
+    "newStagesBeforeLayerEngine": "PASS_source_order",
+    "costumeLoader": "PASS_existing_idempotent_LOT3_mechanism_review; final_art_payload_parent_QA",
+    "optionalRigHooks": "PASS",
+    "machineCatalogCapacity": "PASS_real66_and_bounded128",
+    "nativeSocketsAndSourceAxes": "PASS_source_review_and_producer_targeted_tests",
+    "fixedWorldCamera": "PASS_existing_shared_policy_covers_all_native_encounters",
+    "distinctEditionSceneryLinks": "PASS_rexPS1_kept_and_rexTTS_twin_stage_resolved",
+    "latePilotInstallationPreservesCore": "PASS_actual_order355_entries95_profiles7_costumes_and_browser_Quiet",
+    "lot4NativePilotContracts": "PASS_real_definitions_and_launch_gates_plus_browser_both_encounters",
+    "academyHammerheadAdmission": "PASS_actual_HTML379to380_test_plus_real_Chrome9364_native_combat",
+    "prototypeRelativeScale": "PASS_source_review_bounded_two_IDs_neutral_reference_no_animated_bounds_metric_or_absolute1to1_claim"
+  },
+  "tests": {
+    "fullScopedCommand": "node --test scripts/test-lot4-system-links-20261203.mjs",
+    "fullScopedPassed": 8,
+    "fullScopedFailed": 0,
+    "fullScopedLogBasename": "system-links-review-tests.log",
+    "additionalTargetedCommand": "node --test --test-name-pattern='real Arsenal stomps' scripts/test-lot4-system-links-20261203.mjs",
+    "additionalTargetedPassed": 1,
+    "additionalTargetedFailed": 0,
+    "additionalTargetedLogBasename": "arsenal-link-review-tests.log",
+    "qualification": "The full8-case suite passed; the final added scene-link assertions in the Arsenal case then passed independently. Parent will include this current8-case file in final QA. No global test/build rerun by reviewer.",
+    "coreNativeCommand": "node --test scripts/test-lot4-core-native-roster-20261203.mjs",
+    "coreNativePassed": 3,
+    "coreNativeFailed": 0,
+    "coreNativeLogBasename": "core-native-roster-review-tests.log",
+    "coreNativeQualification": "Real Core catalog and late-script sequence, real95 gameplay profiles, seven reviewed costume options, real standalone16-pilot catalog. New encounter tests use actual Arsenal DATA/provider/engine and a Node Image adapter reading SHA-pinned PNG headers with a held decode Promise. Full pixel decoding and visual proof remain browser runtime QA.",
+    "academyCommand": "node --test scripts/test-lot4-academy-native-roster-20261203.mjs",
+    "academyPassed": 1,
+    "academyFailed": 0,
+    "academyLogBasename": "academy-native-roster-review-tests.log"
+  },
+  "visualEvidenceViewed": [
+    "rex-tts-render.png",
+    "ray.png",
+    "rex.png",
+    "rexAction.png",
+    "assets/combat-sprites-pass18/archive__snake_tts/right-v1.png",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/academy-hammerhead-fight.png"
+  ],
+  "imagePixelsEditedByReviewer": false,
+  "reviewerModifiedFiles": [
+    "public/cqc/src/cqc-machine-parts-renderer-v1.js",
+    "public/cqc/modules/arsenal-files-v044.html (schedule only)",
+    "scripts/test-lot4-system-links-20261203.mjs",
+    "public/cqc/src/cqc-pass27-arsenal-player-catalog.js",
+    "public/cqc/src/cqc-pass27-arsenal-native-player.js",
+    "scripts/test-lot4-core-native-roster-20261203.mjs",
+    "public/cqc/modules/combat-academy-v053.html",
+    "scripts/test-lot4-academy-native-roster-20261203.mjs"
+  ],
+  "limits": [
+    "Live browser combat, final compiled entrypoints and final costume payload hashes remain parent verification.",
+    "Native4K and absolute visual/model1to1 are not certified.",
+    "New machines use a fixed neutral calibration from same-edition local-feature/human image ratios. Projection, perspective, manual landmarks, stooped human stance and unseen whole-machine body retain uncertainty; neither full canonical height nor metres is measured.",
+    "REX open cavity unseen detail and original3D timing remain authored approximations; limb proportions and generated projection are accepted only as closest-supported adaptation.",
+    "The inspector did not revalidate every generated costume image; independent art reviews and exact source SHA admission remain required."
+  ],
+  "runtimeEvidence": [
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/quiet-original-probe.json",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/core-mgs1_blast_furnace.png",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-routes.json",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/academy-native-hammerhead.json",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/academy-hammerhead-fight.png",
+    "docs/cqc-reprise/2026-12-03/lot4/references/machines/scale/index.json",
+    "docs/cqc-reprise/2026-12-03/lot4/qa/machines/scale/machine-routes.json"
+  ],
+  "runtimeSummary": "Runtime QA confirmed all9 Core routes with95 gameplay profiles; Quiet original native PNG ready and base draw true, without imports or flags. Both new real Arsenal routes launch: RAY core__raiden_mgs2 and REX TTS archive__snake_tts; pendingnull, actual byUID draw metrics rise, sourcePNG pins/axes/attachments pass, boss/camera world positions stay fixed under real keyboard movement. New rig whole-body metric scale remains explicitly uncertified; later relative calibration qualification below supersedes initial framing. Academy followup independently used Chrome9364 with cache disabled: actual Hammerhead selection/combat and native sources pass, full380 parent/iframe parity. Machine producer subsequently added bounded same-edition local-feature calibration; exact whole-body/metric size remains unverified."
+}

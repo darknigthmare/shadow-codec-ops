@@ -16,13 +16,15 @@
     "tauri:icon": "tauri icon app-icon.png",
     "test": "vitest run --no-isolate --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default",
     "test:watch": "vitest",
-    "qa": "npm run cqc:check && npm run cqc:costumes:check && npm run cqc:stages:check && npm run lint && npm run test && npm run build && npm run pwa:check",
+    "qa": "npm run cqc:check && npm run cqc:costumes:check && npm run cqc:stages:check && npm run cqc:machines:check && npm run cqc:systems:check && npm run lint && npm run test && npm run build && npm run pwa:check",
     "pwa:preview": "npm run build && vite preview --host 0.0.0.0",
     "pwa:check": "node scripts/check-pwa.mjs",
     "cqc:sync": "node scripts/sync-cqc-runtime.mjs",
     "cqc:check": "node scripts/sync-cqc-runtime.mjs --verify",
-    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs scripts/test-lot3-static-costumes-20261203.mjs",
-    "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs scripts/test-lot3-stages-20261203.mjs"
+    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs scripts/test-lot3-static-costumes-20261203.mjs scripts/test-lot4-static-costumes-20261203.mjs",
+    "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs scripts/test-lot3-stages-20261203.mjs scripts/test-lot4-stages-20261203.mjs scripts/test-lot4-mgs2-stages-20261203.mjs scripts/test-lot4-tts-stage-20261203.mjs",
+    "cqc:machines:check": "node --test scripts/test-lot4-machine-prototypes-20261203.mjs scripts/test-lot4-machine-relative-scale-20261203.mjs",
+    "cqc:systems:check": "node --test scripts/test-lot4-system-links-20261203.mjs scripts/test-lot4-core-native-roster-20261203.mjs scripts/test-lot4-academy-native-roster-20261203.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",

@@ -1,0 +1,108 @@
+{
+  "schema": "cqc.lot4-original-b-quality-corrections/1",
+  "imagePixelsEditedByPython": false,
+  "corrections": [
+    {
+      "uid": "core__fortune",
+      "id": "retro",
+      "reason": "Second frontal view had RIGHT-thigh holster incorrectly imageRIGHT; corrected to anatomicalRIGHT=imageLEFT."
+    },
+    {
+      "uid": "core__fox",
+      "id": "metalgear",
+      "reason": "Second view RIGHT blade/LEFT gripper were swapped; corrected on second robot only."
+    },
+    {
+      "uid": "core__snake",
+      "id": "metalgear",
+      "reason": "Roof antenna tips reached/crossed upper canvas edge; re-rendered with complete transparent margin and all feet."
+    },
+    {
+      "uid": "core__snake",
+      "id": "zombie",
+      "reason": "Unrequested boot-knife moved anatomically between frontal views; both boot-knives/straps removed."
+    },
+    {
+      "uid": "core__solid",
+      "id": "zombie",
+      "reason": "Unrequested thigh holster was anatomically inconsistent between fronts; both thigh holsters removed while waist gear retained."
+    },
+    {
+      "uid": "core__sam",
+      "id": "cyborg",
+      "reason": "Both old faces looked LEFT despite different hand poses; ImageGen corrected first figure head/torso/foot yaw to clear RIGHT facing while preserving anatomical arm/scabbard sides."
+    },
+    {
+      "uid": "core__liquid",
+      "id": "survive",
+      "reason": "Second FRONT view wrongly swapped waist rope/aircanister/canteen sides; ImageGen corrected second figure belt modules to persistent anatomical sides."
+    },
+    {
+      "uid": "core__liquid",
+      "id": "metalgear",
+      "reason": "Upper gold exchanger vane of second machine intersected top canvas; ImageGen recomposed same native scene with complete vanes and transparent margins."
+    },
+    {
+      "uid": "core__wolf",
+      "id": "furry",
+      "reason": "Second FRONT view wrongly changed gun-side/handedness. ImageGen redrew second figure in genuine REAR3quarter facingLEFT, preserving original RIGHT weapon attachment and LEFT support/manipulator with coherent back panels."
+    },
+    {
+      "uid": "core__wolf",
+      "id": "metalgear",
+      "reason": "Second FRONT view wrongly changed gun-side/handedness. ImageGen redrew second figure in genuine REAR3quarter facingLEFT, preserving original RIGHT weapon attachment and LEFT support/manipulator with coherent back panels."
+    },
+    {
+      "uid": "core__wolf",
+      "id": "survive",
+      "reason": "Second FRONT view wrongly changed gun handedness; ImageGen redrew second figure in genuine REAR3quarter faceLEFT. Optional asymmetric rope/canteen/radio still inconsistent afterward, so ImageGen removed these modules from BOTH views."
+    },
+    {
+      "uid": "core__wolf",
+      "id": "zombie",
+      "reason": "Second FRONT view wrongly changed gun handedness; ImageGen redrew second as genuine REAR3quarter. That edit introduced weak exterior alpha haze; ImageGen final cleanup restored fully transparent background without Python pixel editing."
+    },
+    {
+      "uid": "core__raven",
+      "id": "cyborg",
+      "reason": "Seven visible rotarycannon apertures were drawn, including a false central barrel. ImageGen replaced only central aperture with a solid steel axle/hub, leaving exactly six perimeter barrels."
+    },
+    {
+      "uid": "core__raven",
+      "id": "survive",
+      "reason": "Seven visible rotarycannon apertures included false central barrel. First hub edit refused; successful non-action game-art retry made closed silver centralhub plus six perimeterbores."
+    },
+    {
+      "uid": "core__raven",
+      "id": "zombie",
+      "reason": "Optional invented circular sun/handprint upper-shoulder tattoo changed anatomical side between front/rear; ImageGen removed from BOTH shoulders, preserving canonical foreheadravenmark and all tissue texture."
+    },
+    {
+      "uid": "core__raven",
+      "id": "furry",
+      "reason": "Independent muzzle review counted false central seventh bore in BOTH views. ImageGen replaced both centers with solid silver hubs retaining six peripheral barrels; exact external real M61 photo reference physically viewed."
+    },
+    {
+      "uid": "core__raven",
+      "id": "metalgear",
+      "reason": "Independent muzzle review counted seven PERIPHERAL bores despite solid center. ImageGen redrew complete first endplate with six peripheral bores around solid nut, with exact real M61 photo reference."
+    },
+    {
+      "uid": "core__raven",
+      "id": "retro",
+      "reason": "Initial native fresh-pixel rendition had four muzzlebores. First edit drew eight and introduced white gutter-alpha artifact, rejected. Final ImageGen edit from ORIGINAL plus physically viewed real M61 photo correctly drew six pixel apertures, solid gray center and clean transparent gutter."
+    }
+  ],
+  "modelGenerationRefusalsInThisGroup": [
+    {
+      "uid": "core__raven",
+      "id": "survive",
+      "operation": "ImageGen tiny central M61 prop axle/hub visual correction",
+      "requestId": "69635f5f-df08-4c02-aeb2-4a1693f50c93",
+      "reason": "moderation_blocked, input stage, violence",
+      "date": "2026-12-03",
+      "status": "resolved-by-successful-benign-non-action-art-retry",
+      "noOutputImported": true
+    }
+  ]
+}
