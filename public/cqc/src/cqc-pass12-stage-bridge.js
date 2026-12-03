@@ -218,6 +218,21 @@
     function episodeForeground(ctx, state) {
       return foreground(ctx, state?.stage?.id || state?.op?.stage, 'episode');
     }
+    function appendCoreStages(stages) {
+      if (!Array.isArray(stages)) return 0;
+      const seen = new Set(stages.map(stage => stage.id));
+      let count = 0;
+      for (const stage of catalog.stages || []) {
+        const definition = stage.coreVisualDefinition;
+        if (!stage.approved || stage.review?.status !== 'accepted_closest' || !definition ||
+            definition.id !== stage.id || !safeID(definition.id) || !definition.episodeId ||
+            !definition.template || seen.has(stage.id)) continue;
+        stages.push(JSON.parse(JSON.stringify(definition)));
+        seen.add(stage.id);
+        count++;
+      }
+      return count;
+    }
     function appendVersusStages(stages) {
       if (!Array.isArray(stages)) return 0;
       const seen = new Set(stages.map(stage => stage.id));
@@ -236,7 +251,7 @@
       return {surface, sourceID: id, mapped, ground: surface === 'core' ? coreGround(id) : 596,
         native: mapped && renderer ? renderer.status(mapped) : null};
     }
-    return {decorateCoreBank, episodeBackground, episodeForeground, appendVersusStages, deferCoreLaunch, deferEpisodeLaunch,
+    return {decorateCoreBank, episodeBackground, episodeForeground, appendCoreStages, appendVersusStages, deferCoreLaunch, deferEpisodeLaunch,
       preload, resolve, status, diagnostics: () => ({...counters}),
       aliases: {core: Object.freeze({...coreAliases}), episode: Object.freeze({...episodeAliases})}};
   }
