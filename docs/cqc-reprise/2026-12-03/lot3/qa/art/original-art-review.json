@@ -1,0 +1,1053 @@
+{
+  "schema": "cqc.lot3.original-costumes.independent-physical-review/1",
+  "reviewedAtUTC": "2026-12-03T10:40:03.622549+00:00",
+  "status": "accepted-with-stated-limits",
+  "reviewer": "original_art_review independent of the two art producers",
+  "scope": {
+    "costumeSheets": 12,
+    "staticViews": 24,
+    "artOrCodeModified": false,
+    "normalEntryRuntimeReview": "Performed separately by integration and runtime QA"
+  },
+  "items": [
+    {
+      "uid": "core__raiden_mgs4",
+      "id": "zombie",
+      "label": "Cadavre cybernétique",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "Adult silver-haired MGS4 identity, mechanical lower jaw, bronze shoulder domes and silver body preserved. Broken scalp/cheek, clouded eyes and corrosion clearly read as decomposition. Left-waist sheath and right-thigh straps pass near/far correctly across directions.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--zombie.png",
+          "sha256": "fc9199096c55ff99a8468f2ab14343e936eb44b354729ebdc6361d6e8044b0ba",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            176,
+            11,
+            444,
+            996
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.5,
+            1
+          ],
+          "bodyHeight": 996,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            444,
+            996
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--zombie.png",
+          "sha256": "fc9199096c55ff99a8468f2ab14343e936eb44b354729ebdc6361d6e8044b0ba",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            901,
+            11,
+            475,
+            1000
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.4842105263157895,
+            1
+          ],
+          "bodyHeight": 1000,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            475,
+            1000
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "Both complete MGS4 zombie figures preserve mechanical lower jaw and bronze shoulders, unlike natural-face R-00. Body support-axis midpoint 398/1131px, same skull-to-foot scale per direction, no accessories extend beyond stature width."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "core__raiden_mgs4",
+      "id": "furry",
+      "label": "Loup de l’orage",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "White-wolf transformation preserves MGS4 mechanical jaw frame, bilateral temple modules, bronze shoulders and silver body. One white tail and two ears belong to the invented design. Left-waist sheath is near in left-facing view and farther/occluded in right-facing view. Ear and tail extents are excluded from stature calibration.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--furry.png",
+          "sha256": "467e1b740878a7e560e995cdb7bdd496ba2a0df0125e6d637e86951420c314d1",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            214,
+            20,
+            335,
+            989
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.5194029850746269,
+            1
+          ],
+          "bodyHeight": 964,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            335,
+            989
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--furry.png",
+          "sha256": "467e1b740878a7e560e995cdb7bdd496ba2a0df0125e6d637e86951420c314d1",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            985,
+            21,
+            340,
+            988
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.46911764705882353,
+            1
+          ],
+          "bodyHeight": 964,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            340,
+            988
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "White wolf ears lie above body top45px and tail extends left214..260/right1290..1325px; these are excluded from stature width/height. Body height964px in BOTH directions; pivots388/1144.5px are foot support axes, independent of tail."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "pass40__raiden_r00",
+      "id": "survive",
+      "label": "Expédition de Dité",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "Natural uncovered young adult face and white hair preserve R00, with no R01 eyepatch and no MGS4 external lower jaw assembly. Original torn field coat, scarf and pack are coherent survival additions. Right-hip field pouch and left-waist sheath retain their sides in both views.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--survive.png",
+          "sha256": "91d4ac4638be30e3d864863cd8e6ede6a51f93d7c77076242e7f19ba4bc09830",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            182,
+            8,
+            414,
+            997
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.5942028985507246,
+            1
+          ],
+          "bodyHeight": 997,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            414,
+            997
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--survive.png",
+          "sha256": "91d4ac4638be30e3d864863cd8e6ede6a51f93d7c77076242e7f19ba4bc09830",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            929,
+            8,
+            395,
+            998
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.40632911392405063,
+            1
+          ],
+          "bodyHeight": 998,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            395,
+            998
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "Open expedition coat and rear equipment extend left182..267/right1290..1324px and are excluded from anatomical stature width. Both human head-to-feet heights997/998px. Axes428/1089.5px are between boot contacts, not coat extents. Natural unpatched face remains distinct from MGS4 mechanical jaw."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "core__raiden_mgs4",
+      "id": "metalgear",
+      "label": "Prototype de l’orage",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "Silver and bronze panel colours, amber optics and blade-like metal fins reinterpret MGS4 visually. Both figures are fully mechanical, with sensor turret, pincers, powered joints and planted taloned feet. No biological face, hair strands or flesh is visible. Upper metal radiator fins are excluded from primary body height.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--metalgear.png",
+          "sha256": "f890e499a84b5092a1efc5234d403bda3d8a4a422d2972532c751a7a1cff52d2",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            102,
+            22,
+            563,
+            970
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.5257548845470693,
+            1
+          ],
+          "bodyHeight": 922,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            563,
+            970
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/core__raiden_mgs4--metalgear.png",
+          "sha256": "f890e499a84b5092a1efc5234d403bda3d8a4a422d2972532c751a7a1cff52d2",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            871,
+            22,
+            563,
+            970
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.47424511545293074,
+            1
+          ],
+          "bodyHeight": 922,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            563,
+            970
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "Primary nonhuman turret-to-feet stature starts70px, excluding upper rear blade-fin tips beginning22px. Matched bilateral forearm pincers and complete grounded taloned feet; body support axes398/1138px. Robot scale is an original character-sized reinterpretation, not an official machine-size attestation."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "pass40__raiden_r00",
+      "id": "zombie",
+      "label": "Corps standard décomposé",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "Both natural-face R00 views are visibly decomposed, with matching damaged cheek/scalp, white eyes and corroded original silver/bronze body. No R01 eyepatch or MGS4 external jaw assembly. Anatomical left sheath and right thigh straps remain coherent.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--zombie.png",
+          "sha256": "f10c5351e890a02bb07a620af800e3bba064c1ad725980e3c42407ae514d9f23",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            239,
+            7,
+            349,
+            988
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.502865329512894,
+            1
+          ],
+          "bodyHeight": 988,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            349,
+            988
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--zombie.png",
+          "sha256": "f10c5351e890a02bb07a620af800e3bba064c1ad725980e3c42407ae514d9f23",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            930,
+            7,
+            354,
+            988
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.481638418079096,
+            1
+          ],
+          "bodyHeight": 988,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            354,
+            988
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "Both natural-face R-00 views now equally decomposed, same skull-to-feet988px; visible sheath remains anatomical left. Support axes414.5/1100.5px. No MGS4 mechanical jaw or R-01 eyepatch."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "pass40__raiden_r00",
+      "id": "metalgear",
+      "label": "Sentinelle du corps standard",
+      "verdict": "accepted-original-static-with-limits",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "observation": "Fully mechanical silver/bronze unit with broad blue optical visor and compact radiator fins remains distinct from amber-optic MGS4 robot. No biological head, hair or flesh. Feet and hands are connected through complete mechanical limbs. Radiator fins are excluded from body stature.",
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--metalgear.png",
+          "sha256": "2d284cac5848e771e46528c1b038c04a7869fc2a70e20a805538717240d15903",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            158,
+            21,
+            451,
+            974
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.5099778270509978,
+            1
+          ],
+          "bodyHeight": 945,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            451,
+            974
+          ]
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-a/pass40__raiden_r00--metalgear.png",
+          "sha256": "2d284cac5848e771e46528c1b038c04a7869fc2a70e20a805538717240d15903",
+          "hashMatches": true,
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            927,
+            21,
+            451,
+            974
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "pivot": [
+            0.4911308203991131,
+            1
+          ],
+          "bodyHeight": 945,
+          "statureMatchesBodyBounds": true,
+          "footPivotMatchesBottom": true,
+          "alphaBoundsAt16": [
+            0,
+            0,
+            451,
+            974
+          ]
+        }
+      ],
+      "calibration": {
+        "method": "Physical comparison of both complete native views against exact-era sources and base presentation; individual foot-contact axes and body stature measured without accessory extents.",
+        "note": "Turret body stature begins50px; dorsal metal radiator fins above it, from21px, are excluded from main bodyHeight. Support axes388/1148.5px correspond to full planted machine feet. Broad blue optical visor and gold shoulders distinguish this from MGS4 robot."
+      },
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false
+    },
+    {
+      "uid": "core__quiet",
+      "id": "zombie",
+      "label": "Décomposition — Silence",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "Adult Quiet face, side-swept brown fringe and ponytail preserve the official portrait identity. Damaged cheek, clouded eyes and torn tissue clearly communicate an original zombie transformation.",
+        "equipment": "Scoped rifle is slung at the back, with both opposed views retaining the suppressor/stock and gear attachment. The complete figure and weapon are kept in the source crop.",
+        "limits": [
+          "Field clothing is a new CQC design. The portrait does not establish exact full-body uniform or rifle model, which remain non-certified."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/core__quiet--zombie.png",
+          "sha256": "3c48160a64e6590b0969aed54d23928ebf5115ebc9b3494f0ac37d1526b43b2e",
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            160,
+            8,
+            495,
+            1006
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 969,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.472727,
+            0.996024
+          ],
+          "previewDatumX": 234,
+          "datumErrorNativePixels": 0.00013500000000021828,
+          "footErrorNativePixels": 0.00014399999997749546
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/core__quiet--zombie.png",
+          "sha256": "3c48160a64e6590b0969aed54d23928ebf5115ebc9b3494f0ac37d1526b43b2e",
+          "dimensions": [
+            1536,
+            1024
+          ],
+          "alphaPresent": true,
+          "crop": [
+            878,
+            8,
+            495,
+            1005
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 969,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.521212,
+            0.997015
+          ],
+          "previewDatumX": 258,
+          "datumErrorNativePixels": 6.000000001904482e-05,
+          "footErrorNativePixels": 7.500000003801688e-05
+        }
+      ]
+    },
+    {
+      "uid": "core__quiet",
+      "id": "metalgear",
+      "label": "Unité blindée — Silence",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "Green/camouflage panels, green optics, a segmented ponytail-shaped radiator and central precision barrel reinterpret Quiet through mechanical design codes.",
+        "equipment": "The central barrel projects forward in both views and stays aligned with its housing. Two complete articulated machine arms, legs, claws and planted feet are visible. No biological face, hair or flesh is drawn.",
+        "limits": [
+          "This is a new character-sized robot interpretation, not an official Metal Gear model or scale. Barrel/radiator are excluded from the body stature datum."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/core__quiet--metalgear.png",
+          "sha256": "faf010d7342cce57ca332925d8a5d85fa60c374a854f43af71c80e2874be051a",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            80,
+            16,
+            746,
+            849
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 775,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.4437,
+            0.995289
+          ],
+          "previewDatumX": 331,
+          "datumErrorNativePixels": 0.0002000000000066393,
+          "footErrorNativePixels": 0.0003609999999980573
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/core__quiet--metalgear.png",
+          "sha256": "faf010d7342cce57ca332925d8a5d85fa60c374a854f43af71c80e2874be051a",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            948,
+            15,
+            746,
+            848
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 775,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.557641,
+            0.997642
+          ],
+          "previewDatumX": 416,
+          "datumErrorNativePixels": 0.0001860000000419859,
+          "footErrorNativePixels": 0.0004159999999728825
+        }
+      ]
+    },
+    {
+      "uid": "roster50__kaz_mgsv",
+      "id": "survive",
+      "label": "Dité — Commandement",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "Blond hair, adult stubbled face, beret and aviators retain the MGSV portrait identity. Patched coat, supplies and field equipment are original costume additions.",
+        "anatomy": "The biological right arm is absent. Only the anatomical left hand holds the crutch. Biological left lower leg is replaced by a simple metal pylon, with one intact right boot. These sides remain consistent between the near/far views.",
+        "limits": [
+          "The simple pylon and field clothing are explicitly an original adaptation. The saved primary portrait does not certify full-body limb geometry."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--survive.png",
+          "sha256": "801a3061d85e2131e4e78ad7fbb661b5069dea7a9235cd27ac66b7e19178b11c",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            57,
+            9,
+            655,
+            868
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 863,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.496183,
+            0.996544
+          ],
+          "previewDatumX": 325,
+          "datumErrorNativePixels": 0.00013500000000021828,
+          "footErrorNativePixels": 0.00019199999996999395
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--survive.png",
+          "sha256": "801a3061d85e2131e4e78ad7fbb661b5069dea7a9235cd27ac66b7e19178b11c",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            1062,
+            10,
+            655,
+            867
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 862,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.503817,
+            0.99654
+          ],
+          "previewDatumX": 330,
+          "datumErrorNativePixels": 0.00013500000000021828,
+          "footErrorNativePixels": 0.00018000000000029104
+        }
+      ]
+    },
+    {
+      "uid": "roster50__kaz_mgsv",
+      "id": "zombie",
+      "label": "Décomposition — Commandement",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "Beret, aviators, blond hair and coat/tie codes preserve MGSV Kaz. Exposed jaw/cheek, rotten tissue and heavily damaged clothing communicate decomposition.",
+        "anatomy": "Right arm remains absent, left hand retains the crutch, left pylon and intact right boot remain on their correct sides in both directions. No biological arm or leg is regrown by this costume.",
+        "limits": [
+          "Zombie anatomy and material damage are original transformations. Exact amputation height is not independently certified from the available primary portrait."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--zombie.png",
+          "sha256": "82d39e5deb3a1c090e4d659ced6446bc680f0b99da32e20f0d7814eb68385c51",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            50,
+            7,
+            671,
+            875
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 869,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.508197,
+            0.995429
+          ],
+          "previewDatumX": 341,
+          "datumErrorNativePixels": 0.00018699999998261774,
+          "footErrorNativePixels": 0.0003749999999627107
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--zombie.png",
+          "sha256": "82d39e5deb3a1c090e4d659ced6446bc680f0b99da32e20f0d7814eb68385c51",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            1057,
+            7,
+            670,
+            874
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 869,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.495522,
+            0.996568
+          ],
+          "previewDatumX": 332,
+          "datumErrorNativePixels": 0.0002599999999688407,
+          "footErrorNativePixels": 0.0004320000000461732
+        }
+      ]
+    },
+    {
+      "uid": "roster50__kaz_mgsv",
+      "id": "furry",
+      "label": "Chacal — Commandement",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "Canine muzzle, blond fur/forelock, ears and one tail form the intended original transformation. Beret, aviators and veteran field equipment retain Kaz identity codes.",
+        "anatomy": "The right sleeve remains empty, the left hand holds the crutch, and the left pylon/right boot configuration is maintained. Tail, ears and crutch are retained in the crop but excluded from body stature and support axis.",
+        "limits": [
+          "Animal form is an invented CQC costume. Exact human-equivalent proportions are an artistic adaptation."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--furry.png",
+          "sha256": "5051a6c475eb5ce1eec8af161f279afbdc74f35950bea6446a36d2c4fb5a89e3",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            89,
+            41,
+            621,
+            805
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 757,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.529791,
+            0.996273
+          ],
+          "previewDatumX": 329,
+          "datumErrorNativePixels": 0.0002110000000357104,
+          "footErrorNativePixels": 0.00023499999997511622
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--furry.png",
+          "sha256": "5051a6c475eb5ce1eec8af161f279afbdc74f35950bea6446a36d2c4fb5a89e3",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            1066,
+            42,
+            622,
+            804
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 756,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.511254,
+            0.996269
+          ],
+          "previewDatumX": 318,
+          "datumErrorNativePixels": 1.2000000026546331e-05,
+          "footErrorNativePixels": 0.000275999999985288
+        }
+      ]
+    },
+    {
+      "uid": "roster50__kaz_mgsv",
+      "id": "metalgear",
+      "label": "Unité blindée — Commandement",
+      "physicallyViewed": true,
+      "directionsPhysicallyViewed": [
+        "right",
+        "left"
+      ],
+      "verdict": "accepted-original-static-with-limits",
+      "nativeUHD": false,
+      "certifiedAbsoluteOneToOne": false,
+      "observations": {
+        "identity": "The corrected machine uses a rectangular double-smoked-optic sensor head, slanted turret plate, olive/tan armour and yellow side grille. Kaz colour/accessory codes are translated into rigid mechanical panels.",
+        "anatomy": "No human skull, nose, jaw, hair, cloth beret or necktie remains in the corrected sensor head/chest. A single articulated left claw arm and a left pylon preserve the deliberate asymmetry, with a fully articulated right machine leg.",
+        "limits": [
+          "This is a new robot design with character-sized scaling, not an official Metal Gear model. Antennas and radiator extensions are outside primary body stature."
+        ]
+      },
+      "geometryChecks": [
+        {
+          "direction": "right",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--metalgear.png",
+          "sha256": "c30b38da2246b75a6235b5f32040748f44d1a29916a45090b68acbba616e495c",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            85,
+            11,
+            699,
+            862
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 731,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.386266,
+            0.99652
+          ],
+          "previewDatumX": 270,
+          "datumErrorNativePixels": 6.600000000389628e-05,
+          "footErrorNativePixels": 0.00023999999996249244
+        },
+        {
+          "direction": "left",
+          "path": "public/cqc/assets/lot3-20261203/original-b/roster50__kaz_mgsv--metalgear.png",
+          "sha256": "c30b38da2246b75a6235b5f32040748f44d1a29916a45090b68acbba616e495c",
+          "dimensions": [
+            1774,
+            887
+          ],
+          "alphaPresent": true,
+          "crop": [
+            991,
+            11,
+            699,
+            862
+          ],
+          "cropInBounds": true,
+          "bodyBoundsInCrop": true,
+          "bodyHeight": 731,
+          "statureMatchesBodyBounds": true,
+          "pivot": [
+            0.620887,
+            0.99652
+          ],
+          "previewDatumX": 434,
+          "datumErrorNativePixels": 1.2999999967178155e-05,
+          "footErrorNativePixels": 0.00023999999996249244
+        }
+      ]
+    }
+  ],
+  "referenceFiles": [
+    {
+      "file": "raiden-mgs4-press-render.jpg",
+      "sha256": "b87b6cf857f2000f14c679f2c10d1dd1335e582dd2de02e91a4b32ec371ce790",
+      "physicallyViewed": true
+    },
+    {
+      "file": "raiden-mgs4-official-face.png",
+      "sha256": "ee018973b447bba0414e83ab56624cd938025ed23dda6d16a072c06ad69fa040",
+      "physicallyViewed": true
+    },
+    {
+      "file": "raiden-r00-game.png",
+      "sha256": "4f9bc38e60ffd57ae7ca867a34d0e8befa1ed43145bd02a3ada8ea1b8e6fa9ec",
+      "physicallyViewed": true
+    },
+    {
+      "file": "kaz-official.jpg",
+      "sha256": "34e6f93df049727842b93a3a96b6cec5da214c7fc37aebea8baa5cdd1b485610",
+      "physicallyViewed": true,
+      "scope": "Primary portrait identity only; no full-body limb geometry."
+    },
+    {
+      "file": "quiet-official.jpg",
+      "sha256": "8ab4ad0bde73d45c06d479650730b42c691316c0bb8610ffbb696650148b5787",
+      "physicallyViewed": true,
+      "scope": "Primary portrait identity only; no full-body limb geometry."
+    }
+  ],
+  "blockingFindings": [],
+  "resolvedFindings": [
+    {
+      "uid": "roster50__kaz_mgsv",
+      "id": "metalgear",
+      "previousSHA256": "b15d602eceb028acf2f8834145c996ab2b0738426178f5c6a93b8f19b21c5b83",
+      "finalSHA256": "c30b38da2246b75a6235b5f32040748f44d1a29916a45090b68acbba616e495c",
+      "finding": "The initial head had a human-skull-like sensor face and literal beret/tie accessories.",
+      "correctionPhysicallyViewed": "ImageGen replaced it with a block sensor turret, slanted rigid plate and armoured status insert. No skull, biological face, hair, cloth beret or necktie remains."
+    }
+  ],
+  "kazRedPixelAnalysis": {
+    "sourceSHA256": "c30b38da2246b75a6235b5f32040748f44d1a29916a45090b68acbba616e495c",
+    "threshold": {
+      "redGreaterThan": 150,
+      "greenLessThan": 60,
+      "blueLessThan": 60,
+      "alphaGreaterThan": 127
+    },
+    "count": 151,
+    "finding": "All detected strongly red high-alpha pixels lie in the two small chest status lights, not on the silhouette contour.",
+    "regions": [
+      [
+        414,
+        279,
+        431,
+        285
+      ],
+      [
+        1343,
+        278,
+        1360,
+        285
+      ]
+    ],
+    "remainingLimit": "Very low-alpha coloured edge pixels exist in the source. Normal-size game-background composition is checked separately by lot3_runtime_qa."
+  },
+  "limits": [
+    "All twelve costumes are original CQC transformations, not officially released alternate appearances.",
+    "Each direction has one static pose. Animation fidelity and continuity remain open.",
+    "Native sources do not meet UHD4K. No absolute 1:1 certification.",
+    "R00 comparison uses a relatively low-resolution in-game capture, limiting microscopic detail validation.",
+    "Primary saved Quiet and Kaz references establish face, hair and portrait equipment only. Full-body limb geometry and exact weapon model are not independently certified from those portraits.",
+    "Kaz right-arm/left-leg consistency is visually checked against the requested asymmetry and secondary amputation description, with pylon and costume explicitly original.",
+    "R00 and Kaz are scoped to Versus because their profiles are absent from legacy Core.",
+    "Hidden surfaces, exact model topology, and absolute real-world machine or human heights are not certified."
+  ],
+  "sourceReportSHA256": "488a04144a8db11c08404b9242b768c6132af7f128e77a152710c32670644577",
+  "sourceReportName": "original-art-review.json",
+  "referencesDeTravail": "Les références de travail sont identifiées par leur nom de fichier ou par une archive vérifiée du dépôt."
+}

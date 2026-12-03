@@ -21,8 +21,8 @@
     "pwa:check": "node scripts/check-pwa.mjs",
     "cqc:sync": "node scripts/sync-cqc-runtime.mjs",
     "cqc:check": "node scripts/sync-cqc-runtime.mjs --verify",
-    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs",
-    "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs"
+    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs scripts/test-lot3-static-costumes-20261203.mjs",
+    "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs scripts/test-lot3-stages-20261203.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
