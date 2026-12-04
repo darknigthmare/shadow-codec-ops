@@ -89,6 +89,7 @@
   }
   function axisDescriptor(id,spec={}){
    const names=['CQC_PASS29_MODERN_ARTICULATION','CQC_PASS29_CLASSIC_ARTICULATION','CQC_PASS29_HEAVY_ARTICULATION','CQC_PASS29_PW_ARTICULATION','CQC_PASS30_GANDER_FIDELITY','CQC_PASS31_PW_BIPED','CQC_PASS34_LIGHT_ARTICULATION','CQC_PASS34_VEHICLE_ARTICULATION'];
+   if(root.CQC_LOT4_MACHINE_PROTOTYPES_20261203?.aimAxes)names.push('CQC_LOT4_MACHINE_PROTOTYPES_20261203');
    let value=null;for(const name of names){const entry=root[name]?.aimAxes?.[id];if(!entry||entry.byAttackKind&&!Object.hasOwn(entry.byAttackKind,spec.kind))continue;
     value=entry.bySourceIndex?.[spec.sources?.[0]]||entry.byAttackKind?.[spec.kind]||entry[spec.kind]||entry.default||value;
    }return value&&value.part&&[value.baseNativeXY,value.tipNativeXY].every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))?value:null;

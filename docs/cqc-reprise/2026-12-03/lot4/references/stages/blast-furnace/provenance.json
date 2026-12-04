@@ -1,0 +1,42 @@
+{
+  "schema": "cqc.reference-provenance/1",
+  "stage": "mgs1_blast_furnace",
+  "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model captures reproduced in 2023 Master Collection walkthroughs; exact playback hardware not independently certified",
+  "references": [
+    {
+      "url": "https://samurai-gamers.com/wp-content/uploads/2023/08/Metal-Gear-Solid-MGS-Blast-Furnace-Underground-Warehouse-Walkthrough-1-MGS1.jpg",
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/blast-capture.jpg",
+      "sha256": "3445c02d638aeeb1fb1eeb64ef5f7233f0e3cffdd456d7a0cc1aabd6154f4f87",
+      "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model captures reproduced in 2023 Master Collection walkthroughs; exact playback hardware not independently certified",
+      "source": "Original1998PS1 models capture reproduced by SamuraiGamers2023; exact playback hardware not certified.",
+      "sourceType": "original_game_capture",
+      "viewed": true,
+      "exactHardwareCertified": false
+    }
+  ],
+  "supplementaryGeometryReferences": [
+    {
+      "url": "https://vgmaps.com/Atlas/PSX/MetalGearSolid-BlastFurnace&Warehouse.png",
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-warehouse-geometry.png",
+      "sha256": "bc8365877956c809738a371f52c4d49ce6345f98226259cca957dce4b9842cd1",
+      "source": "VGCartography secondary reconstruction of originalPS1 geometry; not official art.",
+      "type": "secondary_extracted_game_geometry",
+      "viewed": true,
+      "studyCrop": {
+        "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-study.png",
+        "sha256": "c35ed32537bf6857976b61410b681de5f15ce55832318f772d7a33c7ac1fe09e",
+        "sourcePixelBounds": [
+          180,
+          335,
+          1190,
+          1330
+        ],
+        "purpose": "Reference inspection/input crop only; not generated art or modified runtime pixels. Original map preserved unchanged."
+      }
+    }
+  ],
+  "generation": "Three native image-generation results retained unchanged, source pixels copied directly to runtime PNG files. Metadata crops only.",
+  "nativeUHD": false,
+  "absolute1to1Certified": false,
+  "adaptationNotes": "Preserved original copper-brown reinforced wall bays, clustered pipes, grated back catwalk, long right-descending stair, yellow crane beam and two rectangular bright molten-metal baths from original-game capture and extracted geometry. The top-down original arrangement is deliberately projected into a side-on combat lane: exact bath dimensions, hidden walls, relative depth and the foreground lane are adaptations. The original moving crane arm, ledge traversal and furnace hazard collision are not implemented by this art extension. The beam and rigid architecture remain stationary; authored ember motion does not certify original timing."
+}

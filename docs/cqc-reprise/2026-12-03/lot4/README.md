@@ -1,0 +1,11 @@
+Le LOT4 livre 128 costumes statiques, dont 10 tenues officielles référencées et 118 créations CQC, avec 256 vues natives. Neuf stages et deux rigs distincts, RAY prototype MGS2 et REX The Twin Snakes, rejoignent leurs parcours. Le RAY prototype est une simulation CQC, pas une reconstitution d’un boss de MGS2.
+
+Le [classeur global](CQC_SUIVI_LOT4_GLOBAL_20261203.xlsx), le [rapport JSON](etat-lot4.json) et le [CSV](etat-lot4.csv) couvrent les 380 profils standard, Parallaxe sur sa route optionnelle, les 3 048 cellules de familles originales, les 315 candidats officiels, les 113 demandes de stages, les 54 demandes de machines et les 42 lots du cahier existant. Les suivis précédents restent intacts.
+
+Après les admissions du LOT4, 2 181 cellules de familles originales restent sans art au catalogue, contre 2 299 avant cette passe. Les 97 couvertures de style provisoires restent à vérifier séparément. La présence d’une option, son décodage, sa fidélité et son animation sont distingués ; la totalité du projet n’est pas déclarée terminée.
+
+Les anciens refus Snow et GA-KO et les nouvelles tentatives sont conservés avec leur issue. Les compteurs de finishers et les liaisons Raptor/Hammerhead ont leurs reçus propres. Les 354 histoires à trois introductions et trois conclusions sont distinctes des 26 simulations courtes à une introduction et une conclusion.
+
+Les PNG conservent leurs dimensions natives mesurées : 1197 × 1314, 1200 × 1310, 1312 × 1199, 1374 × 1145, 1376 × 1143, 1390 × 1132, 1402 × 1122, 1420 × 1108, 1535 × 1024, 1536 × 1024, 1671 × 941, 1672 × 941, 1774 × 887, 1944 × 809, 1983 × 793, 2172 × 724 pour les planches de costumes, 1672 × 941 pour les plans de stages et 1536 × 1024 pour les atlas des deux machines. Les costumes sont des poses statiques. La 4K native n’a pas pu être produite avec l’allocation de génération disponible ; les animations et la certification absolue 1:1 restent ouvertes.
+
+Les échelles des deux machines dérivent de rapports locaux sur des images de la bonne édition. Elles ne constituent pas une mesure de hauteur totale en mètres. Les observations initiales d’échelle et les anciens compteurs de menus restent archivés comme historiques, avec les preuves correctives plus récentes. Le hangar REX de The Twin Snakes ne ferme pas à lui seul tout le périmètre d’édition.

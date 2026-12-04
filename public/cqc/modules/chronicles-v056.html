@@ -5,7 +5,20 @@
 <section id="gallery" hidden><div class="section-head"><div><div class="eyebrow">LES RÉCITS QUE VOUS AVEZ OUVERTS</div><h1>Galerie des destins</h1><p>Les conclusions demandent huit victoires. Les autres restent à découvrir.</p></div><button id="galleryBack">Fermer</button><input id="gallerySearch" aria-label="Filtrer la galerie" placeholder="Chercher un récit"></div><div id="galleryGrid"></div></section>
 <section id="fight" hidden><div class="fightbar"><small id="fightLabel"></small><div><button id="pauseBtn">Pause</button><button id="quitBtn">Quitter</button></div></div><div class="arena"><iframe id="engine" title="Moteur de combat CQC" data-story55="1" allow="fullscreen; gamepad" tabindex="-1"></iframe><div id="wait"><b>Connexion au combat…</b><small>Le récit attend le moteur, pas un compte à rebours.</small></div></div><div class="fight-help">FLÈCHES · DÉPLACER / SAUTER　 J · LÉGER　 K · LOURD　 I · TECHNIQUE　 U · PROJECTION　 O · SUPER　 ESPACE · GARDE　 ÉCHAP · PAUSE</div><div class="touch" aria-label="Commandes tactiles"><div class="group"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button></div><div class="group"><button data-key="KeyJ">J</button><button data-key="KeyK">K</button><button data-key="KeyI">I</button><button data-key="KeyU">U</button><button data-key="KeyO">O</button><button data-key="Space">Garde</button></div></div></section>
 <dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalContent"></div><div id="modalActions" class="buttons"></div></dialog><input id="importFile" hidden type="file" accept="application/json,.json"><div id="toast" role="status" hidden></div></div>
-<script src="../src/chronicles-data-v056.js"></script><script src="../src/chronicles-core-v056.js"></script><script src="../src/cqc-stage-layer-data.js"></script><script src="../src/cqc-stage-layers.js"></script>
+<script src="../src/chronicles-data-v056.js"></script><script src="../src/chronicles-core-v056.js"></script><script src="../src/cqc-stage-layer-data.js"></script><script src="../src/cqc-missing-cargo-dock-20261203.js"></script>
+<script src="../src/cqc-missing-canyon-m1-20261203.js"></script>
+<script src="../src/cqc-lot3-tower-hind-20261203.js"></script>
+<script src="../src/cqc-lot3-first-wolf-20261203.js"></script>
+<script src="../src/cqc-lot4-blast-furnace-20261203.js"></script>
+<script src="../src/cqc-lot4-cargo-elevator-20261203.js"></script>
+<script src="../src/cqc-lot4-wolf-cave-20261203.js"></script>
+<script src="../src/cqc-lot4-jeep-escape-20261203.js"></script>
+<script src="../src/cqc-lot4-mgs2-engine-room-20261203.js"></script>
+<script src="../src/cqc-lot4-mgs2-strut-b-20261203.js"></script>
+<script src="../src/cqc-lot4-mgs2-strut-c-20261203.js"></script>
+<script src="../src/cqc-lot4-mgs2-strut-f-20261203.js"></script>
+<script src="../src/cqc-lot4-tts-rex-hangar-20261203.js"></script>
+<script src="../src/cqc-stage-layers.js"></script>
 <script src="../src/cqc-pass12-stage-data.js"></script>
 <script src="../src/cqc-pass14-rex-stage-data.js"></script>
 <script src="../src/cqc-pass15-mpo-stage-data.js"></script>
@@ -53,6 +66,7 @@
 <script src="../src/cqc-pass31-peace-walker-biped.js"></script>
 <script src="../src/cqc-pass34-light-articulation.js"></script>
 <script src="../src/cqc-pass34-vehicle-articulation.js"></script>
+<script src="../src/cqc-lot4-machine-prototypes-20261203.js"></script>
 <script src="../src/cqc-pass28-rig-setup.js"></script>
 <script src="../src/cqc-pass28-rig-install.js"></script>
 <script src="../src/cqc-pass36-machine-scale.js"></script>
@@ -63,9 +77,11 @@
 <script src="../src/cqc-pass20-pw-box-corrections.js"></script>
 <script src="../src/cqc-pass35-rescue-box-sprite-catalog.js"></script>
 <script src="../src/cqc-pass20-roster-sprite-catalog.js"></script>
+<script src="../src/cqc-pass39-raptor-sprite-catalog.js"></script>
 <script src="../src/cqc-pass40-r00-sprite-catalog.js"></script>
 <script src="../src/cqc-pass19-roster-additions-v2.js"></script>
 <script src="../src/cqc-pass19-combat-additions.js"></script>
+<script src="../src/cqc-pass39-raptor-native.js"></script>
 <script src="../src/cqc-pass40-r00-native.js"></script>
 <script src="../src/cqc-pass40-fenrir-admission-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-controller-v1.js"></script>
@@ -73,4 +89,4 @@
 <script src="../src/cqc-pass40-fenrir-native-v1.js"></script>
 <script src="../src/cqc-pass20-roster-native.js"></script>
 <script src="../src/cqc-pass26-mode-roster-links.js"></script>
-<script>window.CQC_MODE_ROSTER_LINKS.chronicles(window.CQC55_DATA);</script><script src="../src/cqc-pass27-chronicle-stage-links.js"></script><script src="../src/chronicles-v056.js"></script></body></html>
+<script>window.CQC_COMBAT_SPRITES.configure(window.CQC_COMBAT_SPRITE_CATALOG);window.CQC_MODE_ROSTER_LINKS.chronicles(window.CQC55_DATA);</script><script src="../src/cqc-pass27-chronicle-stage-links.js"></script><script src="../src/chronicles-v056.js"></script></body></html>

@@ -30,6 +30,7 @@
  }
  function status(){return {version:'cqc-pass36-machine-scale/1',humanReference:{...REFERENCE},qualifiedPhysicalReferences:Object.keys(records),canonicalGameHeightCertified:false,sourcePixelsChanged:false};}
  function calibration(id,nativeBounds,options={}){
+  const relative=root.CQC_LOT4_MACHINE_PROTOTYPES_20261203?.relativeCalibration?.(id,nativeBounds,options);if(relative)return relative;
   const metric=options.dimension||dimension(id),referenceMetres=options.humanMetres??REFERENCE.metres,referencePixels=options.humanPixels??REFERENCE.pixels;
   if(!metric||![metric.heightM,nativeBounds?.height,referenceMetres,referencePixels].every(value=>Number.isFinite(value)&&value>0))return null;
   const height=metric.heightM*referencePixels/referenceMetres,scale=height/nativeBounds.height;
