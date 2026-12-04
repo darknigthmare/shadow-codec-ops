@@ -1,0 +1,523 @@
+{
+  "schema": "cqc.lot4-generation-retries/2",
+  "updatedAtUTC": "2026-12-03T15:12:05.728748+00:00",
+  "status": "all-owned-official-model-retries-resolved-in-produced-sources",
+  "oldVenomRetries": "The three official Venom retries were already resolved in LOT3, not duplicated in this retry scope. LOT4 original Venom costumes are separate work.",
+  "retries": [
+    {
+      "id": "mgs3-camo-snow",
+      "previousRequestIds": [
+        "257644ac-c401-4725-b926-2e284fedd8a1",
+        "13f81a55-73b0-456d-be82-ad9d888b83d6"
+      ],
+      "currentStatus": "resolved-source-generated-independent-accepted-and-registered",
+      "file": "assets/lot4-20261203/official/snake-snow.png",
+      "sha256": "20305b90e2d0f6084b3f97fab9270486cd6c51e570d6fcc7b14d0582c7069df4",
+      "currentGenerationSource": "exec-217ac79e-dc7b-47d5-8505-9135d3630145.png",
+      "producedAsset": true,
+      "activeModelRefusal": false,
+      "resolution": {
+        "uid": "core__snake",
+        "id": "mgs3-camo-snow",
+        "file": "assets/lot4-20261203/official/snake-snow.png",
+        "sha256": "20305b90e2d0f6084b3f97fab9270486cd6c51e570d6fcc7b14d0582c7069df4",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "20305b90e2d0f6084b3f97fab9270486cd6c51e570d6fcc7b14d0582c7069df4",
+          "status": "accepted_closest",
+          "reviewer": "root physical source/output comparison"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    },
+    {
+      "id": "mgs3-camo-ga-ko",
+      "previousRequestIds": [
+        "c314583e-dd0f-456b-a02a-70fe4fbbb1b9",
+        "b46eeaad-f00b-4912-bc28-91e972ca0f62"
+      ],
+      "currentStatus": "resolved-source-generated-independent-accepted-and-registered",
+      "file": "assets/lot4-20261203/official/snake-ga-ko.png",
+      "sha256": "f86327d19f2b6f637506871fafa1ba0cf5f17ec2b99e50daef8a8dcc7efa7103",
+      "currentGenerationSource": "exec-f59cbb32-a8f7-4049-b191-41e20ee05c4a.png",
+      "producedAsset": true,
+      "activeModelRefusal": false,
+      "resolution": {
+        "uid": "core__snake",
+        "id": "mgs3-camo-ga-ko",
+        "file": "assets/lot4-20261203/official/snake-ga-ko.png",
+        "sha256": "f86327d19f2b6f637506871fafa1ba0cf5f17ec2b99e50daef8a8dcc7efa7103",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "f86327d19f2b6f637506871fafa1ba0cf5f17ec2b99e50daef8a8dcc7efa7103",
+          "status": "accepted_closest",
+          "reviewer": "root physical source/output comparison"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    },
+    {
+      "uid": "core__old_snake",
+      "id": "mgs4-altair",
+      "currentStatus": "resolved-source-generated-independent-accepted-and-registered",
+      "previousRequestIds": [
+        "43e3bfbc-a829-4113-be7a-215614dcf6a4"
+      ],
+      "returnedStage": "output",
+      "returnedCategory": "other",
+      "modelReasonBeyondReturnedCategoryNotInvented": true,
+      "producedAsset": true,
+      "activeModelRefusal": false,
+      "resolution": {
+        "uid": "core__old_snake",
+        "id": "mgs4-altair",
+        "file": "assets/lot4-20261203/official/mgs4-altair.png",
+        "sha256": "b7181ea9313681f370eb301584fc18863cdef44eb49ee8e9005e22e8ceb5cd03",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "b7181ea9313681f370eb301584fc18863cdef44eb49ee8e9005e22e8ceb5cd03",
+          "status": "accepted_closest",
+          "reviewer": "root physical reference/native-output comparison"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    }
+  ],
+  "parallelRaidenBatchEvent": {
+    "scope": [
+      "mgr-custom-body-red",
+      "mgr-custom-body-blue",
+      "mgr-custom-body-desperado"
+    ],
+    "outcome": "An initial parallel request batch rejected before any individual result returned; exact per-costume attribution unavailable. No native asset from that batch was delivered. All three target outfits were subsequently generated successfully with awaited individual results.",
+    "requestId": "b7404468-a858-49c2-b895-5394de448012",
+    "stage": "output",
+    "category": "other",
+    "countAsIndividualRefusals": false,
+    "kind": "single-batch-level-model-refusal-event",
+    "currentStatus": "resolved-three-target-body-sources-generated-individually-and-independent-accepted",
+    "individualRefusalAttributionKnown": false,
+    "activeModelRefusal": false,
+    "successfulSources": [
+      {
+        "uid": "core__raiden",
+        "id": "mgr-custom-body-red",
+        "file": "assets/lot4-20261203/official/raiden-red.png",
+        "sha256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+          "status": "accepted_closest",
+          "reviewer": "lot4_original_b, independent of official producer"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      },
+      {
+        "uid": "core__raiden",
+        "id": "mgr-custom-body-blue",
+        "file": "assets/lot4-20261203/official/raiden-blue.png",
+        "sha256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+          "status": "accepted_closest",
+          "reviewer": "lot4_original_b, independent of official producer"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      },
+      {
+        "uid": "core__raiden",
+        "id": "mgr-custom-body-desperado",
+        "file": "assets/lot4-20261203/official/raiden-desperado.png",
+        "sha256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+          "status": "accepted_closest",
+          "reviewer": "lot4_original_b, independent of official producer"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    ]
+  },
+  "fourR01OfficialCostumesFinal": [
+    {
+      "uid": "core__raiden",
+      "id": "mgr-mariachi-uniform",
+      "file": "assets/lot4-20261203/official/raiden-mariachi.png",
+      "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "sourcePixelsUnchanged": true,
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+        "status": "accepted_closest",
+        "reviewer": "lot4_original_b, independent of official producer"
+      },
+      "registeredInCurrentModule": true,
+      "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-custom-body-red",
+      "file": "assets/lot4-20261203/official/raiden-red.png",
+      "sha256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "sourcePixelsUnchanged": true,
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+        "status": "accepted_closest",
+        "reviewer": "lot4_original_b, independent of official producer"
+      },
+      "registeredInCurrentModule": true,
+      "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-custom-body-blue",
+      "file": "assets/lot4-20261203/official/raiden-blue.png",
+      "sha256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "sourcePixelsUnchanged": true,
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+        "status": "accepted_closest",
+        "reviewer": "lot4_original_b, independent of official producer"
+      },
+      "registeredInCurrentModule": true,
+      "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-custom-body-desperado",
+      "file": "assets/lot4-20261203/official/raiden-desperado.png",
+      "sha256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+      "nativeDimensions": [
+        1536,
+        1024
+      ],
+      "sourcePixelsUnchanged": true,
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+        "status": "accepted_closest",
+        "reviewer": "lot4_original_b, independent of official producer"
+      },
+      "registeredInCurrentModule": true,
+      "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+    }
+  ],
+  "fourR01AttributionLimit": "Four R01 costumes were ultimately produced. The actual recorded rejected parallel batch names only Red, Blue and Desperado; it returned one refusal before individual results were available. Mariachi had two quality corrections, not a separately evidenced model refusal. Do not invent four individual refusal IDs.",
+  "historicalVenomAlreadyResolved": [
+    {
+      "uid": "core__venom",
+      "id": "leather-jacket",
+      "file": "assets/lot3-20261203/retries/leather-jacket.png",
+      "sha256": "97ab7a9984e56f115f5ff44935c4a2c6350af7316e8c5c96236aed7a2f617ac7",
+      "currentStatus": "already-resolved-in-LOT3-not-regenerated-for-this-retry-pass",
+      "priorIndependentVerdict": "accepted_closest_static_adaptation",
+      "evidence": "docs/cqc-reprise/2026-12-03/lot3/qa/art/official-art-review.json",
+      "previousRefusalRequestIdsNotReconstructed": true
+    },
+    {
+      "uid": "core__venom",
+      "id": "sv-sneaking-suit",
+      "file": "assets/lot3-20261203/retries/sv-sneaking-suit.png",
+      "sha256": "da936d97ad1c370a7e54da85d6938a14b6712e1ea2f813863b8753a97745f674",
+      "currentStatus": "already-resolved-in-LOT3-not-regenerated-for-this-retry-pass",
+      "priorIndependentVerdict": "accepted_closest_static_adaptation",
+      "evidence": "docs/cqc-reprise/2026-12-03/lot3/qa/art/official-art-review.json",
+      "previousRefusalRequestIdsNotReconstructed": true
+    },
+    {
+      "uid": "core__venom",
+      "id": "wetwork",
+      "file": "assets/lot3-20261203/retries/wetwork.png",
+      "sha256": "d980e3f8ef554aefd4dc211d67aebee589f68926a9a74bd0cd03c6f40e8094e3",
+      "currentStatus": "already-resolved-in-LOT3-not-regenerated-for-this-retry-pass",
+      "priorIndependentVerdict": "accepted_closest_static_adaptation",
+      "evidence": "docs/cqc-reprise/2026-12-03/lot3/qa/art/official-art-review.json",
+      "previousRefusalRequestIdsNotReconstructed": true
+    }
+  ],
+  "crossProducerCurrentPassModelRefusals": [
+    {
+      "producer": "original-a",
+      "uid": "core__snake_mgs2",
+      "id": "retro",
+      "requestId": "4cac5eb3-3d31-4fd0-bab7-05e7f2aa293c",
+      "stage": "output",
+      "category": "other",
+      "reasonBeyondReturnedCategoryNotInvented": true,
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalSHA256": "4d0954f4de26969dacfb5308462a9eff1fe854cb9143ec3877887fc6afce7059",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "4d0954f4de26969dacfb5308462a9eff1fe854cb9143ec3877887fc6afce7059",
+        "status": "accepted_closest",
+        "reviewer": "lot4_official_retry independent from original A/B producers"
+      },
+      "producerTrace": "original-a/blocked.json"
+    },
+    {
+      "producer": "original-a",
+      "uid": "core__meryl_mgs4",
+      "id": "retro",
+      "requestId": "2f3aab58-2586-47bc-9ab3-bc44ca6931e3",
+      "stage": "output",
+      "category": "other",
+      "reasonBeyondReturnedCategoryNotInvented": true,
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalSHA256": "c15b41b477671defd14f0c576af6120d116e4c697d081b1e7e867f4da08caf3d",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "c15b41b477671defd14f0c576af6120d116e4c697d081b1e7e867f4da08caf3d",
+        "status": "accepted_closest",
+        "reviewer": "lot4_official_retry independent from original A/B producers"
+      },
+      "producerTrace": "original-a/blocked.json"
+    },
+    {
+      "producer": "original-a",
+      "uid": "core__laughing_octopus",
+      "id": "tuxedo",
+      "requestId": "825c67f9-eeb8-43fe-8fa9-8a3fb67e22bc",
+      "stage": "output",
+      "category": "other",
+      "reasonBeyondReturnedCategoryNotInvented": true,
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalSHA256": "4e42e56d80bd4e5a87898332478784db12e329141a402bc20cb0a68b5c9cf359",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "4e42e56d80bd4e5a87898332478784db12e329141a402bc20cb0a68b5c9cf359",
+        "status": "accepted_closest",
+        "reviewer": "lot4_official_retry independent from original A/B producers"
+      },
+      "producerTrace": "original-a/blocked.json"
+    },
+    {
+      "producer": "original-a",
+      "uid": "core__screaming_mantis",
+      "id": "cyborg",
+      "requestId": "ac2ce0fb-23e7-41d1-96c8-f323b87ce893",
+      "stage": "output",
+      "category": "other",
+      "reasonBeyondReturnedCategoryNotInvented": true,
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalSHA256": "da4a4af351120d8b7082204a92d5d9158a64aa555c565f5537bb112446c60345",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "da4a4af351120d8b7082204a92d5d9158a64aa555c565f5537bb112446c60345",
+        "status": "accepted_closest",
+        "reviewer": "lot4_official_retry independent from original A/B producers"
+      },
+      "producerTrace": "original-a/blocked.json"
+    },
+    {
+      "producer": "original-a",
+      "uid": "core__screaming_mantis",
+      "id": "survive",
+      "requestId": "d3d1b7b9-0096-4547-b530-1d5363a0b263",
+      "stage": "output",
+      "category": "other",
+      "reasonBeyondReturnedCategoryNotInvented": true,
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalSHA256": "87237701afe356333dfa6a43d13c16264935775be36b9bc299b9b7a5a839ebc6",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "87237701afe356333dfa6a43d13c16264935775be36b9bc299b9b7a5a839ebc6",
+        "status": "accepted_closest",
+        "reviewer": "lot4_official_retry independent from original A/B producers"
+      },
+      "producerTrace": "original-a/blocked.json"
+    },
+    {
+      "producer": "original-b",
+      "uid": "core__raven",
+      "id": "survive",
+      "requestId": "69635f5f-df08-4c02-aeb2-4a1693f50c93",
+      "returnedReason": "moderation_blocked, input stage, violence",
+      "operation": "ImageGen tiny central M61 prop axle/hub visual correction",
+      "currentStatus": "resolved-final-source-independent-accepted",
+      "activeModelRefusal": false,
+      "finalFile": "assets/lot4-20261203/original-b/core__raven--survive.png",
+      "finalSHA256": "b1c8ee230d896356d630989fa280ce5ac43c7a0f024a05bda7cdd8a4132139c2",
+      "independentAcceptance": {
+        "report": "integration/root-art-review.json",
+        "sha256": "b1c8ee230d896356d630989fa280ce5ac43c7a0f024a05bda7cdd8a4132139c2",
+        "status": "accepted_closest",
+        "reviewer": "armor_peer independent physical native-art/reference reviewer (Vulcan Raven follow-up)"
+      },
+      "producerTrace": "original-b/quality-corrections.json:modelGenerationRefusalsInThisGroup"
+    }
+  ],
+  "counts": {
+    "ownedOfficialCostumes": 10,
+    "ownedOfficialCurrentPassModelRefusalEvents": 2,
+    "historicalSnowGaKoKnownPreviousRefusalIds": 4,
+    "currentPassOriginalAModelRefusalEvents": 5,
+    "currentPassOriginalBModelRefusalEvents": 1,
+    "currentPassOriginalCModelRefusalEvents": 0,
+    "currentPassKnownModelRefusalEventsIncludingOneUnattributedBatch": 8,
+    "unresolvedOwnedOfficialModelRefusals": 0,
+    "unresolvedKnownCurrentPassModelRefusals": 0,
+    "currentRegistrationModuleCostumes": 128
+  },
+  "qualityCorrectionsSeparateFromModelRefusals": [
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-snow",
+      "kind": "art-quality-correction-NOT-model-refusal",
+      "oldRawGeneration": "exec-118e1206-6974-4a42-8c20-a7461062e0bb.png",
+      "finding": "Holster was waist-high instead of on right thigh; left chest pouches and lower right calf strap simplified. Superseded, not a public asset.",
+      "acceptedFinalSource": {
+        "uid": "core__snake",
+        "id": "mgs3-camo-snow",
+        "file": "assets/lot4-20261203/official/snake-snow.png",
+        "sha256": "20305b90e2d0f6084b3f97fab9270486cd6c51e570d6fcc7b14d0582c7069df4",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "20305b90e2d0f6084b3f97fab9270486cd6c51e570d6fcc7b14d0582c7069df4",
+          "status": "accepted_closest",
+          "reviewer": "root physical source/output comparison"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-mariachi-uniform",
+      "kind": "art-quality-correction-NOT-model-refusal",
+      "oldRawGeneration": "exec-67fd7567-8434-45e7-b008-269ab49a0bc0.png",
+      "finding": "Both poses pointed left, not admitted.",
+      "acceptedFinalSource": {
+        "uid": "core__raiden",
+        "id": "mgr-mariachi-uniform",
+        "file": "assets/lot4-20261203/official/raiden-mariachi.png",
+        "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+          "status": "accepted_closest",
+          "reviewer": "lot4_original_b, independent of official producer"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-mariachi-uniform",
+      "kind": "art-quality-correction-NOT-model-refusal",
+      "oldRawGeneration": "exec-a9b8c908-d052-47be-b798-58c29e6a1829.png",
+      "finding": "Left stance too wide and feet not on same practical floor baseline; superseded through ImageGen, not admitted.",
+      "acceptedFinalSource": {
+        "uid": "core__raiden",
+        "id": "mgr-mariachi-uniform",
+        "file": "assets/lot4-20261203/official/raiden-mariachi.png",
+        "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+        "nativeDimensions": [
+          1536,
+          1024
+        ],
+        "sourcePixelsUnchanged": true,
+        "independentAcceptance": {
+          "report": "integration/root-art-review.json",
+          "sha256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+          "status": "accepted_closest",
+          "reviewer": "lot4_original_b, independent of official producer"
+        },
+        "registeredInCurrentModule": true,
+        "registrationModule": "public/cqc/src/cqc-lot4-static-costumes-20261203.js"
+      }
+    }
+  ],
+  "otherQualityEvidencePointers": [
+    "original-a/quality-corrections.json",
+    "original-b/quality-corrections.json",
+    "original-c/quality-corrections.json",
+    "integration/independent-original-art-review.json",
+    "integration/armor-independent-peer-review.json",
+    "integration/raven-independent-peer-review.json",
+    "integration/peer-review-a-of-b-raven-final.json"
+  ],
+  "resolutionScope": "Source files, exact SHA, independent art acceptance and actual current-module registration are verified here. Root owns final128 runtime QA/publication; no unseen test outcome is invented.",
+  "uhd4KResourceLimitSeparate": {
+    "kind": "resource-budget-preflight-limit-NOT-model-refusal-and-NOT-quality-rejection",
+    "status": "4K-production-not-delivered",
+    "source": "Root checkpoint instruction2026-12-03 distinguishes blocked4K budget from model refusals. Native source dimensions retained in handoffs.",
+    "exactBudgetAmountOrToolRequestIdNotReconstructed": true,
+    "generated4KAssetClaimed": false,
+    "sourceUpscaledOrEditedToPretend4K": false
+  },
+  "frozenAtUTC": "2026-12-03T15:12:36.985422+00:00",
+  "frozenCheckpoint": true,
+  "rootCheckpointOutcomeReported": {
+    "source": "Direct parent /root message on 2026-12-03",
+    "costumes": 128,
+    "status": "Parent reports compiled admission and both-side runtime tests passed, including three compiled paths, ShadowOps and mobile. This ledger verifies sources and registration; final runtime reports remain root-owned."
+  }
+}

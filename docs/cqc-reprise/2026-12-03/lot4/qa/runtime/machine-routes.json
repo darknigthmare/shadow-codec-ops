@@ -1,0 +1,3946 @@
+{
+  "schema": "cqc.lot4-actual-machine-routes/1",
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "ray_mgs2_prototype",
+      "status": "PASS",
+      "rig": "ray_mgs2_prototype_ps2_2001",
+      "definition": {
+        "name": "RAY — PROTOTYPE DES MARINES",
+        "simulation": true,
+        "canonicalCombatReproduction": false
+      },
+      "pilot": {
+        "resolved": "core__raiden_mgs2",
+        "status": {
+          "installed": true,
+          "rejected": [],
+          "pending": null,
+          "metrics": {
+            "drawn": 174,
+            "pendingDraws": 62,
+            "unsupportedDraws": 0,
+            "gateRequests": 1,
+            "gateFailures": 0,
+            "byUID": {
+              "core__raiden_mgs2": 164,
+              "core__snake_mg1": 3,
+              "core__snake_mg2": 2,
+              "core__solid": 4,
+              "core__snake": 1
+            },
+            "byAction": {
+              "idle": 174
+            },
+            "calibratedDraws": 236,
+            "fallbackDraws": 0,
+            "calibrationByUID": {
+              "core__snake_mg1": {
+                "right": {
+                  "scale": 0.9118874972533508,
+                  "xOffset": -4.268334146341464,
+                  "yOffset": 0.000019512195102202544,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__snake_mg2": {
+                "right": {
+                  "scale": 0.9020970656190782,
+                  "xOffset": -3.731609538784065,
+                  "yOffset": 0.000036072676465144774,
+                  "uprightArenaUnits": 197.77777777777777,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.78,
+                  "heightEvidence": "official-primary-directly-observed",
+                  "heightSources": [
+                    "https://www.konami.com/mg/archive/mg2/chara.html"
+                  ],
+                  "heightScope": "Solid Snake MG2 only; Konami profile178cm, source pose and boots remain visual approximations.",
+                  "canonicalHeightRecordCertified": true,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__solid": {
+                "right": {
+                  "scale": 0.9090909090909092,
+                  "xOffset": 0.3526724802752583,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 202.22222222222223,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.82,
+                  "heightEvidence": "official-primary-directly-observed",
+                  "heightSources": [
+                    "https://www.konami.com/mg/archive/mgs/character/ch01.html",
+                    "https://www.konami.com/mg/archive/mgs/character/images/ch01_status.gif"
+                  ],
+                  "heightScope": "Solid Snake MGS1 only; original Konami status GIF182cm.",
+                  "canonicalHeightRecordCertified": true,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__raiden_mgs2": {
+                "right": {
+                  "scale": 0.8720568082720817,
+                  "xOffset": -1.7724932080734375,
+                  "yOffset": -0.5730659025788031,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__snake": {
+                "right": {
+                  "scale": 0.9142561983471073,
+                  "xOffset": 0.6030701754385855,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__snake_mpo": {
+                "right": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_pw": {
+                "right": {
+                  "scale": 0.9082125603864735,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 208.88888888888889,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.88,
+                  "heightEvidence": "secondary-community-transcription-of-official-profile",
+                  "heightSources": [
+                    "https://mgcvt.com/character/c74"
+                  ],
+                  "heightScope": "Big Boss Peace Walker only; existing secondary188cm citation, current fetch403. Never applied to other Big Boss eras.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_gb": {
+                "left": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__venom": {
+                "right": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__raiden": {
+                "right": {
+                  "scale": 0.9090909090909091,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_acid": {
+                "right": {
+                  "scale": 0.8695652173913044,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_acid2": {
+                "right": {
+                  "scale": 0.9090909090909091,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__old_snake": {
+                "right": {
+                  "scale": 0.8695652173913044,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.8,
+                  "heightEvidence": "secondary-community-transcription-of-in-game-profile",
+                  "heightSources": [
+                    "https://mgcvt.com/character/c55"
+                  ],
+                  "heightScope": "Old Snake MGS4 only; secondary transcription of ACT1 MkII DATA PROFILE180cm.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "archive__snake_tts": {
+                "right": {
+                  "scale": 0.8888888888888887,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              }
+            }
+          },
+          "statureHeightRecords": {
+            "core__snake_mg2": {
+              "metres": 1.78,
+              "evidence": "official-primary-directly-observed",
+              "sources": [
+                "https://www.konami.com/mg/archive/mg2/chara.html"
+              ],
+              "scope": "Solid Snake MG2 only; Konami profile178cm, source pose and boots remain visual approximations."
+            },
+            "core__solid": {
+              "metres": 1.82,
+              "evidence": "official-primary-directly-observed",
+              "sources": [
+                "https://www.konami.com/mg/archive/mgs/character/ch01.html",
+                "https://www.konami.com/mg/archive/mgs/character/images/ch01_status.gif"
+              ],
+              "scope": "Solid Snake MGS1 only; original Konami status GIF182cm."
+            },
+            "core__snake_pw": {
+              "metres": 1.88,
+              "evidence": "secondary-community-transcription-of-official-profile",
+              "sources": [
+                "https://mgcvt.com/character/c74"
+              ],
+              "scope": "Big Boss Peace Walker only; existing secondary188cm citation, current fetch403. Never applied to other Big Boss eras."
+            },
+            "core__old_snake": {
+              "metres": 1.8,
+              "evidence": "secondary-community-transcription-of-in-game-profile",
+              "sources": [
+                "https://mgcvt.com/character/c55"
+              ],
+              "scope": "Old Snake MGS4 only; secondary transcription of ACT1 MkII DATA PROFILE180cm."
+            }
+          },
+          "humanComparisonReference": {
+            "metres": 1.8,
+            "arenaUnits": 200
+          },
+          "catalogUIDs": [
+            "core__snake_mg1",
+            "core__snake_mg2",
+            "core__solid",
+            "core__snake_mgs2",
+            "core__raiden_mgs2",
+            "core__snake",
+            "core__snake_mpo",
+            "core__snake_pw",
+            "core__snake_gz",
+            "core__venom",
+            "core__snake_gb",
+            "core__snake_acid",
+            "core__snake_acid2",
+            "core__raiden",
+            "core__old_snake",
+            "archive__snake_tts"
+          ],
+          "physicalActorChanged": false,
+          "sourcePixelsChanged": false,
+          "rawCatalogueChanged": false,
+          "r00": {
+            "installed": true,
+            "uid": "core__raiden",
+            "costume": "mgr_r00_standard",
+            "pending": null,
+            "metrics": {
+              "drawn": 0,
+              "pendingDraws": 2,
+              "gateRequests": 0,
+              "gateFailures": 0,
+              "byAction": {},
+              "last": null
+            },
+            "physicalPoseAliases": {
+              "jump": "walk-A",
+              "hit": "guard",
+              "reload": "crouch-recovery"
+            },
+            "physicalActorChanged": false,
+            "sourcePixelsChanged": false,
+            "otherIncarnationsChanged": false
+          }
+        }
+      },
+      "rigCatalogueCount": 56,
+      "nativePins": [
+        {
+          "id": "ray-core",
+          "file": "assets/lot4-20261203/machines/ray-core.png",
+          "bytes": 1964989,
+          "sha256": "9bef88c9f8f10d8242ec0c6901a1224476043420e2f11d9f0b9b89f3cae083eb",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "id": "ray-legs",
+          "file": "assets/lot4-20261203/machines/ray-legs.png",
+          "bytes": 1523575,
+          "sha256": "55c55309434ac67c26b0abe00a14ccf8f5f093201b018f28ae81738c41cb240d",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "id": "ray-arms",
+          "file": "assets/lot4-20261203/machines/ray-arms.png",
+          "bytes": 1761529,
+          "sha256": "d7752f93f513f067f6b256de885020e3ac2d2b87621b3c5fe7e450b4e7aa91fd",
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "binding": {
+        "id": "ray_mgs2_prototype",
+        "titleID": "mgs2",
+        "stageID": "p18_mgs2_tanker_cale",
+        "name": "TANKER — CALE 3",
+        "simulation": true
+      },
+      "before": {
+        "tick": 124,
+        "status": "fight",
+        "player": {
+          "x": 300,
+          "y": 598,
+          "hp": 10000
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            1.0009779669792327,
+            0,
+            0,
+            1.0009779669792327,
+            872.3164586089857,
+            597.0390611517
+          ],
+          "bounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "framingBounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "machineId": "ray_mgs2_prototype_ps2_2001",
+          "scale": 1.0009779669792327,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734687,
+          "floorY": 597.9999999999999,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 250.00000000000006,
+            "bottom": 598.0000000000001
+          },
+          "geometry": {
+            "basis": [
+              1.0009779669792327,
+              0,
+              0,
+              1.0009779669792327,
+              872.3164586089857,
+              597.0390611517
+            ],
+            "bounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "framingBounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "machineId": "ray_mgs2_prototype_ps2_2001",
+            "scale": 1.0009779669792327,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [
+          {
+            "kind": "beam",
+            "age": 10,
+            "warn": 55,
+            "active": 18,
+            "from": {
+              "x": 774.0137957511556,
+              "y": 304.61616324038437
+            },
+            "x": 257.1475178372041,
+            "y": 362.43701348578463,
+            "nativeWeaponAxis": true,
+            "nativeSourcePart": "head",
+            "vector": {
+              "x": 774.0137957511556,
+              "y": 304.61616324038437,
+              "part": "head",
+              "base": {
+                "x": 857.660169654708,
+                "y": 295.2588020316633
+              },
+              "tip": {
+                "x": 774.0137957511556,
+                "y": 304.61616324038437
+              },
+              "angle": 3.0301877339564167,
+              "axisNative": {
+                "part": "head",
+                "jointPart": "head",
+                "baseNativeXY": [
+                  1210,
+                  267
+                ],
+                "tipNativeXY": [
+                  790,
+                  286
+                ],
+                "minDegrees": -20,
+                "maxDegrees": 24,
+                "channel": "lot4Aim",
+                "qualification": "visible native source bore, authored2D hinge limits"
+              },
+              "axisVisible": true,
+              "motionPhase": "windup"
+            }
+          }
+        ],
+        "pose": {
+          "frame": 124,
+          "action": "guard",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": -0.7355020192096992,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": 1.205704937575348,
+            "bodyRoll": 0,
+            "terminalPulse": -0.0830894028174964,
+            "podCapLift": 0,
+            "rotorSpin": 2232,
+            "airTilt": 0.8038032917168986,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": -2.9595375622464313,
+            "arm0Bend": 2.0334257261768562,
+            "arm1Swing": 1.9179963987591506,
+            "arm1Bend": -0.7573807848847793,
+            "arm2Swing": 1.0229515411462087,
+            "arm2Bend": -2.851854895163792,
+            "weaponBrace": 0.08715251690458302,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "weaponAimDegrees": -3.7928457442037247,
+            "lot4Aim": 3.7928457442037247,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": 1.3417312340146146,
+            "lot4Tail1": 0.39576361317947706,
+            "lot4Tail2": -1.3153003776019943,
+            "lot4WingNear": 0.6904694167617368,
+            "lot4WingFar": -0.5425116845985075,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "ray_mgs2_prototype_ps2_2001",
+          "motionPhase": "windup",
+          "motionEvent": {
+            "kind": "beam",
+            "sources": [
+              1
+            ],
+            "age": 10,
+            "warn": 55,
+            "active": 18,
+            "x": 257.1475178372041,
+            "y": 362.43701348578463,
+            "w": 174,
+            "from": {
+              "x": 774.0137957511556,
+              "y": 304.61616324038437
+            },
+            "hit": false,
+            "revision": 0,
+            "aimTarget": [
+              300,
+              516
+            ],
+            "aimAngle": 2.7091744333134242,
+            "aimDistance": 520.0903767305479,
+            "recovery": 18,
+            "nativeSourcePart": "head",
+            "nativeWeaponAxis": true
+          },
+          "motionState": {
+            "def": {
+              "id": "ray_mgs2_prototype",
+              "name": "RAY — PROTOTYPE DES MARINES",
+              "ep": "METAL GEAR SOLID 2",
+              "hero": "RAIDEN",
+              "family": "arsenal",
+              "type": "raymass",
+              "color": "#82919c",
+              "accent": "#c5e3ee",
+              "hp": 5500,
+              "time": 210,
+              "stage": "CALE3 — SIMULATION",
+              "summary": "Prototype piloté à queue segmentée. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "arsenal",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "GENOU",
+                  "x": -104,
+                  "y": -105,
+                  "hp": 2200,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "MASQUE",
+                  "x": -24,
+                  "y": -273,
+                  "hp": 3300,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Genou → masque, trois vagues",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 124,
+            "acc": 7.73333333631323,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 3700564583,
+            "timer": 12476,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              2200,
+              3300
+            ],
+            "max": [
+              2200,
+              3300
+            ],
+            "player": {
+              "x": 300,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 10000,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 139,
+              "pattern": 1,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [
+              {
+                "kind": "beam",
+                "sources": [
+                  1
+                ],
+                "age": 10,
+                "warn": 55,
+                "active": 18,
+                "x": 257.1475178372041,
+                "y": 362.43701348578463,
+                "w": 174,
+                "from": {
+                  "x": 774.0137957511556,
+                  "y": 304.61616324038437
+                },
+                "hit": false,
+                "revision": 0,
+                "aimTarget": [
+                  300,
+                  516
+                ],
+                "aimAngle": 2.7091744333134242,
+                "aimDistance": 520.0903767305479,
+                "recovery": 18,
+                "nativeSourcePart": "head",
+                "nativeWeaponAxis": true
+              }
+            ],
+            "bullets": [],
+            "fx": [],
+            "notices": [
+              {
+                "text": "Genou → masque, trois vagues",
+                "t": 26
+              }
+            ],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 0,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "beam",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            2200,
+            3300
+          ],
+          "machineMotion": {
+            "travelX": 871.4641954022987,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "machineAim": {
+            "targetRig": [
+              -614.3980695477246,
+              -234.3918389058969
+            ],
+            "lockedTargetRig": [
+              -571.7572988505746,
+              -80.95988505747134
+            ],
+            "kind": "beam",
+            "locked": true,
+            "angle": 3.0301877339564163,
+            "axis": {
+              "part": "head",
+              "jointPart": "head",
+              "baseNativeXY": [
+                1210,
+                267
+              ],
+              "tipNativeXY": [
+                790,
+                286
+              ],
+              "minDegrees": -20,
+              "maxDegrees": 24,
+              "channel": "lot4Aim",
+              "qualification": "visible native source bore, authored2D hinge limits"
+            },
+            "phase": "windup",
+            "servo": 0.20464613072877538
+          },
+          "lot4Motion": {
+            "sourceClock": 124,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 185,
+          "foregrounds": 185,
+          "loading": 80,
+          "last": {
+            "machineID": "ray_mgs2_prototype",
+            "stageID": "p18_mgs2_tanker_cale",
+            "titleID": "mgs2",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 2.066666666666667,
+            "motion": true
+          }
+        },
+        "enemyBullets": []
+      },
+      "after": {
+        "tick": 218,
+        "status": "fight",
+        "player": {
+          "x": 547.5,
+          "y": 598,
+          "hp": 9280
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            1.0009779669792327,
+            0,
+            0,
+            1.0009779669792327,
+            872.3164586089857,
+            597.0390611517
+          ],
+          "bounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "framingBounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "machineId": "ray_mgs2_prototype_ps2_2001",
+          "scale": 1.0009779669792327,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734687,
+          "floorY": 597.9999999999999,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 250.00000000000006,
+            "bottom": 598.0000000000001
+          },
+          "geometry": {
+            "basis": [
+              1.0009779669792327,
+              0,
+              0,
+              1.0009779669792327,
+              872.3164586089857,
+              597.0390611517
+            ],
+            "bounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "framingBounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "machineId": "ray_mgs2_prototype_ps2_2001",
+            "scale": 1.0009779669792327,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [],
+        "pose": {
+          "frame": 218,
+          "action": "idle",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": 0.6387054784968965,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": -2.9895199035900957,
+            "bodyRoll": 0,
+            "terminalPulse": -0.9954362533063774,
+            "podCapLift": 0,
+            "rotorSpin": 3924,
+            "airTilt": -1.9930132690600637,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": 2.089361935924313,
+            "arm0Bend": 1.2993919911810883,
+            "arm1Swing": 0.8035146713618444,
+            "arm1Bend": -1.5732675228692936,
+            "arm2Swing": -2.9006644395760413,
+            "arm2Bend": -2.9994721318885587,
+            "weaponBrace": 0,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "lot4Aim": 0,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": -1.1984809512255663,
+            "lot4Tail1": -2.095091008478532,
+            "lot4Tail2": -2.067280276694878,
+            "lot4WingNear": 0.06263099078731567,
+            "lot4WingFar": -0.049210064190033743,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "ray_mgs2_prototype_ps2_2001",
+          "motionPhase": "idle",
+          "motionEvent": null,
+          "motionState": {
+            "def": {
+              "id": "ray_mgs2_prototype",
+              "name": "RAY — PROTOTYPE DES MARINES",
+              "ep": "METAL GEAR SOLID 2",
+              "hero": "RAIDEN",
+              "family": "arsenal",
+              "type": "raymass",
+              "color": "#82919c",
+              "accent": "#c5e3ee",
+              "hp": 5500,
+              "time": 210,
+              "stage": "CALE3 — SIMULATION",
+              "summary": "Prototype piloté à queue segmentée. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "arsenal",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "GENOU",
+                  "x": -104,
+                  "y": -105,
+                  "hp": 2200,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "MASQUE",
+                  "x": -24,
+                  "y": -273,
+                  "hp": 3300,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Genou → masque, trois vagues",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 218,
+            "acc": 7.666666669646784,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 3700564583,
+            "timer": 12382,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              2200,
+              3300
+            ],
+            "max": [
+              2200,
+              3300
+            ],
+            "player": {
+              "x": 547.5,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 9280,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 45,
+              "pattern": 1,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [],
+            "bullets": [],
+            "fx": [],
+            "notices": [],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 720,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "beam",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            2200,
+            3300
+          ],
+          "machineMotion": {
+            "travelX": 871.4641954022987,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "lot4Motion": {
+            "sourceClock": 218,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 261,
+          "foregrounds": 261,
+          "loading": 86,
+          "last": {
+            "machineID": "ray_mgs2_prototype",
+            "stageID": "p18_mgs2_tanker_cale",
+            "titleID": "mgs2",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 3.6333333333333333,
+            "motion": true
+          }
+        },
+        "enemyBullets": []
+      },
+      "later": {
+        "tick": 378,
+        "status": "fight",
+        "player": {
+          "x": 547.5,
+          "y": 598,
+          "hp": 9280
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            1.0009779669792327,
+            0,
+            0,
+            1.0009779669792327,
+            872.3164586089857,
+            597.0390611517
+          ],
+          "bounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "framingBounds": {
+            "left": 695.9841799459241,
+            "top": 250.00000000000006,
+            "right": 1148.015820054076,
+            "bottom": 598.0000000000001,
+            "width": 452.03164010815175,
+            "height": 348
+          },
+          "machineId": "ray_mgs2_prototype_ps2_2001",
+          "scale": 1.0009779669792327,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734687,
+          "floorY": 597.9999999999999,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 250.00000000000006,
+            "bottom": 598.0000000000001
+          },
+          "geometry": {
+            "basis": [
+              1.0009779669792327,
+              0,
+              0,
+              1.0009779669792327,
+              872.3164586089857,
+              597.0390611517
+            ],
+            "bounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "framingBounds": {
+              "left": 695.9841799459241,
+              "top": 250.00000000000006,
+              "right": 1148.015820054076,
+              "bottom": 598.0000000000001,
+              "width": 452.0316401081518,
+              "height": 348.00000000000006
+            },
+            "machineId": "ray_mgs2_prototype_ps2_2001",
+            "scale": 1.0009779669792327,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [],
+        "pose": {
+          "frame": 378,
+          "action": "idle",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": -0.4532166822781941,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": 2.685463869565129,
+            "bodyRoll": 0,
+            "terminalPulse": 0.05042268780681477,
+            "podCapLift": 0,
+            "rotorSpin": 6804,
+            "airTilt": 1.7903092463767527,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": 1.5360197970560603,
+            "arm0Bend": 2.9114730377059788,
+            "arm1Swing": -2.9998962788811063,
+            "arm1Bend": 2.181805704334796,
+            "arm2Swing": 1.4929521041374152,
+            "arm2Bend": -0.553803731689277,
+            "weaponBrace": 0,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "lot4Aim": 0,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": 0.8458978641723346,
+            "lot4Tail1": 1.9867014189778545,
+            "lot4Tail2": 2.404745400593092,
+            "lot4WingNear": -0.5856730300335352,
+            "lot4WingFar": 0.46017166645492064,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "ray_mgs2_prototype_ps2_2001",
+          "motionPhase": "idle",
+          "motionEvent": null,
+          "motionState": {
+            "def": {
+              "id": "ray_mgs2_prototype",
+              "name": "RAY — PROTOTYPE DES MARINES",
+              "ep": "METAL GEAR SOLID 2",
+              "hero": "RAIDEN",
+              "family": "arsenal",
+              "type": "raymass",
+              "color": "#82919c",
+              "accent": "#c5e3ee",
+              "hp": 5500,
+              "time": 210,
+              "stage": "CALE3 — SIMULATION",
+              "summary": "Prototype piloté à queue segmentée. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "arsenal",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "GENOU",
+                  "x": -104,
+                  "y": -105,
+                  "hp": 2200,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "MASQUE",
+                  "x": -24,
+                  "y": -273,
+                  "hp": 3300,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Genou → masque, trois vagues",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 378,
+            "acc": 7.500000002979,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 94289050,
+            "timer": 12222,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              2200,
+              3300
+            ],
+            "max": [
+              2200,
+              3300
+            ],
+            "player": {
+              "x": 547.5,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 9280,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 3,
+              "pattern": 2,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [],
+            "bullets": [],
+            "fx": [],
+            "notices": [],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 720,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "beam",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              },
+              {
+                "event": "telegraph",
+                "kind": "stomp",
+                "sources": [
+                  0
+                ],
+                "tick": 263
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            2200,
+            3300
+          ],
+          "machineMotion": {
+            "travelX": 871.4641954022987,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "lot4Motion": {
+            "sourceClock": 378,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 411,
+          "foregrounds": 411,
+          "loading": 101,
+          "last": {
+            "machineID": "ray_mgs2_prototype",
+            "stageID": "p18_mgs2_tanker_cale",
+            "titleID": "mgs2",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 6.3,
+            "motion": true
+          }
+        },
+        "enemyBullets": []
+      },
+      "technical": {
+        "parts": 14,
+        "joints": [
+          {
+            "part": "head",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "lower_jaw",
+            "parent": "head",
+            "error": 0
+          },
+          {
+            "part": "tail_root",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "tail_middle",
+            "parent": "tail_root",
+            "error": 0
+          },
+          {
+            "part": "tail_tip",
+            "parent": "tail_middle",
+            "error": 0
+          },
+          {
+            "part": "near_upper",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "near_lower",
+            "parent": "near_upper",
+            "error": 0
+          },
+          {
+            "part": "far_upper",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "far_lower",
+            "parent": "far_upper",
+            "error": 0
+          },
+          {
+            "part": "near_shoulder",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "near_wing",
+            "parent": "near_shoulder",
+            "error": 0
+          },
+          {
+            "part": "far_shoulder",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "far_wing",
+            "parent": "far_shoulder",
+            "error": 0
+          }
+        ],
+        "missingJoints": [],
+        "poseFrame": 250,
+        "channels": {
+          "idleBreath": 0.9893582466233818,
+          "weaponRecoil": 0,
+          "weaponAim": 0,
+          "cameraSweep": -2.1166209767111757,
+          "bodyRoll": 0,
+          "terminalPulse": -0.06632189735120068,
+          "podCapLift": 0,
+          "rotorSpin": 4500,
+          "airTilt": -1.4110806511407838,
+          "collapse": 0,
+          "nearSwing": 0,
+          "nearKnee": 0,
+          "nearFoot": 0,
+          "nearLift": 0,
+          "nearDamage": 0,
+          "farSwing": 0,
+          "farKnee": 0,
+          "farFoot": 0,
+          "farLift": 0,
+          "farDamage": 0,
+          "front_nearSwing": 0,
+          "front_nearKnee": 0,
+          "front_nearFoot": 0,
+          "front_nearLift": 0,
+          "front_nearDamage": 0,
+          "front_farSwing": 0,
+          "front_farKnee": 0,
+          "front_farFoot": 0,
+          "front_farLift": 0,
+          "front_farDamage": 0,
+          "rear_nearSwing": 0,
+          "rear_nearKnee": 0,
+          "rear_nearFoot": 0,
+          "rear_nearLift": 0,
+          "rear_nearDamage": 0,
+          "rear_farSwing": 0,
+          "rear_farKnee": 0,
+          "rear_farFoot": 0,
+          "rear_farLift": 0,
+          "rear_farDamage": 0,
+          "middle_nearSwing": 0,
+          "middle_nearKnee": 0,
+          "middle_nearFoot": 0,
+          "middle_nearLift": 0,
+          "middle_nearDamage": 0,
+          "middle_farSwing": 0,
+          "middle_farKnee": 0,
+          "middle_farFoot": 0,
+          "middle_farLift": 0,
+          "middle_farDamage": 0,
+          "arm0Swing": -1.4615235373815285,
+          "arm0Bend": -2.9268780164044728,
+          "arm1Swing": -1.5236897711718662,
+          "arm1Bend": -1.0274418554088376,
+          "arm2Swing": 2.999981228571062,
+          "arm2Bend": 1.8166196091588032,
+          "weaponBrace": 0,
+          "weaponRecoilImpulse": 0,
+          "weaponRecovery": 0,
+          "jawOpen": 0,
+          "shieldOpen": 0,
+          "bladeLift": 0,
+          "radomeDetachFrames": 0,
+          "nearKneeStagger": 0,
+          "farKneeStagger": 0,
+          "farLegDisabled": 0,
+          "nearLegDisabled": 0,
+          "mgdFarFoldUpper": 0,
+          "mgdNearFoldUpper": 0,
+          "ganderFold": 0,
+          "pwStomp": 0,
+          "pwCannonRecoil": 0,
+          "kodoqueNearEmitterOpacityDelta": 0,
+          "kodoqueFarEmitterOpacityDelta": 0,
+          "lot4Aim": 0,
+          "lot4Jaw": 0,
+          "lot4Cockpit": 0,
+          "lot4RecoilX": 0,
+          "lot4RecoilY": 0,
+          "lot4Tail0": -1.6618012000306648,
+          "lot4Tail1": -1.8352073500509472,
+          "lot4Tail2": -0.8748697319921132,
+          "lot4WingNear": -0.24554825938273386,
+          "lot4WingFar": 0.19293077522929092,
+          "lot4NearUpper": 0,
+          "lot4NearLower": 0,
+          "lot4NearFoot": 0,
+          "lot4FarUpper": 0,
+          "lot4FarLower": 0,
+          "lot4FarFoot": 0
+        }
+      },
+      "screenshots": {
+        "windup": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-ray_mgs2_prototype-windup.png",
+          "sha256": "3472e53891a4aafeb38ebb7d12acc3d4e0dfa8dee74b8f77b0bda9676941ebaa"
+        },
+        "moved": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-ray_mgs2_prototype-after-player-move.png",
+          "sha256": "dc582097f6499fb320fc17d43874ad3242527bf37a1be6936fac5092c73b0585"
+        },
+        "motion": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-ray_mgs2_prototype-later-motion.png",
+          "sha256": "f428a276ff863d435f9cc98b1304e4a774fb97d690765e4830322a20e81d79f3"
+        }
+      },
+      "worldAnchorStable": true,
+      "keyboardMovementVerified": true,
+      "weaponNativeAxisVerified": true,
+      "scaleQualification": "authored framing; canonical dimensions unverified"
+    },
+    {
+      "id": "rex_tts",
+      "status": "PASS",
+      "rig": "rex_tts_gc_2004",
+      "definition": {
+        "name": "REX — THE TWIN SNAKES",
+        "simulation": true,
+        "canonicalCombatReproduction": false
+      },
+      "pilot": {
+        "resolved": "archive__snake_tts",
+        "status": {
+          "installed": true,
+          "rejected": [],
+          "pending": null,
+          "metrics": {
+            "drawn": 139,
+            "pendingDraws": 80,
+            "unsupportedDraws": 0,
+            "gateRequests": 1,
+            "gateFailures": 0,
+            "byUID": {
+              "core__raiden_mgs2": 7,
+              "core__snake_mg1": 3,
+              "core__snake_mg2": 2,
+              "core__solid": 4,
+              "archive__snake_tts": 123
+            },
+            "byAction": {
+              "idle": 139
+            },
+            "calibratedDraws": 219,
+            "fallbackDraws": 0,
+            "calibrationByUID": {
+              "core__snake_mg1": {
+                "right": {
+                  "scale": 0.9118874972533508,
+                  "xOffset": -4.268334146341464,
+                  "yOffset": 0.000019512195102202544,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__snake_mg2": {
+                "right": {
+                  "scale": 0.9020970656190782,
+                  "xOffset": -3.731609538784065,
+                  "yOffset": 0.000036072676465144774,
+                  "uprightArenaUnits": 197.77777777777777,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.78,
+                  "heightEvidence": "official-primary-directly-observed",
+                  "heightSources": [
+                    "https://www.konami.com/mg/archive/mg2/chara.html"
+                  ],
+                  "heightScope": "Solid Snake MG2 only; Konami profile178cm, source pose and boots remain visual approximations.",
+                  "canonicalHeightRecordCertified": true,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__solid": {
+                "right": {
+                  "scale": 0.9090909090909092,
+                  "xOffset": 0.3526724802752583,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 202.22222222222223,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.82,
+                  "heightEvidence": "official-primary-directly-observed",
+                  "heightSources": [
+                    "https://www.konami.com/mg/archive/mgs/character/ch01.html",
+                    "https://www.konami.com/mg/archive/mgs/character/images/ch01_status.gif"
+                  ],
+                  "heightScope": "Solid Snake MGS1 only; original Konami status GIF182cm.",
+                  "canonicalHeightRecordCertified": true,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__raiden_mgs2": {
+                "right": {
+                  "scale": 0.8720568082720817,
+                  "xOffset": -1.7724932080734375,
+                  "yOffset": -0.5730659025788031,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              },
+              "core__snake": {
+                "right": {
+                  "scale": 0.909090909090909,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_mpo": {
+                "right": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_pw": {
+                "right": {
+                  "scale": 0.9082125603864735,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 208.88888888888889,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.88,
+                  "heightEvidence": "secondary-community-transcription-of-official-profile",
+                  "heightSources": [
+                    "https://mgcvt.com/character/c74"
+                  ],
+                  "heightScope": "Big Boss Peace Walker only; existing secondary188cm citation, current fetch403. Never applied to other Big Boss eras.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_gb": {
+                "left": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__venom": {
+                "right": {
+                  "scale": 0.8695652173913043,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__raiden": {
+                "right": {
+                  "scale": 0.9090909090909091,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_acid": {
+                "right": {
+                  "scale": 0.8695652173913044,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__snake_acid2": {
+                "right": {
+                  "scale": 0.9090909090909091,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "core__old_snake": {
+                "right": {
+                  "scale": 0.8695652173913044,
+                  "xOffset": 0,
+                  "yOffset": 0,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": 1.8,
+                  "heightEvidence": "secondary-community-transcription-of-in-game-profile",
+                  "heightSources": [
+                    "https://mgcvt.com/character/c55"
+                  ],
+                  "heightScope": "Old Snake MGS4 only; secondary transcription of ACT1 MkII DATA PROFILE180cm.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "source-standing-height"
+                }
+              },
+              "archive__snake_tts": {
+                "right": {
+                  "scale": 0.8992549400712666,
+                  "xOffset": -3.790085131195343,
+                  "yOffset": -0.00006297376094343316,
+                  "uprightArenaUnits": 200,
+                  "referenceMetres": 1.8,
+                  "referenceArenaUnits": 200,
+                  "heightMetres": null,
+                  "heightEvidence": "historical-unattested-incarnation-comparison-reference",
+                  "heightSources": [],
+                  "heightScope": "No incarnation-specific height source; retain200 arena units for the1.8m comparison reference.",
+                  "canonicalHeightRecordCertified": false,
+                  "canonicalBodyHeightCertified": false,
+                  "calibrated": true,
+                  "measurement": "native-alpha-idle"
+                }
+              }
+            }
+          },
+          "statureHeightRecords": {
+            "core__snake_mg2": {
+              "metres": 1.78,
+              "evidence": "official-primary-directly-observed",
+              "sources": [
+                "https://www.konami.com/mg/archive/mg2/chara.html"
+              ],
+              "scope": "Solid Snake MG2 only; Konami profile178cm, source pose and boots remain visual approximations."
+            },
+            "core__solid": {
+              "metres": 1.82,
+              "evidence": "official-primary-directly-observed",
+              "sources": [
+                "https://www.konami.com/mg/archive/mgs/character/ch01.html",
+                "https://www.konami.com/mg/archive/mgs/character/images/ch01_status.gif"
+              ],
+              "scope": "Solid Snake MGS1 only; original Konami status GIF182cm."
+            },
+            "core__snake_pw": {
+              "metres": 1.88,
+              "evidence": "secondary-community-transcription-of-official-profile",
+              "sources": [
+                "https://mgcvt.com/character/c74"
+              ],
+              "scope": "Big Boss Peace Walker only; existing secondary188cm citation, current fetch403. Never applied to other Big Boss eras."
+            },
+            "core__old_snake": {
+              "metres": 1.8,
+              "evidence": "secondary-community-transcription-of-in-game-profile",
+              "sources": [
+                "https://mgcvt.com/character/c55"
+              ],
+              "scope": "Old Snake MGS4 only; secondary transcription of ACT1 MkII DATA PROFILE180cm."
+            }
+          },
+          "humanComparisonReference": {
+            "metres": 1.8,
+            "arenaUnits": 200
+          },
+          "catalogUIDs": [
+            "core__snake_mg1",
+            "core__snake_mg2",
+            "core__solid",
+            "core__snake_mgs2",
+            "core__raiden_mgs2",
+            "core__snake",
+            "core__snake_mpo",
+            "core__snake_pw",
+            "core__snake_gz",
+            "core__venom",
+            "core__snake_gb",
+            "core__snake_acid",
+            "core__snake_acid2",
+            "core__raiden",
+            "core__old_snake",
+            "archive__snake_tts"
+          ],
+          "physicalActorChanged": false,
+          "sourcePixelsChanged": false,
+          "rawCatalogueChanged": false,
+          "r00": {
+            "installed": true,
+            "uid": "core__raiden",
+            "costume": "mgr_r00_standard",
+            "pending": null,
+            "metrics": {
+              "drawn": 0,
+              "pendingDraws": 2,
+              "gateRequests": 0,
+              "gateFailures": 0,
+              "byAction": {},
+              "last": null
+            },
+            "physicalPoseAliases": {
+              "jump": "walk-A",
+              "hit": "guard",
+              "reload": "crouch-recovery"
+            },
+            "physicalActorChanged": false,
+            "sourcePixelsChanged": false,
+            "otherIncarnationsChanged": false
+          }
+        }
+      },
+      "rigCatalogueCount": 56,
+      "nativePins": [
+        {
+          "id": "rex-core",
+          "file": "assets/lot4-20261203/machines/rex-core.png",
+          "bytes": 1720198,
+          "sha256": "d372e2994a12fbdb1351d54b395af40e7967c3f10cb1e8fe892a8a0cd3af7651",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "id": "rex-legs",
+          "file": "assets/lot4-20261203/machines/rex-legs.png",
+          "bytes": 1789813,
+          "sha256": "1363ce828b0a3fb0e8d18a5eaa1d6709f0b3d0dbccefacefcf4914882e925738",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "id": "rex-equipment",
+          "file": "assets/lot4-20261203/machines/rex-equipment.png",
+          "bytes": 1682078,
+          "sha256": "ee29e32e035e16815dfafe01362365d3ac8839357760cf03f52069edf5d867cb",
+          "width": 1536,
+          "height": 1024
+        },
+        {
+          "id": "rex-open",
+          "file": "assets/lot4-20261203/machines/rex-open.png",
+          "bytes": 1622956,
+          "sha256": "0851cd9b06ffe7e8467083bd7ab2d98ebc8e2fa4bd003f0e34ba10b20cf1e15b",
+          "width": 1536,
+          "height": 1024
+        }
+      ],
+      "binding": {
+        "id": "rex_tts",
+        "titleID": "twin",
+        "stageID": "tts_rex_hangar",
+        "name": "VOIE DE RAVITAILLEMENT · ARÈNE REX",
+        "simulation": true
+      },
+      "before": {
+        "tick": 124,
+        "status": "fight",
+        "player": {
+          "x": 300,
+          "y": 598,
+          "hp": 10000
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            0.5948319599713081,
+            0,
+            0,
+            0.5948319599713081,
+            954.9566647422103,
+            595.9240364597001
+          ],
+          "bounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "framingBounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "machineId": "rex_tts_gc_2004",
+          "scale": 0.5948319599713081,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734693,
+          "floorY": 598,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 257.99999999999994,
+            "bottom": 598
+          },
+          "geometry": {
+            "basis": [
+              0.5948319599713081,
+              0,
+              0,
+              0.5948319599713081,
+              954.9566647422103,
+              595.9240364597001
+            ],
+            "bounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "framingBounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "machineId": "rex_tts_gc_2004",
+            "scale": 0.5948319599713081,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [
+          {
+            "kind": "volley",
+            "age": 10,
+            "warn": 40,
+            "active": 1,
+            "from": {
+              "x": 780.5797925857349,
+              "y": 302.503738441574
+            },
+            "x": 235.12014084532416,
+            "y": 248.87671195162534,
+            "nativeWeaponAxis": true,
+            "nativeSourcePart": "railgun_barrel",
+            "vector": {
+              "x": 780.5797925857349,
+              "y": 302.503738441574,
+              "part": "railgun_barrel",
+              "base": {
+                "x": 886.722261527603,
+                "y": 312.93916657176146
+              },
+              "tip": {
+                "x": 780.5797925857349,
+                "y": 302.503738441574
+              },
+              "angle": -3.0435923027284217,
+              "axisNative": {
+                "part": "railgun_barrel",
+                "jointPart": "railgun_breech",
+                "baseNativeXY": [
+                  1370,
+                  368
+                ],
+                "tipNativeXY": [
+                  690,
+                  140
+                ],
+                "minDegrees": -18,
+                "maxDegrees": 22,
+                "channel": "lot4Aim",
+                "qualification": "visible native source bore, authored2D hinge limits"
+              },
+              "axisVisible": true,
+              "motionPhase": "windup"
+            }
+          }
+        ],
+        "pose": {
+          "frame": 124,
+          "action": "guard",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": -0.7355020192096992,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": 1.205704937575348,
+            "bodyRoll": 0,
+            "terminalPulse": -0.0830894028174964,
+            "podCapLift": 0,
+            "rotorSpin": 2232,
+            "airTilt": 0.8038032917168986,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": -2.9595375622464313,
+            "arm0Bend": 2.0334257261768562,
+            "arm1Swing": 1.9179963987591506,
+            "arm1Bend": -0.7573807848847793,
+            "arm2Swing": 1.0229515411462087,
+            "arm2Bend": -2.851854895163792,
+            "weaponBrace": 0.15625,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "weaponAimDegrees": -12.920992980509324,
+            "lot4Aim": 12.920992980509324,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": 1.3417312340146146,
+            "lot4Tail1": 0.39576361317947706,
+            "lot4Tail2": -1.3153003776019943,
+            "lot4WingNear": 0.6904694167617368,
+            "lot4WingFar": -0.5425116845985075,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "rex_tts_gc_2004",
+          "motionPhase": "windup",
+          "motionEvent": {
+            "kind": "volley",
+            "sources": [
+              1
+            ],
+            "age": 10,
+            "warn": 40,
+            "active": 1,
+            "x": 235.12014084532416,
+            "y": 248.87671195162534,
+            "w": 174,
+            "from": {
+              "x": 780.5797925857349,
+              "y": 302.503738441574
+            },
+            "hit": false,
+            "revision": 0,
+            "aimTarget": [
+              300,
+              518
+            ],
+            "aimAngle": 2.6773053491445937,
+            "aimDistance": 548.0894905459544,
+            "recovery": 18,
+            "nativeSourcePart": "railgun_barrel",
+            "nativeWeaponAxis": true
+          },
+          "motionState": {
+            "def": {
+              "id": "rex_tts",
+              "name": "REX — THE TWIN SNAKES",
+              "ep": "THE TWIN SNAKES",
+              "hero": "SOLID SNAKE",
+              "family": "shadowmoses",
+              "type": "rex",
+              "color": "#778489",
+              "accent": "#c9d5d8",
+              "hp": 11200,
+              "time": 185,
+              "stage": "SHADOW MOSES — SIMULATION",
+              "summary": "Configuration de Shadow Moses. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "rexhangar",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "RADÔME",
+                  "x": 105,
+                  "y": -265,
+                  "hp": 4600,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "COCKPIT",
+                  "x": -72,
+                  "y": -228,
+                  "hp": 6600,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Radôme → cockpit cyclique",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 124,
+            "acc": 16.633333333333145,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 2635408201,
+            "timer": 10976,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              4600,
+              6600
+            ],
+            "max": [
+              4600,
+              6600
+            ],
+            "player": {
+              "x": 300,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 10000,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 130,
+              "pattern": 1,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [
+              {
+                "kind": "volley",
+                "sources": [
+                  1
+                ],
+                "age": 10,
+                "warn": 40,
+                "active": 1,
+                "x": 235.12014084532416,
+                "y": 248.87671195162534,
+                "w": 174,
+                "from": {
+                  "x": 780.5797925857349,
+                  "y": 302.503738441574
+                },
+                "hit": false,
+                "revision": 0,
+                "aimTarget": [
+                  300,
+                  518
+                ],
+                "aimAngle": 2.6773053491445937,
+                "aimDistance": 548.0894905459544,
+                "recovery": 18,
+                "nativeSourcePart": "railgun_barrel",
+                "nativeWeaponAxis": true
+              }
+            ],
+            "bullets": [],
+            "fx": [],
+            "notices": [
+              {
+                "text": "Radôme → cockpit cyclique",
+                "t": 26
+              }
+            ],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 0,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "volley",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            4600,
+            6600
+          ],
+          "machineMotion": {
+            "travelX": 1605.422588235294,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "machineAim": {
+            "targetRig": [
+              -1140.753698169426,
+              -576.614767272348
+            ],
+            "lockedTargetRig": [
+              -1101.0784705882352,
+              -131.00176470588232
+            ],
+            "kind": "volley",
+            "locked": true,
+            "angle": -3.0435923027284213,
+            "axis": {
+              "part": "railgun_barrel",
+              "jointPart": "railgun_breech",
+              "baseNativeXY": [
+                1370,
+                368
+              ],
+              "tipNativeXY": [
+                690,
+                140
+              ],
+              "minDegrees": -18,
+              "maxDegrees": 22,
+              "channel": "lot4Aim",
+              "qualification": "visible native source bore, authored2D hinge limits"
+            },
+            "phase": "windup",
+            "servo": 0.3520000000000001
+          },
+          "lot4Motion": {
+            "sourceClock": 124,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 156,
+          "foregrounds": 156,
+          "loading": 88,
+          "last": {
+            "machineID": "rex_tts",
+            "stageID": "tts_rex_hangar",
+            "titleID": "twin",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 2.066666666666667,
+            "motion": true
+          }
+        },
+        "enemyBullets": []
+      },
+      "after": {
+        "tick": 209,
+        "status": "fight",
+        "player": {
+          "x": 552,
+          "y": 598,
+          "hp": 10000
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            0.5948319599713081,
+            0,
+            0,
+            0.5948319599713081,
+            954.9566647422103,
+            595.9240364597001
+          ],
+          "bounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "framingBounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "machineId": "rex_tts_gc_2004",
+          "scale": 0.5948319599713081,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734693,
+          "floorY": 598,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 257.99999999999994,
+            "bottom": 598
+          },
+          "geometry": {
+            "basis": [
+              0.5948319599713081,
+              0,
+              0,
+              0.5948319599713081,
+              954.9566647422103,
+              595.9240364597001
+            ],
+            "bounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "framingBounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "machineId": "rex_tts_gc_2004",
+            "scale": 0.5948319599713081,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [],
+        "pose": {
+          "frame": 209,
+          "action": "idle",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": 0.393848437333729,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": -2.9803941340433586,
+            "bodyRoll": 0,
+            "terminalPulse": -0.8548294287212838,
+            "podCapLift": 0,
+            "rotorSpin": 3762,
+            "airTilt": -1.9869294226955725,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": -0.11863682103696088,
+            "arm0Bend": 2.6429880259817056,
+            "arm1Swing": 2.6474957431564117,
+            "arm1Bend": 0.2336529349049012,
+            "arm2Swing": -2.554519004717478,
+            "arm2Bend": -2.3905015869777566,
+            "weaponBrace": 0,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "lot4Aim": 0,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": -0.9883232927428333,
+            "lot4Tail1": -2.044513049380514,
+            "lot4Tail2": -2.294541225843149,
+            "lot4WingNear": 0.1497484795563166,
+            "lot4WingFar": -0.11765951965139163,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "rex_tts_gc_2004",
+          "motionPhase": "idle",
+          "motionEvent": null,
+          "motionState": {
+            "def": {
+              "id": "rex_tts",
+              "name": "REX — THE TWIN SNAKES",
+              "ep": "THE TWIN SNAKES",
+              "hero": "SOLID SNAKE",
+              "family": "shadowmoses",
+              "type": "rex",
+              "color": "#778489",
+              "accent": "#c9d5d8",
+              "hp": 11200,
+              "time": 185,
+              "stage": "SHADOW MOSES — SIMULATION",
+              "summary": "Configuration de Shadow Moses. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "rexhangar",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "RADÔME",
+                  "x": 105,
+                  "y": -265,
+                  "hp": 4600,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "COCKPIT",
+                  "x": -72,
+                  "y": -228,
+                  "hp": 6600,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Radôme → cockpit cyclique",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 209,
+            "acc": 16.566666666666112,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 2635408201,
+            "timer": 10891,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              4600,
+              6600
+            ],
+            "max": [
+              4600,
+              6600
+            ],
+            "player": {
+              "x": 552,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 10000,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 45,
+              "pattern": 1,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [],
+            "bullets": [
+              {
+                "owner": "enemy",
+                "x": 290.7877844604334,
+                "y": 383.67546828056373,
+                "px": 299.72256756034926,
+                "py": 382.5939642549318,
+                "vx": -8.934783099915853,
+                "vy": 1.081504025631934,
+                "t": 105,
+                "damage": 520,
+                "kind": "bullet",
+                "sources": [
+                  1
+                ],
+                "nativeSourcePart": "railgun_barrel"
+              },
+              {
+                "owner": "enemy",
+                "x": 288.1052403640788,
+                "y": 354.10133495557244,
+                "px": 297.0887969930193,
+                "py": 353.55754244494034,
+                "vx": -8.98355662894048,
+                "vy": 0.5437925106321065,
+                "t": 105,
+                "damage": 520,
+                "kind": "bullet",
+                "sources": [
+                  1
+                ],
+                "nativeSourcePart": "railgun_barrel"
+              },
+              {
+                "owner": "enemy",
+                "x": 287.20090692102156,
+                "y": 324.41956301087697,
+                "px": 296.20090597619946,
+                "py": 324.4154390810575,
+                "vx": -8.999999055177886,
+                "vy": 0.004123929819444159,
+                "t": 105,
+                "damage": 520,
+                "kind": "bullet",
+                "sources": [
+                  1
+                ],
+                "nativeSourcePart": "railgun_barrel"
+              }
+            ],
+            "fx": [],
+            "notices": [],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 0,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "volley",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            4600,
+            6600
+          ],
+          "machineMotion": {
+            "travelX": 1605.422588235294,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "lot4Motion": {
+            "sourceClock": 209,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 240,
+          "foregrounds": 240,
+          "loading": 95,
+          "last": {
+            "machineID": "rex_tts",
+            "stageID": "tts_rex_hangar",
+            "titleID": "twin",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 3.4833333333333334,
+            "motion": true
+          }
+        },
+        "enemyBullets": [
+          {
+            "x": 290.7877844604334,
+            "y": 383.67546828056373,
+            "vx": -8.934783099915853,
+            "vy": 1.081504025631934,
+            "source": "railgun_barrel"
+          },
+          {
+            "x": 288.1052403640788,
+            "y": 354.10133495557244,
+            "vx": -8.98355662894048,
+            "vy": 0.5437925106321065,
+            "source": "railgun_barrel"
+          },
+          {
+            "x": 287.20090692102156,
+            "y": 324.41956301087697,
+            "vx": -8.999999055177886,
+            "vy": 0.004123929819444159,
+            "source": "railgun_barrel"
+          }
+        ]
+      },
+      "later": {
+        "tick": 376,
+        "status": "fight",
+        "player": {
+          "x": 552,
+          "y": 598,
+          "hp": 10000
+        },
+        "boss": {
+          "x": 922,
+          "y": 598
+        },
+        "geometry": {
+          "basis": [
+            0.5948319599713081,
+            0,
+            0,
+            0.5948319599713081,
+            954.9566647422103,
+            595.9240364597001
+          ],
+          "bounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "framingBounds": {
+            "left": 782.1877219685439,
+            "top": 257.99999999999994,
+            "right": 1061.8122780314561,
+            "bottom": 598,
+            "width": 279.62455606291223,
+            "height": 340
+          },
+          "machineId": "rex_tts_gc_2004",
+          "scale": 0.5948319599713081,
+          "heightM": null,
+          "heightStatus": "authored framing; canonical dimensions unverified",
+          "humanReferenceM": 1.8,
+          "humanReferencePixels": 200,
+          "metricUse": "unknown-dimension-authored-framing",
+          "metric": null,
+          "dimensionSource": null,
+          "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+          "sourceUniform": true,
+          "absolute1to1Certified": false
+        },
+        "camera": {
+          "zoom": 0.7127158555729984,
+          "centerX": 639,
+          "tx": 330.574568288854,
+          "ty": 171.79591836734693,
+          "floorY": 598,
+          "cameraPolicy": "fixed-encounter-world",
+          "worldFrame": {
+            "left": 2,
+            "right": 1276,
+            "top": 257.99999999999994,
+            "bottom": 598
+          },
+          "geometry": {
+            "basis": [
+              0.5948319599713081,
+              0,
+              0,
+              0.5948319599713081,
+              954.9566647422103,
+              595.9240364597001
+            ],
+            "bounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "framingBounds": {
+              "left": 782.1877219685439,
+              "top": 257.99999999999994,
+              "right": 1061.8122780314561,
+              "bottom": 598,
+              "width": 279.62455606291223,
+              "height": 340.00000000000006
+            },
+            "machineId": "rex_tts_gc_2004",
+            "scale": 0.5948319599713081,
+            "heightM": null,
+            "heightStatus": "authored framing; canonical dimensions unverified",
+            "humanReferenceM": 1.8,
+            "humanReferencePixels": 200,
+            "metricUse": "unknown-dimension-authored-framing",
+            "metric": null,
+            "dimensionSource": null,
+            "nativeProjection": "Preserved native source perspective; no absolute game-model metric certification.",
+            "sourceUniform": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "events": [],
+        "pose": {
+          "frame": 376,
+          "action": "guard",
+          "phaseProgress": 0,
+          "defeated": false,
+          "channels": {
+            "idleBreath": -0.5092994977612076,
+            "weaponRecoil": 0,
+            "weaponAim": 0,
+            "cameraSweep": 2.74168553687712,
+            "bodyRoll": 0,
+            "terminalPulse": -0.04953564087836742,
+            "podCapLift": 0,
+            "rotorSpin": 6768,
+            "airTilt": 1.82779035791808,
+            "collapse": 0,
+            "nearSwing": 0,
+            "nearKnee": 0,
+            "nearFoot": 0,
+            "nearLift": 0,
+            "nearDamage": 0,
+            "farSwing": 0,
+            "farKnee": 0,
+            "farFoot": 0,
+            "farLift": 0,
+            "farDamage": 0,
+            "front_nearSwing": 0,
+            "front_nearKnee": 0,
+            "front_nearFoot": 0,
+            "front_nearLift": 0,
+            "front_nearDamage": 0,
+            "front_farSwing": 0,
+            "front_farKnee": 0,
+            "front_farFoot": 0,
+            "front_farLift": 0,
+            "front_farDamage": 0,
+            "rear_nearSwing": 0,
+            "rear_nearKnee": 0,
+            "rear_nearFoot": 0,
+            "rear_nearLift": 0,
+            "rear_nearDamage": 0,
+            "rear_farSwing": 0,
+            "rear_farKnee": 0,
+            "rear_farFoot": 0,
+            "rear_farLift": 0,
+            "rear_farDamage": 0,
+            "middle_nearSwing": 0,
+            "middle_nearKnee": 0,
+            "middle_nearFoot": 0,
+            "middle_nearLift": 0,
+            "middle_nearDamage": 0,
+            "middle_farSwing": 0,
+            "middle_farKnee": 0,
+            "middle_farFoot": 0,
+            "middle_farLift": 0,
+            "middle_farDamage": 0,
+            "arm0Swing": 1.9725526717925836,
+            "arm0Bend": 2.7820400273230064,
+            "arm1Swing": -2.946962914467852,
+            "arm1Bend": 2.447786411871408,
+            "arm2Swing": 1.0029728237460995,
+            "arm2Bend": -0.13695074210936298,
+            "weaponBrace": 0.008601051840721262,
+            "weaponRecoilImpulse": 0,
+            "weaponRecovery": 0,
+            "jawOpen": 0,
+            "shieldOpen": 0,
+            "bladeLift": 0,
+            "radomeDetachFrames": 0,
+            "nearKneeStagger": 0,
+            "farKneeStagger": 0,
+            "farLegDisabled": 0,
+            "nearLegDisabled": 0,
+            "mgdFarFoldUpper": 0,
+            "mgdNearFoldUpper": 0,
+            "ganderFold": 0,
+            "pwStomp": 0,
+            "pwCannonRecoil": 0,
+            "kodoqueNearEmitterOpacityDelta": 0,
+            "kodoqueFarEmitterOpacityDelta": 0,
+            "weaponAimDegrees": 0,
+            "lot4Aim": 0,
+            "lot4Jaw": 0,
+            "lot4Cockpit": 0,
+            "lot4RecoilX": 0,
+            "lot4RecoilY": 0,
+            "lot4Tail0": 0.7922755052032384,
+            "lot4Tail1": 1.9609231269664502,
+            "lot4Tail2": 2.43876683314098,
+            "lot4WingNear": -0.5961769497118206,
+            "lot4WingFar": 0.4684247462021448,
+            "lot4NearUpper": 0,
+            "lot4NearLower": 0,
+            "lot4NearFoot": 0,
+            "lot4FarUpper": 0,
+            "lot4FarLower": 0,
+            "lot4FarFoot": 0
+          },
+          "flags": {
+            "radomeDestroyed": false,
+            "cockpitOpened": false,
+            "jawOpen": false,
+            "ganderMouthOpen": false,
+            "ganderMissilesOpen": false,
+            "raxaLeftPodOpen": false,
+            "raxaRightPodOpen": false,
+            "zekeRailDisabled": false,
+            "zekeJetDisabled": false,
+            "shagohodEngineDisabled": false
+          },
+          "origin": [
+            0,
+            0
+          ],
+          "reducedMotion": false,
+          "id": "rex_tts_gc_2004",
+          "motionPhase": "windup",
+          "motionEvent": {
+            "kind": "stomp",
+            "sources": [
+              1
+            ],
+            "age": 3,
+            "warn": 55,
+            "active": 18,
+            "x": 958.0141010164627,
+            "y": 591.2070190171277,
+            "w": 174,
+            "from": {
+              "x": 954.2131247922462,
+              "y": 417.9205724382862,
+              "r": 32.650326282825105
+            },
+            "hit": false,
+            "revision": 0,
+            "nativeContact": {
+              "x": 958.0141010164627,
+              "y": 591.2070190171277,
+              "part": "far_foot",
+              "rigID": "rex_tts_gc_2004",
+              "sourceNativeXY": [
+                1245,
+                993
+              ],
+              "qualification": "neutral planted foot in actual owner world geometry; no player retargeting"
+            }
+          },
+          "motionState": {
+            "def": {
+              "id": "rex_tts",
+              "name": "REX — THE TWIN SNAKES",
+              "ep": "THE TWIN SNAKES",
+              "hero": "SOLID SNAKE",
+              "family": "shadowmoses",
+              "type": "rex",
+              "color": "#778489",
+              "accent": "#c9d5d8",
+              "hp": 11200,
+              "time": 185,
+              "stage": "SHADOW MOSES — SIMULATION",
+              "summary": "Configuration de Shadow Moses. Affrontement de simulation.",
+              "rules": [
+                "J / tactile : attaque maintenue. R recharge sans consommer les soins.",
+                "K change la pièce. Le curseur vise sa position réelle sur la machine.",
+                "I : parade ou action contextuelle indiquée pendant le combat."
+              ],
+              "scene": "rexhangar",
+              "origin": "arsenal42",
+              "sourceRef": "modules/arsenal-files-v042.html",
+              "weapon": "gun",
+              "parts": [
+                {
+                  "name": "RADÔME",
+                  "x": 105,
+                  "y": -265,
+                  "hp": 4600,
+                  "r": 31,
+                  "requires": []
+                },
+                {
+                  "name": "COCKPIT",
+                  "x": -72,
+                  "y": -228,
+                  "hp": 6600,
+                  "r": 31,
+                  "requires": [
+                    0
+                  ]
+                }
+              ],
+              "gimmick": "Radôme → cockpit cyclique",
+              "lot4Simulation": true,
+              "canonicalCombatReproduction": false
+            },
+            "mode": "combat",
+            "tick": 376,
+            "acc": 16.433333333331806,
+            "paused": false,
+            "status": "fight",
+            "won": false,
+            "rng": 3656036451,
+            "timer": 10724,
+            "unit": 1,
+            "transition": 0,
+            "revision": 0,
+            "target": 0,
+            "hp": [
+              4600,
+              6600
+            ],
+            "max": [
+              4600,
+              6600
+            ],
+            "player": {
+              "x": 552,
+              "y": 598,
+              "vy": 0,
+              "face": 1,
+              "hp": 10000,
+              "max": 10000,
+              "ammo": 12,
+              "rockets": 4,
+              "reload": 0,
+              "cd": 0,
+              "inv": 0,
+              "parry": 0,
+              "parryCd": 0,
+              "dash": 0,
+              "dashCd": 0,
+              "rations": 2,
+              "cost": 0
+            },
+            "boss": {
+              "x": 922,
+              "y": 598,
+              "exposure": 0,
+              "clock": 145,
+              "pattern": 3,
+              "lock": 0,
+              "radar": 0,
+              "actionCd": 0
+            },
+            "launch": 0,
+            "nuke": 0,
+            "terminal": 0,
+            "nukeNext": 0,
+            "clouds": [],
+            "events": [
+              {
+                "kind": "stomp",
+                "sources": [
+                  1
+                ],
+                "age": 3,
+                "warn": 55,
+                "active": 18,
+                "x": 958.0141010164627,
+                "y": 591.2070190171277,
+                "w": 174,
+                "from": {
+                  "x": 954.2131247922462,
+                  "y": 417.9205724382862,
+                  "r": 32.650326282825105
+                },
+                "hit": false,
+                "revision": 0,
+                "nativeContact": {
+                  "x": 958.0141010164627,
+                  "y": 591.2070190171277,
+                  "part": "far_foot",
+                  "rigID": "rex_tts_gc_2004",
+                  "sourceNativeXY": [
+                    1245,
+                    993
+                  ],
+                  "qualification": "neutral planted foot in actual owner world geometry; no player retargeting"
+                }
+              }
+            ],
+            "bullets": [],
+            "fx": [],
+            "notices": [],
+            "stats": {
+              "shots": 0,
+              "hits": 0,
+              "damage": 0,
+              "blocked": 0,
+              "parries": 0,
+              "reloads": 0,
+              "destroyed": 0,
+              "incoming": 0,
+              "interrupts": 0
+            },
+            "eventLog": [
+              {
+                "event": "telegraph",
+                "kind": "volley",
+                "sources": [
+                  1
+                ],
+                "tick": 115
+              },
+              {
+                "event": "telegraph",
+                "kind": "beam",
+                "sources": [
+                  1
+                ],
+                "tick": 254
+              },
+              {
+                "event": "telegraph",
+                "kind": "stomp",
+                "sources": [
+                  1
+                ],
+                "tick": 374
+              }
+            ],
+            "finishedAt": 0
+          },
+          "maxHP": [
+            4600,
+            6600
+          ],
+          "machineMotion": {
+            "travelX": 1605.422588235294,
+            "direction": 1,
+            "source": "engine-machine-world-basis"
+          },
+          "machineAim": {
+            "targetRig": [
+              5.139999999999953,
+              -7.9299999999999695
+            ],
+            "lockedTargetRig": [
+              5.139999999999953,
+              -7.9299999999999695
+            ],
+            "kind": "stomp",
+            "locked": true,
+            "angle": null,
+            "axis": null,
+            "phase": "windup",
+            "servo": 1
+          },
+          "lot4Motion": {
+            "sourceClock": 376,
+            "worldSupport": "fixed-root-with-explicit-stomp-only",
+            "authored2D": true,
+            "absolute1to1Certified": false
+          }
+        },
+        "scene": {
+          "backgrounds": 394,
+          "foregrounds": 394,
+          "loading": 109,
+          "last": {
+            "machineID": "rex_tts",
+            "stageID": "tts_rex_hangar",
+            "titleID": "twin",
+            "groundY": 598,
+            "translationY": 30,
+            "camera": 0,
+            "zoom": 1,
+            "time": 6.266666666666667,
+            "motion": true
+          }
+        },
+        "enemyBullets": []
+      },
+      "technical": {
+        "parts": 14,
+        "joints": [
+          {
+            "part": "cockpit_lid",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "lower_jaw",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "near_upper",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "near_lower",
+            "parent": "near_upper",
+            "error": 0
+          },
+          {
+            "part": "near_foot",
+            "parent": "near_lower",
+            "error": 0
+          },
+          {
+            "part": "far_upper",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "far_lower",
+            "parent": "far_upper",
+            "error": 0
+          },
+          {
+            "part": "far_foot",
+            "parent": "far_lower",
+            "error": 0
+          },
+          {
+            "part": "railgun_breech",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "railgun_barrel",
+            "parent": "railgun_breech",
+            "error": 0
+          },
+          {
+            "part": "radome_support",
+            "parent": "torso",
+            "error": 0
+          },
+          {
+            "part": "radome",
+            "parent": "radome_support",
+            "error": 0
+          }
+        ],
+        "missingJoints": [],
+        "poseFrame": 239,
+        "channels": {
+          "idleBreath": 0.978860684397227,
+          "weaponRecoil": 0,
+          "weaponAim": 0,
+          "cameraSweep": -2.5644311026478395,
+          "bodyRoll": 0,
+          "terminalPulse": -0.5780774614170436,
+          "podCapLift": 0,
+          "rotorSpin": 4302,
+          "airTilt": -1.7096207350985595,
+          "collapse": 0,
+          "nearSwing": 0,
+          "nearKnee": 0,
+          "nearFoot": 0,
+          "nearLift": 0,
+          "nearDamage": 0,
+          "farSwing": 0,
+          "farKnee": 0,
+          "farFoot": 0,
+          "farLift": 0,
+          "farDamage": 0,
+          "front_nearSwing": 0,
+          "front_nearKnee": 0,
+          "front_nearFoot": 0,
+          "front_nearLift": 0,
+          "front_nearDamage": 0,
+          "front_farSwing": 0,
+          "front_farKnee": 0,
+          "front_farFoot": 0,
+          "front_farLift": 0,
+          "front_farDamage": 0,
+          "rear_nearSwing": 0,
+          "rear_nearKnee": 0,
+          "rear_nearFoot": 0,
+          "rear_nearLift": 0,
+          "rear_nearDamage": 0,
+          "rear_farSwing": 0,
+          "rear_farKnee": 0,
+          "rear_farFoot": 0,
+          "rear_farLift": 0,
+          "rear_farDamage": 0,
+          "middle_nearSwing": 0,
+          "middle_nearKnee": 0,
+          "middle_nearFoot": 0,
+          "middle_nearLift": 0,
+          "middle_nearDamage": 0,
+          "middle_farSwing": 0,
+          "middle_farKnee": 0,
+          "middle_farFoot": 0,
+          "middle_farLift": 0,
+          "middle_farDamage": 0,
+          "arm0Swing": 1.388392953089096,
+          "arm0Bend": -2.559516630090248,
+          "arm1Swing": -2.996536727875922,
+          "arm1Bend": -2.699720628720221,
+          "arm2Swing": 1.6371868356280275,
+          "arm2Bend": -0.3578139317043901,
+          "weaponBrace": 0,
+          "weaponRecoilImpulse": 0,
+          "weaponRecovery": 0,
+          "jawOpen": 0,
+          "shieldOpen": 0,
+          "bladeLift": 0,
+          "radomeDetachFrames": 0,
+          "nearKneeStagger": 0,
+          "farKneeStagger": 0,
+          "farLegDisabled": 0,
+          "nearLegDisabled": 0,
+          "mgdFarFoldUpper": 0,
+          "mgdNearFoldUpper": 0,
+          "ganderFold": 0,
+          "pwStomp": 0,
+          "pwCannonRecoil": 0,
+          "kodoqueNearEmitterOpacityDelta": 0,
+          "kodoqueFarEmitterOpacityDelta": 0,
+          "lot4Aim": 0,
+          "lot4Jaw": 0,
+          "lot4Cockpit": 0,
+          "lot4RecoilX": 0,
+          "lot4RecoilY": 0,
+          "lot4Tail0": -1.5588416937875205,
+          "lot4Tail1": -2.000149535289594,
+          "lot4Tail2": -1.3393959241120457,
+          "lot4WingNear": -0.14209081612694857,
+          "lot4WingFar": 0.11164278409974533,
+          "lot4NearUpper": 0,
+          "lot4NearLower": 0,
+          "lot4NearFoot": 0,
+          "lot4FarUpper": 0,
+          "lot4FarLower": 0,
+          "lot4FarFoot": 0
+        }
+      },
+      "screenshots": {
+        "windup": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-rex_tts-windup.png",
+          "sha256": "1bb87abc0f424a2f7f81b8af9171e7034c2e5ba3e697e9fd3087384fc79c448f"
+        },
+        "moved": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-rex_tts-after-player-move.png",
+          "sha256": "e22bfb3b675f2da58dcb3197ca2988c49e25039d9027ee9aa94fcc40758c048c"
+        },
+        "motion": {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/machine-rex_tts-later-motion.png",
+          "sha256": "7839baf6cfdc5bc560ef8ae99e562d1d135c3459c0988bbf3504a63283a27d47"
+        }
+      },
+      "worldAnchorStable": true,
+      "keyboardMovementVerified": true,
+      "weaponNativeAxisVerified": true,
+      "scaleQualification": "authored framing; canonical dimensions unverified"
+    }
+  ],
+  "qualification": "Actual Arsenal DOM launch and real-time engine frames. A pass-through in-page observer records final presentation poses without changing returned data. Artwork and motions are CQC adaptations; dimensions and exact original phases remain unverified. No victory or complete destruction sequence asserted."
+}
