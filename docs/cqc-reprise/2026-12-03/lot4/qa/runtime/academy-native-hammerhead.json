@@ -1,0 +1,819 @@
+{
+  "route": "/cqc/modules/combat-academy-v053.html?screen=ailab",
+  "uid": "pass19__hammerhead_mgr",
+  "browserPort": 9364,
+  "cacheDisabled": true,
+  "admission": {
+    "fighters": 380,
+    "mastery": 380,
+    "trials": 3040,
+    "missing": [],
+    "parentMachineStatus": {
+      "schema": "cqc.pass18-machine-status/1",
+      "initializationError": null,
+      "arsenalIds": [],
+      "playableUIDs": [
+        "pass19__hammerhead_mgr"
+      ],
+      "pending": null,
+      "activeLoads": 0,
+      "queued": 0,
+      "cache": {
+        "maxRigs": 8,
+        "maxDecodedBytes": 100663296,
+        "readyRigs": 0,
+        "estimatedDecodedBytes": 0,
+        "protected": []
+      },
+      "machines": [
+        {
+          "id": "pass19__hammerhead_mgr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__hammerhead_mgr_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        }
+      ]
+    },
+    "masteryProfile": {
+      "uid": "pass19__hammerhead_mgr",
+      "name": "HAMMERHEAD",
+      "episode": "MGR",
+      "role": "Pattes organiques et armement de machine",
+      "resource": {
+        "kind": "heat",
+        "label": "PRESSION BIO-MÉCANIQUE",
+        "max": 100,
+        "regen": 0.23,
+        "reload": 58
+      },
+      "passive": {
+        "id": "machine",
+        "name": "Châssis",
+        "desc": "Aucune somnolence ni poison organique ; les EMP vident l’énergie et annulent les protections temporaires.",
+        "machine": true,
+        "guardRegen": 0.08
+      },
+      "basis": "Unmanned helicopter-type aircraft; rotor and full aircraft proportions required.",
+      "evidence": "adaptation",
+      "signatureSlot": "specialForward",
+      "trialCount": 8,
+      "trials": [
+        {
+          "id": "pass19__hammerhead_mgr::trial1",
+          "index": 1,
+          "slot": "light",
+          "name": "Contact",
+          "commandP1": "J",
+          "commandP2": "F",
+          "desc": "Exécuter Contact dans le dojo.",
+          "startup": 6,
+          "active": 3,
+          "recovery": 12,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "damage",
+            "slot": "light",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial2",
+          "index": 2,
+          "slot": "heavy",
+          "name": "Percussion",
+          "commandP1": "K",
+          "commandP2": "G",
+          "desc": "Exécuter Percussion dans le dojo.",
+          "startup": 14,
+          "active": 5,
+          "recovery": 24,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "damage",
+            "slot": "heavy",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial3",
+          "index": 3,
+          "slot": "low",
+          "name": "Balayage",
+          "commandP1": "↓ + J",
+          "commandP2": "S + F",
+          "desc": "Exécuter Balayage dans le dojo.",
+          "startup": 12,
+          "active": 4,
+          "recovery": 23,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "damage",
+            "slot": "low",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial4",
+          "index": 4,
+          "slot": "throw",
+          "name": "Saisie",
+          "commandP1": "U",
+          "commandP2": "R",
+          "desc": "Exécuter Saisie dans le dojo.",
+          "startup": 13,
+          "active": 4,
+          "recovery": 32,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "damage",
+            "slot": "throw",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial5",
+          "index": 5,
+          "slot": "special",
+          "name": "Assaut",
+          "commandP1": "I",
+          "commandP2": "T",
+          "desc": "Exécuter Assaut dans le dojo.",
+          "startup": 22,
+          "active": 1,
+          "recovery": 36,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "event",
+            "event": "activate",
+            "slot": "special",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial6",
+          "index": 6,
+          "slot": "specialForward",
+          "name": "Ruée",
+          "commandP1": "AVANT + I",
+          "commandP2": "AVANT + T",
+          "desc": "Exécuter Ruée dans le dojo.",
+          "startup": 18,
+          "active": 7,
+          "recovery": 32,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "event",
+            "event": "activate",
+            "slot": "specialForward",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial7",
+          "index": 7,
+          "slot": "super",
+          "name": "Assaut décisif",
+          "commandP1": "O",
+          "commandP2": "Y",
+          "desc": "Exécuter Assaut décisif dans le dojo.",
+          "startup": 25,
+          "active": 7,
+          "recovery": 44,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "event",
+            "event": "activate",
+            "slot": "super",
+            "count": 1
+          }
+        },
+        {
+          "id": "pass19__hammerhead_mgr::trial8",
+          "index": 8,
+          "slot": "specialDown",
+          "name": "Repli offensif",
+          "commandP1": "↓ + I",
+          "commandP2": "S + T",
+          "desc": "Exécuter Repli offensif dans le dojo.",
+          "startup": 16,
+          "active": 5,
+          "recovery": 29,
+          "counterplay": "Observe le départ et garde ou quitte sa portée.",
+          "goal": {
+            "kind": "event",
+            "event": "activate",
+            "slot": "specialDown",
+            "count": 1
+          }
+        }
+      ],
+      "threats": [
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée.",
+        "Observe le départ et garde ou quitte sa portée."
+      ]
+    }
+  },
+  "selection": {
+    "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/academy-hammerhead-selection.png",
+    "sha256": "e5aef98f7b774c30b211dedc07f51e3f1fae91b28c8497b4942f5df397b09624"
+  },
+  "fight": {
+    "a": "pass19__hammerhead_mgr",
+    "b": "core__snake_mgs2",
+    "frame": 184,
+    "phase": "fight",
+    "native": {
+      "schema": "cqc.pass18-machine-status/1",
+      "initializationError": null,
+      "arsenalIds": [
+        "tx55",
+        "metalgeard",
+        "rex",
+        "harrier",
+        "raymass",
+        "shagohod",
+        "raxa",
+        "bic",
+        "pupa",
+        "chrysalis",
+        "cocoon",
+        "peacewalker",
+        "zeke",
+        "gander",
+        "sahel",
+        "ray_mgR",
+        "grad",
+        "excelsus",
+        "kodoque",
+        "chaioth",
+        "arsenal_gear",
+        "outer_haven",
+        "battle_gear",
+        "dwalker",
+        "walker_column",
+        "mk2",
+        "mk3",
+        "gekko",
+        "dwarf_swarm",
+        "hind_d",
+        "m1tank",
+        "bulldozer",
+        "peacewalker_biped",
+        "ray_mgs2_prototype",
+        "rex_tts"
+      ],
+      "playableUIDs": [
+        "archive__dwalker",
+        "archive__walker_gear",
+        "archive__virgil_at9",
+        "completion__mk2_mgs4",
+        "completion__mk3_mgs4",
+        "completion__gekko_mgs4",
+        "completion__dwarf_gekko_mgs4",
+        "npc53__jd_ai_mgs4",
+        "npc53__gw_ai_mgs4",
+        "npc53__tj_ai_mgs4",
+        "npc53__tr_ai_mgs4",
+        "npc53__al_ai_mgs4",
+        "npc53__reptile_pod_pw",
+        "npc53__avian_pod_pw",
+        "npc53__arthropod_pod_pw",
+        "npc53__mammal_pod_pw",
+        "core__khamsin",
+        "pass19__gekko_suicide_mgs4",
+        "pass19__gekko_missile_mgs4",
+        "pass19__gekko_mgr",
+        "pass19__dwarf_gekko_trenchcoat_mgs4",
+        "pass19__dwarf_gekko_humanoid_mgr",
+        "pass19__hammerhead_mgr"
+      ],
+      "pending": null,
+      "activeLoads": 0,
+      "queued": 0,
+      "cache": {
+        "maxRigs": 8,
+        "maxDecodedBytes": 100663296,
+        "readyRigs": 3,
+        "estimatedDecodedBytes": 18874368,
+        "protected": [
+          "cunningham_hover_platform_mpo2006",
+          "pass19__hammerhead_mgr",
+          "pass19__hammerhead_mgr_right"
+        ]
+      },
+      "machines": [
+        {
+          "id": "rex_mgs1_ps1",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "ray_mgs2_arsenal",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mgd_mg2_msx2",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "tx55_mg1_msx1987",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "icbmg_mpo_psp2006",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "raxa_mpo_psp2006",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "gander_ghost_gbc2000",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "zeke_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "shagohod_mgs3_ps2_2004",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "sahelanthropus_mgsv2015",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "kodoque_acid_psp2004",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pupa_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "peacewalker_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "chrysalis_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "cocoon_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "chaioth_acid2_psp2005",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "gekko_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "gekko_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mk2_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mk3_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mk2_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mk3_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "dwalker_mgsv2015",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "walker_gear_mgsv2015",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "dwalker_mgsv_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "walker_gear_mgsv_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "dwarf_gekko_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "ray_unmanned_mgr2013",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "grad_mgr2013",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "excelsus_mgr2013",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "battle_gear_mgsv2015",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "harrier_mgs2_ps2_2001",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "hind_d_mgs1_ps1_1998",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "m1_mgs1_ps1_1998",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "bulldozer_mg1_msx1987",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "arsenal_gear_mgs2_ps2_2001",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "outer_haven_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "virgil_at9_survive2018",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "reptile_pod_pw2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "avian_pod_pw2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "arthropod_pod_pw2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "mammal_pod_pw2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "patriot_jd_authored_vr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "patriot_gw_authored_vr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "patriot_tj_authored_vr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "patriot_tr_authored_vr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "patriot_al_authored_vr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "khamsin_mgr2013_left",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "khamsin_mgr2013_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "cunningham_hover_platform_mpo2006",
+          "state": "ready",
+          "attemptState": "ready",
+          "error": null,
+          "pins": [
+            {
+              "id": "atlas",
+              "file": "assets/machines-pass18/cunningham-hover-platform-parts-v1.png",
+              "bytes": 1712643,
+              "sha256": "a52a2c55685aadcaf42e3569373b46b46bb921359c9b426c72c039f7837073d0",
+              "width": 1024,
+              "height": 1536
+            }
+          ]
+        },
+        {
+          "id": "pass19__gekko_suicide_mgs4",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__gekko_missile_mgs4",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__gekko_mgr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__dwarf_gekko_trenchcoat_mgs4",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__dwarf_gekko_humanoid_mgr",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__gekko_suicide_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__gekko_missile_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__gekko_mgr_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__dwarf_gekko_trenchcoat_mgs4_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__dwarf_gekko_humanoid_mgr_right",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "pass19__hammerhead_mgr",
+          "state": "ready",
+          "attemptState": "ready",
+          "error": null,
+          "pins": [
+            {
+              "id": "atlas",
+              "file": "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-left-parts-v2.png",
+              "bytes": 1870461,
+              "sha256": "df8e8c1a68b401747a78f51ee39dcc33aab553ba2575dad22dd59bb5f88cb5d2",
+              "width": 1536,
+              "height": 1024
+            }
+          ]
+        },
+        {
+          "id": "pass19__hammerhead_mgr_right",
+          "state": "ready",
+          "attemptState": "ready",
+          "error": null,
+          "pins": [
+            {
+              "id": "atlas",
+              "file": "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-right-parts-v1.png",
+              "bytes": 1763996,
+              "sha256": "f88425e57f55cc134209ba7152e7091eebb1b5bca9764fb0a976b0710d608b0e",
+              "width": 1536,
+              "height": 1024
+            }
+          ]
+        },
+        {
+          "id": "rex_mgs4_ps3_2008",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "peacewalker_biped_pw_psp2010",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "ray_mgs2_prototype_ps2_2001",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        },
+        {
+          "id": "rex_tts_gc_2004",
+          "state": "missing",
+          "attemptState": null,
+          "error": null,
+          "pins": []
+        }
+      ]
+    }
+  },
+  "advanced": 215,
+  "screenshot": {
+    "file": "docs/cqc-reprise/2026-12-03/lot4/qa/runtime/academy-hammerhead-fight.png",
+    "sha256": "57fcea5c9ce57ed8ad47ead53565963561d5c5f6a5e38327c9c2a4f098d630c8"
+  },
+  "status": "PASS"
+}

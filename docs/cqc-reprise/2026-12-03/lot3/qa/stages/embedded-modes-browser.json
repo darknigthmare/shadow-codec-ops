@@ -1,0 +1,156 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "stage": "mgs1_tower_hind",
+      "mode": "Academy",
+      "route": "/cqc/modules/combat-academy-v053.html?screen=ailab",
+      "stageOption": "TOUR B · TOIT DES COMMUNICATIONS",
+      "selection": "Real AI Stage select change and Launch AI DOM button handlers",
+      "objective": {
+        "title": "AI DIRECTOR — BALANCED",
+        "text": "Sparring libre contre la personnalité choisie. · 0 / 1",
+        "progress": "0%"
+      },
+      "before": {
+        "frame": 166,
+        "phase": "fight",
+        "stage": "mgs1_tower_hind",
+        "stageName": "TOUR B · TOIT DES COMMUNICATIONS",
+        "ready": {
+          "id": "mgs1_tower_hind",
+          "state": "ready",
+          "errors": [],
+          "approved": true,
+          "layers": 3,
+          "weatherType": "snow"
+        },
+        "academy": null,
+        "finished": false
+      },
+      "after": {
+        "frame": 206,
+        "phase": "fight",
+        "stage": "mgs1_tower_hind",
+        "finished": false
+      },
+      "screenshot": "docs/cqc-reprise/2026-12-03/lot3/qa/stages/mgs1_tower_hind-academy-live.png",
+      "exceptions": [],
+      "network": [],
+      "httpErrors": []
+    },
+    {
+      "stage": "mgs1_tower_hind",
+      "mode": "Chronicles",
+      "route": "/cqc/modules/arcade-chronicles-v055.html",
+      "fixture": "A normally created Snake MGS2 run was copied into the isolated browser profile lastRun with only its first stage and opponent targeted, then real Continue and storyFight handlers started the actual embedded engine. No forged simulation ticks, objective result, victory, or default-route coverage claimed.",
+      "story": {
+        "stage": "MATCH 1/8 · MISE À L’ÉPREUVE · TOUR B · TOIT DES COMMUNICATIONS",
+        "title": "SOLID SNAKE — MGS2 / VAMP",
+        "firstStage": "TOUR B · TOIT DES COMMUNICATIONS"
+      },
+      "before": {
+        "frame": 158,
+        "phase": "fight",
+        "stage": "mgs1_tower_hind",
+        "stageName": "TOUR B · TOIT DES COMMUNICATIONS",
+        "ready": {
+          "id": "mgs1_tower_hind",
+          "state": "ready",
+          "errors": [],
+          "approved": true,
+          "layers": 3,
+          "weatherType": "snow"
+        },
+        "academy": null,
+        "finished": false
+      },
+      "after": {
+        "frame": 197,
+        "phase": "fight",
+        "stage": "mgs1_tower_hind",
+        "finished": false
+      },
+      "screenshot": "docs/cqc-reprise/2026-12-03/lot3/qa/stages/mgs1_tower_hind-chronicles-live.png",
+      "exceptions": [],
+      "network": [],
+      "httpErrors": []
+    },
+    {
+      "stage": "mgs1_first_wolf",
+      "mode": "Academy",
+      "route": "/cqc/modules/combat-academy-v053.html?screen=ailab",
+      "stageOption": "PASSAGE SOUTERRAIN · PREMIÈRE EMBUSCADE",
+      "selection": "Real AI Stage select change and Launch AI DOM button handlers",
+      "objective": {
+        "title": "AI DIRECTOR — BALANCED",
+        "text": "Sparring libre contre la personnalité choisie. · 0 / 1",
+        "progress": "0%"
+      },
+      "before": {
+        "frame": 163,
+        "phase": "fight",
+        "stage": "mgs1_first_wolf",
+        "stageName": "PASSAGE SOUTERRAIN · PREMIÈRE EMBUSCADE",
+        "ready": {
+          "id": "mgs1_first_wolf",
+          "state": "ready",
+          "errors": [],
+          "approved": true,
+          "layers": 3,
+          "weatherType": "embers"
+        },
+        "academy": null,
+        "finished": false
+      },
+      "after": {
+        "frame": 202,
+        "phase": "fight",
+        "stage": "mgs1_first_wolf",
+        "finished": false
+      },
+      "screenshot": "docs/cqc-reprise/2026-12-03/lot3/qa/stages/mgs1_first_wolf-academy-live.png",
+      "exceptions": [],
+      "network": [],
+      "httpErrors": []
+    },
+    {
+      "stage": "mgs1_first_wolf",
+      "mode": "Chronicles",
+      "route": "/cqc/modules/arcade-chronicles-v055.html",
+      "fixture": "A normally created Snake MGS2 run was copied into the isolated browser profile lastRun with only its first stage and opponent targeted, then real Continue and storyFight handlers started the actual embedded engine. No forged simulation ticks, objective result, victory, or default-route coverage claimed.",
+      "story": {
+        "stage": "MATCH 1/8 · MISE À L’ÉPREUVE · PASSAGE SOUTERRAIN · PREMIÈRE EMBUSCADE",
+        "title": "SOLID SNAKE — MGS2 / VAMP",
+        "firstStage": "PASSAGE SOUTERRAIN · PREMIÈRE EMBUSCADE"
+      },
+      "before": {
+        "frame": 166,
+        "phase": "fight",
+        "stage": "mgs1_first_wolf",
+        "stageName": "PASSAGE SOUTERRAIN · PREMIÈRE EMBUSCADE",
+        "ready": {
+          "id": "mgs1_first_wolf",
+          "state": "ready",
+          "errors": [],
+          "approved": true,
+          "layers": 3,
+          "weatherType": "embers"
+        },
+        "academy": null,
+        "finished": false
+      },
+      "after": {
+        "frame": 205,
+        "phase": "fight",
+        "stage": "mgs1_first_wolf",
+        "finished": false
+      },
+      "screenshot": "docs/cqc-reprise/2026-12-03/lot3/qa/stages/mgs1_first_wolf-chronicles-live.png",
+      "exceptions": [],
+      "network": [],
+      "httpErrors": []
+    }
+  ],
+  "qualification": "Actual Chromium source routes, live embedded engine phase fight and advancing frames. Academy selects actual dropdown stage. Chronicles uses a documented deterministic run-stage fixture. No victory or mastery completion certified."
+}

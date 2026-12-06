@@ -1,0 +1,87 @@
+{
+  "schema": "cqc.lot4-original-c-quality-corrections/1",
+  "corrections": [
+    {
+      "uid": "core__ocelot_mgsv",
+      "family": "metalgear",
+      "type": "native-framing-improvement",
+      "oldSHA256": "a624b5952550f9a01ccc17f55d48d5836e8b6407def9b0f00ebbe66e8c222e2c",
+      "finalSHA256": "7ed668a4c8989d9b8ec42d4c0659092a577b19adb290af5030109773f7a37df1",
+      "method": "ImageGen redraw preserving design, increasing complete fin/foot margin from1px to56px at top",
+      "sourcePixelsEditedByPython": false,
+      "publicContainsOnlyFinal": true
+    },
+    {
+      "uid": "core__skull_mist",
+      "id": "survive",
+      "reason": "Independent inspection found respirator cartridge group switching anatomical sides between two FRONT3/4 views. Regenerated native sheet through ImageGen with centered symmetric twin filters; crystal pouches remain RIGHT=screenLEFT.",
+      "newSHA256": "826033c061bf94d791e4eae88cc23aa39baf856f0078789f293de43347b25a60",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_mist",
+      "id": "furry",
+      "reason": "Producer noticed dominant thigh cargo pouch swapping legs between front views. Corrected through ImageGen to a symmetric matching pair, one per thigh, both visible in each view.",
+      "newSHA256": "32c643b4d9f2ee4b2909341ad043860d39fc4a6a263447181ec9463ae00d3ec1",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_armor",
+      "id": "cyborg",
+      "reason": "Producer detected dominant thigh case swapping anatomical legs between two FRONT3/4 views. Regenerated via ImageGen with visible symmetric matching thigh and hip cases, cybernetic limbs retained.",
+      "newSHA256": "0e5d2498406fef94715c2acb98f7a5820fc4bdd707f51fda33ff6d2a16f173c2",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_armor",
+      "id": "survive",
+      "reason": "Producer detected shoulder-filter/thigh-pouch switching front sides and crystal vial omission. ImageGen correction gives central twin filters, central crystal vial and symmetric visible pairs of hip/thigh pouches.",
+      "newSHA256": "278c7b8643ad52cfbfbf5fb8d0d34cd2e0a6d2208eef13d31738549fea3df71b",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_armor",
+      "id": "zombie",
+      "reason": "Producer detected large broken pectoral opening swapping sides between FRONT3/4 views. Regenerated through ImageGen with unique opening fixed anatomicalRIGHT=screenLEFT in both views; general bilateral limb decay retained.",
+      "newSHA256": "3703af8494d624aa942cefa1ca76232ccdf5584fd8efd6f313768ccce98d1659",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_armor",
+      "id": "furry",
+      "reason": "Producer detected single chest shell port swapping sides. ImageGen redraw replaces it with matching symmetric pectoral port pair visible on both front views.",
+      "newSHA256": "02fe5b7b522b7b9b46ea680c1354518fdcc29b8fb70493be94f352f8091cdbdd",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__skull_armor",
+      "id": "zombie",
+      "reason": "Independent peer found large exposed tibia, buckled kneestrap, thigh tear and D-ring still changing sides after chest-only correction. New native ImageGen redraw fixes right tibia/thigh to screenLEFT, left buckled kneestrap screenRIGHT and D-ring screenLEFT in both FRONT views. Pending peer reinspection.",
+      "newSHA256": "0cef0f824e3f254cb914c469174cf2698b0d242d9ee84dac3c3cda9c71a5e4f3",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__snake_acid",
+      "id": "zombie",
+      "newSHA256": "d144d4ba7b7e8e18cd53c4a3c4a4714e1650a3fe57290ca7a07504ab5e3be3bc",
+      "reason": "Independent review found dominant long tibia wound switching legs between FRONT3/4 views. ImageGen redraw fixes long tibia to RIGHT=screenLEFT and short shin cavity LEFT=screenRIGHT.",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    },
+    {
+      "uid": "core__snake_acid",
+      "id": "zombie",
+      "newSHA256": "c9e1f5ead54ddfbaf33fda35214f3e7d5481d1874cdbd0f1b6df076634f97340",
+      "reason": "Follow-up independent review noted dominant forearm wound also switched. Producer additionally found unique torn chest opening switching pectoral. ImageGen redraw fixes long forearm/tibia wounds and chest opening RIGHT=screenLEFT in both frontviews; cheek decay stays LEFT=screenRIGHT.",
+      "pixelsEditedByPython": false,
+      "reviewStatus": "pending-independent"
+    }
+  ]
+}

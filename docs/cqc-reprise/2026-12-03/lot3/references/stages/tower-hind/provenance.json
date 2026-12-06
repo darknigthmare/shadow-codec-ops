@@ -1,0 +1,72 @@
+{
+  "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model game captures reproduced by Samurai Gamers in 2023; exact playback hardware not independently certified",
+  "captures": [
+    {
+      "url": "https://samurai-gamers.com/wp-content/uploads/2023/08/Metal-Gear-Solid-MGS-Hind-D-Boss-MGS1.jpg",
+      "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/tower-hind/hind-boss.jpg",
+      "sha256": "55135492325203afb376b52045c3680e2c3a8d3d01eedbd1de1103f237caad1a",
+      "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model game captures reproduced by Samurai Gamers in 2023; exact playback hardware not independently certified",
+      "source": "Samurai Gamers, Hind D boss guide, original PS1-model cutscene reproduction; used for night palette only, not rooftop geometry.",
+      "sourceType": "original_game_capture",
+      "viewed": true,
+      "exactHardwareCertified": false
+    }
+  ],
+  "geometry": {
+    "url": "https://vgmaps.com/Atlas/PSX/MetalGearSolid-CommunicationsTower.png",
+    "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/tower-hind/tower-geometry.png",
+    "sha256": "031e88c64e4144ac6cb2e595d9ed265637237e7e5bcc7994838b8fc417371bf0",
+    "source": "VGCartography via Video Game Atlas, annotated secondary reconstruction from the original1998PS1 game geometry, not official art.",
+    "type": "secondary_extracted_game_geometry",
+    "viewed": true,
+    "studyCrop": {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/tower-hind/tower-roof-study.png",
+      "sha256": "806758954734801f89e4228bd4e0f3ea6e7342a48bd8ef455188f0d6aefdb933",
+      "sourcePixelBounds": [
+        850,
+        420,
+        2120,
+        1190
+      ],
+      "purpose": "Non-destructive reference inspection/input crop only; original map retained unchanged."
+    }
+  },
+  "review": {
+    "status": "accepted_closest",
+    "absolute1to1Certified": false,
+    "fidelity": "closest_supported",
+    "notes": "Tower B rather than Tower A roof: preserved the very large parabolic communications dish with triangular feed-arm truss and braced pedestal on the right, the flat-roof concrete stairwell house at rear left, the central two-fan ventilation unit, low parapet with two horizontal rail bars, cold concrete slabs and brown grated strips. The saved geometry reference fixes Tower B roof identity; original-model Hind cutscene fixes night palette only. The original roof is navigated in perspective; this side-on CQC projection opens its front combat lane and simplifies the rear depth. Top dish rim may be bounded by camera framing at full zoom; dish apparent angle, unseen wall surfaces, distant mountain silhouettes and foreground drainage lip are authored adaptations. Source map is a secondary reconstruction, not official concept art. No Hind D is painted into the scene; a helicopter encounter is a separate actor system. Snow motion is project-authored environmental presentation, not exact original timing. Three independently drawn native1672x941PNG planes, unchanged source pixels, bounded source crops and preserved aspect ratios. Floor registration y568, plain ground overscan2000 and architecture overscan1520 cover camera +/-220 at zoom0.9..1.15 without repeating architecture; foreground clipped below609 with placement starting620. Native images are not UHD4K. Full game-route and combat QA remains pending parent integration.",
+    "reviewer": "2026-12-03 lot3_stages comparison of original-model captures, geometry study and independently drawn planes; parent route QA pending",
+    "runtimeIntegrationValidated": false
+  },
+  "generation": "ImageGen original drawing; maximum available native1672x941 per-plane; original generation files retained unchanged; no upscale/pixel editing.",
+  "imagePlanes": [
+    {
+      "file": "assets/lot3-20261203/stages/tower-hind/architecture.png",
+      "bytes": 2311823,
+      "sha256": "61bbc75cce0c1a9f48e0038bfc8f51b5d365f13381b28f434dad88548fac6505",
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "assets/lot3-20261203/stages/tower-hind/foreground.png",
+      "bytes": 299816,
+      "sha256": "e2aa5718a2a413f78c899e00c004d655faecc2ea8bf91b421485e1a6e12b5d95",
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "assets/lot3-20261203/stages/tower-hind/ground.png",
+      "bytes": 550214,
+      "sha256": "03c3717c693f13ce05c6ba7ae6be9e81f53ae2bb878fa3c06315d42c61a587df",
+      "dimensions": [
+        1672,
+        941
+      ]
+    }
+  ]
+}
