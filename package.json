@@ -16,11 +16,13 @@
     "tauri:icon": "tauri icon app-icon.png",
     "test": "vitest run --no-isolate --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default",
     "test:watch": "vitest",
-    "qa": "npm run cqc:check && npm run lint && npm run test && npm run build && npm run pwa:check",
+    "qa": "npm run cqc:check && npm run cqc:costumes:check && npm run cqc:stages:check && npm run lint && npm run test && npm run build && npm run pwa:check",
     "pwa:preview": "npm run build && vite preview --host 0.0.0.0",
     "pwa:check": "node scripts/check-pwa.mjs",
     "cqc:sync": "node scripts/sync-cqc-runtime.mjs",
-    "cqc:check": "node scripts/sync-cqc-runtime.mjs --verify"
+    "cqc:check": "node scripts/sync-cqc-runtime.mjs --verify",
+    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs",
+    "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
