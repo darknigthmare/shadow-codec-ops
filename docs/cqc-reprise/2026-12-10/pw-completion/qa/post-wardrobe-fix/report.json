@@ -1,0 +1,1241 @@
+{
+  "schema": "cqc.pw-completion-core-post-wardrobe-fix/1",
+  "status": "PASS",
+  "sourceSHA256": {
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+  },
+  "initialFrozenEvidenceSHA256": {
+    "art-review.json": "8b5733282795a5341ea298b971eac3fcd36b9f27f0ed82f255e1ed8d6a7f433a",
+    "core-runtime.json": "5cf99587a0e1d33e4cfb6c39a14f2f477901ddcc158a61fb7c80067068308b60",
+    "final-independent-qa.json": "407bfbcedc1cd87813dc49d3cbf7469bbccad5264c0d3a20cbb2f17e36a097fd",
+    "final-default-runtime.json": "013cf554617d3ab36cea429891a01c5564b2d7ee0e929cfb2546d9c4ae9da978",
+    "final-optin-runtime.json": "c36219138bec0dd305e03243588ffd2e32237832cc448631b62d6f3482541905",
+    "post-alias-fix/report.json": "8b6100d59d3c87b03b3db58cf349e1ac170145af7b592eef83a98a7b2669f188",
+    "post-alias-fix/final-default-runtime.json": "98e3b1b108bddeae733b0618ce654dc83468032cd3e263ec5d6b52791513876b",
+    "post-alias-fix/final-optin-runtime.json": "b9d253775387231489d49b6204674631af93482b6526cac6b6f35a1c7db156c2"
+  },
+  "cases": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "status": "PASS",
+      "equipCases": [
+        {
+          "slot": 0,
+          "id": "pw-jungle-fatigues-auscam",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 34132,
+            "bounds": [
+              116,
+              68,
+              316,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-white",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "screenshot": {
+            "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/core-wardrobe-1440-pw-jungle-fatigues-auscam.png",
+            "sha256": "d90bf57be4baf834501d908b5b4cc9446fd2a0b619281923ca30758001d4d4fa"
+          }
+        },
+        {
+          "slot": 0,
+          "id": "pw-naked",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 30399,
+            "bounds": [
+              127,
+              68,
+              256,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "screenshot": {
+            "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/core-wardrobe-1440-pw-naked.png",
+            "sha256": "c3a9cf435121ce517b9e0daf8158ad5070f99b7a9bdf70b6382c1899c140b33f"
+          }
+        },
+        {
+          "slot": 1,
+          "id": "pw-jungle-fatigues-auscam",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 35481,
+            "bounds": [
+              84,
+              67,
+              266,
+              455
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-white",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "screenshot": null
+        },
+        {
+          "slot": 1,
+          "id": "pw-naked",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "visual": {
+            "count": 31699,
+            "bounds": [
+              133,
+              67,
+              280,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-naked"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-naked"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-naked"
+            ]
+          },
+          "screenshot": null
+        }
+      ],
+      "browserFetchedSources": {
+        "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+        "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+      },
+      "initialState": {
+        "chosen": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ],
+        "controls": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ],
+        "menuActors": [
+          {
+            "id": "snake_pw",
+            "costume": "pw-jungle-fatigues-white"
+          },
+          {
+            "id": "snake_pw",
+            "costume": "pw-jungle-fatigues-white"
+          }
+        ],
+        "menuCostumes": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ]
+      },
+      "listed": [
+        "retro-msx",
+        "pw-battle-dress-helmet",
+        "pw-jungle-fatigues-pink",
+        "pw-ut-n425g-white",
+        "cyborg",
+        "survive",
+        "zombie",
+        "metalgear",
+        "pw-tuxedo",
+        "pw-sneaking-suit",
+        "pw-jungle-fatigues-navy-blue",
+        "pw-jungle-fatigues-red",
+        "pw-jungle-fatigues-green",
+        "pw-jungle-fatigues-water",
+        "pw-jungle-fatigues-white",
+        "pw-jungle-fatigues-auscam",
+        "pw-jungle-fatigues-tree-bark",
+        "pw-jungle-fatigues-dpm",
+        "pw-jungle-fatigues-comrade",
+        "pw-jungle-fatigues-g-and-j",
+        "pw-jungle-fatigues-black",
+        "pw-jungle-fatigues-yellow",
+        "pw-jungle-fatigues-khaki",
+        "pw-swim-trunks",
+        "pw-naked"
+      ],
+      "cancel": {
+        "status": "PASS",
+        "before": {
+          "chosen": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "controls": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "menuActors": [
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            },
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            }
+          ],
+          "menuCostumes": [
+            "pw-naked",
+            "pw-naked"
+          ]
+        },
+        "after": {
+          "chosen": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "controls": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "menuActors": [
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            },
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            }
+          ],
+          "menuCostumes": [
+            "pw-naked",
+            "pw-naked"
+          ]
+        },
+        "visual": {
+          "count": 34132,
+          "bounds": [
+            116,
+            68,
+            316,
+            454
+          ],
+          "width": 384,
+          "height": 480,
+          "status": "",
+          "dialogOverflow": false,
+          "draws": [
+            {
+              "id": "pw-naked",
+              "uid": "core__snake_pw",
+              "face": -1,
+              "drawn": true
+            },
+            {
+              "id": "pw-naked",
+              "uid": "core__snake_pw",
+              "face": 1,
+              "drawn": true
+            },
+            {
+              "id": "pw-jungle-fatigues-auscam",
+              "uid": "core__snake_pw",
+              "face": 1,
+              "drawn": true
+            }
+          ]
+        }
+      },
+      "escape": {
+        "status": "PASS",
+        "modelRetained": true
+      },
+      "registry": {
+        "requested": 26,
+        "approved": 11,
+        "accepted": 11,
+        "blocked": 15,
+        "pending": []
+      },
+      "observedAtUTC": "2026-12-10T18:55:46.991Z"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "status": "PASS",
+      "equipCases": [
+        {
+          "slot": 0,
+          "id": "pw-jungle-fatigues-auscam",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 34132,
+            "bounds": [
+              116,
+              68,
+              316,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-white",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-white",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "screenshot": {
+            "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/core-wardrobe-390-pw-jungle-fatigues-auscam.png",
+            "sha256": "9a9746f3813521c232fd5a968c4c018aa60b666d774d1c3a95b246368aeefcf0"
+          }
+        },
+        {
+          "slot": 0,
+          "id": "pw-naked",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 30399,
+            "bounds": [
+              127,
+              68,
+              256,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-jungle-fatigues-auscam",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "screenshot": {
+            "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/core-wardrobe-390-pw-naked.png",
+            "sha256": "99354c31bd45a41e96123df8887ec9b2ee6f350791bd241f58928fd9b29af8d8"
+          }
+        },
+        {
+          "slot": 1,
+          "id": "pw-jungle-fatigues-auscam",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "visual": {
+            "count": 35481,
+            "bounds": [
+              84,
+              67,
+              266,
+              455
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": 1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-white",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-white"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-white"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "screenshot": null
+        },
+        {
+          "slot": 1,
+          "id": "pw-naked",
+          "status": "PASS",
+          "before": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "visual": {
+            "count": 31699,
+            "bounds": [
+              133,
+              67,
+              280,
+              454
+            ],
+            "width": 384,
+            "height": 480,
+            "status": "",
+            "dialogOverflow": false,
+            "draws": [
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-jungle-fatigues-auscam",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              },
+              {
+                "id": "pw-naked",
+                "uid": "core__snake_pw",
+                "face": -1,
+                "drawn": true
+              }
+            ]
+          },
+          "previewState": {
+            "chosen": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-jungle-fatigues-auscam"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-jungle-fatigues-auscam"
+            ]
+          },
+          "after": {
+            "chosen": [
+              "pw-naked",
+              "pw-naked"
+            ],
+            "controls": [
+              "pw-naked",
+              "pw-naked"
+            ],
+            "menuActors": [
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              },
+              {
+                "id": "snake_pw",
+                "costume": "pw-naked"
+              }
+            ],
+            "menuCostumes": [
+              "pw-naked",
+              "pw-naked"
+            ]
+          },
+          "screenshot": null
+        }
+      ],
+      "browserFetchedSources": {
+        "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+        "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+      },
+      "initialState": {
+        "chosen": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ],
+        "controls": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ],
+        "menuActors": [
+          {
+            "id": "snake_pw",
+            "costume": "pw-jungle-fatigues-white"
+          },
+          {
+            "id": "snake_pw",
+            "costume": "pw-jungle-fatigues-white"
+          }
+        ],
+        "menuCostumes": [
+          "pw-jungle-fatigues-white",
+          "pw-jungle-fatigues-white"
+        ]
+      },
+      "listed": [
+        "retro-msx",
+        "pw-battle-dress-helmet",
+        "pw-jungle-fatigues-pink",
+        "pw-ut-n425g-white",
+        "cyborg",
+        "survive",
+        "zombie",
+        "metalgear",
+        "pw-tuxedo",
+        "pw-sneaking-suit",
+        "pw-jungle-fatigues-navy-blue",
+        "pw-jungle-fatigues-red",
+        "pw-jungle-fatigues-green",
+        "pw-jungle-fatigues-water",
+        "pw-jungle-fatigues-white",
+        "pw-jungle-fatigues-auscam",
+        "pw-jungle-fatigues-tree-bark",
+        "pw-jungle-fatigues-dpm",
+        "pw-jungle-fatigues-comrade",
+        "pw-jungle-fatigues-g-and-j",
+        "pw-jungle-fatigues-black",
+        "pw-jungle-fatigues-yellow",
+        "pw-jungle-fatigues-khaki",
+        "pw-swim-trunks",
+        "pw-naked"
+      ],
+      "cancel": {
+        "status": "PASS",
+        "before": {
+          "chosen": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "controls": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "menuActors": [
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            },
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            }
+          ],
+          "menuCostumes": [
+            "pw-naked",
+            "pw-naked"
+          ]
+        },
+        "after": {
+          "chosen": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "controls": [
+            "pw-naked",
+            "pw-naked"
+          ],
+          "menuActors": [
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            },
+            {
+              "id": "snake_pw",
+              "costume": "pw-naked"
+            }
+          ],
+          "menuCostumes": [
+            "pw-naked",
+            "pw-naked"
+          ]
+        },
+        "visual": {
+          "count": 34132,
+          "bounds": [
+            116,
+            68,
+            316,
+            454
+          ],
+          "width": 384,
+          "height": 480,
+          "status": "",
+          "dialogOverflow": false,
+          "draws": [
+            {
+              "id": "pw-naked",
+              "uid": "core__snake_pw",
+              "face": -1,
+              "drawn": true
+            },
+            {
+              "id": "pw-naked",
+              "uid": "core__snake_pw",
+              "face": 1,
+              "drawn": true
+            },
+            {
+              "id": "pw-jungle-fatigues-auscam",
+              "uid": "core__snake_pw",
+              "face": 1,
+              "drawn": true
+            }
+          ]
+        }
+      },
+      "escape": {
+        "status": "PASS",
+        "modelRetained": true
+      },
+      "registry": {
+        "requested": 26,
+        "approved": 11,
+        "accepted": 11,
+        "blocked": 15,
+        "pending": []
+      },
+      "observedAtUTC": "2026-12-10T18:56:27.952Z"
+    }
+  ],
+  "qualification": "Targeted real Core Vestiaire-button/dialog tests after UI/binding bridge fix. Auscam and Naked chosen, previewed, equipped in J1/J2; cancellation/escape exercised. Existing art review, full22nativeframe proof, aliases and534/541snapshots remain intact. This is not a new all-costume generation or decoding pass. Ordinary TLS and application PNGSHA verification remain enabled; private headless only.",
+  "completedAtUTC": "2026-12-10T18:56:27.970Z",
+  "frozenEvidenceAndSnapshotsUnchanged": true,
+  "TLSExceptionUsed": false,
+  "physicallyInspectedScreenshots": [
+    "core-wardrobe-1440-pw-jungle-fatigues-auscam.png",
+    "core-wardrobe-1440-pw-naked.png",
+    "core-wardrobe-390-pw-jungle-fatigues-auscam.png",
+    "core-wardrobe-390-pw-naked.png"
+  ],
+  "provisionalSourceTransitionEvidence": "provisional-source-transition.json",
+  "physicalDisplayReserve": {
+    "priority": "P2",
+    "observation": "Core wardrobe subtitle falls back to core__snake_pw because Core supplies UIDwithoutname. Native outfit previews and model/equip flows are correct; reported to root for a possible separate name-label correction.",
+    "introducedByCurrentBridge": false
+  },
+  "reportAnnotatedAtUTC": "2026-12-10T18:57:32.830308Z"
+}

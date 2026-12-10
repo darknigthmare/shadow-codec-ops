@@ -1,0 +1,127 @@
+{
+  "schema": "cqc.pw-completion-independent-code-review/1",
+  "reviewedAt": "2026-12-10T18:36:19.839191+00:00",
+  "status": "PASS",
+  "reviewer": "final_code_review independent agent",
+  "baseMain": "e3335fe1e6640b09ee376da84163b6d8ae64adff",
+  "integratorFreezeConfirmed": true,
+  "moduleSHA256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+  "testSHA256": "9a9a5f17ee5ce532f8b19319c6a72b147610b4ea8e645f6a0c564b9644afba0d",
+  "runtimeContract": {
+    "requested": 26,
+    "approved": 11,
+    "accepted": 11,
+    "blocked": 15,
+    "pending": 0,
+    "baselineDefaultPairs": 523,
+    "baselineOptInPairs": 530,
+    "currentDefaultPairs": 534,
+    "currentOptInPairs": 541,
+    "nativeViews": 22
+  },
+  "openFindings": [],
+  "openByPriority": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
+  },
+  "resolvedFindings": [
+    {
+      "id": "PW-CR-01",
+      "priority": "P2",
+      "path": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+      "function": "canonicalAlias",
+      "trigger": "An existing canonical same-incarnation option uses the requested White ID but has Auscam provenance. ID alone was treated as equivalent costume coverage.",
+      "before": "White incorrectly reported coveredExisting and left pending empty although its actual costume name differed. Existing data was preserved, so this was an incorrect admission/coverage report rather than destructive overwrite.",
+      "after": "Alias matching requires the normalized official costume name, canonical provenance and identical UID. White stays pending; Auscam may be covered by the same-name alias; the prior option is untouched.",
+      "evidence": "Reproduced with real registerBatch and regression fixture; failed before correction and now passes in the 10-test frozen suite.",
+      "correctedBy": "archive_costume_admission owner; reviewer made no runtime mutations"
+    }
+  ],
+  "checks": [
+    {
+      "command": "node --test scripts/test-pw-completion-costumes-20261210.mjs",
+      "status": "PASS",
+      "tests": 10,
+      "log": "/tmp/cqc-pw-completion-20261210/qa/independent-code-review-tests.log"
+    },
+    {
+      "command": "Independent native-source review against signed QA matrix",
+      "status": "PASS",
+      "views": 22,
+      "checked": [
+        "SHA-256 bytes",
+        "native PNG dimensions",
+        "rectangle bounds",
+        "stature height",
+        "pivot/support datum",
+        "approved-key equality",
+        "blocked-key equality",
+        "native-source per-option height 503/502"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS"
+    }
+  ],
+  "reviewedFiles": [
+    {
+      "path": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+      "sha256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0"
+    },
+    {
+      "path": "public/cqc/modules/core-v032.html",
+      "sha256": "c020682ff32699502355c20bdd424f296a8b15bec7ae0808a0f184c049fe251e"
+    },
+    {
+      "path": "public/cqc/modules/unified-versus-v055.html",
+      "sha256": "2ff31b4653d4fd06078273869f212305f9d00ffcbf24414ab4d3fb725d248cd6"
+    },
+    {
+      "path": "scripts/test-pw-completion-costumes-20261210.mjs",
+      "sha256": "9a9a5f17ee5ce532f8b19319c6a72b147610b4ea8e645f6a0c564b9644afba0d"
+    },
+    {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/qa/art-review.json",
+      "sha256": "8b5733282795a5341ea298b971eac3fcd36b9f27f0ed82f255e1ed8d6a7f433a"
+    },
+    {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/approved-options.json",
+      "sha256": "478cc08cef7b17f8a762a076f9a9ba020da2d71e41ebc1bb7466085b9da304fa"
+    },
+    {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/reviewed-bindings.json",
+      "sha256": "80e20c509c0d53033e97c36cd69b2860d35984e08830bc8a50306722a459ed25"
+    },
+    {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/held-relocations.json",
+      "sha256": "e84a7b03f5d9a37e83c0c65149cbafd50550504a403953118475b45af569e4a5"
+    }
+  ],
+  "baselineFilesByteIdentical": [
+    "public/cqc/src/cqc-reconciled-static-costumes-20261210.js",
+    "public/cqc/src/cqc-lot3-static-costumes-20261203.js",
+    "public/cqc/src/cqc-lot4-static-costumes-20261203.js",
+    "public/cqc/src/cqc-sprite-renderer.js",
+    "public/cqc/src/cqc-pass19-costumes.js",
+    "scripts/test-cqc-veilbreak-portal.mjs",
+    "package-lock.json",
+    "pnpm-lock.yaml"
+  ],
+  "verifiedContracts": [
+    "Only the eleven independently approved pairs have combat descriptors; fifteen holds contain key/reason without sprites and are not selectable/preload sources.",
+    "Both native directions are distinct source files and distinct hashes; mirror=false and only one static idle per facing. No fabricated animation or UHD/pixel1:1 certification.",
+    "Real native registerBatch preserves every previous option and the original actor catalogue; union with frozen lazy descriptor baselines preserves 523/530 pairs and adds exactly eleven.",
+    "Shared right source pages retain separate per-option source-height records; TreeBark/DPM503 and Comrade/Guns&Jungle502 remain distinct.",
+    "The approved costume previews have the same body centre, floor and stature in both facings, using reviewed source datum and native bounds.",
+    "Registration is idempotent and inert without its dependencies; same-costume aliases remain valid while conflicting IDs cannot overwrite or falsely cover another costume.",
+    "Readiness and two-slot preparation both fail when either native facing fails to decode.",
+    "The two HTML changes only include the new static registry immediately after the prior reviewed PW registry and before native wardrobe binding; portable browser tooling remains byte-identical."
+  ],
+  "limits": [
+    "This is a code, native-byte and geometry review. Physical likeness, equipment side consistency and canonical pattern decisions rely on the separately signed independent art review; no blanket1:1 visual certification is implied.",
+    "The 10-test suite uses the real native validator/renderer with frozen lazy descriptor baselines and an explicit file transport double. Desktop/mobile browser integration evidence is produced separately by raccord_qa and pw_versus_qa.",
+    "No generation, source/runtime mutation, push, merge, deployment, full build or rewrite of frozen art/tracking evidence was performed by this reviewer."
+  ]
+}

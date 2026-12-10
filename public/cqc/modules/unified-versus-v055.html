@@ -20,6 +20,8 @@ body.story55 .game-head,body.story55 .game-help,body.story55 #touch45{display:no
 /* Readable combat state outside the scaled canvas on phone screens. */
 .hud-reprise{display:none}.hud-reprise-player{min-width:0}.hud-reprise-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;color:#ecedd6}.hud-reprise-caption{display:flex;align-items:center;justify-content:space-between;gap:5px;font:700 11px/17px ui-monospace;color:#b7c5b4;white-space:nowrap}.hud-reprise-caption strong{color:#ecedd6;font-weight:800}.hud-reprise-track{height:7px;background:#25392f;overflow:hidden;border:1px solid #556a58}.hud-reprise-track i{display:block;height:100%;width:100%;background:#acd9be;transition:width 70ms linear}.hud-reprise-resource-track{height:4px;border:0;margin-top:2px}.hud-reprise-resource-track i{background:#77b9ac}.hud-reprise-tactical{font:700 10px/15px ui-monospace;color:#b7c5b4;white-space:nowrap}.hud-reprise-round{grid-column:1/-1;display:flex;justify-content:center;gap:8px;align-items:center;font:800 11px/18px ui-monospace;color:#dcc888}.hud-reprise-round b{color:#e9edda;font-size:14px}.hud-reprise-slot{font:700 10px ui-monospace;color:#a2bda5;float:right;margin-top:3px}
 @media(max-width:760px){body:not(.story55) .hud-reprise{position:absolute;top:46px;left:0;right:0;height:120px;z-index:4;padding:8px 10px 5px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;gap:4px 14px;background:#10231c;border-bottom:1px solid #536a58}body:not(.story55) .canvas-wrap{top:166px;bottom:106px;display:flex;justify-content:center;align-items:flex-start}body:not(.story55) .canvas-wrap canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:none}body:not(.story55) .dojo-panel{top:172px}.game-head{padding:0 6px}.game-head button{font-size:9px;padding:8px 6px}.game-head>div{gap:3px!important}}
+/* The pause module removes the toolbar; its inset must still reserve the mobile HUD and touch controls. */
+@media(max-width:760px){body:not(.story55):not(.cqc-team-match) #fightScreen.pass17-pause>.canvas-wrap{top:166px;bottom:106px;align-items:center}}
 @media(max-width:380px){.game-head button{font-size:8px;padding:8px 4px}.hud-reprise-tactical{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.hud-reprise-track i{transition:none}}
 /* Portrait buffers follow their real boxes; native artwork keeps one uniform scale. */
@@ -214,6 +216,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-lot3-static-costumes-20261203.js"></script>
 <script src="../src/cqc-lot4-static-costumes-20261203.js"></script>
 <script src="../src/cqc-reconciled-static-costumes-20261210.js"></script>
+<script src="../src/cqc-pw-completion-costumes-20261210.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
 <script src="../src/cqc-pass21-native-machine-costume-adapter.js"></script>

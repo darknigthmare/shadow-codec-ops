@@ -1,0 +1,110 @@
+{
+  "schema": "cqc.pw-completion-independent-ui-followup-review/1",
+  "reviewedAt": "2026-12-10T19:01:33.110706+00:00",
+  "status": "PASS",
+  "reviewer": "final_code_review independent agent",
+  "integratorFreezeConfirmed": true,
+  "openFindings": [],
+  "openByPriority": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
+  },
+  "reviewedFiles": [
+    {
+      "path": "public/cqc/modules/unified-versus-v055.html",
+      "sha256": "c0be571ebdccf6e93824d42d8a6cd99331c77cb4b4528a6a72cc1b318b2f07a1"
+    },
+    {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-ui.js",
+      "sha256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af"
+    },
+    {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-binding.js",
+      "sha256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+    },
+    {
+      "path": "scripts/test-native-wardrobe-direct-options-20261210.mjs",
+      "sha256": "9942ac34f40763eaf5ad1549b754e35b5a6eba1fbf5f7eaeb989be3a42cff311"
+    },
+    {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/check-layout.mjs",
+      "sha256": "6c904740ec1d5113226cba6b612fb676601c2c327bf6dfcf123b2385a590d69b"
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "UI-01",
+      "priority": "P1",
+      "area": "Mobile duel canvas placement",
+      "trigger": "At390x844 the pause module ID selector overrode the generic mobile arena inset. Canvas top0 placed the native fighter at y88.8–173.6 beneath HUD y46–166.",
+      "fix": "One scoped mobile CSS rule reserves HUD/touch controls and centres the full16:9 canvas; story55 and team matches are excluded. No physics, camera, scale or image change.",
+      "evidence": "Actual Chromium regression fails before and passes after for390/1440duel/team, native draw bounds, movement and pause/resume. Independent QA physically inspected the corrected mobile fight."
+    },
+    {
+      "id": "UI-02",
+      "priority": "P2",
+      "area": "Reviewed direct costumes absent from the real wardrobe dialog",
+      "fix": "The view combines approved registered direct sprite options with indexed lazy options; matching lazy keys always delegate through the existing library and cryptographic verification. Direct choices commit through the real costume model and onChange.",
+      "evidence": "Real-source tests cover25PW choices,17reviewed new/earlierPW additions, both native previews, equip, cancellation, changed identity, decode failure and corrupt pinned metadata. Independent QA exercised the actual dialog at desktop/mobile for both player slots."
+    },
+    {
+      "id": "UI-03",
+      "priority": "P2",
+      "area": "Selected direct source retention",
+      "fix": "The binding getter supplies copies carrying each slot actual chosen costume to the library and view. Original lexical fighter objects stay untouched.",
+      "evidence": "The real binding/library test observes exact selected IDs and all four WhiteP1/NakedP2PNG files retained. No actual extreme-memory eviction symptom is claimed."
+    },
+    {
+      "id": "UI-04",
+      "priority": "P2",
+      "area": "UID-only Core wardrobe label",
+      "fix": "Resolve a supplied nonblank name, then the exact original UID profile, else Opérateur; never display the raw UID fallback.",
+      "evidence": "Final name-only diff read and true-dialog test rerun with UID-only, supplied-name priority and blank-name fallback assertions."
+    }
+  ],
+  "checks": [
+    {
+      "command": "node docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/check-layout.mjs",
+      "environment": "Explicit installed Chromium via CQC_BROWSER_PATH; served source at CQC_TEST_ORIGIN; no implicit Codex module/browser.",
+      "status": "PASS",
+      "browserCases": 4,
+      "report": "docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/after/layout-report.json"
+    },
+    {
+      "command": "node --test scripts/test-native-wardrobe-direct-options-20261210.mjs",
+      "status": "PASS",
+      "tests": 8,
+      "uiSHA256": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+      "bindingSHA256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+      "log": "/tmp/cqc-pw-completion-20261210/qa/independent-wardrobe-bridge-tests.log",
+      "qualification": "Independent full run immediately before the final name-only UI change."
+    },
+    {
+      "command": "node --test --test-name-pattern='actual dialog' scripts/test-native-wardrobe-direct-options-20261210.mjs",
+      "status": "PASS",
+      "tests": 1,
+      "uiSHA256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+      "log": "/tmp/cqc-pw-completion-20261210/qa/independent-wardrobe-label-test.log"
+    },
+    {
+      "command": "Final whole eight-test suite by integrator",
+      "status": "PASS",
+      "tests": 8,
+      "testSHA256": "9942ac34f40763eaf5ad1549b754e35b5a6eba1fbf5f7eaeb989be3a42cff311",
+      "qualification": "Integrator receipt, not represented as a second independent full run."
+    }
+  ],
+  "baselineFilesByteIdentical": [
+    "public/cqc/src/cqc-pass19-native-wardrobe-library.js",
+    "public/cqc/src/cqc-pass19-native-wardrobe-index.js",
+    "public/cqc/src/cqc-pass21-native-wardrobe-index.js",
+    "public/cqc/src/cqc-sprite-renderer.js",
+    "public/cqc/src/cqc-pass8-combat-engine.js"
+  ],
+  "limits": [
+    "The dedicated four browser cases use a real engine training match and existing startExternal entrypoint; complete menu, actual wardrobe and combat-side-crossing readbacks are recorded separately by pw_versus_qa.",
+    "No claim of all game assets complete, all canonical costumes certified, new animations or nativeUHD is implied. Eleven approved pairs and fifteen explicit holds remain the unchanged admission scope.",
+    "Reviewer modified only the targeted mobile CSS and its documentation/browser regression. Wardrobe runtime fixes belong to archive_costume_admission. No manifest, tracking, physics, source image, commit, push or deployment was changed by this reviewer."
+  ]
+}

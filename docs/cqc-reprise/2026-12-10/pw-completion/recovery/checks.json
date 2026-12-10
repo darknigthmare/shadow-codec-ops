@@ -1,0 +1,49 @@
+{
+  "schema": "cqc.pw-completion-release-checks/1",
+  "status": "PASS",
+  "baselineMain": "e3335fe1e6640b09ee376da84163b6d8ae64adff",
+  "testCases": {
+    "vitest": 725,
+    "native": 187,
+    "total": 912,
+    "nativeCategories": {
+      "cqc:costumes:check": 32,
+      "cqc:stages:check": 21,
+      "cqc:machines:check": 10,
+      "cqc:systems:check": 12,
+      "cqc:archives:check": 61,
+      "cqc:teams:check": 22,
+      "cqc:originals:check": 29
+    }
+  },
+  "lint": "PASS",
+  "typescriptBuild": "PASS",
+  "viteBuild": "PASS",
+  "pwaBuild": "PASS",
+  "runtimeFiles": 3460,
+  "historicalArtAndDataChanged": 0,
+  "historicalPathsRemoved": 0,
+  "existingExternalRoutesPreserved": 499,
+  "nativeArtifactProof": "../qa/art-review.json",
+  "registrySHA256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+  "runtimeManifestSHA256": "8ff737930342d716b1778fcf330f2745d5f4fbf68fbbd922dae6424026856835",
+  "scope": "725 Vitest and the8 UI cases were repeated after the final display-name change; the other native cases had passed on the same unchanged registry, renderer and assets. Browser records and their exact source revisions are separate.",
+  "pwaCheck": "PASS",
+  "sourceAndBuiltManifestIdentical": true,
+  "compiledRuntimeVerifiedFiles": 3460,
+  "compiledRoutesPassed": 3,
+  "compiledMobileWardrobePassed": true,
+  "finalSourceSHA256": {
+    "public/cqc/modules/core-v032.html": "c020682ff32699502355c20bdd424f296a8b15bec7ae0808a0f184c049fe251e",
+    "public/cqc/modules/unified-versus-v055.html": "c0be571ebdccf6e93824d42d8a6cd99331c77cb4b4528a6a72cc1b318b2f07a1",
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+  },
+  "isolatedTrackedApplicationTests": {
+    "status": "PASS",
+    "cases": 18,
+    "includedTrackedFiles": 16365,
+    "scope": "Additional regression check; subset of the912cases, not added to their total."
+  }
+}

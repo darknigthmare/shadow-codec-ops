@@ -1,0 +1,200 @@
+{
+  "schema": "cqc.pw-completion-tracking-readback/1",
+  "status": "PASS",
+  "runtimeObservedAt": "2026-12-10T18:37:10.010Z",
+  "sheets": [
+    "Bilan",
+    "Familles originales",
+    "Poses historiques",
+    "Officiels sans source",
+    "Gardes historiques",
+    "Incarnations LOT4",
+    "Sources reprises",
+    "Stages LOT4",
+    "Machines LOT4",
+    "Options runtime",
+    "Admissions de la passe",
+    "Couvertures Original",
+    "Incarnations distinctes",
+    "Limites",
+    "Revue PW continuation"
+  ],
+  "runtimePairs": 534,
+  "optInRuntimePairs": 541,
+  "previousRuntimePairsRetained": 523,
+  "previousOptInPairsRetained": 530,
+  "requested": 26,
+  "approved": 11,
+  "held": 15,
+  "rejected": 0,
+  "notAdmitted": 15,
+  "review": "docs/cqc-reprise/2026-12-10/pw-completion/qa/art-review.json",
+  "reviewSHA256": "8b5733282795a5341ea298b971eac3fcd36b9f27f0ed82f255e1ed8d6a7f433a",
+  "runtimeEvidence": "docs/cqc-reprise/2026-12-10/pw-completion/qa/core-runtime.json",
+  "runtimeEvidenceSHA256": "5cf99587a0e1d33e4cfb6c39a14f2f477901ddcc158a61fb7c80067068308b60",
+  "postAliasEvidence": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-alias-fix/report.json",
+  "postAliasEvidenceSHA256": "8b6100d59d3c87b03b3db58cf349e1ac170145af7b592eef83a98a7b2669f188",
+  "postAliasProofChain": {
+    "finalRegistryFile": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+    "finalRegistrySHA256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+    "initialRegistrySHA256Preserved": "6ec040d3abb043b8b9fecbf89aa999c7b9aa00150b4d475c1dce08065eb2baa6",
+    "standardObservedAtUTC": "2026-12-10T18:37:10.010Z",
+    "optInObservedAtUTC": "2026-12-10T18:37:14.396Z",
+    "sourceFramesAndBytesInitialEvidenceRetained": true,
+    "allApprovedDirectionalProjectionsUnchangedAfterFix": true
+  },
+  "finalUIEvidence": [
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/after/layout-report.json",
+      "sha256": "13b433412eb4383341de7f8352f7aeb149e0a24ed18776cf3cf0ee6a855c70d1"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/wardrobe-after-fix-report.json",
+      "sha256": "39e3f0a4e11d4d0cdea411563b0b185f2fdacc8ae59cb3fdc6e0f398296cb827"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/browser-report.json",
+      "sha256": "da1ac68daf56517f8e42efeb5203765fb9ea9ee49916fcf9601945a2053de5ed"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/report.json",
+      "sha256": "3421029e471cb405b242b2e13b28ab3c8371c9b303ee91cae44a3a0f6e2ad7b0"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/report.json",
+      "sha256": "46099b83a05cf150654f0e4e3e85cf6349112405adce760f09b0bba35ab3e051"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/final-ui-qa.json",
+      "sha256": "5a976fe6534413fb5cb223c64db6e253dbf1e8c86f861f37116c36bc9de88868"
+    }
+  ],
+  "finalUISourcePins": {
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js": {
+      "sha256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+      "evidence": [
+        "post-alias-evidence",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/wardrobe-after-fix-report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/browser-report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/final-ui-qa.json"
+      ]
+    },
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": {
+      "sha256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+      "evidence": [
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/final-ui-qa.json"
+      ]
+    },
+    "public/cqc/modules/unified-versus-v055.html": {
+      "sha256": "c0be571ebdccf6e93824d42d8a6cd99331c77cb4b4528a6a72cc1b318b2f07a1",
+      "evidence": [
+        "docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/after/layout-report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/wardrobe-after-fix-report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa-versus/browser-report.json"
+      ]
+    },
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": {
+      "sha256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+      "evidence": [
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/report.json",
+        "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/final-ui-qa.json"
+      ]
+    }
+  },
+  "approvedOptionsInput": "docs/cqc-reprise/2026-12-10/pw-completion/admission/approved-options.json",
+  "approvedOptionsInputSHA256": "478cc08cef7b17f8a762a076f9a9ba020da2d71e41ebc1bb7466085b9da304fa",
+  "generatorSHA256": "d14d9c6d03438cd2c90af8617c3993b3a291b3af9dc2e27c9891ff13642aab5a",
+  "frozenParentTrackingUnchanged": true,
+  "frozenParentTrackingSHA256": {
+    "CQC_SUIVI_RACCORDEMENT_20261210.xlsx": "1e346bffa58611777f3acb73e0f3245f2b41b6700d153bf179dacb7460d8aa52",
+    "readback.json": "3ea2be5eeb5443225e2a694ae57437e35acf8644d6616a60c897c88451ce69ca",
+    "README.md": "8ae7f5d51fa144aa019853aef684d199f71bf4e16d2fd607531054afe73205e7",
+    "reconciliation.json": "4f8e37b85007a9ca6d3d6c5ba7c4ffe8e614f9f67d5fc0da4b3d6e03004cabbb",
+    "reconciliation.csv": "92c74bf179c22102cee042684a9c6fe7ae0050a6a0f33ed3b28bd65af89ef79e",
+    "final-audit.json": "dadff738d5a2dffa77a67365464767febe8b3fff417d5b83583ff637968f599a",
+    "tools/audit_tracking.py": "2ff079e6c7573ca06fe1cf5ac31376e9189f12367e298416a36f5773357d0d8c",
+    "tools/build_tracking.py": "376c1a80e5089d9a6b928d872d72aaa8a803cd84bd2656ae73da8cf1618d96f1"
+  },
+  "legacyAttributionConcernPreserved": {
+    "uid": "core__snake_pw",
+    "runtimeCostumeId": "pw-ut-n425g-white",
+    "status": "requires_character_attribution_review",
+    "existingOptionPreserved": true,
+    "newAdmissionInThisPass": false,
+    "contradictoryEvidenceClaimed": false,
+    "reason": "Le rapprochement de la référence Konami aux recrues MSF ne suffit pas à affirmer cette tenue pour Snake ; l’option P43 reste conservée en attente de vérification de son attribution.",
+    "scope": "Qualification du suivi, sans suppression ni modification des pixels ou de l’option existante."
+  },
+  "summary": {
+    "trackedOriginalFamilyCells": 3048,
+    "originalFamilyCellsAbsentFromLOT4Runtime": 2181,
+    "originalFamilyCellsNewlyCoveredAtCurrentFreeze": 1,
+    "originalRuntimeRequestsWithoutCurrentCoverageConfirmation": 2179,
+    "rightPoseSourceRecordedWithinThoseCells": 2173,
+    "historicalGuardsWithinThoseCells": 6,
+    "sameOriginalCyborgHistoricalCoverageAssertions": 2,
+    "currentNativeOriginalCoverageConfirmedBySHA": 1,
+    "historicalOriginalCompositeCoverageStillToConfirm": 1,
+    "noHistoricalSourceAndNoCoverageAssertion": 0,
+    "provisionalOriginalStyleCellsRetained": 97,
+    "p50CatalogueEntries": 3369,
+    "p50EntriesWithSource": 3335,
+    "p50SelectedSourcePages": 1279,
+    "p50DistinctSelectedFrames": 3318,
+    "sourcePagesWithinRecoveredOriginalCells": 382,
+    "distinctFramesWithinRecoveredOriginalCells": 2166,
+    "p50EntriesByOrigin": {
+      "original": 382,
+      "invented": 2603,
+      "official": 384
+    },
+    "p50EntryStatuses": {
+      "drawn": 677,
+      "review": 2669,
+      "missing": 23
+    },
+    "p50AllEntriesFacingRight": true,
+    "historicalGuardsTotal": 11,
+    "officialRowsWithoutDrawingOrGuard": 23,
+    "runtimePairsBaseline": 517,
+    "runtimePairsObserved": 534,
+    "runtimeSnapshotFresh": true,
+    "runtimeSnapshotObservedAtUTC": "2026-12-10T18:37:10.010Z",
+    "optInRuntimePairsBaseline": 524,
+    "optInRuntimePairsObserved": 541,
+    "runtimeProfilesObserved": 380,
+    "optInRuntimeProfilesObserved": 381,
+    "newHistoricalRowsActuallyPlayable": 17,
+    "historicalRightOnlyStatusChanged": false,
+    "atlasConsultationSources": 109,
+    "newCanonicalStagesFromHistoricalAtlas": 0,
+    "newCanonicalRigsFromHistoricalAtlas": 0,
+    "veilbreakNativePNGs": 107,
+    "veilbreakNewArsenalPNGs": 8,
+    "veilbreakUnresolvedConceptImages": 3,
+    "veilbreakProviderRefusalEventsThisPass": 8,
+    "admissionsSuppliedByRoot": 17,
+    "globalWorkComplete": false,
+    "nativeUHDDelivered": false,
+    "absolute1to1Certified": false,
+    "pwContinuationRequested": 26,
+    "pwContinuationApproved": 11,
+    "pwContinuationHeld": 15,
+    "pwContinuationRejected": 0,
+    "pwContinuationRuntimePairsBefore": 523,
+    "pwContinuationOptInPairsBefore": 530,
+    "pwContinuationRuntimePairsAdded": 11,
+    "legacyCharacterAttributionConcernsPreserved": 1
+  },
+  "sha256": {
+    "CQC_SUIVI_PW_20261210.xlsx": "a9f02e4fd0cb6689bee3d38fb571106afa27ae3d209e180e7e8c1beff9691270",
+    "README.md": "188171c0d8d650a8ad4511c5b8fe012d551f5158da354a23ae260c42b0a29dda",
+    "pw-review.csv": "afe16901e65dcd2afeb844cfad98d50e76fbeac135da0542b00c895afe9ea4ba",
+    "admissions-cumulative.json": "2515a393bb430089ee213a3a09737317aa167a8b12af8d5dd8639d6a32f8c01f",
+    "reconciliation.json": "eed38362805bed02d02f7173bc4674ab7be6c5203243231a86ff2fc958b352bc",
+    "reconciliation.csv": "6b5f961f68220a70801f57974639beafd7b4b84796402971385100e23b527d37"
+  }
+}

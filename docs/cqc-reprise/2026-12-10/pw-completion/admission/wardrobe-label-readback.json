@@ -1,0 +1,55 @@
+{
+  "schema": "cqc.native-wardrobe-operator-label-readback/1",
+  "reviewedAt": "2026-12-10",
+  "problem": "Core supplies only the exact fighter UID, so the wardrobe dialog previously exposed core__snake_pw as a name.",
+  "scope": "Operator display-name resolution only; lazy/direct paths, decoding, commits and admission decisions are unchanged.",
+  "previousUI_SHA256": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+  "nameResolution": [
+    "Non-empty fighter.name.",
+    "Original renderer profile with the exact same UID.",
+    "Sprite catalogue profile keyed by the exact UID and no conflicting profile UID.",
+    "Costume request registry profile keyed by the exact UID and no conflicting profile UID.",
+    "Opérateur."
+  ],
+  "technicalUIDAsFallback": false,
+  "protectedFilesUnchangedByThisFix": [
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js",
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+    "public/cqc/src/cqc-pass19-native-wardrobe-library.js",
+    "public/cqc/modules/core-v032.html",
+    "public/cqc/modules/unified-versus-v055.html"
+  ],
+  "imagesChanged": false,
+  "admissionsChanged": false,
+  "verification": {
+    "command": "node --test scripts/test-native-wardrobe-direct-options-20261210.mjs",
+    "passed": 8,
+    "failed": 0,
+    "durationMs": 18510,
+    "dialogAssertions": [
+      "Both UID-only PW slots show the exact native profile name instead of core__snake_pw.",
+      "A non-empty supplied fighter.name takes priority.",
+      "Empty or whitespace-only names resolve to Opérateur when no named exact profile exists."
+    ],
+    "existingFlowChecksStillPass": true,
+    "browserQA": "Only a short label/name check is requested; the previously signed gameplay and wardrobe flow proofs remain separate."
+  },
+  "sources": {
+    "ui": {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-ui.js",
+      "sha256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af"
+    },
+    "binding": {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-binding.js",
+      "sha256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+    },
+    "registrar": {
+      "path": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+      "sha256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0"
+    },
+    "test": {
+      "path": "scripts/test-native-wardrobe-direct-options-20261210.mjs",
+      "sha256": "9942ac34f40763eaf5ad1549b754e35b5a6eba1fbf5f7eaeb989be3a42cff311"
+    }
+  }
+}
