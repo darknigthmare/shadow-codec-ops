@@ -1,0 +1,352 @@
+{
+  "schema": "cqc.bb-nextgen-browser-unsaved-reserve/1",
+  "status": "PASS",
+  "observedAtUTC": "2026-12-10T20:56:32.629Z",
+  "source": "http://127.0.0.1:8339/cqc/modules/unified-versus-v055.html",
+  "priorAttempt": {
+    "path": "browser-teams-attempt1.json",
+    "classification": "HARNESS_TIMEOUT",
+    "corrected": true
+  },
+  "sourceSHA256": "161b242ee2cf4f52cf4a810984b4bd330dd5a69873a168d7b5e8676b8923416b",
+  "inputPolicy": {
+    "realUIAndKeyboard": true,
+    "selectionUsesExistingHandler": true,
+    "statePositionHPInjection": false
+  },
+  "checks": [
+    {
+      "name": "A different reserve with no saved wardrobe choice stays Original",
+      "status": "PASS",
+      "freshBrowserContext": true,
+      "start": {
+        "frame": 112,
+        "phase": "fight",
+        "finished": false,
+        "timer": 3588,
+        "winner": null,
+        "active": [
+          {
+            "uid": "core__laughing_octopus",
+            "costume": "original",
+            "actorId": "0:0",
+            "x": 380,
+            "y": 568,
+            "facing": 1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "core__raging_raven",
+            "costume": "original",
+            "actorId": "1:0",
+            "x": 900,
+            "y": 568,
+            "facing": -1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 0,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "original",
+                "actorId": "0:0",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          },
+          {
+            "activeIndex": 0,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "original",
+                "actorId": "1:0",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__screaming_beauty",
+                "costume": "original",
+                "actorId": "1:1",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          }
+        ],
+        "events": []
+      },
+      "after": {
+        "frame": 184,
+        "phase": "fight",
+        "finished": false,
+        "timer": 3516,
+        "winner": null,
+        "active": [
+          {
+            "uid": "archive__laughing_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:1",
+            "x": 380,
+            "y": 568,
+            "facing": 1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__screaming_beauty",
+            "costume": "original",
+            "actorId": "1:1",
+            "x": 900,
+            "y": 568,
+            "facing": -1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "original",
+                "actorId": "0:0",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 321,
+            "assistCooldown": 0
+          },
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "original",
+                "actorId": "1:0",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__screaming_beauty",
+                "costume": "original",
+                "actorId": "1:1",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 329,
+            "assistCooldown": 0
+          }
+        ],
+        "events": [
+          {
+            "frame": 116,
+            "type": "tagStart",
+            "actor": 0,
+            "actorId": "0:0",
+            "to": "0:1"
+          },
+          {
+            "frame": 124,
+            "type": "tagStart",
+            "actor": 1,
+            "actorId": "1:0",
+            "to": "1:1"
+          },
+          {
+            "frame": 145,
+            "type": "tagComplete",
+            "actor": 0,
+            "actorId": "0:1",
+            "from": "0:0"
+          },
+          {
+            "frame": 153,
+            "type": "tagComplete",
+            "actor": 1,
+            "actorId": "1:1",
+            "from": "1:0"
+          }
+        ]
+      },
+      "statuses": [
+        {
+          "uid": "archive__laughing_beauty",
+          "costume": "mgs4-nextgen",
+          "ready": true
+        },
+        {
+          "uid": "archive__screaming_beauty",
+          "costume": "original",
+          "ready": true
+        }
+      ],
+      "preparations": [
+        {
+          "owner": "versus-native-wardrobe-launch",
+          "fighters": [
+            {
+              "uid": "core__laughing_octopus",
+              "costume": "original"
+            },
+            {
+              "uid": "core__raging_raven",
+              "costume": "original"
+            }
+          ],
+          "completed": true,
+          "ready": true,
+          "output": [
+            {
+              "uid": "core__laughing_octopus",
+              "costume": "original"
+            },
+            {
+              "uid": "core__raging_raven",
+              "costume": "original"
+            }
+          ]
+        },
+        {
+          "owner": "versus-native-wardrobe-reserves",
+          "fighters": [
+            {
+              "uid": "archive__laughing_beauty",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "archive__screaming_beauty",
+              "costume": "original"
+            }
+          ],
+          "completed": true,
+          "ready": true,
+          "output": [
+            {
+              "uid": "archive__laughing_beauty",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "archive__screaming_beauty",
+              "costume": "original"
+            }
+          ]
+        }
+      ],
+      "draws": [
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/archive__laughing_beauty/right.png",
+          "rect": [
+            321,
+            8,
+            410,
+            1476
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "badResponses": [],
+  "screenshots": [
+    "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/qa-modes/04-unsaved-reserve-original.png"
+  ],
+  "completedAtUTC": "2026-12-10T20:56:50.045Z"
+}

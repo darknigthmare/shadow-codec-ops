@@ -1,0 +1,19 @@
+{
+  "schema": "cqc.bb-nextgen-source-correction/1",
+  "oldInterpretationRetainedInInitialPrompt": true,
+  "affectedFile": "docs/cqc-reprise/pass8/sprite-review/core__crying_wolf/references/original-ps3-frame-31000s.png",
+  "affectedInitialArguments": [
+    "prompts/armor-right-01.args.json",
+    "prompts/armor-left-01.args.json"
+  ],
+  "correction": "Independent QA and producer inspection: PS3 frames31000/31010 show the human operator in leopard-pattern transition covering/helmet, not closed mechanical chassis. They are excluded as closed quadruped/railgun topology evidence. Initial prompt wording snow-camouflage rig was too broad; its exact arguments remain preserved.",
+  "selectedArmorAuthority": "Closed complete CU model render, corroborated by official Konami opened rig; selected artwork was independently viewed against those sources and has four connected limbs.",
+  "unusedSearchFrames": [
+    30280,
+    30450,
+    30720,
+    30850
+  ],
+  "unusedSearchScope": "Bounded original PS3 combat/NV frames show mostly Snake/FROG soldiers/distant markers and do not prove the closed Wolf chassis. Retained as search evidence only.",
+  "noRetroactiveArgumentRewrite": true
+}

@@ -1,0 +1,30 @@
+✔ default duels are identical to the immutable P72 engine over 1200 seeded CPU frames (200.926718ms)
+✔ teams reject malformed reserves, mismatched leads and duplicate members (1.523552ms)
+✔ tag requires neutral, vulnerable startup and recovery/cooldown; life, ammo and meter remain per member (3.506236ms)
+✔ a hit cancels a pending tag with no duplicated partner (1.26988ms)
+✔ assist pays one tactical cost, uses reserve ammunition and has a finite cooldown (4.813112ms)
+✔ assist reserve is hit by actual collision and interruption cancels the shot without refunding the call (3.027925ms)
+✔ return tag retains spent resources and damage, with no free reserve healing (14.431293ms)
+✔ projectile retains original fighter power and attribution after tag (4.401152ms)
+✔ reflection changes ownership to the reflecting member (2.278939ms)
+✔ KO switches to the reserve after delay; complete-team KO alone loses the round (3.27661ms)
+✔ simultaneous full-team KO draws, and timeout uses whole-team normalized life (2.213059ms)
+✔ round reset restores all members, preserves team wins and clears entities (2.839752ms)
+✔ fixed team input recording reproduces identical state and events (141.900466ms)
+✔ team UI resolves known UIDs and preserves the lead costume (1.517884ms)
+✔ simultaneous team commands select tag once; gamepad stick presses are edge triggered (0.986094ms)
+✔ v055 replay input bits preserve old controls and roundtrip team actions (21.510164ms)
+✔ duel targeting bypasses team filters through simultaneous projectile KOs (5.587758ms)
+✔ duel explosions preserve the legacy target and attribution without a team (1.86729ms)
+✔ the actual v055 preload adapts its two-slot wardrobe contract to both complete teams (20.303169ms)
+✔ cancelling the actual v055 load releases both wardrobe preparation owners (24.030767ms)
+✔ cancelling a replacement load restores both reserves of the previous team match (9.862289ms)
+✔ v055 accepts the real team keyboard shortcuts only while an actual team match is active (9.076306ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.146074

@@ -1,0 +1,91 @@
+{
+  "schema": "cqc.bb-nextgen.native-generation-request/1",
+  "id": "beauty-left-01",
+  "uid": "archive__laughing_beauty",
+  "direction": "left",
+  "costumeId": "mgs4-nextgen",
+  "family": "nextgen",
+  "label": "Nouvelle génération",
+  "kind": "style-reinterpretation",
+  "displayHeight": 230,
+  "tool": "image_gen.imagegen",
+  "args": {
+    "prompt": "Create ONE newly drawn, high-resolution full-body static game-character illustration on real transparent alpha. Use the highest native output resolution available, preferably portrait2:3, no upscale. Contemporary detailed painted-realism / high-end game-key-art rendering, carefully legible original MGS4 PS3(2008) design and muted canonical material colors. This is a Nouvelle génération STYLE REINTERPRETATION of the SAME costume, never a new official alternate outfit. Entire head, hands, both feet and all equipment within generous clear transparent margins. Exactly ONE person and ONE pose, no sheet, no duplicate figures, no text, logos, scenery, ground plane, floating shadow, motion smear or separate particles. Both human feet rest naturally on one baseline in a calm unarmed standing stance, hands relaxed and separated from torso. Ordinary neutral presentation. Native newly composed pixels, no mirroring of the opposite orientation. Character: LAUGHING BEAUTY, original ADULT unarmored form of Laughing Octopus from Metal Gear Solid4 Guns of the Patriots PS3(2008). FIRST reference is her actual in-game face closeup, SECOND full-body in-game outfit, THIRD rear/lateral in-game suit, FOURTH an older authored sprite atlas: use ONLY top-left standing pose as orientation and body-proportion context, ignore every neighboring cell. Reproduce the specific game-model face: light skin, pale blue-grey eyes, source narrow straight nose and restrained serious expression, short pale blonde asymmetric layered bob with long side-swept fringe. The source frontal view has the longer fringe on the image-left/anatomical-right side and shorter exposed-ear side on her anatomical left; preserve these physical sides when changing camera view. Fully clothed in her true opaque high-neck, long-sleeved, full-length technological one-piece suit, metallic dark grey/olive bronze with pale silver-olive fitted hip/upper-thigh panels, darker waist and legs, subtle original panel seams, integrated hand covering and pale low block-heel shoes. All torso, pelvis and legs fully covered by opaque fabric, no transparent sections or bare thigh gaps. The pale hip panel is part of this single suit, not shorts added over it. Slender normal adult build, natural anatomy, empty hands. No armored helmet, tentacles, generic tactical pouches/holsters, weapon, armor plates, long hair or pink redesign. Keep the exact original outfit categories and facial hairstyle, without adding decorative fashion accessories.  Compose a clear three-quarter side view facing SCREEN LEFT (nose, chest axis and both boot toes point toward the LEFT edge). Camera sees chiefly her anatomical right, longer-fringe side. Preserve physical hair asymmetry; do not mirror hair/face/costume details. ",
+    "referenced_image_paths": [
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14240s.jpg",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14260s.jpg",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14280s.jpg",
+      "/workspace/shadow-codec-ops/public/cqc/assets/combat-sprites/archive__laughing_beauty/a-left-v1.png"
+    ],
+    "transparent_background": true
+  },
+  "references": [
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14240s.jpg",
+      "sha256": "07241bd962c3cef22e56079414793bfbc9b11cb01ae6515429da9955f34e4f5e",
+      "bytes": 52953,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=14240",
+      "scope": "Actual adult Laughing Beauty game-model face and asymmetric short blonde bob. Not an actress photograph.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14260s.jpg",
+      "sha256": "24f41aef9c3cd1cd5a5d4c2a8f25e8d0a80768a65fae20cf696250055aa976aa",
+      "bytes": 101990,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=14260",
+      "scope": "Original in-game complete opaque metallic grey/olive suit, pale fitted hips/thighs and integrated pale low-heel footwear.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14280s.jpg",
+      "sha256": "cb76aa571e9c828a35c745e6b80d933a5460a632af73fb974d2f965f53d7e031",
+      "bytes": 91708,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=14280",
+      "scope": "Original-game rear and lateral suit panels/seams, same short bob, no armor or tentacles.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "public/cqc/assets/combat-sprites/archive__laughing_beauty/a-left-v1.png",
+      "sha256": "cd754ee74a8805b78a5280a383a5e182eb7d3c424e42d056a15c3355a7f7d235",
+      "bytes": 1883609,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "url": null,
+      "scope": "Existing source atlas, only the top-left pose at exact selection rect [134, 8, 120, 391] is identity/scale context. Never copy a neighboring cell; original costume stays unchanged.",
+      "physicallyViewed": true
+    }
+  ],
+  "sourceStandingPose": {
+    "file": "assets/combat-sprites/archive__laughing_beauty/a-left-v1.png",
+    "sha256": "cd754ee74a8805b78a5280a383a5e182eb7d3c424e42d056a15c3355a7f7d235",
+    "rect": [
+      134,
+      8,
+      120,
+      391
+    ],
+    "pivot": [
+      0.5333333333333333,
+      0.9872122762148338
+    ],
+    "clipPolygonVertices": 0
+  },
+  "priorAttemptsPreserved": true,
+  "status": "prepared-not-called",
+  "nativeSourcePixelEdits": false,
+  "mirroring": false
+}

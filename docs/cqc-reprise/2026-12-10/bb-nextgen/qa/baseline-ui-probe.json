@@ -1,0 +1,897 @@
+[
+  {
+    "path": "/cqc/modules/core-v032.html",
+    "globals": [
+      "CQC_PASS18_STAGE_CANONICAL_BRIDGE",
+      "CQC_PASS12_STAGE_BRIDGE",
+      "CQC_PASS28_CORE_PRESENTATION",
+      "CQC_MACHINE_PARTS_BRIDGE",
+      "CQC_PASS31_ZEKE_CORE",
+      "CQC_PASS18_MACHINE_BRIDGE_FACTORY",
+      "CQC_PASS17_CORE_COSTUMES",
+      "CQC_PASS40_CORE_NATIVE_ORIGINS",
+      "CQC_PASS40_CORE_THREE_MODE_VARIANTS",
+      "CQC_PASS40_CORE_METADATA_VARIANTS",
+      "CQC_PASS41_CORE_NATIVE_ORIGINS",
+      "CQC_PASS42_CORE_NATIVE_ORIGINS",
+      "CQC_PASS43_CORE_METADATA_VARIANTS",
+      "CQC_PASS43_CORE_NATIVE_ORIGINS",
+      "CQC_PASS44_CORE_NATIVE_ORIGINS",
+      "CQC_PASS16_CORE_SPRITES",
+      "CQC_CORE_MATCH_FLOW_PASS17",
+      "CQC_CORE_PAUSE_PASS17",
+      "CQC_CORE_MATCH_FLOW_PASS17_INSTANCE"
+    ],
+    "catalogCount": 576,
+    "buttons": [
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      },
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      },
+      {
+        "id": "start",
+        "text": "COMBATTRE →",
+        "hidden": false
+      },
+      {
+        "id": "movebook-lab",
+        "text": "TESTER CE COMBATTANT AU LABO",
+        "hidden": false
+      },
+      {
+        "id": "competition-create",
+        "text": "VALIDER ET LANCER",
+        "hidden": false
+      },
+      {
+        "id": "acid31-start",
+        "text": "LANCER L’OPÉRATION",
+        "hidden": false
+      },
+      {
+        "id": "acid31-intro-start",
+        "text": "COMMENCER",
+        "hidden": false
+      },
+      {
+        "id": "acid31-retry",
+        "text": "REJOUER",
+        "hidden": false
+      },
+      {
+        "id": "mgr32-start",
+        "text": "LANCER L’OPÉRATION",
+        "hidden": false
+      },
+      {
+        "id": "mgr32-intro-start",
+        "text": "COMMENCER",
+        "hidden": false
+      },
+      {
+        "id": "mgr32-retry",
+        "text": "REJOUER",
+        "hidden": false
+      }
+    ],
+    "selects": [
+      {
+        "id": "roster-filter",
+        "values": [
+          {
+            "id": "all",
+            "label": "TOUS LES DOSSIERS"
+          },
+          {
+            "id": "mgs3",
+            "label": "OPÉRATION SNAKE EATER"
+          },
+          {
+            "id": "mpo",
+            "label": "SAN HIERONYMO"
+          }
+        ]
+      },
+      {
+        "id": "mobile-costume-p1-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Tenue d’origine"
+          },
+          {
+            "id": "mgs3-boss-poncho-rokovoj",
+            "label": "Poncho — Rokovoj Bereg"
+          },
+          {
+            "id": "cyborg",
+            "label": "Châssis cybernétique — Légende"
+          }
+        ]
+      },
+      {
+        "id": "mobile-costume-p2-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Original"
+          },
+          {
+            "id": "nextgen",
+            "label": "Next Gen"
+          },
+          {
+            "id": "mgs3-crocodile-cap",
+            "label": "Crocodile Cap"
+          }
+        ]
+      },
+      {
+        "id": "boss-select",
+        "values": [
+          {
+            "id": "gander",
+            "label": "GHOST BABEL / GANDER — DÉMANTÈLEMENT"
+          },
+          {
+            "id": "harrier",
+            "label": "MGS2 / HARRIER — DEUX PONTS"
+          },
+          {
+            "id": "sorrow",
+            "label": "MGS3 / THE SORROW — ÉPREUVE"
+          }
+        ]
+      },
+      {
+        "id": "opponent",
+        "values": [
+          {
+            "id": "meryl_mgs1",
+            "label": "MERYL — MGS1"
+          },
+          {
+            "id": "snake_mgs2",
+            "label": "SOLID SNAKE — MGS2"
+          },
+          {
+            "id": "olga_mgs2",
+            "label": "OLGA — TANKER"
+          }
+        ]
+      },
+      {
+        "id": "chapter",
+        "values": [
+          {
+            "id": "acidLobito",
+            "label": "Ac!d — dossiers de Lobito"
+          },
+          {
+            "id": "outerHeaven",
+            "label": "Metal Gear — Intrude N313"
+          },
+          {
+            "id": "zanzibarLand",
+            "label": "Metal Gear 2 — Zanzibar Land"
+          }
+        ]
+      },
+      {
+        "id": "stage-select",
+        "values": [
+          {
+            "id": "mgs3-rokovoj-bereg-champ-de-fleurs",
+            "label": "Rokovoj Bereg — champ de fleurs"
+          },
+          {
+            "id": "mgs3-dremuchij-lisiere-de-jungle",
+            "label": "Dremuchij — lisière de jungle"
+          },
+          {
+            "id": "mgs3-sokrovenno-foret",
+            "label": "Sokrovenno — forêt"
+          }
+        ]
+      },
+      {
+        "id": "dummy",
+        "values": [
+          {
+            "id": "stand",
+            "label": "Immobile"
+          },
+          {
+            "id": "guard",
+            "label": "Garde haute"
+          },
+          {
+            "id": "lowguard",
+            "label": "Garde basse"
+          }
+        ]
+      },
+      {
+        "id": "trial-select",
+        "values": [
+          {
+            "id": "none",
+            "label": "Libre"
+          },
+          {
+            "id": "chain",
+            "label": "01 / Chaîne A > B > C"
+          },
+          {
+            "id": "throw",
+            "label": "02 / Projection"
+          }
+        ]
+      },
+      {
+        "id": "training-position",
+        "values": [
+          {
+            "id": "spawn",
+            "label": "Distance initiale"
+          },
+          {
+            "id": "center",
+            "label": "Corps à corps"
+          },
+          {
+            "id": "left",
+            "label": "Coin gauche"
+          }
+        ]
+      },
+      {
+        "id": "episode-filter",
+        "values": [
+          {
+            "id": "all",
+            "label": "TOUTES LES ÉPOQUES"
+          },
+          {
+            "id": "expansion023",
+            "label": "DOSSIERS SPÉCIAUX"
+          },
+          {
+            "id": "revenge",
+            "label": "SNAKE’S REVENGE / NES"
+          }
+        ]
+      },
+      {
+        "id": "preview-era",
+        "values": [
+          {
+            "id": "msx",
+            "label": "MG / MSX2"
+          },
+          {
+            "id": "mg2",
+            "label": "MG2 / MSX2"
+          },
+          {
+            "id": "ghost",
+            "label": "Ghost Babel / GBC"
+          }
+        ]
+      },
+      {
+        "id": "preview-kind",
+        "values": [
+          {
+            "id": "intro",
+            "label": "Introduction"
+          },
+          {
+            "id": "ko",
+            "label": "K.O. / Perfect"
+          },
+          {
+            "id": "double-ko",
+            "label": "Double K.O."
+          }
+        ]
+      },
+      {
+        "id": "movebook-fighter",
+        "values": [
+          {
+            "id": "meryl_mgs1",
+            "label": "MERYL — MGS1"
+          },
+          {
+            "id": "snake_mgs2",
+            "label": "SOLID SNAKE — MGS2"
+          },
+          {
+            "id": "olga_mgs2",
+            "label": "OLGA — TANKER"
+          }
+        ]
+      },
+      {
+        "id": "controls-layout",
+        "values": [
+          {
+            "id": "qwerty",
+            "label": "QWERTY"
+          },
+          {
+            "id": "azerty",
+            "label": "AZERTY français"
+          }
+        ]
+      },
+      {
+        "id": "competition-size",
+        "values": []
+      },
+      {
+        "id": "competition-control",
+        "values": [
+          {
+            "id": "cpu",
+            "label": "Joueur 1 contre IA"
+          },
+          {
+            "id": "local",
+            "label": "Deux joueurs locaux"
+          }
+        ]
+      },
+      {
+        "id": "competition-rounds",
+        "values": [
+          {
+            "id": "2",
+            "label": "2 / par rencontre"
+          },
+          {
+            "id": "1",
+            "label": "1 / format rapide"
+          }
+        ]
+      },
+      {
+        "id": "competition-difficulty",
+        "values": [
+          {
+            "id": "easy",
+            "label": "Accessible"
+          },
+          {
+            "id": "normal",
+            "label": "Normal"
+          },
+          {
+            "id": "hard",
+            "label": "Exigeant"
+          }
+        ]
+      },
+      {
+        "id": "competition-stage",
+        "values": [
+          {
+            "id": "mgs3-rokovoj-bereg-champ-de-fleurs",
+            "label": "Rokovoj Bereg — champ de fleurs"
+          },
+          {
+            "id": "mgs3-dremuchij-lisiere-de-jungle",
+            "label": "Dremuchij — lisière de jungle"
+          },
+          {
+            "id": "mgs3-sokrovenno-foret",
+            "label": "Sokrovenno — forêt"
+          }
+        ]
+      },
+      {
+        "id": "competition-hud",
+        "values": [
+          {
+            "id": "auto",
+            "label": "Époque de l’arène"
+          },
+          {
+            "id": "hybrid",
+            "label": "Époque de chaque combattant"
+          },
+          {
+            "id": "msx",
+            "label": "MG / MSX2"
+          }
+        ]
+      },
+      {
+        "id": "cards-fighter",
+        "values": [
+          {
+            "id": "snake_acid",
+            "label": "SNAKE — AC!D"
+          },
+          {
+            "id": "teliko",
+            "label": "TELIKO FRIEDMAN"
+          },
+          {
+            "id": "leone",
+            "label": "LEONE"
+          }
+        ]
+      },
+      {
+        "id": "coreMatchRoundsPass17",
+        "values": [
+          {
+            "id": "1",
+            "label": "1 MANCHE GAGNANTE"
+          },
+          {
+            "id": "2",
+            "label": "2 MANCHES GAGNANTES"
+          }
+        ]
+      },
+      {
+        "id": "difficulty",
+        "values": [
+          {
+            "id": "easy",
+            "label": "Accessible"
+          },
+          {
+            "id": "normal",
+            "label": "Normal"
+          },
+          {
+            "id": "hard",
+            "label": "Exigeant"
+          }
+        ]
+      },
+      {
+        "id": "hud-select",
+        "values": [
+          {
+            "id": "auto",
+            "label": "AUTO / ÉPOQUE DE L’ARÈNE"
+          },
+          {
+            "id": "hybrid",
+            "label": "HYBRIDE / ÉPOQUE DE CHAQUE COMBATTANT"
+          },
+          {
+            "id": "msx",
+            "label": "MG / MSX2"
+          }
+        ]
+      },
+      {
+        "id": "coreStageEpisodeFilterPass17",
+        "values": [
+          {
+            "id": "",
+            "label": "TOUS LES SITES"
+          },
+          {
+            "id": "Metal Gear Solid 3: Snake Eater",
+            "label": "Metal Gear Solid 3: Snake Eater"
+          },
+          {
+            "id": "Metal Gear Solid — PS1",
+            "label": "Metal Gear Solid — PS1"
+          }
+        ]
+      },
+      {
+        "id": "coverage-episode",
+        "values": [
+          {
+            "id": "all",
+            "label": "TOUS LES PACKS SUIVIS"
+          },
+          {
+            "id": "mg1",
+            "label": "Metal Gear — MSX2"
+          },
+          {
+            "id": "mg2",
+            "label": "Metal Gear 2: Solid Snake"
+          }
+        ]
+      },
+      {
+        "id": "coverage-kind",
+        "values": [
+          {
+            "id": "all",
+            "label": "TOUS LES AXES"
+          },
+          {
+            "id": "fighters",
+            "label": "PERSONNAGES & VARIANTES"
+          },
+          {
+            "id": "bosses",
+            "label": "BOSS & RENCONTRES"
+          }
+        ]
+      },
+      {
+        "id": "acid31-difficulty",
+        "values": [
+          {
+            "id": "story",
+            "label": "DOSSIER"
+          },
+          {
+            "id": "normal",
+            "label": "NORMAL"
+          },
+          {
+            "id": "hard",
+            "label": "EXTRÊME"
+          }
+        ]
+      },
+      {
+        "id": "mgr32-difficulty",
+        "values": [
+          {
+            "id": "story",
+            "label": "DOSSIER"
+          },
+          {
+            "id": "normal",
+            "label": "NORMAL"
+          },
+          {
+            "id": "hard",
+            "label": "REVENGEANCE"
+          }
+        ]
+      }
+    ],
+    "playerButtons": [
+      {
+        "key": "meryl_mgs1",
+        "text": "MERYL — MGS1SHADOW MOSES"
+      },
+      {
+        "key": "snake_mgs2",
+        "text": "SOLID SNAKE — MGS2BIG SHELL"
+      },
+      {
+        "key": "olga_mgs2",
+        "text": "OLGA — TANKERBIG SHELL"
+      },
+      {
+        "key": "olga_ninja",
+        "text": "OLGA — NINJABIG SHELL"
+      },
+      {
+        "key": "ocelot_mgs2",
+        "text": "OCELOT — MGS2BIG SHELL"
+      },
+      {
+        "key": "eva_mgs3",
+        "text": "EVA — MGS3SNAKE EATER"
+      },
+      {
+        "key": "meryl_mgs4",
+        "text": "MERYL — RAT PATROLGUNS OF THE PATRIOTS"
+      },
+      {
+        "key": "johnny_mgs4",
+        "text": "JOHNNY / AKIBAGUNS OF THE PATRIOTS"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "path": "/cqc/modules/unified-versus-v055.html",
+    "globals": [
+      "CQC_PASS18_MACHINE_BRIDGE_FACTORY",
+      "CQC_PASS19_VERSUS_SPATIAL",
+      "CQC_PASS18_STAGE_CANONICAL_BRIDGE",
+      "CQC_PASS12_STAGE_BRIDGE",
+      "__CQC053Versus",
+      "__CQC048Versus",
+      "__CQC044Versus",
+      "__CQC045Versus",
+      "__CQC046Versus",
+      "__CQC047Versus",
+      "__CQC055Versus"
+    ],
+    "catalogCount": 606,
+    "buttons": [
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      },
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      },
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      },
+      {
+        "id": "launch",
+        "text": "COMMENCER",
+        "hidden": false
+      },
+      {
+        "id": "",
+        "text": "Vestiaire",
+        "hidden": false
+      }
+    ],
+    "selects": [
+      {
+        "id": "costume-p1-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Tenue d’origine"
+          },
+          {
+            "id": "mgs3-boss-poncho-rokovoj",
+            "label": "Poncho — Rokovoj Bereg"
+          },
+          {
+            "id": "cyborg",
+            "label": "Châssis cybernétique — Légende"
+          }
+        ]
+      },
+      {
+        "id": "mobile-costume-p1-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Tenue d’origine"
+          },
+          {
+            "id": "mgs3-boss-poncho-rokovoj",
+            "label": "Poncho — Rokovoj Bereg"
+          },
+          {
+            "id": "cyborg",
+            "label": "Châssis cybernétique — Légende"
+          }
+        ]
+      },
+      {
+        "id": "mobile-costume-p2-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Original"
+          },
+          {
+            "id": "nextgen",
+            "label": "Next Gen"
+          },
+          {
+            "id": "mgs3-crocodile-cap",
+            "label": "Crocodile Cap"
+          }
+        ]
+      },
+      {
+        "id": "costume-p2-pass17",
+        "values": [
+          {
+            "id": "original",
+            "label": "Original"
+          },
+          {
+            "id": "nextgen",
+            "label": "Next Gen"
+          },
+          {
+            "id": "mgs3-crocodile-cap",
+            "label": "Crocodile Cap"
+          }
+        ]
+      },
+      {
+        "id": "dummy",
+        "values": [
+          {
+            "id": "idle",
+            "label": "IMMOBILE"
+          },
+          {
+            "id": "guard",
+            "label": "GARDE"
+          },
+          {
+            "id": "after",
+            "label": "GARDE APRÈS IMPACT"
+          }
+        ]
+      },
+      {
+        "id": "mode",
+        "values": [
+          {
+            "id": "cpu",
+            "label": "CONTRE IA"
+          },
+          {
+            "id": "local",
+            "label": "VERSUS LOCAL"
+          },
+          {
+            "id": "training",
+            "label": "ENTRAÎNEMENT"
+          }
+        ]
+      },
+      {
+        "id": "rounds",
+        "values": [
+          {
+            "id": "1",
+            "label": "1 MANCHE"
+          },
+          {
+            "id": "2",
+            "label": "2 MANCHES"
+          },
+          {
+            "id": "3",
+            "label": "3 MANCHES"
+          }
+        ]
+      },
+      {
+        "id": "timer",
+        "values": [
+          {
+            "id": "60",
+            "label": "60"
+          },
+          {
+            "id": "99",
+            "label": "99"
+          },
+          {
+            "id": "0",
+            "label": "∞"
+          }
+        ]
+      },
+      {
+        "id": "finishMode46",
+        "values": [
+          {
+            "id": "off",
+            "label": "DÉSACTIVÉS"
+          },
+          {
+            "id": "stylized",
+            "label": "STYLISÉS"
+          },
+          {
+            "id": "cinematic",
+            "label": "CINÉMATIQUES"
+          }
+        ]
+      },
+      {
+        "id": "matchDifficultyPass17",
+        "values": [
+          {
+            "id": "recruit",
+            "label": "RECRUE"
+          },
+          {
+            "id": "normal",
+            "label": "NORMAL"
+          },
+          {
+            "id": "veteran",
+            "label": "VÉTÉRAN"
+          }
+        ]
+      },
+      {
+        "id": "matchAIProfilePass17",
+        "values": [
+          {
+            "id": "balanced",
+            "label": "ÉQUILIBRÉE"
+          },
+          {
+            "id": "rushdown",
+            "label": "ASSAUT"
+          },
+          {
+            "id": "zoner",
+            "label": "CONTRÔLE À DISTANCE"
+          }
+        ]
+      },
+      {
+        "id": "teamReserveP74_0",
+        "values": [
+          {
+            "id": "core__meryl_mgs1",
+            "label": "MERYL — MGS1 · MGS1 / RENFORTS"
+          },
+          {
+            "id": "core__snake_mgs2",
+            "label": "SOLID SNAKE — MGS2 · MGS2 / RENFORTS"
+          },
+          {
+            "id": "core__olga_mgs2",
+            "label": "OLGA — TANKER · MGS2 / RENFORTS"
+          }
+        ]
+      },
+      {
+        "id": "teamReserveP74_1",
+        "values": [
+          {
+            "id": "core__meryl_mgs1",
+            "label": "MERYL — MGS1 · MGS1 / RENFORTS"
+          },
+          {
+            "id": "core__snake_mgs2",
+            "label": "SOLID SNAKE — MGS2 · MGS2 / RENFORTS"
+          },
+          {
+            "id": "core__olga_mgs2",
+            "label": "OLGA — TANKER · MGS2 / RENFORTS"
+          }
+        ]
+      },
+      {
+        "id": "stageEpisodeFilterPass17",
+        "values": [
+          {
+            "id": "",
+            "label": "TOUS LES SITES"
+          },
+          {
+            "id": "MGS3",
+            "label": "MGS3"
+          },
+          {
+            "id": "MGS1",
+            "label": "MGS1"
+          }
+        ]
+      }
+    ],
+    "playerButtons": [
+      {
+        "key": "0",
+        "text": "P1VIE"
+      },
+      {
+        "key": "1",
+        "text": "P2VIE"
+      }
+    ],
+    "errors": []
+  }
+]

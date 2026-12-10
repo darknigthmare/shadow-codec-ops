@@ -1,0 +1,36 @@
+{
+  "schema": "cqc.bb-nextgen-built-entry-browser/1",
+  "status": "FAIL",
+  "source": "http://127.0.0.1:8340",
+  "observedAtUTC": "2026-12-10T21:04:11.624Z",
+  "artReviewSHA256": "3e17a95152f4317f3fa5c78620ad1c6f9e9ebef09d5c98755d40e2ea54924e59",
+  "cases": [
+    {
+      "path": "/?module=cqc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "status": "FAIL",
+      "previews": [],
+      "errors": [],
+      "badResponses": [],
+      "failedRequests": [],
+      "registrars": {
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "rawStoredOptions": 614,
+        "costumes": 542
+      },
+      "error": "AssertionError [ERR_ASSERTION]: No Original or other fallback image in native preview"
+    }
+  ],
+  "qualification": "The observer was cleared before Playwright clicked; it could count the valid initial dialog option rendered before the requested click. This does not establish a product fallback defect. The next run resets in the real click capture phase and records all observed source URLs.",
+  "error": "AssertionError [ERR_ASSERTION]: No Original or other fallback image in native preview",
+  "browserClosed": true,
+  "completedAtUTC": "2026-12-10T21:04:20.203Z",
+  "failureClassification": "HARNESS_PRECLICK_OBSERVATION_WINDOW"
+}

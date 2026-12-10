@@ -1,0 +1,43 @@
+{
+  "schema": "cqc.bb-nextgen-wolf-source-contract/1",
+  "scope": "Two distinct UIDs, original MGS4 PS3 appearance newly illustrated in one static native high-resolution pose per independent direction; no new official outfit",
+  "costumes": [
+    {
+      "uid": "core__crying_wolf",
+      "id": "mgs4-nextgen",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "displayHeight": 195
+    },
+    {
+      "uid": "archive__crying_beauty",
+      "id": "mgs4-nextgen",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "displayHeight": 230
+    }
+  ],
+  "outputRoot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/wolf",
+  "noPublicAssetsBeforeQA": true,
+  "noRegistryCodeCatalogPackageManifestTrackingOrCommitWrites": true,
+  "targetFidelity": "1:1 target / closest_supported delivered, never absolute certification",
+  "referenceObservation": "Producer physically saw original PS3 Beast/Beauty captures, model mirror, supplied official render and all four existing A atlases before generation. New31142 PS3 still physically viewed as actual game character, never a model/actress photo.",
+  "oldBeautyVariant": "Legacy atlases explicitly used a changed high closed collar and are inspected for existing asset context only, not the authority for original costume or face. New Beauty is based on actual original PS3 game frames.",
+  "referenceLimits": [
+    "Complete closed model render is a qualified Creative Uncut mirror; original publisher URL was not recovered.",
+    "Supplied official-named render shows opened firing posture and is partly edge-cropped; final closed output must preserve full silhouette, not that crop.",
+    "Opposite-side fine mount joints and hidden surfaces remain limited by source views; no invented equipment or absolute all-side topology claim.",
+    "Original PS3 captures have snowy blue/green scene lighting, compressed face detail, and uploader-qualified original hardware. Exact skin/fabric calibration and tiny seams remain limited."
+  ],
+  "geometryContract": {
+    "rect": "full native alpha crop; no source pixel edit",
+    "bodyBounds": "measured/observed real body excluding dorsal railgun/cable from stature",
+    "pivot": "normalized native crop. Horizontal datum is projection of observed chassis fore/rear axis or human pelvis axis onto actual floor, not alpha or weapon centroid",
+    "contacts": "Only physically visible source foot contacts measured. Four actual mechanical limbs; perspective occlusion permitted and documented. Human has two feet.",
+    "previewDatumX": "source pixel x relative to rect, equals pivotX*rectWidth",
+    "previewStatureBounds": "top,bottom source pixels relative to rect; Wolf crest/body-to-support excludes railgun/cable",
+    "displayHeight": "preserve input195Wolf/230Beauty"
+  }
+}

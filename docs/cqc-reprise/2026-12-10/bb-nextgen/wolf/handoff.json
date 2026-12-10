@@ -1,0 +1,810 @@
+{
+  "schema": "cqc.bb-nextgen-handoff/1",
+  "group": "wolf",
+  "status": "producer-complete-awaiting-independent-geometry-and-root-QA",
+  "baselineMain": "3822b82e9dbbc9997bc640332ae14151db5abafc",
+  "costumes": [
+    {
+      "key": "core__crying_wolf:mgs4-nextgen",
+      "uid": "core__crying_wolf",
+      "id": "mgs4-nextgen",
+      "costumeId": "mgs4-nextgen",
+      "name": "CRYING WOLF",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "game": "Metal Gear Solid4 Guns of the Patriots, original PlayStation3,2008",
+      "displayHeight": 195,
+      "coverage": "static-pose",
+      "directions": {
+        "right": {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/candidates/armor-right-01__exec-1c0035f9-2195-461f-9242-087822513cb0.png",
+          "sha256": "59e4a3491d4ed5ee0166933231ec3c9502c16b14c488310f5a159e7470d53bc9",
+          "nativeOriginal": "/workspace/generated_images/exec-1c0035f9-2195-461f-9242-087822513cb0.png",
+          "nativeDimensions": [
+            1536,
+            1024
+          ],
+          "width": 1536,
+          "height": 1024,
+          "rect": [
+            47,
+            55,
+            1418,
+            938
+          ],
+          "bodyBounds": [
+            81,
+            10.0,
+            1333,
+            923.0
+          ],
+          "pivot": [
+            0.5024682651622003,
+            0.9854526070943982
+          ],
+          "previewDatumX": 712.5,
+          "previewStatureBounds": {
+            "top": 10.0,
+            "bottom": 924.3545454545455
+          },
+          "bodyHeight": 914.3545454545455,
+          "contacts": [
+            {
+              "label": "rear-near",
+              "visible": true,
+              "regionFullSheet": [
+                100,
+                780,
+                360,
+                1024
+              ],
+              "pointFullSheet": [
+                203.0,
+                949.0
+              ],
+              "point": [
+                156.0,
+                894.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                128,
+                780,
+                274,
+                949
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "rear-far",
+              "visible": true,
+              "regionFullSheet": [
+                450,
+                700,
+                770,
+                1024
+              ],
+              "pointFullSheet": [
+                650.0,
+                873.0
+              ],
+              "point": [
+                603.0,
+                818.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                538,
+                700,
+                722,
+                873
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "front-near",
+              "visible": true,
+              "regionFullSheet": [
+                750,
+                800,
+                1060,
+                1024
+              ],
+              "pointFullSheet": [
+                918.0,
+                988.0
+              ],
+              "point": [
+                871.0,
+                933.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                832,
+                800,
+                993,
+                988
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "front-far",
+              "visible": true,
+              "regionFullSheet": [
+                1050,
+                750,
+                1400,
+                1024
+              ],
+              "pointFullSheet": [
+                1237.0,
+                929.0
+              ],
+              "point": [
+                1190.0,
+                874.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                1107,
+                750,
+                1317,
+                929
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            }
+          ],
+          "axisObservation": {
+            "method": "Observed original near-side chassis fore/rear joint axis, midpoint projected to near-side support line. Not tail/gun/alpha centroid.",
+            "frontJointFullSheet": [
+              982,
+              371
+            ],
+            "rearJointFullSheet": [
+              537,
+              272
+            ],
+            "datumFullSheetX": 759.5,
+            "statureObservationRegionsFullSheet": [
+              [
+                300,
+                0,
+                750,
+                400
+              ],
+              [
+                1030,
+                20,
+                1250,
+                210
+              ]
+            ],
+            "statureExcludes": [
+              "railgun",
+              "cable-tail"
+            ],
+            "visibleAnatomicalMechanicalLimbs": 4,
+            "visibleFeet": 4,
+            "occludedFeet": 0,
+            "supportLineEndpointsFullSheet": [
+              [
+                203.0,
+                949.0
+              ],
+              [
+                918.0,
+                988.0
+              ]
+            ],
+            "projectedBodyFloorFullSheet": [
+              759.5,
+              979.3545454545455
+            ]
+          },
+          "facing": 1,
+          "mirror": false,
+          "nativeToolBytesUnchanged": true,
+          "rgbaAlphaExtrema": [
+            0,
+            254
+          ],
+          "opaqueBorderPixels": 0,
+          "majorBodyCount": 1,
+          "nativeImageEdited": false,
+          "sourceArgsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/prompts/armor-right-01.args.json",
+          "sourceArgsSHA256": "956d915b5b30d201cbdebc5e8ebe8e76c109167ef5124d56315ea7861be088a9",
+          "geometryCoordinates": "rect absolute native; bodyBounds/previewDatumX/previewStatureBounds/contact.point relative to rect; pivot normalized; sourcePointsFullSheet explicitly absolute",
+          "perspectiveFloorQualification": "Far/near feet legitimately occupy different rows. The source support-plane line is evaluated at body datum; floor is not forced to bottom of the longest toe or to weapon/tail center."
+        },
+        "left": {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/candidates/armor-left-01__exec-e1fb633f-f394-4fda-bace-6c5201ba18c2.png",
+          "sha256": "4179d5ef47abf96cb040ad63ae164eefb7f7805db2b2aa39fe0c46de3c3dd644",
+          "nativeOriginal": "/workspace/generated_images/exec-e1fb633f-f394-4fda-bace-6c5201ba18c2.png",
+          "nativeDimensions": [
+            1555,
+            1011
+          ],
+          "width": 1555,
+          "height": 1011,
+          "rect": [
+            125,
+            45,
+            1376,
+            939
+          ],
+          "bodyBounds": [
+            4,
+            4.0,
+            1304,
+            931.0
+          ],
+          "pivot": [
+            0.5410610465116279,
+            0.9787315025201555
+          ],
+          "previewDatumX": 744.5,
+          "previewStatureBounds": {
+            "top": 4.0,
+            "bottom": 919.028880866426
+          },
+          "bodyHeight": 915.028880866426,
+          "contacts": [
+            {
+              "label": "front-far",
+              "visible": true,
+              "regionFullSheet": [
+                180,
+                730,
+                470,
+                1011
+              ],
+              "pointFullSheet": [
+                309.0,
+                908.0
+              ],
+              "point": [
+                184.0,
+                863.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                253,
+                730,
+                470,
+                908
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "front-near",
+              "visible": true,
+              "regionFullSheet": [
+                530,
+                790,
+                800,
+                1011
+              ],
+              "pointFullSheet": [
+                672.0,
+                980.0
+              ],
+              "point": [
+                547.0,
+                935.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                590,
+                790,
+                770,
+                980
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "rear-far",
+              "visible": true,
+              "regionFullSheet": [
+                780,
+                690,
+                1050,
+                1011
+              ],
+              "pointFullSheet": [
+                873.0,
+                861.0
+              ],
+              "point": [
+                748.0,
+                816.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                780,
+                690,
+                995,
+                861
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "rear-near",
+              "visible": true,
+              "regionFullSheet": [
+                1230,
+                730,
+                1490,
+                1011
+              ],
+              "pointFullSheet": [
+                1364.5,
+                924.0
+              ],
+              "point": [
+                1239.5,
+                879.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                1293,
+                730,
+                1433,
+                924
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            }
+          ],
+          "axisObservation": {
+            "method": "Observed original near-side chassis fore/rear joint axis, midpoint projected to near-side support line. Not tail/gun/alpha centroid.",
+            "frontJointFullSheet": [
+              632,
+              303
+            ],
+            "rearJointFullSheet": [
+              1107,
+              264
+            ],
+            "datumFullSheetX": 869.5,
+            "statureObservationRegionsFullSheet": [
+              [
+                900,
+                50,
+                1300,
+                400
+              ],
+              [
+                390,
+                0,
+                540,
+                200
+              ]
+            ],
+            "statureExcludes": [
+              "railgun",
+              "cable-tail"
+            ],
+            "visibleAnatomicalMechanicalLimbs": 4,
+            "visibleFeet": 4,
+            "occludedFeet": 0,
+            "supportLineEndpointsFullSheet": [
+              [
+                672.0,
+                980.0
+              ],
+              [
+                1364.5,
+                924.0
+              ]
+            ],
+            "projectedBodyFloorFullSheet": [
+              869.5,
+              964.028880866426
+            ]
+          },
+          "facing": -1,
+          "mirror": false,
+          "nativeToolBytesUnchanged": true,
+          "rgbaAlphaExtrema": [
+            0,
+            255
+          ],
+          "opaqueBorderPixels": 0,
+          "majorBodyCount": 1,
+          "nativeImageEdited": false,
+          "sourceArgsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/prompts/armor-left-01.args.json",
+          "sourceArgsSHA256": "9a99d9dd794e8dc1897b6806a3417eea07695546ca5f2d865d4bc4380fb7f8d3",
+          "geometryCoordinates": "rect absolute native; bodyBounds/previewDatumX/previewStatureBounds/contact.point relative to rect; pivot normalized; sourcePointsFullSheet explicitly absolute",
+          "perspectiveFloorQualification": "Far/near feet legitimately occupy different rows. The source support-plane line is evaluated at body datum; floor is not forced to bottom of the longest toe or to weapon/tail center."
+        }
+      },
+      "refs": [
+        {
+          "file": "docs/cqc-reprise/pass8/sprite-review/core__crying_wolf/references/cu-original-mgs4-crying-wolf-render.jpg",
+          "url": "https://www.creativeuncut.com/gallery-06/art/mgs4-crying-wolf.jpg",
+          "sha256": "373d509b23d6e586dee5da708e199e7dc343b74be82401723c8ea104934358d4",
+          "bytes": 74737,
+          "sourceKind": "qualified-original-game-model-mirror",
+          "physicallyViewed": true,
+          "scope": "Primary visual geometry for the CLOSED four-limbed machine, main chassis, head, original dark materials, tail and dorsal railgun.",
+          "limits": "Secondary mirror claimed original model; publisher original of this closed view not recovered."
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/0f087ef1970d-crying-wolf-mgs4-official.png",
+          "url": "https://www.konami.com/mg/s/img/history/chara_mgs4/chara_19.png",
+          "sha256": "0f087ef1970d16325bcafbe8734d5b8cee442676328a425095fa4e7e3d4cb042",
+          "bytes": 318004,
+          "sourceKind": "official-character-render",
+          "physicallyViewed": true,
+          "scope": "Original Konami opened rig and genuine railgun construction, corroborating original appearance.",
+          "limits": "Opened firing posture and edge-cropped extremities are not final closed-pose/crop authority."
+        }
+      ],
+      "limits": [
+        "Target1:1 source identity and original suit appearance, delivered closest_supported high-resolution reinterpretation; no absolute mesh/texture/material/pixel likeness certification.",
+        "Exactly one static full-body pose per independently generated direction. No extracted game animation, attack sheets, new gameplay moves or new official alternate outfit.",
+        "Every selected PNG is the exact native exec-UUID tool output copied byte-identically; no resize/upscale/mirror/recolor/alpha cleanup or Python image editing. Geometry metadata does not alter pixels.",
+        "ImageGen native small alpha fringe/hidden RGB values remain untouched. Opaque bodies do not touch a canvas edge; source transparency is real.",
+        "3/4 perspective puts near and far support points on different native rows. Pivot floor is the support-plane line at the observed body datum, not a forced average of all opaque pixels or maximum bounding box center.",
+        "Closed CU mirror is the principal visual geometry source; official Konami opened pose corroborates original rig/weapon. No closed-body gameplay capture was authenticated in the retained bounded search frames.",
+        "PS3 frames31000/31010 were initially described too broadly as camouflage rig; independent QA identified human transition covering/helmet. They are excluded as closed-machine topology evidence, with exact original generation args and the correction both preserved.",
+        "Four actual connected mechanical limbs and four visible feet, sloping original head, high rear shells, copper interior panels and single dorsal railgun/tail; hidden opposite-side linkage, exact insignia lettering, tiny seams and all-side mount details remain closest_supported interpretations.",
+        "Display height195 measures shell/helmet body crest to support-plane datum, not railgun or antenna extent."
+      ],
+      "fidelityStatus": "closest_supported",
+      "absolute1to1Certified": false,
+      "newOfficialOutfit": false,
+      "producerPhysicalReview": true,
+      "independentQAStatus": "art-favorable-geometry-review-pending",
+      "publicAssetsInstalled": false
+    },
+    {
+      "key": "archive__crying_beauty:mgs4-nextgen",
+      "uid": "archive__crying_beauty",
+      "id": "mgs4-nextgen",
+      "costumeId": "mgs4-nextgen",
+      "name": "CRYING BEAUTY",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "game": "Metal Gear Solid4 Guns of the Patriots, original PlayStation3,2008",
+      "displayHeight": 230,
+      "coverage": "static-pose",
+      "directions": {
+        "right": {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/candidates/beauty-right-01__exec-f35101fb-5ed8-498c-90be-2ca40508e8a3.png",
+          "sha256": "6b051e5666b5fc103a0c21a6ac6ed033b80da1c1329061e3b424e52d830b73de",
+          "nativeOriginal": "/workspace/generated_images/exec-f35101fb-5ed8-498c-90be-2ca40508e8a3.png",
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "width": 1024,
+          "height": 1536,
+          "rect": [
+            299,
+            6,
+            440,
+            1529
+          ],
+          "bodyBounds": [
+            4,
+            5.0,
+            431,
+            1520.0
+          ],
+          "pivot": [
+            0.48522727272727273,
+            0.9941888963681967
+          ],
+          "previewDatumX": 213.5,
+          "previewStatureBounds": {
+            "top": 5.0,
+            "bottom": 1520.1148225469728
+          },
+          "bodyHeight": 1515.1148225469728,
+          "contacts": [
+            {
+              "label": "left-image-support",
+              "visible": true,
+              "regionFullSheet": [
+                280,
+                1360,
+                520,
+                1536
+              ],
+              "pointFullSheet": [
+                434.5,
+                1531.0
+              ],
+              "point": [
+                135.5,
+                1525.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                345,
+                1360,
+                469,
+                1531
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "right-image-support",
+              "visible": true,
+              "regionFullSheet": [
+                500,
+                1360,
+                740,
+                1536
+              ],
+              "pointFullSheet": [
+                674.0,
+                1516.0
+              ],
+              "point": [
+                375.0,
+                1510.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                543,
+                1360,
+                708,
+                1516
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            }
+          ],
+          "axisObservation": {
+            "method": "Median real pelvis/core silhouette midpoint in native rows620..779, widest opaque core interval excluding the separate relaxed hands/forearms. Projected onto two actual sole contacts.",
+            "pelvisBandFullSheet": [
+              0,
+              620,
+              1024,
+              780
+            ],
+            "datumFullSheetX": 512.5,
+            "visibleHumanLegs": 2,
+            "visibleFeet": 2,
+            "occludedFeet": 0,
+            "supportLineEndpointsFullSheet": [
+              [
+                434.5,
+                1531.0
+              ],
+              [
+                674.0,
+                1516.0
+              ]
+            ],
+            "projectedBodyFloorFullSheet": [
+              512.5,
+              1526.1148225469728
+            ]
+          },
+          "facing": 1,
+          "mirror": false,
+          "nativeToolBytesUnchanged": true,
+          "rgbaAlphaExtrema": [
+            0,
+            254
+          ],
+          "opaqueBorderPixels": 0,
+          "majorBodyCount": 1,
+          "nativeImageEdited": false,
+          "sourceArgsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/prompts/beauty-right-01.args.json",
+          "sourceArgsSHA256": "d538d363a95ae6689e465658ea32e7495c9cb85dbda87ac3033adb3a98fff78c",
+          "geometryCoordinates": "rect absolute native; bodyBounds/previewDatumX/previewStatureBounds/contact.point relative to rect; pivot normalized; sourcePointsFullSheet explicitly absolute",
+          "perspectiveFloorQualification": "Far/near feet legitimately occupy different rows. The source support-plane line is evaluated at body datum; floor is not forced to bottom of the longest toe or to weapon/tail center."
+        },
+        "left": {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/candidates/beauty-left-01__exec-2b0938d1-1941-42e5-83ff-c5ac19af1af9.png",
+          "sha256": "76394159a0be6adb16d4c44b57f4de3a88237c42b125aff0d510a1738b9efb62",
+          "nativeOriginal": "/workspace/generated_images/exec-2b0938d1-1941-42e5-83ff-c5ac19af1af9.png",
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "width": 1024,
+          "height": 1536,
+          "rect": [
+            280,
+            3,
+            432,
+            1529
+          ],
+          "bodyBounds": [
+            4,
+            5.0,
+            423,
+            1520.0
+          ],
+          "pivot": [
+            0.48842592592592593,
+            0.9903852730992854
+          ],
+          "previewDatumX": 211.0,
+          "previewStatureBounds": {
+            "top": 5.0,
+            "bottom": 1514.2990825688073
+          },
+          "bodyHeight": 1509.2990825688073,
+          "contacts": [
+            {
+              "label": "left-image-support",
+              "visible": true,
+              "regionFullSheet": [
+                280,
+                1360,
+                520,
+                1536
+              ],
+              "pointFullSheet": [
+                340.0,
+                1504.0
+              ],
+              "point": [
+                60.0,
+                1501.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                309,
+                1360,
+                438,
+                1504
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            },
+            {
+              "label": "right-image-support",
+              "visible": true,
+              "regionFullSheet": [
+                500,
+                1360,
+                740,
+                1536
+              ],
+              "pointFullSheet": [
+                612.5,
+                1528.0
+              ],
+              "point": [
+                332.5,
+                1525.0
+              ],
+              "opaqueSupportBoundsFullSheet": [
+                578,
+                1360,
+                658,
+                1528
+              ],
+              "method": "Actual alpha>80 terminal sole support, median x of lowest3 source rows; physical source foot identified before ROI."
+            }
+          ],
+          "axisObservation": {
+            "method": "Median real pelvis/core silhouette midpoint in native rows620..779, widest opaque core interval excluding the separate relaxed hands/forearms. Projected onto two actual sole contacts.",
+            "pelvisBandFullSheet": [
+              0,
+              620,
+              1024,
+              780
+            ],
+            "datumFullSheetX": 491.0,
+            "visibleHumanLegs": 2,
+            "visibleFeet": 2,
+            "occludedFeet": 0,
+            "supportLineEndpointsFullSheet": [
+              [
+                340.0,
+                1504.0
+              ],
+              [
+                612.5,
+                1528.0
+              ]
+            ],
+            "projectedBodyFloorFullSheet": [
+              491.0,
+              1517.2990825688073
+            ]
+          },
+          "facing": -1,
+          "mirror": false,
+          "nativeToolBytesUnchanged": true,
+          "rgbaAlphaExtrema": [
+            0,
+            254
+          ],
+          "opaqueBorderPixels": 0,
+          "majorBodyCount": 1,
+          "nativeImageEdited": false,
+          "sourceArgsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/prompts/beauty-left-01.args.json",
+          "sourceArgsSHA256": "ac5e217fa15a5d862a360ceb9bfd8f2c476350126bec1a8b69b4ab85a1632e55",
+          "geometryCoordinates": "rect absolute native; bodyBounds/previewDatumX/previewStatureBounds/contact.point relative to rect; pivot normalized; sourcePointsFullSheet explicitly absolute",
+          "perspectiveFloorQualification": "Far/near feet legitimately occupy different rows. The source support-plane line is evaluated at body datum; floor is not forced to bottom of the longest toe or to weapon/tail center."
+        }
+      },
+      "refs": [
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/references/ps3-bounded-new-31142s.jpg",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31142",
+          "sha256": "6c28830296e0d9dacc360c4c1a1248e01e00bc9321712822e8587f6ef1bce624",
+          "bytes": 51435,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Actual original adult Crying Beauty in game, face/fringe, grey segmented suit and source hand/neck tailoring; no actress photo.",
+          "limits": "Original PS3 uploader/WorldofLongplays-qualified recording; snowy blue-green lighting and native720p compression limit precise skin/material calibration.31136 face partly hidden,31156 eyes outside frame."
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/references/ps3-bounded-new-31136s.jpg",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31136",
+          "sha256": "b5303e793cdd6326b6c2e5dd9e416aaea8ae3c31e601147facf20d90b0ab3a3d",
+          "bytes": 63707,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Actual original adult Crying Beauty in game, face/fringe, grey segmented suit and source hand/neck tailoring; no actress photo.",
+          "limits": "Original PS3 uploader/WorldofLongplays-qualified recording; snowy blue-green lighting and native720p compression limit precise skin/material calibration.31136 face partly hidden,31156 eyes outside frame."
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/references/ps3-bounded-new-31156s.jpg",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31156",
+          "sha256": "e68533e6ac9042dc5fd58535422f12bdba57747947ea8f5e8701136c3f2ef408",
+          "bytes": 45986,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Actual original adult Crying Beauty in game, face/fringe, grey segmented suit and source hand/neck tailoring; no actress photo.",
+          "limits": "Original PS3 uploader/WorldofLongplays-qualified recording; snowy blue-green lighting and native720p compression limit precise skin/material calibration.31136 face partly hidden,31156 eyes outside frame."
+        },
+        {
+          "file": "docs/cqc-reprise/pass8/sprite-review/archive__crying_beauty/references/original-ps3-frame-31150s.png",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31150",
+          "sha256": "594f74c45f7a3fa6d2105cfea8b3a03beacd88a2b67ef9523b7132b25bbc4b67",
+          "bytes": 688987,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Original Beauty front face/suit, rear segmentation/cable or HUD-labelled approach.",
+          "limits": "Source platform attribution is uploader-qualified; original scene lighting, camera and partly hidden reverse seams limit details."
+        },
+        {
+          "file": "docs/cqc-reprise/pass8/sprite-review/archive__crying_beauty/references/original-ps3-frame-31120s.png",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31120",
+          "sha256": "5ba4773b8c52df94b3fc766479a118fbd9cdc795d895818c4ca9f2eaa5e2808d",
+          "bytes": 630913,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Original Beauty front face/suit, rear segmentation/cable or HUD-labelled approach.",
+          "limits": "Source platform attribution is uploader-qualified; original scene lighting, camera and partly hidden reverse seams limit details."
+        },
+        {
+          "file": "docs/cqc-reprise/pass8/sprite-review/archive__crying_beauty/references/original-ps3-frame-31200s.png",
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=31200",
+          "sha256": "cbcd84f868b616cf11464cef37982031fcdd05c7ac4da64ec76a88f6823bdb09",
+          "bytes": 625204,
+          "sourceKind": "original-ps3-game-capture",
+          "physicallyViewed": true,
+          "scope": "Original Beauty front face/suit, rear segmentation/cable or HUD-labelled approach.",
+          "limits": "Source platform attribution is uploader-qualified; original scene lighting, camera and partly hidden reverse seams limit details."
+        }
+      ],
+      "limits": [
+        "Target1:1 source identity and original suit appearance, delivered closest_supported high-resolution reinterpretation; no absolute mesh/texture/material/pixel likeness certification.",
+        "Exactly one static full-body pose per independently generated direction. No extracted game animation, attack sheets, new gameplay moves or new official alternate outfit.",
+        "Every selected PNG is the exact native exec-UUID tool output copied byte-identically; no resize/upscale/mirror/recolor/alpha cleanup or Python image editing. Geometry metadata does not alter pixels.",
+        "ImageGen native small alpha fringe/hidden RGB values remain untouched. Opaque bodies do not touch a canvas edge; source transparency is real.",
+        "3/4 perspective puts near and far support points on different native rows. Pivot floor is the support-plane line at the observed body datum, not a forced average of all opaque pixels or maximum bounding box center.",
+        "Actual game Beauty references only; no actress photograph or generic beauty portrait used. Adult source face, black shoulder-length fringe, grey suit bands, bare hands and suit feet retained as close illustration.",
+        "Neutral material/skin calibration, fine face topology, original neckline/collar edge and hidden reverse cable details remain limited by snowy native720p captures. The high closed collar of older sprites was not the authority for the new draw; exact PS3 mesh tailoring is not certified.",
+        "No Beast armor, railgun, firearm, projectile, psychic effect or new equipment assigned to the separate human UID."
+      ],
+      "fidelityStatus": "closest_supported",
+      "absolute1to1Certified": false,
+      "newOfficialOutfit": false,
+      "producerPhysicalReview": true,
+      "independentQAStatus": "art-favorable-geometry-review-pending",
+      "publicAssetsInstalled": false
+    }
+  ],
+  "nativePNG": 4,
+  "nativePoseCount": 4,
+  "independentDirections": true,
+  "publicAssetsModified": false,
+  "originalAssetsOrExistingCostumesModified": false,
+  "registryCatalogCodePackageManifestTrackingCommitModified": false,
+  "generationCalls": 4,
+  "generationRefusals": 0,
+  "generationRejectedNativeCandidates": 0,
+  "sourceCorrectionFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/SOURCE_INTERPRETATION_CORRECTION.json",
+  "producerDirectory": "docs/cqc-reprise/2026-12-10/bb-nextgen/wolf"
+}

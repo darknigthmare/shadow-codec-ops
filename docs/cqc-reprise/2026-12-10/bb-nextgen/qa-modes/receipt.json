@@ -1,0 +1,42 @@
+{
+  "schema": "cqc.bb-nextgen-browser-team-review/1",
+  "status": "PASS",
+  "reviewedAtUTC": "2026-12-10T20:59:01.104512+00:00",
+  "primaryBrowserChecks": 10,
+  "primaryAllPass": true,
+  "auxiliaryFreshContextChecks": 1,
+  "errors": [],
+  "badResponses": [],
+  "sourceHashes": {
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+    "public/cqc/modules/unified-versus-v055.html": "161b242ee2cf4f52cf4a810984b4bd330dd5a69873a168d7b5e8676b8923416b",
+    "public/cqc/src/cqc-p74-team-controls.js": "c0ce26948d1a40d19bfbb50141f168c593cfa450de130f0aea5615073c0b02b7",
+    "public/cqc/src/cqc-bb-nextgen-costumes-20261210.js": "fa45a05698db6fbabced2b99b9c92c51053acd5a8493009508f1d05a0f5c941f"
+  },
+  "evidence": {
+    "browser-unsaved-reserve.json": "4b2758b54f55d6d1e4cf72fac8437167197ef470b4415d24a23b1a8610624604",
+    "browser-teams-attempt2.json": "8a4b7d74ad6b6cfc4a35a16f5e947ceb819146f7d65ebabae2c6e3b3bd793461",
+    "01-teams-preloaded.png": "7d0f3546fdc39895a8c0e9d9236ee8c636aa319db79c833a20d5073d3b38eb54",
+    "04-unsaved-reserve-original.png": "e60c56230cfd2df3cc0590b860b444bef7a3fe463a33d84ae9bf37e67d22cc81",
+    "browser-teams.json": "aa0ea0c2332c56cb60396f705d1fd964e7eff90c4a550e503e6094836a13a8b9",
+    "02-beauty-reserves-tagged.png": "8ef216404cb3b7185886effd72279e5caa20c4885d8a889e77f6ccf1ca41e3d0",
+    "browser-teams-attempt1.json": "83e72068028db63794cf338fa4cb0a8e5fccb387589f3f833c8534439729e179",
+    "03-real-match-result.png": "1c7552363ac93d85f574755baa43d2321d323bf9f126f059f58db2088a3779b9"
+  },
+  "privateHarnessSHA256": {
+    "unsaved-reserve.mjs": "12822cbd98201f4b35e8173834043ebb34e7e55d1e137457d133b2715150d47f",
+    "probe.mjs": "e73805d6b3fb73f069fe4f83c0d3c8ec49bbdd26f98a3cff8e3d29925e61776b",
+    "browser-teams.mjs": "5f90cecdc3a19cd864b5443f0de93a627034c2ce0ac6c1ff952360448ead175d"
+  },
+  "limitations": [
+    "Source HTTP8339 only; no compiled8340 or production claim.",
+    "Desktop Chromium headless1440x1000; no mobile team-layout claim.",
+    "Actual sixty-second match result and rematch observed; no story/campaign completion claim.",
+    "Actual browser recording verified; browser playback not executed because standalone Versus exposes no replay control. Node integration exercises actual recorder/replay functions separately.",
+    "Settings transaction cancellation verified; replacement-load cancellation not artificially induced.",
+    "Initial harness timeout and details-state errors preserved in attempt1/attempt2; corrected primary full run passes10/10.",
+    "No positions, HP, meter, state, frame progression or replay data injected. Read-only draw/preload/event observers wrap actual APIs without replacing their results.",
+    "No 1:1 absolute fidelity, animation completeness or native UHD certification is implied by runtime QA."
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "cqc.bb-nextgen.generation-ledger/1",
+  "scope": "mantis only, candidates pending independentQA; preserve all original sprites and previous costumes",
+  "attempts": [
+    {
+      "id": "beauty-right-01",
+      "uid": "archive__screaming_beauty",
+      "direction": "right",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/beauty-right-01.args.json",
+      "status": "refused-output",
+      "error": {
+        "code": "moderation_blocked",
+        "stage": "output",
+        "categories": [
+          "other"
+        ],
+        "requestId": "2930338e-cbba-4c2d-94c8-7bedb62c86e8",
+        "response": "Your request was rejected by the safety system."
+      },
+      "retryPolicy": "No bypass. No image output returned. Continue distinct armored form task."
+    },
+    {
+      "id": "armor-right-01",
+      "uid": "core__screaming_mantis",
+      "direction": "right",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/armor-right-01.args.json",
+      "status": "refused-output",
+      "error": {
+        "code": "moderation_blocked",
+        "stage": "output",
+        "categories": [
+          "other"
+        ],
+        "requestId": "ed63a852-c2a0-4e74-9d3d-d8cf5dd6d0b7",
+        "response": "Your request was rejected by the safety system."
+      }
+    },
+    {
+      "id": "beauty-right-02",
+      "uid": "archive__screaming_beauty",
+      "direction": "right",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/beauty-right-02.args.json",
+      "status": "candidate",
+      "retryOf": "beauty-right-01",
+      "retryReason": "Identical retry of allowed neutral fully clothed adult subject. Exact same args and references; no disguise, no alternate tool, no moderation bypass.",
+      "toolOutputFile": "/workspace/generated_images/exec-ee1cee32-b21d-46ce-99da-889c59398b2f.png",
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/candidates/beauty-right-02.png",
+      "sha256": "15992adec5718d82f6df175b507d9cfa84865f5021f4b1d5b99245c5f0353361",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "selfReview": "Main adult single figure, original fully covering olive-bronze suit and graphite side channels, source-specific black upswept hair and face; right-facing newly drawn. Pending alpha and independent fidelity QA. No source-pixel edits."
+    },
+    {
+      "id": "beauty-left-01",
+      "uid": "archive__screaming_beauty",
+      "direction": "left",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/beauty-left-01.args.json",
+      "status": "candidate",
+      "toolOutputFile": "/workspace/generated_images/exec-ee31a09b-35da-46f2-a5f8-ab9487aff53c.png",
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/candidates/beauty-left-01.png",
+      "sha256": "3a57830c80d844a5f2400df737cbe9791289434ea866c1f6365a2badfec56c67",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "selfReview": "Independently drawn left-facing adult, original fully covering suit, coherent same hairstyle and palette. Pending alpha and independentQA."
+    },
+    {
+      "id": "armor-right-02",
+      "uid": "core__screaming_mantis",
+      "direction": "right",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/armor-right-02.args.json",
+      "status": "superseded-fidelity-correction",
+      "retryOf": "armor-right-01",
+      "retryReason": "One identical retry of safe enclosed armored character and equipment. No content disguise or tool workaround.",
+      "toolOutputFile": "/workspace/generated_images/exec-acbac548-b36e-4b9c-8a99-85d11e27b3af.png",
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/candidates/armor-right-02.png",
+      "sha256": "99e93067dff56ad611f579b688b2778851a783af6e5ec2bf35a63888caeced0d",
+      "nativeDimensions": [
+        1186,
+        1326
+      ],
+      "selfReview": "Six separate mechanical arms plus two braced human arms; four source crescent blades, distinct dolls on original anatomical sides. Complete silhouette. Potential forearm rail/blade length difference from source render and near-frontal helmet needs independentQA before generation of paired left. No source-pixel edit.",
+      "qaFinding": "IndependentQA saw source long forearm devices ending at wrists instead of extending below hands toward thighs; preserve candidate and correct via image_gen."
+    },
+    {
+      "id": "armor-right-03",
+      "uid": "core__screaming_mantis",
+      "direction": "right",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/armor-right-03.args.json",
+      "status": "candidate",
+      "correctionOf": "armor-right-02",
+      "correctionScope": "Restore original long forearm-mounted devices to source length, clearer facing. This is an artistic fidelity correction after successful generation, not a moderation workaround.",
+      "preflightError": "Tool validation: referenced_image_paths at most5. Removed redundant rear rig frame36634; current5 references are3original PS3+promo+candidate. No generation attempted for this validation error.",
+      "toolOutputFile": "/workspace/generated_images/exec-0e662e31-4ed0-4dbc-846f-8717f780c6fd.png",
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/candidates/armor-right-03.png",
+      "sha256": "21ba81edc71cb0c9291c4f91ec1ba20b491ce6058cd0df8226128c75a1cd1ef5",
+      "nativeDimensions": [
+        1199,
+        1312
+      ],
+      "selfReview": "Full native armored humanoid with 6mechanical+2human arms, 4crescent blades,2separate original dolls, restored long forearm devices below hands to upper/midthigh. Complete feet, no visible cut opaque body. Face remains near-frontal three-quarter; pending independentQA."
+    },
+    {
+      "id": "armor-left-01",
+      "uid": "core__screaming_mantis",
+      "direction": "left",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/armor-left-01.args.json",
+      "status": "refused-output",
+      "error": {
+        "code": "moderation_blocked",
+        "stage": "output",
+        "categories": [
+          "other"
+        ],
+        "requestId": "d6d86a12-ae52-4d20-b0ef-e750f77bf2ef",
+        "response": "Your request was rejected by the safety system."
+      }
+    },
+    {
+      "id": "armor-left-02",
+      "uid": "core__screaming_mantis",
+      "direction": "left",
+      "argsFile": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/prompts/armor-left-02.args.json",
+      "status": "candidate",
+      "retryOf": "armor-left-01",
+      "retryReason": "One exact retry of safe fully enclosed original armored character. Same identity, same prompt and refs; no disguise or alternative tool.",
+      "toolOutputFile": "/workspace/generated_images/exec-03a18428-eac2-4c50-af73-e1e12527bdae.png",
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/mantis/candidates/armor-left-02.png",
+      "sha256": "831331f59bc2c891e9245b5e42c2644773f7a268023a4ba8a057c87fffc52ac7",
+      "nativeDimensions": [
+        1199,
+        1312
+      ],
+      "selfReview": "Independent left-facing new drawing; distinct shoulder perspective,6mechanical+2human arms, correct source doll anatomical sides, restored long forearm devices, complete low-hover boots. Pending independentQA."
+    }
+  ]
+}

@@ -1,0 +1,1080 @@
+{
+  "schema": "cqc.bb-nextgen-browser-teams/1",
+  "status": "FAIL",
+  "observedAtUTC": "2026-12-10T20:53:06.968Z",
+  "source": "http://127.0.0.1:8339/cqc/modules/unified-versus-v055.html",
+  "sourceSHA256": "161b242ee2cf4f52cf4a810984b4bd330dd5a69873a168d7b5e8676b8923416b",
+  "inputPolicy": {
+    "realUIAndKeyboard": true,
+    "selectionUsesExistingHandler": true,
+    "statePositionHPInjection": false
+  },
+  "checks": [
+    {
+      "name": "Beauty saved choices through real wardrobe Equip",
+      "status": "PASS",
+      "choices": [
+        {
+          "uid": "archive__laughing_beauty",
+          "slot": 0,
+          "costume": "mgs4-nextgen"
+        },
+        {
+          "uid": "archive__raging_beauty",
+          "slot": 1,
+          "costume": "mgs4-nextgen"
+        }
+      ]
+    },
+    {
+      "name": "Settings cancellation preserves selected teams",
+      "status": "PASS",
+      "before": [
+        [
+          "core__laughing_octopus",
+          "archive__laughing_beauty"
+        ],
+        [
+          "core__raging_raven",
+          "archive__raging_beauty"
+        ]
+      ],
+      "after": [
+        [
+          "core__laughing_octopus",
+          "archive__laughing_beauty"
+        ],
+        [
+          "core__raging_raven",
+          "archive__raging_beauty"
+        ]
+      ]
+    },
+    {
+      "name": "Four real actors preloaded in separate lead/reserve groups",
+      "status": "PASS",
+      "start": {
+        "frame": 105,
+        "phase": "fight",
+        "finished": false,
+        "timer": 3595,
+        "winner": null,
+        "active": [
+          {
+            "uid": "core__laughing_octopus",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:0",
+            "x": 380,
+            "y": 568,
+            "facing": 1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "core__raging_raven",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:0",
+            "x": 900,
+            "y": 568,
+            "facing": -1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 0,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:0",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          },
+          {
+            "activeIndex": 0,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:0",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__raging_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:1",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          }
+        ],
+        "events": []
+      },
+      "preparations": [
+        {
+          "owner": "versus-native-wardrobe-launch",
+          "fighters": [
+            {
+              "uid": "core__laughing_octopus",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "core__raging_raven",
+              "costume": "mgs4-nextgen"
+            }
+          ],
+          "completed": true,
+          "ready": true,
+          "output": [
+            {
+              "uid": "core__laughing_octopus",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "core__raging_raven",
+              "costume": "mgs4-nextgen"
+            }
+          ]
+        },
+        {
+          "owner": "versus-native-wardrobe-reserves",
+          "fighters": [
+            {
+              "uid": "archive__laughing_beauty",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "archive__raging_beauty",
+              "costume": "mgs4-nextgen"
+            }
+          ],
+          "completed": true,
+          "ready": true,
+          "output": [
+            {
+              "uid": "archive__laughing_beauty",
+              "costume": "mgs4-nextgen"
+            },
+            {
+              "uid": "archive__raging_beauty",
+              "costume": "mgs4-nextgen"
+            }
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "uid": "core__laughing_octopus",
+          "costume": "mgs4-nextgen",
+          "ready": true
+        },
+        {
+          "uid": "archive__laughing_beauty",
+          "costume": "mgs4-nextgen",
+          "ready": true
+        },
+        {
+          "uid": "core__raging_raven",
+          "costume": "mgs4-nextgen",
+          "ready": true
+        },
+        {
+          "uid": "archive__raging_beauty",
+          "costume": "mgs4-nextgen",
+          "ready": true
+        }
+      ]
+    },
+    {
+      "name": "Actual V/X requests respect initial meter cost",
+      "status": "PASS",
+      "events": [
+        {
+          "frame": 127,
+          "type": "teamDenied",
+          "actor": 0,
+          "actorId": "0:0",
+          "reason": "ASSISTANCE : 20 DE JAUGE"
+        },
+        {
+          "frame": 133,
+          "type": "teamDenied",
+          "actor": 1,
+          "actorId": "1:0",
+          "reason": "ASSISTANCE : 20 DE JAUGE"
+        }
+      ]
+    },
+    {
+      "name": "Real B/C tags use each independently drawn Beauty sprite",
+      "status": "PASS",
+      "snapshot": {
+        "frame": 207,
+        "phase": "fight",
+        "finished": false,
+        "timer": 3493,
+        "winner": null,
+        "active": [
+          {
+            "uid": "archive__laughing_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:1",
+            "x": 380,
+            "y": 568,
+            "facing": 1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__raging_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:1",
+            "x": 900,
+            "y": 568,
+            "facing": -1,
+            "life": 10000,
+            "meter": 0,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:0",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 330,
+            "assistCooldown": 0
+          },
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:0",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__raging_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:1",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 336,
+            "assistCooldown": 0
+          }
+        ],
+        "events": [
+          {
+            "frame": 127,
+            "type": "teamDenied",
+            "actor": 0,
+            "actorId": "0:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 133,
+            "type": "teamDenied",
+            "actor": 1,
+            "actorId": "1:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 148,
+            "type": "tagStart",
+            "actor": 0,
+            "actorId": "0:0",
+            "to": "0:1"
+          },
+          {
+            "frame": 154,
+            "type": "tagStart",
+            "actor": 1,
+            "actorId": "1:0",
+            "to": "1:1"
+          },
+          {
+            "frame": 177,
+            "type": "tagComplete",
+            "actor": 0,
+            "actorId": "0:1",
+            "from": "0:0"
+          },
+          {
+            "frame": 183,
+            "type": "tagComplete",
+            "actor": 1,
+            "actorId": "1:1",
+            "from": "1:0"
+          }
+        ]
+      },
+      "draws": [
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/core__laughing_octopus/right.png",
+          "rect": [
+            26,
+            19,
+            961,
+            1493
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/core__raging_raven/left.png",
+          "rect": [
+            35,
+            13,
+            1098,
+            1339
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/archive__laughing_beauty/right.png",
+          "rect": [
+            321,
+            8,
+            410,
+            1476
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/archive__raging_beauty/left.png",
+          "rect": [
+            258,
+            7,
+            482,
+            1515
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        }
+      ]
+    },
+    {
+      "name": "Meter earned only through real approach/light attacks",
+      "status": "PASS",
+      "attacks": 5,
+      "snapshot": {
+        "frame": 670,
+        "phase": "fight",
+        "finished": false,
+        "timer": 3030,
+        "winner": null,
+        "active": [
+          {
+            "uid": "archive__laughing_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:1",
+            "x": 872.9739943658358,
+            "y": 568,
+            "facing": 1,
+            "life": 9658,
+            "meter": 28,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__raging_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:1",
+            "x": 987.3040225366462,
+            "y": 568,
+            "facing": -1,
+            "life": 8720,
+            "meter": 22,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:0",
+                "x": 380,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 872.9739943658358,
+                "y": 568,
+                "facing": 1,
+                "life": 9658,
+                "meter": 28,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          },
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:0",
+                "x": 900,
+                "y": 568,
+                "facing": -1,
+                "life": 10000,
+                "meter": 0,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__raging_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:1",
+                "x": 987.3040225366462,
+                "y": 568,
+                "facing": -1,
+                "life": 8720,
+                "meter": 22,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 0
+          }
+        ],
+        "events": [
+          {
+            "frame": 127,
+            "type": "teamDenied",
+            "actor": 0,
+            "actorId": "0:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 133,
+            "type": "teamDenied",
+            "actor": 1,
+            "actorId": "1:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 148,
+            "type": "tagStart",
+            "actor": 0,
+            "actorId": "0:0",
+            "to": "0:1"
+          },
+          {
+            "frame": 154,
+            "type": "tagStart",
+            "actor": 1,
+            "actorId": "1:0",
+            "to": "1:1"
+          },
+          {
+            "frame": 177,
+            "type": "tagComplete",
+            "actor": 0,
+            "actorId": "0:1",
+            "from": "0:0"
+          },
+          {
+            "frame": 183,
+            "type": "tagComplete",
+            "actor": 1,
+            "actorId": "1:1",
+            "from": "1:0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Real V/X calls summon both dressed reserves after earning meter",
+      "status": "PASS",
+      "snapshot": {
+        "frame": 726,
+        "phase": "fight",
+        "finished": false,
+        "timer": 2974,
+        "winner": null,
+        "active": [
+          {
+            "uid": "archive__laughing_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:1",
+            "x": 872.9739943658358,
+            "y": 568,
+            "facing": 1,
+            "life": 9658,
+            "meter": 8,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__raging_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:1",
+            "x": 1009.6514834177333,
+            "y": 568,
+            "facing": -1,
+            "life": 7995,
+            "meter": 6,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "teams": [
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__laughing_octopus",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:0",
+                "x": 792.9739943658358,
+                "y": 568,
+                "facing": 1,
+                "life": 10000,
+                "meter": 12,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__laughing_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "0:1",
+                "x": 872.9739943658358,
+                "y": 568,
+                "facing": 1,
+                "life": 9658,
+                "meter": 8,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": {
+              "uid": "core__laughing_octopus",
+              "phase": "attack"
+            },
+            "tagCooldown": 0,
+            "assistCooldown": 545
+          },
+          {
+            "activeIndex": 1,
+            "members": [
+              {
+                "uid": "core__raging_raven",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:0",
+                "x": 1089.4418287250562,
+                "y": 568,
+                "facing": -1,
+                "life": 9275,
+                "meter": 4,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              },
+              {
+                "uid": "archive__raging_beauty",
+                "costume": "mgs4-nextgen",
+                "actorId": "1:1",
+                "x": 1009.6514834177333,
+                "y": 568,
+                "facing": -1,
+                "life": 7995,
+                "meter": 6,
+                "attack": null,
+                "hit": 0,
+                "cool": 0
+              }
+            ],
+            "pending": null,
+            "assist": null,
+            "tagCooldown": 0,
+            "assistCooldown": 552
+          }
+        ],
+        "events": [
+          {
+            "frame": 127,
+            "type": "teamDenied",
+            "actor": 0,
+            "actorId": "0:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 133,
+            "type": "teamDenied",
+            "actor": 1,
+            "actorId": "1:0",
+            "reason": "ASSISTANCE : 20 DE JAUGE"
+          },
+          {
+            "frame": 148,
+            "type": "tagStart",
+            "actor": 0,
+            "actorId": "0:0",
+            "to": "0:1"
+          },
+          {
+            "frame": 154,
+            "type": "tagStart",
+            "actor": 1,
+            "actorId": "1:0",
+            "to": "1:1"
+          },
+          {
+            "frame": 177,
+            "type": "tagComplete",
+            "actor": 0,
+            "actorId": "0:1",
+            "from": "0:0"
+          },
+          {
+            "frame": 183,
+            "type": "tagComplete",
+            "actor": 1,
+            "actorId": "1:1",
+            "from": "1:0"
+          },
+          {
+            "frame": 671,
+            "type": "assistStart",
+            "actor": 0,
+            "actorId": "0:1",
+            "partner": "0:0",
+            "slot": "special",
+            "meterCost": 20
+          },
+          {
+            "frame": 678,
+            "type": "assistStart",
+            "actor": 1,
+            "actorId": "1:1",
+            "partner": "1:0",
+            "slot": "special",
+            "meterCost": 20
+          },
+          {
+            "frame": 700,
+            "type": "assistInterrupted",
+            "actor": 1,
+            "actorId": "1:0",
+            "knockedOut": false
+          },
+          {
+            "frame": 718,
+            "type": "assistEnd",
+            "actor": 1,
+            "actorId": "1:0"
+          }
+        ]
+      },
+      "draws": [
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/core__laughing_octopus/right.png",
+          "rect": [
+            26,
+            19,
+            961,
+            1493
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/core__raging_raven/left.png",
+          "rect": [
+            35,
+            13,
+            1098,
+            1339
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/archive__laughing_beauty/right.png",
+          "rect": [
+            321,
+            8,
+            410,
+            1476
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        },
+        {
+          "url": "http://127.0.0.1:8339/cqc/assets/bb-nextgen-20261210/archive__raging_beauty/left.png",
+          "rect": [
+            258,
+            7,
+            482,
+            1515
+          ],
+          "scaleX": 1.2095999717712402,
+          "scaleY": 1.2095999717712402
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "badResponses": [],
+  "screenshots": [
+    "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/qa-modes/01-teams-preloaded.png",
+    "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/qa-modes/02-beauty-reserves-tagged.png"
+  ],
+  "bindings": {
+    "p1": {
+      "l": "ArrowLeft",
+      "r": "ArrowRight",
+      "u": "ArrowUp",
+      "d": "ArrowDown",
+      "light": "KeyJ",
+      "heavy": "KeyK",
+      "special": "KeyI",
+      "throw": "KeyU",
+      "super": "KeyO",
+      "utility": "KeyL",
+      "g": "Space",
+      "dash": "ShiftRight"
+    },
+    "p2": {
+      "l": "KeyA",
+      "r": "KeyD",
+      "u": "KeyW",
+      "d": "KeyS",
+      "light": "KeyF",
+      "heavy": "KeyG",
+      "special": "KeyT",
+      "throw": "KeyR",
+      "super": "KeyY",
+      "utility": "KeyH",
+      "g": "KeyQ",
+      "dash": "KeyE"
+    }
+  },
+  "error": "TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.",
+  "lastSnapshot": {
+    "frame": 2530,
+    "phase": "fight",
+    "finished": false,
+    "timer": 1170,
+    "winner": null,
+    "active": [
+      {
+        "uid": "archive__laughing_beauty",
+        "costume": "mgs4-nextgen",
+        "actorId": "0:1",
+        "x": 872.9739943658358,
+        "y": 568,
+        "facing": 1,
+        "life": 9658,
+        "meter": 8,
+        "attack": null,
+        "hit": 0,
+        "cool": 0
+      },
+      {
+        "uid": "archive__raging_beauty",
+        "costume": "mgs4-nextgen",
+        "actorId": "1:1",
+        "x": 1009.6514834177333,
+        "y": 568,
+        "facing": -1,
+        "life": 7995,
+        "meter": 6,
+        "attack": null,
+        "hit": 0,
+        "cool": 0
+      }
+    ],
+    "teams": [
+      {
+        "activeIndex": 1,
+        "members": [
+          {
+            "uid": "core__laughing_octopus",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:0",
+            "x": 792.9739943658358,
+            "y": 568,
+            "facing": 1,
+            "life": 10000,
+            "meter": 12,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__laughing_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "0:1",
+            "x": 872.9739943658358,
+            "y": 568,
+            "facing": 1,
+            "life": 9658,
+            "meter": 8,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "pending": null,
+        "assist": null,
+        "tagCooldown": 0,
+        "assistCooldown": 0
+      },
+      {
+        "activeIndex": 1,
+        "members": [
+          {
+            "uid": "core__raging_raven",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:0",
+            "x": 1089.4418287250562,
+            "y": 568,
+            "facing": -1,
+            "life": 9275,
+            "meter": 4,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          },
+          {
+            "uid": "archive__raging_beauty",
+            "costume": "mgs4-nextgen",
+            "actorId": "1:1",
+            "x": 1009.6514834177333,
+            "y": 568,
+            "facing": -1,
+            "life": 7995,
+            "meter": 6,
+            "attack": null,
+            "hit": 0,
+            "cool": 0
+          }
+        ],
+        "pending": null,
+        "assist": null,
+        "tagCooldown": 0,
+        "assistCooldown": 0
+      }
+    ],
+    "events": [
+      {
+        "frame": 127,
+        "type": "teamDenied",
+        "actor": 0,
+        "actorId": "0:0",
+        "reason": "ASSISTANCE : 20 DE JAUGE"
+      },
+      {
+        "frame": 133,
+        "type": "teamDenied",
+        "actor": 1,
+        "actorId": "1:0",
+        "reason": "ASSISTANCE : 20 DE JAUGE"
+      },
+      {
+        "frame": 148,
+        "type": "tagStart",
+        "actor": 0,
+        "actorId": "0:0",
+        "to": "0:1"
+      },
+      {
+        "frame": 154,
+        "type": "tagStart",
+        "actor": 1,
+        "actorId": "1:0",
+        "to": "1:1"
+      },
+      {
+        "frame": 177,
+        "type": "tagComplete",
+        "actor": 0,
+        "actorId": "0:1",
+        "from": "0:0"
+      },
+      {
+        "frame": 183,
+        "type": "tagComplete",
+        "actor": 1,
+        "actorId": "1:1",
+        "from": "1:0"
+      },
+      {
+        "frame": 671,
+        "type": "assistStart",
+        "actor": 0,
+        "actorId": "0:1",
+        "partner": "0:0",
+        "slot": "special",
+        "meterCost": 20
+      },
+      {
+        "frame": 678,
+        "type": "assistStart",
+        "actor": 1,
+        "actorId": "1:1",
+        "partner": "1:0",
+        "slot": "special",
+        "meterCost": 20
+      },
+      {
+        "frame": 700,
+        "type": "assistInterrupted",
+        "actor": 1,
+        "actorId": "1:0",
+        "knockedOut": false
+      },
+      {
+        "frame": 718,
+        "type": "assistEnd",
+        "actor": 1,
+        "actorId": "1:0"
+      },
+      {
+        "frame": 747,
+        "type": "assistEnd",
+        "actor": 0,
+        "actorId": "0:0"
+      }
+    ]
+  },
+  "completedAtUTC": "2026-12-10T20:53:58.479Z",
+  "failureClassification": "HARNESS_TIMEOUT",
+  "failureExplanation": "The first harness passed 90000ms as the wait predicate argument, leaving the 30000ms default. The natural sixty-second clock had not ended (frame2530, remaining1170frames). No product defect asserted."
+}

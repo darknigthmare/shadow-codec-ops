@@ -1,0 +1,81 @@
+{
+  "schema": "cqc.bb-nextgen.native-generation-request/1",
+  "uid": "archive__laughing_beauty",
+  "direction": "left",
+  "costumeId": "mgs4-nextgen",
+  "family": "nextgen",
+  "label": "Nouvelle génération",
+  "kind": "style-reinterpretation",
+  "displayHeight": 230,
+  "tool": "image_gen.imagegen",
+  "sourceStandingPose": {
+    "file": "assets/combat-sprites/archive__laughing_beauty/a-left-v1.png",
+    "sha256": "cd754ee74a8805b78a5280a383a5e182eb7d3c424e42d056a15c3355a7f7d235",
+    "rect": [
+      134,
+      8,
+      120,
+      391
+    ],
+    "pivot": [
+      0.5333333333333333,
+      0.9872122762148338
+    ],
+    "clipPolygonVertices": 0
+  },
+  "priorAttemptsPreserved": true,
+  "nativeSourcePixelEdits": false,
+  "mirroring": false,
+  "id": "beauty-left-02",
+  "correctionOf": "beauty-left-01",
+  "correctionReason": "Independent QA confirms near/anatomical-right longer fringe above ear is too short; actual PS3 frame14240 shows a longer side section. Preserve specific face and compact rear hair from14280.",
+  "args": {
+    "prompt": "Targeted faithful HAIR CORRECTION of an existing original illustration. FIRST reference is the real in-game MGS4 PS3(2008) Laughing Beauty face and haircut; SECOND is the untouched full-body LEFT-FACING candidate to correct; THIRD is actual in-game rear suit/hair. Make one new native full-resolution transparent PNG, same single adult Laughing Beauty, same full-body calm pose facing SCREEN LEFT, same face, same opaque high-neck grey/olive metallic technological full-length bodysuit and pale hip/thigh panels, same integrated gloves and low block-heel shoes, same lighting/material category. Correct ONLY the visible anatomical-RIGHT long side of the blonde asymmetric bob: reference1 shows a longer layered side fringe descending along the right temple/cheek and concealing the upper right ear; the candidate wrongly shortens it above the fully exposed ear like a symmetric pixie cut. Restore that cheek-length choppy side section and swept fringe around the upper ear while retaining the compact nape/back seen in reference3. Keep the specific restrained game-model face, light eyes, narrow nose and jaw; do not change ethnicity or invent a new face. This is the longer side view; the opposite anatomical-left side remains the short/exposed-ear side in the separately drawn RIGHT-facing art. Do not lengthen hair to shoulders, add ponytail/braid or change suit, anatomy, equipment or silhouette beyond the hair. Body fully clothed and ordinarily posed; empty hands, no armor, tentacles or weapon. Preserve complete head-to-feet framing, generous transparent clear margins, no background, shadows, text, duplicate figure or sheet. Highest available NATIVE portrait resolution; no upscale, no horizontal flip, newly rendered source pixels. Same costumeId mgs4-nextgen / Nouvelle génération style reinterpretation of the original MGS4 appearance, not an official alternate outfit.",
+    "referenced_image_paths": [
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14240s.jpg",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/octopus/candidates/beauty-left-01.png",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14280s.jpg"
+    ],
+    "transparent_background": true
+  },
+  "references": [
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14240s.jpg",
+      "sha256": "07241bd962c3cef22e56079414793bfbc9b11cb01ae6515429da9955f34e4f5e",
+      "bytes": 52953,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=14240",
+      "scope": "Actual adult Laughing Beauty game-model face and asymmetric short blonde bob. Not an actress photograph.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/octopus/candidates/beauty-left-01.png",
+      "sha256": "553591a36fb5066b494ce1776db187b6255d092a2026eab82f4e8b493d459436",
+      "bytes": 1554027,
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "url": null,
+      "scope": "Earlier untouched native candidate; targeted source-backed hair correction only. Independently generated original left view, not a mirrored right image.",
+      "physicallyViewed": true,
+      "viewerQualification": "generatedImage and independent reviewer see complete figure; local view_image alpha preview rendered nearly black; valid RGBA pixels and independent visual review confirmed."
+    },
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/archive__laughing_beauty/references/ps3-14280s.jpg",
+      "sha256": "cb76aa571e9c828a35c745e6b80d933a5460a632af73fb974d2f965f53d7e031",
+      "bytes": 91708,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=14280",
+      "scope": "Original-game rear and lateral suit panels/seams, same short bob, no armor or tentacles.",
+      "physicallyViewed": true
+    }
+  ],
+  "status": "prepared-not-called"
+}
