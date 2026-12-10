@@ -1,0 +1,77 @@
+{
+  "schema": "cqc.native-wardrobe-direct-options-readback/1",
+  "reviewedAt": "2026-12-10",
+  "problem": "The lazy wardrobe dialog enumerated only index descriptors. Accepted local sprite options were intentionally excluded from that index and therefore missing from the dialog.",
+  "implementation": {
+    "scope": "UI adapter and its binding only",
+    "factory": "CQC_NATIVE_WARDROBE_UI.createSource",
+    "enumeration": "Per-UID union of lazy descriptors first and actually registered selectable native sprite options, deduplicated by ID.",
+    "lazyVerification": "A matching library.known(uid,id) always delegates ensure/select/drawPreview to the original library, including failures; there is no direct fallback for a lazy key.",
+    "directEligibility": [
+      "Same UID and published option object returned by the existing wardrobe.",
+      "Existing selectable option and appearanceAllowed policy.",
+      "Verified independent asset review and approved sprite review.",
+      "Two native idle directions, no mirror, and exact sprite object present in the existing renderer."
+    ],
+    "directSelection": "Both directions decode successfully before choices.select. Abort, supersession, changed UID and failed decoding cannot commit. Existing binding onChange/updateUI executes after commit.",
+    "preview": "Existing serial cancellation and P1/P2 native facings retained; no fallback image is drawn.",
+    "decodedRetention": "Binding supplies copies of current fighters with their chosen costume to the existing library keepDecoded path, preserving UID and lexical body objects.",
+    "nativeLibraryChanged": false,
+    "nativeIndexChanged": false,
+    "admissionsChanged": false,
+    "imagesChanged": false,
+    "htmlChangedByThisFix": false
+  },
+  "pwDialogCounts": {
+    "total": 25,
+    "lazyDescriptors": 4,
+    "directNativeOptions": 21,
+    "previousDirectDesigns": 4,
+    "previousPWOfficialOptions": 6,
+    "newPWOfficialOptions": 11,
+    "heldCandidatesExposed": 0
+  },
+  "admissionCountsUnchanged": {
+    "requested": 26,
+    "approved": 11,
+    "accepted": 11,
+    "blocked": 15,
+    "pending": 0,
+    "standardPairs": 534,
+    "optinPairs": 541
+  },
+  "verification": {
+    "command": "node --test scripts/test-native-wardrobe-direct-options-20261210.mjs",
+    "passed": 8,
+    "failed": 0,
+    "durationMs": 19790,
+    "checks": [
+      "25 real PW choices including all 17 PW additions and an actor from another lot.",
+      "Fifteen HOLD candidates, options without native sprites and other-age appearances are excluded.",
+      "Both native facings render and equip through the actual dialog create() path.",
+      "Cancellation, changed fighter and either-side decode failure prevent a commit.",
+      "A decoded direct White option cannot bypass an overlapping lazy descriptor with a corrupt real metadata SHA.",
+      "The overlapping lazy key succeeds through the unchanged library only after metadata and both PNG pins pass.",
+      "The real binding and library keepDecoded retain the four native PNG files of White J1 and Naked J2 without mutating either base fighter."
+    ],
+    "browserDecode": "Independent browser QA is recorded separately; the transport double reads real PNG IHDR dimensions and tests readiness and verification behavior."
+  },
+  "sources": [
+    {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-ui.js",
+      "sha256": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8"
+    },
+    {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-binding.js",
+      "sha256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4"
+    },
+    {
+      "path": "public/cqc/src/cqc-pass19-native-wardrobe-library.js",
+      "sha256": "7529e94dbafdd366f8ff02367aa0a2c5e2563e516c10bfed76531da0fda7eacb"
+    },
+    {
+      "path": "scripts/test-native-wardrobe-direct-options-20261210.mjs",
+      "sha256": "95baa3e6690dee5c95f1bc35f4ca3c8701c1582e732d04bcb28bc806c618e178"
+    }
+  ]
+}

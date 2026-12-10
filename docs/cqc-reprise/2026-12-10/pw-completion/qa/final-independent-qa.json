@@ -1,0 +1,71 @@
+{
+  "schema": "cqc.pw-completion-independent-qa-final/1",
+  "status": "PASS_WITH_EXPLICIT_HOLDS",
+  "date": "2026-12-10",
+  "review": {
+    "requested": 26,
+    "approvedClosest": 11,
+    "hold": 15,
+    "rejected": 0,
+    "directionalGeometryChecks": 52,
+    "exactByteProvenance": true,
+    "historicalRightReplacements": {
+      "pw-naked": "Original inverted bandolier right deliberately replaced with newly drawn corrected right; historical raw sheet remains archived."
+    }
+  },
+  "coreRuntime": {
+    "viewports": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "twoSlotCostumeSelectionCases": 22,
+    "heldCostumesAbsentPerSlot": 15,
+    "actualAdvancingCombatsWithRealMovement": 2,
+    "nativeFrameSHAAndRectPivotComparisons": 22,
+    "PNGByteDigestsVerified": 22,
+    "TLSExceptionUsed": false,
+    "browserExceptions": 0,
+    "uncanceledNetworkFailures": 0
+  },
+  "inventory": {
+    "standardProfiles": 380,
+    "standardCostumePairs": 534,
+    "optinProfiles": 381,
+    "optinCostumePairs": 541,
+    "baselineCostumePairsPreserved": 523,
+    "baselineOptinPairsPreserved": 530,
+    "newPairs": 11,
+    "removedPairs": 0,
+    "canonicalBaseBodiesMetadataPreserved": 381
+  },
+  "qualifications": [
+    "Static idle pose per facing only. Actual native PNGdimensions are recorded; no full animation, nativeUHD or absolute1:1 certification.",
+    "Miller and threeT-shirts remain held for unsupported BigBossPW attribution. Eleven other held camos lack adequate originalPSP motif corroboration; their new drawings are retained outside runtime.",
+    "AUSCAM was visually compared with the official350x197PSP selector and both native drawings. Lowresolution leaves exact UV placement uncertain. White official download notice proves availability; exact renderedWhitePSP texture is not recertified.",
+    "All fifteen held left drawings received additional overview analysis. This does not constitute artistic admission or replace full native primary-reference review.",
+    "Versus desktop/mobile and representative crossed-side combats are separately owned by pw_versus_qa under qa-versus; compiled build tests remain root-owned."
+  ],
+  "sourceSHA256": {
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js": "6ec040d3abb043b8b9fecbf89aa999c7b9aa00150b4d475c1dce08065eb2baa6",
+    "public/cqc/modules/core-v032.html": "c020682ff32699502355c20bdd424f296a8b15bec7ae0808a0f184c049fe251e",
+    "public/cqc/modules/unified-versus-v055.html": "2ff31b4653d4fd06078273869f212305f9d00ffcbf24414ab4d3fb725d248cd6"
+  },
+  "evidenceSHA256": {
+    "art-review.json": "8b5733282795a5341ea298b971eac3fcd36b9f27f0ed82f255e1ed8d6a7f433a",
+    "right-preliminary.json": "9018a0a4a5bf6ab1ae1c4cc045707fab924b73bf5cb5207cae6fc598fe471f7e",
+    "held-overview-review.json": "4299d19c6855dfff3f65e71af195378b3266cb6f86e125ea33606ab1084e6516",
+    "core-runtime.json": "5cf99587a0e1d33e4cfb6c39a14f2f477901ddcc158a61fb7c80067068308b60",
+    "inventory-preservation.json": "59a95f70b38b98a0a2b5335938dab3bed39c8c9b5605548b5052fa311d311b53",
+    "final-default-runtime.json": "013cf554617d3ab36cea429891a01c5564b2d7ee0e929cfb2546d9c4ae9da978",
+    "final-optin-runtime.json": "c36219138bec0dd305e03243588ffd2e32237832cc448631b62d6f3482541905",
+    "final-native-bodies.json": "968a377f56d84bdb70764590f06a52bf1eb4bc5b7649a825519c1b5f37b5ceb8",
+    "baseline-native-bodies.json": "968a377f56d84bdb70764590f06a52bf1eb4bc5b7649a825519c1b5f37b5ceb8"
+  },
+  "holdResolution": "../admission/held-relocations.json"
+}

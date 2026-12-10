@@ -1,0 +1,13 @@
+{
+  "schema": "cqc.core-wardrobe-provisional-source-transition/1",
+  "status": "SUPERSEDED_BY_FRESH_C388_CHECK",
+  "qualification": "First desktop observation passed four real wardrobe equip cases plusCancel/Escape on binding7acd. Source pin check then detected the live update to bindingc388on mobile before UI actions and stopped. No mobile functional failure was inferred. The final report is from newly reloaded pages on the final source; this provisional diagnostic is not final admission evidence.",
+  "initialSourceSHA256": {
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "7acd8ee44990656a3c7ff14c176406a77703dac0a24d9737763454b9f84c9fc4"
+  },
+  "completedDesktopEquipCases": 4,
+  "desktopStatus": "PASS",
+  "detectedTransitionError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   'public/cqc/src/cqc-pass19-native-wardrobe-binding.js': 'c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4',\n-   'public/cqc/src/cqc-pass19-native-wardrobe-binding.js': '7acd8ee44990656a3c7ff14c176406a77703dac0a24d9737763454b9f84c9fc4',\n    'public/cqc/src/cqc-pass19-native-wardrobe-ui.js': 'b7c0120d4e562ef7e759da99a32e58f1f9ce7136a6ca5f273eae0abe94ee9cf8'\n  }\n",
+  "provisionalReportSHA256": "577dbeae841687d1f5a957e3df4ec445b87ffef33a7d405f2ca3ea54aaa04210"
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "cqc.pw-completion-admission-readback/1",
+  "reviewedAt": "2026-12-10",
+  "baselineCommit": "e3335fe1e6640b09ee376da84163b6d8ae64adff",
+  "api": "CQC_PW_COMPLETION_COSTUMES_20261210",
+  "coverage": "static-pose",
+  "sourceUID": "core__snake_pw",
+  "incarnation": "Big Boss/Naked Snake, age39 in1974; Metal Gear Solid Peace Walker, original PSP2010",
+  "counts": {
+    "requested": 26,
+    "approved": 11,
+    "accepted": 11,
+    "blocked": 15,
+    "pending": 0,
+    "newNativeViews": 22,
+    "newRightFileAliases": 11,
+    "previousPWOptionsPreserved": 6,
+    "standardPairsBefore": 523,
+    "standardPairsAfter": 534,
+    "optinPairsBefore": 530,
+    "optinPairsAfter": 541
+  },
+  "runtimeIncludes": [
+    "public/cqc/modules/core-v032.html",
+    "public/cqc/modules/unified-versus-v055.html"
+  ],
+  "approvedKeys": [
+    "core__snake_pw:pw-jungle-fatigues-white",
+    "core__snake_pw:pw-jungle-fatigues-auscam",
+    "core__snake_pw:pw-jungle-fatigues-tree-bark",
+    "core__snake_pw:pw-jungle-fatigues-dpm",
+    "core__snake_pw:pw-jungle-fatigues-comrade",
+    "core__snake_pw:pw-jungle-fatigues-g-and-j",
+    "core__snake_pw:pw-jungle-fatigues-black",
+    "core__snake_pw:pw-jungle-fatigues-yellow",
+    "core__snake_pw:pw-jungle-fatigues-khaki",
+    "core__snake_pw:pw-swim-trunks",
+    "core__snake_pw:pw-naked"
+  ],
+  "heldArtworkPreservedOutsideRuntime": true,
+  "historicalArtifactsRewritten": false,
+  "originalPixelsEditedByAdmission": false,
+  "mirroredOppositeViews": false,
+  "absolute1to1Certified": false,
+  "nativeUHD": false,
+  "sources": {
+    "registrar": {
+      "path": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+      "sha256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0"
+    },
+    "independentArtReview": {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/qa/art-review.json",
+      "sha256": "8b5733282795a5341ea298b971eac3fcd36b9f27f0ed82f255e1ed8d6a7f433a"
+    },
+    "approvedOptions": {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/approved-options.json",
+      "sha256": "478cc08cef7b17f8a762a076f9a9ba020da2d71e41ebc1bb7466085b9da304fa"
+    },
+    "reviewedBindings": {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/reviewed-bindings.json",
+      "sha256": "80e20c509c0d53033e97c36cd69b2860d35984e08830bc8a50306722a459ed25"
+    },
+    "heldRelocations": {
+      "path": "docs/cqc-reprise/2026-12-10/pw-completion/admission/held-relocations.json",
+      "sha256": "e84a7b03f5d9a37e83c0c65149cbafd50550504a403953118475b45af569e4a5"
+    },
+    "regressionTest": {
+      "path": "scripts/test-pw-completion-costumes-20261210.mjs",
+      "sha256": "9a9a5f17ee5ce532f8b19319c6a72b147610b4ea8e645f6a0c564b9644afba0d"
+    },
+    "previousRegistrar": {
+      "path": "public/cqc/src/cqc-reconciled-static-costumes-20261210.js",
+      "sha256": "397606112376cd4187e57451611d9a63b7486b613c555e227131574adccaa41c"
+    }
+  },
+  "verification": {
+    "command": "node --test scripts/test-pw-completion-costumes-20261210.mjs",
+    "tests": 10,
+    "passed": 10,
+    "failed": 0,
+    "durationMs": 24840,
+    "realNativeValidator": true,
+    "sourceFramesComparedToIndependentSignature": true,
+    "collisionRegression": true,
+    "decodeFailureBothDirections": true,
+    "browserDecode": "Independent browser QA is recorded separately under qa; the transport test only reads native IHDR dimensions and exercises readiness errors."
+  },
+  "limits": [
+    "Reviewed as accepted_closest; the art review does not certify absolute1:1 fidelity or native UHD.",
+    "Static idle poses only; animation work remains separate.",
+    "Fifteen explicit canonical-source or wearer-attribution holds are preserved outside public and are not implicit runtime admissions.",
+    "Installation preserves the native body displayHeight, centred support datum and stature; same-incarnation canonical aliases require the same normalized costume name.",
+    "A previously generated right-facing Naked pose had its bandolier corrected and was independently signed; the historical wrong source remains archived."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "cqc.mobile-combat-layout/1",
+  "htmlSHA256": "2ff31b4653d4fd06078273869f212305f9d00ffcbf24414ab4d3fb725d248cd6",
+  "origin": "http://127.0.0.1:8339",
+  "evidence": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/before",
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "teams": false,
+      "before": {
+        "canvas": {
+          "left": 0,
+          "right": 390,
+          "top": 0,
+          "bottom": 219.375,
+          "width": 390,
+          "height": 219.375
+        },
+        "wrap": {
+          "left": 0,
+          "right": 390,
+          "top": 0,
+          "bottom": 754,
+          "width": 390,
+          "height": 754
+        },
+        "hud": {
+          "left": 0,
+          "right": 390,
+          "top": 46,
+          "bottom": 166,
+          "width": 390,
+          "height": 120
+        },
+        "touch": {
+          "left": 0,
+          "right": 390,
+          "top": 742,
+          "bottom": 844,
+          "width": 390,
+          "height": 102
+        },
+        "team": null,
+        "sprite": {
+          "left": 93.97490313364078,
+          "right": 124.22889820178402,
+          "top": 88.79572277630166,
+          "bottom": 173.57527957742616
+        },
+        "phase": "fight"
+      }
+    }
+  ],
+  "errors": [],
+  "status": "FAIL",
+  "failure": "AssertionError [ERR_ASSERTION]: arena must start below mobile HUD\n    at file:///workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/pw-completion/mobile-combat/check-layout.mjs:50:25"
+}

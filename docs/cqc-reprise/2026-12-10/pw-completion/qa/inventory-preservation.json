@@ -1,0 +1,75 @@
+{
+  "schema": "cqc.pw-completion-inventory-preservation/1",
+  "status": "PASS",
+  "scope": "Fresh source-browser metadata only. Every admitted PNG pair byte/frame identity is separately verified in core-runtime.json. Old saved snapshots remain unchanged.",
+  "cases": [
+    {
+      "file": "final-default-runtime.json",
+      "status": "PASS",
+      "baselineProfiles": 380,
+      "currentProfiles": 380,
+      "baselineCostumePairs": 523,
+      "currentCostumePairs": 534,
+      "preservedPairs": 523,
+      "removedPairs": [],
+      "addedPairs": [
+        "core__snake_pw:pw-jungle-fatigues-auscam",
+        "core__snake_pw:pw-jungle-fatigues-black",
+        "core__snake_pw:pw-jungle-fatigues-comrade",
+        "core__snake_pw:pw-jungle-fatigues-dpm",
+        "core__snake_pw:pw-jungle-fatigues-g-and-j",
+        "core__snake_pw:pw-jungle-fatigues-khaki",
+        "core__snake_pw:pw-jungle-fatigues-tree-bark",
+        "core__snake_pw:pw-jungle-fatigues-white",
+        "core__snake_pw:pw-jungle-fatigues-yellow",
+        "core__snake_pw:pw-naked",
+        "core__snake_pw:pw-swim-trunks"
+      ],
+      "unexpectedAddedPairs": [],
+      "heldPairsPresent": [],
+      "lot4RegistryPreserved": true,
+      "previousSixPWRegistryPreserved": true
+    },
+    {
+      "file": "final-optin-runtime.json",
+      "status": "PASS",
+      "baselineProfiles": 381,
+      "currentProfiles": 381,
+      "baselineCostumePairs": 530,
+      "currentCostumePairs": 541,
+      "preservedPairs": 530,
+      "removedPairs": [],
+      "addedPairs": [
+        "core__snake_pw:pw-jungle-fatigues-auscam",
+        "core__snake_pw:pw-jungle-fatigues-black",
+        "core__snake_pw:pw-jungle-fatigues-comrade",
+        "core__snake_pw:pw-jungle-fatigues-dpm",
+        "core__snake_pw:pw-jungle-fatigues-g-and-j",
+        "core__snake_pw:pw-jungle-fatigues-khaki",
+        "core__snake_pw:pw-jungle-fatigues-tree-bark",
+        "core__snake_pw:pw-jungle-fatigues-white",
+        "core__snake_pw:pw-jungle-fatigues-yellow",
+        "core__snake_pw:pw-naked",
+        "core__snake_pw:pw-swim-trunks"
+      ],
+      "unexpectedAddedPairs": [],
+      "heldPairsPresent": [],
+      "lot4RegistryPreserved": true,
+      "previousSixPWRegistryPreserved": true
+    }
+  ],
+  "canonicalBaseBodyMetadata": {
+    "status": "PASS",
+    "profilesCompared": 381,
+    "changed": [],
+    "baseline": "baseline-native-bodies.json",
+    "baselineSHA256": "968a377f56d84bdb70764590f06a52bf1eb4bc5b7649a825519c1b5f37b5ceb8"
+  },
+  "currentRegistry": {
+    "requested": 26,
+    "approved": 11,
+    "accepted": 11,
+    "blocked": 15,
+    "pending": []
+  }
+}

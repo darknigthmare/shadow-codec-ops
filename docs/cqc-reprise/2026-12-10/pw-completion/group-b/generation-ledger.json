@@ -1,0 +1,279 @@
+{
+  "schema": "cqc.pw-completion-generation-ledger/1",
+  "group": "B",
+  "date": "2026-12-10",
+  "requests": 8,
+  "producedOutputs": 8,
+  "currentNewDrawings": 7,
+  "qualitySupersededOutputs": 1,
+  "modelRefusalEvents": 0,
+  "unresolvedModelRefusals": 0,
+  "pixelEditedOrMirroredOutputs": 0,
+  "events": [
+    {
+      "id": "pw-jungle-fatigues-black",
+      "attempt": 1,
+      "result": "produced-superseded-quality",
+      "sourceOutput": "exec-2602e243-2a6b-40d2-92b2-29ab58820608.png",
+      "archivedFile": "docs/cqc-reprise/2026-12-10/pw-completion/group-b/historical-outputs/black-v1-wrong-rifle.png",
+      "sha256": "17c2029e268747736e745cdcab47b97b37207eae4d4376b76f57b4f5d2ef371d",
+      "reason": "Head faced left but rifle barrel still pointed screenright. Never admitted."
+    },
+    {
+      "id": "pw-jungle-fatigues-black",
+      "attempt": 2,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-fb61d9f9-5d64-4de1-a1bf-4843e4f964a2.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-black.png",
+      "sha256": "22545c841c83e865fea23f2c43fc1d77724316f99de2baccd7d84b5f256883eb",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/0f7f09d7eecd740a88a685d6ea832314bae7179a6eb365fc9db25756fd8a2e15.png",
+          "sha256": "0f7f09d7eecd740a88a685d6ea832314bae7179a6eb365fc9db25756fd8a2e15",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://www.metalgearsolid.be/images/a100627-peace-walker-dlc-noir.jpg",
+          "file": "docs/cqc-reprise/2026-12-10/pw-completion/group-b/references/a100627-peace-walker-dlc-noir.jpg",
+          "sha256": "87e426d621d73c853c5e4142a6459288853d507abf96c155ff3a1f4c91efd257",
+          "bytes": 38106,
+          "scope": "Original PSP official DLC screenshot hosted by secondary outlet; palette and garment attestation, not orthographic metric geometry.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-specific-palette"
+    },
+    {
+      "id": "pw-jungle-fatigues-yellow",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-4c5156ed-a332-419b-9296-8bb273e56ccc.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-yellow.png",
+      "sha256": "0a862af7a5d047666b0e92b3389d7c1d9ec3e5d5a16681f04b4d314fb242a32f",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/0f7f09d7eecd740a88a685d6ea832314bae7179a6eb365fc9db25756fd8a2e15.png",
+          "sha256": "0f7f09d7eecd740a88a685d6ea832314bae7179a6eb365fc9db25756fd8a2e15",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://www.metalgearsolid.be/images/a100902-peace-walker-dlc-6-jaune.jpg",
+          "file": "docs/cqc-reprise/2026-12-10/pw-completion/group-b/references/a100902-peace-walker-dlc-6-jaune.jpg",
+          "sha256": "f50fcac4abfd35c05eee411c1aae5283a57118e795cfcadd8e2bbf20f173357d",
+          "bytes": 21538,
+          "scope": "Original PSP official DLC screenshot hosted by secondary outlet; palette and garment attestation, not orthographic metric geometry.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-specific-palette"
+    },
+    {
+      "id": "pw-jungle-fatigues-khaki",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-7126dd3c-ee1b-4605-b0cf-2f4b2ac266f8.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-khaki.png",
+      "sha256": "e060532d81d6652ea3701f3ea37ca522775013ade0b21c0b4e5cd96f4759f57c",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/4fcb2e17c8bb13c1e74f2dc8f4f266347061071ec85562c73191ac6d870c8089.png",
+          "sha256": "4fcb2e17c8bb13c1e74f2dc8f4f266347061071ec85562c73191ac6d870c8089",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://archive.org/download/mgs-pw-japan-dlc/MGS%20PW%20JAPAN%20DLC.zip",
+          "pinnedDownloadURL": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/reference-images/57d08e4abd49deaaeb5688ecb86fc6a5cce3b863c75d9c37f9141f754e247c20.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-completion/group-b/references/khaki-texture-00-00a87a42-64x128.png",
+          "sha256": "57d08e4abd49deaaeb5688ecb86fc6a5cce3b863c75d9c37f9141f754e247c20",
+          "sourceGitBlobOID": "f419dd8003e338ba5802982beb4c6e71287f6d1a",
+          "scope": "Historically decoded original PSP CMD00001 shirt/trousers pixels, copied byte-identically from c7e; proves tan/khaki palette despite green cast in photographed display. Decoder not independently rerun in this pass.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://archive.org/download/mgs-pw-japan-dlc/MGS%20PW%20JAPAN%20DLC.zip",
+          "pinnedDownloadURL": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/reference-images/7bea1c96b467d5a760e686dcfbb13befe4c37a9d037ecc4fbbf8e302c5695b78.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-completion/group-b/references/khaki-texture-09-0073bfe7-128x64.png",
+          "sha256": "7bea1c96b467d5a760e686dcfbb13befe4c37a9d037ecc4fbbf8e302c5695b78",
+          "sourceGitBlobOID": "d331028e85cd78129ad6e42e537d9b33d17398eb",
+          "scope": "Historically decoded original PSP CMD00001 shirt/trousers pixels, copied byte-identically from c7e; proves tan/khaki palette despite green cast in photographed display. Decoder not independently rerun in this pass.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-specific-palette"
+    },
+    {
+      "id": "pw-jungle-fatigues-leaf",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-e45e27fe-9c63-4d0f-a560-dd120eefa4e0.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-leaf.png",
+      "sha256": "993f953946ff6d4ce52c27261c2696956af225d7c2227d7b5e2a521529182123",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a.png",
+          "sha256": "1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-historical-pattern-only"
+    },
+    {
+      "id": "pw-jungle-fatigues-tiger-stripe",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-ceec20e9-9e1c-4abd-a997-aa3e6571c27b.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-tiger-stripe.png",
+      "sha256": "830d6e62d8d683df200ffc44126c5897c5fcbb5034628962066ffaf9da927a32",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a.png",
+          "sha256": "1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-historical-pattern-only"
+    },
+    {
+      "id": "pw-jungle-fatigues-choco-chip",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-673e0020-7d87-43c0-8cf8-348735e97951.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-choco-chip.png",
+      "sha256": "d787239e08b2ece1e510fe00c88c1a5fe9a2ee9c598f5f4532defb6d27baacde",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a.png",
+          "sha256": "1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-historical-pattern-only"
+    },
+    {
+      "id": "pw-jungle-fatigues-squares",
+      "attempt": 1,
+      "result": "produced-current-pending-independent-review",
+      "sourceOutput": "exec-97d0a78a-df89-47af-99a0-77479f107d55.png",
+      "file": "assets/pw-completion-20261210/left/pw-jungle-fatigues-squares.png",
+      "sha256": "b9ae77b0744e5570759de3fc9090a8c92a2a652839fd0a082d8a55a13d11e6fe",
+      "nativeDimensions": [
+        1080,
+        1456
+      ],
+      "transparentBackground": true,
+      "refPose": "public/cqc/assets/reconciled-20261210/pw-official-left/official--jungle-fatigues-navy-blue-left.png",
+      "refCostumeSource": [
+        {
+          "url": "https://www.konami.com/mg/s/img/history/chara_pw/chara_01.png",
+          "file": "docs/cqc-reprise/2026-12-10/pw-official/references/chara_01.png",
+          "sha256": "411f962e0af37ecf01a01ce614ebe2118078f62ae4cc22399f010f5b054f8bf6",
+          "scope": "Primary Konami PeaceWalker BigBoss identity, JungleFatigues seams, anatomy and equipment. Does not attest every alternate pattern.",
+          "physicallyViewed": true
+        },
+        {
+          "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/c7e053d23055b65456700aba4abd68070d2c6077/docs/cqc-reprise/pass50/static-poses/catalogue/assets/source-pages/1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a.png",
+          "sha256": "1915f629eabec6c943f84da0b4ea39ffba9fcfa14c7fee30b2c55dcfb645386a",
+          "scope": "P50 generated right drawing preserved at pinned commit; drawing continuity only, not primary evidence of official pattern.",
+          "physicallyViewed": true
+        }
+      ],
+      "promptScope": "New left-facing full-body BigBoss39 PW1974 with named official costume; preserve RIGHT eyepatch, RIGHT holster/thigh straps/kneepad, LEFT chest pocket; right hand at rifle grip, left at foreend, stockupperright/barrelbottomleft. High native detail, noupscale, transparent, original incarnation only. Existing left pose guides body and rifle; historical source only guides costume palette/pattern.",
+      "fidelityQualifier": "primary-identity-plus-historical-pattern-only"
+    }
+  ],
+  "limitations": [
+    "Input historical right sources were generated art, not original game texture extraction. Specific official pattern evidence found for Black, Yellow, Khaki;4other patterns remain open pending primary visual evidence.",
+    "Native1080x1456 outputs are not certified UHD4K.",
+    "ImageGen requests executed in four waves:1,2,3,2."
+  ]
+}

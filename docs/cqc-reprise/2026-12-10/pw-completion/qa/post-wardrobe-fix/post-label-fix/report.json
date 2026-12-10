@@ -1,0 +1,73 @@
+{
+  "schema": "cqc.core-wardrobe-name-after-label-fix/1",
+  "status": "PASS",
+  "sourceSHA256": {
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0"
+  },
+  "preservedEquipEvidence": {
+    "file": "../report.json",
+    "sha256": "3421029e471cb405b242b2e13b28ab3c8371c9b303ee91cae44a3a0f6e2ad7b0",
+    "equipCases": 8,
+    "qualification": "Eight true wardrobe equips, model/preview/cancel checks on UIb7c0120d and finalbindingc388 remain unchanged. Current pass checks only the subsequent UID-only name-label change on UI4b1a9b7a."
+  },
+  "cases": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "status": "PASS",
+      "state": {
+        "observedAtUTC": "2026-12-10T19:00:34.454Z",
+        "name": "BIG BOSS \u2014 PEACE WALKER",
+        "expectedProfileName": "BIG BOSS \u2014 PEACE WALKER",
+        "pixels": 30399,
+        "choices": 25,
+        "dialogOverflow": false,
+        "chosen": [
+          "pw-naked",
+          "pw-naked"
+        ]
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/core-wardrobe-human-name-1440.png",
+        "sha256": "94d2393dbe0b92891860907e6c8039b704d8b6971c4c6c96d9cfb66e02763f69"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "status": "PASS",
+      "state": {
+        "observedAtUTC": "2026-12-10T19:00:44.000Z",
+        "name": "BIG BOSS \u2014 PEACE WALKER",
+        "expectedProfileName": "BIG BOSS \u2014 PEACE WALKER",
+        "pixels": 30399,
+        "choices": 25,
+        "dialogOverflow": false,
+        "chosen": [
+          "pw-naked",
+          "pw-naked"
+        ]
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/core-wardrobe-human-name-390.png",
+        "sha256": "2d192ef6aba25ed13be49099a3ede92db819e588f47fa190da2f10f00bc6bd4b"
+      }
+    }
+  ],
+  "qualification": "Fresh CoreUID-only real Vestiaire button/dialog on desktop/mobile after name-label fix; no renewed full costume/native decode series. No visible browser, source mutation, TLS bypass or prior snapshot modification.",
+  "resolvesCoreUIDSubtitleReserve": true,
+  "completedAtUTC": "2026-12-10T19:00:44.850Z",
+  "TLSExceptionUsed": false,
+  "previousWardrobeEvidence": {
+    "file": "../report.json",
+    "sha256": "3421029e471cb405b242b2e13b28ab3c8371c9b303ee91cae44a3a0f6e2ad7b0"
+  },
+  "observedAtUTC": "2026-12-10T19:00:44.000Z",
+  "physicallyInspectedScreenshots": [
+    "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/core-wardrobe-human-name-1440.png",
+    "docs/cqc-reprise/2026-12-10/pw-completion/qa/post-wardrobe-fix/post-label-fix/core-wardrobe-human-name-390.png"
+  ],
+  "reportAnnotatedAtUTC": "2026-12-10T19:01:46.626695Z"
+}
