@@ -1,0 +1,133 @@
+{
+  "schema": "cqc.bb-nextgen-independent-code-review/1",
+  "reviewer": "bb_nextgen_code_review independent agent",
+  "baselineCommit": "3822b82e9dbbc9997bc640332ae14151db5abafc",
+  "status": "PASS",
+  "productFilesMutatedByReviewer": [],
+  "openFindings": [],
+  "resolvedFindings": [
+    {
+      "id": "BB-CODE-001",
+      "severity": "P2",
+      "title": "Partial replay reserve costume metadata borrowed current wardrobe choices",
+      "before": "prepareReplayPass10 and startMatch used meta.reserveCostumes || ['original','original']. A truthy empty/partial array or object supplied undefined per slot to the normal live resolver, causing it to read saved preferences.",
+      "reproduction": {
+        "savedReserveUID": "core__snake_pw",
+        "savedChoices": [
+          "pw-jungle-fatigues-white",
+          "pw-naked"
+        ],
+        "emptyArrayBefore": [
+          "pw-jungle-fatigues-white",
+          "pw-naked"
+        ],
+        "partialArrayInput": [
+          "pw-naked"
+        ],
+        "partialArrayBefore": [
+          "pw-naked",
+          "pw-naked"
+        ]
+      },
+      "fixOwner": "bb_nextgen_runtime",
+      "fix": "CQC_P74_TEAM_UI.replayReserveCostumes(meta) produces two explicit strings, defaulting each missing/non-string value to Original. Both preparation and actual match construction use this helper. Existing UID-specific normalization rejects stale/foreign IDs.",
+      "independentRetest": {
+        "usesActualFoundationCatalogLaunchAndHTMLFunctions": true,
+        "absentEmptyArrayEmptyObjectStringNullsUnknownIDs": [
+          "original",
+          "original"
+        ],
+        "partialArrayAfter": [
+          "pw-naked",
+          "original"
+        ],
+        "status": "passed"
+      }
+    }
+  ],
+  "inspection": {
+    "registrar": "All 8 independently signed pairs admitted, 16 distinct native PNGs byte-identical to archived candidates. Candidate/reference SHA, separate directions, identity, family, stature, independent report projection, no-mirror flag and native dimensions independently verified. Atomic foundation preserves prior catalogues; dedicated collision, missing-dependency, validator-failure and changed-stature tests pass.",
+    "reserveUIDScope": "Resolved from the team reserve's own UID and side; original roster objects are copied by the existing costume adapter.",
+    "replayAndRematch": "Recorded reserve costumes are read from the two fixed member[1] entries; tag switching changes activeIndex rather than member order. Replay helper blocks current preferences from missing metadata.",
+    "preloadAndCancellation": "Existing two preparation owner groups, four-actor ordering, cancellation and prior-match restoration are unchanged by the reviewed diff.",
+    "protectedNativeUI": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "protectedBinding": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+    "protectedRenderer": "748702f880601c193541c391dc525c826447c73ffcae5d9e0d45ec6e5a2f0a28",
+    "protectedEngine": "4afc480bda3dfdc38517e6598c775ce67def6486758e460986e578af84b1f17a",
+    "protectedTagEngine": "053f4b8fdf6328a41bdcc659f3bc7ab4b4fe70f731ebb26e5909bb6f254afd7b",
+    "duelPhysicsAndMobileHUD": "Protected native UI, binding, library, index, original sprite catalogue, renderer, combat/tag engines and prior PW registrar match baseline 3822b82e byte-for-byte. No CSS changes in the Core/Versus diff; mobile HUD fix retained. The only existing product changes are the two HTML registrar inclusions and reserve presentation transport/team helper.",
+    "signedGeometryProjection": "QA signed preview top/bottom plus bodyBounds[x,y,width,height]. Runtime derives only left=x/right=x+width while retaining signed vertical values and pivots. All 16 projections independently checked. Four Mantis views retain the signed support pixel with a one-native-pixel exclusive-edge offset; renderer preview aligns the actual signed stature edge to the floor. No source pixels, pivots or body heights changed.",
+    "referenceHandling": "26 unique archived reference files SHA-verified. The uncited Mantis promo remains in signed archivedReferences; only attested HTTPS captures are passed to runtime provenance. Native outputs remain explicitly below 4K and no absolute 1:1/UHD certification is claimed."
+  },
+  "preliminaryTests": {
+    "command": "node --test scripts/test-bb-nextgen-costumes-20261210.mjs",
+    "passed": 8,
+    "failed": 0,
+    "skippedWhileNoArtAdmitted": 7,
+    "note": "This preliminary run used the zero-admission pending scaffold and is not a final art/runtime acceptance."
+  },
+  "limitations": [
+    "Independent art approval, physical image inspection and browser scene QA belong to bb_nextgen_qa; this review does not certify absolute visual 1:1 or UHD.",
+    "No missing historical Git blobs or large archived assets were materialized.",
+    "No deployment, commit or tracking workbook changes were made by this reviewer."
+  ],
+  "protectedRegressionTests": {
+    "command": "node --test scripts/test-cqc-p74-tag-team.mjs scripts/test-native-wardrobe-direct-options-20261210.mjs",
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "scope": [
+      "Immutable P72 duel comparison over 1200 seeded CPU frames",
+      "Team state, inputs, collision, tagging, attribution and deterministic replay",
+      "Actual v055 four-actor preload, cancellation of both owner groups and prior reserves restoration",
+      "Direct P1/P2 native choices, opposite directions, failed decode, cancellation, lazy crypto priority and retained actual chosen assets"
+    ]
+  },
+  "replayRematchRegression": {
+    "command": "node --test --test-name-pattern='external/replay|actual rematch' scripts/test-bb-nextgen-costumes-20261210.mjs",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Actual preparation, recorder, old/partial metadata replay, and real rematch handler plus actual match-resolution lines after an active reserve tag. Changed wardrobe preferences do not replace the frozen reserve choices."
+  },
+  "finalArtReviewSHA256": "3e17a95152f4317f3fa5c78620ad1c6f9e9ebef09d5c98755d40e2ea54924e59",
+  "finalNativeIntegrityReport": "docs/cqc-reprise/2026-12-10/bb-nextgen/code-review/native-integrity.json",
+  "finalCodeSnapshot": {
+    "public/cqc/src/cqc-bb-nextgen-costumes-20261210.js": "fa45a05698db6fbabced2b99b9c92c51053acd5a8493009508f1d05a0f5c941f",
+    "public/cqc/src/cqc-p74-team-controls.js": "c0ce26948d1a40d19bfbb50141f168c593cfa450de130f0aea5615073c0b02b7",
+    "public/cqc/modules/core-v032.html": "a1cf0f0de6a0c6685a5b9b17577a688a1acfbf2284780fd6119e4c508456d937",
+    "public/cqc/modules/unified-versus-v055.html": "161b242ee2cf4f52cf4a810984b4bd330dd5a69873a168d7b5e8676b8923416b",
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+    "public/cqc/src/cqc-pass19-native-wardrobe-library.js": "7529e94dbafdd366f8ff02367aa0a2c5e2563e516c10bfed76531da0fda7eacb",
+    "public/cqc/src/cqc-pass19-native-wardrobe-index.js": "9fed7ae32f181f5ca8310e9cea665d56b4c36df9fb003a718ce2144db3ad1b98",
+    "public/cqc/src/cqc-sprite-catalog.js": "bbdcfe672d007d03aafd9374c6203986c8bf0a0a91a88c24b2475fcf8d259a07",
+    "public/cqc/src/cqc-sprite-renderer.js": "748702f880601c193541c391dc525c826447c73ffcae5d9e0d45ec6e5a2f0a28",
+    "public/cqc/src/cqc-pass8-combat-engine.js": "4afc480bda3dfdc38517e6598c775ce67def6486758e460986e578af84b1f17a",
+    "public/cqc/src/cqc-p74-tag-team.js": "053f4b8fdf6328a41bdcc659f3bc7ab4b4fe70f731ebb26e5909bb6f254afd7b",
+    "public/cqc/src/cqc-pw-completion-costumes-20261210.js": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+    "scripts/compile-bb-nextgen-costumes-20261210.mjs": "b3ea65b1cf3171f36ab3172a1d733fab815ddc566ab0c8b0eaa6cd5264dd8972",
+    "scripts/test-bb-nextgen-costumes-20261210.mjs": "a8505a0f049d37693c844e64c26828a116d79f29a411a708d743601edc7e5f1f"
+  },
+  "finalTests": {
+    "command": "node --test scripts/test-bb-nextgen-costumes-20261210.mjs scripts/test-cqc-p74-tag-team.mjs scripts/test-native-wardrobe-direct-options-20261210.mjs",
+    "total": 48,
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "coverage": "18 BB tests plus 22 team and 8 direct wardrobe regressions. Actual native validators/registrars and actual HTML entry functions; image readiness uses a native-IHDR transport double. Actual browser PNG decoding and physical fidelity are reviewed separately by bb_nextgen_qa."
+  },
+  "catalogueEvidence": {
+    "method": "Real native registrars and preceding frozen lazy descriptor set union, verified by dedicated tests; separate fresh live-browser inventories are owned by bb_nextgen_qa.",
+    "before": {
+      "standard": 534,
+      "optin": 541
+    },
+    "after": {
+      "standard": 542,
+      "optin": 549
+    },
+    "newPairs": 8,
+    "allEarlierOptionsAndOriginalCataloguePreserved": true
+  }
+}

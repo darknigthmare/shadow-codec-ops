@@ -1,0 +1,35 @@
+{
+  "schema": "cqc.bb-nextgen-frozen-preservation/1",
+  "phase": "before-admission",
+  "checks": [
+    {
+      "file": "public/cqc/src/cqc-pass19-native-wardrobe-ui.js",
+      "expectedSHA256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+      "actualSHA256": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+      "matches": true,
+      "exactBytePreservationExpected": true
+    },
+    {
+      "file": "public/cqc/src/cqc-pass19-native-wardrobe-binding.js",
+      "expectedSHA256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+      "actualSHA256": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+      "matches": true,
+      "exactBytePreservationExpected": true
+    },
+    {
+      "file": "public/cqc/modules/unified-versus-v055.html",
+      "expectedSHA256": "c0be571ebdccf6e93824d42d8a6cd99331c77cb4b4528a6a72cc1b318b2f07a1",
+      "actualSHA256": "161b242ee2cf4f52cf4a810984b4bd330dd5a69873a168d7b5e8676b8923416b",
+      "matches": false,
+      "exactBytePreservationExpected": false
+    },
+    {
+      "file": "public/cqc/src/cqc-pw-completion-costumes-20261210.js",
+      "expectedSHA256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+      "actualSHA256": "6049f292319a56a6121bf57a14a5b9e9cfd9d00d1784c17ea2d27ce17b4d01b0",
+      "matches": true,
+      "exactBytePreservationExpected": true
+    }
+  ],
+  "qualification": "UI, binding and prior PW registrar retain exact bytes. Versus whole HTML necessarily changes for new script inclusion and costume transport; HUD styles are separately compared in hud-css-preservation.json."
+}

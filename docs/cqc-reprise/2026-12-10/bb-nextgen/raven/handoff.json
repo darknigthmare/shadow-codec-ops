@@ -1,0 +1,910 @@
+{
+  "schema": "cqc-static-nextgen-handoff-v1",
+  "baselineMain": "3822b82e9dbbc9997bc640332ae14151db5abafc",
+  "group": "raven",
+  "costumes": [
+    {
+      "uid": "core__raging_raven",
+      "id": "mgs4-nextgen",
+      "costumeId": "mgs4-nextgen",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "incarnation": "Original2008 PS3 MGS4 Raging Raven armored Beast",
+      "displayHeight": 245,
+      "status": "candidate-awaiting-independent-QA",
+      "staticOnly": true,
+      "fidelityStatus": "closest_supported",
+      "absolute1to1Certified": false,
+      "sourceKind": "original-game-capture-and-official-render",
+      "right": {
+        "uid": "core__raging_raven",
+        "direction": "right",
+        "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-armor-right-v1.png",
+        "sha256": "a2c5e0aab0d8f1dda3f62beae87fa23d299eb13300a248e3c2fba35602f2dfcd",
+        "bytes": 1351270,
+        "nativeDimensions": [
+          1151,
+          1367
+        ],
+        "rect": [
+          6,
+          14,
+          1107,
+          1336
+        ],
+        "pivot": [
+          0.6260162601626016,
+          0.9985029940119761
+        ],
+        "previewDatumX": 693,
+        "previewStatureBounds": {
+          "top": 17,
+          "bottom": 1334
+        },
+        "bodyHeight": 1317,
+        "bodyBounds": [
+          501,
+          17,
+          491,
+          1317
+        ],
+        "displayHeight": 245,
+        "sourceDatumX": 699,
+        "sourceStatureBounds": {
+          "top": 31,
+          "bottom": 1348
+        },
+        "contacts": [
+          {
+            "kind": "virtual-projected-tip",
+            "source": [
+              644.0,
+              1345
+            ],
+            "relativeToRect": [
+              638.0,
+              1331
+            ],
+            "normalizedInRect": [
+              0.5763324299909666,
+              0.9962574850299402
+            ]
+          },
+          {
+            "kind": "virtual-projected-tip",
+            "source": [
+              804.5,
+              1332
+            ],
+            "relativeToRect": [
+              798.5,
+              1318
+            ],
+            "normalizedInRect": [
+              0.7213188798554652,
+              0.9865269461077845
+            ]
+          }
+        ],
+        "opaqueBorderPixels": 0,
+        "nonzeroAlphaBounds": [
+          0,
+          14,
+          1137,
+          1353
+        ],
+        "lowAlphaPixelCount": 37381,
+        "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+        "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+        "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+        "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+      },
+      "left": {
+        "uid": "core__raging_raven",
+        "direction": "left",
+        "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-armor-left-v1.png",
+        "sha256": "cb336184b0dd9d95ad0be97f117cd1f446a1d9694ca9bf6f5f610f8c0a531a19",
+        "bytes": 1279959,
+        "nativeDimensions": [
+          1150,
+          1367
+        ],
+        "rect": [
+          35,
+          13,
+          1098,
+          1339
+        ],
+        "pivot": [
+          0.39799635701275043,
+          0.9985063480209111
+        ],
+        "previewDatumX": 437,
+        "previewStatureBounds": {
+          "top": 19,
+          "bottom": 1337
+        },
+        "bodyHeight": 1318,
+        "bodyBounds": [
+          213,
+          19,
+          376,
+          1318
+        ],
+        "displayHeight": 245,
+        "sourceDatumX": 472,
+        "sourceStatureBounds": {
+          "top": 32,
+          "bottom": 1350
+        },
+        "contacts": [
+          {
+            "kind": "virtual-projected-tip",
+            "source": [
+              305.5,
+              1325
+            ],
+            "relativeToRect": [
+              270.5,
+              1312
+            ],
+            "normalizedInRect": [
+              0.24635701275045538,
+              0.9798356982823002
+            ]
+          },
+          {
+            "kind": "virtual-projected-tip",
+            "source": [
+              461.5,
+              1348
+            ],
+            "relativeToRect": [
+              426.5,
+              1335
+            ],
+            "normalizedInRect": [
+              0.38843351548269583,
+              0.9970126960418223
+            ]
+          }
+        ],
+        "opaqueBorderPixels": 0,
+        "nonzeroAlphaBounds": [
+          35,
+          13,
+          1134,
+          1367
+        ],
+        "lowAlphaPixelCount": 27969,
+        "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+        "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+        "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+        "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+      },
+      "frames": {
+        "right": {
+          "uid": "core__raging_raven",
+          "direction": "right",
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-armor-right-v1.png",
+          "sha256": "a2c5e0aab0d8f1dda3f62beae87fa23d299eb13300a248e3c2fba35602f2dfcd",
+          "bytes": 1351270,
+          "nativeDimensions": [
+            1151,
+            1367
+          ],
+          "rect": [
+            6,
+            14,
+            1107,
+            1336
+          ],
+          "pivot": [
+            0.6260162601626016,
+            0.9985029940119761
+          ],
+          "previewDatumX": 693,
+          "previewStatureBounds": {
+            "top": 17,
+            "bottom": 1334
+          },
+          "bodyHeight": 1317,
+          "bodyBounds": [
+            501,
+            17,
+            491,
+            1317
+          ],
+          "displayHeight": 245,
+          "sourceDatumX": 699,
+          "sourceStatureBounds": {
+            "top": 31,
+            "bottom": 1348
+          },
+          "contacts": [
+            {
+              "kind": "virtual-projected-tip",
+              "source": [
+                644.0,
+                1345
+              ],
+              "relativeToRect": [
+                638.0,
+                1331
+              ],
+              "normalizedInRect": [
+                0.5763324299909666,
+                0.9962574850299402
+              ]
+            },
+            {
+              "kind": "virtual-projected-tip",
+              "source": [
+                804.5,
+                1332
+              ],
+              "relativeToRect": [
+                798.5,
+                1318
+              ],
+              "normalizedInRect": [
+                0.7213188798554652,
+                0.9865269461077845
+              ]
+            }
+          ],
+          "opaqueBorderPixels": 0,
+          "nonzeroAlphaBounds": [
+            0,
+            14,
+            1137,
+            1353
+          ],
+          "lowAlphaPixelCount": 37381,
+          "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+          "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+          "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+          "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+        },
+        "left": {
+          "uid": "core__raging_raven",
+          "direction": "left",
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-armor-left-v1.png",
+          "sha256": "cb336184b0dd9d95ad0be97f117cd1f446a1d9694ca9bf6f5f610f8c0a531a19",
+          "bytes": 1279959,
+          "nativeDimensions": [
+            1150,
+            1367
+          ],
+          "rect": [
+            35,
+            13,
+            1098,
+            1339
+          ],
+          "pivot": [
+            0.39799635701275043,
+            0.9985063480209111
+          ],
+          "previewDatumX": 437,
+          "previewStatureBounds": {
+            "top": 19,
+            "bottom": 1337
+          },
+          "bodyHeight": 1318,
+          "bodyBounds": [
+            213,
+            19,
+            376,
+            1318
+          ],
+          "displayHeight": 245,
+          "sourceDatumX": 472,
+          "sourceStatureBounds": {
+            "top": 32,
+            "bottom": 1350
+          },
+          "contacts": [
+            {
+              "kind": "virtual-projected-tip",
+              "source": [
+                305.5,
+                1325
+              ],
+              "relativeToRect": [
+                270.5,
+                1312
+              ],
+              "normalizedInRect": [
+                0.24635701275045538,
+                0.9798356982823002
+              ]
+            },
+            {
+              "kind": "virtual-projected-tip",
+              "source": [
+                461.5,
+                1348
+              ],
+              "relativeToRect": [
+                426.5,
+                1335
+              ],
+              "normalizedInRect": [
+                0.38843351548269583,
+                0.9970126960418223
+              ]
+            }
+          ],
+          "opaqueBorderPixels": 0,
+          "nonzeroAlphaBounds": [
+            35,
+            13,
+            1134,
+            1367
+          ],
+          "lowAlphaPixelCount": 27969,
+          "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+          "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+          "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+          "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+        }
+      },
+      "references": [
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-23650s.png",
+          "sha256": "cba5281274d24dbde5c9884f38654de81c1d29ce9315924f777329e1b99f7208",
+          "bytes": 1213950,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=23650",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 23650,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-24000s.png",
+          "sha256": "ac3b346edc2c9a85082b84e4b024d03838894604ebd5f9e00e52a0f6404b9135",
+          "bytes": 1427664,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=24000",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 24000,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/9dd4485a0220-raging-raven-mgs4-official.png",
+          "sha256": "9dd4485a0220d8fb8db9230026469ce99a7aa37d3499ab8307bc6b0cfc16b2ea",
+          "bytes": 555054,
+          "dimensions": [
+            686,
+            924
+          ],
+          "url": "https://www.konami.com/mg/s/img/history/chara_mgs4/chara_18.png",
+          "sourceKind": "official-publisher-promotional-character-image",
+          "viewed": true
+        }
+      ],
+      "limits": [
+        "Closest supported reconstruction of the original2008 PS3 incarnation; absolute1:1 is not certified and these are not extracted original textures/mesh.",
+        "Native tool output only. Armor1151x1367/1150x1367 and Beauty1024x1536; no upscale, pixel edit, cropped file or mirrored output. UHD4K is not claimed.",
+        "Exactly one static pose in each direction. Original sprites/action animations and all prior costume options must remain intact; no new animation certification.",
+        "Canonical physical details are grounded in original PS3 longplay frames and Konami promotional render; faces, fine seams, hidden-side panels, calibrated color and tiny badge/barcode markings remain reconstructed.",
+        "Source and native art have two visible main back-mounted angular wings, outer pale rack/missile cylinders and lower oblique fins. Two visible missiles per main wing are drawn; count/geometry of source occluded pylons and concealed hinges not independently certified.",
+        "Raven lower legs terminate in canonical mechanical tapered points. Idle is a compact hover with no VFX; pelvis datum and lowest tips define a virtual ground anchor. It is not a physically grounded boot stance.",
+        "Right-hand launcher trigger and left-hand support ownership reconstructed independently in two views. Small occluded finger and grip joints are closest_supported.",
+        "Beauty is an unarmed adult fully covered in original gray technical suit. Thin integrated suit feet corrected after independent QA; do not attach armored-form firearm/projectiles to Beauty.",
+        "Diffuse original tool alpha<=8 exists outside the major silhouette, notably Beauty. A tool edit requesting removal did not eliminate all lowalpha. Native PNG unchanged. Geometry uses alpha>8 silhouette with2px padding; independent browser QA must assess retained faint alpha between legs/near contour.",
+        "No image-model refusal occurred in these7 calls. Three superseded Beauty native attempts remain preserved unchanged. No refused request was rerouted or renamed.",
+        "This is an optional nextgen style reinterpretation of the same canonical outfit, not a newly official costume, not a change of incarnation, and not a merge between Beast and Beauty UID."
+      ],
+      "review": {
+        "status": "producer-self-reviewed-awaiting-independent-QA",
+        "reviewer": "bb_raging_raven_nextgen",
+        "checks": {
+          "identity": true,
+          "singleFigure": true,
+          "completeFeet": true,
+          "twoIndependentViews": true,
+          "originalFilesPreserved": true,
+          "noUpscale": true,
+          "noMirror": true,
+          "noOpaqueBorderPixels": true,
+          "originalIncarnationMaintained": true,
+          "adultFullyClothed": true
+        },
+        "fidelityStatus": "closest_supported",
+        "absolute1to1Certified": false
+      }
+    },
+    {
+      "uid": "archive__raging_beauty",
+      "id": "mgs4-nextgen",
+      "costumeId": "mgs4-nextgen",
+      "family": "nextgen",
+      "label": "Nouvelle génération",
+      "kind": "style-reinterpretation",
+      "incarnation": "Original2008 PS3 MGS4 Raging Beauty fully clothed adult unarmored form",
+      "displayHeight": 225,
+      "status": "candidate-awaiting-independent-QA",
+      "staticOnly": true,
+      "fidelityStatus": "closest_supported",
+      "absolute1to1Certified": false,
+      "sourceKind": "original-game-capture-and-official-render",
+      "right": {
+        "uid": "archive__raging_beauty",
+        "direction": "right",
+        "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-beauty-right-v3.png",
+        "sha256": "39e8d72513e176c2ee2fabf833c1a68477483a41fe5eab1579263ef063ef20a7",
+        "bytes": 1580912,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          272,
+          5,
+          464,
+          1517
+        ],
+        "pivot": [
+          0.5086206896551724,
+          0.998681608437706
+        ],
+        "previewDatumX": 236,
+        "previewStatureBounds": {
+          "top": 47,
+          "bottom": 1515
+        },
+        "bodyHeight": 1468,
+        "bodyBounds": [
+          2,
+          47,
+          460,
+          1468
+        ],
+        "displayHeight": 225,
+        "sourceDatumX": 508,
+        "sourceStatureBounds": {
+          "top": 52,
+          "bottom": 1520
+        },
+        "contacts": [
+          {
+            "kind": "sole",
+            "source": [
+              383.0,
+              1518
+            ],
+            "relativeToRect": [
+              111.0,
+              1513
+            ],
+            "normalizedInRect": [
+              0.23922413793103448,
+              0.997363216875412
+            ]
+          },
+          {
+            "kind": "sole",
+            "source": [
+              679.0,
+              1488
+            ],
+            "relativeToRect": [
+              407.0,
+              1483
+            ],
+            "normalizedInRect": [
+              0.8771551724137931,
+              0.977587343441002
+            ]
+          }
+        ],
+        "opaqueBorderPixels": 0,
+        "nonzeroAlphaBounds": [
+          27,
+          0,
+          996,
+          1522
+        ],
+        "lowAlphaPixelCount": 21101,
+        "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+        "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+        "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+        "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+      },
+      "left": {
+        "uid": "archive__raging_beauty",
+        "direction": "left",
+        "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-beauty-left-v2.png",
+        "sha256": "0ac64b2b79e8c4240e74c3e5a2704db6c2ec2ba5e4f5f5bd04be6ea421f92f71",
+        "bytes": 1460168,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          258,
+          7,
+          482,
+          1515
+        ],
+        "pivot": [
+          0.516597510373444,
+          0.9986798679867986
+        ],
+        "previewDatumX": 249,
+        "previewStatureBounds": {
+          "top": 39,
+          "bottom": 1513
+        },
+        "bodyHeight": 1474,
+        "bodyBounds": [
+          2,
+          39,
+          478,
+          1474
+        ],
+        "displayHeight": 225,
+        "sourceDatumX": 507,
+        "sourceStatureBounds": {
+          "top": 46,
+          "bottom": 1520
+        },
+        "contacts": [
+          {
+            "kind": "sole",
+            "source": [
+              292.5,
+              1483
+            ],
+            "relativeToRect": [
+              34.5,
+              1476
+            ],
+            "normalizedInRect": [
+              0.07157676348547717,
+              0.9742574257425742
+            ]
+          },
+          {
+            "kind": "sole",
+            "source": [
+              631.5,
+              1518
+            ],
+            "relativeToRect": [
+              373.5,
+              1511
+            ],
+            "normalizedInRect": [
+              0.774896265560166,
+              0.9973597359735974
+            ]
+          }
+        ],
+        "opaqueBorderPixels": 0,
+        "nonzeroAlphaBounds": [
+          41,
+          0,
+          996,
+          1522
+        ],
+        "lowAlphaPixelCount": 21405,
+        "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+        "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+        "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+        "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+      },
+      "frames": {
+        "right": {
+          "uid": "archive__raging_beauty",
+          "direction": "right",
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-beauty-right-v3.png",
+          "sha256": "39e8d72513e176c2ee2fabf833c1a68477483a41fe5eab1579263ef063ef20a7",
+          "bytes": 1580912,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "rect": [
+            272,
+            5,
+            464,
+            1517
+          ],
+          "pivot": [
+            0.5086206896551724,
+            0.998681608437706
+          ],
+          "previewDatumX": 236,
+          "previewStatureBounds": {
+            "top": 47,
+            "bottom": 1515
+          },
+          "bodyHeight": 1468,
+          "bodyBounds": [
+            2,
+            47,
+            460,
+            1468
+          ],
+          "displayHeight": 225,
+          "sourceDatumX": 508,
+          "sourceStatureBounds": {
+            "top": 52,
+            "bottom": 1520
+          },
+          "contacts": [
+            {
+              "kind": "sole",
+              "source": [
+                383.0,
+                1518
+              ],
+              "relativeToRect": [
+                111.0,
+                1513
+              ],
+              "normalizedInRect": [
+                0.23922413793103448,
+                0.997363216875412
+              ]
+            },
+            {
+              "kind": "sole",
+              "source": [
+                679.0,
+                1488
+              ],
+              "relativeToRect": [
+                407.0,
+                1483
+              ],
+              "normalizedInRect": [
+                0.8771551724137931,
+                0.977587343441002
+              ]
+            }
+          ],
+          "opaqueBorderPixels": 0,
+          "nonzeroAlphaBounds": [
+            27,
+            0,
+            996,
+            1522
+          ],
+          "lowAlphaPixelCount": 21101,
+          "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+          "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+          "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+          "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+        },
+        "left": {
+          "uid": "archive__raging_beauty",
+          "direction": "left",
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/candidates/raven-beauty-left-v2.png",
+          "sha256": "0ac64b2b79e8c4240e74c3e5a2704db6c2ec2ba5e4f5f5bd04be6ea421f92f71",
+          "bytes": 1460168,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "rect": [
+            258,
+            7,
+            482,
+            1515
+          ],
+          "pivot": [
+            0.516597510373444,
+            0.9986798679867986
+          ],
+          "previewDatumX": 249,
+          "previewStatureBounds": {
+            "top": 39,
+            "bottom": 1513
+          },
+          "bodyHeight": 1474,
+          "bodyBounds": [
+            2,
+            39,
+            478,
+            1474
+          ],
+          "displayHeight": 225,
+          "sourceDatumX": 507,
+          "sourceStatureBounds": {
+            "top": 46,
+            "bottom": 1520
+          },
+          "contacts": [
+            {
+              "kind": "sole",
+              "source": [
+                292.5,
+                1483
+              ],
+              "relativeToRect": [
+                34.5,
+                1476
+              ],
+              "normalizedInRect": [
+                0.07157676348547717,
+                0.9742574257425742
+              ]
+            },
+            {
+              "kind": "sole",
+              "source": [
+                631.5,
+                1518
+              ],
+              "relativeToRect": [
+                373.5,
+                1511
+              ],
+              "normalizedInRect": [
+                0.774896265560166,
+                0.9973597359735974
+              ]
+            }
+          ],
+          "opaqueBorderPixels": 0,
+          "nonzeroAlphaBounds": [
+            41,
+            0,
+            996,
+            1522
+          ],
+          "lowAlphaPixelCount": 21405,
+          "rectMethod": "alpha>8 bounds with2px safety padding; native pixels preserved",
+          "statureMethod": "Physical visual cranial dome to lowest complete mechanical tip/sole; exclude upper hose, wings, missile pylons and elevated ponytail loop.",
+          "datumMethod": "Visually measured projected pelvis/body column; not wing alpha centroid. Armor idle is hovering: virtual ground anchor, no claim of biomechanical standing balance.",
+          "anatomicalSideMethod": "Each direction separately image_gen authored. Armored right trigger hand and left support hand retained; opposite side occlusion reconstructed, no mirror."
+        }
+      },
+      "references": [
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-24400s.png",
+          "sha256": "1920799fc9c5ba0a36ae2b1b2d7a32e02949e56bf6962e5e27ac71fa8e963c7f",
+          "bytes": 1019544,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=24400",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 24400,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-24410s.png",
+          "sha256": "766335ebf55671262a2f5c0974bffe1f7ac9438d4c38f4d4c027a0a6392c99e4",
+          "bytes": 852154,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=24410",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 24410,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-24420s.png",
+          "sha256": "01244c37a06c8adf95470f4614d885584e1bdde90632f7edfb459a9ddf701938",
+          "bytes": 888951,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=24420",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 24420,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        },
+        {
+          "file": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/original-ps3-frame-24450s.png",
+          "sha256": "d74f7acbb31bc1b3f8abbfe9302b0c202bc0a5112901188fde592f63706c3942",
+          "bytes": 811108,
+          "dimensions": [
+            1280,
+            720
+          ],
+          "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=24450",
+          "sourceKind": "original-game-capture",
+          "atSeconds": 24450,
+          "viewed": true,
+          "method": "ffmpeg remote input seek, one original decoded frame; no geometric or color edits",
+          "incarnation": "Original MGS4 2008 PS3"
+        }
+      ],
+      "limits": [
+        "Closest supported reconstruction of the original2008 PS3 incarnation; absolute1:1 is not certified and these are not extracted original textures/mesh.",
+        "Native tool output only. Armor1151x1367/1150x1367 and Beauty1024x1536; no upscale, pixel edit, cropped file or mirrored output. UHD4K is not claimed.",
+        "Exactly one static pose in each direction. Original sprites/action animations and all prior costume options must remain intact; no new animation certification.",
+        "Canonical physical details are grounded in original PS3 longplay frames and Konami promotional render; faces, fine seams, hidden-side panels, calibrated color and tiny badge/barcode markings remain reconstructed.",
+        "Source and native art have two visible main back-mounted angular wings, outer pale rack/missile cylinders and lower oblique fins. Two visible missiles per main wing are drawn; count/geometry of source occluded pylons and concealed hinges not independently certified.",
+        "Raven lower legs terminate in canonical mechanical tapered points. Idle is a compact hover with no VFX; pelvis datum and lowest tips define a virtual ground anchor. It is not a physically grounded boot stance.",
+        "Right-hand launcher trigger and left-hand support ownership reconstructed independently in two views. Small occluded finger and grip joints are closest_supported.",
+        "Beauty is an unarmed adult fully covered in original gray technical suit. Thin integrated suit feet corrected after independent QA; do not attach armored-form firearm/projectiles to Beauty.",
+        "Diffuse original tool alpha<=8 exists outside the major silhouette, notably Beauty. A tool edit requesting removal did not eliminate all lowalpha. Native PNG unchanged. Geometry uses alpha>8 silhouette with2px padding; independent browser QA must assess retained faint alpha between legs/near contour.",
+        "No image-model refusal occurred in these7 calls. Three superseded Beauty native attempts remain preserved unchanged. No refused request was rerouted or renamed.",
+        "This is an optional nextgen style reinterpretation of the same canonical outfit, not a newly official costume, not a change of incarnation, and not a merge between Beast and Beauty UID."
+      ],
+      "review": {
+        "status": "producer-self-reviewed-awaiting-independent-QA",
+        "reviewer": "bb_raging_raven_nextgen",
+        "checks": {
+          "identity": true,
+          "singleFigure": true,
+          "completeFeet": true,
+          "twoIndependentViews": true,
+          "originalFilesPreserved": true,
+          "noUpscale": true,
+          "noMirror": true,
+          "noOpaqueBorderPixels": true,
+          "originalIncarnationMaintained": true,
+          "adultFullyClothed": true
+        },
+        "fidelityStatus": "closest_supported",
+        "absolute1to1Certified": false
+      }
+    }
+  ],
+  "counts": {
+    "characters": 2,
+    "finalDirections": 4,
+    "imageGenerationCalls": 7,
+    "imageModelRefusals": 0,
+    "supersededBeautyOutputs": 3
+  },
+  "integration": "Only copy byte-exact native candidate PNG after independent QA. No registry/package/manifest/tracking modifications made by producer. Keep original UID/action/catalog entries.",
+  "geometryLedger": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/geometry.json",
+  "generationLedger": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/calls.json",
+  "referenceLedger": "docs/cqc-reprise/2026-12-10/bb-nextgen/raven/references/index.json",
+  "selfReview": {
+    "status": "ready-for-independent-QA",
+    "independentlyReviewedBy": "bb_nextgen_qa (favorable art feedback only; browser integration pending)",
+    "artViewed": true,
+    "nativePngViewed": true,
+    "limits": [
+      "Closest supported reconstruction of the original2008 PS3 incarnation; absolute1:1 is not certified and these are not extracted original textures/mesh.",
+      "Native tool output only. Armor1151x1367/1150x1367 and Beauty1024x1536; no upscale, pixel edit, cropped file or mirrored output. UHD4K is not claimed.",
+      "Exactly one static pose in each direction. Original sprites/action animations and all prior costume options must remain intact; no new animation certification.",
+      "Canonical physical details are grounded in original PS3 longplay frames and Konami promotional render; faces, fine seams, hidden-side panels, calibrated color and tiny badge/barcode markings remain reconstructed.",
+      "Source and native art have two visible main back-mounted angular wings, outer pale rack/missile cylinders and lower oblique fins. Two visible missiles per main wing are drawn; count/geometry of source occluded pylons and concealed hinges not independently certified.",
+      "Raven lower legs terminate in canonical mechanical tapered points. Idle is a compact hover with no VFX; pelvis datum and lowest tips define a virtual ground anchor. It is not a physically grounded boot stance.",
+      "Right-hand launcher trigger and left-hand support ownership reconstructed independently in two views. Small occluded finger and grip joints are closest_supported.",
+      "Beauty is an unarmed adult fully covered in original gray technical suit. Thin integrated suit feet corrected after independent QA; do not attach armored-form firearm/projectiles to Beauty.",
+      "Diffuse original tool alpha<=8 exists outside the major silhouette, notably Beauty. A tool edit requesting removal did not eliminate all lowalpha. Native PNG unchanged. Geometry uses alpha>8 silhouette with2px padding; independent browser QA must assess retained faint alpha between legs/near contour.",
+      "No image-model refusal occurred in these7 calls. Three superseded Beauty native attempts remain preserved unchanged. No refused request was rerouted or renamed.",
+      "This is an optional nextgen style reinterpretation of the same canonical outfit, not a newly official costume, not a change of incarnation, and not a merge between Beast and Beauty UID."
+    ]
+  },
+  "independentArtFeedback": {
+    "reviewer": "bb_nextgen_qa",
+    "status": "favorable-art-feedback-awaiting-final-browser-QA",
+    "armor": "Right/left physically compared to PS3 captures23650/24000 and Konami render. Silhouette, attachments and tapered points accepted closest_supported; hidden geometry/pylons not certified.",
+    "beauty": "Final right-v3 and left-v2 physically reviewed after footwear correction. Thin soles and ankle joins consistent; left is distinct drawing. Cranial height must exclude ponytail loop.",
+    "scope": "Feedback received through collaboration messages; does not replace integrator/browser approval."
+  }
+}

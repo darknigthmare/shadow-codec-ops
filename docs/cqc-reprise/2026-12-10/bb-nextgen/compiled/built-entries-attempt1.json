@@ -1,0 +1,32 @@
+{
+  "schema": "cqc.bb-nextgen-built-entry-browser/1",
+  "status": "FAIL",
+  "source": "http://127.0.0.1:8340",
+  "observedAtUTC": "2026-12-10T21:01:51.297Z",
+  "artReviewSHA256": "3e17a95152f4317f3fa5c78620ad1c6f9e9ebef09d5c98755d40e2ea54924e59",
+  "cases": [
+    {
+      "path": "/?module=cqc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "status": "FAIL",
+      "previews": [],
+      "errors": [],
+      "badResponses": [],
+      "failedRequests": [
+        {
+          "url": "http://127.0.0.1:8340/?module=cqc",
+          "error": "net::ERR_EMPTY_RESPONSE"
+        }
+      ],
+      "error": "Error: page.goto: net::ERR_EMPTY_RESPONSE at http://127.0.0.1:8340/?module=cqc\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8340/?module=cqc\", waiting until \"load\"\u001b[22m\n"
+    }
+  ],
+  "qualification": "Initial HTTP navigation failed before loading the app; no application test executed. Browser closed normally.",
+  "error": "Error: page.goto: net::ERR_EMPTY_RESPONSE at http://127.0.0.1:8340/?module=cqc\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:8340/?module=cqc\", waiting until \"load\"\u001b[22m\n",
+  "browserClosed": true,
+  "completedAtUTC": "2026-12-10T21:01:52.164Z",
+  "failureClassification": "DIST_HTTP_EMPTY_RESPONSE"
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "cqc.bb-nextgen.native-generation-request/1",
+  "id": "beast-left-01",
+  "uid": "core__laughing_octopus",
+  "direction": "left",
+  "costumeId": "mgs4-nextgen",
+  "family": "nextgen",
+  "label": "Nouvelle génération",
+  "kind": "style-reinterpretation",
+  "displayHeight": 230,
+  "tool": "image_gen.imagegen",
+  "args": {
+    "prompt": "Create ONE newly drawn, high-resolution full-body static game-character illustration on real transparent alpha. Use the highest native output resolution available, preferably portrait2:3, no upscale. Contemporary detailed painted-realism / high-end game-key-art rendering, carefully legible original MGS4 PS3(2008) design and muted canonical material colors. This is a Nouvelle génération STYLE REINTERPRETATION of the SAME costume, never a new official alternate outfit. Entire head, hands, both feet and all equipment within generous clear transparent margins. Exactly ONE person and ONE pose, no sheet, no duplicate figures, no text, logos, scenery, ground plane, floating shadow, motion smear or separate particles. Both human feet rest naturally on one baseline in a calm unarmed standing stance, hands relaxed and separated from torso. Ordinary neutral presentation. Native newly composed pixels, no mirroring of the opposite orientation. Character: LAUGHING OCTOPUS, original armored Beast form, Metal Gear Solid4 Guns of the Patriots PS3(2008). Identity and equipment authority is FIRST reference official Konami render; SECOND is actual game helmet detail; THIRD is original full-body game capture; FOURTH is an older authored atlas, use ONLY its top-left standing pose as orientation/body-proportion context and ignore every neighboring cell. Preserve her slender adult human proportions completely enclosed in the muted olive-grey segmented exosuit: closed smooth elongated helmet with central seam, angular cheek/jaw shell and NO open eye slit; black ribbed torso/abdomen and inner joints; olive plated shoulders/arms/thighs/shins and complete matching low mechanical boots, source hip rails/rectangular olive housings. Her hands remain empty. Critical silhouette: EXACTLY FOUR broad articulated MECHANICAL RIBBON tentacles, not tubes or organic octopus arms. All four roots physically join the SAME broad original armored upper-back/over-shoulder yoke; no disconnected curls or extra roots. Wide flat-sided segmented bronze/dark grey ribbons have longitudinal pale metal rails, dark gaps and faceted sensor-like blunt end modules with small subdued red optics where visible. Show four individually traceable continuous ribbon paths, grouped as a source-like looping pair each side/back, all four complete tips clearly inside the frame. Preserve the source asymmetrical yoke rather than designing a generic round robot backpack. No suction cups, claws, fantasy blades or substituted rifle. Count four appendages and include every end; prioritize correct four-ribbon junction, full human helmet-to-sole silhouette and canonical armor palette over decorative busy detail.  Compose a clear three-quarter side view facing SCREEN LEFT (nose, chest axis and both boot toes point toward the LEFT edge). ",
+    "referenced_image_paths": [
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-03/lot4/references/costumes/c4b6240acfe8-laughing-octopus-mgs4-official.png",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/core__laughing_octopus/references/ps3-13505s.jpg",
+      "/workspace/shadow-codec-ops/docs/cqc-reprise/pass8/sprite-review/core__laughing_octopus/references/ps3-13506s.jpg",
+      "/workspace/shadow-codec-ops/public/cqc/assets/combat-sprites/core__laughing_octopus/a-left-v1.png"
+    ],
+    "transparent_background": true
+  },
+  "references": [
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/c4b6240acfe8-laughing-octopus-mgs4-official.png",
+      "sha256": "c4b6240acfe8c76a7597a75b437420a069c0db17e996b2e2b787ef1f7b1ecf51",
+      "bytes": 507042,
+      "dimensions": [
+        686,
+        924
+      ],
+      "url": "https://www.konami.com/mg/s/img/history/chara_mgs4/chara_17.png",
+      "scope": "Official Konami PS3-era character render; rightmost appendage ends are cropped in published source; hidden geometry not certified.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/core__laughing_octopus/references/ps3-13505s.jpg",
+      "sha256": "c64a94459c1907ec8063c42b7a208344c9d1735f4bf43ef788d2f0d420892c5f",
+      "bytes": 39685,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=13505",
+      "scope": "Original-game PS3 longplay helmet closeup; dark lighting; hosting/hardware patch state not independently certified.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "docs/cqc-reprise/pass8/sprite-review/core__laughing_octopus/references/ps3-13506s.jpg",
+      "sha256": "61212f1cc1d51d6a2104a34443f759206e66ff2a6f366d8eb4f12b72260b09a7",
+      "bytes": 64443,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "url": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv#t=13506",
+      "scope": "Original-game full armored body and four ribbons in dark intro scene; rear hub partly occluded.",
+      "physicallyViewed": true
+    },
+    {
+      "file": "public/cqc/assets/combat-sprites/core__laughing_octopus/a-left-v1.png",
+      "sha256": "5fb54ba24de8f8dedd12f7b99d3c094e30416e914f518c07ed014b44569fdd23",
+      "bytes": 2272300,
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "url": null,
+      "scope": "Existing source atlas, only the top-left pose at exact selection rect [94, 3, 250, 362] is identity/scale context. Never copy a neighboring cell; original costume stays unchanged.",
+      "physicallyViewed": true
+    }
+  ],
+  "sourceStandingPose": {
+    "file": "assets/combat-sprites/core__laughing_octopus/a-left-v1.png",
+    "sha256": "5fb54ba24de8f8dedd12f7b99d3c094e30416e914f518c07ed014b44569fdd23",
+    "rect": [
+      94,
+      3,
+      250,
+      362
+    ],
+    "pivot": [
+      0.236,
+      0.9861878453038674
+    ],
+    "clipPolygonVertices": 0
+  },
+  "priorAttemptsPreserved": true,
+  "status": "prepared-not-called",
+  "nativeSourcePixelEdits": false,
+  "mirroring": false
+}

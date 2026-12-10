@@ -1,0 +1,35 @@
+{
+  "schema": "cqc.bb-nextgen-built-entry-browser/1",
+  "status": "FAIL",
+  "source": "http://127.0.0.1:8340",
+  "observedAtUTC": "2026-12-10T21:03:33.832Z",
+  "artReviewSHA256": "3e17a95152f4317f3fa5c78620ad1c6f9e9ebef09d5c98755d40e2ea54924e59",
+  "cases": [
+    {
+      "path": "/?module=cqc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "status": "FAIL",
+      "previews": [],
+      "errors": [],
+      "badResponses": [],
+      "failedRequests": [],
+      "registrars": {
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "costumes": 614
+      },
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n614 !== 542\n"
+    }
+  ],
+  "qualification": "The app loaded all registrars and380profiles. Raw catalogue has614 stored options; standard542 is the unique runtime union of selectable and lazy descriptors. The raw sum was the wrong assertion, corrected to the snapshot method. No wardrobe case was executed yet.",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n614 !== 542\n",
+  "browserClosed": true,
+  "completedAtUTC": "2026-12-10T21:03:41.385Z",
+  "failureClassification": "HARNESS_RAW_CATALOG_COUNT"
+}

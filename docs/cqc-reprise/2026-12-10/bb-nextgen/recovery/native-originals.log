@@ -1,0 +1,48 @@
+✔ all 20 authored bosses transition monotonically without changing the running attack or granting life/resources (38.245584ms)
+✔ authored stationary, jump and block restrictions constrain inputs but preserve valid attacks (2.868166ms)
+✔ configuration rejects unknown actors/stages, invalid modes/seeds and duplicate team members (2.00732ms)
+✔ recruit decision throttling does not repeat one-shot attacks, jumps or team requests (1.883504ms)
+✔ match results are sent once with the session token and actual engine outcome (2.16657ms)
+✔ new native object admission preserves the existing actor, stage, campaign and VFX definitions (8.092475ms)
+✔ eight new isolated PNGs keep the reviewed native hashes, dimensions and explicit data links (46.941578ms)
+✔ all 99 previously delivered native images remain byte-identical and the current manifest has no duplicates (675.818517ms)
+✔ three twice-refused objects remain unavailable and are never substituted by another illustration (0.601746ms)
+✔ 40 encounters preserve every stage: enemy then its unique boss (0.988196ms)
+✔ corrupt saves cannot unlock content or retain unknown fighters (0.91038ms)
+✔ campaign advances only on a confirmed win of the current encounter (0.21943ms)
+✔ progress remains separate by character and route; free combat never unlocks campaign (0.147031ms)
+✔ completion is bounded, replay does not alter progression, JSON reload preserves it (0.343116ms)
+✔ iframe results reject foreign origins, wrong windows, stale tokens and wrong types (0.157688ms)
+✔ duo configs have distinct members and valid opponents for all 40 encounters (3.222118ms)
+{
+  "status": "passed",
+  "profiles": 50,
+  "commandsExpected": 500,
+  "commandsPassed": 500,
+  "deterministicPairsExpected": 50,
+  "deterministicPairsPassed": 50,
+  "simulatedFrames": 104516,
+  "finiteStateChecks": 104516,
+  "failures": []
+}
+✔ scripts/test-cqc-veilbreak-content.mjs (2734.24197ms)
+✔ campaign last encounter defeat never announces completion or advances counters (2.566732ms)
+✔ campaign last encounter draw never announces completion or advances counters (0.290507ms)
+✔ campaign defeat when replaying a previously completed final encounter stays a defeat (0.361374ms)
+✔ campaign final victory advances only its own counter once and announces completion (0.639012ms)
+✔ campaign completed-route replay keeps counters and follows the played index (0.564469ms)
+✔ bossrush last encounter defeat never announces completion or advances counters (0.204647ms)
+✔ bossrush last encounter draw never announces completion or advances counters (0.218609ms)
+✔ bossrush defeat when replaying a previously completed final encounter stays a defeat (0.208904ms)
+✔ bossrush final victory advances only its own counter once and announces completion (0.30572ms)
+✔ bossrush completed-route replay keeps counters and follows the played index (0.423247ms)
+✔ invalid outcomes do not consume a session or mutate progress (0.268574ms)
+✔ free combat victory has no campaign continuation or progression side effect (1.199716ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2866.46782

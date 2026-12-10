@@ -2,8 +2,15 @@
 (function(root){'use strict';
 const KEYS=Object.freeze([['KeyB','KeyV'],['KeyC','KeyX']]);
 let hooks=null,nodes=null,queue=[null,null],padState=[[false,false],[false,false]],lastTeam=null;
-function resolve(roster,leads,ids){if(ids==null||ids===false)return undefined;if(!Array.isArray(ids)||ids.length!==2)throw Error('Deux équipes sont nécessaires.');return ids.map((row,side)=>{if(!Array.isArray(row)||row.length!==2)throw Error('Une équipe contient un titulaire et une réserve.');const uids=row.map(x=>typeof x==='string'?x:x?.uid);if(uids[0]!==leads[side]?.uid||uids[0]===uids[1])throw Error('Titulaire ou réserve incompatible.');const partner=roster.find(f=>f.uid===uids[1]);if(!partner?.combat?.moves)throw Error('Combattant de réserve introuvable.');return[leads[side],partner];});}
-function expand(roster,leads,ids){const teams=resolve(roster,leads,ids);return teams?teams.flat():leads;}
+function resolve(roster,leads,ids,options={}){if(ids==null||ids===false)return undefined;if(!Array.isArray(ids)||ids.length!==2)throw Error('Deux équipes sont nécessaires.');return ids.map((row,side)=>{if(!Array.isArray(row)||row.length!==2)throw Error('Une équipe contient un titulaire et une réserve.');const uids=row.map(x=>typeof x==='string'?x:x?.uid);if(uids[0]!==leads[side]?.uid||uids[0]===uids[1])throw Error('Titulaire ou réserve incompatible.');const partner=roster.find(f=>f.uid===uids[1]);if(!partner?.combat?.moves)throw Error('Combattant de réserve introuvable.');
+ // Live reserves follow their own saved choice for this side. Replays supply
+ // explicit IDs (Original for old recordings), so current preferences cannot
+ // change a recording. The usual launch gate still prepares all four bodies.
+ const costume=options.reserveCostumes?.[side];
+ const resolved=root.CQC_NATIVE_WARDROBE_LAUNCH?.fighterFor(partner,side,costume)||root.CQC_COSTUMES_PASS17?.fighterFor(partner,side,costume)||partner;
+ return[leads[side],resolved];});}
+function expand(roster,leads,ids,options={}){const teams=resolve(roster,leads,ids,options);return teams?teams.flat():leads;}
+function replayReserveCostumes(meta){const saved=Array.isArray(meta?.reserveCostumes)?meta.reserveCostumes:[];return[0,1].map(side=>typeof saved[side]==='string'?saved[side]:'original');}
 function selection(){if(!hooks||!nodes?.enabled?.checked)return undefined;return hooks.getSelection().map((f,side)=>[f.uid,nodes.reserves[side].value]);}
 function refreshSelection(){if(!hooks||!nodes?.reserves.length)return;const leads=hooks.getSelection();nodes.reserves.forEach((select,side)=>{const previous=select.value,other=leads[1-side]?.uid;select.replaceChildren();for(const f of hooks.fighters){if(f.uid===leads[side]?.uid||!f.combat?.moves)continue;const option=hooks.document.createElement('option');option.value=f.uid;option.textContent=f.name+' · '+f.ep;select.appendChild(option);}if([...select.options].some(o=>o.value===previous))select.value=previous;else if([...select.options].some(o=>o.value===other))select.value=other;select.disabled=!nodes.enabled.checked;});}
 function resetInputs(){queue=[null,null];padState=[[false,false],[false,false]];lastTeam=null;}
@@ -34,5 +41,5 @@ function mount(options){hooks=options;const doc=options.document;if(doc.getEleme
 }
  return api;
 }
-const api={version:'p74-tag-assist-v1',KEYS,resolve,expand,selection,refreshSelection,resetInputs,read,update,mount,queueAction};root.CQC_P74_TEAM_UI=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={version:'p74-tag-assist-v1',KEYS,resolve,expand,replayReserveCostumes,selection,refreshSelection,resetInputs,read,update,mount,queueAction};root.CQC_P74_TEAM_UI=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

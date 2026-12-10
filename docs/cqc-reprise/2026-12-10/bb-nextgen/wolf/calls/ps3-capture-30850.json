@@ -1,0 +1,30 @@
+{
+  "sourceURL": "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv",
+  "timeSeconds": 30850,
+  "args": [
+    "ffmpeg",
+    "-nostdin",
+    "-hide_banner",
+    "-loglevel",
+    "warning",
+    "-rw_timeout",
+    "20000000",
+    "-ss",
+    "30850",
+    "-i",
+    "https://archive.org/download/PS3_Longplay_081_Metal_Gear_Solid_4/PS3_Longplay_081_Metal_Gear_Solid_4.mkv",
+    "-frames:v",
+    "1",
+    "-q:v",
+    "2",
+    "-update",
+    "1",
+    "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/bb-nextgen/wolf/references/ps3-bounded-new-30850s.jpg"
+  ],
+  "method": "one native original PS3 frame only; no full movie download, crop, resize or recolor",
+  "returnCode": 0,
+  "stderr": "",
+  "file": "references/ps3-bounded-new-30850s.jpg",
+  "bytes": 76984,
+  "sha256": "d5d77da062e4664398a15f47353ed51a2f0718bff25c7172e5bc568744daf546"
+}
