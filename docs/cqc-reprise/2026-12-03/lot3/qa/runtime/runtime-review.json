@@ -1,0 +1,235 @@
+{
+  "schema": "cqc.lot3-runtime-visual-review/1",
+  "reviewedAt": "2026-12-03",
+  "status": "PASS",
+  "reviewer": "lot3_runtime_qa · independent normal browser route and combat check",
+  "core": {
+    "selectableCostumes": 14,
+    "actualCombats": 14,
+    "unchangedProfiles": 95,
+    "moduleAccepted": 18,
+    "modulePendingR00": 3,
+    "kazAndR00CoreProfilesCreated": false
+  },
+  "versus": {
+    "selectableCostumesBothSlots": 21,
+    "nativeSpritesReady": 21,
+    "actualCombats": 2,
+    "moduleAcceptedAfterRealRosterBootstrap": 21
+  },
+  "stageIDs": [
+    "mgs1_tower_hind",
+    "mgs1_first_wolf"
+  ],
+  "errors": {
+    "runtimeExceptions": 0,
+    "failedNetworkRequests": 0,
+    "httpErrors": 0
+  },
+  "visuallyInspected": [
+    "core-core__venom--leather-jacket.png",
+    "core-core__snake--mgs3-scientist-uniform.png",
+    "core-core__quiet--metalgear.png",
+    "core-core__raiden_mgs4--furry.png",
+    "select-roster50__kaz_mgsv--metalgear.png",
+    "combat-mgs1_tower_hind.png"
+  ],
+  "visualFindings": [
+    "P1 faces the opponent to the right in inspected selection/combat views. P2 native opposite directions load without mirroring.",
+    "Inspected fighters meet the stable floor; body stature and lateral support axes remain coherent in the representative captures. No fallback sprite is visible in those inspected captures.",
+    "Corrected Kaz machine has a sensor-block turret and hard mechanical panels; visible red lights are internal status indicators. No objectionable red cutout halo is visible at game scale in selection or actual combat.",
+    "Both new stage IDs are selected through normal Core stage selection and used by actual Versus combat; frames advance in the fight phase."
+  ],
+  "limits": [
+    "21 costumes provide one static pose per independently authored direction, not new animations.",
+    "Programmatic readiness and representative runtime image inspection do not certify every movement, full-route victory behavior, absolute1:1 visual fidelity or native UHD4K.",
+    "R00 and Kaz MGSV remain existing Versus profiles; no additional Core actor is fabricated."
+  ],
+  "artifacts": [
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/combat-mgs1_first_wolf.png",
+      "sha256": "5b445ce4f167df4a9d75e0683b08bb905c0750fa3704be8b2acdbb1253f35c29",
+      "bytes": 1278802
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/combat-mgs1_tower_hind.png",
+      "sha256": "b0fd9d5e4125a3593b7a08f50891d99a6744d862be7fa6b39aa2e3285d40e355",
+      "bytes": 1175000
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__quiet--metalgear.png",
+      "sha256": "19c735ff902d5f0b2bb73f8dc0b3cd998da68e2f5ec1c4482ccec536f51a8825",
+      "bytes": 896182
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__quiet--zombie.png",
+      "sha256": "046f7c1c4206bc01c3182848af7820fc43145b68cfd2a0883936c13bf2c90b63",
+      "bytes": 789754
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__raiden_mgs4--furry.png",
+      "sha256": "ece785d9df6357e16eca8171dfa1118b1ee909ddf47077022d0455c08fe07823",
+      "bytes": 799100
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__raiden_mgs4--metalgear.png",
+      "sha256": "daa729f24194f2d40afe3e746275d1d838d41a30c5fcf2f18d2f90e78b8fc9d6",
+      "bytes": 890961
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__raiden_mgs4--zombie.png",
+      "sha256": "35143e89c857fa97cc97ecd451b7f90c09c0a40c277b45bf4c59e58f48109811",
+      "bytes": 880051
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-maintenance-uniform.png",
+      "sha256": "2142921413bb5a0c344d03a88afa2c4cf32ffc87141c106c7a11f8bddde17dc1",
+      "bytes": 787735
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-officer-raikov-mask.png",
+      "sha256": "0f4f6771f1488e8515bacd943764fa8d101992a515294355d851b049c7a7bc56",
+      "bytes": 867229
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-officer-unmasked.png",
+      "sha256": "35dc19d11a6ca586bef52512df79dff1fdab67cef2cc56ea7b16736fc386bf42",
+      "bytes": 878937
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-scientist-uniform.png",
+      "sha256": "0f22e514ff058a477bc6444e350a8a787403c29d4717d5a52f6a64c7af81b5b8",
+      "bytes": 869162
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-tuxedo.png",
+      "sha256": "6e550d20c38219c6c1598951355cef4b4a4d18241533670be34e846d5e35a65d",
+      "bytes": 790683
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__snake--mgs3-us-ceremony-uniform.png",
+      "sha256": "4698d1f767d4edee6d841165ad02ebd964ddcad5325d50f8c111acfd4f4f3a4b",
+      "bytes": 792969
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__venom--leather-jacket.png",
+      "sha256": "a8bdbf005533f87a678b749381e2230654f95c92d9a05da2b3c1ae2aa5ca0a1f",
+      "bytes": 797955
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__venom--sv-sneaking-suit.png",
+      "sha256": "c1a9626134ceb561948b5925b9afb2acfa2f3a400e3483e8a4f15be861631316",
+      "bytes": 876427
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/core-core__venom--wetwork.png",
+      "sha256": "64035c6ead29497cb35c5421600d18713b7e3627d535cb44843e7745e11a7c2d",
+      "bytes": 798395
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__quiet--metalgear.png",
+      "sha256": "f00aca7a6622d9cf24b684e9e472a4480985f89df7cda4c4c5e62b8b7170faf2",
+      "bytes": 749493
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__quiet--zombie.png",
+      "sha256": "ed9ffac1874970989fba30c599eb1045553ae92194c8a9e48e4888a5361f489b",
+      "bytes": 768192
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__raiden_mgs4--furry.png",
+      "sha256": "ec2791c45c0b78c4793f350840a0ae3886e568e1e1803b70d4603782e97fb012",
+      "bytes": 647710
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__raiden_mgs4--metalgear.png",
+      "sha256": "6efad3f94ff6fef148f201c1c0f7d8119a53bb4c4f5af7be64fb72e256e0a68c",
+      "bytes": 862020
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__raiden_mgs4--zombie.png",
+      "sha256": "5212fc71c13878869dffc3791cba5d87a883b18714c37cc2bff62fd5e70e3271",
+      "bytes": 655513
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-maintenance-uniform.png",
+      "sha256": "177ab2c8714f05a445eecab696e6fe18cad85455873da7a7ccf1683f51f1b8ab",
+      "bytes": 777692
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-officer-raikov-mask.png",
+      "sha256": "d1bdcc23debcaefa1a44db9803974b8bdc48c07eb44bf32354a022de5635990b",
+      "bytes": 777392
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-officer-unmasked.png",
+      "sha256": "2134417293f97bb95fec7183ea05b8d87d27eb4c168beaf4abdc458bbd1193d5",
+      "bytes": 789085
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-scientist-uniform.png",
+      "sha256": "ea77a8ff2218308b0acd1951c258c9e4730f9c4d63fef403cf325f59dbbd319d",
+      "bytes": 775307
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-tuxedo.png",
+      "sha256": "fce75ee18a0d1d14fc9f8dc245f1d8302885222a77795125cc1017c6626be0f2",
+      "bytes": 725866
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__snake--mgs3-us-ceremony-uniform.png",
+      "sha256": "37f18376eac06f120069315904eb7ab22a9ffef7a06adacc2083f16c44efad06",
+      "bytes": 797028
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__venom--leather-jacket.png",
+      "sha256": "729b11d05e6be1757d7da6c01506658dde0dd7d05bafad940a296dfb7ac9c3a4",
+      "bytes": 760119
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__venom--sv-sneaking-suit.png",
+      "sha256": "10ac4a6ec6d3f4a6143140b6a591a13754dac32e8b68fece9150dfd7301946f1",
+      "bytes": 752936
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-core__venom--wetwork.png",
+      "sha256": "d66fd1f2624fd26ef371925d43c03c3b1de64c9af519aa0d5f4ea94f2b601293",
+      "bytes": 789927
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-pass40__raiden_r00--metalgear.png",
+      "sha256": "4f3b3111b5b4d5d3d82cfb3730926a22c06105cf53ae9b82e657122fef4f8d70",
+      "bytes": 796153
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-pass40__raiden_r00--survive.png",
+      "sha256": "fa76a17bbb0660a5734e5069d8f8084fb08564ae218f22437028f49aebf6d39a",
+      "bytes": 641557
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-pass40__raiden_r00--zombie.png",
+      "sha256": "798d7c1a27225007bb91f0cda641c611ff92155dc384c814718a0706609c7e0d",
+      "bytes": 637887
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-roster50__kaz_mgsv--furry.png",
+      "sha256": "08464b485d12550b6c79a56aa37eefe9e6d3c81675a0706c0fbc9cf7137a6652",
+      "bytes": 836950
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-roster50__kaz_mgsv--metalgear.png",
+      "sha256": "14b691ce9dc3fed3a919d3ca3581794134afaf72fc156d8d95c11415f1fb968c",
+      "bytes": 756093
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-roster50__kaz_mgsv--survive.png",
+      "sha256": "dd821f20a3c2ba2b624daf368832b88b6dd183b3eae9c9b1427449a02a5034df",
+      "bytes": 801726
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/qa/runtime/select-roster50__kaz_mgsv--zombie.png",
+      "sha256": "6c32f61b4c4f78b0e76fb9bcecfee030e9d71f51a6cda8a57720b703d48b05bd",
+      "bytes": 807726
+    }
+  ]
+}

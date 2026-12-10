@@ -22,7 +22,7 @@
  function createBridge(dependencies={}){
   const registry=dependencies.registry||root.CQC_STAGE_REGISTRY,renderer=dependencies.renderer||root.CQC_STAGE_LAYERS;
   const document=dependencies.document||root.document,frames=new WeakMap(),bindings=new Map();
-  for(const[id,[titleID,stageID]]of Object.entries(SCENES)){
+  for(const[id,[titleID,stageID]]of Object.entries({...SCENES,...root.CQC_LOT4_MACHINE_PROTOTYPES_20261203?.stageMappings})){
    const stage=registry?.resolve(stageID,{titleID});if(stage)bindings.set(id,{id,titleID,stageID:stage.id,name:id==='peacewalker_biped'?'Site minier — Peace Walker':stage.name,simulation:true});
   }
   let pending=null,statusNode;

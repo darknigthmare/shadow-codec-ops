@@ -1,0 +1,138 @@
+{
+  "schema": "cqc.lot4.same-edition-local-scale/1",
+  "canonicalMetricCertified": false,
+  "wholeMachineHeightMeasured": false,
+  "sourcePixelsChanged": false,
+  "annotatedCopies": "Files ending-landmarks.png are analysis-only overlays; original decoded frames remain unchanged.",
+  "records": [
+    {
+      "rigID": "ray_mgs2_prototype_ps2_2001",
+      "edition": "MGS2 Sons of Liberty (2001 PS2), manned US Marines prototype with tail",
+      "source": "https://archive.org/details/PS2_Longplay_Metal_Gear_Solid_2_Sons_of_the_Liberty",
+      "creator": "Spazbo4",
+      "publisher": "longplays.org",
+      "videoURL": "https://archive.org/download/PS2_Longplay_Metal_Gear_Solid_2_Sons_of_the_Liberty/PS2_Longplay_Metal_Gear_Solid_2_Sons_of_the_Liberty.mp4",
+      "videoSHA1AsReportedByArchive": "bc6b5974c62db115f2cbed02b057cacdc778ffff",
+      "videoFullSHA256Computed": false,
+      "frameTimeSeconds": 3032.5,
+      "frame": "docs/cqc-reprise/2026-12-03/lot4/references/machines/scale/ray-tanker-3032.5.png",
+      "humanBBoxApproxXYXY": [
+        327,
+        218,
+        375,
+        323
+      ],
+      "humanVisibleHeightPx": 105,
+      "sourceFeature": "visible ribbed vent run on folded screen-left wing; not a leg",
+      "sourceFeatureEndpointsXY": [
+        [
+          188,
+          144
+        ],
+        [
+          91,
+          296
+        ]
+      ],
+      "observedLocalFeatureOverHuman": 1.717272530296417,
+      "selectedConservativeRatio": 1.5,
+      "uncertaintyRange": [
+        1.4,
+        1.9
+      ],
+      "nativeRigFeature": [
+        {
+          "part": "near_wing",
+          "nativeXY": [
+            1271,
+            300
+          ]
+        },
+        {
+          "part": "near_wing",
+          "nativeXY": [
+            672,
+            376
+          ]
+        }
+      ],
+      "measurement": "Euclidean local feature span, applied uniformly to fixed neutral source; no independent axis stretching",
+      "qualification": "Dolph is complete on a foreground podium. The folded wing is behind him and oblique; manual landmarks, depth and foreshortening prevent a total-machine or metre measurement.1.5 is a conservative image-space choice within the observed uncertainty range. Non-matching RAYNavy and MGS4 references are not used.",
+      "heightM": null,
+      "frameSHA256": "52c7340f402b1ab546d8d5fed352a902fe8face75fe0813c65f004e09d9c5191",
+      "nativeImageSize": [
+        640,
+        448
+      ],
+      "extraction": "ffmpeg -ss <frameTimeSeconds> -i <videoURL> -frames:v1 <frame>; decoded at native source size without resize"
+    },
+    {
+      "rigID": "rex_tts_gc_2004",
+      "edition": "Metal Gear Solid: The Twin Snakes (GameCube 2004); footage edition attested by World of Longplays metadata, capture hardware/emulator not attested",
+      "source": "https://archive.org/details/Gamecube_Longplay_Metal_Gear_Solid_The_Twin_Snakes",
+      "creator": "Spazbo4",
+      "publisher": "longplays.org",
+      "videoURL": "https://archive.org/download/Gamecube_Longplay_Metal_Gear_Solid_The_Twin_Snakes/Gamecube_Longplay_Metal_Gear_Solid_The_Twin_Snakes.ia.mp4",
+      "videoSHA1AsReportedByArchive": "caa46f741443222db774be17fc145f70931ae9b4",
+      "videoFullSHA256Computed": false,
+      "frameTimeSeconds": 22466.5,
+      "frame": "docs/cqc-reprise/2026-12-03/lot4/references/machines/scale/rex-tts-snake-same-plane-22466.5.png",
+      "humanBBoxApproxXYXY": [
+        74,
+        212,
+        106,
+        279
+      ],
+      "humanVisibleHeightPx": 67,
+      "sourceFeature": "far knee-joint to the same far foot ground-contact point, near leg excluded",
+      "sourceFeatureEndpointsXY": [
+        [
+          235,
+          178
+        ],
+        [
+          231,
+          275
+        ]
+      ],
+      "observedLocalFeatureOverHuman": 1.4477611940298507,
+      "selectedConservativeRatio": 1.45,
+      "uncertaintyRange": [
+        1.2,
+        1.7
+      ],
+      "nativeRigFeature": [
+        {
+          "part": "far_lower",
+          "nativeXY": [
+            849,
+            552
+          ]
+        },
+        {
+          "part": "far_foot",
+          "nativeXY": [
+            1245,
+            993
+          ]
+        }
+      ],
+      "measurement": "Vertical neutral joint-to-contact span, applied uniformly; no individual limb stretching",
+      "qualification": "slightly stooped, arms in front and knees slightly flexed; standing stature may be 5–15% greater, so do not equate67px with exact human height. Snake soles around y279 versus far REX foot around y275 (4px separation); shared local floor and small separation, but exact coplanarity is not provable from a single perspective frame. Torso/head outside the frame; no whole-machine ratio is measured.",
+      "heightM": null,
+      "frameSHA256": "752860cd9ba30aa32924d314d84ef8c3167c5f8fe45dad59521c24beca7f1f20",
+      "nativeImageSize": [
+        622,
+        480
+      ],
+      "extraction": "ffmpeg -ss <frameTimeSeconds> -i <videoURL> -frames:v1 <frame>; decoded at native source size without resize"
+    }
+  ],
+  "rejectedEvidence": [
+    "Konami2008 size chart explicitly labels MGS4MODEL; not used for MGS2prototype orTTS.",
+    "GameSpotTTS foregroundSnake/deepREX rawratio~1.5 has incompatible depths.",
+    "MGS2Tanker frontal stills with cropped Dolph provide no complete-human ratio.",
+    "ArsenalNavy RAY combat units do not establish prototype scale."
+  ],
+  "recordingQualification": "Image dimensions are the native decoded archive video frames, not a certificate of original console framebuffer or square-pixel aspect. Recording and manual landmark uncertainty remain part of the local apparent-ratio qualification."
+}

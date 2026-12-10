@@ -1,0 +1,627 @@
+{
+  "schema": "cqc.veilbreak-runtime-art/1",
+  "status": "PASS",
+  "cases": [
+    {
+      "fighter": "vb_latch",
+      "target": "vb_prop_floor_clamp",
+      "status": "PASS",
+      "configuration": "Supported standalone battle query, existing training mode, actual keyboard special; no HP/state mutation.",
+      "before": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_latch",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 151,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {},
+        "actors": [
+          {
+            "id": "vb_latch",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_grapnel",
+          "vb_prop_floor_clamp"
+        ],
+        "errors": []
+      },
+      "after": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_latch",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 182,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "start": 1,
+          "activate": 1,
+          "trapPlaced": 1
+        },
+        "actors": [
+          {
+            "id": "vb_latch",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 70,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": "specialDown"
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_grapnel",
+          "vb_prop_floor_clamp"
+        ],
+        "errors": []
+      },
+      "nativeDraws": 3,
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/veilbreak-native-runtime-vb_prop_floor_clamp.png",
+        "sha256": "6752e2c30c75cf6aed02cef9cd0c7df4a4533a379ba8bb4fee244683ec6ab690"
+      }
+    },
+    {
+      "fighter": "vb_enemy_precision_collector",
+      "target": "vb_proj_precision_round",
+      "status": "PASS",
+      "configuration": "Supported standalone battle query, existing training mode, actual keyboard special; no HP/state mutation.",
+      "before": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_precision_collector",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 162,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {},
+        "actors": [
+          {
+            "id": "vb_enemy_precision_collector",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 6,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_precision_round"
+        ],
+        "errors": []
+      },
+      "after": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_precision_collector",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 201,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "start": 1,
+          "activate": 1,
+          "projectile": 1
+        },
+        "actors": [
+          {
+            "id": "vb_enemy_precision_collector",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 5,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": "special"
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_precision_round"
+        ],
+        "errors": []
+      },
+      "nativeDraws": 10,
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/veilbreak-native-runtime-vb_proj_precision_round.png",
+        "sha256": "8df68fb588b6cd5d4ad0c91ab97fa25b7125aa099d0ea49dd0f834633c5b19c6"
+      }
+    },
+    {
+      "fighter": "vb_enemy_cordon_grenadier",
+      "target": "vb_proj_cordon_grenade",
+      "status": "PASS",
+      "configuration": "Supported standalone battle query, existing training mode, actual keyboard special; no HP/state mutation.",
+      "before": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_cordon_grenadier",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 162,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {},
+        "actors": [
+          {
+            "id": "vb_enemy_cordon_grenadier",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 4,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_cordon_grenade"
+        ],
+        "errors": []
+      },
+      "after": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_cordon_grenadier",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 199,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "start": 1,
+          "activate": 1,
+          "projectile": 1
+        },
+        "actors": [
+          {
+            "id": "vb_enemy_cordon_grenadier",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 3,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": "special"
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_cordon_grenade"
+        ],
+        "errors": []
+      },
+      "nativeDraws": 4,
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/veilbreak-native-runtime-vb_proj_cordon_grenade.png",
+        "sha256": "4bfb0d7241ab89fc4b3ddae3254ef0b8621c3791e3eb820a21f39fc707ce4835"
+      }
+    },
+    {
+      "fighter": "vb_enemy_countermine_beetle",
+      "target": "vb_proj_demining_charge",
+      "status": "PASS",
+      "configuration": "Supported standalone battle query, existing training mode, actual keyboard special; no HP/state mutation.",
+      "before": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_countermine_beetle",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 152,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {},
+        "actors": [
+          {
+            "id": "vb_enemy_countermine_beetle",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 4,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_demining_charge"
+        ],
+        "errors": []
+      },
+      "after": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_enemy_countermine_beetle",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 186,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "start": 1,
+          "activate": 1,
+          "projectile": 1
+        },
+        "actors": [
+          {
+            "id": "vb_enemy_countermine_beetle",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 3,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": null,
+            "attack": "special"
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_demining_charge"
+        ],
+        "errors": []
+      },
+      "nativeDraws": 3,
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/veilbreak-native-runtime-vb_proj_demining_charge.png",
+        "sha256": "65346425d238b22c4ab421f60682ffa3adcf668c6ae2c858a69bfde34e029e4e"
+      }
+    },
+    {
+      "fighter": "vb_boss_drydock_goliath",
+      "target": "vb_proj_coupling_charge",
+      "status": "PASS",
+      "configuration": "Supported standalone battle query, existing training mode, actual keyboard special; no HP/state mutation.",
+      "before": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_boss_drydock_goliath",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 159,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "bossPhase": 1
+        },
+        "actors": [
+          {
+            "id": "vb_boss_drydock_goliath",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": 0,
+            "attack": null
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_coupling_charge"
+        ],
+        "errors": []
+      },
+      "after": {
+        "ready": true,
+        "loading": false,
+        "paused": false,
+        "dialog": null,
+        "config": {
+          "fighterId": "vb_boss_drydock_goliath",
+          "opponentId": "vb_breakwater",
+          "stageId": "vb_stage_customs_causeway",
+          "reserveId": "vb_switchback",
+          "opponentReserveId": "vb_pale_current",
+          "mode": "training",
+          "difficulty": "recruit",
+          "duo": false,
+          "seed": 450194
+        },
+        "frame": 197,
+        "phase": "fight",
+        "finished": false,
+        "winner": null,
+        "metrics": {
+          "bossPhase": 1,
+          "start": 1,
+          "activate": 1,
+          "projectile": 1
+        },
+        "actors": [
+          {
+            "id": "vb_boss_drydock_goliath",
+            "side": 0,
+            "active": true,
+            "life": 10000,
+            "resource": 80,
+            "meter": 100,
+            "x": 380,
+            "y": 568,
+            "phase": 0,
+            "attack": "special"
+          },
+          {
+            "id": "vb_breakwater",
+            "side": 1,
+            "active": true,
+            "life": 10000,
+            "resource": 100,
+            "meter": 100,
+            "x": 900,
+            "y": 568,
+            "phase": null,
+            "attack": null
+          }
+        ],
+        "teamCooldowns": null,
+        "assets": 3,
+        "objectAssets": [
+          "vb_proj_coupling_charge"
+        ],
+        "errors": []
+      },
+      "nativeDraws": 3,
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/veilbreak-native-runtime-vb_proj_coupling_charge.png",
+        "sha256": "469628b022426b4b04c5f48fc8ca650c26bcc7fb3bdd16fc5e51a39c4faa0de1"
+      }
+    }
+  ],
+  "qualification": "Five existing move.asset_id links verified by real preload plus observed transparent pass-through drawImage instrumentation after actual keyboard input. Read-only instrumentation counts native object renders without changing engine state. Ceramic plate/shard/stun remain gallery concepts with no invented move hook."
+}

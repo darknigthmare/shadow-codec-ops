@@ -110,7 +110,8 @@
       description:'Conclusion CQC créée pour le corps standard ; aucune exécution Zandatsu.',
       sourceMoves:moves[i].map(slot=>fighter.combat.moves[slot].name),canonical:false,evidence:'adaptation',gore:false}));
     catalog.profiles[UID]=value;catalog.fighterCount=Object.keys(catalog.profiles).length;
-    catalog.finisherCount=Object.values(catalog.profiles).reduce((n,p)=>n+(p.finishers?.length||0),0);return true;
+    catalog.finisherCount=Object.values(catalog.profiles).reduce((n,p)=>n+(p.finishers?.length||0),0);
+    root.CQC_PASS19_ROSTER_NATIVE?.recountFinishers?.(catalog);return true;
   }
   let hooked=null,hookedCombat=null;
   function installHooks(){

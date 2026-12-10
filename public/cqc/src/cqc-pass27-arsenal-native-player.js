@@ -11,6 +11,7 @@
     'METAL GEAR|SOLID SNAKE':'core__snake_mg1',
     'METAL GEAR 2|SOLID SNAKE':'core__snake_mg2',
     'MGS1|SOLID SNAKE':'core__solid',
+    'THE TWIN SNAKES|SOLID SNAKE':'archive__snake_tts',
     'MGS2|SOLID SNAKE':'core__snake_mgs2',
     'MGS2|RAIDEN':'core__raiden_mgs2',
     'MGS3|NAKED SNAKE':'core__snake',
@@ -24,9 +25,13 @@
     'AC!D 2|SNAKE':'core__snake_acid2',
     'MGS4|OLD SNAKE':'core__old_snake'
   });
+  // Display titles may be long while native pilot editions remain explicit.
+  // The GameCube remake keeps its own edition and never aliases MGS1.
+  const displayEditions=Object.freeze({'METAL GEAR SOLID 2':'MGS2'});
   const contracts=Object.freeze({
     tx55:'METAL GEAR|SOLID SNAKE',metalgeard:'METAL GEAR 2|SOLID SNAKE',
-    rex:'MGS1|SOLID SNAKE',harrier:'MGS2|RAIDEN',raymass:'MGS2|RAIDEN',
+    rex:'MGS1|SOLID SNAKE',rex_tts:'THE TWIN SNAKES|SOLID SNAKE',
+    harrier:'MGS2|RAIDEN',raymass:'MGS2|RAIDEN',ray_mgs2_prototype:'MGS2|RAIDEN',
     shagohod:'MGS3|NAKED SNAKE',raxa:'PORTABLE OPS|NAKED SNAKE',bic:'PORTABLE OPS|NAKED SNAKE',
     pupa:'PEACE WALKER|BIG BOSS',chrysalis:'PEACE WALKER|BIG BOSS',cocoon:'PEACE WALKER|BIG BOSS',
     peacewalker:'PEACE WALKER|BIG BOSS',zeke:'PEACE WALKER|BIG BOSS',gander:'GHOST BABEL|SOLID SNAKE',
@@ -50,7 +55,7 @@
   const loader=()=>root.CQC_COMBAT_SPRITES;
   function resolve(def){
     if(!def||typeof def.ep!=='string'||typeof def.hero!=='string')return null;
-    const key=def.ep+'|'+def.hero;
+    const key=(displayEditions[def.ep]||def.ep)+'|'+def.hero;
     if(contracts[def.id]&&contracts[def.id]!==key)return null;
     const uid=editions[key];
     return uid&&root.CQC_PASS27_ARSENAL_PLAYER_CATALOG?.entries?.[uid]?uid:null;
@@ -59,8 +64,9 @@
     if(installed)return status();
     const raw=root.CQC_PASS27_ARSENAL_PLAYER_CATALOG,renderer=loader();
     if(!raw||!renderer?.configure||!renderer?.validateEntry)return status();
-    const entries={};
-    for(const [uid,entry] of Object.entries(raw.entries||{})){
+    const shared=root.CQC_COMBAT_SPRITE_CATALOG,entries={};
+    for(const [uid,source] of Object.entries(raw.entries||{})){
+      const entry=renderer.getEntry?.(uid)||shared?.entries?.[uid]||source;
       // Private routing keys expose already reviewed actions to the existing renderer.
       // Raw catalogue, UIDs, geometry, source sheets, pivots and physical actor remain unchanged.
       const actionMap={...entry.actionMap};
@@ -68,9 +74,9 @@
       const routed={...entry,actionMap};
       if(renderer.validateEntry(uid,routed))entries[uid]=routed;else rejected.push(uid);
     }
-    const result=renderer.configure({schema:'cqc.combat-sprites/1',entries});
-    rejected=[...new Set([...rejected,...result.rejected])];
-    installed=result.accepted===Object.keys(editions).length&&rejected.length===0;
+    const result=renderer.configure({schema:'cqc.combat-sprites/1',entries:{...shared?.entries,...entries}});
+    rejected=[...new Set([...rejected,...result.rejected.filter(uid=>Object.hasOwn(raw.entries||{},uid))])];
+    installed=Object.keys(entries).length===Object.keys(editions).length&&Object.values(editions).every(uid=>entries[uid]&&renderer.getEntry(uid))&&rejected.length===0;
     return status();
   }
   function requirements(def){

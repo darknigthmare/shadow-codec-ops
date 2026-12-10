@@ -1,0 +1,242 @@
+{
+  "schema": "cqc.lot4-independent-runtime-review/1",
+  "reviewDate": "2026-12-03",
+  "status": "PASS_WITH_OPEN_CONTENT_LIMITS",
+  "scope": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "stageCombats": 18,
+    "stageParentRegistries": 4,
+    "raptorModeRoutes": 4,
+    "newMachineCombats": 2,
+    "costumeProductionCounterTested": false,
+    "newMachinePhaseVictories": 2,
+    "academyRosterRecheck": true
+  },
+  "results": {
+    "stageRoutes": {
+      "status": "PASS",
+      "report": "stage-routes.json",
+      "scenes": [
+        "mgs1_blast_furnace",
+        "mgs1_cargo_elevator",
+        "mgs1_jeep_escape",
+        "mgs1_wolf_cave",
+        "mgs2_engine_room",
+        "mgs2_strut_b",
+        "mgs2_strut_c",
+        "mgs2_strut_f",
+        "tts_rex_hangar"
+      ],
+      "modes": [
+        "Core",
+        "Versus"
+      ],
+      "framesAdvanced": true,
+      "originalCostumes": true,
+      "coreProfilesAtEachLaunch": 95,
+      "visualReview": "All18 final captures inspected. Native actors have visible ground support; the stage fills the gameplay viewport at the observed live framing. Exterior canvas letterboxing is intentional and was not classified as an empty stage strip. Parallax extreme81-composition producer QA is separate from these live route checks."
+    },
+    "parentStages": {
+      "status": "PASS",
+      "report": "parent-and-raptor-routes.json",
+      "parents": [
+        {
+          "route": "/cqc/modules/arsenal-files-v044.html",
+          "nativeScenes": 137,
+          "newStagesDecoded": 9,
+          "priorLotIDsPresent": [
+            "mgs1_cargo_dock",
+            "mgs1_canyon_m1",
+            "mgs1_tower_hind",
+            "mgs1_first_wolf"
+          ]
+        },
+        {
+          "route": "/cqc/modules/chronicles-v056.html",
+          "nativeScenes": 137,
+          "newStagesDecoded": 9,
+          "priorLotIDsPresent": [
+            "mgs1_cargo_dock",
+            "mgs1_canyon_m1",
+            "mgs1_tower_hind",
+            "mgs1_first_wolf"
+          ]
+        },
+        {
+          "route": "/cqc/modules/episode-archives-v052.html",
+          "nativeScenes": 51,
+          "newStagesDecoded": 9,
+          "priorLotIDsPresent": [
+            "mgs1_cargo_dock",
+            "mgs1_canyon_m1",
+            "mgs1_tower_hind",
+            "mgs1_first_wolf"
+          ]
+        },
+        {
+          "route": "/cqc/modules/support-network-v053.html",
+          "nativeScenes": 137,
+          "newStagesDecoded": 9,
+          "priorLotIDsPresent": [
+            "mgs1_cargo_dock",
+            "mgs1_canyon_m1",
+            "mgs1_tower_hind",
+            "mgs1_first_wolf"
+          ]
+        }
+      ],
+      "editionSeparation": "TTS hangar resolves for twin; it does not resolve as mgs1 or mgs4 in the three title-registry consumers. Episode Archives has its own stage list and no equivalent title resolver."
+    },
+    "raptor": {
+      "status": "PASS",
+      "report": "parent-and-raptor-routes.json",
+      "routes": [
+        "/cqc/modules/chronicles-v056.html?uid=pass19__raptor_mgr",
+        "/cqc/modules/arcade-chronicles-v055.html",
+        "/cqc/modules/combat-academy-v053.html?screen=ailab",
+        "/cqc/modules/finisher-archive-v053.html"
+      ],
+      "storyScope": "Actual Chronicles query selection, simulation introduction/pre-fight dialogs, real engine iframe and advancing fight frames verified. The route has one intro, one outro and eight duels; all eight fights, final victory and outro completion were not played. Arcade and Academy use their fight-frame renderer by design; Finisher Archive native profile decode was verified."
+    },
+    "quietOriginal": {
+      "status": "PASS_AFTER_FIX",
+      "report": "quiet-original-probe.json",
+      "uid": "core__quiet",
+      "renderer": "png",
+      "nativeEntryPresent": true,
+      "nativeDecodeReady": true,
+      "baseDrawReturnedTrue": true,
+      "manualImportUsed": false,
+      "visualCapture": "core-mgs1_blast_furnace.png",
+      "repair": "Shared native pilot catalog publication and installation preserve non-pilot entries. Final nine Core captures show the actual painted Quiet sprite, rather than the procedural body observed before repair."
+    },
+    "machines": {
+      "status": "PASS",
+      "report": "machine-routes.json",
+      "models": [
+        {
+          "id": "ray_mgs2_prototype",
+          "rig": "ray_mgs2_prototype_ps2_2001",
+          "pilot": "core__raiden_mgs2",
+          "nativeAtlasCount": 3,
+          "parts": 14,
+          "visibleJointsChecked": 13,
+          "maximumObservedSocketError": 0,
+          "playerDeltaX": 247.5,
+          "bossRootStable": true,
+          "nativeWeaponAxis": true,
+          "cameraStable": true,
+          "reportedHeightMetres": null,
+          "authoredHeightToHumanReferenceRatio": 1.74
+        },
+        {
+          "id": "rex_tts",
+          "rig": "rex_tts_gc_2004",
+          "pilot": "archive__snake_tts",
+          "nativeAtlasCount": 4,
+          "parts": 14,
+          "visibleJointsChecked": 12,
+          "maximumObservedSocketError": 0,
+          "playerDeltaX": 252,
+          "bossRootStable": true,
+          "nativeWeaponAxis": true,
+          "cameraStable": true,
+          "reportedHeightMetres": null,
+          "authoredHeightToHumanReferenceRatio": 1.7
+        }
+      ],
+      "registryScope": "Arsenal has its own56-model catalog; the full Versus catalog has66. Both new IDs are present in each scope. This is not a claim that Arsenal loads all66.",
+      "earlyFramingSupersededByQualifiedScaleRecheck": true,
+      "phaseRecheck": {
+        "report": "machine-phases.json",
+        "status": "PASS",
+        "summary": [
+          {
+            "id": "ray_mgs2_prototype",
+            "status": "PASS",
+            "actualVictory": true,
+            "elapsedEngineSeconds": 33.85,
+            "fired": 19,
+            "reloads": 4,
+            "destroyedSubsystems": 2,
+            "postDamageNativeAxisSamples": 12,
+            "maximumObservedNativeOriginError": 0.0,
+            "bossAndCameraStableAfterActualWalk": true,
+            "cockpitOpenNativePNGObserved": false,
+            "damagedStompCaptured": false,
+            "visibleJointInspection": "Main hip/knee/foot, head or railgun and open cockpit attachments remain coherent in the inspected actual damaged captures. This is a visual sample, not a new analytic matrix proof of every damaged frame."
+          },
+          {
+            "id": "rex_tts",
+            "status": "PASS",
+            "actualVictory": true,
+            "elapsedEngineSeconds": 37.93333333333333,
+            "fired": 23,
+            "reloads": 5,
+            "destroyedSubsystems": 2,
+            "postDamageNativeAxisSamples": 5,
+            "maximumObservedNativeOriginError": 0.0,
+            "bossAndCameraStableAfterActualWalk": true,
+            "cockpitOpenNativePNGObserved": true,
+            "damagedStompCaptured": true,
+            "visibleJointInspection": "Main hip/knee/foot, head or railgun and open cockpit attachments remain coherent in the inspected actual damaged captures. This is a visual sample, not a new analytic matrix proof of every damaged frame."
+          }
+        ],
+        "sameEditionScaleEvidence": "docs/cqc-reprise/2026-12-03/lot4/qa/machines/scale/machine-routes.json",
+        "providerSHA256": "41a92352923d69a2b2396f7fc6e92742f4b8c83ab9bd7c2e77e1eb456cf6bc68",
+        "scaleSHA256": "c603943de70754280744b1ee01900d21d843ff4e869f518fff9859166c002206"
+      }
+    },
+    "academyRosterRecheck": {
+      "report": "academy-hammerhead.json",
+      "status": "PASS",
+      "profiles": 380,
+      "trials": 3040,
+      "identical380UIDsToIframe": true,
+      "hammerheadNativeFightFrames": [
+        191,
+        228
+      ]
+    }
+  },
+  "openItems": [
+    {
+      "id": "LOT4-MACHINE-SCALE",
+      "status": "RESOLVED_WITH_QUALIFIED_PROJECTION",
+      "observation": "The earlier348/340 framing was replaced by fixed same-edition local-feature calibration. New neutral bounding heights are about863.68/789.83 arena units (human reference200). Real complete combat and damaged-state walking keep the world basis and camera fixed. Original exact whole-machine metres remain unverified.",
+      "evidence": "machine-phases.json"
+    },
+    {
+      "id": "MODE-HAMMERHEAD",
+      "status": "RESOLVED",
+      "observation": "Academy now exposes380 options with the identical380UID set as its actual fight iframe, including Hammerhead. A real selected Hammerhead fight advanced191→228 with the right native rig ready and visibly rendered.",
+      "evidence": "academy-hammerhead.json"
+    },
+    {
+      "id": "RAPTOR-STORY-ART",
+      "status": "OPEN_CONTENT",
+      "observation": "The simulation menu composition is a generic native Raptor composition. Bespoke illustrated intro/outro scenes, canonical Raptor narrative and all eight route outcomes are not certified complete.",
+      "evidence": "raptor-chronicles-menu.png"
+    }
+  ],
+  "limits": [
+    "Original-game references and producer art reviews define closest_supported. This runtime QA does not certify exact original-model geometry, source animation, topology, lore completeness or absolute1:1 fidelity.",
+    "Machine atlases remain native1536x1024; stage source metadata is retained by its producers. Canvas presentation and responsive rendering do not establish native UHD4K art.",
+    "No product source pixels were edited by this QA. The only in-page observation wrapper calls the original machine presentationPose and returns its unchanged result.",
+    "A Core StrutC launch wait timed out once without a Runtime or network error after the Quiet repair. The normal route was reloaded and passed; the final report contains the verified successful route. No unexplained source mutation or forced combat state was used.",
+    "New costume production was changing during this review and is intentionally outside these completion counts.",
+    "The initial machine-routes.json remains historical evidence of the earlier small framing. machine-phases.json and the scale-worker report cover the final fixed calibration and real victories. Full canonical game animations, wreck art and exact1:1 size remain unverified."
+  ],
+  "integrity": {
+    "publicScreenshotCount": 48,
+    "screenshotManifest": "screenshot-manifest.json",
+    "sevenDecodedMachineAtlasSHA256MatchedSourceBytes": true,
+    "machineProviderSHA256": "41a92352923d69a2b2396f7fc6e92742f4b8c83ab9bd7c2e77e1eb456cf6bc68",
+    "publicJSONContainsPrivateWorkspaceOrLocalhostPaths": false,
+    "initialMachineProviderSHA256": "a4a30747571b48d39e7a6699fd1ab8a7e85388bdebca56c41c7a6b1023d81b48",
+    "scaleSHA256": "c603943de70754280744b1ee01900d21d843ff4e869f518fff9859166c002206"
+  }
+}

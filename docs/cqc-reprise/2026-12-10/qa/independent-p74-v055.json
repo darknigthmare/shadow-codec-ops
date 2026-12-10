@@ -1,0 +1,314 @@
+{
+  "schema": "cqc.p74-real-v055-integration/1",
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "gear-dialog-team-choice-cancels",
+      "status": "PASS"
+    },
+    {
+      "id": "duel-through-current-stage-flow",
+      "status": "PASS",
+      "state": {
+        "frame": 158,
+        "phase": "fight",
+        "team": false,
+        "stage": "mgs1_blast_furnace",
+        "a": "core__snake",
+        "b": "core__boss"
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/independent-p74-duel.png",
+        "sha256": "3786b7ed8a09ef8566671aee223d044ae932f8a7ba78012d724019f858b0c711"
+      }
+    },
+    {
+      "id": "four-native-fighters-through-current-stage-flow",
+      "status": "PASS",
+      "state": {
+        "frame": 156,
+        "phase": "fight",
+        "teams": [
+          [
+            "core__snake",
+            "core__solid"
+          ],
+          [
+            "core__boss",
+            "core__fox"
+          ]
+        ],
+        "native": [
+          {
+            "uid": "core__snake",
+            "status": {
+              "uid": "core__snake",
+              "renderer": "png",
+              "coverage": "action-frames",
+              "actions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "deploy",
+                "shoot",
+                "reload",
+                "attack"
+              ],
+              "oppositeActions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "deploy",
+                "shoot",
+                "reload",
+                "attack"
+              ],
+              "states": [
+                "ready"
+              ],
+              "ready": true,
+              "limits": [
+                "1:1 original-universe fidelity is the target. This is a manually reviewed closest pixel-art recreation, not a certified pixel-exact extraction.",
+                "Motion keyframes and all timing are original CQC game adaptations; no claim these are exported original-game animations.",
+                "Independently generated left/right camera views preserve anatomical sides; screen mirroring is forbidden. Minor pose, costume microdetail and hair differences remain.",
+                "PNG source bytes are unchanged. Actual separated full-body crop bounds, pelvis/feet pivots and Canvas contours isolate each pose when a rectangular crop would show its neighbor.",
+                "Three sheets per view provide 36 poses per direction; aliases reuse frames and do not create more original poses. Retreat can reuse walk as an explicit adaptation.",
+                "Specific pistol and knife silhouettes are simplified at combat resolution; fine receiver markings, seams and camouflage micro-patterns are not certified identical.",
+                "Source chosen is the original PS2 pre-injury render; no eyepatch, red arm, horn or remake costume is added."
+              ]
+            }
+          },
+          {
+            "uid": "core__solid",
+            "status": {
+              "uid": "core__solid",
+              "renderer": "png",
+              "coverage": "action-frames",
+              "actions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "deploy",
+                "shoot",
+                "reload",
+                "attack"
+              ],
+              "oppositeActions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "deploy",
+                "shoot",
+                "reload",
+                "attack"
+              ],
+              "states": [
+                "ready"
+              ],
+              "ready": true,
+              "limits": [
+                "Original-universe1:1 fidelity is the target; this manually reviewed2D recreation is accepted closest, not a pixel-exact originalPS1 model/texture/animation extraction.",
+                "Original MGS1 ShadowMoses SolidSnake only, medium steel-blue gray cloth and dark gear, young clean jaw, navy bandana; no NakedSnake camouflage/beard, MGS2/TwinSnakes/other costume.",
+                "Dim game lighting is supplemented by original Konami final fullbody art; later PS1 leg capture665s corrected mistaken ivory knee highlight interpretation through six targeted image_gen edits. Both knee fronts are now gray material; no source pixel recoloring was saved outside image_gen.",
+                "Original SOCOM Mark23 shape with long suppressor and underside module is based on final artwork and native inventory shape; details/markings remain simplified. Grenade follows originalMGS1 inventory; red HUD is not red material.",
+                "Unarmed jab/heavy/elbow/CQC-style grasp, grenade deployment, SOCOM firing and reload are adapted motion keys, not originalPS1 animation exports. Retreat uses reviewed walk keys with backward travel; no native original retreat cycle is claimed.",
+                "Independent left/right source art with original RIGHT firearm hand and thigh holster, LEFT support hand. Minor pose/equipment occlusion and seam variation remain; mirror is disabled.",
+                "Six PNG give72 unique poses; shared jab/heavy/elbow and super-shot aliases do not add extra authored frames. Crops follow12 actual disjoint alpha bodies per sheet, sometimes with native Canvas contours excluding a neighboring pose. Complete opaque head/hand/boot silhouettes remain inside PNG; wide full low/KO crops can approach edges by2\u20133pixels.",
+                "Per-source observed upright scale stays fixed for crouch/low/KO; no frame is stretched independently to a full-height figure. Source PNGs retain original dimensions and SHA bytes; all13generation attempts/prompts/references are preserved."
+              ]
+            }
+          },
+          {
+            "uid": "core__boss",
+            "status": {
+              "uid": "core__boss",
+              "renderer": "png",
+              "coverage": "action-frames",
+              "actions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "blade",
+                "shoot",
+                "recover",
+                "attack"
+              ],
+              "oppositeActions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "low",
+                "punch",
+                "hit",
+                "ko",
+                "throw",
+                "blade",
+                "shoot",
+                "recover",
+                "attack"
+              ],
+              "states": [
+                "ready"
+              ],
+              "ready": true,
+              "limits": [
+                "Original-universe1:1 fidelity is the target; this manually reviewed2D raster recreation is accepted closest, not a certified pixel-exact extraction.",
+                "Closed ivory originalPS2 CQC suit only; sole dark kneepad and hip pouch stay on anatomicalRIGHT. Independent left/right source images, no mirroring or CaptainSurvive costume.",
+                "Motion/timing and hitbox behavior are authored2D CQC adaptations, not an exported originalPS2 animation. Shared punch frames and CQC throw poses do not certify unique original animations.",
+                "Opposite-foot walk contacts and complete boots were corrected through additional image-generation attempts; all attempts and original source bytes are preserved.",
+                "CQC blade poses show one knife in anatomicalRIGHT hand with a short empty chest sheath; the tiny sheath mounting and weapon receiver details remain simplified at combat resolution.",
+                "Patriot originalPS2 stockless shortM16 with integral carry handle and drum magazine follows the original inventory icon/capture; fine gun markings are not certified.",
+                "Native full-body rectangles and occasional Canvas contours isolate neighboring atlas figures; no source pixel cleanup/recolor/crop/rescale is saved. Low-alpha colored RGB fringes use the unmodified PNG alpha."
+              ]
+            }
+          },
+          {
+            "uid": "core__fox",
+            "status": {
+              "uid": "core__fox",
+              "renderer": "png",
+              "coverage": "action-frames",
+              "actions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "jump",
+                "blade",
+                "heavy",
+                "low",
+                "hit",
+                "ko",
+                "attack",
+                "charge",
+                "throw",
+                "optic",
+                "parry",
+                "recover"
+              ],
+              "oppositeActions": [
+                "idle",
+                "walk",
+                "guard",
+                "crouch",
+                "jump",
+                "blade",
+                "heavy",
+                "low",
+                "hit",
+                "ko",
+                "attack",
+                "charge",
+                "throw",
+                "optic",
+                "parry",
+                "recover"
+              ],
+              "states": [
+                "ready"
+              ],
+              "ready": true,
+              "limits": [
+                "1:1universetarget; generated2D recreationacceptedclosest, notoriginalPS1 texture/model/animation extraction, noabsolutefidelitycertification.",
+                "PrimaryKonami artprovidesfinebody/helmetshape; broadorange/navypalettecomesactualPS1game720/750/780/810s, overrides ink-onlypalehighlights.",
+                "Bladecuts, jumpposes, CQCprojection, hit/KO, ascents andstabilization arebalancedversuskeys, notoriginalPS1animation timings.",
+                "The walkkeys aredistinctcontact/passingadaptations; exactrightleftfootalternation andoriginalPS1gaitare notcertified.",
+                "LeftB startup0/6 rotatehead/torsoaway beforeactive1/7 strikesLEFT; KO side/backposes do notalwaysfaceopponent. This isdeclaredadaptedwindup, not originaldirectionextraction.",
+                "LeftC grab/throw6/7 isoriginalPS1 unarmedstate, differenthandchoreography fromright-left mirroredmotion; gameplayprofilethrowunchanged. No tacticalpouch/scabbard wasinvented toexplaininventory.",
+                "Katana primaryrighthand andtwo-handedguard/supportare reviewed; someocclusion andpose seams remain simplified atnativefighting scale.",
+                "Recoveryutility isversusresourcebalancing, originalhasnoverifiedbatteryitemgesture; images showquietposturalstabilization withoutnewdevice.",
+                "Cloak activation8 isOPAQUE reference; engine suppliesactual transparency, notbakedart; no lasers/energyprojectilesadded.",
+                "OriginalPS1 electricdamagesphere visiblyexists1050s but notadded newgameplaypower; finalREX arm-loss/cannonincarnation expresslyexcluded.",
+                "Fullnativevideo148171584bytes retainedlocally; selectedunalteredframes+videoURL/SHA areportablepackageevidence. LPoccasionallycomparesTwinSnakes, selectedreviewedlowpolygonlabframe/HUD areoriginalPS1.",
+                "Sparse low-alpha halos andtightatlasmargins retainedasgenerationnative; integratorperforms Canvascrop/contouronly withoutPNGpixelmutation.",
+                "All six final sources physically viewed; exact source animation/gait and katana-hand choreography are adaptations. Blade remains RIGHT in attacks; throw LEFT group is unarmed original-game state instead of a mirrored opposite sword-hand error.",
+                "Standing source scale is fixed per PNG. Upright references are A0/1 and neutral B2/C11; overhead blades and low jump/KO bounds do not inflate standing scale.",
+                "Body/katana alpha contours isolate native full figures without any image-pixel rewrite."
+              ]
+            }
+          }
+        ],
+        "hudHidden": false
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/independent-p74-team.png",
+        "sha256": "c5f4dd9eda3e79b4c6dc90604a3a39171a6eeeb847e0f05475bcd2d4821c69e9"
+      }
+    },
+    {
+      "id": "real-keyboard-tag",
+      "status": "PASS",
+      "state": {
+        "frame": 236,
+        "active": "core__solid",
+        "tagComplete": 1,
+        "bench": "core__snake"
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/independent-p74-tagged.png",
+        "sha256": "61b2e5967265570547dbd1d445c5bf9f4061950d26cdc9f4be1226d8942ae88b"
+      }
+    },
+    {
+      "id": "real-assistance-button",
+      "status": "PASS",
+      "before": {
+        "meter": 24,
+        "reserveR": 8
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/qa/independent-p74-assist.png",
+        "sha256": "be32853911f914c1646ebb805ce0cff65ac7f51006988de0c49f89c5778048c7"
+      },
+      "after": {
+        "meter": 4,
+        "reserveR": 7,
+        "metrics": {
+          "tagStart": 1,
+          "tagComplete": 1,
+          "start": 5,
+          "activate": 5,
+          "projectile": 5,
+          "damage": 5,
+          "assistStart": 1,
+          "drowsy": 1,
+          "assistEnd": 1
+        }
+      }
+    }
+  ],
+  "qualification": "Actual v055 native selection/settings/stage flow and engine, with real mouse/keyboard events. No HP, meter, resources or phases changed in JavaScript. Poses and mechanics remain existing authored CQC adaptations. Five completed real runtime cases. A subsequent optional replay-buffer probe could not access the private closure; it is recorded separately and no independent browser replay claim is made.",
+  "errors": [],
+  "network": []
+}

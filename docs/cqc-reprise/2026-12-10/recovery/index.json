@@ -1,0 +1,62 @@
+{
+  "schema": "cqc.reconciliation-recovery/1",
+  "files": [
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/link-shell.py",
+      "sha256": "d79dbf2abb9a374891f88c5e3a924dd8cbe6326f3410c5117d3bbce4ce165cd7",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/reconcile-manifest.mjs",
+      "sha256": "8bf2f207b598ef9368e5084190306f484ae9a1e5bffad4645dc7bccfc4b282dc",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/prepare-linked-build.py",
+      "sha256": "0c939c7279d54ec208de1f6472829d03aae9e4c578c51a0cc750c4271d2c2bcf",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/build-local.mjs",
+      "sha256": "d9539a48e5c5177074a6d2bddaab61baad9a9768cbc0c2ab96702571c4589372",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/derive-web-manifest.mjs",
+      "sha256": "fa88f54d80e0f9bee311e8f74ed5eb24a1d8c3dfed3477c0f3860c7e21ad8ad6",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/tools/build-pw-registration.py",
+      "sha256": "5d2bb3683ce9cfcda93d85a0740ad82b30bb7950c7ac183b010b0f9f7b5cb2c3",
+      "kind": "session-tool-requires-root-path-adaptation"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/snapshots/baseline-runtime-manifest.json.gz",
+      "sha256": "00c6a46df82ba15ad52d5935c042088569446595e8e4835ef317da70b9f8036e",
+      "uncompressedSHA256": "6342e76bc44a6526f1cd37732dfd7aeaa7e2189a9c0644cd5774a8b44b0848fb",
+      "kind": "source-snapshot"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/snapshots/new-admissions.json.gz",
+      "sha256": "71e14ee23c026edad676c730c9e325b1987e1adfb082104df39e9a20d921931c",
+      "uncompressedSHA256": "0ef1b43a355408835942fc0b5b6cc498981dd35be5a60cf5f46d45c00bb11120",
+      "kind": "source-snapshot"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/snapshots/final-default-runtime.json.gz",
+      "sha256": "fc34a6c5435d5e93c0132e8cd2d10b6af7492adfdf1d01d1cca9626e9c66d9ff",
+      "uncompressedSHA256": "c2ab65dcd8625d86cadfbe64151a7ab485a411c36e466dc49b0f62faa0e7c8fb",
+      "kind": "source-snapshot"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/recovery/snapshots/final-optin-runtime.json.gz",
+      "sha256": "74c5d21a8624bbf0be120c570d77227f013cb2c9dae3585c3953e688039201ea",
+      "uncompressedSHA256": "103887ca48807747bb27193fa6d98f23b2dc548daf25aaafef5baa172d4bc9a2",
+      "kind": "source-snapshot"
+    }
+  ],
+  "currentRuntimeOptions": 523,
+  "optInRuntimeOptions": 530,
+  "policy": "All current native art is kept in public/cqc and historical superseded PW outputs in thePW evidence folder. Session tools keep their original root assumptions and must be adapted before reuse. No authentication material or browser profile is included."
+}

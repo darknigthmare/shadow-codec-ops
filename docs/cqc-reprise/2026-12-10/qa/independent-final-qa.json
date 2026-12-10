@@ -1,0 +1,79 @@
+{
+  "schema": "cqc.reconnection-independent-final-qa/1",
+  "status": "PASS",
+  "date": "2026-12-10",
+  "scope": "Independent integration QA of source tree; no source/HTML mutation, no commit/push/deploy.",
+  "verified": {
+    "shellRoutes": 8,
+    "viewports": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "atlasEntries": 109,
+    "historicWardrobeEntries": 3369,
+    "historicWardrobeAutomaticCombatAdmissions": 0,
+    "wardrobePagingRenderStates": 10,
+    "wardrobeNativeCardsPerState": 16,
+    "pwPairs": 6,
+    "pwDirectionalViews": 12,
+    "pwTwoSlotSelectionCases": 12,
+    "pwRealVersusCombatsWithMovement": 6,
+    "pwRealCoreCombats": 1,
+    "pwStature": 230,
+    "veilbreakNewArtAssets": 8,
+    "veilbreakNewAssetsActuallyDrawnByExistingMoves": 5,
+    "independentP74RealCases": 5,
+    "standardProfiles": 380,
+    "standardCostumePairs": 523,
+    "optinProfiles": 381,
+    "optinCostumePairs": 530
+  },
+  "physicalScreenshotChecks": [
+    "pw-select-versus-pw-jungle-fatigues-water.png",
+    "pw-combat-versus-pw-jungle-fatigues-water.png",
+    "pw-combat-core-pw-jungle-fatigues-water.png",
+    "veilbreak-native-runtime-vb_prop_floor_clamp.png",
+    "shell-atlas63-390.png",
+    "independent-p74-team.png",
+    "wardrobe-render-retest-390.png"
+  ],
+  "qualifications": [
+    "Art is accepted closest native2.5D adaptation using cited primary references; absolute1:1, native4K/UHD and full new animation are not certified. New PWdelivery is one static pose per direction.",
+    "Three VEILBREAK concepts (ceramic plate, ceramic shard, stun bolt) are gallery assets only; five existing move bindings actually draw new PNGs. Three repeated model refusals (PDW round, drone capsule, piledriver head) remain asset:null.",
+    "The isolated wardrobe QA profile bypassed the environment proxy certificate trust fault. Application PNGSHA256 verification remained active; production TLS configuration was unchanged.",
+    "Independent live duel/team/tag/assistance passed. An extra private-closure replay buffer probe could not run playback; browser replay is not independently certified here. Deterministic replay assertions are separate peer Node evidence.",
+    "Normal VEILBREAK campaign/boss launch and mobile P74 HUD have separate producer browser evidence, not newly attributed to this independent pass.",
+    "Early navigation captures were replaced after explicit paint waits and fresh navigation; initial observations remain labelled superseded."
+  ],
+  "sourceSha256": {
+    "public/cqc/index.html": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+    "public/cqc/modules/core-v032.html": "6a16982de7f462b3f75285b7eda03e5cb36b32c40e9f65adf536341ec5b14f31",
+    "public/cqc/modules/unified-versus-v055.html": "ef56c501fdf2f9cbdbd2dcc4214b1230b3b3d3ae7e9acae560e9ad7ea68dd171",
+    "public/cqc/src/cqc-reconciled-static-costumes-20261210.js": "397606112376cd4187e57451611d9a63b7486b613c555e227131574adccaa41c",
+    "public/cqc/data/veilbreak-content.json": "bbbc0e9b844eaed674ec0bfcd564a8dc8396c3fe7edeeae73b2d97b1d424d352"
+  },
+  "evidence": {
+    "shell-routes-final.json": "3a43140bddc5a681ed03748c1f332b59c61d01088379bf2bd6325d07cc5d06c1",
+    "shell-routes-final-navigation.json": "649db757768bdbcc6c41fc3b593de4c4a03f944970fdf3293e14ce5b432c2a70",
+    "wardrobe-image-retest.json": "33a96f61a8edab594df9ae9a0a85f91ed8b9b21deacc8951a8596e4024474a89",
+    "pw-art-review.json": "b5cc71b00788260c314eb1e71a416a8a0411550576111b3c9d0051b6d445f32c",
+    "pw-runtime.json": "2d63dbbdeabd71860b21e9709b250e853e85b93b9082afe7a70e891936698e36",
+    "veilbreak-art-review.json": "8cbd5ad9087a795ec29ec2f9bc0a0c41f99334d47e1f4270d644083f5ecef320",
+    "veilbreak-runtime-art.json": "e3070ede6bd4ae43c38c05db69edad9439faaa324117a2cb09b89872ab956a78",
+    "independent-p74-v055.json": "1d386a607aad5f1551462b6737eea7f6007e2c77f28a0d440d4893a562f103fc",
+    "independent-replay-probe.json": "5f806b0fa7cc7b28fb88563bdd1de3055b99e37040aaba24f5505e2d8ae1a311",
+    "final-default-runtime.json": "c2ab65dcd8625d86cadfbe64151a7ab485a411c36e466dc49b0f62faa0e7c8fb",
+    "final-optin-runtime.json": "103887ca48807747bb27193fa6d98f23b2dc548daf25aaafef5baa172d4bc9a2"
+  },
+  "peerEvidence": [
+    "../world/p74-runtime/",
+    "../world/browser-evidence/portal-report.json",
+    "code-review.json"
+  ]
+}

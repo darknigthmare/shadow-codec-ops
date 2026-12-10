@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CQC — Vestiaire d’archives</title>
+<link rel="stylesheet" href="../src/cqc-reconciled-static-costumes-20261210.css">
+</head>
+<body data-costume-archive-viewer>
+<main class="archive-shell">
+  <header class="archive-heading"><div><div class="archive-kicker">Réseau d’opérations</div><h1>Vestiaire d’archives</h1></div><a id="archive-command" href="../index.html">Retour au commandement</a></header>
+  <p class="archive-intro">Consulte les dessins des tenues, de leurs silhouettes d’origine aux créations CQC. Chaque dossier conserve son incarnation et son état de relecture.</p>
+  <form class="archive-filters" onsubmit="return false">
+    <label>Rechercher un dossier<input id="archive-query" type="search" placeholder="Personnage, tenue ou époque" autocomplete="off"></label>
+    <label>État du dossier<select id="archive-status"><option value="">Tous les états</option></select></label>
+    <label>Origine de la tenue<select id="archive-origin"><option value="">Toutes les origines</option></select></label>
+    <label>Famille de tenue<select id="archive-family"><option value="">Toutes les familles</option></select></label>
+  </form>
+  <p id="archive-summary" class="archive-summary" aria-live="polite"></p>
+  <p id="archive-loading" class="archive-loading" role="status">Ouverture du vestiaire d’archives…</p><button id="archive-retry" type="button" hidden>Réessayer l’ouverture</button>
+  <section id="archive-grid" class="archive-grid" aria-label="Dessins des tenues"></section>
+  <nav class="archive-pagination" aria-label="Pages du vestiaire"><button id="archive-previous" type="button" disabled>Précédent</button><span id="archive-page" aria-live="polite"></span><button id="archive-next" type="button" disabled>Suivant</button></nav>
+  <p class="archive-note">Ces dossiers conservent une vue vers la droite. La vue opposée, les détails encore à relire et les mouvements restent à compléter pour préparer les tenues au duel. Les réserves de chaque dossier restent visibles.</p>
+</main>
+<dialog id="archive-detail" class="archive-dialog" aria-labelledby="archive-detail-name"><header><h2 id="archive-detail-name"></h2><button id="archive-detail-close" type="button">Fermer</button></header><div class="archive-detail-layout"><canvas id="archive-detail-canvas" class="archive-detail-canvas"></canvas><div class="archive-detail-copy"><p id="archive-detail-era"></p><p id="archive-detail-status"></p><p id="archive-detail-note"></p><h3>Références conservées</h3><div id="archive-detail-sources" class="archive-detail-sources"></div></div></div></dialog>
+<script src="../src/cqc-reconciled-static-costumes-20261210.js"></script>
+</body>
+</html>

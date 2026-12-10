@@ -1,0 +1,147 @@
+{
+  "schema": "cqc.pw-opposite-generation-ledger/1",
+  "date": "2026-12-10",
+  "requests": 13,
+  "nativeProducedOutputs": 10,
+  "currentLeftDrawings": 6,
+  "modelRefusalEvents": 3,
+  "unresolvedModelRefusals": 0,
+  "qualitySupersededOutputs": 4,
+  "events": [
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--tuxedo",
+      "status": "produced",
+      "sourceName": "exec-7e5e4025-29a7-4db9-909a-acfdf2b90f30.png",
+      "sha256": "1ab9533ebd00a8016ddf4cd8f6ae3e2fbd76863af25ac3ca66b2aa023f300c82",
+      "bytes": 1443347,
+      "current": true
+    },
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--sneaking-suit",
+      "status": "produced",
+      "sourceName": "exec-0c60ece8-8f3c-4094-bade-069903791b1d.png",
+      "sha256": "48a00a3ffa4ed0f20004294e1156f81225348e01a3137cb40eecefb78172ae6b",
+      "bytes": 1699744,
+      "current": true
+    },
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--jungle-fatigues-navy-blue",
+      "status": "refused",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID b75b1f75-c9cc-452d-94e9-5e520194f1e8.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "requestID": "b75b1f75-c9cc-452d-94e9-5e520194f1e8",
+      "type": "moderation-output-other",
+      "resolvedBySHA256": "43455bf0de251646b71213ba2dc712e2dabd451199ca441e02b6cba40ffa4d0f",
+      "unresolved": false
+    },
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--jungle-fatigues-red",
+      "status": "produced",
+      "sourceName": "exec-f45dd329-07fb-4085-8a2a-9a250bacb32f.png",
+      "sha256": "2aefed941eec8d4ff76a0f329efb5a5d1d83f7a3e91dbecbbc9c704e2e8d5ddb",
+      "bytes": 1796851,
+      "current": false,
+      "historicalFile": "docs/cqc-reprise/2026-12-10/pw-official/historical-outputs/exec-f45dd329-07fb-4085-8a2a-9a250bacb32f.png",
+      "qualityDisposition": "superseded-not-admitted"
+    },
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--jungle-fatigues-green",
+      "status": "refused",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID a21e996d-7cd7-48d1-aee1-da05f46b1fca.\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"output\\\",\\n      \\\"categories\\\": [\\n        \\\"other\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "requestID": "a21e996d-7cd7-48d1-aee1-da05f46b1fca",
+      "type": "moderation-output-other",
+      "resolvedBySHA256": "2f4586a2b9e47e78afa3c67c63c6daa258c7cbb2d18c0eb9382de94a06f65298",
+      "unresolved": false
+    },
+    {
+      "wave": "generation-results-first.json",
+      "id": "official--jungle-fatigues-water",
+      "status": "produced",
+      "sourceName": "exec-aeefc1d8-b5d8-4137-9a94-f84620bfd590.png",
+      "sha256": "1c34730848a1070f11db591056603ebf73c99639a793d49ead44e7e124c2c9e5",
+      "bytes": 1052280,
+      "current": false,
+      "historicalFile": "docs/cqc-reprise/2026-12-10/pw-official/historical-outputs/exec-aeefc1d8-b5d8-4137-9a94-f84620bfd590.png",
+      "qualityDisposition": "superseded-not-admitted"
+    },
+    {
+      "wave": "generation-results-wave2.json",
+      "id": "official--jungle-fatigues-navy-blue",
+      "status": "produced",
+      "sourceName": "exec-6b25a76f-eab2-4ccb-bc2b-09bdd95e2d6d.png",
+      "sha256": "6b8200e7af80d114393c1fcb92603efe7b5fc1c7fc6615a0b4f14842ee81a16c",
+      "bytes": 1720035,
+      "current": false,
+      "historicalFile": "docs/cqc-reprise/2026-12-10/pw-official/historical-outputs/exec-6b25a76f-eab2-4ccb-bc2b-09bdd95e2d6d.png",
+      "qualityDisposition": "superseded-not-admitted"
+    },
+    {
+      "wave": "generation-results-wave2.json",
+      "id": "official--jungle-fatigues-red",
+      "status": "refused",
+      "error": "image generation failed: http 400 Bad Request: Some(\"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID c1b915be-2573-45d6-b467-c88b1cff4193. safety_violations=[violence].\\\",\\n    \\\"type\\\": \\\"image_generation_user_error\\\",\\n    \\\"param\\\": null,\\n    \\\"code\\\": \\\"moderation_blocked\\\",\\n    \\\"moderation_details\\\": {\\n      \\\"moderation_stage\\\": \\\"input\\\",\\n      \\\"categories\\\": [\\n        \\\"violence\\\"\\n      ]\\n    }\\n  }\\n}\")",
+      "requestID": "c1b915be-2573-45d6-b467-c88b1cff4193",
+      "type": "moderation-input-violence",
+      "resolvedBySHA256": "af05735684f6b51af2511e330d816b371745cd6b75263c5d00c7992f37ce432c",
+      "unresolved": false
+    },
+    {
+      "wave": "generation-results-wave2.json",
+      "id": "official--jungle-fatigues-green",
+      "status": "produced",
+      "sourceName": "exec-552fea5c-bc93-4889-bb13-c10d571cf1c6.png",
+      "sha256": "28e1971b521dc03e8fe3b1af211e2ef1ed2bde8f5ea7d19b8fff4d2bb0b174fe",
+      "bytes": 1699450,
+      "current": false,
+      "historicalFile": "docs/cqc-reprise/2026-12-10/pw-official/historical-outputs/exec-552fea5c-bc93-4889-bb13-c10d571cf1c6.png",
+      "qualityDisposition": "superseded-not-admitted"
+    },
+    {
+      "wave": "generation-results-wave2.json",
+      "id": "official--jungle-fatigues-water",
+      "status": "produced",
+      "sourceName": "exec-2106bd6d-fa7c-472b-8fac-0ed097e6b286.png",
+      "sha256": "16310a5c27ebb06c7a59409c9e213392351f1568304e134e0179ff61b350e8fa",
+      "bytes": 1102708,
+      "current": true
+    },
+    {
+      "wave": "generation-results-wave3.json",
+      "id": "official--jungle-fatigues-navy-blue",
+      "status": "produced",
+      "sourceName": "exec-39c4d0a5-9c20-4f5d-afed-ba36258033b4.png",
+      "sha256": "43455bf0de251646b71213ba2dc712e2dabd451199ca441e02b6cba40ffa4d0f",
+      "bytes": 1009755,
+      "current": true
+    },
+    {
+      "wave": "generation-results-wave3.json",
+      "id": "official--jungle-fatigues-red",
+      "status": "produced",
+      "sourceName": "exec-dfc8e420-f83a-4a01-9317-1bbff89e5d67.png",
+      "sha256": "af05735684f6b51af2511e330d816b371745cd6b75263c5d00c7992f37ce432c",
+      "bytes": 1073057,
+      "current": true
+    },
+    {
+      "wave": "generation-results-wave3.json",
+      "id": "official--jungle-fatigues-green",
+      "status": "produced",
+      "sourceName": "exec-694869dd-623c-42e7-ae95-94504fa55a29.png",
+      "sha256": "2f4586a2b9e47e78afa3c67c63c6daa258c7cbb2d18c0eb9382de94a06f65298",
+      "bytes": 1056507,
+      "current": true
+    }
+  ],
+  "scope": "NewLEFT-only poses for6original2010PSP official BigBossPWcostumes. ExistingRIGHTdrawings recovered unchanged. No animation sets, resampling, pixel filters or native4K claim.",
+  "status": "frozen-all-six-current-lefts-independently-validated",
+  "independentReview": {
+    "file": "docs/cqc-reprise/2026-12-10/qa/pw-art-review.json",
+    "sha256": "b5cc71b00788260c314eb1e71a416a8a0411550576111b3c9d0051b6d445f32c",
+    "status": "PASS"
+  }
+}

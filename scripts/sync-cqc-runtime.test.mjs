@@ -42,6 +42,28 @@ afterEach(async () => {
 });
 
 describe('local CQC runtime distribution', () => {
+  it('links only the optional archive pages actually supplied by a standalone bundle', async () => {
+    const { source, destination } = await fixture();
+    await writeFile(path.join(source, 'modules/source-atlas-v063.html'), '<main>Reconnaissance</main>');
+    const manifest = await syncRuntime(source, destination);
+    const workshop = await readFile(path.join(destination, 'modules/atelier-v056.html'), 'utf8');
+    expect(workshop).toContain('source-atlas-v063.html');
+    expect(workshop).not.toContain('costume-archives-v074.html');
+    expect(workshop).not.toContain('classified-archives-p71.html');
+    expect(manifest.files.some((entry) => entry.path === 'modules/source-atlas-v063.html')).toBe(true);
+    await expect(verifyRuntime(destination)).resolves.toEqual(manifest);
+  });
+
+  it('retains the original workshop navigation for an older bundle without optional archives', async () => {
+    const { source, destination } = await fixture();
+    await syncRuntime(source, destination);
+    const workshop = await readFile(path.join(destination, 'modules/atelier-v056.html'), 'utf8');
+    expect(workshop).toContain('chronicles-v056.html');
+    expect(workshop).toContain('unified-versus-v055.html');
+    expect(workshop).not.toContain('source-atlas-v063.html');
+    await expect(verifyRuntime(destination)).resolves.toBeTruthy();
+  });
+
   it('preserves reachable PNG originals, dynamic atlas filenames and nested game routes, excluding work archives', async () => {
     const { source, destination } = await fixture();
     const manifest = await syncRuntime(source, destination);

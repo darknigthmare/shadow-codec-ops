@@ -1,0 +1,82 @@
+{
+  "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model game captures reproduced by Samurai Gamers in 2023; exact playback hardware not independently certified",
+  "captures": [
+    {
+      "url": "https://samurai-gamers.com/wp-content/uploads/2023/08/Metal-Gear-Solid-MGS-Sniper-Wolf-Boss-Guide-2-MGS1.jpg",
+      "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/first-wolf/wolf-boss.jpg",
+      "sha256": "3d75f4c554a488f12d0fa8eddb960b3ddb24d3ed41056c9eb2ddc881095efcae",
+      "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model game captures reproduced by Samurai Gamers in 2023; exact playback hardware not independently certified",
+      "source": "Samurai Gamers, first Sniper Wolf boss guide, original PS1-model scoped view of the upper gallery; used for gallery mesh, steel supports, pipes and jade lighting.",
+      "sourceType": "original_game_capture",
+      "viewed": true,
+      "exactHardwareCertified": false
+    },
+    {
+      "url": "https://samurai-gamers.com/wp-content/uploads/2023/08/Metal-Gear-Solid-MGS-Underground-Passage-Medical-Room-Walkthrough-2-MGS1.jpg",
+      "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/first-wolf/wolf-meryl.jpg",
+      "sha256": "a0f367fa2bbec8c692383fde84a2f6a6dc21afc9d8742ef643bc8a956156d8d9",
+      "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model game captures reproduced by Samurai Gamers in 2023; exact playback hardware not independently certified",
+      "source": "Samurai Gamers, Underground Passage walkthrough, original PS1-model top-down capture; used for floor slabs and muted green bunker palette.",
+      "sourceType": "original_game_capture",
+      "viewed": true,
+      "exactHardwareCertified": false
+    }
+  ],
+  "geometry": {
+    "url": "https://vgmaps.com/Atlas/PSX/MetalGearSolid-Cave&UndergroundPassage.png",
+    "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/first-wolf/passage-geometry.png",
+    "sha256": "02363b921df3194c4eb673814ab8f59e91857e27d7cc30518170fa974e4af2a9",
+    "source": "VGCartography via Video Game Atlas, annotated secondary reconstruction from the original1998PS1 game geometry, not official art.",
+    "type": "secondary_extracted_game_geometry",
+    "viewed": true,
+    "studyCrop": {
+      "file": "docs/cqc-reprise/2026-12-03/lot3/references/stages/first-wolf/wolf-gallery-study.png",
+      "sha256": "789027e49252d9616ef923fb2da73ec841a31dc76c5b52b10ae25e4f231c4c8b",
+      "sourcePixelBounds": [
+        235,
+        1045,
+        860,
+        1390
+      ],
+      "purpose": "Non-destructive reference inspection/input crop only; original map retained unchanged."
+    }
+  },
+  "review": {
+    "status": "accepted_closest",
+    "absolute1to1Certified": false,
+    "fidelity": "closest_supported",
+    "notes": "Preserved the first Wolf indoor Underground Passage identity: jade-green damp concrete bunker, elevated frontal gallery and square wire-mesh rail, squared riveted steel supports, X-braced rear panels, ceiling pipes, right-hand stairs to the gallery, small left barrel and floor-edge drainage grates. Actual scoped and overhead original-model captures were compared with the saved secondary geometry reconstruction. The original encounter is viewed along a long narrow three-dimensional passage; this CQC stage projects the north gallery into a lateral combat lane. Corridor length, column spacing, hidden surfaces, wider flat foreground and faint dust animation are authored adaptations. The cropped top ceiling is outside the combat composition. No Wolf, Snake, Meryl, scope UI or laser is painted into the background. This arena does not by itself implement the original sniper boss logic. Three independently drawn native1672x941PNG planes, unchanged source pixels, bounded source crops and preserved aspect ratios. Floor registration y568, plain ground overscan2000 and architecture overscan1520 cover camera +/-220 at zoom0.9..1.15 without repeating architecture; foreground clipped below609 with placement starting620. Native images are not UHD4K. Full game-route and combat QA remains pending parent integration.",
+    "reviewer": "2026-12-03 lot3_stages comparison of original-model captures, geometry study and independently drawn planes; parent route QA pending",
+    "runtimeIntegrationValidated": false
+  },
+  "generation": "ImageGen original drawing; maximum available native1672x941 per-plane; original generation files retained unchanged; no upscale/pixel editing.",
+  "imagePlanes": [
+    {
+      "file": "assets/lot3-20261203/stages/first-wolf/architecture.png",
+      "bytes": 2511587,
+      "sha256": "32753af355384966fc76858f2f8c38a140c08d2b4bf2edc9f4521d9a94e62337",
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "assets/lot3-20261203/stages/first-wolf/foreground.png",
+      "bytes": 413927,
+      "sha256": "4e82a7fff9d579815b90702d704b405d5ba04a1cefc2d58bd9a70b3c85f2672c",
+      "dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "file": "assets/lot3-20261203/stages/first-wolf/ground.png",
+      "bytes": 608119,
+      "sha256": "3d68562183145bbfb076fa34495b05a5fd51c001dff6fa87ad258b434ebddf86",
+      "dimensions": [
+        1672,
+        941
+      ]
+    }
+  ]
+}

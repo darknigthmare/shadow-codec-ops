@@ -1,0 +1,72 @@
+{
+  "schema": "cqc.static-costume-archive-browser/1",
+  "status": "PASS",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "initial": {
+        "cards": 16,
+        "ready": 16,
+        "overflow": false,
+        "text": "Ouverture du vestiaire d’archives…"
+      },
+      "dialog": {
+        "title": "BIG BOSS — PEACE WALKER — Jungle Fatigues — Navy Blue",
+        "status": "À vérifier · vue droite",
+        "sources": 9,
+        "overflow": false,
+        "combatAdded": 0
+      },
+      "missing": {
+        "label": "Source à compléter",
+        "drawn": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "cards": 16,
+        "ready": 16,
+        "overflow": false,
+        "text": "Ouverture du vestiaire d’archives…"
+      },
+      "dialog": {
+        "title": "BIG BOSS — PEACE WALKER — Jungle Fatigues — Navy Blue",
+        "status": "À vérifier · vue droite",
+        "sources": 9,
+        "overflow": false,
+        "combatAdded": 0
+      },
+      "missing": {
+        "label": "Source à compléter",
+        "drawn": 0
+      },
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "failed": [],
+  "http": [],
+  "qualification": "Actual historical wardrobe opened on desktop1440 and mobile390; PWNavyBlue native sheet passedSHA verification, detail dialog and filters worked, no horizontal overflow. Dedicated Cloud headless browser used certificate-error bypass for its untrusted proxyCA only; applicationTLS was unchanged and contentSHA verification remained active. Catalogues remain one-direction evidence and do not register combat costumes.",
+  "screenshots": [
+    {
+      "file": "docs/cqc-reprise/2026-12-10/costumes/qa/archive-missing-1440.png",
+      "sha256": "b80d7cc10965c145bf7f24d298d246ad624e14c08b780d3e7d53bd64d67a2259"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/costumes/qa/archive-missing-390.png",
+      "sha256": "78eb15a09cd3083b9f9fd88b887364c9cccb2f760bbf50f576c2afc72a35873c"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/costumes/qa/archive-pw-detail-1440.png",
+      "sha256": "e80a69ac1e8f380ec2f02c85ed1e1cf713c73c79e0a93f1c98e537bab1c9124d"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/costumes/qa/archive-pw-detail-390.png",
+      "sha256": "9004881cb647036e3934a797a538211956579c8090b9b19c13c6b60e721d4235"
+    }
+  ]
+}

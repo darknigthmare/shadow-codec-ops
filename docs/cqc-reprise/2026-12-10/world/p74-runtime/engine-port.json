@@ -1,0 +1,60 @@
+{
+  "schema": "cqc.p74-current-engine-port/1",
+  "status": "PASS",
+  "legacySourceCommit": "c7e053d23055b65456700aba4abd68070d2c6077",
+  "baselineEngineGitBlob": "332acb3034433f5bbecc9a9126156f0b7da2e4a4",
+  "nodeTests": 21,
+  "inlineScriptSyntaxBlocks": 6,
+  "desktopBrowserCases": 5,
+  "mobileBrowserCases": 2,
+  "sourceSHA256": {
+    "public/cqc/src/cqc-pass8-combat-engine.js": "4afc480bda3dfdc38517e6598c775ce67def6486758e460986e578af84b1f17a",
+    "public/cqc/src/cqc-p74-tag-team.js": "053f4b8fdf6328a41bdcc659f3bc7ab4b4fe70f731ebb26e5909bb6f254afd7b",
+    "public/cqc/src/cqc-p74-team-controls.js": "500680514906adfafc1da22e4a12d340692df16ba8d7ec0cc8921ab3281178ae",
+    "public/cqc/modules/unified-versus-v055.html": "9004d957382a8e284296ef0b4a277771e8a7ec78ee8ae179b0cb746b194e6bb3",
+    "scripts/test-cqc-p74-tag-team.mjs": "296225e606224ad6cd335248cef12427ea1e7a5cce4e57ba013d137f37c3e216",
+    "scripts/fixtures/cqc-p72-duel-engine.js": "089f70f93b738f1c3f8dc62f393c7a6ea8b1765c8da37698daf31eda3449babd"
+  },
+  "preservation": {
+    "allPriorV055ScriptIncludesRetained": true,
+    "newIncludes": [
+      "../src/cqc-p74-tag-team.js",
+      "../src/cqc-p74-team-controls.js"
+    ],
+    "canonicalAndOriginalRostersUnchanged": true,
+    "sharedWardrobeAPIUnchanged": true,
+    "HPPhaseMeterMutationsInBrowserTests": false
+  },
+  "adjustments": [
+    "Team targeting is bypassed entirely in ordinary duels, including simultaneous projectile KOs and explosions.",
+    "2v2 controls live in the existing gear dialog; cancel/close restores the previous team selection.",
+    "Two-slot native wardrobe API is called for the two leads and two reserves under separate cancellation owners; all four are retained with the original lead UI slot ordering.",
+    "Team keyboard shortcuts are admitted only for actual team matches.",
+    "Member identity follows projectiles, sprite presentation and replay data through a tag.",
+    "Mobile canvas clears the responsive HUD, reserves HUD and existing touch controls; native16:9 rendering remains letterboxed."
+  ],
+  "physicalVisualReview": [
+    "p74-current-assist.png",
+    "p74-current-tagged.png",
+    "p74-mobile-settings.png",
+    "p74-mobile-tagged.png"
+  ],
+  "browserReports": [
+    "p74-current-v055.json",
+    "p74-current-mobile.json"
+  ],
+  "reproduce": {
+    "node": "node --test scripts/test-cqc-p74-tag-team.mjs",
+    "browserScripts": [
+      "tools/runtime-team.mjs",
+      "tools/runtime-mobile.mjs"
+    ],
+    "requirements": "Node24, an existing source HTTP server and a separate headless Chrome CDP endpoint. Run from repository root; CQC_ORIGIN/CQC_CDP_ORIGIN override8339/9334 defaults."
+  },
+  "limits": [
+    "Timings and team mechanics are authored CQC rules, not canonical MetalGear frame data.",
+    "This port adds no new character art, animation sets, canonical outfits, stages or giant-boss rigs.",
+    "Existing MGS1 character art retains its previously authored illustration style; no UHD or absolute1:1 claim.",
+    "This receipt predates any later costume-registry include added by root; actor and control logic must remain unchanged or be revalidated."
+  ]
+}
