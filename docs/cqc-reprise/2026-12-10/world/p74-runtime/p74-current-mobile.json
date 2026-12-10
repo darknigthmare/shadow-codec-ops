@@ -1,0 +1,155 @@
+{
+  "schema": "cqc.p74-real-v055-mobile/1",
+  "status": "PASS",
+  "width": 390,
+  "height": 844,
+  "cases": [
+    {
+      "id": "gear-team-settings-fit-mobile",
+      "status": "PASS",
+      "settings": {
+        "bodyOverflow": false,
+        "dialogOverflow": false,
+        "teamBounds": {
+          "x": 36,
+          "y": 476.5,
+          "width": 318,
+          "height": 196,
+          "top": 476.5,
+          "right": 354,
+          "bottom": 672.5,
+          "left": 36
+        }
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/world/p74-runtime/p74-mobile-settings.png",
+        "sha256": "33fed9e41fa4581aa06c84d519236fd66cd6044f5080b0fd489d22f63f295ba4"
+      }
+    },
+    {
+      "id": "four-native-fighters-and-real-mobile-tag-button",
+      "status": "PASS",
+      "before": {
+        "frame": 153,
+        "active": "core__snake",
+        "teams": [
+          [
+            "core__snake",
+            "core__solid"
+          ],
+          [
+            "core__boss",
+            "core__fox"
+          ]
+        ],
+        "overflow": false,
+        "hud": {
+          "x": 0,
+          "y": 654,
+          "width": 390,
+          "height": 88,
+          "top": 654,
+          "right": 390,
+          "bottom": 742,
+          "left": 0
+        },
+        "canvas": {
+          "x": 0,
+          "y": 300.3125,
+          "width": 390,
+          "height": 219.375,
+          "top": 300.3125,
+          "right": 390,
+          "bottom": 519.6875,
+          "left": 0
+        },
+        "activeHud": {
+          "x": 0,
+          "y": 46,
+          "width": 390,
+          "height": 120,
+          "top": 46,
+          "right": 390,
+          "bottom": 166,
+          "left": 0
+        },
+        "touch": {
+          "x": 0,
+          "y": 742,
+          "width": 390,
+          "height": 102,
+          "top": 742,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "buttons": [
+          {
+            "label": "RELAIS · B",
+            "rect": {
+              "x": 5,
+              "y": 690.25,
+              "width": 92.25,
+              "height": 44,
+              "top": 690.25,
+              "right": 97.25,
+              "bottom": 734.25,
+              "left": 5
+            }
+          },
+          {
+            "label": "ASSIST · V",
+            "rect": {
+              "x": 100.25,
+              "y": 690.25,
+              "width": 92.25,
+              "height": 44,
+              "top": 690.25,
+              "right": 192.5,
+              "bottom": 734.25,
+              "left": 100.25
+            }
+          },
+          {
+            "label": "RELAIS · C",
+            "rect": {
+              "x": 197.5,
+              "y": 690.25,
+              "width": 92.25,
+              "height": 44,
+              "top": 690.25,
+              "right": 289.75,
+              "bottom": 734.25,
+              "left": 197.5
+            }
+          },
+          {
+            "label": "ASSIST · X",
+            "rect": {
+              "x": 292.75,
+              "y": 690.25,
+              "width": 92.25,
+              "height": 44,
+              "top": 690.25,
+              "right": 385,
+              "bottom": 734.25,
+              "left": 292.75
+            }
+          }
+        ]
+      },
+      "after": {
+        "frame": 190,
+        "active": "core__solid",
+        "tagComplete": 1,
+        "bodyOverflow": false
+      },
+      "screenshot": {
+        "file": "docs/cqc-reprise/2026-12-10/world/p74-runtime/p74-mobile-tagged.png",
+        "sha256": "a9f70cd4fb8cc20b82236a2f6f360a0788d1acf78c93fa2a86e184b3e594899f"
+      }
+    }
+  ],
+  "runtimeErrors": [],
+  "networkErrors": []
+}

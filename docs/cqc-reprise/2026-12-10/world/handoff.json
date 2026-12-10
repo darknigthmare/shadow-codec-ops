@@ -1,0 +1,87 @@
+{
+  "schema": "cqc.orphan-world-routes-recovery/1",
+  "status": "files-restored-awaiting-parent-final-runtime-QA",
+  "sourceCommit": "c7e053d23055b65456700aba4abd68070d2c6077",
+  "noGlobalMergeOfOldBranch": true,
+  "atlas": {
+    "route": "modules/source-atlas-v063.html",
+    "data": "data/cqc-p63-source-atlas.json",
+    "sources": 109,
+    "canonicalCombatAdmissions": 0,
+    "rasterBytes": 160120349,
+    "nativeSHAAndDimensionsVerified": true,
+    "fixedSourcesOnly": true
+  },
+  "classifiedArchives": {
+    "route": "modules/classified-archives-p71.html",
+    "textDossiers": 3,
+    "progressionOnlyLocal": true,
+    "existingFightersCostumesStagesRestricted": false
+  },
+  "veilbreak": {
+    "route": "originals/veilbreak/index.html",
+    "battle": "originals/veilbreak/battle.html",
+    "canonical": false,
+    "optIn": true,
+    "profiles": 50,
+    "fighters": 10,
+    "stages": 20,
+    "campaignEncounters": 40,
+    "originalPNGs": 107,
+    "newArsenalPNGs": 8,
+    "unresolvedProviderRefusals": 3,
+    "otherActorStageCampaignVFXListsUnchanged": true,
+    "contentSHA256": "bbbc0e9b844eaed674ec0bfcd564a8dc8396c3fe7edeeae73b2d97b1d424d352",
+    "newCombatMoveLinkedAssetIds": [
+      "vb_prop_floor_clamp",
+      "vb_proj_precision_round",
+      "vb_proj_cordon_grenade",
+      "vb_proj_demining_charge",
+      "vb_proj_coupling_charge"
+    ],
+    "newConceptOnlyAssetIds": [
+      "vb_prop_ceramic_plate",
+      "vb_proj_ceramic_shard",
+      "vb_proj_stun_bolt"
+    ]
+  },
+  "tests": {
+    "atlasAndP71": {
+      "tests": 52,
+      "status": "PASS"
+    },
+    "veilbreakPure": {
+      "tests": 25,
+      "status": "PASS",
+      "embeddedCoreCommands": 500,
+      "finiteStateChecks": 104516
+    },
+    "newArsenal": {
+      "tests": 4,
+      "status": "PASS"
+    },
+    "portalBrowser": {
+      "checks": 11,
+      "status": "PASS",
+      "report": "docs/cqc-reprise/2026-12-10/world/browser-evidence/portal-report.json",
+      "qualification": "Includes real engine launches plus explicitly labeled protocol fixtures; not full campaign victories or animation certification."
+    },
+    "veilbreakNodeIncludingArsenal": {
+      "tests": 29,
+      "status": "PASS"
+    },
+    "p74EngineAndTeamUI": {
+      "tests": 21,
+      "browserChecks": 7,
+      "status": "PASS",
+      "report": "docs/cqc-reprise/2026-12-10/world/p74-runtime/engine-port.json"
+    }
+  },
+  "limits": [
+    "Atlas source images are consultation-only, not battle stages/rigs/characters.",
+    "VEILBREAK is original optional content; native poses and composite backgrounds are static.",
+    "Three projectile images remain absent after two provider refusals each.",
+    "Object states remain undelivered except the clamp open pose and intact ceramic plate.",
+    "Parent owns shell/index/Atelier/runtime manifest and whole-project publication."
+  ]
+}

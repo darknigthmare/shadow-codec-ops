@@ -46,7 +46,7 @@ const runtimeExtensions = new Set([...textExtensions, '.png', '.webp', '.jpg', '
 const excludedRoots = new Set(['docs', 'tests', 'tools', 'preparation', 'recovery', 'references', 'history']);
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-const webWorkshop = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CQC — Atelier web</title><style>body{margin:0;padding:24px;background:#07100b;color:#e6eadd;font:16px/1.5 system-ui}main{max-width:850px;margin:auto}h1{color:#e3c86f}a{color:#e3c86f}nav{display:flex;flex-wrap:wrap;gap:18px}section{border:1px solid #3e5342;padding:16px;margin:20px 0}</style><main><h1>CQC Versus — Atelier</h1><p>Les sauvegardes et les options sont disponibles depuis le menu principal. Cette édition web reprend le jeu autonome avec les mêmes clés de progression CQC.</p><section><p>Retrouvez les chroniques, les duels et vos archives depuis le commandement.</p><p>Les références de production, archives historiques et rapports de développement restent dans le paquet autonome complet.</p></section><nav><a href="chronicles-v056.html">Chroniques</a><a href="unified-versus-v055.html">Versus libre</a><a href="arcade-chronicles-v055.html">Arcade</a><a href="../index.html">Menu principal</a></nav></main><script src="../src/chronicles-data-v056.js"></script><script>for(const el of document.querySelectorAll('[data-count]'))el.textContent=(window.CQC55_DATA?.counts?.[el.dataset.count]??0).toLocaleString('fr-FR')</script></html>`;
+const webWorkshop = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CQC — Atelier web</title><style>body{margin:0;padding:24px;background:#07100b;color:#e6eadd;font:16px/1.5 system-ui}main{max-width:850px;margin:auto}h1{color:#e3c86f}a{color:#e3c86f}nav{display:flex;flex-wrap:wrap;gap:18px}section{border:1px solid #3e5342;padding:16px;margin:20px 0}</style><main><h1>CQC Versus — Atelier</h1><p>Les sauvegardes et les options sont disponibles depuis le menu principal. Cette édition web reprend le jeu autonome avec les mêmes clés de progression CQC.</p><section><p>Retrouvez les chroniques, les duels et vos archives depuis le commandement.</p><p>Les références de production, archives historiques et rapports de développement restent dans le paquet autonome complet.</p></section><nav><a href="chronicles-v056.html">Chroniques</a><a href="unified-versus-v055.html">Versus libre</a><a href="arcade-chronicles-v055.html">Arcade</a><a href="source-atlas-v063.html">Atlas des opérations</a><a href="costume-archives-v074.html">Vestiaire d’archives</a><a href="classified-archives-p71.html">Archives classifiées</a><a href="../index.html">Menu principal</a></nav></main><script src="../src/chronicles-data-v056.js"></script><script>for(const el of document.querySelectorAll('[data-count]'))el.textContent=(window.CQC55_DATA?.counts?.[el.dataset.count]??0).toLocaleString('fr-FR')</script></html>`;
 
 export function isRuntimePath(relativePath) {
   const normalized = path.posix.normalize(relativePath);
@@ -261,8 +261,18 @@ async function externalOwners(sourceRoot, policy) {
   return result;
 }
 
-function runtimeBytes(relativePath, original) {
-  if (relativePath === 'modules/atelier-v056.html') return Buffer.from(webWorkshop);
+function runtimeBytes(relativePath, original, availableFiles) {
+  if (relativePath === 'modules/atelier-v056.html') {
+    // Historical standalone bundles do not all contain the later archive pages.
+    const optionalPages = ['source-atlas-v063.html', 'costume-archives-v074.html', 'classified-archives-p71.html'];
+    let workshop = webWorkshop;
+    for (const page of optionalPages) {
+      if (!availableFiles.has('modules/' + page)) {
+        workshop = workshop.replace(new RegExp('<a href="' + page.replaceAll('.', '\\.') + '">[^<]*</a>'), '');
+      }
+    }
+    return Buffer.from(workshop);
+  }
   if (relativePath === 'index.html') {
     // CQC's standalone save manager historically matched "cqc" anywhere in a
     // key. Bound its export/import/reset operations to its existing namespaces
@@ -289,7 +299,7 @@ export async function buildRuntimeManifest(sourceRoot, { externalReferences } = 
     if (files.has(relativePath)) continue;
     const sourceBytes = await readFile(path.join(sourceRoot, relativePath));
     assertP47N9LocalBuffer(relativePath,sourceBytes);
-    const bytes = runtimeBytes(relativePath, sourceBytes);
+    const bytes = runtimeBytes(relativePath, sourceBytes, availableFiles);
     files.set(relativePath, { bytes, sourceSha256: sha256(sourceBytes), sha256: sha256(bytes) });
     if (!textExtensions.has(path.posix.extname(relativePath))) continue;
     const discovered = discoverReferences(bytes.toString('utf8'), relativePath, availableFiles);

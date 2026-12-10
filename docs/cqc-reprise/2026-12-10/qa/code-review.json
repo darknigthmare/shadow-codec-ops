@@ -1,0 +1,105 @@
+{
+  "schema": "cqc.independent-code-review/1",
+  "reviewedAt": "2026-12-10T17:06:56.768409+00:00",
+  "status": "PASS",
+  "reviewer": "final_code_review independent agent",
+  "branch": "codex/cqc-raccordement-20261210",
+  "head": "77fdb6832199bdb3dda5f387f196aa0179b16560",
+  "scope": "Latest uncommitted runtime raccordement following the LOT3/LOT4 merge; targeted P0/P1 review of team combat, native preparation, historical wardrobe archives, six reviewed PW admissions, shell routes and optional workshop synchronization.",
+  "reviewedFiles": [
+    {
+      "path": "public/cqc/src/cqc-pass8-combat-engine.js",
+      "sha256": "4afc480bda3dfdc38517e6598c775ce67def6486758e460986e578af84b1f17a"
+    },
+    {
+      "path": "public/cqc/src/cqc-p74-tag-team.js",
+      "sha256": "053f4b8fdf6328a41bdcc659f3bc7ab4b4fe70f731ebb26e5909bb6f254afd7b"
+    },
+    {
+      "path": "public/cqc/src/cqc-p74-team-controls.js",
+      "sha256": "500680514906adfafc1da22e4a12d340692df16ba8d7ec0cc8921ab3281178ae"
+    },
+    {
+      "path": "public/cqc/modules/unified-versus-v055.html",
+      "sha256": "ef56c501fdf2f9cbdbd2dcc4214b1230b3b3d3ae7e9acae560e9ad7ea68dd171"
+    },
+    {
+      "path": "public/cqc/src/cqc-reconciled-static-costumes-20261210.js",
+      "sha256": "397606112376cd4187e57451611d9a63b7486b613c555e227131574adccaa41c"
+    },
+    {
+      "path": "public/cqc/index.html",
+      "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0"
+    },
+    {
+      "path": "scripts/sync-cqc-runtime.mjs",
+      "sha256": "2eb98539bbb8283086ac8f0cf6bfcaf9a53a8e0e67554b959b62ea5e3db96cdf"
+    },
+    {
+      "path": "scripts/sync-cqc-runtime.test.mjs",
+      "sha256": "731aeae030239b3feade81ca43c1e93d57e567a681b9b33603c34006e4305bd4"
+    },
+    {
+      "path": "scripts/test-cqc-p74-tag-team.mjs",
+      "sha256": "5dc92fe7ffe10c1a5b4e16a37772b00be22c462f6b6989c9588002545b3e95e5"
+    },
+    {
+      "path": "scripts/test-reconciled-static-costumes-20261210.mjs",
+      "sha256": "76c9d330af6a22941987d37cfbd0c43be4a545efd4efff50656530885e2aa759"
+    }
+  ],
+  "openFindings": [],
+  "openP0": 0,
+  "openP1": 0,
+  "resolvedFindings": [
+    {
+      "id": "CR-01",
+      "priority": "P2",
+      "path": "public/cqc/src/cqc-reconciled-static-costumes-20261210.js",
+      "line": 109,
+      "trigger": "Open costume detail A while its image loads; close and open B on the same connected canvas; A finishes after B. A previously repainted B or its failure updated the new detail status.",
+      "evidence": "New late-portrait regression failed against the frozen input and passes after the fix, for both a late successful image and a late failed fetch.",
+      "fix": "One request token per canvas; outdated paints and outdated errors return false, while the bitmap lease is always released."
+    },
+    {
+      "id": "CR-02",
+      "priority": "P2",
+      "path": "public/cqc/modules/unified-versus-v055.html",
+      "line": 718,
+      "trigger": "Cancel preparation of a replacement match while a prior 2v2 is restored, including a prior tag. Only the two currently active fighters were retained, leaving the two reserves outside the retained set and the native active list associated with the replacement.",
+      "evidence": "New actual-function regression failed against the frozen input with only ra/b retained; now verifies ra/b/a/rb in both native and sprite retain lists and preserves the paused state.",
+      "fix": "Restore all four previous team members with current leads first; retain all previous team members during subsequent match-asset jobs."
+    }
+  ],
+  "checks": [
+    {
+      "command": "node --test scripts/test-cqc-p74-tag-team.mjs scripts/test-reconciled-static-costumes-20261210.mjs",
+      "status": "PASS",
+      "tests": 31
+    },
+    {
+      "command": "npx vitest run scripts/sync-cqc-runtime.test.mjs --no-isolate --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default",
+      "status": "PASS",
+      "tests": 8
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS"
+    }
+  ],
+  "verifiedContracts": [
+    "Default duel remains byte-identical to the frozen legacy engine over 1200 seeded CPU frames, plus simultaneous projectile KO and explosive KO regression cases.",
+    "2v2 preserves per-member life/resources and stable projectile ownership across tags and reflection; KO handoff, team timeout, simultaneous team KO and round reset pass.",
+    "Four-actor preparation still calls the strict two-slot native API in two owner groups; both owners cancel. Replay bits retain old inputs and round-trip tag/assist.",
+    "Historical P50 metadata loads only when requested, validates its pinned SHA and 3369 rows, rejects unpinned sources and preserves eleven generation guards. No one-sided archive is admitted to combat.",
+    "Sixteen simultaneous archive paints keep ImageBitmap leases across the twelve-item cache. New shared-canvas serial guard prevents outdated results.",
+    "Exactly six reviewed PW costume pairs register idempotently; previous options and original actors remain unchanged, same-incarnation aliases do not duplicate, twelve source views match SHA and calibrated stature/support metadata.",
+    "Optional workshop archive links are omitted from older bundles that lack their pages, with strict dependency scanning and CQC save namespace behavior preserved. Shell message routing retains same-origin/frame-source checks."
+  ],
+  "limits": [
+    "Review is source/Node fixture based. Independent desktop/mobile browser evidence, compiled artifact tests and full repository validation are handled by the parent and raccord_qa.",
+    "The cancellation test proves retention/restoration of the complete member set; it does not simulate prior eviction of every native animation sheet under sustained extreme memory pressure.",
+    "No blanket 1:1 visual certification, UHD certification, completion of all missing assets or audit of every historical sprite is implied. Six new PW pairs remain static poses with independent art-review evidence.",
+    "No merge, push, deployment, image generation, alteration of the six PW descriptors, archive JSON/pins or image bytes was performed by this reviewer."
+  ]
+}

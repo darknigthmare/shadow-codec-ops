@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+function engine(baseline=false){const context=vm.createContext({console});if(!baseline)vm.runInContext(readFileSync(root+'public/cqc/src/cqc-p74-tag-team.js','utf8'),context);vm.runInContext(readFileSync(root+(baseline?'scripts/fixtures/cqc-p72-duel-engine.js':'public/cqc/src/cqc-pass8-combat-engine.js'),'utf8'),context);return{combat:context.CQCCombat048Pass8,team:context.CQC_P74_TEAMS};}
+function fighter(uid,options={}){const move=(slot,more={})=>({slot,name:slot,kind:'melee',tag:'strike',level:'mid',startup:3,active:3,recovery:5,damage:300,reach:115,cost:0,meter:0,...more});return{uid,name:uid,ep:'TEST',power:1,speed:1,reach:1,visual:{kind:'human'},...options,combat:{key:'test',resource:{kind:'ammo',label:'AMMO',max:6,regen:0},passive:{},links:[],moves:{light:move('light'),heavy:move('heavy',{damage:500}),special:move('special',{kind:'projectile',tag:'ballistic',speed:8,life:200,cost:1,height:140}),utility:move('utility',{kind:'reload',damage:0}),throw:move('throw',{level:'throw'}),specialBack:move('specialBack',{kind:'parry',parryMode:'projectile',active:30})},...options.combat}};}
+function setup(options={}){const{combat,team}=engine(),a=fighter('a',{power:1.18}),b=fighter('b'),ra=fighter('ra',{power:.85}),rb=fighter('rb');const state=combat.create(a,b,{skipIntro:true,seconds:99,rounds:1,teams:[[a,ra],[b,rb]],...options});const step=(frames=1,inputs=[combat.empty(),combat.empty()])=>{for(let i=0;i<frames;i++)combat.step(state,inputs);};return{combat,team,state,step};}
+test('default duels are identical to the immutable P72 engine over 1200 seeded CPU frames',()=>{const old=engine(true).combat,current=engine().combat,a=fighter('a'),b=fighter('b');const left=old.create(a,b,{skipIntro:true,seed:123,seconds:20}),right=current.create(a,b,{skipIntro:true,seed:123,seconds:20});for(let frame=0;frame<1200;frame++){const inputs=[old.cpu(left,left.a,left.b),old.cpu(left,left.b,left.a)],newInputs=[current.cpu(right,right.a,right.b),current.cpu(right,right.b,right.a)];assert.equal(JSON.stringify(newInputs),JSON.stringify(inputs));old.step(left,inputs);current.step(right,newInputs);assert.equal(JSON.stringify(right),JSON.stringify(left),'Duel divergence at '+frame);}});
+test('teams reject malformed reserves, mismatched leads and duplicate members',()=>{const{combat}=engine(),a=fighter('a'),b=fighter('b');for(const teams of [[[a,a],[b,fighter('r')]],[[b,fighter('r')],[b,fighter('s')]],[[],[]],[[a,{}],[b,{}]]])assert.throws(()=>combat.create(a,b,{teams}),/deux combattants distincts/);});
+test('tag requires neutral, vulnerable startup and recovery/cooldown; life, ammo and meter remain per member',()=>{const{state:s,step,combat,team}=setup();s.a.r=2;s.a.life=4900;s.a.meter=35;s.teams[0].members[1].r=4;s.a.hit=10;step(1,[{teamAction:'tag'},combat.empty()]);assert.equal(s.teams[0].pending,null);step(10);step(1,[{teamAction:'tag',slot:'super'},combat.empty()]);assert.equal(s.a.f.uid,'a');assert.equal(s.a.stats.starts,0);step(team.RULES.tagStartup-2);assert.equal(s.a.f.uid,'a');step();assert.equal(s.a.f.uid,'ra');assert.equal(s.a.r,4);assert.equal(s.teams[0].members[0].r,2);assert.equal(s.teams[0].members[0].life,4900);assert.equal(s.teams[0].members[0].meter,35);step(1,[{teamAction:'tag'},combat.empty()]);assert.equal(s.teams[0].pending,null);assert.equal(s.teams[0].tagCooldown,team.RULES.tagCooldown-1);assert.equal(combat.start(s,s.a,'light'),false);});
+test('a hit cancels a pending tag with no duplicated partner',()=>{const{state:s,step,combat,team}=setup();step(1,[{teamAction:'tag'},combat.empty()]);combat.damage(s,s.b,s.a,{damage:500,tag:'strike',level:'mid'});step();assert.equal(s.teams[0].pending,null);assert.equal(s.a.f.uid,'a');assert.equal(s.teams[0].tagCooldown,team.RULES.interruptedTagCooldown);assert.equal(combat.onField(s).length,2);});
+test('assist pays one tactical cost, uses reserve ammunition and has a finite cooldown',()=>{const{state:s,step,combat,team}=setup();s.a.meter=50;step(1,[{teamAction:'assist',slot:'super'},combat.empty()]);assert.equal(s.a.meter,30);assert.equal(s.a.stats.starts,0);assert.equal(combat.onField(s).length,3);const r=s.teams[0].members[1];assert.equal(r.r,6);step(team.RULES.assistEntry);assert.equal(r.r,5);assert.equal(r.stats.starts,1);step(50);assert.equal(s.teams[0].assist,null);assert.equal(r.stats.starts,1);const meter=s.a.meter;step(1,[{teamAction:'assist'},combat.empty()]);assert.equal(s.a.meter,meter);assert.equal(s.teams[0].assist,null);});
+test('assist reserve is hit by actual collision and interruption cancels the shot without refunding the call',()=>{const{state:s,step,combat}=setup();s.a.meter=30;step(1,[{teamAction:'assist'},combat.empty()]);const r=s.teams[0].assist.actor;r.x=s.b.x-80;combat.start(s,s.b,'light');step(3);assert.ok(r.life<r.max);assert.equal(s.teams[0].assist.phase,'exit');assert.equal(r.r,6);assert.equal(r.stats.activations,0);assert.equal(s.a.meter,10);step(25);assert.equal(s.teams[0].assist,null);});
+test('return tag retains spent resources and damage, with no free reserve healing',()=>{const{state:s,step,combat,team}=setup();s.a.life=6000;s.a.r=1;s.a.meter=44;s.a.gray=1000;step(1,[{teamAction:'tag'},combat.empty()]);step(team.RULES.tagStartup-1);step(team.RULES.tagCooldown);step(1,[{teamAction:'tag'},combat.empty()]);step(team.RULES.tagStartup-1);assert.equal(s.a.f.uid,'a');assert.equal(s.a.life,6000);assert.equal(s.a.r,1);assert.equal(s.a.meter,44);});
+test('projectile retains original fighter power and attribution after tag',()=>{const{state:s,step,combat,team}=setup();combat.start(s,s.a,'special');step(12);assert.equal(s.projectiles.length,1);const shot=s.projectiles[0];assert.equal(shot.ownerActorId,'0:0');step(1,[{teamAction:'tag'},combat.empty()]);step(team.RULES.tagStartup-1);assert.equal(s.a.f.uid,'ra');assert.equal(combat.owner(s,shot).f.uid,'a');step(35);assert.equal(s.b.life,10000-354);assert.equal(s.teams[0].members[0].stats.damage,354);assert.equal(s.a.stats.damage,0);});
+test('reflection changes ownership to the reflecting member',()=>{const{state:s,step,combat}=setup();s.a.x=650;s.b.x=850;combat.start(s,s.a,'special');step(5);combat.start(s,s.b,'specialBack');step(15);const shot=s.projectiles[0];assert.ok(shot);assert.equal(shot.owner,1);assert.equal(shot.ownerActorId,'1:0');assert.equal(combat.owner(s,shot).f.uid,'b');});
+test('KO switches to the reserve after delay; complete-team KO alone loses the round',()=>{const{state:s,step,team}=setup();s.a.life=0;step();assert.equal(s.phase,'fight');assert.equal(s.teams[0].pending.kind,'ko');step(team.RULES.knockoutDelay-1);assert.equal(s.a.f.uid,'ra');assert.equal(s.b.wins,0);s.a.life=0;step();assert.equal(s.phase,'roundEnd');assert.equal(s.roundWinner,1);assert.equal(s.b.wins,1);assert.equal(s.teams[1].wins,1);step(90);assert.equal(s.finished,true);assert.equal(s.winner,1);assert.equal(s.metrics.matchEnd,1);});
+test('simultaneous full-team KO draws, and timeout uses whole-team normalized life',()=>{const{state:s,step}=setup();s.teams.flatMap(t=>t.members).forEach(p=>p.life=0);step();assert.equal(s.roundWinner,-1);assert.equal(s.a.wins,0);assert.equal(s.b.wins,0);const t=setup();t.state.a.life=1000;t.state.b.life=6000;t.state.teams[1].members[1].life=1;t.state.timer=1;t.step();assert.equal(t.state.roundWinner,0);});
+test('round reset restores all members, preserves team wins and clears entities',()=>{const{state:s,step,combat,team}=setup({rounds:2});step(1,[{teamAction:'tag'},combat.empty()]);step(team.RULES.tagStartup-1);s.teams[1].members.forEach(p=>p.life=0);step();assert.equal(s.teams[0].wins,1);step(90);assert.equal(s.a.f.uid,'a');assert.equal(s.a.wins,1);assert.equal(s.teams[0].members[1].wins,1);assert.ok(s.teams.flatMap(t=>t.members).every(p=>p.life===10000&&p.r===6));assert.equal(s.projectiles.length,0);assert.equal(s.traps.length,0);assert.equal(s.teams[0].pending,null);combat.reset(s,{keepWins:false});assert.equal(s.a.wins,0);assert.equal(s.teams[0].wins,0);});
+test('fixed team input recording reproduces identical state and events',()=>{const one=setup(),two=setup();one.state.a.meter=two.state.a.meter=100;for(let frame=0;frame<720;frame++){const input={teamAction:frame===0?'assist':frame===120?'tag':frame===510?'tag':null,slot:frame%70===0?'special':null,right:frame%120<30};one.step(1,[input,one.combat.empty()]);two.step(1,[input,two.combat.empty()]);assert.equal(JSON.stringify(one.state),JSON.stringify(two.state));}});
+
+function controls(){const context=vm.createContext({console});vm.runInContext(readFileSync(root+'public/cqc/src/cqc-p74-team-controls.js','utf8'),context);return context.CQC_P74_TEAM_UI;}
+test('team UI resolves known UIDs and preserves the lead costume',()=>{const ui=controls(),a=fighter('a'),b=fighter('b'),r=fighter('r'),custom={...a,costume:'field'};const teams=ui.resolve([a,b,r],[custom,b],[['a','r'],['b','a']]);assert.equal(teams[0][0],custom);assert.equal(teams[0][1],r);assert.equal(ui.resolve([a,b],[a,b],null),undefined);assert.throws(()=>ui.resolve([a,b],[a,b],[['a','missing'],['b','a']]),/introuvable/);assert.throws(()=>ui.resolve([a,b],[a,b],[['a','a'],['b','a']]),/incompatible/);});
+test('simultaneous team commands select tag once; gamepad stick presses are edge triggered',()=>{const ui=controls();assert.equal(ui.read(0,new Set(['KeyB','KeyV']),null),'tag');const pad={buttons:Array.from({length:12},()=>({pressed:false}))};pad.buttons[10].pressed=true;assert.equal(ui.read(0,new Set(),pad),'tag');assert.equal(ui.read(0,new Set(),pad),null);pad.buttons[10].pressed=false;ui.read(0,new Set(),pad);pad.buttons[11].pressed=true;assert.equal(ui.read(0,new Set(),pad),'assist');ui.resetInputs();assert.equal(ui.read(1,new Set(['KeyX']),null),'assist');});
+test('v055 replay input bits preserve old controls and roundtrip team actions',()=>{const html=readFileSync(root+'public/cqc/modules/unified-versus-v055.html','utf8');const functions=['packInput48','unpackInput48','compressFrames48','expandFrames48'].map(name=>html.split('\n').find(line=>line.startsWith('function '+name+'('))).join('\n');const ctx=vm.createContext({});vm.runInContext("const SLOT_NAMES48=[null,'light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility'];\n"+functions,ctx);for(const action of [null,'tag','assist']){const source={left:true,right:false,down:true,guard:true,jump:false,dash:true,tech:true,slot:'specialBack',teamAction:action};const packed=ctx.packInput48(source);assert.deepEqual(JSON.parse(JSON.stringify(ctx.unpackInput48(packed))),source);if(action===null)assert.ok(packed[0]<128);const frames=[[packed,[0,0]],[packed,[0,0]]];assert.equal(JSON.stringify(ctx.expandFrames48(ctx.compressFrames48(frames))),JSON.stringify(frames));}assert.equal(ctx.unpackInput48([0,0]).teamAction,null);});
+
+test('duel targeting bypasses team filters through simultaneous projectile KOs',()=>{
+ const baseline=engine(true).combat,current=engine();
+ current.team.targets=()=>{throw Error('An ordinary duel must not call the team target policy');};
+ const a=fighter('a'),b=fighter('b');
+ for(const f of [a,b])f.combat.moves.special={...f.combat.moves.special,startup:1,active:1,recovery:3,count:2,interval:0,cost:0,speed:30};
+ const left=baseline.create(a,b,{skipIntro:true,seed:42,seconds:30}),right=current.combat.create(a,b,{skipIntro:true,seed:42,seconds:30});
+ for(const s of [left,right]){s.a.x=650;s.b.x=760;s.a.life=s.b.life=100;}
+ assert.equal(baseline.start(left,left.a,'special'),true);assert.equal(baseline.start(left,left.b,'special'),true);
+ assert.equal(current.combat.start(right,right.a,'special'),true);assert.equal(current.combat.start(right,right.b,'special'),true);
+ for(let tick=0;tick<20;tick++){
+  baseline.step(left,[baseline.empty(),baseline.empty()]);current.combat.step(right,[current.combat.empty(),current.combat.empty()]);
+  assert.equal(JSON.stringify(right),JSON.stringify(left),'Simultaneous KO divergence at '+tick);
+ }
+ assert.equal(left.phase,'roundEnd');assert.equal(left.roundWinner,-1);assert.equal(left.a.life,0);assert.equal(left.b.life,0);
+});
+
+test('duel explosions preserve the legacy target and attribution without a team',()=>{
+ const baseline=engine(true).combat,current=engine();
+ current.team.targets=()=>{throw Error('Duel explosions must not consult team targeting');};
+ const a=fighter('a'),b=fighter('b'),left=baseline.create(a,b,{skipIntro:true,seed:7}),right=current.combat.create(a,b,{skipIntro:true,seed:7});
+ for(const s of [left,right]){s.a.x=650;s.b.x=760;s.b.life=100;}
+ const explosive={id:999,owner:0,x:760,y:430,def:{damage:300,tag:'explosive',radius:120},damageScale:1};
+ baseline.explode(left,JSON.parse(JSON.stringify(explosive)));current.combat.explode(right,JSON.parse(JSON.stringify(explosive)));
+ assert.equal(JSON.stringify(right),JSON.stringify(left));assert.equal(left.b.life,0);
+});
+
+test('the actual v055 preload adapts its two-slot wardrobe contract to both complete teams',async()=>{
+ const html=readFileSync(root+'public/cqc/modules/unified-versus-v055.html','utf8');
+ const source=html.slice(html.indexOf('async function matchAssetsPass10('),html.indexOf('function attemptPreparedMatchPass10('));
+ const prepared=[],retained=[],nativeRetained=[],ready=[],actors=['a','ra','b','rb'].map(uid=>({uid,costume:uid+'-field'}));
+ const request={fighters:actors,stage:{id:'stage'},cancelled:false};
+ const native={prepareSlots:async(fighters,options)=>{assert.equal(fighters.length,2,'Public wardrobe API keeps exactly two slots');prepared.push({ids:fighters.map(f=>f.uid),owner:options.owner});return{ready:true,fighters:fighters.map(f=>({...f,prepared:true}))};},setActiveFighters:rows=>{retained.push(rows);nativeRetained.push(rows);}};
+ const ctx=vm.createContext({window:{CQC_NATIVE_WARDROBE:native,CQC_COMBAT_SPRITES:{retainFighters:rows=>retained.push(rows),whenReady:async(uid)=>{ready.push(uid);return true;}},CQC_STAGE_LAYERS:{status:()=>({approved:true}),preload:async()=>true},CQC_PASS18_VFX:{whenReady:async rows=>{assert.equal(rows.length,4);return true;}}},matchRequestPass10:request,hasNativePortraitPass10:()=>true});
+ vm.runInContext(source,ctx);assert.equal(await ctx.matchAssetsPass10(request,false),true);
+ assert.deepEqual(prepared.map(row=>Array.from(row.ids)),[['a','b'],['ra','rb']]);assert.notEqual(prepared[0].owner,prepared[1].owner);
+ assert.deepEqual(Array.from(request.fighters,row=>row.uid),['a','ra','b','rb']);assert(request.fighters.every(row=>row.prepared));
+ assert.deepEqual(ready,['a','ra','b','rb']);assert(retained.every(rows=>rows.length===4));assert.deepEqual(Array.from(nativeRetained[0],row=>row.uid),['a','b','ra','rb'],'Wardrobe UI slot order stays leadA/leadB before reserves');
+});
+
+test('cancelling the actual v055 load releases both wardrobe preparation owners',()=>{
+ const html=readFileSync(root+'public/cqc/modules/unified-versus-v055.html','utf8');
+ const source=html.slice(html.indexOf('function cancelPreparedMatchPass10('),html.indexOf('async function matchAssetsPass10('));
+ const owners=[],results=[],request={timer:7,resolve:value=>results.push(value)};
+ const ctx=vm.createContext({window:{CQC_NATIVE_WARDROBE:{cancelPreparation:owner=>owners.push(owner)}},matchRequestPass10:request,clearTimeout:()=>{},hideMatchLoadingPass10:()=>{},restorePreviousMatchPass10:()=>{}});
+ vm.runInContext(source,ctx);ctx.cancelPreparedMatchPass10(false);
+ assert.deepEqual(owners,['versus-native-wardrobe-launch','versus-native-wardrobe-reserves']);assert.deepEqual(results,[false]);assert.equal(request.cancelled,true);assert.equal(ctx.matchRequestPass10,null);
+});
+
+test('cancelling a replacement load restores both reserves of the previous team match',()=>{
+ const html=readFileSync(root+'public/cqc/modules/unified-versus-v055.html','utf8');const source=html.slice(html.indexOf('function restorePreviousMatchPass10('),html.indexOf('function cancelPreparedMatchPass10('));
+ const members=['a','ra','b','rb'].map(uid=>({f:{uid}})),state={a:members[1],b:members[2],teams:[{members:members.slice(0,2)},{members:members.slice(2)}]},retained=[],active=[];
+ const ctx=vm.createContext({window:{CQC_COMBAT_SPRITES:{retainFighters:rows=>retained.push(Array.from(rows,f=>f.uid))},CQC_NATIVE_WARDROBE:{setActiveFighters:rows=>active.push(Array.from(rows,f=>f.uid))}},state,$:()=>({classList:{contains:()=>false}}),keys:new Set(),pressed:new Set(),performance:{now:()=>1},cancelAnimationFrame(){},requestAnimationFrame:()=>2,loop(){},raf43:1});
+ vm.runInContext(source,ctx);ctx.restorePreviousMatchPass10({previousMatch:{running:true,state,paused:true}});
+ assert.deepEqual(retained,[['ra','b','a','rb']]);assert.deepEqual(active,[['ra','b','a','rb']]);assert.equal(ctx.running,true);assert.equal(ctx.paused,true);
+});
+
+test('v055 accepts the real team keyboard shortcuts only while an actual team match is active',()=>{
+ const html=readFileSync(root+'public/cqc/modules/unified-versus-v055.html','utf8');const source=html.split('\n').find(line=>line.startsWith("addEventListener('keydown',e=>"));
+ let handler;const ui=controls(),pressed=new Set(),keys=new Set();const ctx=vm.createContext({window:{CQC_P74_TEAM_UI:ui},addEventListener:(_,listener)=>{handler=listener;},story55:false,paused:false,finishOpen46:false,finishWindow46:null,finishScene46:null,techOpen45:false,running:true,state:{teams:[{},{}],finished:false},document:{activeElement:null},bindings48:{p1:{light:'KeyJ'},p2:{light:'KeyF'}},keys,pressed,dojo:{on:false},labels43:{}});vm.runInContext(source,ctx);
+ for(const [code,side,expected]of [['KeyB',0,'tag'],['KeyV',0,'assist'],['KeyC',1,'tag'],['KeyX',1,'assist']]){pressed.clear();keys.clear();handler({code,repeat:false,preventDefault(){}});assert.equal(ui.read(side,pressed,null),expected);}
+ pressed.clear();keys.clear();ctx.state.teams=undefined;handler({code:'KeyB',repeat:false,preventDefault(){throw Error('Unused duel key intercepted');}});assert.equal(pressed.size,0);
+});

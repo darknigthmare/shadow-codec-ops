@@ -1,0 +1,124 @@
+{
+  "schema": "cqc.archive-costume-reconciliation/1",
+  "sourceCommit": "c7e053d23055b65456700aba4abd68070d2c6077",
+  "sourcePath": "docs/cqc-reprise/pass50/static-poses/catalogue/manifest.json",
+  "sourceSHA256": "ea4176adb8704ea6ae8e479a7ce261311f853fad3dc808af5a2e57e09a3d4e0b",
+  "entries": 3369,
+  "statuses": {
+    "drawn": 677,
+    "review": 2669,
+    "missing": 23
+  },
+  "directions": {
+    "right": 3369
+  },
+  "guardedEntries": [
+    {
+      "uid": "core__eva_mgs3",
+      "id": "cyborg",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Existing service refusal; no retry or alias workaround."
+    },
+    {
+      "uid": "core__fear",
+      "id": "cyborg",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Existing service refusal; no retry or alias workaround."
+    },
+    {
+      "uid": "core__end",
+      "id": "metalgear",
+      "status": "review",
+      "hasSource": true,
+      "generationPermitted": false,
+      "reason": "Correction request e6cd633e-e135-44d1-9618-44eca66be28f refused; no retry."
+    },
+    {
+      "uid": "roster51__eva_delta",
+      "id": "cyborg",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Same MGS3 EVA goal through remake alias; no retry."
+    },
+    {
+      "uid": "roster51__fear_delta",
+      "id": "cyborg",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Same The Fear goal through remake alias; no retry."
+    },
+    {
+      "uid": "roster51__end_delta",
+      "id": "metalgear",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Same The End MG correction through remake alias; no retry."
+    },
+    {
+      "uid": "npc53__tatyana_mgs3",
+      "id": "cyborg",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Same MGS3 EVA undercover alias; no retry."
+    },
+    {
+      "uid": "core__mistral",
+      "id": "official--two-arm-configuration",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Image generation declined at output moderation; no Source PNG produced. No retry, alias or alternate-agent attempt for the same goal."
+    },
+    {
+      "uid": "archive__raiden_vr",
+      "id": "official--x-raiden-substance",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Nude Raiden MGS2/X-form generation declined at input moderation; no Source PNG. Same nude-form goal is not retried under another UID, story label, prompt or agent. Clothed variants are separately scoped."
+    },
+    {
+      "uid": "archive__paz",
+      "id": "official--swimsuit",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Sexualized lingerie depiction of a character with very young appearance; no image generation requested, no substitution or retry. Ordinary nonsexual appearances remain separately scoped."
+    },
+    {
+      "uid": "archive__paz",
+      "id": "official--zeke-pilot",
+      "status": "review",
+      "hasSource": false,
+      "generationPermitted": false,
+      "reason": "Same sexualized lingerie and very young appearance confirmed in actual ZEKE scene. No generation, substitution, alternate-agent attempt or retry. Evidence locators/timecodes/hashes only in export."
+    }
+  ],
+  "combatAdmissionsFromSingleViews": 0,
+  "consultationRoute": "modules/costume-archives-v074.html",
+  "qualification": "P50 includes P49. A verified source PNG or catalogue drawn status does not establish a second authored direction or combat admission. Existing LOT4 and same-UID native options retain priority. Historical guards are preserved.",
+  "webCatalog": {
+    "webSHA256": "125a19e22315c67a0c95dfd507cc0930bd567c726dcb213569cdfc75a0e7e753",
+    "webBytes": 16798210,
+    "localDependencies": 0,
+    "relativeDocumentaryPaths": 0,
+    "sourceFramesChanged": 0,
+    "sourcePNGHashesChanged": 0,
+    "guardsChanged": 0,
+    "path": "data/costume-archives-p50-20261210.json"
+  },
+  "portableSources": {
+    "uniqueSources": 1279,
+    "sourceRows": 3335,
+    "commit": "c7e053d23055b65456700aba4abd68070d2c6077",
+    "exactRaidenByteCorrections": "qa/portable-source-resolutions.json"
+  }
+}

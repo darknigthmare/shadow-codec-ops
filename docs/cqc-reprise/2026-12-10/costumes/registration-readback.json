@@ -1,0 +1,25 @@
+{
+  "schema": "cqc.reconciled-costume-registration-readback/1",
+  "status": "PASS",
+  "reviewedCostumes": 6,
+  "views": 12,
+  "newNativeLeftDrawings": 6,
+  "recoveredNativeRightViews": 6,
+  "preservedLot4Options": 128,
+  "registrarAPI": "CQC_RECONCILED_COMBAT_COSTUMES_20261210",
+  "registrarAccepted": 6,
+  "registrarPending": 0,
+  "tests": {
+    "file": "scripts/test-reconciled-static-costumes-20261210.mjs",
+    "passed": 9,
+    "failed": 0
+  },
+  "moduleSHA256": "397606112376cd4187e57451611d9a63b7486b613c555e227131574adccaa41c",
+  "catalogMetadataFetchOnCombatPage": false,
+  "nativeSourcePixelsChanged": false,
+  "sourceAdmissionProof": "reviewed-pw-bindings.json",
+  "reviewProof": "../qa/pw-art-review.json",
+  "qualification": "Eight focused tests exercise the real costume API, preserve all previously loaded options and original actors, keep LOT4’s128acceptances, avoid same-period canonical aliases, and verify12nativePNG/source SHA and support/stature geometry. Full380-profile523-option counts and actual selection/fights are independently checked in the general browser QA. Final code review adds a regression for stale detail painters without changing any costume descriptor, native pixels or provenance.",
+  "moduleSHA256BeforeFinalCodeReview": "37f073ed213e414d5839161f9949c2f8d7f9c7549e3c7e7f2bcff15dd49285e8",
+  "codeReview": "../qa/code-review.json"
+}
