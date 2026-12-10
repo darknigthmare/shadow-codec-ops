@@ -1,0 +1,42 @@
+{
+  "schema": "cqc.reference-provenance/1",
+  "stage": "mgs1_cargo_elevator",
+  "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model captures reproduced in 2023 Master Collection walkthroughs; exact playback hardware not independently certified",
+  "references": [
+    {
+      "url": "https://samurai-gamers.com/wp-content/uploads/2023/08/Metal-Gear-Solid-MGS-Blast-Furnace-Underground-Warehouse-Walkthrough-2-MGS1.jpg",
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/cargo-elevator/elevator-capture.jpg",
+      "sha256": "f09a2a798f9e5ab0d73e57b7ec362a6801c277a5d0ee5e9ec6ad8e525d4b346a",
+      "incarnation": "Metal Gear Solid (1998 original PlayStation visual geometry); original-model captures reproduced in 2023 Master Collection walkthroughs; exact playback hardware not independently certified",
+      "source": "Original1998PS1 models capture reproduced by SamuraiGamers2023; exact playback hardware not certified.",
+      "sourceType": "original_game_capture",
+      "viewed": true,
+      "exactHardwareCertified": false
+    }
+  ],
+  "supplementaryGeometryReferences": [
+    {
+      "url": "https://vgmaps.com/Atlas/PSX/MetalGearSolid-BlastFurnace&Warehouse.png",
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/blast-furnace/furnace-warehouse-geometry.png",
+      "sha256": "bc8365877956c809738a371f52c4d49ce6345f98226259cca957dce4b9842cd1",
+      "source": "VGCartography secondary reconstruction of originalPS1 geometry; not official art.",
+      "type": "secondary_extracted_game_geometry",
+      "viewed": true,
+      "studyCrop": {
+        "file": "docs/cqc-reprise/2026-12-03/lot4/references/stages/cargo-elevator/elevator-study.png",
+        "sha256": "46bb07534a25ad6c96b32addb1e400bb82351cfa9d8168a7595451071dcadf1c",
+        "sourcePixelBounds": [
+          800,
+          1150,
+          2010,
+          1970
+        ],
+        "purpose": "Reference inspection/input crop only; not generated art or modified runtime pixels. Original map preserved unchanged."
+      }
+    }
+  ],
+  "generation": "Three native image-generation results retained unchanged, source pixels copied directly to runtime PNG files. Metadata crops only.",
+  "nativeUHD": false,
+  "absolute1to1Certified": false,
+  "adaptationNotes": "Preserved the large square blue-grey freight deck, faded white cross deck marking, dense vertical shaft pipes, black guide rails, massive riveted square supports, low safety edge, two cool wall lamps and small right control box. Original top-down cage geometry is reprojected to a lateral arena, with authored shaft breadth, exposed rear wall and a clear foreground lane. The original descending elevator ride, enemies and control-panel interaction are not implemented by this art extension. The floor is fixed in world coordinates during fighting; no artificial up/down platform oscillation or moving architecture is claimed. Sparse dust is authored ambiance."
+}

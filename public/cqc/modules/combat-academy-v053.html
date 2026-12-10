@@ -17,12 +17,21 @@
 <script src="../src/cqc-pass20-pw-box-corrections.js"></script>
 <script src="../src/cqc-pass35-rescue-box-sprite-catalog.js"></script>
 <script src="../src/cqc-pass20-roster-sprite-catalog.js"></script>
+<script src="../src/cqc-pass39-raptor-sprite-catalog.js"></script>
 <script src="../src/cqc-pass40-r00-sprite-catalog.js"></script>
 <script src="../src/cqc-pass19-gekko-catalog.js"></script>
 <script src="../src/cqc-pass19-roster-additions-v2.js"></script>
 <script src="../src/cqc-pass19-combat-additions.js"></script>
+<script src="../src/cqc-pass39-raptor-native.js"></script>
 <script src="../src/cqc-pass40-r00-native.js"></script>
 <script src="../src/cqc-machine-parts-renderer-v1.js"></script>
+<script src="../src/cqc-pass28-missing-machine.js"></script>
+<script id="academy-native-hammerhead">
+// The parent admits this existing native rig; the embedded Versus owns previews and combat.
+window.CQC_MACHINE_PARTS_CATALOG=window.CQC_PASS28_MISSING_MACHINE.catalog;
+window.CQC_PASS18_MACHINE_DATA={playable:window.CQC_PASS28_MISSING_MACHINE.playableMappings,states:window.CQC_PASS28_MISSING_MACHINE.stateMappings};
+</script>
+<script src="../src/cqc-pass18-machine-bridge.js"></script>
 <script src="../src/cqc-pass40-fenrir-admission-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-controller-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-data-v1.js"></script>

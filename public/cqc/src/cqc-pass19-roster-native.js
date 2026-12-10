@@ -10,6 +10,17 @@ function install(fighters){
  root.CQC_PASS19_WORLD_SCALE.configure(heights);root.CQC_PASS19_WORLD_SCALE.install();
  root.CQC_PASS19_ROSTER_RESULT=result;return result;
 }
+function recountFinishers(catalog){
+ const profiles=Object.values(catalog.profiles),familyCounts={},toneCounts={};
+ for(const profile of profiles){
+  if(profile.family)familyCounts[profile.family]=(familyCounts[profile.family]||0)+1;
+  if(profile.tone)toneCounts[profile.tone]=(toneCounts[profile.tone]||0)+1;
+ }
+ catalog.fighterCount=profiles.length;
+ catalog.finisherCount=profiles.reduce((n,profile)=>n+(profile.finishers?.length||0),0);
+ catalog.familyCounts=familyCounts;catalog.toneCounts=toneCounts;
+ return{fighterCount:catalog.fighterCount,finisherCount:catalog.finisherCount,familyCounts,toneCounts};
+}
 function finishers(catalog,fighters){
  const template=Object.values(catalog.profiles)[0];
  for(const f of fighters.filter(f=>f.uid.startsWith('pass19__'))){
@@ -19,7 +30,7 @@ function finishers(catalog,fighters){
   const profile={...template,uid:f.uid,fighterName:f.name,episode:f.ep,source:f.source,family,basis:f.combat.basis,evidence:'adaptation',visual:f.visual,color:f.color,accent:f.accent,power:f.power,speed:f.speed,reach:f.reach,finishers:template.finishers.map((fin,i)=>({...fin,id:f.uid+'::finisher'+(i+1),name:f.combat.moves[moves[i]].name+' · conclusion',family,loreBasis:f.combat.basis,description:'Séquence de conclusion créée pour ce duel à partir de '+f.combat.moves[moves[i]].name+'.',sourceMoves:[f.combat.moves[moves[i]].name],canonical:false,evidence:'adaptation',gore:false}))};
   catalog.profiles[f.uid]=profile;
  }
- catalog.fighterCount=Object.keys(catalog.profiles).length;catalog.finisherCount=Object.values(catalog.profiles).reduce((n,p)=>n+p.finishers.length,0);
+ recountFinishers(catalog);
 }
-root.CQC_PASS19_ROSTER_NATIVE={install,finishers};
+root.CQC_PASS19_ROSTER_NATIVE={install,finishers,recountFinishers};
 })(globalThis);

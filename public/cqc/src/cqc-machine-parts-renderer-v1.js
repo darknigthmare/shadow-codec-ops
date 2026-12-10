@@ -7,6 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const SCHEMA = 'cqc.machine-parts/1', DEG = Math.PI / 180;
+  const MAX_MACHINES = 128;
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const finite = (n) => typeof n === 'number' && Number.isFinite(n);
   const fail = (message) => { throw new Error('Machine parts: ' + message); };
@@ -57,7 +58,7 @@
     return result;
   }
   function normalizeCatalog(catalog) {
-    if (!catalog || catalog.schema !== SCHEMA || !Array.isArray(catalog.machines) || !catalog.machines.length || catalog.machines.length > 64) fail('invalid catalogue schema');
+    if (!catalog || catalog.schema !== SCHEMA || !Array.isArray(catalog.machines) || !catalog.machines.length || catalog.machines.length > MAX_MACHINES) fail('invalid catalogue schema');
     const machines = new Map();
     for (const machine of catalog.machines) {
       const id = name(machine.id, 'machine');

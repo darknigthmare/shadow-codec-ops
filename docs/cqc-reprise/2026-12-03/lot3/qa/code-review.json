@@ -1,0 +1,59 @@
+{
+  "schema": "cqc.lot3-independent-code-review/1",
+  "status": "PASS",
+  "reviewedAt": "2026-12-03",
+  "reviewer": "lot3_code_review",
+  "findings": [],
+  "reviewed": [
+    {
+      "file": "public/cqc/src/cqc-lot3-static-costumes-20261203.js",
+      "sha256": "f59350a0bfb6e9bc5e1b333a4875401dbe854a2362f4d375b055d7db012943fc"
+    },
+    {
+      "file": "public/cqc/src/cqc-lot3-tower-hind-20261203.js",
+      "sha256": "9a769275ecd69c97f69c02eb45bfd6c198018b38a4502ec97e78652fc1727b1d"
+    },
+    {
+      "file": "public/cqc/src/cqc-lot3-first-wolf-20261203.js",
+      "sha256": "f8558065c866d4ea96c712a795cddcc15cee32f6c80cf7b7c9f405baa94b7fda"
+    },
+    {
+      "file": "scripts/test-lot3-static-costumes-20261203.mjs",
+      "sha256": "cfcada6f72264bd094e0d56904c7fd80a7fca107ec2cf9c6a279ec5969f66f65"
+    },
+    {
+      "file": "scripts/test-lot3-stages-20261203.mjs",
+      "sha256": "5c4a695762780355248db40d9dc73a90bf08f14512ee212d17b1f4848b4518e9"
+    },
+    {
+      "file": "public/cqc/modules/core-v032.html",
+      "sha256": "cd4139a8916cb991e87976aaef94d61bad41da832ca2d2bd891d5c5a1b6bb223"
+    },
+    {
+      "file": "public/cqc/modules/unified-versus-v055.html",
+      "sha256": "8f4ac93c9ca48c00209fc66b2a62c23911e3d63c6a47176e4fbe526c9a28ee3d"
+    },
+    {
+      "file": "package.json",
+      "sha256": "02d22020a12beef1bf3e71a6eec2407520ef511d24f0c2813a2adc73f82ec2a6"
+    }
+  ],
+  "observations": [
+    "Two stage modules preserve the prior catalog, reject conflicting duplicate definitions and append matching definitions idempotently.",
+    "Stage tests cover the real renderer contract, native hashes and dimensions, bounded crops and aspect ratio, floor anchoring and full side coverage across camera and zoom extrema, and actual bridge registration.",
+    "Both stage scripts are included before renderer/bridge initialization in both game entries; the static costume module follows prior costumes and precedes wardrobe binding in both entries.",
+    "Deferred registration uses the real late addRoster admission. The wrapper preserves receiver, arguments and return value, and flushes only after successful native admission. Existing errors propagate.",
+    "Hook restoration checks current ownership, preserving another wrapper installed later. Repeated installation admits no duplicate options.",
+    "Receipt accepted/keys/pending getters expose actual accepted options. Core legitimately admits18 and retains3 pendingR00 options without creating an R00 actor; Versus admits21 after its real native installation.",
+    "Five costume tests exercise existing real runtime modules, late R00 admission, exception/return semantics, coexistence with a later wrapper,42 native-frame hashes/crops/stature/axes, include order and removal of temporary source paths.",
+    "Earlier temporary source-path quality concern is resolved; public provenance uses durable savedReference paths plus source URLs and hashes.",
+    "Both scoped test suites are wired into the appropriate package verification commands."
+  ],
+  "verificationScope": "Independent read-only source and test review, plus file hashes and package wiring assertions. No duplicate test execution; final suite execution and browser gameplay verification belong to the parent integration QA. No visual fidelity or native UHD certification inferred.",
+  "limits": [
+    "Stage runtime-validation metadata is still pending final browser QA and may be updated without changing rendering logic."
+  ],
+  "sourceReportSHA256": "2268c13cadb5f57497959611cfc8ee142320fe3997da2db410a9a440c78192b1",
+  "sourceReportName": "code-review.json",
+  "referencesDeTravail": "Les références de travail sont identifiées par leur nom de fichier ou par une archive vérifiée du dépôt."
+}
