@@ -35,6 +35,10 @@ Les manifestes individuels se trouvent dans le dossier manifests. Le manifeste g
 
 ## État de vérification
 
-Les fichiers sources et les 63 blocs ont été contrôlés localement. La relecture réseau indépendante est en attente ; les champs complete et remote_verified restent faux jusqu’à sa réussite.
+**Conservation complète et relecture réseau indépendante réussie.** Les 63 blocs ont été relus depuis GitHub et chaque octet a été comparé aux deux HTML originaux. Les tailles, SHA256, SHA1, identités Git et CRC32 des deux fichiers complets ont été confirmés.
+
+Commit de contenu relu : f9d7e1f140aebc2fa1b4211288c42206cd599916.
+
+Les manifestes général et individuels portent complete=true et remote_verified=true. La preuve détaillée publique est REMOTE-VERIFICATION.json. Le script de restauration a également été vérifié sur une restitution exacte, le refus d’écrasement et la détection d’un bloc corrompu.
 
 Cette branche est une conservation d’originaux. Les déploiements Git sont désactivés dans vercel.json.

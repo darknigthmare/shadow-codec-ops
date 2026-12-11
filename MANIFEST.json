@@ -20,7 +20,9 @@
       "git_blob_sha": "1d593b4c7417043c0e8fcf29a326ec66ccd906c8",
       "crc32": "6b190ed0",
       "chunk_count": 32,
-      "manifest": "manifests/JOUER_CQC_v0.56.html.manifest.json"
+      "manifest": "manifests/JOUER_CQC_v0.56.html.manifest.json",
+      "complete": true,
+      "remote_verified": true
     },
     {
       "name": "ALBUM_354_RECITS_ILLUSTRES_v0.56.html",
@@ -31,13 +33,18 @@
       "git_blob_sha": "d91c892e1e02599cbdaff715ca7060122c463513",
       "crc32": "974f9fce",
       "chunk_count": 31,
-      "manifest": "manifests/ALBUM_354_RECITS_ILLUSTRES_v0.56.html.manifest.json"
+      "manifest": "manifests/ALBUM_354_RECITS_ILLUSTRES_v0.56.html.manifest.json",
+      "complete": true,
+      "remote_verified": true
     }
   ],
   "restore": "python3 restore.py --output-dir restored",
   "verify_without_restoring": "python3 restore.py --verify-only",
   "original_html_preserved_without_modification": true,
-  "complete": false,
-  "remote_verified": false,
-  "verification_status": "PREPARED_PENDING_REMOTE_READBACK"
+  "complete": true,
+  "remote_verified": true,
+  "verification_status": "REMOTE_BYTES_INDEPENDENTLY_VERIFIED",
+  "verified_payload_commit": "f9d7e1f140aebc2fa1b4211288c42206cd599916",
+  "verified_at_utc": "2026-12-11T15:39:41.421617+00:00",
+  "verification_proof": "REMOTE-VERIFICATION.json"
 }
