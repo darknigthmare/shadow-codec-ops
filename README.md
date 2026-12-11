@@ -1,44 +1,28 @@
-# CQC 0.56 — deux pages HTML originales
+# CQC — illustrations originales v0.56, volume 03
 
-Cette branche conserve les deux pages autonomes originales, avec leurs images intégrées, sans modifier leurs octets.
+Cette branche d'archive conserve le ZIP original `CQC_Illustrations_Originales_v0.56_03.zip` sans modification, recompression ni transformation des images.
 
-| Fichier | Octets | Blocs |
-|---|---:|---:|
-| JOUER_CQC_v0.56.html | 260 407 176 | 32 |
-| ALBUM_354_RECITS_ILLUSTRES_v0.56.html | 255 786 704 | 31 |
+| Original | Octets | SHA-256 |
+| --- | ---: | --- |
+| `CQC_Illustrations_Originales_v0.56_03.zip` | 418208513 | `25d7744bc4999f4c33d42dca917fc1c3f4a5c2a1c0df81d2b8a198ea4c08754d` |
 
-Total : **516 193 880 octets**, répartis en **63 blocs** de 8 MiB maximum. Chaque page contient 487 images sous forme d’URL data:.
+## Contenu
 
-## Restaurer les pages
-
-Utiliser Python 3.9 ou une version ultérieure, sans dépendance supplémentaire :
-
-~~~sh
-python3 restore.py --output-dir restored
-~~~
-
-Les deux fichiers HTML sont créés dans le dossier choisi. Ouvrir ensuite les fichiers restaurés dans un navigateur. Le script contrôle chaque bloc, puis la taille, les empreintes SHA256/SHA1, l’identité Git et le CRC32 du fichier complet. Il refuse d’écraser une destination existante.
-
-Pour contrôler l’archive sans créer une autre copie des HTML :
-
-~~~sh
-python3 restore.py --verify-only
-~~~
-
-Pour restaurer une seule page :
-
-~~~sh
-python3 restore.py --file JOUER_CQC_v0.56.html --output-dir restored
-~~~
-
-Les manifestes individuels se trouvent dans le dossier manifests. Le manifeste général est MANIFEST.json.
+Le ZIP contient 215 membres : 208 images PNG, 4 fichiers JSON et 3 documents Markdown du projet CQC. `MEMBERS.json` contient leurs tailles, SHA-256, SHA-1, identités Git et CRC32. L'original est conservé en 50 blocs binaires ordonnés d'au plus 8 Mio.
 
 ## État de vérification
 
-**Conservation complète et relecture réseau indépendante réussie.** Les 63 blocs ont été relus depuis GitHub et chaque octet a été comparé aux deux HTML originaux. Les tailles, SHA256, SHA1, identités Git et CRC32 des deux fichiers complets ont été confirmés.
+La vérification locale est terminée. La relecture réseau indépendante est en attente ; `complete` et `remote_verified` restent faux jusqu'à sa réussite.
 
-Commit de contenu relu : f9d7e1f140aebc2fa1b4211288c42206cd599916.
+## Vérifier et restaurer
 
-Les manifestes général et individuels portent complete=true et remote_verified=true. La preuve détaillée publique est REMOTE-VERIFICATION.json. Le script de restauration a également été vérifié sur une restitution exacte, le refus d’écrasement et la détection d’un bloc corrompu.
+Télécharger la branche complète, puis utiliser Python 3 :
 
-Cette branche est une conservation d’originaux. Les déploiements Git sont désactivés dans vercel.json.
+```bash
+git clone --single-branch --branch archive/gpt-cqc-illustrations-v056-03-original-20261211 https://github.com/darknigthmare/shadow-codec-ops.git cqc-illustrations03
+cd cqc-illustrations03
+python3 restore_archives.py --verify-only
+python3 restore_archives.py --output-dir /chemin/vers/un/dossier/existant
+```
+
+La vérification seule parcourt les blocs et tous les membres du ZIP sans créer un autre ZIP. La restauration refuse d'écraser un fichier existant et contrôle le fichier complet avant publication locale. Aucun membre n'est extrait ou exécuté. Le déploiement Git est désactivé sur cette branche.
