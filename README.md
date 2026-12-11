@@ -30,3 +30,7 @@ Après restauration, extraire le ZIP puis ouvrir `cqc-versus-v056/index.html`, c
 `MANIFEST.json` décrit le ZIP et chaque bloc avec sa position, sa taille, ses empreintes SHA-256/SHA-1 et son identité de blob Git. `MEMBERS.json` contient le nom, les tailles, les CRC et les empreintes de chacun des membres. `SHA256SUMS` fournit une liste de contrôle pour les fichiers publics de cette branche.
 
 Cette branche est une sauvegarde indépendante du code courant. Elle ne contient aucun workflow de déploiement ; sa configuration Vercel désactive les déploiements Git.
+
+## Relecture indépendante terminée
+
+La sauvegarde complète a été relue depuis GitHub dans un dépôt neuf. Les 399 446 912 octets du ZIP, les 48 blocs et les 1 322 membres ont été contrôlés intégralement. `MANIFEST.json` indique `complete: true` et `remote_verified: true`. `VERIFICATION.json` conserve les empreintes, la méthode et le commit de données vérifié : `2cfa6cda597f10e63a5d7755a2452d72069a2136`.
