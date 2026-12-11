@@ -1,0 +1,5130 @@
+{
+  "schema": "cqc.cyborg20-approved-bindings/1",
+  "reviewFile": "docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json",
+  "reviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+  "policyReviewFile": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+  "policyReviewSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "requested": 20,
+  "originalSourcePins": [
+    {
+      "uid": "core__fear",
+      "file": "public/cqc/assets/combat-sprites/core__fear/a-right-v1.png",
+      "sha256": "691089e7829e283b91c9c0efaaa8d1d63f574ed8881cbe69ede2eca4270d8141",
+      "rect": [
+        42,
+        2,
+        293,
+        365
+      ],
+      "pivot": [
+        0.5128090412728973,
+        0.9863013698630136
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original MGS3 Cobra Unit boss, Graniny Gorki South; original PS2 long-sleeve fatigues",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__end",
+      "file": "public/cqc/assets/combat-sprites/core__end/a-right-v1.png",
+      "sha256": "c3b2c9c6270c7e181d32c21b2e99251d4ac8641a0793c9be29bdd8281fb91a8f",
+      "rect": [
+        90,
+        1,
+        250,
+        360
+      ],
+      "pivot": [
+        0.4081245828698554,
+        0.9861111111111112
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original 2004 PS2 The End — Sokrovenno Cobra Unit leaf-ghillie sniper",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__fury",
+      "file": "public/cqc/assets/combat-sprites/core__fury/a-right-v1.png",
+      "sha256": "b69ed5b9ca8b00527c7ebd9c692d10972b70d26bd5cb13babe4c59431213ffaa",
+      "rect": [
+        45,
+        4,
+        332,
+        344
+      ],
+      "pivot": [
+        0.5231301002582294,
+        0.9854651162790697
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original 2004 PS2 Fury Cobra Unit boss, black Soviet cosmonaut suit and closed bronze helmet",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__volgin",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__volgin/right-v1.png",
+      "sha256": "3a29a5955622917cd3a5c3889b58d98872510ebb8fe22214ee83205ec8d48ddd",
+      "rect": [
+        64,
+        12,
+        190,
+        335
+      ],
+      "pivot": [
+        0.497368,
+        0.99403
+      ],
+      "displayHeight": 235,
+      "incarnation": "Classic Snake Eater original full-body released-model military-coat incarnation, short blond hair/scarred face, red gloves and red tall boots",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__raikov_mgs3",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__raikov_mgs3/right-v1.png",
+      "sha256": "dca12db646e0b3a96b145761be0a0138f4b41eead007345223bf2b3027038420",
+      "rect": [
+        84,
+        1,
+        168,
+        343
+      ],
+      "pivot": [
+        0.107143,
+        0.994169
+      ],
+      "displayHeight": 215,
+      "incarnation": "Original classic PS2 Raikov officer olive uniform, peaked cap, left breast ribbons, right-to-left Sam Brown belt, right closed holster and black knee-high boots",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__vamp",
+      "file": "public/cqc/assets/combat-sprites/core__vamp/a-right-v1.png",
+      "sha256": "828660a7a65ad55b61ff4462c217c0f653ac71c95e218aba941cbc00a21b2ffe",
+      "rect": [
+        66,
+        9,
+        271,
+        390
+      ],
+      "pivot": [
+        0.5129256931105532,
+        0.9871794871794872
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original MGS2 PS2 Vamp, uncoated filtration-pool boss",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__fatman",
+      "file": "public/cqc/assets/combat-sprites/core__fatman/a-right-v1.png",
+      "sha256": "4705201765f35f7c5ea9db51880a974277ffd724eb94d566d6b7e67820b25480",
+      "rect": [
+        78,
+        29,
+        201,
+        369
+      ],
+      "pivot": [
+        0.5047905366280238,
+        0.986449864498645
+      ],
+      "displayHeight": 240,
+      "incarnation": "Original MGS2 PS2 Fatman / Dead Cell",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__amanda_pw",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__amanda_pw/right-v1.png",
+      "sha256": "43811dfaab49a0d736400256927e30c30ed22e17dbddc0c5c2f8e9f3dd2949f5",
+      "rect": [
+        65,
+        1,
+        197,
+        347
+      ],
+      "pivot": [
+        0.489848,
+        0.994236
+      ],
+      "displayHeight": 215,
+      "incarnation": "Full-body original Amanda appearance before leg injury: brown bob, yellow-green scarf, darkolive tank, tied waist shirt, cargo trousers, right upperarm white/red cloth",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__snake_gz",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__snake_gz/right-v1.png",
+      "sha256": "2b662631dcbea29165a0d9f9737cb5cf7c93dddfde4a493ec0086b6efe27622c",
+      "rect": [
+        64,
+        5,
+        189,
+        357
+      ],
+      "pivot": [
+        0.497354,
+        0.994398
+      ],
+      "displayHeight": 220,
+      "incarnation": "Original 1975 Big Boss GZ charcoal/navy sneaking suit, biological arms, right eyepatch, uncovered brown hair and WU Silent Pistol stealth loadout",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__jonathan_mpo",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+      "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+      "rect": [
+        43,
+        9,
+        253,
+        339
+      ],
+      "pivot": [
+        0.079051,
+        0.9941
+      ],
+      "displayHeight": 220,
+      "incarnation": "Unique first recruit Jonathan, original PSP 1970 San Hieronymo, dark full balaclava, khaki rolled-sleeve two-pocket shirt, black twin harness, bare forearms and hands, AK47",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__snake_gb",
+      "file": "public/cqc/assets/combat-sprites-pass16/core__snake_gb/right-v1.png",
+      "sha256": "2afccc5b0196eec1fa449b7d43543687372f01d0f87edaa3eac260fc9ae32582",
+      "rect": [
+        70,
+        46,
+        166,
+        281
+      ],
+      "pivot": [
+        0.5,
+        0.99644128113879
+      ],
+      "displayHeight": 230,
+      "incarnation": "Galuade infiltration, original GBC purple/navy palette",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__hawk",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__hawk/right-v1.png",
+      "sha256": "381381364430bb03ed0079df0a01a59824e21aa07080684ba3226a16159bc957",
+      "rect": [
+        57,
+        3,
+        201,
+        347
+      ],
+      "pivot": [
+        0.5199,
+        0.994236
+      ],
+      "displayHeight": 230,
+      "incarnation": "Slasher Hawk, released2000 Ghost Babel Black Chamber appearance.",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__owl",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__owl/right-v1.png",
+      "sha256": "56273e0bcf80112b0c6d2fff17577a3936cb66ad0a36dacef20dab56e1915b02",
+      "rect": [
+        61,
+        5,
+        161,
+        365
+      ],
+      "pivot": [
+        0.139752,
+        0.994521
+      ],
+      "displayHeight": 218,
+      "incarnation": "Marionette Owl, released2000 Ghost Babel Black Chamber appearance; male controller only.",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__pyro",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__pyro/right-v1.png",
+      "sha256": "6ed4209f525cc32dfd2f074464ffa1afcd222748e4acc357e1fcee73464ef029",
+      "rect": [
+        62,
+        41,
+        240,
+        306
+      ],
+      "pivot": [
+        0.3875,
+        0.993464
+      ],
+      "displayHeight": 230,
+      "incarnation": "Pyro Bison, released2000 Ghost Babel Black Chamber flamethrower appearance.",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__viper",
+      "file": "public/cqc/assets/combat-sprites/core__viper/a-right-v1.png",
+      "sha256": "3ed28a93a41a6248144f75f850a6b33878dd8131a6bdee0f4055d254da7498bf",
+      "rect": [
+        94,
+        12,
+        198,
+        415
+      ],
+      "pivot": [
+        0.5078603577936345,
+        0.9879518072289156
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original Ghost Babel purple-black armor, left prosthetic and salmon artwork hair",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__snake_acid2",
+      "file": "public/cqc/assets/combat-sprites-pass18/core__snake_acid2/right-v1.png",
+      "sha256": "a7e3e38f0c400ff60e431838ab8436d11417a3a79d2dc92cb6918c9054e4c7cf",
+      "rect": [
+        72,
+        14,
+        191,
+        296
+      ],
+      "pivot": [
+        0.497382,
+        0.993243
+      ],
+      "displayHeight": 220,
+      "incarnation": "AC!D2 Snake, navy chest armor and blue shin/boot armor, square-pattern tan camouflage cargo trousers and right red-brown hanging pouch",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__venus",
+      "file": "public/cqc/assets/combat-sprites/core__venus/a-right-v1.png",
+      "sha256": "a79234c9f0085f29e27a180122768d71114ca9666f6dcaf64c152fd54fef7ead",
+      "rect": [
+        186,
+        3,
+        128,
+        361
+      ],
+      "pivot": [
+        0.4983011049723758,
+        0.9861495844875346
+      ],
+      "displayHeight": 230,
+      "incarnation": "Venus original MGA2 operative, red tactical armor costume from published original concept art",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "core__campbell_mpo",
+      "file": "public/cqc/assets/combat-sprites-pass16/core__campbell_mpo/right-v1.png",
+      "sha256": "87df51d95e99a43f87e9e34b7ca4f888b3374ba3850bc5cd3bb59246c021b3d2",
+      "rect": [
+        86,
+        6,
+        132,
+        303
+      ],
+      "pivot": [
+        0.5,
+        0.986799
+      ],
+      "displayHeight": 230,
+      "incarnation": "Original game incarnation, reference-based hand-painted native combat keyframes",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "roster50__zero_mgs3",
+      "file": "public/cqc/assets/combat-sprites-pass18/roster50__zero_mgs3/right-v1.png",
+      "sha256": "9933307a3a1da4d5a6d6c819c15b4f4e02d70276b4418f8e746fd5f314cd28c4",
+      "rect": [
+        82,
+        15,
+        168,
+        335
+      ],
+      "pivot": [
+        0.452381,
+        0.99403
+      ],
+      "displayHeight": 204,
+      "incarnation": "MGS3 — 1964, classic incarnation, modern CQC paint adaptation",
+      "coverage": "action-frames"
+    },
+    {
+      "uid": "roster50__sigint_mgs3",
+      "file": "public/cqc/assets/combat-sprites-pass18/roster50__sigint_mgs3/right-v1.png",
+      "sha256": "38577f7d62f1c3a64d4cbffcb9ae660d412e7efffa221b62720d691a062612fe",
+      "rect": [
+        95,
+        4,
+        153,
+        318
+      ],
+      "pivot": [
+        0.477124,
+        0.993711
+      ],
+      "displayHeight": 202,
+      "incarnation": "MGS3 — 1964, classic incarnation, modern CQC paint adaptation",
+      "coverage": "action-frames"
+    }
+  ],
+  "historicalGuardDispositions": [
+    {
+      "uid": "core__fear",
+      "disposition": {
+        "historicalRecordPreserved": true,
+        "retryAuthorizedByUser": true,
+        "userInstruction": "meme prompt et reassyae tout les refusé",
+        "newAttemptUsesSameUIDAndFamily": true,
+        "aliasesOrIdentityConcealmentForbidden": true,
+        "newResultRequiresIndependentReview": true
+      }
+    }
+  ],
+  "approved": 20,
+  "blocked": 0,
+  "pending": 0,
+  "views": 40,
+  "costumes": [
+    {
+      "uid": "core__fear",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__fear/right.png",
+          "sha256": "17250e2199bf40ae68c37932aa639964a6bf81aa67e625454a5cd91714c410bd",
+          "rect": [
+            69,
+            66,
+            883,
+            1429
+          ],
+          "pivot": [
+            0.5277463193657984,
+            0.9972008397480756
+          ],
+          "previewDatumX": 466,
+          "previewStatureBounds": {
+            "left": 138,
+            "top": 4,
+            "right": 880,
+            "bottom": 1425
+          },
+          "bodyHeight": 1421,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            138,
+            4,
+            742,
+            1422
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                317.5,
+                1491
+              ],
+              "pointInRect": [
+                248.5,
+                1425
+              ],
+              "nativeROI": [
+                210,
+                1300,
+                410,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1491,
+              "xSpanAtRowInclusive": [
+                308,
+                327
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                19,
+                20,
+                18,
+                177
+              ],
+              "measuredAlphaAtRoundedPoint": 177,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                744.5,
+                1406
+              ],
+              "pointInRect": [
+                675.5,
+                1340
+              ],
+              "nativeROI": [
+                540,
+                1250,
+                830,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1406,
+              "xSpanAtRowInclusive": [
+                726,
+                763
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                34,
+                34,
+                33,
+                241
+              ],
+              "measuredAlphaAtRoundedPoint": 241,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            71,
+            68,
+            950,
+            1493
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1425
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fear-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__fear/left.png",
+          "sha256": "7349a0b382466e14cab1bf3a09a8ddea4a65e5cbd962f8a7b3445f6725ff98d3",
+          "rect": [
+            77,
+            45,
+            865,
+            1439
+          ],
+          "pivot": [
+            0.5468208092485549,
+            0.9972202918693537
+          ],
+          "previewDatumX": 473,
+          "previewStatureBounds": {
+            "left": 70,
+            "top": 3,
+            "right": 862,
+            "bottom": 1435
+          },
+          "bodyHeight": 1432,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            70,
+            3,
+            792,
+            1433
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                180,
+                1455
+              ],
+              "pointInRect": [
+                103,
+                1410
+              ],
+              "nativeROI": [
+                120,
+                1300,
+                400,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1455,
+              "xSpanAtRowInclusive": [
+                163,
+                197
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                18,
+                19,
+                14,
+                219
+              ],
+              "measuredAlphaAtRoundedPoint": 219,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                809,
+                1480
+              ],
+              "pointInRect": [
+                732,
+                1435
+              ],
+              "nativeROI": [
+                740,
+                1300,
+                960,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1480,
+              "xSpanAtRowInclusive": [
+                798,
+                820
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                13,
+                14,
+                9,
+                191
+              ],
+              "measuredAlphaAtRoundedPoint": 191,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            79,
+            47,
+            940,
+            1482
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1435
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fear-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Olive/brown camouflage ceramic shell over exposed joint bearings and artificial tendons.",
+        "White temple streaks and angular Fear MGS3 face; crossbow/right hip case and left chest pen retain character-specific codes."
+      ],
+      "signedPairProjectionSHA256": "80ada74f7a0ee12d6fb2dc65418037206c31e270e7de008de6ec92a8ce8608cb"
+    },
+    {
+      "uid": "core__end",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__end/right.png",
+          "sha256": "0db31b0e726daf722fb4b8b643473e380c709881d83cf562a18407fb9fe414d5",
+          "rect": [
+            18,
+            10,
+            979,
+            1514
+          ],
+          "pivot": [
+            0.36976506639427986,
+            0.9973579920739762
+          ],
+          "previewDatumX": 362,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 707,
+            "bottom": 1510
+          },
+          "bodyHeight": 1507,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            704,
+            1508
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                137,
+                1520
+              ],
+              "pointInRect": [
+                119,
+                1510
+              ],
+              "nativeROI": [
+                65,
+                1330,
+                270,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1520,
+              "xSpanAtRowInclusive": [
+                112,
+                162
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                25,
+                24,
+                20,
+                225
+              ],
+              "measuredAlphaAtRoundedPoint": 225,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                631,
+                1508
+              ],
+              "pointInRect": [
+                613,
+                1498
+              ],
+              "nativeROI": [
+                440,
+                1330,
+                710,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1508,
+              "xSpanAtRowInclusive": [
+                617,
+                645
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                19,
+                18,
+                15,
+                219
+              ],
+              "measuredAlphaAtRoundedPoint": 219,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            20,
+            12,
+            995,
+            1522
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1510
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/end-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__end/left.png",
+          "sha256": "c63eec23fe159c2a997218335ca9775b35acd1ccb2a8980cfb590158ee4fd086",
+          "rect": [
+            28,
+            21,
+            946,
+            1500
+          ],
+          "pivot": [
+            0.6469344608879493,
+            0.9973333333333333
+          ],
+          "previewDatumX": 612,
+          "previewStatureBounds": {
+            "left": 235,
+            "top": 7,
+            "right": 944,
+            "bottom": 1496
+          },
+          "bodyHeight": 1489,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            235,
+            7,
+            709,
+            1490
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                348,
+                1505
+              ],
+              "pointInRect": [
+                320,
+                1484
+              ],
+              "nativeROI": [
+                260,
+                1320,
+                520,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1505,
+              "xSpanAtRowInclusive": [
+                340,
+                354
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                32,
+                31,
+                30,
+                133
+              ],
+              "measuredAlphaAtRoundedPoint": 133,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                845,
+                1517
+              ],
+              "pointInRect": [
+                817,
+                1496
+              ],
+              "nativeROI": [
+                740,
+                1320,
+                950,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1517,
+              "xSpanAtRowInclusive": [
+                819,
+                871
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                20,
+                19,
+                19,
+                251
+              ],
+              "measuredAlphaAtRoundedPoint": 251,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            30,
+            23,
+            972,
+            1519
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 7,
+            "bottom": 1496
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/end-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Layered leaf-shaped mechanical armor, visible actuators and rebuilt legs preserve the heavy elderly sniper silhouette.",
+        "Painted bald scalp, white beard/headset and anatomical LEFT parrot; wooden rifle held right trigger/left support after correction."
+      ],
+      "signedPairProjectionSHA256": "f43342791d100a1d2f01331ea690798d90502ec70b0d51606b5546df29351bc9"
+    },
+    {
+      "uid": "core__fury",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__fury/right.png",
+          "sha256": "3aa6728fb280ada260ee47255fa0f924c785bee57d3bd007f43ecb74ddd7686e",
+          "rect": [
+            12,
+            27,
+            997,
+            1484
+          ],
+          "pivot": [
+            0.48946840521564694,
+            0.9979784366576819
+          ],
+          "previewDatumX": 488,
+          "previewStatureBounds": {
+            "left": 152,
+            "top": 2,
+            "right": 815,
+            "bottom": 1481
+          },
+          "bodyHeight": 1479,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            152,
+            2,
+            663,
+            1480
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                246.5,
+                1508
+              ],
+              "pointInRect": [
+                234.5,
+                1481
+              ],
+              "nativeROI": [
+                140,
+                1300,
+                350,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1508,
+              "xSpanAtRowInclusive": [
+                243,
+                250
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                29,
+                28,
+                27,
+                135
+              ],
+              "measuredAlphaAtRoundedPoint": 135,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                773.5,
+                1451
+              ],
+              "pointInRect": [
+                761.5,
+                1424
+              ],
+              "nativeROI": [
+                550,
+                1300,
+                850,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1451,
+              "xSpanAtRowInclusive": [
+                753,
+                794
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                31,
+                30,
+                28,
+                214
+              ],
+              "measuredAlphaAtRoundedPoint": 214,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            14,
+            29,
+            1007,
+            1509
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 2,
+            "bottom": 1481
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fury-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__fury/left.png",
+          "sha256": "a9c7ad359d1137f7d0ae45a4aa01c0c99fbe1578ac4fb4683d9f7d1256c1e630",
+          "rect": [
+            7,
+            21,
+            1016,
+            1502
+          ],
+          "pivot": [
+            0.5984251968503937,
+            0.9980026631158455
+          ],
+          "previewDatumX": 608,
+          "previewStatureBounds": {
+            "left": 186,
+            "top": 3,
+            "right": 887,
+            "bottom": 1499
+          },
+          "bodyHeight": 1496,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            186,
+            3,
+            701,
+            1497
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                235.5,
+                1463
+              ],
+              "pointInRect": [
+                228.5,
+                1442
+              ],
+              "nativeROI": [
+                175,
+                1300,
+                455,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1463,
+              "xSpanAtRowInclusive": [
+                226,
+                245
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                39,
+                38,
+                36,
+                229
+              ],
+              "measuredAlphaAtRoundedPoint": 229,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                829.5,
+                1520
+              ],
+              "pointInRect": [
+                822.5,
+                1499
+              ],
+              "nativeROI": [
+                750,
+                1300,
+                920,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1520,
+              "xSpanAtRowInclusive": [
+                804,
+                855
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                28,
+                27,
+                25,
+                158
+              ],
+              "measuredAlphaAtRoundedPoint": 158,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            9,
+            23,
+            1021,
+            1521
+          ],
+          "independentEdgeAlphaMax": 3,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1499
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fury-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Black segmented heat-resistant rib/limb chassis with visible pistons and artificial tendons, paired backpack tanks and lateral supports.",
+        "Copper-dark astronaut visor and physical flamethrower preserve the original Fury identity without another cyborg's costume."
+      ],
+      "signedPairProjectionSHA256": "e5c6623335a3a1140fee65ed25c7be0d3070a11b2f59c47ce4c8f2ba91d66a70"
+    },
+    {
+      "uid": "core__volgin",
+      "id": "cyborg",
+      "displayHeight": 235,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__volgin/right.png",
+          "sha256": "522ac2353b0445e718a36965552e42483b0aaaa76e64f4cae5fbbe7551939151",
+          "rect": [
+            128,
+            65,
+            721,
+            1424
+          ],
+          "pivot": [
+            0.550624133148405,
+            0.9971910112359551
+          ],
+          "previewDatumX": 397,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 4,
+            "right": 719,
+            "bottom": 1420
+          },
+          "bodyHeight": 1416,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            4,
+            716,
+            1417
+          ],
+          "displayHeight": 235,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                315.5,
+                1485
+              ],
+              "pointInRect": [
+                187.5,
+                1420
+              ],
+              "nativeROI": [
+                190,
+                1280,
+                410,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1485,
+              "xSpanAtRowInclusive": [
+                297,
+                334
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                33,
+                29,
+                26,
+                147
+              ],
+              "measuredAlphaAtRoundedPoint": 147,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                730,
+                1468
+              ],
+              "pointInRect": [
+                602,
+                1403
+              ],
+              "nativeROI": [
+                570,
+                1280,
+                850,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1468,
+              "xSpanAtRowInclusive": [
+                717,
+                743
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                32,
+                26,
+                23,
+                173
+              ],
+              "measuredAlphaAtRoundedPoint": 173,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            130,
+            67,
+            847,
+            1487
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1420
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/volgin-right-02.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__volgin/left.png",
+          "sha256": "5b9d393721b631d18b0a600e90b709bce4b29af07574ed05649ae53e5a26dffa",
+          "rect": [
+            156,
+            44,
+            722,
+            1462
+          ],
+          "pivot": [
+            0.5110803324099723,
+            0.9972640218878249
+          ],
+          "previewDatumX": 369,
+          "previewStatureBounds": {
+            "left": 2,
+            "top": 4,
+            "right": 719,
+            "bottom": 1458
+          },
+          "bodyHeight": 1454,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            2,
+            4,
+            717,
+            1455
+          ],
+          "displayHeight": 235,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                247,
+                1483
+              ],
+              "pointInRect": [
+                91,
+                1439
+              ],
+              "nativeROI": [
+                170,
+                1280,
+                410,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1483,
+              "xSpanAtRowInclusive": [
+                218,
+                276
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                42,
+                37,
+                35,
+                238
+              ],
+              "measuredAlphaAtRoundedPoint": 238,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                698,
+                1502
+              ],
+              "pointInRect": [
+                542,
+                1458
+              ],
+              "nativeROI": [
+                620,
+                1280,
+                780,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1502,
+              "xSpanAtRowInclusive": [
+                677,
+                719
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                24,
+                22,
+                19,
+                197
+              ],
+              "measuredAlphaAtRoundedPoint": 197,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            158,
+            46,
+            876,
+            1504
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1458
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/volgin-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Massive green segmented officer armor, double-row gold fasteners, long independent skirt plates and exposed neck/limb internals.",
+        "Blond scarred MGS3 face, red mechanical fists/boots and right-shoulder-to-left-hip sash personalize the reconstruction."
+      ],
+      "signedPairProjectionSHA256": "25c5e0e4f7ab92777fd9e790d9b6e81d8c927de91a6935c8bde0aa215e67f0b9"
+    },
+    {
+      "uid": "core__raikov_mgs3",
+      "id": "cyborg",
+      "displayHeight": 215,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__raikov_mgs3/right.png",
+          "sha256": "8a8f590c3773a8124133cefb2882fc1f8f84463debbe48813d0dc65be063f135",
+          "rect": [
+            238,
+            5,
+            543,
+            1519
+          ],
+          "pivot": [
+            0.49171270718232046,
+            0.9973666886109283
+          ],
+          "previewDatumX": 267,
+          "previewStatureBounds": {
+            "left": 2,
+            "top": 3,
+            "right": 540,
+            "bottom": 1515
+          },
+          "bodyHeight": 1512,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            2,
+            3,
+            538,
+            1513
+          ],
+          "displayHeight": 215,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                346.5,
+                1520
+              ],
+              "pointInRect": [
+                108.5,
+                1515
+              ],
+              "nativeROI": [
+                260,
+                1300,
+                420,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1520,
+              "xSpanAtRowInclusive": [
+                326,
+                367
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                33,
+                32,
+                31,
+                244
+              ],
+              "measuredAlphaAtRoundedPoint": 244,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                721.5,
+                1484
+              ],
+              "pointInRect": [
+                483.5,
+                1479
+              ],
+              "nativeROI": [
+                530,
+                1300,
+                780,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1484,
+              "xSpanAtRowInclusive": [
+                708,
+                735
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                25,
+                24,
+                22,
+                197
+              ],
+              "measuredAlphaAtRoundedPoint": 197,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            240,
+            7,
+            779,
+            1522
+          ],
+          "independentEdgeAlphaMax": 4,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1515
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/raikov-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__raikov_mgs3/left.png",
+          "sha256": "718a9d70f078362333eee0cdf88d29952d34ec4558fa954f4196af523cbfaa41",
+          "rect": [
+            238,
+            7,
+            528,
+            1522
+          ],
+          "pivot": [
+            0.5151515151515151,
+            0.9973718791064389
+          ],
+          "previewDatumX": 272,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 2,
+            "right": 525,
+            "bottom": 1518
+          },
+          "bodyHeight": 1516,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            2,
+            522,
+            1517
+          ],
+          "displayHeight": 215,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                290,
+                1505
+              ],
+              "pointInRect": [
+                52,
+                1498
+              ],
+              "nativeROI": [
+                230,
+                1300,
+                450,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1505,
+              "xSpanAtRowInclusive": [
+                275,
+                305
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                35,
+                34,
+                33,
+                227
+              ],
+              "measuredAlphaAtRoundedPoint": 227,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                642,
+                1525
+              ],
+              "pointInRect": [
+                404,
+                1518
+              ],
+              "nativeROI": [
+                570,
+                1300,
+                720,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1525,
+              "xSpanAtRowInclusive": [
+                623,
+                661
+              ],
+              "measuredRGBAAtRoundedPoint": [
+                22,
+                22,
+                21,
+                209
+              ],
+              "measuredAlphaAtRoundedPoint": 209,
+              "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+            }
+          ],
+          "datumEvidence": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            240,
+            9,
+            764,
+            1527
+          ],
+          "independentEdgeAlphaMax": 3,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 2,
+            "bottom": 1518
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/raikov-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Olive officer-style chest/hip armor transformed into jointed mechanical torso and limbs, not painted cloth.",
+        "Young blond Raikov face/peaked cap, anatomical LEFT ribbons and anatomical RIGHT holster preserve the separate incarnation."
+      ],
+      "signedPairProjectionSHA256": "b8937eaac54e88d413336cc204e432e58a5a8ee72133b26c332db32401eaa98b"
+    },
+    {
+      "uid": "core__vamp",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__vamp/right.png",
+          "sha256": "5b0460378ec8a6832d69780b7eae694fc9a454e649a6ef63ee9a601f271ec7c5",
+          "rect": [
+            214,
+            12,
+            733,
+            1348
+          ],
+          "pivot": [
+            0.5211459754433834,
+            0.9962908011869436
+          ],
+          "previewDatumX": 382,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 3,
+            "right": 729,
+            "bottom": 1343
+          },
+          "bodyHeight": 1340,
+          "nativeDimensions": [
+            1145,
+            1374
+          ],
+          "bodyBounds": [
+            4,
+            3,
+            725,
+            1341
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                333.5,
+                1355
+              ],
+              "pointInRect": [
+                119.5,
+                1343
+              ],
+              "measuredAlphaAtRoundedPoint": 189,
+              "measuredRGBAAtRoundedPoint": [
+                25,
+                25,
+                24,
+                189
+              ],
+              "nativeROI": [
+                0,
+                1114,
+                596,
+                1374
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1355,
+              "xSpanAtRowInclusive": [
+                323,
+                344
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                881,
+                1331
+              ],
+              "pointInRect": [
+                667,
+                1319
+              ],
+              "measuredAlphaAtRoundedPoint": 200,
+              "measuredRGBAAtRoundedPoint": [
+                26,
+                25,
+                24,
+                200
+              ],
+              "nativeROI": [
+                596,
+                1114,
+                1145,
+                1374
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1331,
+              "xSpanAtRowInclusive": [
+                864,
+                898
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            217,
+            15,
+            944,
+            1357
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1343
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/vamp-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__vamp/left.png",
+          "sha256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+          "rect": [
+            162,
+            2,
+            700,
+            1363
+          ],
+          "pivot": [
+            0.5571428571428572,
+            0.9963316214233309
+          ],
+          "previewDatumX": 390,
+          "previewStatureBounds": {
+            "left": 45,
+            "top": 5,
+            "right": 696,
+            "bottom": 1358
+          },
+          "bodyHeight": 1353,
+          "nativeDimensions": [
+            1145,
+            1374
+          ],
+          "bodyBounds": [
+            45,
+            5,
+            651,
+            1354
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                273,
+                1345
+              ],
+              "pointInRect": [
+                111,
+                1343
+              ],
+              "measuredAlphaAtRoundedPoint": 210,
+              "measuredRGBAAtRoundedPoint": [
+                18,
+                17,
+                17,
+                210
+              ],
+              "nativeROI": [
+                0,
+                1114,
+                552,
+                1374
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1345,
+              "xSpanAtRowInclusive": [
+                261,
+                285
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                777,
+                1360
+              ],
+              "pointInRect": [
+                615,
+                1358
+              ],
+              "measuredAlphaAtRoundedPoint": 146,
+              "measuredRGBAAtRoundedPoint": [
+                20,
+                19,
+                19,
+                146
+              ],
+              "nativeROI": [
+                552,
+                1114,
+                1145,
+                1374
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1360,
+              "xSpanAtRowInclusive": [
+                759,
+                791
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            165,
+            5,
+            859,
+            1362
+          ],
+          "independentEdgeAlphaMax": 5,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 5,
+            "bottom": 1358
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/vamp-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Dark segmented cybernetic body with exposed artificial muscles/joint bearings and brown knife harness.",
+        "Long dark MGS2 hair/goatee, right abdominal port, chest seam marks and anatomical RIGHT knife hand preserve Vamp's identity."
+      ],
+      "signedPairProjectionSHA256": "830d66bb558c72a9a7ebac7f9476870b514a2e74e09afc5d3d76ca13eb2a5b82"
+    },
+    {
+      "uid": "core__fatman",
+      "id": "cyborg",
+      "displayHeight": 240,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__fatman/right.png",
+          "sha256": "fc37d8f9bb4d4347c5c402593bffbc6fa652a876b0955773cb78f3aac08f9371",
+          "rect": [
+            29,
+            20,
+            1036,
+            1391
+          ],
+          "pivot": [
+            0.49324324324324326,
+            0.9964054636951833
+          ],
+          "previewDatumX": 511,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 971,
+            "bottom": 1386
+          },
+          "bodyHeight": 1382,
+          "nativeDimensions": [
+            1094,
+            1437
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            967,
+            1383
+          ],
+          "displayHeight": 240,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-inline-wheel-alpha-tangent",
+              "nativePoint": [
+                247,
+                1405
+              ],
+              "pointInRect": [
+                218,
+                1385
+              ],
+              "measuredAlphaAtRoundedPoint": 130,
+              "measuredRGBAAtRoundedPoint": [
+                39,
+                33,
+                11,
+                130
+              ],
+              "nativeROI": [
+                0,
+                1177,
+                540,
+                1437
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1405,
+              "xSpanAtRowInclusive": [
+                130,
+                364
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-inline-wheel-alpha-tangent",
+              "nativePoint": [
+                876.5,
+                1406
+              ],
+              "pointInRect": [
+                847.5,
+                1386
+              ],
+              "measuredAlphaAtRoundedPoint": 206,
+              "measuredRGBAAtRoundedPoint": [
+                24,
+                19,
+                12,
+                206
+              ],
+              "nativeROI": [
+                540,
+                1177,
+                1094,
+                1437
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1406,
+              "xSpanAtRowInclusive": [
+                870,
+                883
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            32,
+            23,
+            1062,
+            1408
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1386
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/fatman-right-02.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__fatman/left.png",
+          "sha256": "f824945dd21b35bce94fcaceebf4e60f815350ccda4dddabe5990e1d63de34cb",
+          "rect": [
+            72,
+            21,
+            985,
+            1397
+          ],
+          "pivot": [
+            0.500507614213198,
+            0.9957050823192556
+          ],
+          "previewDatumX": 493,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 982,
+            "bottom": 1391
+          },
+          "bodyHeight": 1387,
+          "nativeDimensions": [
+            1094,
+            1438
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            978,
+            1388
+          ],
+          "displayHeight": 240,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-inline-wheel-alpha-tangent",
+              "nativePoint": [
+                142.5,
+                1411
+              ],
+              "pointInRect": [
+                70.5,
+                1390
+              ],
+              "measuredAlphaAtRoundedPoint": 173,
+              "measuredRGBAAtRoundedPoint": [
+                39,
+                32,
+                22,
+                173
+              ],
+              "nativeROI": [
+                0,
+                1178,
+                565,
+                1438
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1411,
+              "xSpanAtRowInclusive": [
+                138,
+                147
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-inline-wheel-alpha-tangent",
+              "nativePoint": [
+                641.5,
+                1412
+              ],
+              "pointInRect": [
+                569.5,
+                1391
+              ],
+              "measuredAlphaAtRoundedPoint": 240,
+              "measuredRGBAAtRoundedPoint": [
+                36,
+                32,
+                21,
+                240
+              ],
+              "nativeROI": [
+                565,
+                1178,
+                1094,
+                1438
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1412,
+              "xSpanAtRowInclusive": [
+                634,
+                649
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            75,
+            24,
+            1054,
+            1415
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1391
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/fatman-left-03.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Heavy round multi-panel mechanical shell and bomb-disposal collar retain Fatman's mass with visible limb actuators.",
+        "Bald stern face and exactly FIVE wheels on EACH rebuilt skate; LEFT pistol hand remains consistent as an invented-design choice."
+      ],
+      "signedPairProjectionSHA256": "2472957a2ddb851ee1d8c5bf2a5830c04d2da6c20ce5e9dbfc39a16e5c2d4f9e"
+    },
+    {
+      "uid": "core__amanda_pw",
+      "id": "cyborg",
+      "displayHeight": 215,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__amanda_pw/right.png",
+          "sha256": "29f49215dae445995706c39caafab4a87ab393f875450783c379b5abfc1f320e",
+          "rect": [
+            193,
+            8,
+            612,
+            1513
+          ],
+          "pivot": [
+            0.5147058823529411,
+            0.9966953073364178
+          ],
+          "previewDatumX": 315,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 609,
+            "bottom": 1508
+          },
+          "bodyHeight": 1504,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            605,
+            1505
+          ],
+          "displayHeight": 215,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                290.5,
+                1516
+              ],
+              "pointInRect": [
+                97.5,
+                1508
+              ],
+              "measuredAlphaAtRoundedPoint": 185,
+              "measuredRGBAAtRoundedPoint": [
+                15,
+                14,
+                12,
+                185
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                508,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1516,
+              "xSpanAtRowInclusive": [
+                279,
+                302
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                737,
+                1484
+              ],
+              "pointInRect": [
+                544,
+                1476
+              ],
+              "measuredAlphaAtRoundedPoint": 191,
+              "measuredRGBAAtRoundedPoint": [
+                14,
+                13,
+                11,
+                191
+              ],
+              "nativeROI": [
+                508,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1484,
+              "xSpanAtRowInclusive": [
+                726,
+                748
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            196,
+            11,
+            802,
+            1518
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1508
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/amanda-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__amanda_pw/left.png",
+          "sha256": "379d83cca3322f5fb1923e2bdce5618f14682c8d5a6ebb4000879f6182fd2af4",
+          "rect": [
+            178,
+            9,
+            605,
+            1513
+          ],
+          "pivot": [
+            0.5057851239669422,
+            0.9966953073364178
+          ],
+          "previewDatumX": 306,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 3,
+            "right": 602,
+            "bottom": 1508
+          },
+          "bodyHeight": 1505,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            3,
+            598,
+            1506
+          ],
+          "displayHeight": 215,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                241,
+                1481
+              ],
+              "pointInRect": [
+                63,
+                1472
+              ],
+              "measuredAlphaAtRoundedPoint": 148,
+              "measuredRGBAAtRoundedPoint": [
+                24,
+                22,
+                19,
+                148
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                484,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1481,
+              "xSpanAtRowInclusive": [
+                217,
+                258
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                677.5,
+                1517
+              ],
+              "pointInRect": [
+                499.5,
+                1508
+              ],
+              "measuredAlphaAtRoundedPoint": 198,
+              "measuredRGBAAtRoundedPoint": [
+                21,
+                20,
+                18,
+                198
+              ],
+              "nativeROI": [
+                484,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1517,
+              "xSpanAtRowInclusive": [
+                669,
+                686
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            181,
+            12,
+            780,
+            1519
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1508
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/amanda-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Olive ceramic military shells around fully rebuilt exposed-tendon waist, arms and legs.",
+        "Peace Walker short brown hair/face, yellow neck scarf and anatomical RIGHT red-white armband retain Amanda-specific codes."
+      ],
+      "signedPairProjectionSHA256": "c79d164917905c0811bf7ca31bf2b5315b0745f0e36de4f96082ad09de1bc3db"
+    },
+    {
+      "uid": "core__snake_gz",
+      "id": "cyborg",
+      "displayHeight": 220,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__snake_gz/right.png",
+          "sha256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+          "rect": [
+            131,
+            8,
+            767,
+            1514
+          ],
+          "pivot": [
+            0.5032594524119948,
+            0.9966974900924703
+          ],
+          "previewDatumX": 386,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 8,
+            "right": 763,
+            "bottom": 1509
+          },
+          "bodyHeight": 1501,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            8,
+            759,
+            1502
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                218.5,
+                1517
+              ],
+              "pointInRect": [
+                87.5,
+                1509
+              ],
+              "measuredAlphaAtRoundedPoint": 184,
+              "measuredRGBAAtRoundedPoint": [
+                19,
+                18,
+                18,
+                184
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                517,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1517,
+              "xSpanAtRowInclusive": [
+                191,
+                246
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                823,
+                1499
+              ],
+              "pointInRect": [
+                692,
+                1491
+              ],
+              "measuredAlphaAtRoundedPoint": 223,
+              "measuredRGBAAtRoundedPoint": [
+                53,
+                52,
+                51,
+                223
+              ],
+              "nativeROI": [
+                517,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1499,
+              "xSpanAtRowInclusive": [
+                804,
+                842
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            134,
+            11,
+            895,
+            1519
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 8,
+            "bottom": 1509
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/snake-gz-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__snake_gz/left.png",
+          "sha256": "e4fa618922956e6b667bd1439ad99d37b599f14cc2343c97bc3bb258de7b5506",
+          "rect": [
+            70,
+            11,
+            753,
+            1503
+          ],
+          "pivot": [
+            0.5179282868525896,
+            0.9966733200266135
+          ],
+          "previewDatumX": 390,
+          "previewStatureBounds": {
+            "left": 74,
+            "top": 6,
+            "right": 749,
+            "bottom": 1498
+          },
+          "bodyHeight": 1492,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            74,
+            6,
+            675,
+            1493
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                223,
+                1490
+              ],
+              "pointInRect": [
+                153,
+                1479
+              ],
+              "measuredAlphaAtRoundedPoint": 208,
+              "measuredRGBAAtRoundedPoint": [
+                23,
+                23,
+                22,
+                208
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                460,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1490,
+              "xSpanAtRowInclusive": [
+                215,
+                231
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                734.5,
+                1509
+              ],
+              "pointInRect": [
+                664.5,
+                1498
+              ],
+              "measuredAlphaAtRoundedPoint": 189,
+              "measuredRGBAAtRoundedPoint": [
+                22,
+                22,
+                20,
+                189
+              ],
+              "nativeROI": [
+                460,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1509,
+              "xSpanAtRowInclusive": [
+                719,
+                750
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            73,
+            14,
+            820,
+            1511
+          ],
+          "independentEdgeAlphaMax": 2,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 6,
+            "bottom": 1498
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/snake-gz-left-03.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Dark navy/black segmented stealth chassis with exposed tendons, olive MSF-style harness and yellow shoulder motifs.",
+        "Mature Ground Zeroes beard/hair and anatomical RIGHT eyepatch, no Venom horn; right custom pistol/holster layout stays coherent."
+      ],
+      "signedPairProjectionSHA256": "17bed128846504adcc79c3aeaeab70a16ed34d8a4fe57051dcfa3e126af0f69c"
+    },
+    {
+      "uid": "core__jonathan_mpo",
+      "id": "cyborg",
+      "displayHeight": 220,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "sha256": "49ea18f2bf153b0318f3c7a96f57e472ba2077de6e7136819beb8425b20236bb",
+          "rect": [
+            174,
+            31,
+            631,
+            1473
+          ],
+          "pivot": [
+            0.48811410459587956,
+            0.9966055668703326
+          ],
+          "previewDatumX": 308,
+          "previewStatureBounds": {
+            "left": 16,
+            "top": 4,
+            "right": 627,
+            "bottom": 1468
+          },
+          "bodyHeight": 1464,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            16,
+            4,
+            611,
+            1465
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                343,
+                1499
+              ],
+              "pointInRect": [
+                169,
+                1468
+              ],
+              "measuredAlphaAtRoundedPoint": 190,
+              "measuredRGBAAtRoundedPoint": [
+                31,
+                28,
+                27,
+                190
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                482,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1499,
+              "xSpanAtRowInclusive": [
+                337,
+                349
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                724.5,
+                1475
+              ],
+              "pointInRect": [
+                550.5,
+                1444
+              ],
+              "measuredAlphaAtRoundedPoint": 221,
+              "measuredRGBAAtRoundedPoint": [
+                53,
+                50,
+                49,
+                221
+              ],
+              "nativeROI": [
+                482,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1475,
+              "xSpanAtRowInclusive": [
+                704,
+                745
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            177,
+            34,
+            802,
+            1501
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1468
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/jonathan-mpo-right-02.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "sha256": "05d44a20b659ce1ea8e50b407124b80ac1fbab2402769a139e790e645b4bcf40",
+          "rect": [
+            209,
+            19,
+            536,
+            1487
+          ],
+          "pivot": [
+            0.47761194029850745,
+            0.9966375252185609
+          ],
+          "previewDatumX": 256,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 531,
+            "bottom": 1482
+          },
+          "bodyHeight": 1478,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            527,
+            1479
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                287,
+                1476
+              ],
+              "pointInRect": [
+                78,
+                1457
+              ],
+              "measuredAlphaAtRoundedPoint": 146,
+              "measuredRGBAAtRoundedPoint": [
+                42,
+                40,
+                39,
+                146
+              ],
+              "nativeROI": [
+                0,
+                1276,
+                465,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1476,
+              "xSpanAtRowInclusive": [
+                281,
+                293
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                569.5,
+                1501
+              ],
+              "pointInRect": [
+                360.5,
+                1482
+              ],
+              "measuredAlphaAtRoundedPoint": 173,
+              "measuredRGBAAtRoundedPoint": [
+                62,
+                58,
+                57,
+                173
+              ],
+              "nativeROI": [
+                465,
+                1276,
+                1024,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1501,
+              "xSpanAtRowInclusive": [
+                562,
+                577
+              ]
+            }
+          ],
+          "datumEvidence": "Visual anatomical hip-center X projected to lower true foot/wheel tangent. Not an equipment alpha centroid; between-feet point need not itself be opaque.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            212,
+            22,
+            742,
+            1503
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1482
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/b/candidates/jonathan-mpo-left-05.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Tan segmented chest/limb shells reinterpret rolled-sleeve/twin-harness military codes around visible rebuilt actuators and empty mechanical fists.",
+        "Dark balaclava supported by original PSP first-recruit imagery; AK slung right shoulder to left hip and right black/tan cases preserve the chosen invented chassis layout."
+      ],
+      "signedPairProjectionSHA256": "3809b7c175c81bb808ed2aadf3625c002ff04a20d8ab4c2b9fd6183a9b5832c7"
+    },
+    {
+      "uid": "core__snake_gb",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__snake_gb/right.png",
+          "sha256": "9361d5f55b062357972a5f8e4df15260c1614925e5abbfccf967ddb70d3e12cb",
+          "rect": [
+            50,
+            24,
+            932,
+            1477
+          ],
+          "pivot": [
+            0.46030042918454933,
+            0.996614759647935
+          ],
+          "previewDatumX": 429,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 929,
+            "bottom": 1472
+          },
+          "bodyHeight": 1469,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            926,
+            1470
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                124,
+                1496
+              ],
+              "pointInRect": [
+                74,
+                1472
+              ],
+              "nativeROI": [
+                40,
+                1300,
+                200,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1496,
+              "xSpanAtRowInclusive": [
+                114,
+                150
+              ],
+              "measuredAlphaAtRoundedPoint": 149
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                845,
+                1471
+              ],
+              "pointInRect": [
+                795,
+                1447
+              ],
+              "nativeROI": [
+                650,
+                1300,
+                940,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1471,
+              "xSpanAtRowInclusive": [
+                836,
+                855
+              ],
+              "measuredAlphaAtRoundedPoint": 241
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            53,
+            27,
+            979,
+            1498
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1472
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/snake-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__snake_gb/left.png",
+          "sha256": "8340ab63bf118051d23d29848ee4bfb91d5815e936cd5439a4275dabafc8a6a5",
+          "rect": [
+            28,
+            24,
+            965,
+            1482
+          ],
+          "pivot": [
+            0.49948186528497407,
+            0.9973009446693657
+          ],
+          "previewDatumX": 482,
+          "previewStatureBounds": {
+            "left": 81,
+            "top": 3,
+            "right": 962,
+            "bottom": 1478
+          },
+          "bodyHeight": 1475,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            81,
+            3,
+            881,
+            1476
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                164,
+                1481
+              ],
+              "pointInRect": [
+                136,
+                1457
+              ],
+              "nativeROI": [
+                80,
+                1300,
+                350,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1481,
+              "xSpanAtRowInclusive": [
+                163,
+                165
+              ],
+              "measuredAlphaAtRoundedPoint": 131
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                851,
+                1502
+              ],
+              "pointInRect": [
+                823,
+                1478
+              ],
+              "nativeROI": [
+                750,
+                1300,
+                940,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1502,
+              "xSpanAtRowInclusive": [
+                827,
+                860
+              ],
+              "measuredAlphaAtRoundedPoint": 146
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            31,
+            27,
+            990,
+            1503
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1478
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/snake-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Violet segmented shells, exposed synthetic fibers and rebuilt neck/limb joints keep a Ghost Babel-specific rather than generic Raiden body.",
+        "Young clean face, swept brown hair/navy bandana, anatomical LEFT two-slot shoulder plate and RIGHT pistol/holster remain fixed."
+      ],
+      "signedPairProjectionSHA256": "aa3ae1928085cda95dbd62f6fe42ab84cdfd24a7a161a06a4941fafd834f2973"
+    },
+    {
+      "uid": "core__hawk",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__hawk/right.png",
+          "sha256": "ce76ddc5100e0aa3fb62d5064e5016524117e8b20e632a578c1854ecbd9101c4",
+          "rect": [
+            143,
+            2,
+            738,
+            1506
+          ],
+          "pivot": [
+            0.46747967479674796,
+            0.9966799468791501
+          ],
+          "previewDatumX": 345,
+          "previewStatureBounds": {
+            "left": 42,
+            "top": 53,
+            "right": 735,
+            "bottom": 1501
+          },
+          "bodyHeight": 1448,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            42,
+            53,
+            693,
+            1449
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                248,
+                1503
+              ],
+              "pointInRect": [
+                105,
+                1501
+              ],
+              "nativeROI": [
+                180,
+                1300,
+                370,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1503,
+              "xSpanAtRowInclusive": [
+                236,
+                261
+              ],
+              "measuredAlphaAtRoundedPoint": 212
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                706,
+                1465
+              ],
+              "pointInRect": [
+                563,
+                1463
+              ],
+              "nativeROI": [
+                500,
+                1300,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1465,
+              "xSpanAtRowInclusive": [
+                690,
+                722
+              ],
+              "measuredAlphaAtRoundedPoint": 189
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+          "independentAlpha8Bounds": [
+            146,
+            5,
+            878,
+            1505
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 53,
+            "bottom": 1501
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/hawk-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__hawk/left.png",
+          "sha256": "a4c24322a6c2887ab85317ea181e5bb1e3134ad73fb0bf80daca3dcbf77ddc3d",
+          "rect": [
+            16,
+            6,
+            927,
+            1500
+          ],
+          "pivot": [
+            0.5339805825242718,
+            0.9966666666666667
+          ],
+          "previewDatumX": 495,
+          "previewStatureBounds": {
+            "left": 174,
+            "top": 74,
+            "right": 924,
+            "bottom": 1495
+          },
+          "bodyHeight": 1421,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            174,
+            74,
+            750,
+            1422
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                281,
+                1460
+              ],
+              "pointInRect": [
+                265,
+                1454
+              ],
+              "nativeROI": [
+                210,
+                1300,
+                470,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1460,
+              "xSpanAtRowInclusive": [
+                269,
+                293
+              ],
+              "measuredAlphaAtRoundedPoint": 176
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                566,
+                1501
+              ],
+              "pointInRect": [
+                550,
+                1495
+              ],
+              "nativeROI": [
+                510,
+                1300,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1501,
+              "xSpanAtRowInclusive": [
+                557,
+                575
+              ],
+              "measuredAlphaAtRoundedPoint": 172
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+          "independentAlpha8Bounds": [
+            19,
+            9,
+            940,
+            1503
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 74,
+            "bottom": 1495
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/hawk-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Crimson/copper artificial muscle bundles and jointed violet armor retain Hawk's tall strong silhouette.",
+        "Long dark hair/headband, anatomical LEFT shoulder bird and RIGHT boomerang remain coherent through the opposed camera."
+      ],
+      "signedPairProjectionSHA256": "65e37b0b0b382fb74df795a07ec44cac8d7020de3579d56c1cb5ce8058d0830a"
+    },
+    {
+      "uid": "core__owl",
+      "id": "cyborg",
+      "displayHeight": 218,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__owl/right.png",
+          "sha256": "5f877dd03a51a853c7585df530a435b4100b27daf1a35689f75a2bcd7f0c3927",
+          "rect": [
+            145,
+            20,
+            812,
+            1486
+          ],
+          "pivot": [
+            0.4224137931034483,
+            0.9973082099596231
+          ],
+          "previewDatumX": 343,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 809,
+            "bottom": 1482
+          },
+          "bodyHeight": 1479,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            806,
+            1480
+          ],
+          "displayHeight": 218,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                321,
+                1502
+              ],
+              "pointInRect": [
+                176,
+                1482
+              ],
+              "nativeROI": [
+                180,
+                1320,
+                400,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1502,
+              "xSpanAtRowInclusive": [
+                318,
+                325
+              ],
+              "measuredAlphaAtRoundedPoint": 153
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                657,
+                1459
+              ],
+              "pointInRect": [
+                512,
+                1439
+              ],
+              "nativeROI": [
+                500,
+                1320,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1459,
+              "xSpanAtRowInclusive": [
+                577,
+                726
+              ],
+              "measuredAlphaAtRoundedPoint": 129
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            148,
+            23,
+            954,
+            1503
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1482
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/owl-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__owl/left.png",
+          "sha256": "f10215a9b1c78d0a59f84bef153681a2f01e969bf0804aae5830a8b9e424f47d",
+          "rect": [
+            73,
+            15,
+            747,
+            1505
+          ],
+          "pivot": [
+            0.5930388219544847,
+            0.9966777408637874
+          ],
+          "previewDatumX": 443,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 744,
+            "bottom": 1500
+          },
+          "bodyHeight": 1497,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            741,
+            1498
+          ],
+          "displayHeight": 218,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                263,
+                1479
+              ],
+              "pointInRect": [
+                190,
+                1464
+              ],
+              "nativeROI": [
+                200,
+                1320,
+                500,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1479,
+              "xSpanAtRowInclusive": [
+                254,
+                273
+              ],
+              "measuredAlphaAtRoundedPoint": 160
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                611,
+                1515
+              ],
+              "pointInRect": [
+                538,
+                1500
+              ],
+              "nativeROI": [
+                550,
+                1320,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1515,
+              "xSpanAtRowInclusive": [
+                599,
+                623
+              ],
+              "measuredAlphaAtRoundedPoint": 218
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            76,
+            18,
+            817,
+            1517
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1500
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/owl-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Lean violet mechanical rib/collar chassis with exposed skeletal actuators and controller fingers recreates only the male central controller.",
+        "Violet shaggy hair, anatomical RIGHT cable spool and LEFT crimson hip plates preserve Marionette Owl-specific identity codes."
+      ],
+      "signedPairProjectionSHA256": "a79edcd555c6e6912d0bbe38d244ca0e0e167049edfe6015c991e05ce773c559"
+    },
+    {
+      "uid": "core__pyro",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__pyro/right.png",
+          "sha256": "0f9d1570c8e6b460dd47d2f065b68e87e789cf5d94ebf73da01a021797d657f0",
+          "rect": [
+            27,
+            232,
+            1019,
+            1145
+          ],
+          "pivot": [
+            0.43866535819430813,
+            0.9956331877729258
+          ],
+          "previewDatumX": 447,
+          "previewStatureBounds": {
+            "left": 48,
+            "top": 34,
+            "right": 783,
+            "bottom": 1140
+          },
+          "bodyHeight": 1106,
+          "nativeDimensions": [
+            1064,
+            1478
+          ],
+          "bodyBounds": [
+            48,
+            34,
+            735,
+            1107
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                157,
+                1372
+              ],
+              "pointInRect": [
+                130,
+                1140
+              ],
+              "nativeROI": [
+                65,
+                1200,
+                310,
+                1478
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1372,
+              "xSpanAtRowInclusive": [
+                103,
+                211
+              ],
+              "measuredAlphaAtRoundedPoint": 186
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                674,
+                1366
+              ],
+              "pointInRect": [
+                647,
+                1134
+              ],
+              "nativeROI": [
+                500,
+                1200,
+                850,
+                1478
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1366,
+              "xSpanAtRowInclusive": [
+                673,
+                676
+              ],
+              "measuredAlphaAtRoundedPoint": 144
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            30,
+            235,
+            1043,
+            1374
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 34,
+            "bottom": 1140
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/pyro-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__pyro/left.png",
+          "sha256": "ff0ef665bb5025d8d3bd9b58c34c14f6da29e588f61881c709ed765b1d24d780",
+          "rect": [
+            12,
+            77,
+            1053,
+            1294
+          ],
+          "pivot": [
+            0.6049382716049383,
+            0.9953632148377125
+          ],
+          "previewDatumX": 637,
+          "previewStatureBounds": {
+            "left": 178,
+            "top": 55,
+            "right": 982,
+            "bottom": 1288
+          },
+          "bodyHeight": 1233,
+          "nativeDimensions": [
+            1103,
+            1426
+          ],
+          "bodyBounds": [
+            178,
+            55,
+            804,
+            1234
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                236,
+                1351
+              ],
+              "pointInRect": [
+                224,
+                1274
+              ],
+              "nativeROI": [
+                160,
+                1200,
+                500,
+                1426
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1351,
+              "xSpanAtRowInclusive": [
+                222,
+                250
+              ],
+              "measuredAlphaAtRoundedPoint": 213
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                758,
+                1365
+              ],
+              "pointInRect": [
+                746,
+                1288
+              ],
+              "nativeROI": [
+                650,
+                1200,
+                1020,
+                1426
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1365,
+              "xSpanAtRowInclusive": [
+                745,
+                772
+              ],
+              "measuredAlphaAtRoundedPoint": 148
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            15,
+            80,
+            1062,
+            1368
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 55,
+            "bottom": 1288
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/pyro-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Stocky crouched reconstructed body with red artificial muscles, violet joint armor and copper fuelpack/forearm module.",
+        "Wild white hair and blue scalp markings, physical flamethrower with right trigger/left support and left orange arm marker retain Pyro Bison-specific codes."
+      ],
+      "signedPairProjectionSHA256": "0234740fef84ab3829ab44f6c49cf346f4d7b6616bc21aa3387c34637e70fc81"
+    },
+    {
+      "uid": "core__viper",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__viper/right.png",
+          "sha256": "5570979d54b80a28899f74307aad65c368bd341997c75bdc99c79bc61fd14d36",
+          "rect": [
+            188,
+            33,
+            627,
+            1463
+          ],
+          "pivot": [
+            0.4864433811802233,
+            0.9972658920027341
+          ],
+          "previewDatumX": 305,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 624,
+            "bottom": 1459
+          },
+          "bodyHeight": 1456,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            621,
+            1457
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                245,
+                1492
+              ],
+              "pointInRect": [
+                57,
+                1459
+              ],
+              "nativeROI": [
+                170,
+                1300,
+                370,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1492,
+              "xSpanAtRowInclusive": [
+                230,
+                249
+              ],
+              "measuredAlphaAtRoundedPoint": 153
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                759,
+                1441
+              ],
+              "pointInRect": [
+                571,
+                1408
+              ],
+              "nativeROI": [
+                540,
+                1280,
+                840,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1441,
+              "xSpanAtRowInclusive": [
+                744,
+                775
+              ],
+              "measuredAlphaAtRoundedPoint": 174
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            191,
+            36,
+            812,
+            1493
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1459
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/viper-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__viper/left.png",
+          "sha256": "8e1ebee502d983e2b768ea2de6843073a4ad8924165705d51214385c4414037e",
+          "rect": [
+            127,
+            20,
+            560,
+            1669
+          ],
+          "pivot": [
+            0.5553571428571429,
+            0.9970041941282205
+          ],
+          "previewDatumX": 311,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 3,
+            "right": 557,
+            "bottom": 1664
+          },
+          "bodyHeight": 1661,
+          "nativeDimensions": [
+            906,
+            1737
+          ],
+          "bodyBounds": [
+            3,
+            3,
+            554,
+            1662
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                190,
+                1632
+              ],
+              "pointInRect": [
+                63,
+                1612
+              ],
+              "nativeROI": [
+                100,
+                1450,
+                420,
+                1737
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1632,
+              "xSpanAtRowInclusive": [
+                167,
+                214
+              ],
+              "measuredAlphaAtRoundedPoint": 244
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                504,
+                1684
+              ],
+              "pointInRect": [
+                377,
+                1664
+              ],
+              "nativeROI": [
+                440,
+                1450,
+                730,
+                1737
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1684,
+              "xSpanAtRowInclusive": [
+                497,
+                511
+              ],
+              "measuredAlphaAtRoundedPoint": 179
+            }
+          ],
+          "datumEvidence": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            130,
+            23,
+            684,
+            1686
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 3,
+            "bottom": 1664
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/c/candidates/viper-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Violet/ivory segmented full chassis with an enlarged anatomical LEFT prosthetic forearm and three independently drawn fins.",
+        "Salmon hair, left double-chevron thigh marker and right diagonal ivory marker preserve Black Arts Viper across cameras."
+      ],
+      "signedPairProjectionSHA256": "0392838f8a8642ac96ff00a470a5433e043ec641410f0a5ed0c7c7d819892bac"
+    },
+    {
+      "uid": "core__snake_acid2",
+      "id": "cyborg",
+      "displayHeight": 220,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__snake_acid2/right.png",
+          "sha256": "00a8919e06776e6061feac40eb8af738043a9bb661977e6dacfd6f21b06f6c99",
+          "rect": [
+            115,
+            3,
+            665,
+            1627
+          ],
+          "pivot": [
+            0.5669172932330827,
+            0.9969268592501537
+          ],
+          "previewDatumX": 377,
+          "previewStatureBounds": {
+            "left": 45,
+            "top": 5,
+            "right": 662,
+            "bottom": 1622
+          },
+          "bodyHeight": 1617,
+          "nativeDimensions": [
+            926,
+            1698
+          ],
+          "bodyBounds": [
+            45,
+            5,
+            617,
+            1618
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                262,
+                1625
+              ],
+              "nativeROI": [
+                170,
+                1440,
+                350,
+                1698
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1625,
+              "xSpanAtRowInclusive": [
+                246,
+                279
+              ],
+              "measuredAlphaAtRoundedPoint": 140,
+              "measuredRGBAAtRoundedPoint": [
+                27,
+                27,
+                43,
+                140
+              ],
+              "pointInRect": [
+                147,
+                1622
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                739.5,
+                1604
+              ],
+              "nativeROI": [
+                530,
+                1440,
+                800,
+                1698
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1604,
+              "xSpanAtRowInclusive": [
+                736,
+                743
+              ],
+              "measuredAlphaAtRoundedPoint": 155,
+              "measuredRGBAAtRoundedPoint": [
+                14,
+                14,
+                34,
+                155
+              ],
+              "pointInRect": [
+                624.5,
+                1601
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            118,
+            6,
+            777,
+            1627
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 5,
+            "bottom": 1622
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/snake-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__snake_acid2/left.png",
+          "sha256": "37967cdb2ad13933044b16deea58f8a79ecd748887585cceddf284643f4d73b8",
+          "rect": [
+            114,
+            13,
+            681,
+            1622
+          ],
+          "pivot": [
+            0.527165932452276,
+            0.9969173859432799
+          ],
+          "previewDatumX": 359,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 6,
+            "right": 670,
+            "bottom": 1617
+          },
+          "bodyHeight": 1611,
+          "nativeDimensions": [
+            926,
+            1698
+          ],
+          "bodyBounds": [
+            4,
+            6,
+            666,
+            1612
+          ],
+          "displayHeight": 220,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                176,
+                1623
+              ],
+              "nativeROI": [
+                100,
+                1450,
+                350,
+                1698
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1623,
+              "xSpanAtRowInclusive": [
+                169,
+                183
+              ],
+              "measuredAlphaAtRoundedPoint": 223,
+              "measuredRGBAAtRoundedPoint": [
+                19,
+                19,
+                30,
+                223
+              ],
+              "pointInRect": [
+                62,
+                1610
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                724.5,
+                1630
+              ],
+              "nativeROI": [
+                560,
+                1450,
+                810,
+                1698
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1630,
+              "xSpanAtRowInclusive": [
+                717,
+                732
+              ],
+              "measuredAlphaAtRoundedPoint": 241,
+              "measuredRGBAAtRoundedPoint": [
+                28,
+                28,
+                42,
+                241
+              ],
+              "pointInRect": [
+                610.5,
+                1617
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            117,
+            16,
+            792,
+            1632
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 6,
+            "bottom": 1617
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/snake-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Cobalt/navy segmented torso and boots, sand square-camo ceramic thigh plates, exposed mechanical waist and joint actuators.",
+        "AC!D2 stubbled face/brown hair/navy bandana and scarf; anatomical RIGHT hanging case and LEFT forearm terminal stay fixed."
+      ],
+      "signedPairProjectionSHA256": "63ebbdcf6fbae27abc22ae709917a61563642af1395f892714d87a3d4bc41595"
+    },
+    {
+      "uid": "core__venus",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__venus/right.png",
+          "sha256": "b1d1bfafe5e6e5117741bed02d74252e882a844999b57f075abab5aa4733193c",
+          "rect": [
+            229,
+            9,
+            569,
+            1512
+          ],
+          "pivot": [
+            0.5219683655536028,
+            0.9966931216931217
+          ],
+          "previewDatumX": 297,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 565,
+            "bottom": 1507
+          },
+          "bodyHeight": 1503,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            561,
+            1504
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                318,
+                1516
+              ],
+              "nativeROI": [
+                230,
+                1330,
+                430,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1516,
+              "xSpanAtRowInclusive": [
+                313,
+                323
+              ],
+              "measuredAlphaAtRoundedPoint": 175,
+              "measuredRGBAAtRoundedPoint": [
+                34,
+                27,
+                24,
+                175
+              ],
+              "pointInRect": [
+                89,
+                1507
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                701.5,
+                1481
+              ],
+              "nativeROI": [
+                540,
+                1320,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1481,
+              "xSpanAtRowInclusive": [
+                695,
+                708
+              ],
+              "measuredAlphaAtRoundedPoint": 188,
+              "measuredRGBAAtRoundedPoint": [
+                29,
+                24,
+                22,
+                188
+              ],
+              "pointInRect": [
+                472.5,
+                1472
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            232,
+            12,
+            795,
+            1518
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1507
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/venus-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__venus/left.png",
+          "sha256": "939f9351ff8c6fcdc96db45127b544c68d5ecf8760870f2071fdca1f223f7811",
+          "rect": [
+            183,
+            7,
+            634,
+            1502
+          ],
+          "pivot": [
+            0.5205047318611987,
+            0.9966711051930759
+          ],
+          "previewDatumX": 330,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 4,
+            "right": 630,
+            "bottom": 1497
+          },
+          "bodyHeight": 1493,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            4,
+            627,
+            1494
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                229.5,
+                1474
+              ],
+              "nativeROI": [
+                170,
+                1320,
+                450,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1474,
+              "xSpanAtRowInclusive": [
+                222,
+                237
+              ],
+              "measuredAlphaAtRoundedPoint": 170,
+              "measuredRGBAAtRoundedPoint": [
+                27,
+                24,
+                23,
+                170
+              ],
+              "pointInRect": [
+                46.5,
+                1467
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                530,
+                1504
+              ],
+              "nativeROI": [
+                470,
+                1330,
+                740,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1504,
+              "xSpanAtRowInclusive": [
+                519,
+                541
+              ],
+              "measuredAlphaAtRoundedPoint": 206,
+              "measuredRGBAAtRoundedPoint": [
+                49,
+                44,
+                41,
+                206
+              ],
+              "pointInRect": [
+                347,
+                1497
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            186,
+            10,
+            814,
+            1506
+          ],
+          "independentEdgeAlphaMax": 3,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1497
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/venus-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Red/black segmented female chassis, visible internal tendons/joints, ivory thigh bands and rebuilt red feet preserve Venus-specific palette and silhouette.",
+        "Blonde mid-length hair plus anatomical LEFT large black case and RIGHT small brown case remain coherent in both views."
+      ],
+      "signedPairProjectionSHA256": "e1a268e4dd215b6fbc73e81366932a5a019f8a2220b60c9d6ec6036022278bc7"
+    },
+    {
+      "uid": "core__campbell_mpo",
+      "id": "cyborg",
+      "displayHeight": 230,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/core__campbell_mpo/right.png",
+          "sha256": "9e379187f9774108224cb66565400dacb4b51cc3b146725648f4f2e325cf30d5",
+          "rect": [
+            193,
+            4,
+            623,
+            1504
+          ],
+          "pivot": [
+            0.5232744783306581,
+            0.9973404255319149
+          ],
+          "previewDatumX": 326,
+          "previewStatureBounds": {
+            "left": 3,
+            "top": 4,
+            "right": 619,
+            "bottom": 1500
+          },
+          "bodyHeight": 1496,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            3,
+            4,
+            616,
+            1497
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                318,
+                1504
+              ],
+              "nativeROI": [
+                230,
+                1320,
+                430,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1504,
+              "xSpanAtRowInclusive": [
+                312,
+                324
+              ],
+              "measuredAlphaAtRoundedPoint": 159,
+              "measuredRGBAAtRoundedPoint": [
+                30,
+                29,
+                27,
+                159
+              ],
+              "pointInRect": [
+                125,
+                1500
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                742,
+                1485
+              ],
+              "nativeROI": [
+                560,
+                1320,
+                820,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1485,
+              "xSpanAtRowInclusive": [
+                737,
+                747
+              ],
+              "measuredAlphaAtRoundedPoint": 175,
+              "measuredRGBAAtRoundedPoint": [
+                33,
+                31,
+                30,
+                175
+              ],
+              "pointInRect": [
+                549,
+                1481
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            196,
+            7,
+            813,
+            1505
+          ],
+          "independentEdgeAlphaMax": 2,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1500
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/campbell-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/core__campbell_mpo/left.png",
+          "sha256": "8f07d99e5c1ae5342842e0b218fe6dfa4e96d0d8e6553d447de5680918697cbc",
+          "rect": [
+            174,
+            10,
+            649,
+            1500
+          ],
+          "pivot": [
+            0.5130970724191063,
+            0.9966666666666667
+          ],
+          "previewDatumX": 333,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 645,
+            "bottom": 1495
+          },
+          "bodyHeight": 1491,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            641,
+            1492
+          ],
+          "displayHeight": 230,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                209,
+                1482
+              ],
+              "nativeROI": [
+                160,
+                1320,
+                430,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1482,
+              "xSpanAtRowInclusive": [
+                198,
+                220
+              ],
+              "measuredAlphaAtRoundedPoint": 201,
+              "measuredRGBAAtRoundedPoint": [
+                34,
+                32,
+                31,
+                201
+              ],
+              "pointInRect": [
+                35,
+                1472
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                572,
+                1505
+              ],
+              "nativeROI": [
+                500,
+                1320,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1505,
+              "xSpanAtRowInclusive": [
+                564,
+                580
+              ],
+              "measuredAlphaAtRoundedPoint": 170,
+              "measuredRGBAAtRoundedPoint": [
+                26,
+                24,
+                24,
+                170
+              ],
+              "pointInRect": [
+                398,
+                1495
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            177,
+            13,
+            820,
+            1507
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1495
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/campbell-left-02.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Camouflage ceramic shoulders/thighs around a rebuilt metal torso, with ivory diagonal chest panels interpreting the original dressing motif.",
+        "Young wavy blond Portable Ops Campbell face/forehead dressing and anatomical LEFT watch retain the distinct incarnation."
+      ],
+      "signedPairProjectionSHA256": "cfd998458011cfb55f3bf4906793e62948b1e57c9d227dd2669396a90c064d9d"
+    },
+    {
+      "uid": "roster50__zero_mgs3",
+      "id": "cyborg",
+      "displayHeight": 204,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/roster50__zero_mgs3/right.png",
+          "sha256": "d8118de223a3904e370fc92b28153d6ffeb1a11b00ae94ad66628b55271cccb9",
+          "rect": [
+            213,
+            5,
+            571,
+            1509
+          ],
+          "pivot": [
+            0.5376532399299475,
+            0.9966865473823724
+          ],
+          "previewDatumX": 307,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 568,
+            "bottom": 1504
+          },
+          "bodyHeight": 1500,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            564,
+            1501
+          ],
+          "displayHeight": 204,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                389,
+                1509
+              ],
+              "nativeROI": [
+                260,
+                1320,
+                460,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1509,
+              "xSpanAtRowInclusive": [
+                381,
+                397
+              ],
+              "measuredAlphaAtRoundedPoint": 198,
+              "measuredRGBAAtRoundedPoint": [
+                16,
+                15,
+                11,
+                198
+              ],
+              "pointInRect": [
+                176,
+                1504
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                713,
+                1455
+              ],
+              "nativeROI": [
+                530,
+                1300,
+                800,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1455,
+              "xSpanAtRowInclusive": [
+                694,
+                732
+              ],
+              "measuredAlphaAtRoundedPoint": 222,
+              "measuredRGBAAtRoundedPoint": [
+                8,
+                8,
+                5,
+                222
+              ],
+              "pointInRect": [
+                500,
+                1450
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            216,
+            8,
+            781,
+            1511
+          ],
+          "independentEdgeAlphaMax": 2,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1504
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/zero-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/roster50__zero_mgs3/left.png",
+          "sha256": "062344ecc89f7718866d71d7640590f59017fc76370d4b8b9ee708d59971973b",
+          "rect": [
+            212,
+            13,
+            564,
+            1507
+          ],
+          "pivot": [
+            0.49822695035460995,
+            0.9966821499668215
+          ],
+          "previewDatumX": 281,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 560,
+            "bottom": 1502
+          },
+          "bodyHeight": 1498,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            556,
+            1499
+          ],
+          "displayHeight": 204,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                262.5,
+                1474
+              ],
+              "nativeROI": [
+                200,
+                1310,
+                480,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1474,
+              "xSpanAtRowInclusive": [
+                238,
+                287
+              ],
+              "measuredAlphaAtRoundedPoint": 227,
+              "measuredRGBAAtRoundedPoint": [
+                26,
+                25,
+                20,
+                227
+              ],
+              "pointInRect": [
+                50.5,
+                1461
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                556.5,
+                1515
+              ],
+              "nativeROI": [
+                500,
+                1350,
+                760,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1515,
+              "xSpanAtRowInclusive": [
+                542,
+                571
+              ],
+              "measuredAlphaAtRoundedPoint": 203,
+              "measuredRGBAAtRoundedPoint": [
+                32,
+                31,
+                26,
+                203
+              ],
+              "pointInRect": [
+                344.5,
+                1502
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            215,
+            16,
+            773,
+            1517
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1502
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/zero-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Dark green/black commander-style mechanical shell, exposed waist/limb actuators and camouflage thigh plates form a full reconstruction.",
+        "Mature MGS3 moustached face, headset, brown collar/tie motif and anatomical LEFT terminal personalize Zero's chassis."
+      ],
+      "signedPairProjectionSHA256": "e211c2e5e7a643ac39f08d5e7695ae4c451a62ad078d33594031a8fb926f0869"
+    },
+    {
+      "uid": "roster50__sigint_mgs3",
+      "id": "cyborg",
+      "displayHeight": 202,
+      "directions": {
+        "right": {
+          "file": "assets/cyborg20-20261210/roster50__sigint_mgs3/right.png",
+          "sha256": "9942c0c7c4244c418c5922d1b19e24ac73bbf7aa7f2c19d8b0694aec730c5c92",
+          "rect": [
+            163,
+            8,
+            765,
+            1502
+          ],
+          "pivot": [
+            0.4444444444444444,
+            0.9966711051930759
+          ],
+          "previewDatumX": 340,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 761,
+            "bottom": 1497
+          },
+          "bodyHeight": 1493,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            757,
+            1494
+          ],
+          "displayHeight": 202,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                342.5,
+                1505
+              ],
+              "nativeROI": [
+                220,
+                1320,
+                450,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1505,
+              "xSpanAtRowInclusive": [
+                338,
+                347
+              ],
+              "measuredAlphaAtRoundedPoint": 185,
+              "measuredRGBAAtRoundedPoint": [
+                14,
+                15,
+                11,
+                185
+              ],
+              "pointInRect": [
+                179.5,
+                1497
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                679,
+                1459
+              ],
+              "nativeROI": [
+                510,
+                1290,
+                740,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1459,
+              "xSpanAtRowInclusive": [
+                675,
+                683
+              ],
+              "measuredAlphaAtRoundedPoint": 163,
+              "measuredRGBAAtRoundedPoint": [
+                5,
+                5,
+                4,
+                163
+              ],
+              "pointInRect": [
+                516,
+                1451
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            166,
+            11,
+            925,
+            1507
+          ],
+          "independentEdgeAlphaMax": 1,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1497
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/sigint-right-01.png"
+        },
+        "left": {
+          "file": "assets/cyborg20-20261210/roster50__sigint_mgs3/left.png",
+          "sha256": "d901d7a7e48a54dd80eaca1de50a06458823232f2f0d5ad0bbb1afe46603e1fc",
+          "rect": [
+            69,
+            14,
+            784,
+            1506
+          ],
+          "pivot": [
+            0.5369897959183674,
+            0.9966799468791501
+          ],
+          "previewDatumX": 421,
+          "previewStatureBounds": {
+            "left": 4,
+            "top": 4,
+            "right": 780,
+            "bottom": 1501
+          },
+          "bodyHeight": 1497,
+          "nativeDimensions": [
+            1024,
+            1536
+          ],
+          "bodyBounds": [
+            4,
+            4,
+            776,
+            1498
+          ],
+          "displayHeight": 202,
+          "supportContacts": [
+            {
+              "name": "screenLeftFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                237.5,
+                1471
+              ],
+              "nativeROI": [
+                170,
+                1320,
+                430,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1471,
+              "xSpanAtRowInclusive": [
+                215,
+                260
+              ],
+              "measuredAlphaAtRoundedPoint": 224,
+              "measuredRGBAAtRoundedPoint": [
+                16,
+                15,
+                13,
+                224
+              ],
+              "pointInRect": [
+                168.5,
+                1457
+              ]
+            },
+            {
+              "name": "screenRightFoot",
+              "kind": "visible-boot-sole-alpha-tangent",
+              "nativePoint": [
+                577.5,
+                1515
+              ],
+              "nativeROI": [
+                510,
+                1330,
+                780,
+                1536
+              ],
+              "solidAlphaThresholdExclusive": 128,
+              "lowestSolidRow": 1515,
+              "xSpanAtRowInclusive": [
+                569,
+                586
+              ],
+              "measuredAlphaAtRoundedPoint": 215,
+              "measuredRGBAAtRoundedPoint": [
+                22,
+                20,
+                18,
+                215
+              ],
+              "pointInRect": [
+                508.5,
+                1501
+              ]
+            }
+          ],
+          "datumEvidence": "Anatomical pelvis center visually annotated; vertical projection to lower measured sole tangent. Not an alpha centroid or fabricated contact pixel.",
+          "statureEvidence": "Main crown/helmet-to-measured lower boot or skate tangent, excluding separate weapon/backpack/bird and loose high hair where annotated.",
+          "independentAlpha8Bounds": [
+            72,
+            17,
+            850,
+            1517
+          ],
+          "independentEdgeAlphaMax": 0,
+          "independentPixelsEdited": false,
+          "supportPivotToExclusiveStatureEdgePixels": 0,
+          "signedPreviewStatureBounds": {
+            "top": 4,
+            "bottom": 1501
+          },
+          "boundsProjection": "signed-bodyBounds-horizontal-plus-signed-previewStatureBounds-vertical",
+          "candidateFile": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/sigint-left-01.png"
+        }
+      },
+      "independentPolicyReport": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "independentPolicyReportSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+      "policyIdentityCodes": [
+        "Olive/brown technician chest shell, visible copper core and rebuilt camouflaged limbs preserve a distinct engineering chassis.",
+        "Young original MGS3 face/cap and anatomical RIGHT hip case, with genuinely redrawn opposing hand gestures, retain SIGINT-specific codes."
+      ],
+      "signedPairProjectionSHA256": "14d7de5655bbdefe875d8ef93ff358ae57a2d2025d24d1c82b1e2d60b32488b9"
+    }
+  ]
+}

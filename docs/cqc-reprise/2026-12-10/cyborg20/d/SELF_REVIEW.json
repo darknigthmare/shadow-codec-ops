@@ -1,0 +1,77 @@
+{
+  "schema": "cqc.cyborg20-producer-self-review/1",
+  "group": "d",
+  "selectedPNGCount": 10,
+  "allReferencesPhysicallyViewed": true,
+  "allOutputsViewImageInvoked": true,
+  "allGenerationPreviewsPhysicallyInspected": true,
+  "independentQAAgent": "/root/world_gap_audit",
+  "independentQAStatus": "Snake AC!D2, Venus and young Campbell pairs provisionally approvable; Zero/Sigint awaiting independent final metadata/geometry review.",
+  "identityReview": [
+    {
+      "uid": "core__snake_acid2",
+      "notes": "Original AC!D2 swept light-brown hair, navy bandana/no eyepatch and stubble. Navy/cobalt prosthetics and square-camo ceramic thighs. Red-brown right thigh pouch screen-left and left forearm module screen-right preserved in both front projections."
+    },
+    {
+      "uid": "core__venus",
+      "notes": "Young pale adult, shoulder-length sandy blonde hair; crimson/black prosthetics, ivory high-thigh ceramic bands, left black pouch screen-right. left02 corrects full-body/boot projection to screen-left."
+    },
+    {
+      "uid": "core__campbell_mpo",
+      "notes": "Young glabrous face with sandy wavy ear-length hair and forehead bandage. Camouflage ceramic vest-shaped plates and ivory diagonal thorax strips over open mechanisms; left wristwatch screen-right retained. left02 corrects boot projection."
+    },
+    {
+      "uid": "roster50__zero_mgs3",
+      "notes": "Original1964 middle-aged gray-blond hair/moustache, comms headset, small shearling collar, white collar/black tie over black-green command chassis. Camo ceramic thighs, left forearm comms keypad screen-right."
+    },
+    {
+      "uid": "roster50__sigint_mgs3",
+      "notes": "Young1964 Black cap-wearing engineer; short facial hair and olive-brown bib identity. Green camo rigid plate islands, exposed copper generator/tendons; right waist service box screen-left. Opposite hand gesture and body projection drawn independently."
+    }
+  ],
+  "geometry": {
+    "rectPaddingPixels": 3,
+    "axisAnnotation": "Manually located anatomical pelvis/hip center, vertically projected to lower foot baseline.",
+    "twoVisibleContactsPerView": true,
+    "solidAlphaThresholdExclusive": 128,
+    "bodyEquipmentExclusion": "Snake rifle/tails/module overhang excluded; other equipment lies within anatomical body AABBs."
+  },
+  "rejectedAttempts": [
+    {
+      "requestId": "snake-left-01",
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/snake-left-01.png",
+      "sha256": "1ab6169344472d1878764a1dde32a955b8c593667681ded5a6868e5ff9d52185",
+      "nativeSource": "/workspace/generated_images/exec-c59f0a85-e234-4873-8951-80a055950a05.png",
+      "reason": "Anatomical right thigh pouch and left forearm module exchanged sides in the front-facing opposite pose. Replaced by independently generated left02; native discarded candidate preserved byte-identical.",
+      "preservedByteIdentical": true
+    },
+    {
+      "requestId": "venus-left-01",
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/venus-left-01.png",
+      "sha256": "f4f59d5eda6a0d10686abd759d273b01715f120a081bd76b92cdec683aab14d3",
+      "nativeSource": "/workspace/generated_images/exec-c9cfe5a0-6345-49f5-b4f8-beb06de537eb.png",
+      "reason": "Face faced screen left but both boots still faced screen right. Independent QA requested full-body direction correction; left02 replaces it. Native discarded candidate preserved byte-identical.",
+      "preservedByteIdentical": true
+    },
+    {
+      "requestId": "campbell-left-01",
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/campbell-left-01.png",
+      "sha256": "9d6f6f604369ffdddd25490cf4316b3b6bbebd473e9c0e2713513f7a3bd5e5db",
+      "nativeSource": "/workspace/generated_images/exec-9434e72d-cab4-4f4c-b9b9-19a3946a44b5.png",
+      "reason": "Face faced screen left but both boots remained rightward. Producer proactively regenerated full-body left02. Native discarded candidate preserved byte-identical.",
+      "preservedByteIdentical": true
+    }
+  ],
+  "errors": [],
+  "refusals": [],
+  "limits": [
+    "Full replacement cybernetic chassis are explicitly original designs authorized for this task; none is an official alternate costume or a canonical Revengeance appearance.",
+    "Exact incarnation identity, age category, palette and identifying accessories are supported by archived original-era references. Generated faces, hidden-side structure, tiny seam counts, cap marks, miniature hardware and calibrated colors are closest_supported, never absolute1:1.",
+    "Each PNG is a separately generated single static pose. No bitmap reflection, animation, atlas, upscaling, resizing, alpha cleaning or external pixel retouching was performed.",
+    "Native RGBA contains hidden RGB and alpha1..8 residuals outside solid figure geometry. Those bytes are preserved untouched. Rect is alpha>8 bounds plus3px; no native border pixel exceeds8.",
+    "Perspective makes two foot tangents differ in Y. Ground anchor uses lower visible sole tangent and projects the anatomical pelvis axis to it; the in-between projected anchor is not asserted as an opaque contact pixel.",
+    "bodyBounds includes anatomical limbs and excludes overhanging slung rifle/bandana tails and detachable equipment where they extend beyond the body. Hip-axis X is visually annotated from pelvis joints, not the full equipment-alpha centroid.",
+    "Local view_image was called for every output but rendered the RGBA character nearly black, exposing hidden RGB. Actual generation previews were physically inspected; independent QA/browser compositing provides complementary verification.",
+    "Actual untouched native image sizes are926x1698 for the selected Snake pair and1024x1536 for the other pairs. No4K or absolute mesh/texture reconstruction claim is made."
+  ]
+}

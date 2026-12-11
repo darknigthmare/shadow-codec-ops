@@ -1,0 +1,43 @@
+{
+  "schema": "cqc.jonathan-original-world-diagnostic-before/1",
+  "status": "INHERITED_ORIGINAL_RIGHT_ANCHOR_DEFECT_CONFIRMED",
+  "initialEqualCameraAndSpawnProof": {
+    "file": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-world-initial-probe/jonathan-world-probe.json",
+    "sha256": "ebc32ddb9a6d4b9376f6524125fb058b7e90e40c0a5bac0c5fbfe5836325a3ca",
+    "sameFrame": 283,
+    "samePositions": [
+      [
+        560,
+        0
+      ],
+      [
+        1040,
+        0
+      ]
+    ],
+    "sameBothCameraTransforms": true
+  },
+  "enrichedIdleSourceProof": {
+    "file": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-world-probe.json",
+    "sha256": "7d485082112fd29211b00695ee88bba8dbadd6727371c69c2931cc0071361658",
+    "idleAndZeroVelocityAndNoAttack": true,
+    "actualDrawRectMatchesEachDeclaredIdle": true,
+    "qualification": "Enriched samples have match frames280/283 and slightly different intro zoom; their transforms are not asserted equal. The first283/283 samples above supply exact camera equality."
+  },
+  "rendererPresentationDatum": {
+    "relativeX": 108.5,
+    "nativeX": 151.5,
+    "oldRelativePivotX": 19.999903,
+    "oldNativePivotX": 62.999903,
+    "rect": [
+      43,
+      9,
+      253,
+      339
+    ],
+    "normalizedCorrectedPivotX": 0.4288537549407115
+  },
+  "visualObservation": "Original facing-right P1 body is displaced right of its true actor anchor in scene rendering; fitted Versus/wardrobe presentation is centered by the existing alpha-body datum. New cybernetic body keeps its signed anatomical anchor.",
+  "correctionOwner": "next_batch_inventory, explicitly authorized by root; only Original metadata pivotX and exact idle-source alias",
+  "sourcePixelsChanged": false
+}

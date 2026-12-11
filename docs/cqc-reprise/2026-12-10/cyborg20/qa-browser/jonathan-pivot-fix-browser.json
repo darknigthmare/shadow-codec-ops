@@ -1,0 +1,1846 @@
+{
+  "schema": "cqc.jonathan-original-pivot-correction-browser/1",
+  "observedAtUTC": "2026-12-10T23:53:14.497Z",
+  "status": "PASS",
+  "catalogFile": "/workspace/shadow-codec-ops/public/cqc/src/cqc-pass18-sprite-catalog.js",
+  "beforeCatalogSHA256": "f02c96a7a6130f238d1b9f8cdc298c26e52fc07acce074ac6d0a5e589fe40dd4",
+  "afterCatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+  "authorizedMetadataChanges": [
+    {
+      "path": "actions.idle.frames.0.pivot.0",
+      "before": 0.079051,
+      "after": 0.428854
+    },
+    {
+      "path": "actions.jump.frames.0.pivot.0",
+      "before": 0.079051,
+      "after": 0.428854
+    }
+  ],
+  "otherEntriesCanonicalUnchanged": true,
+  "sourcePNGUnchanged": true,
+  "sourceSHA256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+  "reviewedNativeDatum": {
+    "relativeX": 108.5,
+    "nativeX": 151.5,
+    "rect": [
+      43,
+      9,
+      253,
+      339
+    ],
+    "normalizedX": 0.4288537549407115,
+    "measurement": "native-alpha-body-band",
+    "band": [
+      159,
+      220
+    ]
+  },
+  "cases": [
+    {
+      "costume": "original",
+      "preview": [
+        {
+          "slot": 0,
+          "original": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "cyborg": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "originalDatum": {
+            "sourceX": 108.5,
+            "pivotX": 108.500062,
+            "measurement": "native-alpha-body-band",
+            "band": [
+              159,
+              220
+            ],
+            "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+            "rect": [
+              43,
+              9,
+              253,
+              339
+            ],
+            "previewOnly": true
+          }
+        },
+        {
+          "slot": 1,
+          "original": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "cyborg": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "originalDatum": {
+            "sourceX": 119.5,
+            "pivotX": 115.99993599999999,
+            "measurement": "native-alpha-body-band",
+            "band": [
+              162,
+              223
+            ],
+            "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+            "rect": [
+              44,
+              4,
+              208,
+              344
+            ],
+            "previewOnly": true
+          }
+        }
+      ],
+      "idleBefore": {
+        "frame": 337,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 560,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 67,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+              "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+              "rect": [
+                43,
+                9,
+                253,
+                339
+              ],
+              "pivot": [
+                0.428854,
+                0.9941
+              ]
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 67,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+              "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+              "rect": [
+                44,
+                4,
+                208,
+                344
+              ],
+              "pivot": [
+                0.557692,
+                0.994186
+              ]
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8557645082473755,
+              "b": 0,
+              "c": 0,
+              "d": 0.8557645082473755,
+              "e": 274.6165180206299,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8557645082473755,
+              "b": 0,
+              "c": 0,
+              "d": 0.8557645082473755,
+              "e": 685.3834819793701,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8557033538818359,
+              "b": 0,
+              "c": 0,
+              "d": 0.8557033538818359,
+              "e": 274.6311950683594,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8557033538818359,
+              "b": 0,
+              "c": 0,
+              "d": 0.8557033538818359,
+              "e": 685.3688049316406,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8556471168994904,
+              "b": 0,
+              "c": 0,
+              "d": 0.8556471168994904,
+              "e": 274.6446919441223,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8556471168994904,
+              "b": 0,
+              "c": 0,
+              "d": 0.8556471168994904,
+              "e": 685.3553080558777,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8555953502655029,
+              "b": 0,
+              "c": 0,
+              "d": 0.8555953502655029,
+              "e": 274.6571159362793,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8555953502655029,
+              "b": 0,
+              "c": 0,
+              "d": 0.8555953502655029,
+              "e": 685.3428840637207,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          }
+        ]
+      },
+      "walking": {
+        "frame": 377,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 640.1000000000008,
+            "y": 0,
+            "vx": 0,
+            "animKey": "walkForward",
+            "animFrame": 17,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+              "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+              "rect": [
+                43,
+                9,
+                253,
+                339
+              ],
+              "pivot": [
+                0.428854,
+                0.9941
+              ]
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 107,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+              "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+              "rect": [
+                44,
+                4,
+                208,
+                344
+              ],
+              "pivot": [
+                0.557692,
+                0.994186
+              ]
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              1016,
+              9,
+              256,
+              339,
+              -80.47197640117994,
+              -218.70200000000003,
+              166.13569321533924,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550272583961487,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550272583961487,
+              "e": 319.1581212383535,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "walk"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550272583961487,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550272583961487,
+              "e": 672.2843789559629,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              1016,
+              9,
+              256,
+              339,
+              -80.47197640117994,
+              -218.70200000000003,
+              166.13569321533924,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550250232219696,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550250232219696,
+              "e": 321.1773275925989,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "walk"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550250232219696,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550250232219696,
+              "e": 670.8825620903845,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              1016,
+              9,
+              256,
+              339,
+              -80.47197640117994,
+              -218.70200000000003,
+              166.13569321533924,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855023056268692,
+              "b": 0,
+              "c": 0,
+              "d": 0.855023056268692,
+              "e": 324.01136586671964,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "walk"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855023056268692,
+              "b": 0,
+              "c": 0,
+              "d": 0.855023056268692,
+              "e": 669.4406805992712,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              1016,
+              9,
+              256,
+              339,
+              -80.47197640117994,
+              -218.70200000000003,
+              166.13569321533924,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550211787223816,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550211787223816,
+              "e": 325.9535103456801,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "walk"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550211787223816,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550211787223816,
+              "e": 667.9619818346328,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          }
+        ]
+      },
+      "idleAfter": {
+        "frame": 409,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 720.2000000000016,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 13,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+              "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+              "rect": [
+                43,
+                9,
+                253,
+                339
+              ],
+              "pivot": [
+                0.428854,
+                0.9941
+              ]
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "original",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 139,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+              "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+              "rect": [
+                44,
+                4,
+                208,
+                344
+              ],
+              "pivot": [
+                0.557692,
+                0.994186
+              ]
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550018668174744,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550018668174744,
+              "e": 351.42267550110046,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550018668174744,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550018668174744,
+              "e": 625.0232728826923,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550017774105072,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550017774105072,
+              "e": 350.7580064732683,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550017774105072,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550017774105072,
+              "e": 624.3585752446306,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015985965729,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015985965729,
+              "e": 350.14652784283317,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015985965729,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015985965729,
+              "e": 623.7470393937365,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "args": [
+              43,
+              9,
+              253,
+              339,
+              -70.41301958702066,
+              -218.70200000000003,
+              164.188790560472,
+              220.00000000000003
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015091896057,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015091896057,
+              "e": 349.58398549690173,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "args": [
+              44,
+              4,
+              208,
+              344,
+              -74.18600558139534,
+              -218.72092,
+              133.02325581395348,
+              220
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015091896057,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015091896057,
+              "e": 623.1844684375756,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle",
+              "jump"
+            ]
+          }
+        ]
+      },
+      "idleScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-original-idle-core-1440.png",
+      "walkScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-original-walk-core-1440.png",
+      "idleAfterScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-original-walk-to-idle-core-1440.png",
+      "pageErrors": [],
+      "failedAssets": [],
+      "browserIcons": [],
+      "realKeyboardMovement": true,
+      "positionsGaugeHPVictoryInjected": false
+    },
+    {
+      "costume": "cyborg",
+      "preview": [
+        {
+          "slot": 0,
+          "original": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "cyborg": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "originalDatum": {
+            "sourceX": 108.5,
+            "pivotX": 108.500062,
+            "measurement": "native-alpha-body-band",
+            "band": [
+              159,
+              220
+            ],
+            "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+            "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+            "rect": [
+              43,
+              9,
+              253,
+              339
+            ],
+            "previewOnly": true
+          }
+        },
+        {
+          "slot": 1,
+          "original": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "cyborg": {
+            "standingHeight": 360.2819143473562,
+            "floor": 454.59577128478963,
+            "bodyX": 192,
+            "staturePixels": 220
+          },
+          "originalDatum": {
+            "sourceX": 119.5,
+            "pivotX": 115.99993599999999,
+            "measurement": "native-alpha-body-band",
+            "band": [
+              162,
+              223
+            ],
+            "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+            "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+            "rect": [
+              44,
+              4,
+              208,
+              344
+            ],
+            "previewOnly": true
+          }
+        }
+      ],
+      "idleBefore": {
+        "frame": 337,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 560,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 67,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+              "sha256": "49ea18f2bf153b0318f3c7a96f57e472ba2077de6e7136819beb8425b20236bb",
+              "rect": [
+                174,
+                31,
+                631,
+                1473
+              ],
+              "pivot": [
+                0.48811410459587956,
+                0.9966055668703326
+              ],
+              "previewDatumX": 308,
+              "previewStatureBounds": {
+                "left": 16,
+                "top": 4,
+                "right": 627,
+                "bottom": 1468
+              }
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 67,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+              "sha256": "05d44a20b659ce1ea8e50b407124b80ac1fbab2402769a139e790e645b4bcf40",
+              "rect": [
+                209,
+                19,
+                536,
+                1487
+              ],
+              "pivot": [
+                0.47761194029850745,
+                0.9966375252185609
+              ],
+              "previewDatumX": 256,
+              "previewStatureBounds": {
+                "left": 4,
+                "top": 4,
+                "right": 531,
+                "bottom": 1482
+              }
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855547696352005,
+              "b": 0,
+              "c": 0,
+              "d": 0.855547696352005,
+              "e": 274.6685528755188,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855547696352005,
+              "b": 0,
+              "c": 0,
+              "d": 0.855547696352005,
+              "e": 685.3314471244812,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8555038869380951,
+              "b": 0,
+              "c": 0,
+              "d": 0.8555038869380951,
+              "e": 274.6790671348572,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8555038869380951,
+              "b": 0,
+              "c": 0,
+              "d": 0.8555038869380951,
+              "e": 685.3209328651428,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8554635643959045,
+              "b": 0,
+              "c": 0,
+              "d": 0.8554635643959045,
+              "e": 274.6887445449829,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8554635643959045,
+              "b": 0,
+              "c": 0,
+              "d": 0.8554635643959045,
+              "e": 685.3112554550171,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8554264605045319,
+              "b": 0,
+              "c": 0,
+              "d": 0.8554264605045319,
+              "e": 274.69764947891235,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8554264605045319,
+              "b": 0,
+              "c": 0,
+              "d": 0.8554264605045319,
+              "e": 685.3023505210876,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          }
+        ]
+      },
+      "walking": {
+        "frame": 374,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 640.1000000000008,
+            "y": 0,
+            "vx": 0,
+            "animKey": "walkForward",
+            "animFrame": 17,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+              "sha256": "49ea18f2bf153b0318f3c7a96f57e472ba2077de6e7136819beb8425b20236bb",
+              "rect": [
+                174,
+                31,
+                631,
+                1473
+              ],
+              "pivot": [
+                0.48811410459587956,
+                0.9966055668703326
+              ],
+              "previewDatumX": 308,
+              "previewStatureBounds": {
+                "left": 16,
+                "top": 4,
+                "right": 627,
+                "bottom": 1468
+              }
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 104,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+              "sha256": "05d44a20b659ce1ea8e50b407124b80ac1fbab2402769a139e790e645b4bcf40",
+              "rect": [
+                209,
+                19,
+                536,
+                1487
+              ],
+              "pivot": [
+                0.47761194029850745,
+                0.9966375252185609
+              ],
+              "previewDatumX": 256,
+              "previewStatureBounds": {
+                "left": 4,
+                "top": 4,
+                "right": 531,
+                "bottom": 1482
+              }
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550250232219696,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550250232219696,
+              "e": 319.15854170402963,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550250232219696,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550250232219696,
+              "e": 672.2838762947031,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855023056268692,
+              "b": 0,
+              "c": 0,
+              "d": 0.855023056268692,
+              "e": 321.177692958252,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.855023056268692,
+              "b": 0,
+              "c": 0,
+              "d": 0.855023056268692,
+              "e": 670.882122972147,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550211787223816,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550211787223816,
+              "e": 324.0117084023768,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550211787223816,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550211787223816,
+              "e": 669.440264606219,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550194799900055,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550194799900055,
+              "e": 325.9538164009755,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550194799900055,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550194799900055,
+              "e": 667.9616083969777,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          }
+        ]
+      },
+      "idleAfter": {
+        "frame": 404,
+        "phase": "fight",
+        "actors": [
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 720.2000000000016,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 11,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+              "sha256": "49ea18f2bf153b0318f3c7a96f57e472ba2077de6e7136819beb8425b20236bb",
+              "rect": [
+                174,
+                31,
+                631,
+                1473
+              ],
+              "pivot": [
+                0.48811410459587956,
+                0.9966055668703326
+              ],
+              "previewDatumX": 308,
+              "previewStatureBounds": {
+                "left": 16,
+                "top": 4,
+                "right": 627,
+                "bottom": 1468
+              }
+            }
+          },
+          {
+            "id": "jonathan_mpo",
+            "costume": "cyborg",
+            "x": 1040,
+            "y": 0,
+            "vx": 0,
+            "animKey": "idle",
+            "animFrame": 134,
+            "attack": false,
+            "idleFrame": {
+              "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+              "sha256": "05d44a20b659ce1ea8e50b407124b80ac1fbab2402769a139e790e645b4bcf40",
+              "rect": [
+                209,
+                19,
+                536,
+                1487
+              ],
+              "pivot": [
+                0.47761194029850745,
+                0.9966375252185609
+              ],
+              "previewDatumX": 256,
+              "previewStatureBounds": {
+                "left": 4,
+                "top": 4,
+                "right": 531,
+                "bottom": 1482
+              }
+            }
+          }
+        ],
+        "draws": [
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550020456314087,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550020456314087,
+              "e": 352.9304351160099,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550020456314087,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550020456314087,
+              "e": 626.5310897180607,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550018668174744,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550018668174744,
+              "e": 352.14517921485094,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550018668174744,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550018668174744,
+              "e": 625.7457765964427,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550017774105072,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550017774105072,
+              "e": 351.42268894634435,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550017774105072,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550017774105072,
+              "e": 625.0232577177067,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+            "args": [
+              174,
+              31,
+              631,
+              1473,
+              -46.28415300546448,
+              -220.60109289617486,
+              94.8224043715847,
+              221.35245901639345
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015985965729,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015985965729,
+              "e": 350.7580335027669,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8339/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+            "args": [
+              209,
+              19,
+              536,
+              1487,
+              -38.10554803788904,
+              -220.59539918809202,
+              79.78349120433018,
+              221.33964817320702
+            ],
+            "canvasId": "",
+            "canvasClass": "",
+            "transform": {
+              "a": 0.8550015985965729,
+              "b": 0,
+              "c": 0,
+              "d": 0.8550015985965729,
+              "e": 624.3585450536702,
+              "f": 433.5
+            },
+            "matchesDeclaredActions": [
+              "idle"
+            ]
+          }
+        ]
+      },
+      "idleScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-cyborg-idle-core-1440.png",
+      "walkScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-cyborg-walk-core-1440.png",
+      "idleAfterScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-fixed-cyborg-walk-to-idle-core-1440.png",
+      "pageErrors": [],
+      "failedAssets": [],
+      "browserIcons": [],
+      "realKeyboardMovement": true,
+      "positionsGaugeHPVictoryInjected": false
+    }
+  ],
+  "qualification": "Only two exact Original idle-source aliases changed pivotX. New cybernetic art, physical positions, sourceHeight/displayHeight/Y and all PNG bytes are untouched. Real Core matches, real ArrowRight walking and natural return to idle; compare actual source transforms and screenshots. No state injection."
+}

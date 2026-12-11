@@ -1,0 +1,78 @@
+
+> shadow-codec-ops@3.10.0 cqc:archives:check
+> node --test scripts/test-cqc-p63-source-atlas.mjs scripts/test-cqc-p67-source-atlas.mjs scripts/test-cqc-p71-access.mjs scripts/test-cqc-p71-archives-dom.mjs scripts/test-reconciled-static-costumes-20261210.mjs
+
+✔ AC!D and AC!D 2 remain distinct, and all four titles resolve (3.09516ms)
+✔ paths stay within local asset PNGs; traversal and external image URLs are refused (0.284888ms)
+✔ a duplicate identity, unknown title, bad path or combat claim blocks catalog admission (0.613241ms)
+✔ unselected or unavailable sources do not inflate the atlas (0.47244ms)
+✔ search ignores accents and title filtering cannot mix Acid editions (0.621043ms)
+✔ selection follows the visible subset, including an empty result (0.395644ms)
+✔ query restoration validates filters and serializes a stable deep link (0.631539ms)
+✔ external reference links reject executable URLs and credentials (0.242394ms)
+✔ shell provides atlas routes in Extras and Chroniques with separate selected-asset validation (3.478306ms)
+✔ failed loading exposes retry and a successful retry renders the catalog (12.947763ms)
+✔ an older pending response cannot replace the newer catalog (1.500544ms)
+✔ an image failure exposes retry after a successful catalog load (1.816149ms)
+✔ mounted control changes and reset update the visible selected dossier (1.629819ms)
+✔ embedded navigation returns to the existing shell without nesting a second shell (2.714208ms)
+✔ explicit edition keys keep visually similar incarnations separate (5.105311ms)
+✔ ambiguous labels and malformed explicit keys cannot fall back to another edition (1.751041ms)
+✔ search covers canonical edition labels, accents and exact historical work IDs (1.125782ms)
+✔ new edition filters round-trip through deep links without losing unrelated route state (0.848245ms)
+✔ the 48 historical dossiers retain their pre-P67 normalized data exactly (6.822721ms)
+✔ real filters expose each edition once and select its actual dossier (13.822177ms)
+✔ new-title dossier navigation reuses the existing archives route in the host shell (2.071182ms)
+✔ browser-history restoration applies a new edition before rendering its selection (1.69049ms)
+✔ fresh local profile keeps all dossiers secret and non-selectable (2.139064ms)
+✔ secret names stay absent while the public condition remains readable (0.606812ms)
+✔ only the eighth actual Chronicles core victory makes report01 eligible (5.867345ms)
+✔ the existing Operations onResult callback feeds the Survie milestone (11.29445ms)
+✔ either recorded relay format is sufficient; neither is not (0.5327ms)
+✔ existing relay completeRun writes the exact counters consumed by access (11.496072ms)
+✔ wrong, missing and negative Operations counters do not grant an access (0.357397ms)
+✔ corrupt latest Chronicle slot falls back to a valid saved copy (3.750205ms)
+✔ both damaged Chronicle slots yield unknown progress instead of a false reset (0.474032ms)
+✔ a matching checksum still cannot turn an inconsistent epilogue into a reward (1.128445ms)
+✔ claim, save, reload and old-record removal preserve one permanent reward (0.854313ms)
+✔ claim is refused before the earned condition and does not mutate a ledger (0.523076ms)
+✔ failed writes and unconfirmed readback never report a successful save (0.510327ms)
+✔ double slots recover valid acquisitions and protect a fully damaged registry (0.530467ms)
+✔ separate acquisition, files and compatibility survive combined obstacles (0.272159ms)
+✔ an earned dossier can be acquired before its text becomes available (0.304427ms)
+✔ unknown OR branch does not erase a valid alternative and AND stays strict (0.191308ms)
+✔ local ledger rejects subscription claims, unknown items and duplicate events (0.323827ms)
+✔ all three actual report texts resolve to the stable catalog identities (0.486251ms)
+✔ new archive navigation is additive to the existing Atelier and Atlas (0.514713ms)
+✔ initial DOM and accessible labels keep all secret report identities hidden (168.604519ms)
+✔ locked slots are ordinary focusable buttons and selection explains the actual condition (45.757348ms)
+✔ earned dossier claims before reading, persists once and reopens after progress is removed (286.792892ms)
+✔ failed local save cannot claim or open a dossier and retry remains idempotent (71.102844ms)
+✔ earned access and technical failure stay separate through recovery (32.027629ms)
+✔ invalid progression displays uncertainty while preserving a saved permanent right (33.397699ms)
+✔ a completely damaged access registry is never silently overwritten (17.834204ms)
+✔ name reveal preference affects display but never grants an access (30.17703ms)
+✔ a delayed dossier fetch preserves the focused activity action after rebuilding details (22.069769ms)
+✔ storage updates preserve the focused claim, open and activity actions (34.112612ms)
+✔ all 3369 historical dossiers retain one authored direction and cannot alter the combat wardrobe (142.120183ms)
+✔ source loading accepts pinned repository PNG only and preserves guard failures (1.841788ms)
+✔ metadata is fetched on demand, checked by SHA and reused without background costume registration (250.349813ms)
+✔ filters and placement preserve incarnation identity and the native ground datum (133.068979ms)
+✔ sixteen concurrent paints retain bitmap leases beyond the twelve-entry cache eviction (6.21639ms)
+✔ a late archive portrait cannot overwrite a more recently opened costume detail (4.2463ms)
+✔ six independently reviewed PW pairs register once and preserve all previous options and original actors (2096.836872ms)
+✔ a same-incarnation canonical alias is preserved instead of producing a duplicate official costume (2257.01492ms)
+✔ twelve admitted native views match independent source SHA and exact stature/support calibration (1469.583392ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6726.805268
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,4562 @@
+{
+  "schema": "cqc.cyborg20-built-entry-browser/1",
+  "status": "PASS",
+  "source": "http://127.0.0.1:8340",
+  "observedAtUTC": "2026-12-10T23:57:24.585Z",
+  "artReviewFile": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json",
+  "artReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+  "bindingSHA256": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378",
+  "nApproved": 20,
+  "expectedSelectableOptions": 562,
+  "buildIdentity": {
+    "manifestSHA256": "2520632257a23072c64c0ae60ecbb72a8f0d2be53273bdf0858e8645147b6969",
+    "fileCount": 3518,
+    "bytes": 4451425206,
+    "qualification": "Manifest identity supplied by root after exhaustive source/dist verification; browser additionally pins served pass18 catalog below.",
+    "pass18CatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50"
+  },
+  "environmentQualification": "ignoreHTTPSErrors:true is limited to each private headless QA context because this environment rejects certificates for existing raw.githubusercontent.com legacy image URLs. HTTP status, JavaScript errors, source SHA256 and native geometry checks remain strict. No product, server or user security setting changed.",
+  "cases": [
+    {
+      "path": "/?module=cqc",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "status": "PASS",
+      "previews": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "direction": "right",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-shadow-1440-p1-core__snake_gz-right.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-shadow-1440-p1-core__snake_gz-right.png",
+          "equipButtonBounds": {
+            "x": 933.203125,
+            "y": 856.78125,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-shadow-1440-p1-core__snake_gz-right.png",
+          "visibleWardrobeButton": {
+            "x": 212.625,
+            "y": 699.125,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 660.09375,
+              "y": 159.21875,
+              "width": 335.25,
+              "height": 418.5625
+            },
+            "alphaPixels": 40811
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ],
+          "servedSHA256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "direction": "left",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-shadow-1440-p2-core__vamp-left.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-shadow-1440-p2-core__vamp-left.png",
+          "equipButtonBounds": {
+            "x": 933.203125,
+            "y": 856.78125,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-shadow-1440-p2-core__vamp-left.png",
+          "visibleWardrobeButton": {
+            "x": 1316.625,
+            "y": 719.8125,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 660.09375,
+              "y": 159.21875,
+              "width": 335.25,
+              "height": 418.5625
+            },
+            "alphaPixels": 32147
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ],
+          "servedSHA256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "badResponses": [],
+      "failedRequests": [],
+      "topDocument": {
+        "url": "http://127.0.0.1:8340/?module=cqc",
+        "sha256": "0d95e4d5ea31089db355ddf3c2a9c6fca2a0067f8d7aea33b04361b9632e94be"
+      },
+      "registrars": {
+        "cyborg20": 20,
+        "cyborg20ReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "rawStoredOptions": 634,
+        "costumes": 562
+      },
+      "previewDrawObservations": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ]
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ]
+        }
+      ],
+      "visibleControls": [
+        {
+          "id": "costume-p1-pass17",
+          "value": "cyborg",
+          "width": 90,
+          "height": 25
+        },
+        {
+          "id": "costume-p2-pass17",
+          "value": "cyborg",
+          "width": 90,
+          "height": 25
+        }
+      ],
+      "layout": {
+        "top": {
+          "overflow": false,
+          "scrollWidth": 1440,
+          "viewportWidth": 1440
+        },
+        "cqc": {
+          "overflow": false,
+          "scrollWidth": 1398,
+          "viewportWidth": 1398
+        },
+        "duel": {
+          "overflow": false,
+          "scrollWidth": 1398,
+          "viewportWidth": 1398
+        }
+      },
+      "declaredIconURLs": [
+        "http://127.0.0.1:8340/favicon.png"
+      ],
+      "nonBlockingObservations": [],
+      "blockingBadResponses": [],
+      "blockingConsoleErrors": [],
+      "documentResources": [
+        {
+          "role": "top",
+          "url": "http://127.0.0.1:8340/?module=cqc",
+          "sha256": "0d95e4d5ea31089db355ddf3c2a9c6fca2a0067f8d7aea33b04361b9632e94be",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/assets/index-p4CJow0G.js"
+            }
+          ]
+        },
+        {
+          "role": "cqc",
+          "url": "http://127.0.0.1:8340/cqc/index.html",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "duel",
+          "url": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html",
+          "sha256": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-original-fighters-reprise.js"
+            },
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-canonical-combat-reprise.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-msx2-identity-reprise.js"
+            },
+            {
+              "index": 3,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass3-combat-fidelity.js"
+            },
+            {
+              "index": 4,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-native-origins.js"
+            },
+            {
+              "index": 5,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-combat-fidelity.js"
+            },
+            {
+              "index": 6,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-projectile-art.js"
+            },
+            {
+              "index": 7,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-native-origins.js"
+            },
+            {
+              "index": 8,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-combat-fidelity.js"
+            },
+            {
+              "index": 9,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-data.js"
+            },
+            {
+              "index": 10,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-art.js"
+            },
+            {
+              "index": 11,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-native-origins.js"
+            },
+            {
+              "index": 12,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-combat-fidelity.js"
+            },
+            {
+              "index": 13,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-data.js"
+            },
+            {
+              "index": 14,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-art.js"
+            },
+            {
+              "index": 15,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-native-origins.js"
+            },
+            {
+              "index": 16,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-combat-fidelity.js"
+            },
+            {
+              "index": 17,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-native-origins.js"
+            },
+            {
+              "index": 18,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-fidelity.js"
+            },
+            {
+              "index": 19,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-native-origins.js"
+            },
+            {
+              "index": 20,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-combat-fidelity.js"
+            },
+            {
+              "index": 21,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-origins.js"
+            },
+            {
+              "index": 22,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-contracts.js"
+            },
+            {
+              "index": 23,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-combat-fidelity.js"
+            },
+            {
+              "index": 24,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-roster-presentation.js"
+            },
+            {
+              "index": 25,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-catalog.js"
+            },
+            {
+              "index": 26,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-art.js"
+            },
+            {
+              "index": 27,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-catalog.js"
+            },
+            {
+              "index": 28,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-catalog.js"
+            },
+            {
+              "index": 29,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-bridge.js"
+            },
+            {
+              "index": 30,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-smoke-mechanics.js"
+            },
+            {
+              "index": 31,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-routes.js"
+            },
+            {
+              "index": 32,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-companion-vfx.js"
+            },
+            {
+              "index": 33,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-catalog.js"
+            },
+            {
+              "index": 34,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-sprite-catalog.js"
+            },
+            {
+              "index": 35,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js"
+            },
+            {
+              "index": 36,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-prototypes-sprite-catalog.js"
+            },
+            {
+              "index": 37,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-online-sprite-catalog.js"
+            },
+            {
+              "index": 38,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-classic-sprite-catalog.js"
+            },
+            {
+              "index": 39,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-units-sprite-catalog.js"
+            },
+            {
+              "index": 40,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-supports-sprite-catalog.js"
+            },
+            {
+              "index": 41,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-delta-sprite-catalog.js"
+            },
+            {
+              "index": 42,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-retro-sprite-catalog.js"
+            },
+            {
+              "index": 43,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-sprite-catalog.js"
+            },
+            {
+              "index": 44,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-modern-sprite-catalog.js"
+            },
+            {
+              "index": 45,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc2-sprite-catalog.js"
+            },
+            {
+              "index": 46,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc1-sprite-catalog.js"
+            },
+            {
+              "index": 47,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-sprite-catalog-v6.js"
+            },
+            {
+              "index": 48,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-creature-bindings.js"
+            },
+            {
+              "index": 49,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pw-box-sprite-catalog.js"
+            },
+            {
+              "index": 50,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-pw-box-corrections.js"
+            },
+            {
+              "index": 51,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-rescue-box-sprite-catalog.js"
+            },
+            {
+              "index": 52,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-sprite-catalog.js"
+            },
+            {
+              "index": 53,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-sprite-catalog.js"
+            },
+            {
+              "index": 54,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-sprite-catalog.js"
+            },
+            {
+              "index": 55,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-renderer-v1.js"
+            },
+            {
+              "index": 56,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-catalog-v1.js"
+            },
+            {
+              "index": 57,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-machine-catalog.js"
+            },
+            {
+              "index": 58,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-catalog.js"
+            },
+            {
+              "index": 59,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-catalog.js"
+            },
+            {
+              "index": 60,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-poses.js"
+            },
+            {
+              "index": 61,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-source-points.js"
+            },
+            {
+              "index": 62,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-install.js"
+            },
+            {
+              "index": 63,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-heavy-rig-fixes.js"
+            },
+            {
+              "index": 64,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-pw-rig-fixes.js"
+            },
+            {
+              "index": 65,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-vehicle-rig-fixes.js"
+            },
+            {
+              "index": 66,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-missing-machine.js"
+            },
+            {
+              "index": 67,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-machine-completion.js"
+            },
+            {
+              "index": 68,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-ink.js"
+            },
+            {
+              "index": 69,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-geometry.js"
+            },
+            {
+              "index": 70,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-edition-fixes.js"
+            },
+            {
+              "index": 71,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-shagohod-native-rear.js"
+            },
+            {
+              "index": 72,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-modern-articulation.js"
+            },
+            {
+              "index": 73,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-classic-articulation.js"
+            },
+            {
+              "index": 74,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-pw-articulation.js"
+            },
+            {
+              "index": 75,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-heavy-articulation.js"
+            },
+            {
+              "index": 76,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-bic-completion.js"
+            },
+            {
+              "index": 77,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-mk-completion.js"
+            },
+            {
+              "index": 78,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-zeke-completion.js"
+            },
+            {
+              "index": 79,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-gander-fidelity.js"
+            },
+            {
+              "index": 80,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-rex-mgs4.js"
+            },
+            {
+              "index": 81,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-peace-walker-biped.js"
+            },
+            {
+              "index": 82,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-light-articulation.js"
+            },
+            {
+              "index": 83,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-vehicle-articulation.js"
+            },
+            {
+              "index": 84,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-machine-prototypes-20261203.js"
+            },
+            {
+              "index": 85,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-setup.js"
+            },
+            {
+              "index": 86,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-install.js"
+            },
+            {
+              "index": 87,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass36-machine-scale.js"
+            },
+            {
+              "index": 88,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-bridge.js"
+            },
+            {
+              "index": 89,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-incarnation-scale.js"
+            },
+            {
+              "index": 90,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-parts.js"
+            },
+            {
+              "index": 91,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pixel-style.js"
+            },
+            {
+              "index": 92,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-renderer.js"
+            },
+            {
+              "index": 93,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-bladewolf-articulation.js"
+            },
+            {
+              "index": 94,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-pw-box-articulation.js"
+            },
+            {
+              "index": 95,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-articulated-idles.js"
+            },
+            {
+              "index": 96,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-visual-muzzles.js"
+            },
+            {
+              "index": 97,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-flame-nozzles.js"
+            },
+            {
+              "index": 98,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costume-catalog.js"
+            },
+            {
+              "index": 99,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-native-costumes.js"
+            },
+            {
+              "index": 100,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costumes.js"
+            },
+            {
+              "index": 101,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-request-data.js"
+            },
+            {
+              "index": 102,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costumes.js"
+            },
+            {
+              "index": 103,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-world-scale.js"
+            },
+            {
+              "index": 104,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-versus-spatial.js"
+            },
+            {
+              "index": 105,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-aim.js"
+            },
+            {
+              "index": 106,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-hammerhead-actions.js"
+            },
+            {
+              "index": 107,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-costume-routing.js"
+            },
+            {
+              "index": 108,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-pixel-style.js"
+            },
+            {
+              "index": 109,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-retro-presentations.js"
+            },
+            {
+              "index": 111,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-canonical-appearances.js"
+            },
+            {
+              "index": 112,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-original-costumes.js"
+            },
+            {
+              "index": 113,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 114,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-native-retro-costumes.js"
+            },
+            {
+              "index": 115,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-mechanical-costumes.js"
+            },
+            {
+              "index": 116,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-additions-v2.js"
+            },
+            {
+              "index": 117,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-combat-additions.js"
+            },
+            {
+              "index": 118,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-native.js"
+            },
+            {
+              "index": 119,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-native.js"
+            },
+            {
+              "index": 120,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-native.js"
+            },
+            {
+              "index": 121,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-native.js"
+            },
+            {
+              "index": 122,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-organ-anchors-v2.js"
+            },
+            {
+              "index": 123,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-box-cannon-anchors.js"
+            },
+            {
+              "index": 124,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-box-cannon-anchors.js"
+            },
+            {
+              "index": 125,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-anchors.js"
+            },
+            {
+              "index": 126,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-origins.js"
+            },
+            {
+              "index": 127,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-costume-native-origins.js"
+            },
+            {
+              "index": 128,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-costume-origins.js"
+            },
+            {
+              "index": 129,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-wardrobe-policy.js"
+            },
+            {
+              "index": 131,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-nextgen-costumes.js"
+            },
+            {
+              "index": 132,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-costumes.js"
+            },
+            {
+              "index": 133,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-refinements.js"
+            },
+            {
+              "index": 134,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-cyborg-refinements.js"
+            },
+            {
+              "index": 135,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-projectile-presentation.js"
+            },
+            {
+              "index": 136,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-index.js"
+            },
+            {
+              "index": 137,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 138,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-b.js"
+            },
+            {
+              "index": 139,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-c.js"
+            },
+            {
+              "index": 140,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-b.js"
+            },
+            {
+              "index": 141,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes.js"
+            },
+            {
+              "index": 142,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-c.js"
+            },
+            {
+              "index": 143,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-local-legacy-nextgen-index.js"
+            },
+            {
+              "index": 144,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-mantis-gala.js"
+            },
+            {
+              "index": 145,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-sunny-retro.js"
+            },
+            {
+              "index": 146,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-teliko-retro.js"
+            },
+            {
+              "index": 147,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-ocelot-gala.js"
+            },
+            {
+              "index": 148,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-wardrobe-index.js"
+            },
+            {
+              "index": 150,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raiden-dlc-index.js"
+            },
+            {
+              "index": 151,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-solid-gala-index.js"
+            },
+            {
+              "index": 152,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-native-batch-index-v2.js"
+            },
+            {
+              "index": 153,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-native-batch-index-v1.js"
+            },
+            {
+              "index": 154,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-native-batch-index-v1.js"
+            },
+            {
+              "index": 155,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-native-batch-index-v1.js"
+            },
+            {
+              "index": 156,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-native-batch-index-v1.js"
+            },
+            {
+              "index": 157,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-native-batch-index-v1.js"
+            },
+            {
+              "index": 158,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-miller-gala-projectile-vfx-v1.js"
+            },
+            {
+              "index": 159,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-admission-v1.js"
+            },
+            {
+              "index": 160,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-controller-v1.js"
+            },
+            {
+              "index": 161,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-data-v1.js"
+            },
+            {
+              "index": 162,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-native-v1.js"
+            },
+            {
+              "index": 163,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-parallaxe-static-costumes.js"
+            },
+            {
+              "index": 164,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-static-costumes-20261203.js"
+            },
+            {
+              "index": 165,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-static-costumes-20261203.js"
+            },
+            {
+              "index": 166,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-static-costumes-20261203.js"
+            },
+            {
+              "index": 167,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-reconciled-static-costumes-20261210.js"
+            },
+            {
+              "index": 168,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pw-completion-costumes-20261210.js"
+            },
+            {
+              "index": 169,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-bb-nextgen-costumes-20261210.js"
+            },
+            {
+              "index": 170,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js"
+            },
+            {
+              "index": 171,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-library.js"
+            },
+            {
+              "index": 172,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-static-compat.js"
+            },
+            {
+              "index": 173,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-adapter.js"
+            },
+            {
+              "index": 174,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-registration.js"
+            },
+            {
+              "index": 175,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-ui.js"
+            },
+            {
+              "index": 176,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-binding.js"
+            },
+            {
+              "index": 177,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-launch.js"
+            },
+            {
+              "index": 178,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layer-data.js"
+            },
+            {
+              "index": 179,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-cargo-dock-20261203.js"
+            },
+            {
+              "index": 180,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-canyon-m1-20261203.js"
+            },
+            {
+              "index": 181,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-tower-hind-20261203.js"
+            },
+            {
+              "index": 182,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-first-wolf-20261203.js"
+            },
+            {
+              "index": 183,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-blast-furnace-20261203.js"
+            },
+            {
+              "index": 184,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-cargo-elevator-20261203.js"
+            },
+            {
+              "index": 185,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-wolf-cave-20261203.js"
+            },
+            {
+              "index": 186,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-jeep-escape-20261203.js"
+            },
+            {
+              "index": 187,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-engine-room-20261203.js"
+            },
+            {
+              "index": 188,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-b-20261203.js"
+            },
+            {
+              "index": 189,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-c-20261203.js"
+            },
+            {
+              "index": 190,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-f-20261203.js"
+            },
+            {
+              "index": 191,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-tts-rex-hangar-20261203.js"
+            },
+            {
+              "index": 192,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layers.js"
+            },
+            {
+              "index": 193,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-selection-dossiers.js"
+            },
+            {
+              "index": 194,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-pause.js"
+            },
+            {
+              "index": 195,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-match-flow.js"
+            },
+            {
+              "index": 196,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-data.js"
+            },
+            {
+              "index": 197,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass14-rex-stage-data.js"
+            },
+            {
+              "index": 198,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass15-mpo-stage-data.js"
+            },
+            {
+              "index": 199,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-catalog.js"
+            },
+            {
+              "index": 200,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-solid-stage-catalog.js"
+            },
+            {
+              "index": 201,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-mpo-stage-catalog.js"
+            },
+            {
+              "index": 202,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-pw-phantom-catalog.js"
+            },
+            {
+              "index": 203,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-stage-completion.js"
+            },
+            {
+              "index": 204,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-access.js"
+            },
+            {
+              "index": 205,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-bridge.js"
+            },
+            {
+              "index": 206,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-bridge.js"
+            },
+            {
+              "index": 207,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass26-stage-registry.js"
+            },
+            {
+              "index": 209,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 210,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 211,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 212,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 213,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 214,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 215,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-tag-team.js"
+            },
+            {
+              "index": 216,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-engine.js"
+            },
+            {
+              "index": 217,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-team-controls.js"
+            },
+            {
+              "index": 218,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-cpu-ai.js"
+            }
+          ]
+        }
+      ],
+      "registrarResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js",
+        "sha256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+        "status": 200
+      },
+      "originalCatalogResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js",
+        "sha256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+        "status": 200
+      },
+      "finalURL": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html"
+    },
+    {
+      "path": "/?module=cqc",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "PASS",
+      "previews": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "direction": "right",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-shadow-390-p1-core__snake_gz-right.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-shadow-390-p1-core__snake_gz-right.png",
+          "equipButtonBounds": {
+            "x": 219.5,
+            "y": 728.484375,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-shadow-390-p1-core__snake_gz-right.png",
+          "visibleWardrobeButton": {
+            "x": 105.625,
+            "y": 447,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 80.328125,
+              "y": 191.5,
+              "width": 211.328125,
+              "height": 231.984375
+            },
+            "alphaPixels": 40811
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ],
+          "servedSHA256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "direction": "left",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-shadow-390-p2-core__vamp-left.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-shadow-390-p2-core__vamp-left.png",
+          "equipButtonBounds": {
+            "x": 227.328125,
+            "y": 771.375,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-shadow-390-p2-core__vamp-left.png",
+          "visibleWardrobeButton": {
+            "x": 281.625,
+            "y": 447,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 72.5,
+              "y": 254.390625,
+              "width": 226.984375,
+              "height": 231.984375
+            },
+            "alphaPixels": 32147
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ],
+          "servedSHA256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "badResponses": [],
+      "failedRequests": [],
+      "topDocument": {
+        "url": "http://127.0.0.1:8340/?module=cqc",
+        "sha256": "0d95e4d5ea31089db355ddf3c2a9c6fca2a0067f8d7aea33b04361b9632e94be"
+      },
+      "registrars": {
+        "cyborg20": 20,
+        "cyborg20ReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "rawStoredOptions": 634,
+        "costumes": 562
+      },
+      "previewDrawObservations": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ]
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ]
+        }
+      ],
+      "visibleControls": [
+        {
+          "id": "mobile-costume-p1-pass17",
+          "value": "cyborg",
+          "width": 28.921875,
+          "height": 23
+        },
+        {
+          "id": "mobile-costume-p2-pass17",
+          "value": "cyborg",
+          "width": 28.921875,
+          "height": 23
+        }
+      ],
+      "layout": {
+        "top": {
+          "overflow": false,
+          "scrollWidth": 390,
+          "viewportWidth": 390
+        },
+        "cqc": {
+          "overflow": false,
+          "scrollWidth": 372,
+          "viewportWidth": 372
+        },
+        "duel": {
+          "overflow": false,
+          "scrollWidth": 372,
+          "viewportWidth": 372
+        }
+      },
+      "declaredIconURLs": [
+        "http://127.0.0.1:8340/favicon.png"
+      ],
+      "nonBlockingObservations": [],
+      "blockingBadResponses": [],
+      "blockingConsoleErrors": [],
+      "documentResources": [
+        {
+          "role": "top",
+          "url": "http://127.0.0.1:8340/?module=cqc",
+          "sha256": "0d95e4d5ea31089db355ddf3c2a9c6fca2a0067f8d7aea33b04361b9632e94be",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/assets/index-p4CJow0G.js"
+            }
+          ]
+        },
+        {
+          "role": "cqc",
+          "url": "http://127.0.0.1:8340/cqc/index.html",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "duel",
+          "url": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html",
+          "sha256": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-original-fighters-reprise.js"
+            },
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-canonical-combat-reprise.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-msx2-identity-reprise.js"
+            },
+            {
+              "index": 3,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass3-combat-fidelity.js"
+            },
+            {
+              "index": 4,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-native-origins.js"
+            },
+            {
+              "index": 5,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-combat-fidelity.js"
+            },
+            {
+              "index": 6,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-projectile-art.js"
+            },
+            {
+              "index": 7,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-native-origins.js"
+            },
+            {
+              "index": 8,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-combat-fidelity.js"
+            },
+            {
+              "index": 9,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-data.js"
+            },
+            {
+              "index": 10,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-art.js"
+            },
+            {
+              "index": 11,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-native-origins.js"
+            },
+            {
+              "index": 12,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-combat-fidelity.js"
+            },
+            {
+              "index": 13,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-data.js"
+            },
+            {
+              "index": 14,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-art.js"
+            },
+            {
+              "index": 15,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-native-origins.js"
+            },
+            {
+              "index": 16,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-combat-fidelity.js"
+            },
+            {
+              "index": 17,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-native-origins.js"
+            },
+            {
+              "index": 18,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-fidelity.js"
+            },
+            {
+              "index": 19,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-native-origins.js"
+            },
+            {
+              "index": 20,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-combat-fidelity.js"
+            },
+            {
+              "index": 21,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-origins.js"
+            },
+            {
+              "index": 22,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-contracts.js"
+            },
+            {
+              "index": 23,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-combat-fidelity.js"
+            },
+            {
+              "index": 24,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-roster-presentation.js"
+            },
+            {
+              "index": 25,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-catalog.js"
+            },
+            {
+              "index": 26,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-art.js"
+            },
+            {
+              "index": 27,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-catalog.js"
+            },
+            {
+              "index": 28,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-catalog.js"
+            },
+            {
+              "index": 29,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-bridge.js"
+            },
+            {
+              "index": 30,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-smoke-mechanics.js"
+            },
+            {
+              "index": 31,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-routes.js"
+            },
+            {
+              "index": 32,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-companion-vfx.js"
+            },
+            {
+              "index": 33,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-catalog.js"
+            },
+            {
+              "index": 34,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-sprite-catalog.js"
+            },
+            {
+              "index": 35,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js"
+            },
+            {
+              "index": 36,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-prototypes-sprite-catalog.js"
+            },
+            {
+              "index": 37,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-online-sprite-catalog.js"
+            },
+            {
+              "index": 38,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-classic-sprite-catalog.js"
+            },
+            {
+              "index": 39,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-units-sprite-catalog.js"
+            },
+            {
+              "index": 40,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-supports-sprite-catalog.js"
+            },
+            {
+              "index": 41,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-delta-sprite-catalog.js"
+            },
+            {
+              "index": 42,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-retro-sprite-catalog.js"
+            },
+            {
+              "index": 43,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-sprite-catalog.js"
+            },
+            {
+              "index": 44,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-modern-sprite-catalog.js"
+            },
+            {
+              "index": 45,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc2-sprite-catalog.js"
+            },
+            {
+              "index": 46,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc1-sprite-catalog.js"
+            },
+            {
+              "index": 47,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-sprite-catalog-v6.js"
+            },
+            {
+              "index": 48,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-creature-bindings.js"
+            },
+            {
+              "index": 49,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pw-box-sprite-catalog.js"
+            },
+            {
+              "index": 50,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-pw-box-corrections.js"
+            },
+            {
+              "index": 51,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-rescue-box-sprite-catalog.js"
+            },
+            {
+              "index": 52,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-sprite-catalog.js"
+            },
+            {
+              "index": 53,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-sprite-catalog.js"
+            },
+            {
+              "index": 54,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-sprite-catalog.js"
+            },
+            {
+              "index": 55,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-renderer-v1.js"
+            },
+            {
+              "index": 56,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-catalog-v1.js"
+            },
+            {
+              "index": 57,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-machine-catalog.js"
+            },
+            {
+              "index": 58,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-catalog.js"
+            },
+            {
+              "index": 59,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-catalog.js"
+            },
+            {
+              "index": 60,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-poses.js"
+            },
+            {
+              "index": 61,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-source-points.js"
+            },
+            {
+              "index": 62,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-install.js"
+            },
+            {
+              "index": 63,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-heavy-rig-fixes.js"
+            },
+            {
+              "index": 64,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-pw-rig-fixes.js"
+            },
+            {
+              "index": 65,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-vehicle-rig-fixes.js"
+            },
+            {
+              "index": 66,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-missing-machine.js"
+            },
+            {
+              "index": 67,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-machine-completion.js"
+            },
+            {
+              "index": 68,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-ink.js"
+            },
+            {
+              "index": 69,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-geometry.js"
+            },
+            {
+              "index": 70,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-edition-fixes.js"
+            },
+            {
+              "index": 71,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-shagohod-native-rear.js"
+            },
+            {
+              "index": 72,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-modern-articulation.js"
+            },
+            {
+              "index": 73,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-classic-articulation.js"
+            },
+            {
+              "index": 74,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-pw-articulation.js"
+            },
+            {
+              "index": 75,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-heavy-articulation.js"
+            },
+            {
+              "index": 76,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-bic-completion.js"
+            },
+            {
+              "index": 77,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-mk-completion.js"
+            },
+            {
+              "index": 78,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-zeke-completion.js"
+            },
+            {
+              "index": 79,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-gander-fidelity.js"
+            },
+            {
+              "index": 80,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-rex-mgs4.js"
+            },
+            {
+              "index": 81,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-peace-walker-biped.js"
+            },
+            {
+              "index": 82,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-light-articulation.js"
+            },
+            {
+              "index": 83,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-vehicle-articulation.js"
+            },
+            {
+              "index": 84,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-machine-prototypes-20261203.js"
+            },
+            {
+              "index": 85,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-setup.js"
+            },
+            {
+              "index": 86,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-install.js"
+            },
+            {
+              "index": 87,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass36-machine-scale.js"
+            },
+            {
+              "index": 88,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-bridge.js"
+            },
+            {
+              "index": 89,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-incarnation-scale.js"
+            },
+            {
+              "index": 90,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-parts.js"
+            },
+            {
+              "index": 91,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pixel-style.js"
+            },
+            {
+              "index": 92,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-renderer.js"
+            },
+            {
+              "index": 93,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-bladewolf-articulation.js"
+            },
+            {
+              "index": 94,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-pw-box-articulation.js"
+            },
+            {
+              "index": 95,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-articulated-idles.js"
+            },
+            {
+              "index": 96,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-visual-muzzles.js"
+            },
+            {
+              "index": 97,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-flame-nozzles.js"
+            },
+            {
+              "index": 98,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costume-catalog.js"
+            },
+            {
+              "index": 99,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-native-costumes.js"
+            },
+            {
+              "index": 100,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costumes.js"
+            },
+            {
+              "index": 101,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-request-data.js"
+            },
+            {
+              "index": 102,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costumes.js"
+            },
+            {
+              "index": 103,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-world-scale.js"
+            },
+            {
+              "index": 104,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-versus-spatial.js"
+            },
+            {
+              "index": 105,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-aim.js"
+            },
+            {
+              "index": 106,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-hammerhead-actions.js"
+            },
+            {
+              "index": 107,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-costume-routing.js"
+            },
+            {
+              "index": 108,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-pixel-style.js"
+            },
+            {
+              "index": 109,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-retro-presentations.js"
+            },
+            {
+              "index": 111,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-canonical-appearances.js"
+            },
+            {
+              "index": 112,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-original-costumes.js"
+            },
+            {
+              "index": 113,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 114,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-native-retro-costumes.js"
+            },
+            {
+              "index": 115,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-mechanical-costumes.js"
+            },
+            {
+              "index": 116,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-additions-v2.js"
+            },
+            {
+              "index": 117,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-combat-additions.js"
+            },
+            {
+              "index": 118,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-native.js"
+            },
+            {
+              "index": 119,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-native.js"
+            },
+            {
+              "index": 120,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-native.js"
+            },
+            {
+              "index": 121,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-native.js"
+            },
+            {
+              "index": 122,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-organ-anchors-v2.js"
+            },
+            {
+              "index": 123,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-box-cannon-anchors.js"
+            },
+            {
+              "index": 124,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-box-cannon-anchors.js"
+            },
+            {
+              "index": 125,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-anchors.js"
+            },
+            {
+              "index": 126,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-origins.js"
+            },
+            {
+              "index": 127,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-costume-native-origins.js"
+            },
+            {
+              "index": 128,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-costume-origins.js"
+            },
+            {
+              "index": 129,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-wardrobe-policy.js"
+            },
+            {
+              "index": 131,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-nextgen-costumes.js"
+            },
+            {
+              "index": 132,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-costumes.js"
+            },
+            {
+              "index": 133,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-refinements.js"
+            },
+            {
+              "index": 134,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-cyborg-refinements.js"
+            },
+            {
+              "index": 135,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-projectile-presentation.js"
+            },
+            {
+              "index": 136,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-index.js"
+            },
+            {
+              "index": 137,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 138,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-b.js"
+            },
+            {
+              "index": 139,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-c.js"
+            },
+            {
+              "index": 140,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-b.js"
+            },
+            {
+              "index": 141,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes.js"
+            },
+            {
+              "index": 142,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-c.js"
+            },
+            {
+              "index": 143,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-local-legacy-nextgen-index.js"
+            },
+            {
+              "index": 144,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-mantis-gala.js"
+            },
+            {
+              "index": 145,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-sunny-retro.js"
+            },
+            {
+              "index": 146,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-teliko-retro.js"
+            },
+            {
+              "index": 147,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-ocelot-gala.js"
+            },
+            {
+              "index": 148,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-wardrobe-index.js"
+            },
+            {
+              "index": 150,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raiden-dlc-index.js"
+            },
+            {
+              "index": 151,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-solid-gala-index.js"
+            },
+            {
+              "index": 152,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-native-batch-index-v2.js"
+            },
+            {
+              "index": 153,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-native-batch-index-v1.js"
+            },
+            {
+              "index": 154,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-native-batch-index-v1.js"
+            },
+            {
+              "index": 155,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-native-batch-index-v1.js"
+            },
+            {
+              "index": 156,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-native-batch-index-v1.js"
+            },
+            {
+              "index": 157,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-native-batch-index-v1.js"
+            },
+            {
+              "index": 158,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-miller-gala-projectile-vfx-v1.js"
+            },
+            {
+              "index": 159,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-admission-v1.js"
+            },
+            {
+              "index": 160,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-controller-v1.js"
+            },
+            {
+              "index": 161,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-data-v1.js"
+            },
+            {
+              "index": 162,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-native-v1.js"
+            },
+            {
+              "index": 163,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-parallaxe-static-costumes.js"
+            },
+            {
+              "index": 164,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-static-costumes-20261203.js"
+            },
+            {
+              "index": 165,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-static-costumes-20261203.js"
+            },
+            {
+              "index": 166,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-static-costumes-20261203.js"
+            },
+            {
+              "index": 167,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-reconciled-static-costumes-20261210.js"
+            },
+            {
+              "index": 168,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pw-completion-costumes-20261210.js"
+            },
+            {
+              "index": 169,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-bb-nextgen-costumes-20261210.js"
+            },
+            {
+              "index": 170,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js"
+            },
+            {
+              "index": 171,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-library.js"
+            },
+            {
+              "index": 172,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-static-compat.js"
+            },
+            {
+              "index": 173,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-adapter.js"
+            },
+            {
+              "index": 174,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-registration.js"
+            },
+            {
+              "index": 175,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-ui.js"
+            },
+            {
+              "index": 176,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-binding.js"
+            },
+            {
+              "index": 177,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-launch.js"
+            },
+            {
+              "index": 178,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layer-data.js"
+            },
+            {
+              "index": 179,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-cargo-dock-20261203.js"
+            },
+            {
+              "index": 180,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-canyon-m1-20261203.js"
+            },
+            {
+              "index": 181,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-tower-hind-20261203.js"
+            },
+            {
+              "index": 182,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-first-wolf-20261203.js"
+            },
+            {
+              "index": 183,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-blast-furnace-20261203.js"
+            },
+            {
+              "index": 184,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-cargo-elevator-20261203.js"
+            },
+            {
+              "index": 185,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-wolf-cave-20261203.js"
+            },
+            {
+              "index": 186,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-jeep-escape-20261203.js"
+            },
+            {
+              "index": 187,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-engine-room-20261203.js"
+            },
+            {
+              "index": 188,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-b-20261203.js"
+            },
+            {
+              "index": 189,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-c-20261203.js"
+            },
+            {
+              "index": 190,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-f-20261203.js"
+            },
+            {
+              "index": 191,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-tts-rex-hangar-20261203.js"
+            },
+            {
+              "index": 192,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layers.js"
+            },
+            {
+              "index": 193,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-selection-dossiers.js"
+            },
+            {
+              "index": 194,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-pause.js"
+            },
+            {
+              "index": 195,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-match-flow.js"
+            },
+            {
+              "index": 196,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-data.js"
+            },
+            {
+              "index": 197,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass14-rex-stage-data.js"
+            },
+            {
+              "index": 198,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass15-mpo-stage-data.js"
+            },
+            {
+              "index": 199,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-catalog.js"
+            },
+            {
+              "index": 200,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-solid-stage-catalog.js"
+            },
+            {
+              "index": 201,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-mpo-stage-catalog.js"
+            },
+            {
+              "index": 202,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-pw-phantom-catalog.js"
+            },
+            {
+              "index": 203,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-stage-completion.js"
+            },
+            {
+              "index": 204,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-access.js"
+            },
+            {
+              "index": 205,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-bridge.js"
+            },
+            {
+              "index": 206,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-bridge.js"
+            },
+            {
+              "index": 207,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass26-stage-registry.js"
+            },
+            {
+              "index": 209,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 210,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 211,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 212,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 213,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 214,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 215,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-tag-team.js"
+            },
+            {
+              "index": 216,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-engine.js"
+            },
+            {
+              "index": 217,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-team-controls.js"
+            },
+            {
+              "index": 218,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-cpu-ai.js"
+            }
+          ]
+        }
+      ],
+      "registrarResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js",
+        "sha256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+        "status": 200
+      },
+      "originalCatalogResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js",
+        "sha256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+        "status": 200
+      },
+      "finalURL": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html"
+    },
+    {
+      "path": "/cqc/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "status": "PASS",
+      "previews": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "direction": "right",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-cqc-1440-p1-core__snake_gz-right.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-cqc-1440-p1-core__snake_gz-right.png",
+          "equipButtonBounds": {
+            "x": 978.6875,
+            "y": 833.984375,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-cqc-1440-p1-core__snake_gz-right.png",
+          "visibleWardrobeButton": {
+            "x": 283.625,
+            "y": 718.125,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 673.84375,
+              "y": 201.015625,
+              "width": 385.984375,
+              "height": 481.96875
+            },
+            "alphaPixels": 40811
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ],
+          "servedSHA256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "direction": "left",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-cqc-1440-p2-core__vamp-left.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-cqc-1440-p2-core__vamp-left.png",
+          "equipButtonBounds": {
+            "x": 978.6875,
+            "y": 833.984375,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-cqc-1440-p2-core__vamp-left.png",
+          "visibleWardrobeButton": {
+            "x": 1339.625,
+            "y": 738.8125,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 673.84375,
+              "y": 201.015625,
+              "width": 385.984375,
+              "height": 481.96875
+            },
+            "alphaPixels": 32147
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ],
+          "servedSHA256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [
+        {
+          "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+          "location": {
+            "url": "http://127.0.0.1:8340/favicon.ico",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          }
+        }
+      ],
+      "badResponses": [],
+      "failedRequests": [],
+      "topDocument": {
+        "url": "http://127.0.0.1:8340/cqc/",
+        "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0"
+      },
+      "registrars": {
+        "cyborg20": 20,
+        "cyborg20ReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "rawStoredOptions": 634,
+        "costumes": 562
+      },
+      "previewDrawObservations": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ]
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ]
+        }
+      ],
+      "visibleControls": [
+        {
+          "id": "costume-p1-pass17",
+          "value": "cyborg",
+          "width": 155,
+          "height": 25
+        },
+        {
+          "id": "costume-p2-pass17",
+          "value": "cyborg",
+          "width": 155,
+          "height": 25
+        }
+      ],
+      "layout": {
+        "top": {
+          "overflow": false,
+          "scrollWidth": 1440,
+          "viewportWidth": 1440
+        },
+        "cqc": {
+          "overflow": false,
+          "scrollWidth": 1440,
+          "viewportWidth": 1440
+        },
+        "duel": {
+          "overflow": false,
+          "scrollWidth": 1440,
+          "viewportWidth": 1440
+        }
+      },
+      "declaredIconURLs": [],
+      "nonBlockingObservations": [
+        {
+          "kind": "automatic-undeclared-same-origin-favicon404-console",
+          "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+          "consoleLocation": {
+            "url": "http://127.0.0.1:8340/favicon.ico",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "url": "http://127.0.0.1:8340/favicon.ico",
+          "status": 404
+        }
+      ],
+      "blockingBadResponses": [],
+      "blockingConsoleErrors": [],
+      "documentResources": [
+        {
+          "role": "top",
+          "url": "http://127.0.0.1:8340/cqc/",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "cqc",
+          "url": "http://127.0.0.1:8340/cqc/",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "duel",
+          "url": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html",
+          "sha256": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-original-fighters-reprise.js"
+            },
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-canonical-combat-reprise.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-msx2-identity-reprise.js"
+            },
+            {
+              "index": 3,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass3-combat-fidelity.js"
+            },
+            {
+              "index": 4,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-native-origins.js"
+            },
+            {
+              "index": 5,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-combat-fidelity.js"
+            },
+            {
+              "index": 6,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-projectile-art.js"
+            },
+            {
+              "index": 7,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-native-origins.js"
+            },
+            {
+              "index": 8,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-combat-fidelity.js"
+            },
+            {
+              "index": 9,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-data.js"
+            },
+            {
+              "index": 10,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-art.js"
+            },
+            {
+              "index": 11,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-native-origins.js"
+            },
+            {
+              "index": 12,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-combat-fidelity.js"
+            },
+            {
+              "index": 13,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-data.js"
+            },
+            {
+              "index": 14,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-art.js"
+            },
+            {
+              "index": 15,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-native-origins.js"
+            },
+            {
+              "index": 16,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-combat-fidelity.js"
+            },
+            {
+              "index": 17,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-native-origins.js"
+            },
+            {
+              "index": 18,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-fidelity.js"
+            },
+            {
+              "index": 19,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-native-origins.js"
+            },
+            {
+              "index": 20,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-combat-fidelity.js"
+            },
+            {
+              "index": 21,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-origins.js"
+            },
+            {
+              "index": 22,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-contracts.js"
+            },
+            {
+              "index": 23,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-combat-fidelity.js"
+            },
+            {
+              "index": 24,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-roster-presentation.js"
+            },
+            {
+              "index": 25,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-catalog.js"
+            },
+            {
+              "index": 26,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-art.js"
+            },
+            {
+              "index": 27,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-catalog.js"
+            },
+            {
+              "index": 28,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-catalog.js"
+            },
+            {
+              "index": 29,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-bridge.js"
+            },
+            {
+              "index": 30,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-smoke-mechanics.js"
+            },
+            {
+              "index": 31,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-routes.js"
+            },
+            {
+              "index": 32,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-companion-vfx.js"
+            },
+            {
+              "index": 33,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-catalog.js"
+            },
+            {
+              "index": 34,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-sprite-catalog.js"
+            },
+            {
+              "index": 35,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js"
+            },
+            {
+              "index": 36,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-prototypes-sprite-catalog.js"
+            },
+            {
+              "index": 37,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-online-sprite-catalog.js"
+            },
+            {
+              "index": 38,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-classic-sprite-catalog.js"
+            },
+            {
+              "index": 39,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-units-sprite-catalog.js"
+            },
+            {
+              "index": 40,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-supports-sprite-catalog.js"
+            },
+            {
+              "index": 41,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-delta-sprite-catalog.js"
+            },
+            {
+              "index": 42,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-retro-sprite-catalog.js"
+            },
+            {
+              "index": 43,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-sprite-catalog.js"
+            },
+            {
+              "index": 44,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-modern-sprite-catalog.js"
+            },
+            {
+              "index": 45,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc2-sprite-catalog.js"
+            },
+            {
+              "index": 46,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc1-sprite-catalog.js"
+            },
+            {
+              "index": 47,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-sprite-catalog-v6.js"
+            },
+            {
+              "index": 48,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-creature-bindings.js"
+            },
+            {
+              "index": 49,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pw-box-sprite-catalog.js"
+            },
+            {
+              "index": 50,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-pw-box-corrections.js"
+            },
+            {
+              "index": 51,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-rescue-box-sprite-catalog.js"
+            },
+            {
+              "index": 52,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-sprite-catalog.js"
+            },
+            {
+              "index": 53,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-sprite-catalog.js"
+            },
+            {
+              "index": 54,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-sprite-catalog.js"
+            },
+            {
+              "index": 55,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-renderer-v1.js"
+            },
+            {
+              "index": 56,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-catalog-v1.js"
+            },
+            {
+              "index": 57,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-machine-catalog.js"
+            },
+            {
+              "index": 58,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-catalog.js"
+            },
+            {
+              "index": 59,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-catalog.js"
+            },
+            {
+              "index": 60,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-poses.js"
+            },
+            {
+              "index": 61,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-source-points.js"
+            },
+            {
+              "index": 62,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-install.js"
+            },
+            {
+              "index": 63,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-heavy-rig-fixes.js"
+            },
+            {
+              "index": 64,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-pw-rig-fixes.js"
+            },
+            {
+              "index": 65,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-vehicle-rig-fixes.js"
+            },
+            {
+              "index": 66,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-missing-machine.js"
+            },
+            {
+              "index": 67,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-machine-completion.js"
+            },
+            {
+              "index": 68,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-ink.js"
+            },
+            {
+              "index": 69,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-geometry.js"
+            },
+            {
+              "index": 70,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-edition-fixes.js"
+            },
+            {
+              "index": 71,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-shagohod-native-rear.js"
+            },
+            {
+              "index": 72,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-modern-articulation.js"
+            },
+            {
+              "index": 73,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-classic-articulation.js"
+            },
+            {
+              "index": 74,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-pw-articulation.js"
+            },
+            {
+              "index": 75,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-heavy-articulation.js"
+            },
+            {
+              "index": 76,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-bic-completion.js"
+            },
+            {
+              "index": 77,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-mk-completion.js"
+            },
+            {
+              "index": 78,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-zeke-completion.js"
+            },
+            {
+              "index": 79,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-gander-fidelity.js"
+            },
+            {
+              "index": 80,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-rex-mgs4.js"
+            },
+            {
+              "index": 81,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-peace-walker-biped.js"
+            },
+            {
+              "index": 82,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-light-articulation.js"
+            },
+            {
+              "index": 83,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-vehicle-articulation.js"
+            },
+            {
+              "index": 84,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-machine-prototypes-20261203.js"
+            },
+            {
+              "index": 85,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-setup.js"
+            },
+            {
+              "index": 86,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-install.js"
+            },
+            {
+              "index": 87,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass36-machine-scale.js"
+            },
+            {
+              "index": 88,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-bridge.js"
+            },
+            {
+              "index": 89,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-incarnation-scale.js"
+            },
+            {
+              "index": 90,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-parts.js"
+            },
+            {
+              "index": 91,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pixel-style.js"
+            },
+            {
+              "index": 92,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-renderer.js"
+            },
+            {
+              "index": 93,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-bladewolf-articulation.js"
+            },
+            {
+              "index": 94,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-pw-box-articulation.js"
+            },
+            {
+              "index": 95,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-articulated-idles.js"
+            },
+            {
+              "index": 96,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-visual-muzzles.js"
+            },
+            {
+              "index": 97,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-flame-nozzles.js"
+            },
+            {
+              "index": 98,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costume-catalog.js"
+            },
+            {
+              "index": 99,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-native-costumes.js"
+            },
+            {
+              "index": 100,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costumes.js"
+            },
+            {
+              "index": 101,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-request-data.js"
+            },
+            {
+              "index": 102,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costumes.js"
+            },
+            {
+              "index": 103,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-world-scale.js"
+            },
+            {
+              "index": 104,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-versus-spatial.js"
+            },
+            {
+              "index": 105,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-aim.js"
+            },
+            {
+              "index": 106,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-hammerhead-actions.js"
+            },
+            {
+              "index": 107,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-costume-routing.js"
+            },
+            {
+              "index": 108,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-pixel-style.js"
+            },
+            {
+              "index": 109,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-retro-presentations.js"
+            },
+            {
+              "index": 111,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-canonical-appearances.js"
+            },
+            {
+              "index": 112,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-original-costumes.js"
+            },
+            {
+              "index": 113,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 114,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-native-retro-costumes.js"
+            },
+            {
+              "index": 115,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-mechanical-costumes.js"
+            },
+            {
+              "index": 116,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-additions-v2.js"
+            },
+            {
+              "index": 117,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-combat-additions.js"
+            },
+            {
+              "index": 118,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-native.js"
+            },
+            {
+              "index": 119,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-native.js"
+            },
+            {
+              "index": 120,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-native.js"
+            },
+            {
+              "index": 121,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-native.js"
+            },
+            {
+              "index": 122,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-organ-anchors-v2.js"
+            },
+            {
+              "index": 123,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-box-cannon-anchors.js"
+            },
+            {
+              "index": 124,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-box-cannon-anchors.js"
+            },
+            {
+              "index": 125,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-anchors.js"
+            },
+            {
+              "index": 126,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-origins.js"
+            },
+            {
+              "index": 127,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-costume-native-origins.js"
+            },
+            {
+              "index": 128,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-costume-origins.js"
+            },
+            {
+              "index": 129,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-wardrobe-policy.js"
+            },
+            {
+              "index": 131,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-nextgen-costumes.js"
+            },
+            {
+              "index": 132,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-costumes.js"
+            },
+            {
+              "index": 133,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-refinements.js"
+            },
+            {
+              "index": 134,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-cyborg-refinements.js"
+            },
+            {
+              "index": 135,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-projectile-presentation.js"
+            },
+            {
+              "index": 136,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-index.js"
+            },
+            {
+              "index": 137,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 138,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-b.js"
+            },
+            {
+              "index": 139,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-c.js"
+            },
+            {
+              "index": 140,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-b.js"
+            },
+            {
+              "index": 141,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes.js"
+            },
+            {
+              "index": 142,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-c.js"
+            },
+            {
+              "index": 143,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-local-legacy-nextgen-index.js"
+            },
+            {
+              "index": 144,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-mantis-gala.js"
+            },
+            {
+              "index": 145,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-sunny-retro.js"
+            },
+            {
+              "index": 146,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-teliko-retro.js"
+            },
+            {
+              "index": 147,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-ocelot-gala.js"
+            },
+            {
+              "index": 148,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-wardrobe-index.js"
+            },
+            {
+              "index": 150,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raiden-dlc-index.js"
+            },
+            {
+              "index": 151,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-solid-gala-index.js"
+            },
+            {
+              "index": 152,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-native-batch-index-v2.js"
+            },
+            {
+              "index": 153,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-native-batch-index-v1.js"
+            },
+            {
+              "index": 154,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-native-batch-index-v1.js"
+            },
+            {
+              "index": 155,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-native-batch-index-v1.js"
+            },
+            {
+              "index": 156,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-native-batch-index-v1.js"
+            },
+            {
+              "index": 157,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-native-batch-index-v1.js"
+            },
+            {
+              "index": 158,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-miller-gala-projectile-vfx-v1.js"
+            },
+            {
+              "index": 159,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-admission-v1.js"
+            },
+            {
+              "index": 160,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-controller-v1.js"
+            },
+            {
+              "index": 161,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-data-v1.js"
+            },
+            {
+              "index": 162,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-native-v1.js"
+            },
+            {
+              "index": 163,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-parallaxe-static-costumes.js"
+            },
+            {
+              "index": 164,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-static-costumes-20261203.js"
+            },
+            {
+              "index": 165,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-static-costumes-20261203.js"
+            },
+            {
+              "index": 166,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-static-costumes-20261203.js"
+            },
+            {
+              "index": 167,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-reconciled-static-costumes-20261210.js"
+            },
+            {
+              "index": 168,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pw-completion-costumes-20261210.js"
+            },
+            {
+              "index": 169,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-bb-nextgen-costumes-20261210.js"
+            },
+            {
+              "index": 170,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js"
+            },
+            {
+              "index": 171,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-library.js"
+            },
+            {
+              "index": 172,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-static-compat.js"
+            },
+            {
+              "index": 173,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-adapter.js"
+            },
+            {
+              "index": 174,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-registration.js"
+            },
+            {
+              "index": 175,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-ui.js"
+            },
+            {
+              "index": 176,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-binding.js"
+            },
+            {
+              "index": 177,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-launch.js"
+            },
+            {
+              "index": 178,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layer-data.js"
+            },
+            {
+              "index": 179,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-cargo-dock-20261203.js"
+            },
+            {
+              "index": 180,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-canyon-m1-20261203.js"
+            },
+            {
+              "index": 181,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-tower-hind-20261203.js"
+            },
+            {
+              "index": 182,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-first-wolf-20261203.js"
+            },
+            {
+              "index": 183,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-blast-furnace-20261203.js"
+            },
+            {
+              "index": 184,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-cargo-elevator-20261203.js"
+            },
+            {
+              "index": 185,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-wolf-cave-20261203.js"
+            },
+            {
+              "index": 186,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-jeep-escape-20261203.js"
+            },
+            {
+              "index": 187,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-engine-room-20261203.js"
+            },
+            {
+              "index": 188,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-b-20261203.js"
+            },
+            {
+              "index": 189,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-c-20261203.js"
+            },
+            {
+              "index": 190,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-f-20261203.js"
+            },
+            {
+              "index": 191,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-tts-rex-hangar-20261203.js"
+            },
+            {
+              "index": 192,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layers.js"
+            },
+            {
+              "index": 193,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-selection-dossiers.js"
+            },
+            {
+              "index": 194,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-pause.js"
+            },
+            {
+              "index": 195,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-match-flow.js"
+            },
+            {
+              "index": 196,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-data.js"
+            },
+            {
+              "index": 197,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass14-rex-stage-data.js"
+            },
+            {
+              "index": 198,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass15-mpo-stage-data.js"
+            },
+            {
+              "index": 199,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-catalog.js"
+            },
+            {
+              "index": 200,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-solid-stage-catalog.js"
+            },
+            {
+              "index": 201,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-mpo-stage-catalog.js"
+            },
+            {
+              "index": 202,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-pw-phantom-catalog.js"
+            },
+            {
+              "index": 203,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-stage-completion.js"
+            },
+            {
+              "index": 204,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-access.js"
+            },
+            {
+              "index": 205,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-bridge.js"
+            },
+            {
+              "index": 206,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-bridge.js"
+            },
+            {
+              "index": 207,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass26-stage-registry.js"
+            },
+            {
+              "index": 209,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 210,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 211,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 212,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 213,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 214,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 215,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-tag-team.js"
+            },
+            {
+              "index": 216,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-engine.js"
+            },
+            {
+              "index": 217,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-team-controls.js"
+            },
+            {
+              "index": 218,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-cpu-ai.js"
+            }
+          ]
+        }
+      ],
+      "registrarResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js",
+        "sha256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+        "status": 200
+      },
+      "originalCatalogResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js",
+        "sha256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+        "status": 200
+      },
+      "finalURL": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html"
+    },
+    {
+      "path": "/cqc/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": "PASS",
+      "previews": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "direction": "right",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-cqc-390-p1-core__snake_gz-right.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-cqc-390-p1-core__snake_gz-right.png",
+          "equipButtonBounds": {
+            "x": 231.84375,
+            "y": 690.25,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-cqc-390-p1-core__snake_gz-right.png",
+          "visibleWardrobeButton": {
+            "x": 105.625,
+            "y": 293,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 77,
+              "y": 244.75,
+              "width": 236,
+              "height": 294.5
+            },
+            "alphaPixels": 40811
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ],
+          "servedSHA256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "direction": "left",
+          "status": "PASS",
+          "previewScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/wardrobe-cqc-390-p2-core__vamp-left.png",
+          "equipActionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equip-action-cqc-390-p2-core__vamp-left.png",
+          "equipButtonBounds": {
+            "x": 231.84375,
+            "y": 750.84375,
+            "width": 81.15625,
+            "height": 38
+          },
+          "equippedScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/compiled/equipped-cqc-390-p2-core__vamp-left.png",
+          "visibleWardrobeButton": {
+            "x": 290.625,
+            "y": 293,
+            "width": 87.375,
+            "height": 38
+          },
+          "preview": {
+            "width": 384,
+            "height": 480,
+            "bounds": {
+              "x": 77,
+              "y": 305.34375,
+              "width": 236,
+              "height": 294.5
+            },
+            "alphaPixels": 32147
+          },
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ],
+          "servedSHA256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+          "previewDidNotEquip": true,
+          "realEquipButton": true,
+          "selected": "cyborg"
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "badResponses": [],
+      "failedRequests": [],
+      "topDocument": {
+        "url": "http://127.0.0.1:8340/cqc/",
+        "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0"
+      },
+      "registrars": {
+        "cyborg20": 20,
+        "cyborg20ReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+        "bb": 8,
+        "pw": 11,
+        "reconciled": 6,
+        "lot4": 128,
+        "profiles": 380,
+        "rawStoredOptions": 634,
+        "costumes": 562
+      },
+      "previewDrawObservations": [
+        {
+          "uid": "core__snake_gz",
+          "slot": 0,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+              "rect": [
+                131,
+                8,
+                767,
+                1514
+              ],
+              "nativeWidth": 1024,
+              "nativeHeight": 1536,
+              "scaleX": 1.850738763809204,
+              "scaleY": 1.850738763809204
+            }
+          ]
+        },
+        {
+          "uid": "core__vamp",
+          "slot": 1,
+          "draws": [
+            {
+              "url": "http://127.0.0.1:8340/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+              "rect": [
+                162,
+                2,
+                700,
+                1363
+              ],
+              "nativeWidth": 1145,
+              "nativeHeight": 1374,
+              "scaleX": 1.6647800207138062,
+              "scaleY": 1.6647800207138062
+            }
+          ]
+        }
+      ],
+      "visibleControls": [
+        {
+          "id": "mobile-costume-p1-pass17",
+          "value": "cyborg",
+          "width": 37.921875,
+          "height": 23
+        },
+        {
+          "id": "mobile-costume-p2-pass17",
+          "value": "cyborg",
+          "width": 37.921875,
+          "height": 23
+        }
+      ],
+      "layout": {
+        "top": {
+          "overflow": false,
+          "scrollWidth": 390,
+          "viewportWidth": 390
+        },
+        "cqc": {
+          "overflow": false,
+          "scrollWidth": 390,
+          "viewportWidth": 390
+        },
+        "duel": {
+          "overflow": false,
+          "scrollWidth": 390,
+          "viewportWidth": 390
+        }
+      },
+      "declaredIconURLs": [],
+      "nonBlockingObservations": [],
+      "blockingBadResponses": [],
+      "blockingConsoleErrors": [],
+      "documentResources": [
+        {
+          "role": "top",
+          "url": "http://127.0.0.1:8340/cqc/",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "cqc",
+          "url": "http://127.0.0.1:8340/cqc/",
+          "sha256": "25be0eb39d17b538d928924fa96ee9335c15243cf905ea8274710ef92b1d7bb0",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art-catalog-v1.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-menu-art.js"
+            }
+          ]
+        },
+        {
+          "role": "duel",
+          "url": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html",
+          "sha256": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+          "status": 200,
+          "scriptIndices": [
+            {
+              "index": 0,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-original-fighters-reprise.js"
+            },
+            {
+              "index": 1,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-canonical-combat-reprise.js"
+            },
+            {
+              "index": 2,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-msx2-identity-reprise.js"
+            },
+            {
+              "index": 3,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass3-combat-fidelity.js"
+            },
+            {
+              "index": 4,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-native-origins.js"
+            },
+            {
+              "index": 5,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-combat-fidelity.js"
+            },
+            {
+              "index": 6,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass4-projectile-art.js"
+            },
+            {
+              "index": 7,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-native-origins.js"
+            },
+            {
+              "index": 8,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-combat-fidelity.js"
+            },
+            {
+              "index": 9,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-data.js"
+            },
+            {
+              "index": 10,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass5-prop-art.js"
+            },
+            {
+              "index": 11,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-native-origins.js"
+            },
+            {
+              "index": 12,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-combat-fidelity.js"
+            },
+            {
+              "index": 13,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-data.js"
+            },
+            {
+              "index": 14,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass6-prop-art.js"
+            },
+            {
+              "index": 15,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-native-origins.js"
+            },
+            {
+              "index": 16,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass7-combat-fidelity.js"
+            },
+            {
+              "index": 17,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-native-origins.js"
+            },
+            {
+              "index": 18,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-fidelity.js"
+            },
+            {
+              "index": 19,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-native-origins.js"
+            },
+            {
+              "index": 20,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-combat-fidelity.js"
+            },
+            {
+              "index": 21,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-origins.js"
+            },
+            {
+              "index": 22,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-source-contracts.js"
+            },
+            {
+              "index": 23,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-combat-fidelity.js"
+            },
+            {
+              "index": 24,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-roster-presentation.js"
+            },
+            {
+              "index": 25,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-catalog.js"
+            },
+            {
+              "index": 26,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass9-projectile-art.js"
+            },
+            {
+              "index": 27,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-catalog.js"
+            },
+            {
+              "index": 28,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-catalog.js"
+            },
+            {
+              "index": 29,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-vfx-bridge.js"
+            },
+            {
+              "index": 30,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-smoke-mechanics.js"
+            },
+            {
+              "index": 31,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-new-vfx-routes.js"
+            },
+            {
+              "index": 32,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-companion-vfx.js"
+            },
+            {
+              "index": 33,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-catalog.js"
+            },
+            {
+              "index": 34,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-sprite-catalog.js"
+            },
+            {
+              "index": 35,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js"
+            },
+            {
+              "index": 36,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-prototypes-sprite-catalog.js"
+            },
+            {
+              "index": 37,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-online-sprite-catalog.js"
+            },
+            {
+              "index": 38,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-classic-sprite-catalog.js"
+            },
+            {
+              "index": 39,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-units-sprite-catalog.js"
+            },
+            {
+              "index": 40,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-supports-sprite-catalog.js"
+            },
+            {
+              "index": 41,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-delta-sprite-catalog.js"
+            },
+            {
+              "index": 42,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-retro-sprite-catalog.js"
+            },
+            {
+              "index": 43,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-sprite-catalog.js"
+            },
+            {
+              "index": 44,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-modern-sprite-catalog.js"
+            },
+            {
+              "index": 45,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc2-sprite-catalog.js"
+            },
+            {
+              "index": 46,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-npc1-sprite-catalog.js"
+            },
+            {
+              "index": 47,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-sprite-catalog-v6.js"
+            },
+            {
+              "index": 48,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-creature-bindings.js"
+            },
+            {
+              "index": 49,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pw-box-sprite-catalog.js"
+            },
+            {
+              "index": 50,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-pw-box-corrections.js"
+            },
+            {
+              "index": 51,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-rescue-box-sprite-catalog.js"
+            },
+            {
+              "index": 52,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-sprite-catalog.js"
+            },
+            {
+              "index": 53,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-sprite-catalog.js"
+            },
+            {
+              "index": 54,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-sprite-catalog.js"
+            },
+            {
+              "index": 55,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-renderer-v1.js"
+            },
+            {
+              "index": 56,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-machine-parts-catalog-v1.js"
+            },
+            {
+              "index": 57,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-machine-catalog.js"
+            },
+            {
+              "index": 58,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-catalog.js"
+            },
+            {
+              "index": 59,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-catalog.js"
+            },
+            {
+              "index": 60,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-poses.js"
+            },
+            {
+              "index": 61,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-source-points.js"
+            },
+            {
+              "index": 62,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-gekko-install.js"
+            },
+            {
+              "index": 63,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-heavy-rig-fixes.js"
+            },
+            {
+              "index": 64,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-pw-rig-fixes.js"
+            },
+            {
+              "index": 65,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-vehicle-rig-fixes.js"
+            },
+            {
+              "index": 66,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-missing-machine.js"
+            },
+            {
+              "index": 67,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-machine-completion.js"
+            },
+            {
+              "index": 68,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-ink.js"
+            },
+            {
+              "index": 69,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-machine-geometry.js"
+            },
+            {
+              "index": 70,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-edition-fixes.js"
+            },
+            {
+              "index": 71,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-shagohod-native-rear.js"
+            },
+            {
+              "index": 72,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-modern-articulation.js"
+            },
+            {
+              "index": 73,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-classic-articulation.js"
+            },
+            {
+              "index": 74,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-pw-articulation.js"
+            },
+            {
+              "index": 75,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass29-heavy-articulation.js"
+            },
+            {
+              "index": 76,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-bic-completion.js"
+            },
+            {
+              "index": 77,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-mk-completion.js"
+            },
+            {
+              "index": 78,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-zeke-completion.js"
+            },
+            {
+              "index": 79,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass30-gander-fidelity.js"
+            },
+            {
+              "index": 80,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-rex-mgs4.js"
+            },
+            {
+              "index": 81,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass31-peace-walker-biped.js"
+            },
+            {
+              "index": 82,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-light-articulation.js"
+            },
+            {
+              "index": 83,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass34-vehicle-articulation.js"
+            },
+            {
+              "index": 84,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-machine-prototypes-20261203.js"
+            },
+            {
+              "index": 85,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-setup.js"
+            },
+            {
+              "index": 86,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-rig-install.js"
+            },
+            {
+              "index": 87,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass36-machine-scale.js"
+            },
+            {
+              "index": 88,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-machine-bridge.js"
+            },
+            {
+              "index": 89,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-incarnation-scale.js"
+            },
+            {
+              "index": 90,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-parts.js"
+            },
+            {
+              "index": 91,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-pixel-style.js"
+            },
+            {
+              "index": 92,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-sprite-renderer.js"
+            },
+            {
+              "index": 93,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-bladewolf-articulation.js"
+            },
+            {
+              "index": 94,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass35-pw-box-articulation.js"
+            },
+            {
+              "index": 95,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-articulated-idles.js"
+            },
+            {
+              "index": 96,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-visual-muzzles.js"
+            },
+            {
+              "index": 97,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-flame-nozzles.js"
+            },
+            {
+              "index": 98,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costume-catalog.js"
+            },
+            {
+              "index": 99,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-acid-native-costumes.js"
+            },
+            {
+              "index": 100,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-costumes.js"
+            },
+            {
+              "index": 101,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costume-request-data.js"
+            },
+            {
+              "index": 102,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-costumes.js"
+            },
+            {
+              "index": 103,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-world-scale.js"
+            },
+            {
+              "index": 104,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-versus-spatial.js"
+            },
+            {
+              "index": 105,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-aim.js"
+            },
+            {
+              "index": 106,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-hammerhead-actions.js"
+            },
+            {
+              "index": 107,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-costume-routing.js"
+            },
+            {
+              "index": 108,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-machine-pixel-style.js"
+            },
+            {
+              "index": 109,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-retro-presentations.js"
+            },
+            {
+              "index": 111,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-canonical-appearances.js"
+            },
+            {
+              "index": 112,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-original-costumes.js"
+            },
+            {
+              "index": 113,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 114,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-native-retro-costumes.js"
+            },
+            {
+              "index": 115,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-mechanical-costumes.js"
+            },
+            {
+              "index": 116,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-additions-v2.js"
+            },
+            {
+              "index": 117,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-combat-additions.js"
+            },
+            {
+              "index": 118,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raptor-native.js"
+            },
+            {
+              "index": 119,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-roster-native.js"
+            },
+            {
+              "index": 120,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-r00-native.js"
+            },
+            {
+              "index": 121,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-native.js"
+            },
+            {
+              "index": 122,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-survive-organ-anchors-v2.js"
+            },
+            {
+              "index": 123,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-box-cannon-anchors.js"
+            },
+            {
+              "index": 124,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-box-cannon-anchors.js"
+            },
+            {
+              "index": 125,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-roster-anchors.js"
+            },
+            {
+              "index": 126,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-origins.js"
+            },
+            {
+              "index": 127,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass20-costume-native-origins.js"
+            },
+            {
+              "index": 128,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-costume-origins.js"
+            },
+            {
+              "index": 129,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-wardrobe-policy.js"
+            },
+            {
+              "index": 131,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-nextgen-costumes.js"
+            },
+            {
+              "index": 132,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-costumes.js"
+            },
+            {
+              "index": 133,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-cyborg-refinements.js"
+            },
+            {
+              "index": 134,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-cyborg-refinements.js"
+            },
+            {
+              "index": 135,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass22-native-projectile-presentation.js"
+            },
+            {
+              "index": 136,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-index.js"
+            },
+            {
+              "index": 137,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes.js"
+            },
+            {
+              "index": 138,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-b.js"
+            },
+            {
+              "index": 139,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-tuxedo-costumes-c.js"
+            },
+            {
+              "index": 140,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-b.js"
+            },
+            {
+              "index": 141,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes.js"
+            },
+            {
+              "index": 142,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-retro-costumes-c.js"
+            },
+            {
+              "index": 143,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-local-legacy-nextgen-index.js"
+            },
+            {
+              "index": 144,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-mantis-gala.js"
+            },
+            {
+              "index": 145,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-sunny-retro.js"
+            },
+            {
+              "index": 146,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-teliko-retro.js"
+            },
+            {
+              "index": 147,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass28-ocelot-gala.js"
+            },
+            {
+              "index": 148,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-wardrobe-index.js"
+            },
+            {
+              "index": 150,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-raiden-dlc-index.js"
+            },
+            {
+              "index": 151,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass39-solid-gala-index.js"
+            },
+            {
+              "index": 152,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-native-batch-index-v2.js"
+            },
+            {
+              "index": 153,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-native-batch-index-v1.js"
+            },
+            {
+              "index": 154,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-native-batch-index-v1.js"
+            },
+            {
+              "index": 155,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-native-batch-index-v1.js"
+            },
+            {
+              "index": 156,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-native-batch-index-v1.js"
+            },
+            {
+              "index": 157,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-native-batch-index-v1.js"
+            },
+            {
+              "index": 158,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-miller-gala-projectile-vfx-v1.js"
+            },
+            {
+              "index": 159,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-admission-v1.js"
+            },
+            {
+              "index": 160,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-controller-v1.js"
+            },
+            {
+              "index": 161,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-data-v1.js"
+            },
+            {
+              "index": 162,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-fenrir-native-v1.js"
+            },
+            {
+              "index": 163,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-parallaxe-static-costumes.js"
+            },
+            {
+              "index": 164,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-static-costumes-20261203.js"
+            },
+            {
+              "index": 165,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-static-costumes-20261203.js"
+            },
+            {
+              "index": 166,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-static-costumes-20261203.js"
+            },
+            {
+              "index": 167,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-reconciled-static-costumes-20261210.js"
+            },
+            {
+              "index": 168,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pw-completion-costumes-20261210.js"
+            },
+            {
+              "index": 169,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-bb-nextgen-costumes-20261210.js"
+            },
+            {
+              "index": 170,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js"
+            },
+            {
+              "index": 171,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-library.js"
+            },
+            {
+              "index": 172,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-static-compat.js"
+            },
+            {
+              "index": 173,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-adapter.js"
+            },
+            {
+              "index": 174,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass21-native-machine-costume-registration.js"
+            },
+            {
+              "index": 175,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-ui.js"
+            },
+            {
+              "index": 176,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-binding.js"
+            },
+            {
+              "index": 177,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass19-native-wardrobe-launch.js"
+            },
+            {
+              "index": 178,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layer-data.js"
+            },
+            {
+              "index": 179,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-cargo-dock-20261203.js"
+            },
+            {
+              "index": 180,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-missing-canyon-m1-20261203.js"
+            },
+            {
+              "index": 181,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-tower-hind-20261203.js"
+            },
+            {
+              "index": 182,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot3-first-wolf-20261203.js"
+            },
+            {
+              "index": 183,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-blast-furnace-20261203.js"
+            },
+            {
+              "index": 184,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-cargo-elevator-20261203.js"
+            },
+            {
+              "index": 185,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-wolf-cave-20261203.js"
+            },
+            {
+              "index": 186,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-jeep-escape-20261203.js"
+            },
+            {
+              "index": 187,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-engine-room-20261203.js"
+            },
+            {
+              "index": 188,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-b-20261203.js"
+            },
+            {
+              "index": 189,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-c-20261203.js"
+            },
+            {
+              "index": 190,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-mgs2-strut-f-20261203.js"
+            },
+            {
+              "index": 191,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-lot4-tts-rex-hangar-20261203.js"
+            },
+            {
+              "index": 192,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-stage-layers.js"
+            },
+            {
+              "index": 193,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass16-selection-dossiers.js"
+            },
+            {
+              "index": 194,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-pause.js"
+            },
+            {
+              "index": 195,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass17-match-flow.js"
+            },
+            {
+              "index": 196,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-data.js"
+            },
+            {
+              "index": 197,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass14-rex-stage-data.js"
+            },
+            {
+              "index": 198,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass15-mpo-stage-data.js"
+            },
+            {
+              "index": 199,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-catalog.js"
+            },
+            {
+              "index": 200,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-solid-stage-catalog.js"
+            },
+            {
+              "index": 201,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-mpo-stage-catalog.js"
+            },
+            {
+              "index": 202,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-pw-phantom-catalog.js"
+            },
+            {
+              "index": 203,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass27-stage-completion.js"
+            },
+            {
+              "index": 204,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-access.js"
+            },
+            {
+              "index": 205,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass18-stage-bridge.js"
+            },
+            {
+              "index": 206,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass12-stage-bridge.js"
+            },
+            {
+              "index": 207,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass26-stage-registry.js"
+            },
+            {
+              "index": 209,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass40-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 210,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass41-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 211,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass42-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 212,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass43-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 213,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass44-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 214,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass46-vs-delayed-bursts-v1.js"
+            },
+            {
+              "index": 215,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-tag-team.js"
+            },
+            {
+              "index": 216,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass8-combat-engine.js"
+            },
+            {
+              "index": 217,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-p74-team-controls.js"
+            },
+            {
+              "index": 218,
+              "src": "http://127.0.0.1:8340/cqc/src/cqc-pass10-cpu-ai.js"
+            }
+          ]
+        }
+      ],
+      "registrarResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-cyborg20-costumes-20261210.js",
+        "sha256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+        "status": 200
+      },
+      "originalCatalogResource": {
+        "url": "http://127.0.0.1:8340/cqc/src/cqc-pass18-sprite-catalog.js",
+        "sha256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+        "status": 200
+      },
+      "finalURL": "http://127.0.0.1:8340/cqc/modules/unified-versus-v055.html"
+    }
+  ],
+  "qualification": "Actual built entry menus, visible wardrobe controls, preview and Equip buttons. Existing selection handler used for Snake GZ P1 and Vamp P2 identity only; all previews and equipment changes use visible user controls. No hidden-mobile portrait assertion, combat-state injection, campaign or replay claim. Only automatic undeclared same-origin /favicon.ico404 is classified non-blocking and remains explicitly recorded; all other HTTP/console/JS failures remain blocking. No global zero-failed-request claim.",
+  "browserClosed": true,
+  "completedAtUTC": "2026-12-10T23:58:01.998Z",
+  "physicalInspection": {
+    "file": "capture-inspection.json",
+    "sha256": "ba101c048c7378a8b34f8a2d09966d71a35ed42c05c6941d6ff956de8001006a",
+    "status": "PASS",
+    "screenshotCount": 24,
+    "newlyViewed": 8,
+    "identicalPreviouslyViewed": 16
+  },
+  "summary": {
+    "pathsPassed": 4,
+    "realPreviewsPassed": 8,
+    "realEquipActionsPassed": 8,
+    "javascriptExceptions": 0,
+    "failedCQCAssets": 0,
+    "automaticFavicon404Observed": true,
+    "horizontalOverflowDocuments": 0,
+    "profiles": 380,
+    "newCyborgOptions": 20,
+    "selectableStandardOptionsUnion": 562,
+    "rawStoredOptionsForContextOnly": 634,
+    "priorRegistrarsPreserved": {
+      "bb": 8,
+      "pw": 11,
+      "reconciled": 6,
+      "lot4": 128
+    },
+    "servedPass18CatalogPinnedCases": 4,
+    "servedPass18CatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50"
+  },
+  "historicalEvidence": {
+    "folder": "before-origin-fix/",
+    "moveMap": "HISTORICAL_ARCHIVE.json",
+    "qualification": "Historical internal paths retain original bytes; use move map rather than current root screenshots."
+  },
+  "unchangedRelativeToPreviousBuild": {
+    "signedArtReviewSHA256": true,
+    "admissionBindingSHA256": true,
+    "registrarResourceSHA256": true,
+    "threeHTMLDocumentDigests": true
+  },
+  "nativeCoverageQualification": "Static native authored poses, not certified4K or new animation."
+}

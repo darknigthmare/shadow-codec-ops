@@ -1,0 +1,47 @@
+{
+  "schema": "cqc.cyborg20-compiled-qa-summary/1",
+  "status": "PASS_WITH_NONBLOCKING_AUTOMATIC_FAVICON404",
+  "report": {
+    "file": "built-entries.json",
+    "sha256": "09e86e03feb24e3c8890cb559d0bd305722f1fa6b9d2adf416f6309db4edbb6b"
+  },
+  "physicalInspection": {
+    "file": "capture-inspection.json",
+    "sha256": "eb3c016957a6624f7cdb0c9480b8da86967d82de1a0f0e26a20efff8dceaf5e0"
+  },
+  "script": {
+    "file": "built-entries.mjs",
+    "sha256": "9b01ae74511e8f19001e76e22e7f6c7409029a4c8bfe26318c1e588d4ce8ef2e"
+  },
+  "approvedReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+  "bindingsSHA256": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378",
+  "registrarSHA256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+  "result": {
+    "pathsPassed": 4,
+    "realPreviewsPassed": 8,
+    "realEquipActionsPassed": 8,
+    "javascriptExceptions": 0,
+    "failedCQCAssets": 0,
+    "automaticFavicon404Observed": true,
+    "horizontalOverflowDocuments": 0,
+    "profiles": 380,
+    "newCyborgOptions": 20,
+    "selectableStandardOptionsUnion": 562,
+    "rawStoredOptionsForContextOnly": 634,
+    "priorRegistrarsPreserved": {
+      "bb": 8,
+      "pw": 11,
+      "reconciled": 6,
+      "lot4": 128
+    }
+  },
+  "browserClosed": true,
+  "headlessPrivateOnly": true,
+  "noProductOrServerChanges": true,
+  "noBuildLaunched": true,
+  "qualifications": [
+    "ignoreHTTPSErrors:true is limited to each private headless QA context because this environment rejects certificates for existing raw.githubusercontent.com legacy image URLs. HTTP status, JavaScript errors, source SHA256 and native geometry checks remain strict. No product, server or user security setting changed.",
+    "0 JavaScript exceptions / 0 failed CQC assets. Automatic undeclared same-origin /favicon.ico404 observed once and retained with URL/status/consolelocation; no global zero-failed-request assertion.",
+    "Static native authored poses, not certified4K or new animation."
+  ]
+}

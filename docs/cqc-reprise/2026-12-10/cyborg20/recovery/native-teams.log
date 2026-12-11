@@ -1,0 +1,39 @@
+
+> shadow-codec-ops@3.10.0 cqc:teams:check
+> node --test scripts/test-cqc-p74-tag-team.mjs
+
+✔ default duels are identical to the immutable P72 engine over 1200 seeded CPU frames (234.922321ms)
+✔ teams reject malformed reserves, mismatched leads and duplicate members (2.057501ms)
+✔ tag requires neutral, vulnerable startup and recovery/cooldown; life, ammo and meter remain per member (4.749976ms)
+✔ a hit cancels a pending tag with no duplicated partner (1.876679ms)
+✔ assist pays one tactical cost, uses reserve ammunition and has a finite cooldown (5.755097ms)
+✔ assist reserve is hit by actual collision and interruption cancels the shot without refunding the call (4.250787ms)
+✔ return tag retains spent resources and damage, with no free reserve healing (17.328112ms)
+✔ projectile retains original fighter power and attribution after tag (6.697903ms)
+✔ reflection changes ownership to the reflecting member (3.072656ms)
+✔ KO switches to the reserve after delay; complete-team KO alone loses the round (3.549572ms)
+✔ simultaneous full-team KO draws, and timeout uses whole-team normalized life (2.111963ms)
+✔ round reset restores all members, preserves team wins and clears entities (3.178695ms)
+✔ fixed team input recording reproduces identical state and events (184.117222ms)
+✔ team UI resolves known UIDs and preserves the lead costume (1.845703ms)
+✔ simultaneous team commands select tag once; gamepad stick presses are edge triggered (1.087715ms)
+✔ v055 replay input bits preserve old controls and roundtrip team actions (21.436496ms)
+✔ duel targeting bypasses team filters through simultaneous projectile KOs (4.321242ms)
+✔ duel explosions preserve the legacy target and attribution without a team (2.606516ms)
+✔ the actual v055 preload adapts its two-slot wardrobe contract to both complete teams (13.694744ms)
+✔ cancelling the actual v055 load releases both wardrobe preparation owners (13.641094ms)
+✔ cancelling a replacement load restores both reserves of the previous team match (11.841271ms)
+✔ v055 accepts the real team keyboard shortcuts only while an actual team match is active (24.871466ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 666.30251
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

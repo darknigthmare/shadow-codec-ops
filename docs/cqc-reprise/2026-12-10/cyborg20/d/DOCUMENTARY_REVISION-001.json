@@ -1,0 +1,52 @@
+{
+  "schema": "cqc.cyborg20-documentary-revision/1",
+  "id": "D-DOC-001",
+  "group": "d",
+  "requestedBy": "world_gap_audit independent geometry review",
+  "authorizedBy": "root targeted documentary correction after group freeze",
+  "reason": "Python round(262.5)=262 hit alpha140; JavaScript Math.round(262.5)=263 hit alpha100. Explicit opaque integer262 removes cross-language ambiguity.",
+  "change": {
+    "uid": "core__snake_acid2",
+    "direction": "right",
+    "contact": "screenLeftFoot",
+    "before": [
+      262.5,
+      1625
+    ],
+    "after": [
+      262,
+      1625
+    ],
+    "pointInRectAfter": [
+      147,
+      1622
+    ],
+    "storedAlphaAtIntegerPoint": 140
+  },
+  "registrationFieldsUnchanged": true,
+  "sourcePNG": {
+    "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/candidates/snake-right-01.png",
+    "sha256Before": "00a8919e06776e6061feac40eb8af738043a9bb661977e6dacfd6f21b06f6c99",
+    "sha256After": "00a8919e06776e6061feac40eb8af738043a9bb661977e6dacfd6f21b06f6c99",
+    "unchanged": true
+  },
+  "changedFiles": [
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/handoff.json",
+      "sha256Before": "43513428e4a344ff0bf02475015fb4978b46ea14e9a2342673877d98ae4601e8",
+      "sha256After": "81c38d61c78090646dc494782cf6a0f2bcf554ab488ec19d2b6017acbd93944d"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/GEOMETRY_MEASUREMENTS.json",
+      "sha256Before": "5a043aa2e5ac245a8c9c9c9ce61d935423b8b54f5d9495534cb0fcc0282fde46",
+      "sha256After": "2ceadb722e831184cebe297cdcd82aad53fbb37991dfd0db1f0816513db1d5a2"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/geometry-annotations.json",
+      "sha256Before": "09c1fc125312e8f0d701f0d4a7e0fd83caa59e5deaa11de40f61a1fa1a8ebd04",
+      "sha256After": "d4646713c17d99044b002a4b779d52860a415b1034c6aec6338d3043a5f15ced"
+    }
+  ],
+  "derivationNote": "Added only this contact override to geometry-annotations and the temporary alpha measurement script. No image measure used here to replace independent QA authority.",
+  "independentRetestRequired": true
+}

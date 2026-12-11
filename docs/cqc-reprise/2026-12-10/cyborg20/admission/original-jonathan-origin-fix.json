@@ -1,0 +1,86 @@
+{
+  "schema": "cqc.original-jonathan-origin-fix/1",
+  "status": "CORRECTED_UNIT_VERIFIED",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "correctedAtUTC": "2026-12-10T23:46:47.819402+00:00",
+  "authorization": "Root authorized metadata-only correction after actual Core matches demonstrated the old Original idle offset.",
+  "uid": "core__jonathan_mpo",
+  "sourceCatalogue": "public/cqc/src/cqc-pass18-sprite-catalog.js",
+  "sourceCatalogueSHA256Before": "f02c96a7a6130f238d1b9f8cdc298c26e52fc07acce074ac6d0a5e589fe40dd4",
+  "sourceCatalogueSHA256After": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+  "rect": [
+    43,
+    9,
+    253,
+    339
+  ],
+  "beforePivot": [
+    0.079051,
+    0.9941
+  ],
+  "afterPivot": [
+    0.428854,
+    0.9941
+  ],
+  "aliasesChanged": [
+    "actions.idle.frames[0].pivot[0]",
+    "actions.jump.frames[0].pivot[0]"
+  ],
+  "substitutions": 2,
+  "independentDatum": {
+    "method": "native-alpha-body-band from real renderer, independently confirmed by cyborg_art_a and native PNG alpha analysis",
+    "sourceBandRelativeY": [
+      159,
+      220
+    ],
+    "sourceXRelative": 108.5,
+    "sourceXNative": 151.5,
+    "exactNormalizedX": 0.4288537549407115,
+    "roundingNativePixels": 6.199999999978445e-05,
+    "manualApproximateHipXNotUsed": 155
+  },
+  "worldProjection": {
+    "displayHeight": 220,
+    "sourceStandingHeight": 339,
+    "oldBodyOffsetWorldUnits": 57.433691268436576,
+    "newBodyOffsetWorldUnits": -4.023598820045008e-05,
+    "translationDeltaWorldUnits": -57.43373150442479
+  },
+  "originalPNGs": [
+    {
+      "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+      "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783"
+    },
+    {
+      "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+      "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d"
+    }
+  ],
+  "exactBeforeFragment": "\"file\":\"assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png\",\"sha256\":\"42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783\",\"rect\":[43,9,253,339],\"pivot\":[0.079051,0.9941]",
+  "exactAfterFragment": "\"file\":\"assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png\",\"sha256\":\"42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783\",\"rect\":[43,9,253,339],\"pivot\":[0.428854,0.9941]",
+  "allOtherCatalogueBytesPreservedByExactReverseSubstitution": true,
+  "verticalPivotStatureSourceRectUnchanged": true,
+  "allOtherActionsDirectionsUIDsUnchanged": true,
+  "cyborgArtAndDatumUnchanged": true,
+  "originalArtRecertified": false,
+  "otherPoseAlphaObservationsAreNotCertifiedDefects": true,
+  "limits": [
+    "Only confirmed right idle/jump aliases are corrected.",
+    "Other poses retain their authored anchors; alpha offsets alone do not certify a defect.",
+    "Real idle/walk transition is verified separately by browser QA."
+  ],
+  "evidence": [
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-world-probe.json",
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/live-ui-report.json",
+    "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-before-summary.json"
+  ],
+  "unitRegression": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix-test.txt",
+    "sha256": "063fa551d1661ab40472719b2f7b936dfe3b55d8446aea506e3676579fa9fd20",
+    "realNativeDrawCallsCompared": true,
+    "browserRecheckReportedSeparately": true
+  }
+}

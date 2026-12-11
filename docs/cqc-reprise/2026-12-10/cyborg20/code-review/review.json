@@ -1,0 +1,252 @@
+{
+  "schema": "cqc.cyborg20-independent-code-review/1",
+  "reviewer": "cyborg_art_d assigned independent code review; no authority to approve own group artwork",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "status": "PASS",
+  "productFilesMutatedByReviewer": [],
+  "artSourcePixelsMutatedByReviewer": [],
+  "openFindings": [],
+  "resolvedFindings": [
+    {
+      "id": "CYB-CODE-001",
+      "severity": "P2",
+      "title": "Optional sourceKind default was rejected by the actual native renderer",
+      "before": "An approved report omitting optional sourceKind compiled sprite.review.sourceKind as original-character-design-based-on-canonical-identity. Native renderer accepts only five explicit kinds, so real registerBatch rejected the compiled additions.",
+      "reproduction": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/source-kind-reproduction.json",
+      "reproductionResult": {
+        "existingApprovedBBKindAccepted": true,
+        "currentOldCompilerDefaultAccepted": false,
+        "compatibleOriginalCharacterKindAccepted": true
+      },
+      "fixOwner": "next_batch_inventory",
+      "fix": "Compiler now defaults to original-character and validates the five native kinds during dossier preflight before any copying. Test suite adds the full real-compiler/real-registrar omitted-kind scenario and unsupported-kind atomic rejection.",
+      "independentInspection": {
+        "fixedDefaultConfirmed": true,
+        "preflightWhitelistConfirmed": true,
+        "syntaxPassed": true,
+        "fullIntegrationRetest": {
+          "status": "PASS",
+          "test": "an omitted signed sourceKind compiles to original-character and admits through the actual native validator",
+          "realCompilerAndRegistrar": true,
+          "accepted": 20,
+          "pending": 0,
+          "precedingOptionsAndOriginalsPreserved": true
+        }
+      }
+    },
+    {
+      "id": "CYB-CODE-002",
+      "severity": "P1",
+      "title": "Compiled descriptors omitted mandatory existing cyborg policy fields",
+      "identifiedBy": "next_batch_inventory targeted runtime audit; independently reproduced by reviewer",
+      "before": "All20 descriptors were rejected by the unchanged native policy with full-MGR-cybernetic-body-required, leaving0/20admitted. Source visual approval alone did not populate mandatory concept/assetReview fields.",
+      "reproduction": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/policy-reproduction.json",
+      "fixOwner": "next_batch_inventory",
+      "fix": "Compiler transports exact independently reviewed artDirection/anatomy/cyberneticBody/identityCodes and3assetReviewflags from qa/cyborg-policy-review.json. It checks supplement schema,20exactUID/IDset,primary art-report SHA,pair PNGSHAs,required flags and distinct identity codes before any output copying. Protected native policy remains unchanged.",
+      "independentRetest": {
+        "status": "PASS",
+        "report": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/policy-retest.json",
+        "nativePolicyAccepted": 20,
+        "rejected": 0,
+        "fullActualRegistrationSuitePassed": true,
+        "policySupplementSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e"
+      }
+    },
+    {
+      "id": "CYB-CODE-003",
+      "severity": "P1",
+      "title": "Inherited Jonathan Original right idle/jump pivot offsets actual combat body",
+      "identifiedBy": "Root fresh browser Core combat evidence; independent source/draw review by cyborg_art_d",
+      "baselineSource": "main0cc cqc-pass18-sprite-catalog.js SHA f02c96a7a6130f238d1b9f8cdc298c26e52fc07acce074ac6d0a5e589fe40dd4",
+      "before": "Raw horizontal pivot0.079051 anchors at20nativepx relative to rect while independently confirmed body datum is108.5. At unchanged displayHeight220/sourceHeight339 this displaces the body+57.4336912684worldunits from its actor.",
+      "authorization": "Root explicitly authorized only faulty right idle pivotX and genuine same-frame aliases. No PNG,Y,stature,other UID/action/direction or actor-state changes.",
+      "fixOwner": "next_batch_inventory",
+      "fix": {
+        "file": "public/cqc/src/cqc-pass18-sprite-catalog.js",
+        "afterSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+        "beforePivot": [
+          0.079051,
+          0.9941
+        ],
+        "afterPivot": [
+          0.428854,
+          0.9941
+        ],
+        "changedPaths": [
+          "entries.core__jonathan_mpo.actions.idle.frames.0.pivot.0",
+          "entries.core__jonathan_mpo.actions.jump.frames.0.pivot.0"
+        ],
+        "sourceLocalDatum108_5": true,
+        "nativeDatum151_5": true,
+        "roundingErrorNativePixels": 0.00006199999999978445
+      },
+      "independentRetest": {
+        "status": "PASS",
+        "report": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-pivot-exception.json",
+        "baselineBytesExceptTwoPivotTokensIdentical": true,
+        "semanticChangedScalarCount": 2,
+        "sourcePNGCountUnchanged": 2,
+        "actualRendererCallsCompared": 20,
+        "unchangedWalkLeftAndCyborgCalls": 17,
+        "authorizedIdleReturnIdleAndJumpCalls": 3,
+        "actorStateUnchanged": true,
+        "statureYPivotAndDimensionsUnchanged": true,
+        "originalArtworkRecertified": false
+      }
+    }
+  ],
+  "inspection": {
+    "selection": "Exact20 pre-existing UID pairs, all familycyborg/idcyborg,18core__ and2roster50__ names; zero new UID registration. Explicit original-design maps to provenance.kind original-character-costume and authoredKind original-design, originalDesigntrue, canonicalAppearanceAttestedfalse.",
+    "reviewGate": "Only qa/art-review.json approved pairs enter additions. Every20key requires explicit approved/hold disposition; approved row sourceUID/family/kind/label/displayHeight and independent viewed/no-mirror/geometry/native-byte flags are asserted. Projection geometry and SHA bind to report.",
+    "nativeEvidence": "40publicPNG/candidate/SHA-signed projections match byte-for-byte;23unique QA-cited archived references match SHA. All40signed native dimensions,rects,pivots,body heights,body bounds,datum fields,contacts and support offsets retained in compiled bindings. No image was remeasured or approved by this code reviewer.",
+    "registration": "The dedicated25-case actual native registration suite retains every earlier542/549option and every loaded Original catalogue record DURING costume registration. Final union562/569,20existingUIDpairs,0pending/0blocked. Against main0cc, Original source catalogue has the separately authorized2scalar Jonathan pivot exception; all OriginalPNGbytes and stature remain intact.",
+    "signedGeometry": "Compiler projects signed bodyBounds horizontal coordinates into renderer left/right while retaining signed top/bottom and pivot/datum. One-native-pixel support/exclusive-edge offset is preserved and tested; no art geometry is remeasured by reviewer.",
+    "modeRouting": "Dedicated actual-entry tests pass for18CoreUIDs and20VersusUIDs,training/Academy/Arcade/Operations/Chronicles,remembered choices,2v2reserves,replay and rematch. No new UID or rule/engine/UI/binding changes.",
+    "protectedFiles": "327 baseline src/modules are accounted for:324byte-identical,2exact sole registrar HTML inclusions,and1explicit root-authorized pass18 metadata exception changing exactly2right idle/jump pivotX leaves.38priorPW/BBnativePNGs,20selectedOriginalPNGs and13prior GitBlobpins stay byte-identical.",
+    "syntaxChecks": {
+      "commands": "node --check compile,test,audit,current registrar after final freeze",
+      "passed": 4,
+      "failed": 0
+    },
+    "fixtureSafety": "All83fixture-linkable repository inputs remain SHA-identical before/after the revised25-case run. CallerTMPDIR stays inside reviewer workspace scope. Existing actual-compiler2PNG preexisting-public-hardlink test remains valid because compiler SHA is unchanged; old shared inode/bytes and repository inputs were preserved.",
+    "policyBinding": "Primary independent art report848654… and independent policy supplement4512… remain byte-pinned. Exact signed policy fields/codes flow into original-design/original-character-costume metadata; actual unchanged cyborgReason accepts all20. No canonical costume attestation is introduced.",
+    "harnessValidation": "Final harness loads the four actual HTML extension catalogues needed by these20UIDs before renderer.configure. Every selected Original entry must exist and retain exact displayHeight plus first-idle SHA. The earlier7/20diagnostic was caused by13Original entries omitted by the test harness, not a product stature change.",
+    "originalPivotException": "Independent VM diff over full before/after source catalogue yields exactly2scalar paths, both Jonathan right idle/jump pivot[0]. Reverse replacement of2tokens reconstructs every baseline source byte/SHA. Actual renderer before/after20draw calls leaves17walk/left/cyborg calls exact and changes only3authorized idle/return-idle/jump destinationX calls. Actor inputs,transforms,Y,size,stature and frozen cyborg geometry remain identical."
+  },
+  "protectedFilesReport": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/protected-native-files.json",
+  "preliminaryTests": {
+    "source": "Owner-reported previous pending scaffold; not rerun or misreported as final acceptance",
+    "total": 23,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 13,
+    "artApprovedAtThatTime": 0
+  },
+  "finalTests": {
+    "status": "PASS",
+    "command": "TMPDIR=/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/code-review/runtime-tmp node --test --test-reporter=spec scripts/test-cyborg20-costumes-20261210.mjs",
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 65447.03781,
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/node-tests.txt",
+    "reportSHA256": "f9877ceef9bcd8dd11906b4302aaec7457c58851412e39a455e0ee8561b0d015",
+    "scope": "Independent dedicated25-case rerun only,including actual renderer Jonathan Original regression. No global suite rerun. NativePNGreadiness uses actual-file IHDR transport; actual browser decode/render confirmation belongs to root QA.",
+    "globalSuitesRerunByReviewer": false
+  },
+  "limits": [
+    "Independent art approval,physical source review,alpha geometry and browser scene/decode QA belong exclusively to world_gap_audit. This reviewer authored groupd and did not self-approve any view; final checks compare only its independent signatures and artifacts.",
+    "Checksum projections bind controlled review content/artifacts; signer authenticity follows workflow provenance,not a public-key signature scheme.",
+    "Compiler validates the complete signed dossier before copying. Each PNG destination is safely rename-replaced using a private fresh file; no operating-system-wide transactional deployment claim is made.",
+    "Exactly2root-authorized Original Jonathan right idle/jump pivotX metadata values differ from main0cc; all other Original poses and their anatomical accuracy are unchanged and not recertified.",
+    "No product edit,PNG edit,global suite/build,deployment,Git change,network fetch or large archived blob materialization was performed by reviewer. No animation,4K/UHD or absolute1:1certification is implied."
+  ],
+  "ownerAudit": {
+    "source": "next_batch_inventory revised frozen targeted audit; read/hash-verified by reviewer,not rerun",
+    "total": 55,
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "includesNewSuite25AndTeam22AndWardrobe8": true,
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/admission/node-tests.txt",
+    "reportSHA256": "b2d1b36a4f031d26000a1173df498ac240ebeb29bce06f5b2ff24abe8e841444"
+  },
+  "finalArtReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+  "finalPolicyReviewSHA256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+  "finalRuntimeFreeze": {
+    "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/runtime-freeze.json",
+    "sha256": "a3ba54d03317be525eb6d8a22b200b8b85393a92b62e5e29fefca7d85d5da2a2",
+    "sourceHashCount": 17,
+    "allFrozenSourceHashesVerified": true,
+    "native40Matched": true,
+    "authorizedOriginalPivotException": "public/cqc/src/cqc-pass18-sprite-catalog.js"
+  },
+  "finalCodeSnapshot": {
+    "public/cqc/src/cqc-cyborg20-costumes-20261210.js": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+    "public/cqc/modules/core-v032.html": "88b8a2b1d33f629d85d97ab80a42c471e3c23d90c83be20a94381dc5acc297e9",
+    "public/cqc/modules/unified-versus-v055.html": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+    "scripts/compile-cyborg20-costumes-20261210.mjs": "d0928000bb25432030aedabc8baee447d1779302bf89ae1a750d0ef2626aef53",
+    "scripts/test-cyborg20-costumes-20261210.mjs": "e451eee1d06b1f527f281ca15283fbdb95f4c568634d79f3783dcd9bc800149c",
+    "scripts/audit-cyborg20-costumes-20261210.mjs": "adfd93a5030c624ca402a4b38d8f3d13d60eb5b6faa64af8040e8b7018ac19b7",
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/reviewed-bindings.json": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/approved-options.json": "3cd2e4eb71ac4cdcfdceab96d0bf76909ff2057cbda39ff042b7d32d3849c98c",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/runtime-evidence.json": "0630ce6d6ad3576eeffe1b428e5423546a2df01437c4a06cfcd15729b2a07da0",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/node-tests.txt": "b2d1b36a4f031d26000a1173df498ac240ebeb29bce06f5b2ff24abe8e841444",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/protected-native-files.json": "bfeb74b863a9c837ba9d4fc374f17a295612b13a515fe37c1db1df3d02644746",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/mode-routing.md": "6d43c38077dc2a0b4455efb805f16fe83c5a7272dd3efe872e92867317131f76",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee",
+    "public/cqc/src/cqc-pass18-sprite-catalog.js": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix-test.txt": "063fa551d1661ab40472719b2f7b936dfe3b55d8446aea506e3676579fa9fd20"
+  },
+  "catalogueEvidence": {
+    "method": "Real native registrars plus preceding frozen lazy-descriptor set union,exercised by independent dedicated suite. Fresh browser inventory remains separate QA evidence.",
+    "before": {
+      "standard": 542,
+      "optin": 549
+    },
+    "after": {
+      "standard": 562,
+      "optin": 569
+    },
+    "newPairs": 20,
+    "existingUIDsOnly": true,
+    "coreScope": 18,
+    "versusScope": 20,
+    "allEarlierOptionsPreserved": true,
+    "allOriginalPNGBytesAndStaturesPreserved": true,
+    "originalNativeCatalogueUnchanged": false,
+    "originalNativeCatalogueUnchangedDuringCostumeRegistration": true,
+    "authorizedOriginalMetadataException": {
+      "uid": "core__jonathan_mpo",
+      "directions": [
+        "right"
+      ],
+      "actions": [
+        "idle",
+        "jump"
+      ],
+      "fields": [
+        "pivot[0]"
+      ],
+      "changedScalarCount": 2,
+      "sourceBaselineSHA256": "f02c96a7a6130f238d1b9f8cdc298c26e52fc07acce074ac6d0a5e589fe40dd4",
+      "sourceAfterSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+      "report": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-pivot-exception.json"
+    }
+  },
+  "independentEvidence": {
+    "nativeIntegrity": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/native-integrity.json",
+    "protectedNativeFiles": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/protected-native-files.json",
+    "fixtureSourcePreservation": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/fixture-source-preservation.json",
+    "preexistingPublicHardlink": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/hardlinked-public-png.json",
+    "freezeVerification": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/freeze-verification.json",
+    "policyRetest": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/policy-retest.json",
+    "originalPivotException": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-pivot-exception.json"
+  },
+  "documentaryException": {
+    "file": "docs/cqc-reprise/2026-12-10/cyborg20/d/DOCUMENTARY_REVISION-001.json",
+    "scope": "Root authorized one contact-coordinate documentary correction requested by independent QA after groupd freeze. NoPNG,pivot,rect,stature or axis changed; QA revalidated and signed the revised handoff before primary report freeze.",
+    "independentArtApprovalBy": "world_gap_audit only"
+  },
+  "previous24CaseRun": {
+    "status": "PASS",
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/node-tests-before-jonathan.txt",
+    "reportSHA256": "02d63b35d03867362b1ec7b24177b90e6c3fb948d4078a7d46a219207327c27c",
+    "note": "Archived initial independent run before the authorized Original pivot correction; superseded by the current25-case run."
+  },
+  "authorizedProductException": {
+    "ownerReceipt": "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json",
+    "ownerReceiptSHA256": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee",
+    "independentReview": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-pivot-exception.json",
+    "browserBefore": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-world-initial-probe/jonathan-world-probe.json",
+    "browserConfirmationAuthority": "Root QA,not this code reviewer",
+    "allOtherPosesUnchangedAndNotRecertified": true
+  }
+}

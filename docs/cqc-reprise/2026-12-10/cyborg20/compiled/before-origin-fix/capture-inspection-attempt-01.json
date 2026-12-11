@@ -1,0 +1,107 @@
+{
+  "schema": "cqc.cyborg20-compiled-capture-inspection/1",
+  "status": "PASS_visual_with_network_failure_retained",
+  "attempt": "attempt-01",
+  "inspectedBy": "cyborg_art_b",
+  "screenshots": [
+    {
+      "file": "wardrobe-cqc-1440-p1-core__snake_gz-right.png",
+      "sha256": "633fc0057d8987deb0ac47f35b46bc527f9b32921702fd5db43d4a07b4d9c24c",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-shadow-390-p1-core__snake_gz-right.png",
+      "sha256": "554fefa1e38b68741a6f31e0e98b957d328168ee7ebc5ceb8a6d60ab32f48704",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-cqc-390-p2-core__vamp-left.png",
+      "sha256": "15add7460ec297f08f565aa2c2d887c9be32b250169f63ce041979b6662a78cc",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-cqc-390-p1-core__snake_gz-right.png",
+      "sha256": "e2def96f1e21b30bdb8393261feac62af5b8c46a68fdc68320bc81940bb71251",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-cqc-1440-p2-core__vamp-left.png",
+      "sha256": "e35bc8c74e05feca0544c7b504181406b425f4730cf05df01f61a80750bfd64c",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-shadow-1440-p1-core__snake_gz-right.png",
+      "sha256": "4f7089fc862a3a00f5bd3b69b383bbde2458802b4b007171dd10cce4f7cb0d78",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-cqc-390-p2-core__vamp-left.png",
+      "sha256": "519ea7095bbff2450a769ae86a21457cda1b2c8c1c1c0345f2bdb2b3be7ec34a",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-shadow-1440-p2-core__vamp-left.png",
+      "sha256": "6c7e48f5adcfc45e064bff81d7517dd0291f9ea2db8cd6ce80a77a0eea37d56e",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-shadow-390-p1-core__snake_gz-right.png",
+      "sha256": "f63bfe9cf8486dd3efa249c8ec9549110d71409894a7e02a15b96a4b0384148a",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-shadow-1440-p1-core__snake_gz-right.png",
+      "sha256": "04dc67e55a82076db090045037d8b159833042ce42f106ab32c09e6983ae615b",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-shadow-390-p2-core__vamp-left.png",
+      "sha256": "75d7e4f8d7f6a7481d80b9ce37b3dd5ef78ce0e049b00d9234c688a26f7e2b8a",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-cqc-390-p1-core__snake_gz-right.png",
+      "sha256": "acba23e784b9d4baf9c2bcf4db519089c5a1bd55fa547de2fd96a722f3f9883b",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-cqc-1440-p1-core__snake_gz-right.png",
+      "sha256": "6cc44878e9e0781cc5601c2d7b6c5da11b9f5396cc2970d33851c30cf0dbeed0",
+      "viewImageInspected": true
+    },
+    {
+      "file": "equipped-cqc-1440-p2-core__vamp-left.png",
+      "sha256": "14441c76c3a6e45738d83b058ae0df4d13940500931d87b92c0dc56cb2d8a473",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-shadow-390-p2-core__vamp-left.png",
+      "sha256": "aeb4125b99d78d5bb329c1789d7a037a28a81b6c52890fc82efa3da2306c113b",
+      "viewImageInspected": true
+    },
+    {
+      "file": "wardrobe-shadow-1440-p2-core__vamp-left.png",
+      "sha256": "c6ffa3dbed3cb4ccc90525e710b73efce1cd6c45887ab8212f50764879a6e115",
+      "viewImageInspected": true
+    }
+  ],
+  "visualFindings": [
+    "All eight native cyborg previews show complete bodies, hands, equipment and feet; GZ P1 faces right and Vamp P2 faces left.",
+    "Desktop equipped selection portraits visibly change to cyborg; both selected costumes read cyborg programmatically.",
+    "Mobile responsive UI hides selection side portraits; real wardrobe buttons, native preview canvas and normal Equip actions remain usable. No hidden portrait assertion was made.",
+    "Portal mobile Vamp dialog has a partially clipped footer in the preview snapshot; ordinary Playwright click scrolled Equip into a hittable visible position. A follow-up run will explicitly record Equip button viewport bounds."
+  ],
+  "networkFailure": {
+    "url": "http://127.0.0.1:8340/favicon.ico",
+    "status": 404,
+    "evidence": "Existing root server log at23:31:01; console error captured in cqc1440 case. No PNG or JS request failure."
+  },
+  "noBrowserLeftOpen": true,
+  "notCertified": [
+    "Native4K",
+    "newanimation",
+    "combatstate",
+    "campaign",
+    "replay"
+  ]
+}
