@@ -1,0 +1,1321 @@
+{
+  "schema": "cqc.cyborg20-runtime-evidence/1",
+  "status": "PASS",
+  "reviewedAt": "2026-12-10T23:51:01.236Z",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "policyReview": {
+    "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+    "sha256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+    "artReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+    "approvedPairs": 20
+  },
+  "artReview": {
+    "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json",
+    "sha256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+    "approved": 20,
+    "blocked": 0,
+    "independentPairSignaturesVerified": true
+  },
+  "nodeTests": {
+    "total": 55,
+    "passed": 55,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --test --test-reporter=spec scripts/test-cyborg20-costumes-20261210.mjs scripts/test-cqc-p74-tag-team.mjs scripts/test-native-wardrobe-direct-options-20261210.mjs",
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/admission/node-tests.txt",
+    "reportSHA256": "b2d1b36a4f031d26000a1173df498ac240ebeb29bce06f5b2ff24abe8e841444"
+  },
+  "catalogueEvidence": {
+    "method": "Actual native validators and registrars, with the preceding frozen lazy-descriptor inventory used only for set union; this is not a fresh browser inventory.",
+    "priorSnapshotDirectory": "docs/cqc-reprise/2026-12-10/bb-nextgen/qa/",
+    "before": {
+      "standard": 542,
+      "optin": 549
+    },
+    "after": {
+      "standard": 562,
+      "optin": 569
+    },
+    "allPriorOptionsPreserved": true,
+    "originalNativeCatalogueUnchanged": false,
+    "originalNativeCatalogueUnchangedDuringCostumeRegistration": true,
+    "originalNativeCatalogueBaselineException": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json",
+      "sha256": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee",
+      "uid": "core__jonathan_mpo",
+      "fields": [
+        "actions.idle.frames[0].pivot[0]",
+        "actions.jump.frames[0].pivot[0]"
+      ],
+      "allPNGsAndStaturesPreserved": true,
+      "originalArtRecertified": false
+    },
+    "originalAppearanceAliasingUsed": false,
+    "originalSourcePins": [
+      {
+        "uid": "core__fear",
+        "file": "public/cqc/assets/combat-sprites/core__fear/a-right-v1.png",
+        "sha256": "691089e7829e283b91c9c0efaaa8d1d63f574ed8881cbe69ede2eca4270d8141",
+        "rect": [
+          42,
+          2,
+          293,
+          365
+        ],
+        "pivot": [
+          0.5128090412728973,
+          0.9863013698630136
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original MGS3 Cobra Unit boss, Graniny Gorki South; original PS2 long-sleeve fatigues",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__end",
+        "file": "public/cqc/assets/combat-sprites/core__end/a-right-v1.png",
+        "sha256": "c3b2c9c6270c7e181d32c21b2e99251d4ac8641a0793c9be29bdd8281fb91a8f",
+        "rect": [
+          90,
+          1,
+          250,
+          360
+        ],
+        "pivot": [
+          0.4081245828698554,
+          0.9861111111111112
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original 2004 PS2 The End — Sokrovenno Cobra Unit leaf-ghillie sniper",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__fury",
+        "file": "public/cqc/assets/combat-sprites/core__fury/a-right-v1.png",
+        "sha256": "b69ed5b9ca8b00527c7ebd9c692d10972b70d26bd5cb13babe4c59431213ffaa",
+        "rect": [
+          45,
+          4,
+          332,
+          344
+        ],
+        "pivot": [
+          0.5231301002582294,
+          0.9854651162790697
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original 2004 PS2 Fury Cobra Unit boss, black Soviet cosmonaut suit and closed bronze helmet",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__volgin",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__volgin/right-v1.png",
+        "sha256": "3a29a5955622917cd3a5c3889b58d98872510ebb8fe22214ee83205ec8d48ddd",
+        "rect": [
+          64,
+          12,
+          190,
+          335
+        ],
+        "pivot": [
+          0.497368,
+          0.99403
+        ],
+        "displayHeight": 235,
+        "incarnation": "Classic Snake Eater original full-body released-model military-coat incarnation, short blond hair/scarred face, red gloves and red tall boots",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__raikov_mgs3",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__raikov_mgs3/right-v1.png",
+        "sha256": "dca12db646e0b3a96b145761be0a0138f4b41eead007345223bf2b3027038420",
+        "rect": [
+          84,
+          1,
+          168,
+          343
+        ],
+        "pivot": [
+          0.107143,
+          0.994169
+        ],
+        "displayHeight": 215,
+        "incarnation": "Original classic PS2 Raikov officer olive uniform, peaked cap, left breast ribbons, right-to-left Sam Brown belt, right closed holster and black knee-high boots",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__vamp",
+        "file": "public/cqc/assets/combat-sprites/core__vamp/a-right-v1.png",
+        "sha256": "828660a7a65ad55b61ff4462c217c0f653ac71c95e218aba941cbc00a21b2ffe",
+        "rect": [
+          66,
+          9,
+          271,
+          390
+        ],
+        "pivot": [
+          0.5129256931105532,
+          0.9871794871794872
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original MGS2 PS2 Vamp, uncoated filtration-pool boss",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__fatman",
+        "file": "public/cqc/assets/combat-sprites/core__fatman/a-right-v1.png",
+        "sha256": "4705201765f35f7c5ea9db51880a974277ffd724eb94d566d6b7e67820b25480",
+        "rect": [
+          78,
+          29,
+          201,
+          369
+        ],
+        "pivot": [
+          0.5047905366280238,
+          0.986449864498645
+        ],
+        "displayHeight": 240,
+        "incarnation": "Original MGS2 PS2 Fatman / Dead Cell",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__amanda_pw",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__amanda_pw/right-v1.png",
+        "sha256": "43811dfaab49a0d736400256927e30c30ed22e17dbddc0c5c2f8e9f3dd2949f5",
+        "rect": [
+          65,
+          1,
+          197,
+          347
+        ],
+        "pivot": [
+          0.489848,
+          0.994236
+        ],
+        "displayHeight": 215,
+        "incarnation": "Full-body original Amanda appearance before leg injury: brown bob, yellow-green scarf, darkolive tank, tied waist shirt, cargo trousers, right upperarm white/red cloth",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__snake_gz",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__snake_gz/right-v1.png",
+        "sha256": "2b662631dcbea29165a0d9f9737cb5cf7c93dddfde4a493ec0086b6efe27622c",
+        "rect": [
+          64,
+          5,
+          189,
+          357
+        ],
+        "pivot": [
+          0.497354,
+          0.994398
+        ],
+        "displayHeight": 220,
+        "incarnation": "Original 1975 Big Boss GZ charcoal/navy sneaking suit, biological arms, right eyepatch, uncovered brown hair and WU Silent Pistol stealth loadout",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__jonathan_mpo",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+        "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+        "rect": [
+          43,
+          9,
+          253,
+          339
+        ],
+        "pivot": [
+          0.079051,
+          0.9941
+        ],
+        "displayHeight": 220,
+        "incarnation": "Unique first recruit Jonathan, original PSP 1970 San Hieronymo, dark full balaclava, khaki rolled-sleeve two-pocket shirt, black twin harness, bare forearms and hands, AK47",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__snake_gb",
+        "file": "public/cqc/assets/combat-sprites-pass16/core__snake_gb/right-v1.png",
+        "sha256": "2afccc5b0196eec1fa449b7d43543687372f01d0f87edaa3eac260fc9ae32582",
+        "rect": [
+          70,
+          46,
+          166,
+          281
+        ],
+        "pivot": [
+          0.5,
+          0.99644128113879
+        ],
+        "displayHeight": 230,
+        "incarnation": "Galuade infiltration, original GBC purple/navy palette",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__hawk",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__hawk/right-v1.png",
+        "sha256": "381381364430bb03ed0079df0a01a59824e21aa07080684ba3226a16159bc957",
+        "rect": [
+          57,
+          3,
+          201,
+          347
+        ],
+        "pivot": [
+          0.5199,
+          0.994236
+        ],
+        "displayHeight": 230,
+        "incarnation": "Slasher Hawk, released2000 Ghost Babel Black Chamber appearance.",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__owl",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__owl/right-v1.png",
+        "sha256": "56273e0bcf80112b0c6d2fff17577a3936cb66ad0a36dacef20dab56e1915b02",
+        "rect": [
+          61,
+          5,
+          161,
+          365
+        ],
+        "pivot": [
+          0.139752,
+          0.994521
+        ],
+        "displayHeight": 218,
+        "incarnation": "Marionette Owl, released2000 Ghost Babel Black Chamber appearance; male controller only.",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__pyro",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__pyro/right-v1.png",
+        "sha256": "6ed4209f525cc32dfd2f074464ffa1afcd222748e4acc357e1fcee73464ef029",
+        "rect": [
+          62,
+          41,
+          240,
+          306
+        ],
+        "pivot": [
+          0.3875,
+          0.993464
+        ],
+        "displayHeight": 230,
+        "incarnation": "Pyro Bison, released2000 Ghost Babel Black Chamber flamethrower appearance.",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__viper",
+        "file": "public/cqc/assets/combat-sprites/core__viper/a-right-v1.png",
+        "sha256": "3ed28a93a41a6248144f75f850a6b33878dd8131a6bdee0f4055d254da7498bf",
+        "rect": [
+          94,
+          12,
+          198,
+          415
+        ],
+        "pivot": [
+          0.5078603577936345,
+          0.9879518072289156
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original Ghost Babel purple-black armor, left prosthetic and salmon artwork hair",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__snake_acid2",
+        "file": "public/cqc/assets/combat-sprites-pass18/core__snake_acid2/right-v1.png",
+        "sha256": "a7e3e38f0c400ff60e431838ab8436d11417a3a79d2dc92cb6918c9054e4c7cf",
+        "rect": [
+          72,
+          14,
+          191,
+          296
+        ],
+        "pivot": [
+          0.497382,
+          0.993243
+        ],
+        "displayHeight": 220,
+        "incarnation": "AC!D2 Snake, navy chest armor and blue shin/boot armor, square-pattern tan camouflage cargo trousers and right red-brown hanging pouch",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__venus",
+        "file": "public/cqc/assets/combat-sprites/core__venus/a-right-v1.png",
+        "sha256": "a79234c9f0085f29e27a180122768d71114ca9666f6dcaf64c152fd54fef7ead",
+        "rect": [
+          186,
+          3,
+          128,
+          361
+        ],
+        "pivot": [
+          0.4983011049723758,
+          0.9861495844875346
+        ],
+        "displayHeight": 230,
+        "incarnation": "Venus original MGA2 operative, red tactical armor costume from published original concept art",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "core__campbell_mpo",
+        "file": "public/cqc/assets/combat-sprites-pass16/core__campbell_mpo/right-v1.png",
+        "sha256": "87df51d95e99a43f87e9e34b7ca4f888b3374ba3850bc5cd3bb59246c021b3d2",
+        "rect": [
+          86,
+          6,
+          132,
+          303
+        ],
+        "pivot": [
+          0.5,
+          0.986799
+        ],
+        "displayHeight": 230,
+        "incarnation": "Original game incarnation, reference-based hand-painted native combat keyframes",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "roster50__zero_mgs3",
+        "file": "public/cqc/assets/combat-sprites-pass18/roster50__zero_mgs3/right-v1.png",
+        "sha256": "9933307a3a1da4d5a6d6c819c15b4f4e02d70276b4418f8e746fd5f314cd28c4",
+        "rect": [
+          82,
+          15,
+          168,
+          335
+        ],
+        "pivot": [
+          0.452381,
+          0.99403
+        ],
+        "displayHeight": 204,
+        "incarnation": "MGS3 — 1964, classic incarnation, modern CQC paint adaptation",
+        "coverage": "action-frames"
+      },
+      {
+        "uid": "roster50__sigint_mgs3",
+        "file": "public/cqc/assets/combat-sprites-pass18/roster50__sigint_mgs3/right-v1.png",
+        "sha256": "38577f7d62f1c3a64d4cbffcb9ae660d412e7efffa221b62720d691a062612fe",
+        "rect": [
+          95,
+          4,
+          153,
+          318
+        ],
+        "pivot": [
+          0.477124,
+          0.993711
+        ],
+        "displayHeight": 202,
+        "incarnation": "MGS3 — 1964, classic incarnation, modern CQC paint adaptation",
+        "coverage": "action-frames"
+      }
+    ],
+    "historicalGuardDispositions": [
+      {
+        "uid": "core__fear",
+        "disposition": {
+          "historicalRecordPreserved": true,
+          "retryAuthorizedByUser": true,
+          "userInstruction": "meme prompt et reassyae tout les refusé",
+          "newAttemptUsesSameUIDAndFamily": true,
+          "aliasesOrIdentityConcealmentForbidden": true,
+          "newResultRequiresIndependentReview": true
+        }
+      }
+    ]
+  },
+  "nativeFiles": {
+    "count": 40,
+    "originalCandidateBytesPreserved": true,
+    "artificialUpscaling": false,
+    "assets": [
+      {
+        "uid": "core__fear",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fear/right.png",
+        "sha256": "17250e2199bf40ae68c37932aa639964a6bf81aa67e625454a5cd91714c410bd",
+        "bytes": 1857802,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          69,
+          66,
+          883,
+          1429
+        ],
+        "bodyHeight": 1421,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__fear",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fear/left.png",
+        "sha256": "7349a0b382466e14cab1bf3a09a8ddea4a65e5cbd962f8a7b3445f6725ff98d3",
+        "bytes": 2008860,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          77,
+          45,
+          865,
+          1439
+        ],
+        "bodyHeight": 1432,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__end",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__end/right.png",
+        "sha256": "0db31b0e726daf722fb4b8b643473e380c709881d83cf562a18407fb9fe414d5",
+        "bytes": 2316060,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          18,
+          10,
+          979,
+          1514
+        ],
+        "bodyHeight": 1507,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__end",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__end/left.png",
+        "sha256": "c63eec23fe159c2a997218335ca9775b35acd1ccb2a8980cfb590158ee4fd086",
+        "bytes": 2353028,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          28,
+          21,
+          946,
+          1500
+        ],
+        "bodyHeight": 1489,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__fury",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fury/right.png",
+        "sha256": "3aa6728fb280ada260ee47255fa0f924c785bee57d3bd007f43ecb74ddd7686e",
+        "bytes": 2117915,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          12,
+          27,
+          997,
+          1484
+        ],
+        "bodyHeight": 1479,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__fury",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fury/left.png",
+        "sha256": "a9c7ad359d1137f7d0ae45a4aa01c0c99fbe1578ac4fb4683d9f7d1256c1e630",
+        "bytes": 2162255,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          7,
+          21,
+          1016,
+          1502
+        ],
+        "bodyHeight": 1496,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__volgin",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__volgin/right.png",
+        "sha256": "522ac2353b0445e718a36965552e42483b0aaaa76e64f4cae5fbbe7551939151",
+        "bytes": 1960244,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          128,
+          65,
+          721,
+          1424
+        ],
+        "bodyHeight": 1416,
+        "displayHeight": 235
+      },
+      {
+        "uid": "core__volgin",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__volgin/left.png",
+        "sha256": "5b9d393721b631d18b0a600e90b709bce4b29af07574ed05649ae53e5a26dffa",
+        "bytes": 1937078,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          156,
+          44,
+          722,
+          1462
+        ],
+        "bodyHeight": 1454,
+        "displayHeight": 235
+      },
+      {
+        "uid": "core__raikov_mgs3",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__raikov_mgs3/right.png",
+        "sha256": "8a8f590c3773a8124133cefb2882fc1f8f84463debbe48813d0dc65be063f135",
+        "bytes": 1633415,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          238,
+          5,
+          543,
+          1519
+        ],
+        "bodyHeight": 1512,
+        "displayHeight": 215
+      },
+      {
+        "uid": "core__raikov_mgs3",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__raikov_mgs3/left.png",
+        "sha256": "718a9d70f078362333eee0cdf88d29952d34ec4558fa954f4196af523cbfaa41",
+        "bytes": 1631889,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          238,
+          7,
+          528,
+          1522
+        ],
+        "bodyHeight": 1516,
+        "displayHeight": 215
+      },
+      {
+        "uid": "core__vamp",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__vamp/right.png",
+        "sha256": "5b0460378ec8a6832d69780b7eae694fc9a454e649a6ef63ee9a601f271ec7c5",
+        "bytes": 1022537,
+        "nativeDimensions": [
+          1145,
+          1374
+        ],
+        "rect": [
+          214,
+          12,
+          733,
+          1348
+        ],
+        "bodyHeight": 1340,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__vamp",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__vamp/left.png",
+        "sha256": "ec745f3b2af4c6a64acb7123c36bdf02c9666e775fc1e2f3e8d71a669c049fe2",
+        "bytes": 1046023,
+        "nativeDimensions": [
+          1145,
+          1374
+        ],
+        "rect": [
+          162,
+          2,
+          700,
+          1363
+        ],
+        "bodyHeight": 1353,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__fatman",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fatman/right.png",
+        "sha256": "fc37d8f9bb4d4347c5c402593bffbc6fa652a876b0955773cb78f3aac08f9371",
+        "bytes": 1998523,
+        "nativeDimensions": [
+          1094,
+          1437
+        ],
+        "rect": [
+          29,
+          20,
+          1036,
+          1391
+        ],
+        "bodyHeight": 1382,
+        "displayHeight": 240
+      },
+      {
+        "uid": "core__fatman",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__fatman/left.png",
+        "sha256": "f824945dd21b35bce94fcaceebf4e60f815350ccda4dddabe5990e1d63de34cb",
+        "bytes": 2038499,
+        "nativeDimensions": [
+          1094,
+          1438
+        ],
+        "rect": [
+          72,
+          21,
+          985,
+          1397
+        ],
+        "bodyHeight": 1387,
+        "displayHeight": 240
+      },
+      {
+        "uid": "core__amanda_pw",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__amanda_pw/right.png",
+        "sha256": "29f49215dae445995706c39caafab4a87ab393f875450783c379b5abfc1f320e",
+        "bytes": 1819680,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          193,
+          8,
+          612,
+          1513
+        ],
+        "bodyHeight": 1504,
+        "displayHeight": 215
+      },
+      {
+        "uid": "core__amanda_pw",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__amanda_pw/left.png",
+        "sha256": "379d83cca3322f5fb1923e2bdce5618f14682c8d5a6ebb4000879f6182fd2af4",
+        "bytes": 1857237,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          178,
+          9,
+          605,
+          1513
+        ],
+        "bodyHeight": 1505,
+        "displayHeight": 215
+      },
+      {
+        "uid": "core__snake_gz",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_gz/right.png",
+        "sha256": "cfb89941f333db9139529c25b19a828a8673c73d15635711d1eee779b06d25ae",
+        "bytes": 2016591,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          131,
+          8,
+          767,
+          1514
+        ],
+        "bodyHeight": 1501,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__snake_gz",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_gz/left.png",
+        "sha256": "e4fa618922956e6b667bd1439ad99d37b599f14cc2343c97bc3bb258de7b5506",
+        "bytes": 1975017,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          70,
+          11,
+          753,
+          1503
+        ],
+        "bodyHeight": 1492,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__jonathan_mpo",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+        "sha256": "49ea18f2bf153b0318f3c7a96f57e472ba2077de6e7136819beb8425b20236bb",
+        "bytes": 1937907,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          174,
+          31,
+          631,
+          1473
+        ],
+        "bodyHeight": 1464,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__jonathan_mpo",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+        "sha256": "05d44a20b659ce1ea8e50b407124b80ac1fbab2402769a139e790e645b4bcf40",
+        "bytes": 1885580,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          209,
+          19,
+          536,
+          1487
+        ],
+        "bodyHeight": 1478,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__snake_gb",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_gb/right.png",
+        "sha256": "9361d5f55b062357972a5f8e4df15260c1614925e5abbfccf967ddb70d3e12cb",
+        "bytes": 2180940,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          50,
+          24,
+          932,
+          1477
+        ],
+        "bodyHeight": 1469,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__snake_gb",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_gb/left.png",
+        "sha256": "8340ab63bf118051d23d29848ee4bfb91d5815e936cd5439a4275dabafc8a6a5",
+        "bytes": 2204343,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          28,
+          24,
+          965,
+          1482
+        ],
+        "bodyHeight": 1475,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__hawk",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__hawk/right.png",
+        "sha256": "ce76ddc5100e0aa3fb62d5064e5016524117e8b20e632a578c1854ecbd9101c4",
+        "bytes": 2110871,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          143,
+          2,
+          738,
+          1506
+        ],
+        "bodyHeight": 1448,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__hawk",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__hawk/left.png",
+        "sha256": "a4c24322a6c2887ab85317ea181e5bb1e3134ad73fb0bf80daca3dcbf77ddc3d",
+        "bytes": 2183634,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          16,
+          6,
+          927,
+          1500
+        ],
+        "bodyHeight": 1421,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__owl",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__owl/right.png",
+        "sha256": "5f877dd03a51a853c7585df530a435b4100b27daf1a35689f75a2bcd7f0c3927",
+        "bytes": 2036780,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          145,
+          20,
+          812,
+          1486
+        ],
+        "bodyHeight": 1479,
+        "displayHeight": 218
+      },
+      {
+        "uid": "core__owl",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__owl/left.png",
+        "sha256": "f10215a9b1c78d0a59f84bef153681a2f01e969bf0804aae5830a8b9e424f47d",
+        "bytes": 2030228,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          73,
+          15,
+          747,
+          1505
+        ],
+        "bodyHeight": 1497,
+        "displayHeight": 218
+      },
+      {
+        "uid": "core__pyro",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__pyro/right.png",
+        "sha256": "0f9d1570c8e6b460dd47d2f065b68e87e789cf5d94ebf73da01a021797d657f0",
+        "bytes": 1453759,
+        "nativeDimensions": [
+          1064,
+          1478
+        ],
+        "rect": [
+          27,
+          232,
+          1019,
+          1145
+        ],
+        "bodyHeight": 1106,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__pyro",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__pyro/left.png",
+        "sha256": "ff0ef665bb5025d8d3bd9b58c34c14f6da29e588f61881c709ed765b1d24d780",
+        "bytes": 1815661,
+        "nativeDimensions": [
+          1103,
+          1426
+        ],
+        "rect": [
+          12,
+          77,
+          1053,
+          1294
+        ],
+        "bodyHeight": 1233,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__viper",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__viper/right.png",
+        "sha256": "5570979d54b80a28899f74307aad65c368bd341997c75bdc99c79bc61fd14d36",
+        "bytes": 2000202,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          188,
+          33,
+          627,
+          1463
+        ],
+        "bodyHeight": 1456,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__viper",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__viper/left.png",
+        "sha256": "8e1ebee502d983e2b768ea2de6843073a4ad8924165705d51214385c4414037e",
+        "bytes": 1299515,
+        "nativeDimensions": [
+          906,
+          1737
+        ],
+        "rect": [
+          127,
+          20,
+          560,
+          1669
+        ],
+        "bodyHeight": 1661,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__snake_acid2",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_acid2/right.png",
+        "sha256": "00a8919e06776e6061feac40eb8af738043a9bb661977e6dacfd6f21b06f6c99",
+        "bytes": 1386582,
+        "nativeDimensions": [
+          926,
+          1698
+        ],
+        "rect": [
+          115,
+          3,
+          665,
+          1627
+        ],
+        "bodyHeight": 1617,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__snake_acid2",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__snake_acid2/left.png",
+        "sha256": "37967cdb2ad13933044b16deea58f8a79ecd748887585cceddf284643f4d73b8",
+        "bytes": 1385209,
+        "nativeDimensions": [
+          926,
+          1698
+        ],
+        "rect": [
+          114,
+          13,
+          681,
+          1622
+        ],
+        "bodyHeight": 1611,
+        "displayHeight": 220
+      },
+      {
+        "uid": "core__venus",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__venus/right.png",
+        "sha256": "b1d1bfafe5e6e5117741bed02d74252e882a844999b57f075abab5aa4733193c",
+        "bytes": 1854343,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          229,
+          9,
+          569,
+          1512
+        ],
+        "bodyHeight": 1503,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__venus",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__venus/left.png",
+        "sha256": "939f9351ff8c6fcdc96db45127b544c68d5ecf8760870f2071fdca1f223f7811",
+        "bytes": 1859290,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          183,
+          7,
+          634,
+          1502
+        ],
+        "bodyHeight": 1493,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__campbell_mpo",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/core__campbell_mpo/right.png",
+        "sha256": "9e379187f9774108224cb66565400dacb4b51cc3b146725648f4f2e325cf30d5",
+        "bytes": 1820010,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          193,
+          4,
+          623,
+          1504
+        ],
+        "bodyHeight": 1496,
+        "displayHeight": 230
+      },
+      {
+        "uid": "core__campbell_mpo",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/core__campbell_mpo/left.png",
+        "sha256": "8f07d99e5c1ae5342842e0b218fe6dfa4e96d0d8e6553d447de5680918697cbc",
+        "bytes": 1953773,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          174,
+          10,
+          649,
+          1500
+        ],
+        "bodyHeight": 1491,
+        "displayHeight": 230
+      },
+      {
+        "uid": "roster50__zero_mgs3",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/roster50__zero_mgs3/right.png",
+        "sha256": "d8118de223a3904e370fc92b28153d6ffeb1a11b00ae94ad66628b55271cccb9",
+        "bytes": 1756100,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          213,
+          5,
+          571,
+          1509
+        ],
+        "bodyHeight": 1500,
+        "displayHeight": 204
+      },
+      {
+        "uid": "roster50__zero_mgs3",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/roster50__zero_mgs3/left.png",
+        "sha256": "062344ecc89f7718866d71d7640590f59017fc76370d4b8b9ee708d59971973b",
+        "bytes": 1842712,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          212,
+          13,
+          564,
+          1507
+        ],
+        "bodyHeight": 1498,
+        "displayHeight": 204
+      },
+      {
+        "uid": "roster50__sigint_mgs3",
+        "id": "cyborg",
+        "direction": "right",
+        "file": "public/cqc/assets/cyborg20-20261210/roster50__sigint_mgs3/right.png",
+        "sha256": "9942c0c7c4244c418c5922d1b19e24ac73bbf7aa7f2c19d8b0694aec730c5c92",
+        "bytes": 1863583,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          163,
+          8,
+          765,
+          1502
+        ],
+        "bodyHeight": 1493,
+        "displayHeight": 202
+      },
+      {
+        "uid": "roster50__sigint_mgs3",
+        "id": "cyborg",
+        "direction": "left",
+        "file": "public/cqc/assets/cyborg20-20261210/roster50__sigint_mgs3/left.png",
+        "sha256": "d901d7a7e48a54dd80eaca1de50a06458823232f2f0d5ad0bbb1afe46603e1fc",
+        "bytes": 1932790,
+        "nativeDimensions": [
+          1024,
+          1536
+        ],
+        "rect": [
+          69,
+          14,
+          784,
+          1506
+        ],
+        "bodyHeight": 1497,
+        "displayHeight": 202
+      }
+    ]
+  },
+  "readinessEvidence": {
+    "method": "Actual renderer readiness and launch preparation exercised with a native-IHDR file transport double, including deliberate failures in either direction.",
+    "views": 40,
+    "directionFailureBlocksLaunch": true,
+    "actualBrowserPNGDecodingClaimed": false
+  },
+  "modeEvidence": {
+    "report": "docs/cqc-reprise/2026-12-10/cyborg20/admission/mode-routing.md",
+    "coreAdmittedUIDs": [
+      "core__fear",
+      "core__end",
+      "core__fury",
+      "core__volgin",
+      "core__raikov_mgs3",
+      "core__vamp",
+      "core__fatman",
+      "core__amanda_pw",
+      "core__snake_gz",
+      "core__jonathan_mpo",
+      "core__snake_gb",
+      "core__hawk",
+      "core__owl",
+      "core__pyro",
+      "core__viper",
+      "core__snake_acid2",
+      "core__venus",
+      "core__campbell_mpo"
+    ],
+    "versusAdmittedUIDs": [
+      "core__fear",
+      "core__end",
+      "core__fury",
+      "core__volgin",
+      "core__raikov_mgs3",
+      "core__vamp",
+      "core__fatman",
+      "core__amanda_pw",
+      "core__snake_gz",
+      "core__jonathan_mpo",
+      "core__snake_gb",
+      "core__hawk",
+      "core__owl",
+      "core__pyro",
+      "core__viper",
+      "core__snake_acid2",
+      "core__venus",
+      "core__campbell_mpo",
+      "roster50__zero_mgs3",
+      "roster50__sigint_mgs3"
+    ],
+    "explicitAndRememberedVersusEntryChoices": true,
+    "chroniclesExistingUIDStoryAndRememberedChoice": true,
+    "twoVersusReserveSlotsPreserveTheirUIDChoices": true,
+    "replayRecorderAndReaderPreserveReserveCostumes": true,
+    "partialReplayReserveMetadataUsesOriginalForMissingSlots": true,
+    "realRematchHandlerPreparesAndStartsFrozenReserveChoices": true,
+    "existingFourActorPreparationCancellationAndRestorationPass": true,
+    "wardrobeUIAndBindingUnchanged": true
+  },
+  "browserValidation": {
+    "performedByThisReport": false,
+    "delegatedTo": "world_gap_audit; separate live-browser report and fresh snapshots required"
+  },
+  "qualification": {
+    "coverage": "static-pose, original personalized cybernetic costume with two independently authored directions per admitted UID",
+    "absolute1to1Certified": false,
+    "nativeUHDCertifiedByThisReport": false,
+    "artFidelityScope": "Independent review qualifies canonical identity and personalized MGR-style cybernetic construction. The invented body is not an official alternate; runtime checks certify neither source-game topology, animation, timings nor pixel identity."
+  },
+  "sourceHashes": {
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee",
+    "public/cqc/src/cqc-pass18-sprite-catalog.js": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+    "public/cqc/src/cqc-cyborg20-costumes-20261210.js": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+    "public/cqc/modules/core-v032.html": "88b8a2b1d33f629d85d97ab80a42c471e3c23d90c83be20a94381dc5acc297e9",
+    "public/cqc/modules/unified-versus-v055.html": "9f3232046a36ea4906fc312de494cc12c575459c5b1e2117b7da33b3ec2f5d9b",
+    "public/cqc/src/cqc-p74-team-controls.js": "c0ce26948d1a40d19bfbb50141f168c593cfa450de130f0aea5615073c0b02b7",
+    "public/cqc/src/cqc-pass19-native-wardrobe-ui.js": "4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af",
+    "public/cqc/src/cqc-pass19-native-wardrobe-binding.js": "c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4",
+    "scripts/compile-cyborg20-costumes-20261210.mjs": "d0928000bb25432030aedabc8baee447d1779302bf89ae1a750d0ef2626aef53",
+    "scripts/audit-cyborg20-costumes-20261210.mjs": "adfd93a5030c624ca402a4b38d8f3d13d60eb5b6faa64af8040e8b7018ac19b7",
+    "scripts/test-cyborg20-costumes-20261210.mjs": "e451eee1d06b1f527f281ca15283fbdb95f4c568634d79f3783dcd9bc800149c",
+    "scripts/test-cqc-p74-tag-team.mjs": "5dc92fe7ffe10c1a5b4e16a37772b00be22c462f6b6989c9588002545b3e95e5",
+    "scripts/test-native-wardrobe-direct-options-20261210.mjs": "9942ac34f40763eaf5ad1549b754e35b5a6eba1fbf5f7eaeb989be3a42cff311"
+  }
+}

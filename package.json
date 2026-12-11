@@ -21,7 +21,7 @@
     "pwa:check": "node scripts/check-pwa.mjs",
     "cqc:sync": "node scripts/sync-cqc-runtime.mjs",
     "cqc:check": "node scripts/sync-cqc-runtime.mjs --verify",
-    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs scripts/test-lot3-static-costumes-20261203.mjs scripts/test-lot4-static-costumes-20261203.mjs scripts/test-pw-completion-costumes-20261210.mjs scripts/test-native-wardrobe-direct-options-20261210.mjs scripts/test-bb-nextgen-costumes-20261210.mjs",
+    "cqc:costumes:check": "node --test scripts/test-parallaxe-static-costumes.mjs scripts/test-missing-static-costumes-20261203.mjs scripts/test-lot3-static-costumes-20261203.mjs scripts/test-lot4-static-costumes-20261203.mjs scripts/test-pw-completion-costumes-20261210.mjs scripts/test-native-wardrobe-direct-options-20261210.mjs scripts/test-bb-nextgen-costumes-20261210.mjs && node --test scripts/test-cyborg20-costumes-20261210.mjs",
     "cqc:stages:check": "node --test scripts/test-missing-stages-20261203.mjs scripts/test-lot3-stages-20261203.mjs scripts/test-lot4-stages-20261203.mjs scripts/test-lot4-mgs2-stages-20261203.mjs scripts/test-lot4-tts-stage-20261203.mjs",
     "cqc:machines:check": "node --test scripts/test-lot4-machine-prototypes-20261203.mjs scripts/test-lot4-machine-relative-scale-20261203.mjs",
     "cqc:systems:check": "node --test scripts/test-lot4-system-links-20261203.mjs scripts/test-lot4-core-native-roster-20261203.mjs scripts/test-lot4-academy-native-roster-20261203.mjs",

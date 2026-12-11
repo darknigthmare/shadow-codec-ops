@@ -1,0 +1,64 @@
+{
+  "schema": "cqc.cyborg20-compiled-qa-summary/2",
+  "status": "PASS_WITH_NONBLOCKING_AUTOMATIC_FAVICON404",
+  "evidenceRole": "CURRENT_BUILD2_AFTER_ORIGINAL_JONATHAN_PIVOT_FIX",
+  "buildIdentity": {
+    "manifestSHA256": "2520632257a23072c64c0ae60ecbb72a8f0d2be53273bdf0858e8645147b6969",
+    "fileCount": 3518,
+    "bytes": 4451425206,
+    "qualification": "Manifest identity supplied by root after exhaustive source/dist verification; browser additionally pins served pass18 catalog below.",
+    "pass18CatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50"
+  },
+  "report": {
+    "file": "built-entries.json",
+    "sha256": "609c8fe6d4e31e98cb956940562c8a930368ec058823a665f0a75b384d1c695e"
+  },
+  "physicalInspection": {
+    "file": "capture-inspection.json",
+    "sha256": "ba101c048c7378a8b34f8a2d09966d71a35ed42c05c6941d6ff956de8001006a"
+  },
+  "script": {
+    "file": "built-entries.mjs",
+    "sha256": "ab6df3894ddc036b555e966c84dda64f2cac9584aa71468d0391b02d11ac5648"
+  },
+  "historicalArchive": {
+    "folder": "before-origin-fix/",
+    "map": "HISTORICAL_ARCHIVE.json",
+    "mapSHA256": "6ab49c00524d3bdeccf580481cbac20e22d873f92a13f74ffeaca1b6f4d22a02",
+    "filesPreservedByteIdentically": 55
+  },
+  "approvedReviewSHA256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+  "bindingsSHA256": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378",
+  "registrarSHA256": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+  "pass18CatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+  "result": {
+    "pathsPassed": 4,
+    "realPreviewsPassed": 8,
+    "realEquipActionsPassed": 8,
+    "javascriptExceptions": 0,
+    "failedCQCAssets": 0,
+    "automaticFavicon404Observed": true,
+    "horizontalOverflowDocuments": 0,
+    "profiles": 380,
+    "newCyborgOptions": 20,
+    "selectableStandardOptionsUnion": 562,
+    "rawStoredOptionsForContextOnly": 634,
+    "priorRegistrarsPreserved": {
+      "bb": 8,
+      "pw": 11,
+      "reconciled": 6,
+      "lot4": 128
+    },
+    "servedPass18CatalogPinnedCases": 4,
+    "servedPass18CatalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50"
+  },
+  "browserClosed": true,
+  "headlessPrivateOnly": true,
+  "noProductServerGitOrBuildChanges": true,
+  "qualifications": [
+    "ignoreHTTPSErrors:true is limited to each private headless QA context because this environment rejects certificates for existing raw.githubusercontent.com legacy image URLs. HTTP status, JavaScript errors, source SHA256 and native geometry checks remain strict. No product, server or user security setting changed.",
+    "0 JavaScript exceptions / 0 failed CQC assets. Automatic undeclared same-origin /favicon.ico404 observed once with URL/status/consolelocation retained; no global zero-failed-request assertion.",
+    "Static native authored poses, not certified4K or new animation.",
+    "No Core combat rerun: source correction and exhaustive dist integrity are root/A evidence, not claimed as browser wardrobe-test coverage."
+  ]
+}

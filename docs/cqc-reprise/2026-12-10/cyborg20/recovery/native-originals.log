@@ -1,0 +1,57 @@
+
+> shadow-codec-ops@3.10.0 cqc:originals:check
+> node --test scripts/test-cqc-veilbreak-campaign.mjs scripts/test-cqc-p74-veilbreak-controller.mjs scripts/test-cqc-veilbreak-content.mjs scripts/test-cqc-veilbreak-arsenal-20261210.mjs scripts/test-cqc-veilbreak-result-state.mjs
+
+✔ all 20 authored bosses transition monotonically without changing the running attack or granting life/resources (87.326016ms)
+✔ authored stationary, jump and block restrictions constrain inputs but preserve valid attacks (2.729451ms)
+✔ configuration rejects unknown actors/stages, invalid modes/seeds and duplicate team members (3.190073ms)
+✔ recruit decision throttling does not repeat one-shot attacks, jumps or team requests (2.207797ms)
+✔ match results are sent once with the session token and actual engine outcome (4.689666ms)
+✔ new native object admission preserves the existing actor, stage, campaign and VFX definitions (19.925686ms)
+✔ eight new isolated PNGs keep the reviewed native hashes, dimensions and explicit data links (64.068986ms)
+✔ all 99 previously delivered native images remain byte-identical and the current manifest has no duplicates (556.012495ms)
+✔ three twice-refused objects remain unavailable and are never substituted by another illustration (1.057108ms)
+✔ 40 encounters preserve every stage: enemy then its unique boss (1.676909ms)
+✔ corrupt saves cannot unlock content or retain unknown fighters (1.036027ms)
+✔ campaign advances only on a confirmed win of the current encounter (0.323065ms)
+✔ progress remains separate by character and route; free combat never unlocks campaign (0.27925ms)
+✔ completion is bounded, replay does not alter progression, JSON reload preserves it (0.683838ms)
+✔ iframe results reject foreign origins, wrong windows, stale tokens and wrong types (0.210606ms)
+✔ duo configs have distinct members and valid opponents for all 40 encounters (6.76972ms)
+{
+  "status": "passed",
+  "profiles": 50,
+  "commandsExpected": 500,
+  "commandsPassed": 500,
+  "deterministicPairsExpected": 50,
+  "deterministicPairsPassed": 50,
+  "simulatedFrames": 104516,
+  "finiteStateChecks": 104516,
+  "failures": []
+}
+✔ scripts/test-cqc-veilbreak-content.mjs (3144.673672ms)
+✔ campaign last encounter defeat never announces completion or advances counters (9.282425ms)
+✔ campaign last encounter draw never announces completion or advances counters (0.27985ms)
+✔ campaign defeat when replaying a previously completed final encounter stays a defeat (0.326861ms)
+✔ campaign final victory advances only its own counter once and announces completion (0.249675ms)
+✔ campaign completed-route replay keeps counters and follows the played index (0.520693ms)
+✔ bossrush last encounter defeat never announces completion or advances counters (0.17342ms)
+✔ bossrush last encounter draw never announces completion or advances counters (0.153281ms)
+✔ bossrush defeat when replaying a previously completed final encounter stays a defeat (0.38586ms)
+✔ bossrush final victory advances only its own counter once and announces completion (0.27259ms)
+✔ bossrush completed-route replay keeps counters and follows the played index (0.391638ms)
+✔ invalid outcomes do not consume a session or mutate progress (0.256416ms)
+✔ free combat victory has no campaign continuation or progression side effect (2.158263ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3499.811416
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'idle' !== 'walk'
+
+    at file:///tmp/cqc-cyborg20-20261210/qa-browser/jonathan-after-pivot-fix.mjs:21:142 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'idle',
+  expected: 'walk',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

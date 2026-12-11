@@ -1,0 +1,238 @@
+{
+  "schema": "cqc.cyborg20-delivery-checks/1",
+  "status": "PASS",
+  "checkedAtUTC": "2026-12-11T00:06:21.352017+00:00",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "tests": {
+    "vitest": 725,
+    "native": 230,
+    "total": 955,
+    "failures": 0,
+    "nativeSuites": [
+      {
+        "name": "cqc:costumes:check",
+        "code": 0,
+        "tests": 75,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-costumes.log"
+      },
+      {
+        "name": "cqc:stages:check",
+        "code": 0,
+        "tests": 21,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-stages.log"
+      },
+      {
+        "name": "cqc:machines:check",
+        "code": 0,
+        "tests": 10,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-machines.log"
+      },
+      {
+        "name": "cqc:systems:check",
+        "code": 0,
+        "tests": 12,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-systems.log"
+      },
+      {
+        "name": "cqc:archives:check",
+        "code": 0,
+        "tests": 61,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-archives.log"
+      },
+      {
+        "name": "cqc:teams:check",
+        "code": 0,
+        "tests": 22,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-teams.log"
+      },
+      {
+        "name": "cqc:originals:check",
+        "code": 0,
+        "tests": 29,
+        "log": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-originals.log"
+      }
+    ],
+    "targeted55AndIndependent25AreIncludedInTotal": true
+  },
+  "commands": {
+    "lint": "PASS",
+    "tsc-b": "PASS",
+    "vite-default-config-linked-static-copy": "PASS",
+    "pwa": "PASS"
+  },
+  "runtime": {
+    "schema": "cqc.cyborg20-runtime-integrity/1",
+    "status": "PASS",
+    "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+    "baselineFiles": 3477,
+    "files": 3518,
+    "historicalFilesRemoved": 0,
+    "historicalArtAndDataChanged": 1,
+    "historicalPixelArtFilesChanged": 0,
+    "metadataOnlyCorrection": {
+      "uid": "core__jonathan_mpo",
+      "file": "src/cqc-pass18-sprite-catalog.js",
+      "substitutions": 2,
+      "field": "right idle/jump pivot[0]",
+      "report": "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json",
+      "reportSHA256": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee"
+    },
+    "externalRoutesPreserved": 499,
+    "changedHistoricalSources": [
+      "modules/core-v032.html",
+      "modules/unified-versus-v055.html",
+      "src/cqc-pass18-sprite-catalog.js"
+    ],
+    "totalBytes": 4451425206,
+    "manifestSHA256": "2520632257a23072c64c0ae60ecbb72a8f0d2be53273bdf0858e8645147b6969"
+  },
+  "compiledIntegrity": {
+    "status": "PASS",
+    "files": 3518,
+    "totalBytes": 4451425206,
+    "manifestSHA256": "2520632257a23072c64c0ae60ecbb72a8f0d2be53273bdf0858e8645147b6969",
+    "sourceAndBuildManifestsIdentical": true
+  },
+  "browser": {
+    "wardrobeSelections": 152,
+    "realKeyboardCombats": 4,
+    "compiledEntryRoutes": 4,
+    "compiledPreviewsAndEquipButtons": 8,
+    "nativeSourceViewsDecoded": 40,
+    "originalJonathanRealIdleWalkRecheck": "PASS",
+    "javascriptExceptions": 0,
+    "failedCQCAssets": 0,
+    "implicitFavicon404Observed": true,
+    "ignoreHTTPSErrorsPrivateQAContextsOnly": true,
+    "unqualifiedGlobalZeroNetworkErrorsClaimed": false
+  },
+  "catalogue": {
+    "before": {
+      "standard": 542,
+      "optin": 549
+    },
+    "after": {
+      "standard": 562,
+      "optin": 569
+    },
+    "newOptions": 20,
+    "newNativePNGs": 40,
+    "oldOptionsPreserved": true,
+    "originalPixelBytesPreserved": true,
+    "originalMetadataCorrection": {
+      "uid": "core__jonathan_mpo",
+      "fields": "two right idle/jump pivotX values only",
+      "before": 0.079051,
+      "after": 0.428854
+    },
+    "oldOriginalArtRecertified": false
+  },
+  "openCodeFindings": [],
+  "proofs": [
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/input/selection.json",
+      "sha256": "2adf3cf7a52b4859ea4cf4ea6e5a4eac9d93eec83261662c919c1528afbab122"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json",
+      "sha256": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json",
+      "sha256": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/reviewed-bindings.json",
+      "sha256": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/runtime-evidence.json",
+      "sha256": "0630ce6d6ad3576eeffe1b428e5423546a2df01437c4a06cfcd15729b2a07da0"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/runtime-freeze.json",
+      "sha256": "a3ba54d03317be525eb6d8a22b200b8b85393a92b62e5e29fefca7d85d5da2a2"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/admission/original-jonathan-origin-fix.json",
+      "sha256": "8d22d8dba5c52c1fdd199a29cb3a9e3c23b930d68de0b13be02be4b95982d5ee"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/review.json",
+      "sha256": "b776b189feeed25ed64768f2261d12bf4ae7b2ac1f46d390832731824683c4b6"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/code-review/jonathan-pivot-exception.json",
+      "sha256": "0d0cef42b9c1ddfc6fd1236e8cbbb1dcca120b15bb8c90a0f2d1d3537282d41b"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/final-browser-qa.json",
+      "sha256": "be54909d487d1e76f47b2904d191a8d811bd74f36e6d24c2a40f97ee09069e5f"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/live-ui-report.json",
+      "sha256": "2614b89761e6c9044547edcfe3c33ca0066bc2566f07a18955dc86987eef7d3b"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/jonathan-pivot-fix-browser.json",
+      "sha256": "171dce761ac3892be12f2813b187cc7d0642f5c10e66965c389502765471c410"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/final-standard-runtime.json",
+      "sha256": "e4d4a67c4a1f9dc48d302424a3f645577dc7d555ac603f118a33cc593bcf46a8"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/final-optin-runtime.json",
+      "sha256": "cea54648c5833a8a651ecd90857f228b6b9c995967169dfc5cc86a8f2757c836"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/compiled/built-entries.json",
+      "sha256": "609c8fe6d4e31e98cb956940562c8a930368ec058823a665f0a75b384d1c695e"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/compiled/SUMMARY.json",
+      "sha256": "f8c89410e5b4701a86a4534f2e6910ab1dc5e3fc5be9232c7a9c98a8dc8da108"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/runtime-integrity.json",
+      "sha256": "f4e49fcad2e0ff1822de70f39a6e2ca30190f7bbf8ec4cf53d9aa77ceef8f472"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/compiled-integrity.json",
+      "sha256": "d4ed15553d4bfb94508c7bfb4d977ede1da2bfaa82492fd5cfdba0d4f4fcba80"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/native-results.json",
+      "sha256": "791dda8cc8cdffeaaf6d0140a3c8b1e01eb55d89c3518acfca0b87e258a5230c"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/lint.log",
+      "sha256": "2e63fc51a56561ece526f1943d824d412989af9567cc6a2d6efedb0484c7ac4e"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/vitest.log",
+      "sha256": "10cb30b3499de9404a0f07ecf6e83ab24667f98fed1d779e1c780d93812cb434"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/build.log",
+      "sha256": "1842d6488287b71749b48eccf0e25e63c7f11a200b6b5e53dd0ef8656c1acc9a"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/pwa.log",
+      "sha256": "c2082605bf7e914cbfa34422e1ff340a84e280d36c79a5de6e15baf9a4b11d55"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/recovery/linked-build-receipt.json",
+      "sha256": "ab2814e8a787a0cedc0062a986ebe34edca34c9d0e44f63f61ae5fa4091f75d1"
+    }
+  ],
+  "limitations": [
+    "Forty static native drawings; no new animation or native4K certification.",
+    "Invented personalized MGR-inspired bodies, not new official outfits or character identities.",
+    "Absolute1:1 fidelity is not certified; references and limits per pair are archived.",
+    "Private QA ignores environment certificate errors for pre-existing public GitHub images; HTTP CQC assets and PNG digests remain strict.",
+    "Implicit browser favicon404 is preserved as a nonblocking observation; no global zero-network-error claim.",
+    "Only the independently confirmed Jonathan right idle/jump origin was corrected; other Original poses and styles are not recertified.",
+    "The remaining original-family native requests are2159; the entire backlog is not complete."
+  ]
+}

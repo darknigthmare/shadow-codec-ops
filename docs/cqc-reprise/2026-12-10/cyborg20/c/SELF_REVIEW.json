@@ -1,0 +1,37 @@
+{
+  "schema": "cqc.cyborg20.self-review/1",
+  "allFinalsPhysicallyInspectedViaImageGen": true,
+  "allNativeViewImageRequested": true,
+  "browserCheckerboardInspected": true,
+  "nativePngsRetainedUnmodified": true,
+  "allCompleteFiguresWithWeaponsAndFeet": true,
+  "allFinalAlphaBorderOver8Zero": true,
+  "mechanicalBodyNotJustMetallizedCloth": true,
+  "correctedAsymmetries": true,
+  "independentReviewer": "/root/world_gap_audit",
+  "independentVisualStatus": {
+    "snake": "approved right01/left02",
+    "hawk": "approved right01/left02",
+    "owl": "approved right01/left02",
+    "pyro": "approved right01/left02",
+    "viper": "approved right01/left02"
+  },
+  "geometryStatus": "passed 10 of 10 group c views in independent geometry-verification.json",
+  "noOfficialCostumeClaim": true,
+  "noAbsoluteIdentityClaim": true,
+  "no4kClaim": true,
+  "limits": [
+    "The five chassis costumes are invented original designs, not official alternate costumes and not an absolute 1:1 reproduction of original game art. Original characters and original appearances are preserved in the existing project.",
+    "Identity uses newly downloaded and physically viewed original official Konami Ghost Babel artwork. Snake additionally uses publisher manual GBC capture and original GBC portrait; Snake GB is not merged with MGS1 or Big Boss.",
+    "Actual unscaled native dimensions are recorded per view: most 1024x1536, Pyro right1064x1478/left1103x1426, Viper left906x1737. Highest available native portrait detail was requested; UHD or 4K output is not claimed.",
+    "Every candidate and original archive is byte-identical to its image_gen tool output; no PNG resize, compositing, alpha cleanup, mirroring or external pixel edit occurred. Browser screenshots on a checkerboard are QA documents only, not production assets.",
+    "The built-in local view_image display exposed hidden RGB and appeared black for RGBA originals. All originals were requested through view_image, tool-returned images were physically seen, and browser-rendered checkerboard screenshots confirm true transparency and full figures.",
+    "Source-native alpha1..8 residuals may remain beyond geometry rect. Rect uses alpha>8 with a three-pixel margin and every native border has zero pixels above8; low-alpha residuals were not removed.",
+    "Pivot X is a visually annotated anatomical hip-center projection, not a firearm/bird/pack or whole-alpha centroid. Pivot Y uses lower measured boot sole; actual sole contacts differ vertically because of three-quarter perspective.",
+    "bodyHeight and previewStatureBounds use main cranial hair mass to boot baseline excluding firearm, fuelpack and separate bird. Hawk high free-standing flyaway strands are excluded from stature with headMeasurementROI and headCoreAnnotation: core top55/right and80/left native pixels, while all hair remains inside full rect and unmodified PNG. X bodyBounds are conservative manual anatomical bounds, with firearm/pack extents excluded; hidden contours and exact panel seams are approximate.",
+    "Ghost Babel source art uses painterly shadows and small images; calibrated palette, hidden topology, exact hair-side placement and micro seam counts are not certified. New cybernetic anatomy and opposite-side surfaces are authored.",
+    "Marionette Owl selection is the male controller only; his two bunraku puppet companions in canonical artwork are intentionally omitted per the input selection. Hawk bird remains a separate shoulder companion and never contributes to stature height.",
+    "Five rejected attempts remain unchanged with reasons and correction prompts: Snake left holster, Hawk left whole-body direction, Owl left spool side, Pyro left hand roles, Viper left ignored direction.",
+    "Only docs/cqc-reprise/2026-12-10/cyborg20/c and task tmp files were written, in addition to image_gen own native output files. No public assets, registry, runtime, catalog or Git changes were made by this producer."
+  ]
+}

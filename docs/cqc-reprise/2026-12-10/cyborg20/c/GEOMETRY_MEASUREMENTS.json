@@ -1,0 +1,1773 @@
+{
+  "schema": "cqc.cyborg20.geometry/1",
+  "views": {
+    "snake-right-01": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        50,
+        24,
+        932,
+        1477
+      ],
+      "pivot": [
+        0.46030042918454933,
+        0.996614759647935
+      ],
+      "previewDatumX": 429,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1472
+      },
+      "bodyHeight": 1469,
+      "bodyBounds": [
+        3,
+        3,
+        926,
+        1470
+      ],
+      "bodyBoundsNative": [
+        53,
+        27,
+        926,
+        1470
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        479,
+        1496
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            124.0,
+            1496
+          ],
+          "pointInRect": [
+            74.0,
+            1472
+          ],
+          "nativeROI": [
+            40,
+            1300,
+            200,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1496,
+          "xSpanAtRowInclusive": [
+            114,
+            150
+          ],
+          "measuredAlphaAtRoundedPoint": 149
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            845.0,
+            1471
+          ],
+          "pointInRect": [
+            795.0,
+            1447
+          ],
+          "nativeROI": [
+            650,
+            1300,
+            940,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1471,
+          "xSpanAtRowInclusive": [
+            836,
+            855
+          ],
+          "measuredAlphaAtRoundedPoint": 241
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          255
+        ],
+        "zeroPixels": 1061958,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            33,
+            25,
+            1018,
+            1504
+          ],
+          "8": [
+            53,
+            27,
+            979,
+            1498
+          ],
+          "32": [
+            53,
+            28,
+            979,
+            1497
+          ],
+          "128": [
+            54,
+            29,
+            978,
+            1497
+          ],
+          "250": [
+            57,
+            35,
+            975,
+            1496
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 0,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "snake-left-02": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        28,
+        24,
+        965,
+        1482
+      ],
+      "pivot": [
+        0.49948186528497407,
+        0.9973009446693657
+      ],
+      "previewDatumX": 482,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1478
+      },
+      "bodyHeight": 1475,
+      "bodyBounds": [
+        81,
+        3,
+        881,
+        1476
+      ],
+      "bodyBoundsNative": [
+        109,
+        27,
+        881,
+        1476
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        510,
+        1502
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            164.0,
+            1481
+          ],
+          "pointInRect": [
+            136.0,
+            1457
+          ],
+          "nativeROI": [
+            80,
+            1300,
+            350,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1481,
+          "xSpanAtRowInclusive": [
+            163,
+            165
+          ],
+          "measuredAlphaAtRoundedPoint": 131
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            851.0,
+            1502
+          ],
+          "pointInRect": [
+            823.0,
+            1478
+          ],
+          "nativeROI": [
+            750,
+            1300,
+            940,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1502,
+          "xSpanAtRowInclusive": [
+            827,
+            860
+          ],
+          "measuredAlphaAtRoundedPoint": 146
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1044184,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            24,
+            1010,
+            1536
+          ],
+          "8": [
+            31,
+            27,
+            990,
+            1503
+          ],
+          "32": [
+            31,
+            28,
+            989,
+            1503
+          ],
+          "128": [
+            31,
+            30,
+            989,
+            1503
+          ],
+          "250": [
+            32,
+            40,
+            987,
+            1502
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 34,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "hawk-right-01": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        143,
+        2,
+        738,
+        1506
+      ],
+      "pivot": [
+        0.46747967479674796,
+        0.9966799468791501
+      ],
+      "previewDatumX": 345,
+      "previewStatureBounds": {
+        "top": 53,
+        "bottom": 1501
+      },
+      "bodyHeight": 1448,
+      "bodyBounds": [
+        42,
+        53,
+        693,
+        1449
+      ],
+      "bodyBoundsNative": [
+        185,
+        55,
+        693,
+        1449
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        488,
+        1503
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            248.0,
+            1503
+          ],
+          "pointInRect": [
+            105.0,
+            1501
+          ],
+          "nativeROI": [
+            180,
+            1300,
+            370,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1503,
+          "xSpanAtRowInclusive": [
+            236,
+            261
+          ],
+          "measuredAlphaAtRoundedPoint": 212
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            706.0,
+            1465
+          ],
+          "pointInRect": [
+            563.0,
+            1463
+          ],
+          "nativeROI": [
+            500,
+            1300,
+            800,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1465,
+          "xSpanAtRowInclusive": [
+            690,
+            722
+          ],
+          "measuredAlphaAtRoundedPoint": 189
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1061064,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            0,
+            1006,
+            1536
+          ],
+          "8": [
+            146,
+            5,
+            878,
+            1505
+          ],
+          "32": [
+            146,
+            5,
+            878,
+            1504
+          ],
+          "128": [
+            147,
+            7,
+            877,
+            1504
+          ],
+          "250": [
+            148,
+            17,
+            874,
+            1503
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 49,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": [
+        485,
+        55,
+        555,
+        130
+      ],
+      "headCoreAnnotation": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+      "noNativePixelsChanged": true
+    },
+    "hawk-left-02": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        16,
+        6,
+        927,
+        1500
+      ],
+      "pivot": [
+        0.5339805825242718,
+        0.9966666666666667
+      ],
+      "previewDatumX": 495,
+      "previewStatureBounds": {
+        "top": 74,
+        "bottom": 1495
+      },
+      "bodyHeight": 1421,
+      "bodyBounds": [
+        174,
+        74,
+        750,
+        1422
+      ],
+      "bodyBoundsNative": [
+        190,
+        80,
+        750,
+        1422
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        511,
+        1501
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            281.0,
+            1460
+          ],
+          "pointInRect": [
+            265.0,
+            1454
+          ],
+          "nativeROI": [
+            210,
+            1300,
+            470,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1460,
+          "xSpanAtRowInclusive": [
+            269,
+            293
+          ],
+          "measuredAlphaAtRoundedPoint": 176
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            566.0,
+            1501
+          ],
+          "pointInRect": [
+            550.0,
+            1495
+          ],
+          "nativeROI": [
+            510,
+            1300,
+            800,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1501,
+          "xSpanAtRowInclusive": [
+            557,
+            575
+          ],
+          "measuredAlphaAtRoundedPoint": 172
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1052149,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            0,
+            1021,
+            1536
+          ],
+          "8": [
+            19,
+            9,
+            940,
+            1503
+          ],
+          "32": [
+            19,
+            10,
+            940,
+            1502
+          ],
+          "128": [
+            20,
+            12,
+            939,
+            1502
+          ],
+          "250": [
+            23,
+            20,
+            907,
+            1500
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 77,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": [
+        475,
+        80,
+        575,
+        175
+      ],
+      "headCoreAnnotation": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+      "noNativePixelsChanged": true
+    },
+    "owl-right-01": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        145,
+        20,
+        812,
+        1486
+      ],
+      "pivot": [
+        0.4224137931034483,
+        0.9973082099596231
+      ],
+      "previewDatumX": 343,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1482
+      },
+      "bodyHeight": 1479,
+      "bodyBounds": [
+        3,
+        3,
+        806,
+        1480
+      ],
+      "bodyBoundsNative": [
+        148,
+        23,
+        806,
+        1480
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        488,
+        1502
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            321.0,
+            1502
+          ],
+          "pointInRect": [
+            176.0,
+            1482
+          ],
+          "nativeROI": [
+            180,
+            1320,
+            400,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1502,
+          "xSpanAtRowInclusive": [
+            318,
+            325
+          ],
+          "measuredAlphaAtRoundedPoint": 153
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            657.0,
+            1459
+          ],
+          "pointInRect": [
+            512.0,
+            1439
+          ],
+          "nativeROI": [
+            500,
+            1320,
+            800,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1459,
+          "xSpanAtRowInclusive": [
+            577,
+            726
+          ],
+          "measuredAlphaAtRoundedPoint": 129
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1084106,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            9,
+            1010,
+            1514
+          ],
+          "8": [
+            148,
+            23,
+            954,
+            1503
+          ],
+          "32": [
+            148,
+            23,
+            954,
+            1503
+          ],
+          "128": [
+            149,
+            23,
+            953,
+            1503
+          ],
+          "250": [
+            150,
+            28,
+            944,
+            1502
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 2,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "owl-left-02": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        73,
+        15,
+        747,
+        1505
+      ],
+      "pivot": [
+        0.5930388219544847,
+        0.9966777408637874
+      ],
+      "previewDatumX": 443,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1500
+      },
+      "bodyHeight": 1497,
+      "bodyBounds": [
+        3,
+        3,
+        741,
+        1498
+      ],
+      "bodyBoundsNative": [
+        76,
+        18,
+        741,
+        1498
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        516,
+        1515
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            263.0,
+            1479
+          ],
+          "pointInRect": [
+            190.0,
+            1464
+          ],
+          "nativeROI": [
+            200,
+            1320,
+            500,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1479,
+          "xSpanAtRowInclusive": [
+            254,
+            273
+          ],
+          "measuredAlphaAtRoundedPoint": 160
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            611.0,
+            1515
+          ],
+          "pointInRect": [
+            538.0,
+            1500
+          ],
+          "nativeROI": [
+            550,
+            1320,
+            800,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1515,
+          "xSpanAtRowInclusive": [
+            599,
+            623
+          ],
+          "measuredAlphaAtRoundedPoint": 218
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1136878,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            23,
+            16,
+            1004,
+            1520
+          ],
+          "8": [
+            76,
+            18,
+            817,
+            1517
+          ],
+          "32": [
+            76,
+            19,
+            817,
+            1517
+          ],
+          "128": [
+            76,
+            20,
+            817,
+            1516
+          ],
+          "250": [
+            83,
+            22,
+            816,
+            1515
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 0,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "pyro-right-01": {
+      "nativeDimensions": [
+        1064,
+        1478
+      ],
+      "dimensions": [
+        1064,
+        1478
+      ],
+      "rect": [
+        27,
+        232,
+        1019,
+        1145
+      ],
+      "pivot": [
+        0.43866535819430813,
+        0.9956331877729258
+      ],
+      "previewDatumX": 447,
+      "previewStatureBounds": {
+        "top": 34,
+        "bottom": 1140
+      },
+      "bodyHeight": 1106,
+      "bodyBounds": [
+        48,
+        34,
+        735,
+        1107
+      ],
+      "bodyBoundsNative": [
+        75,
+        266,
+        735,
+        1107
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        474,
+        1372
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            157.0,
+            1372
+          ],
+          "pointInRect": [
+            130.0,
+            1140
+          ],
+          "nativeROI": [
+            65,
+            1200,
+            310,
+            1478
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1372,
+          "xSpanAtRowInclusive": [
+            103,
+            211
+          ],
+          "measuredAlphaAtRoundedPoint": 186
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            674.0,
+            1366
+          ],
+          "pointInRect": [
+            647.0,
+            1134
+          ],
+          "nativeROI": [
+            500,
+            1200,
+            850,
+            1478
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1366,
+          "xSpanAtRowInclusive": [
+            673,
+            676
+          ],
+          "measuredAlphaAtRoundedPoint": 144
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          255
+        ],
+        "zeroPixels": 990957,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            15,
+            1048,
+            1478
+          ],
+          "8": [
+            30,
+            235,
+            1043,
+            1374
+          ],
+          "32": [
+            30,
+            236,
+            1043,
+            1373
+          ],
+          "128": [
+            30,
+            236,
+            1042,
+            1373
+          ],
+          "250": [
+            32,
+            240,
+            1041,
+            1372
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 11,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": [
+        410,
+        250,
+        480,
+        300
+      ],
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "pyro-left-02": {
+      "nativeDimensions": [
+        1103,
+        1426
+      ],
+      "dimensions": [
+        1103,
+        1426
+      ],
+      "rect": [
+        12,
+        77,
+        1053,
+        1294
+      ],
+      "pivot": [
+        0.6049382716049383,
+        0.9953632148377125
+      ],
+      "previewDatumX": 637,
+      "previewStatureBounds": {
+        "top": 55,
+        "bottom": 1288
+      },
+      "bodyHeight": 1233,
+      "bodyBounds": [
+        178,
+        55,
+        804,
+        1234
+      ],
+      "bodyBoundsNative": [
+        190,
+        132,
+        804,
+        1234
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        649,
+        1365
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            236.0,
+            1351
+          ],
+          "pointInRect": [
+            224.0,
+            1274
+          ],
+          "nativeROI": [
+            160,
+            1200,
+            500,
+            1426
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1351,
+          "xSpanAtRowInclusive": [
+            222,
+            250
+          ],
+          "measuredAlphaAtRoundedPoint": 213
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            758.0,
+            1365
+          ],
+          "pointInRect": [
+            746.0,
+            1288
+          ],
+          "nativeROI": [
+            650,
+            1200,
+            1020,
+            1426
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1365,
+          "xSpanAtRowInclusive": [
+            745,
+            772
+          ],
+          "measuredAlphaAtRoundedPoint": 148
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          255
+        ],
+        "zeroPixels": 866159,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            21,
+            1089,
+            1404
+          ],
+          "8": [
+            15,
+            80,
+            1062,
+            1368
+          ],
+          "32": [
+            15,
+            80,
+            1062,
+            1366
+          ],
+          "128": [
+            16,
+            81,
+            1061,
+            1366
+          ],
+          "250": [
+            17,
+            82,
+            1061,
+            1364
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 33,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": [
+        620,
+        100,
+        690,
+        175
+      ],
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "viper-right-01": {
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "rect": [
+        188,
+        33,
+        627,
+        1463
+      ],
+      "pivot": [
+        0.4864433811802233,
+        0.9972658920027341
+      ],
+      "previewDatumX": 305,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1459
+      },
+      "bodyHeight": 1456,
+      "bodyBounds": [
+        3,
+        3,
+        621,
+        1457
+      ],
+      "bodyBoundsNative": [
+        191,
+        36,
+        621,
+        1457
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        493,
+        1492
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            245.0,
+            1492
+          ],
+          "pointInRect": [
+            57.0,
+            1459
+          ],
+          "nativeROI": [
+            170,
+            1300,
+            370,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1492,
+          "xSpanAtRowInclusive": [
+            230,
+            249
+          ],
+          "measuredAlphaAtRoundedPoint": 153
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            759.0,
+            1441
+          ],
+          "pointInRect": [
+            571.0,
+            1408
+          ],
+          "nativeROI": [
+            540,
+            1280,
+            840,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1441,
+          "xSpanAtRowInclusive": [
+            744,
+            775
+          ],
+          "measuredAlphaAtRoundedPoint": 174
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1133778,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            33,
+            31,
+            1002,
+            1536
+          ],
+          "8": [
+            191,
+            36,
+            812,
+            1493
+          ],
+          "32": [
+            191,
+            36,
+            812,
+            1493
+          ],
+          "128": [
+            191,
+            37,
+            812,
+            1493
+          ],
+          "250": [
+            192,
+            38,
+            807,
+            1491
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 19,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    },
+    "viper-left-02": {
+      "nativeDimensions": [
+        906,
+        1737
+      ],
+      "dimensions": [
+        906,
+        1737
+      ],
+      "rect": [
+        127,
+        20,
+        560,
+        1669
+      ],
+      "pivot": [
+        0.5553571428571429,
+        0.9970041941282205
+      ],
+      "previewDatumX": 311,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1664
+      },
+      "bodyHeight": 1661,
+      "bodyBounds": [
+        3,
+        3,
+        554,
+        1662
+      ],
+      "bodyBoundsNative": [
+        130,
+        23,
+        554,
+        1662
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native copy retained",
+      "bodyBoundsMethod": "Visually annotated anatomical silhouette AABB, includes hair and rebuilt arms/legs, excludes firearm muzzle extents and backpack or separate bird. X bounds are conservative manual annotation; Y main cranial hair mass-to-boot tangent is measured/annotated separately (Hawk high flyaway strands excluded from stature but retained in full rect), never full weapon AABB height.",
+      "bodyGroundAnchorNative": [
+        438,
+        1684
+      ],
+      "bodyGroundAnchorMethod": "Projection of visually annotated anatomical pelvis center onto lower measured boot-sole baseline, not equipment alpha centroid. Anchor between feet is not asserted to be an opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            190.0,
+            1632
+          ],
+          "pointInRect": [
+            63.0,
+            1612
+          ],
+          "nativeROI": [
+            100,
+            1450,
+            420,
+            1737
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1632,
+          "xSpanAtRowInclusive": [
+            167,
+            214
+          ],
+          "measuredAlphaAtRoundedPoint": 244
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            504.0,
+            1684
+          ],
+          "pointInRect": [
+            377.0,
+            1664
+          ],
+          "nativeROI": [
+            440,
+            1450,
+            730,
+            1737
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1684,
+          "xSpanAtRowInclusive": [
+            497,
+            511
+          ],
+          "measuredAlphaAtRoundedPoint": 179
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          255
+        ],
+        "zeroPixels": 1069909,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            17,
+            892,
+            1689
+          ],
+          "8": [
+            130,
+            23,
+            684,
+            1686
+          ],
+          "32": [
+            130,
+            24,
+            684,
+            1686
+          ],
+          "128": [
+            131,
+            24,
+            683,
+            1685
+          ],
+          "250": [
+            132,
+            26,
+            682,
+            1684
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 6,
+          "8": 0,
+          "32": 0,
+          "128": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 3,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Source-native alpha1..8 residuals may remain outside the alpha>8 rect; every source pixel and alpha value retained byte-identically."
+      },
+      "headMeasurementROI": null,
+      "headCoreAnnotation": null,
+      "noNativePixelsChanged": true
+    }
+  },
+  "manualAnnotations": {
+    "snake-right-01": {
+      "axisX": 479,
+      "bodyX": [
+        53,
+        979
+      ],
+      "top": 27,
+      "feet": [
+        [
+          40,
+          1300,
+          200,
+          1536
+        ],
+        [
+          650,
+          1300,
+          940,
+          1536
+        ]
+      ]
+    },
+    "snake-left-02": {
+      "axisX": 510,
+      "bodyX": [
+        109,
+        990
+      ],
+      "top": 27,
+      "feet": [
+        [
+          80,
+          1300,
+          350,
+          1536
+        ],
+        [
+          750,
+          1300,
+          940,
+          1536
+        ]
+      ]
+    },
+    "hawk-right-01": {
+      "axisX": 488,
+      "bodyX": [
+        185,
+        878
+      ],
+      "top": 55,
+      "headROI": [
+        485,
+        55,
+        555,
+        130
+      ],
+      "headCoreAnnotation": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+      "feet": [
+        [
+          180,
+          1300,
+          370,
+          1536
+        ],
+        [
+          500,
+          1300,
+          800,
+          1536
+        ]
+      ]
+    },
+    "hawk-left-02": {
+      "axisX": 511,
+      "bodyX": [
+        190,
+        940
+      ],
+      "top": 80,
+      "headROI": [
+        475,
+        80,
+        575,
+        175
+      ],
+      "headCoreAnnotation": "Manual crown of main cranial hair mass, excluding high free-standing windblown strands; ROI starts at the selected core crown.",
+      "feet": [
+        [
+          210,
+          1300,
+          470,
+          1536
+        ],
+        [
+          510,
+          1300,
+          800,
+          1536
+        ]
+      ]
+    },
+    "owl-right-01": {
+      "axisX": 488,
+      "bodyX": [
+        148,
+        954
+      ],
+      "top": 23,
+      "feet": [
+        [
+          180,
+          1320,
+          400,
+          1536
+        ],
+        [
+          500,
+          1320,
+          800,
+          1536
+        ]
+      ]
+    },
+    "owl-left-02": {
+      "axisX": 516,
+      "bodyX": [
+        76,
+        817
+      ],
+      "top": 18,
+      "feet": [
+        [
+          200,
+          1320,
+          500,
+          1536
+        ],
+        [
+          550,
+          1320,
+          800,
+          1536
+        ]
+      ]
+    },
+    "pyro-right-01": {
+      "axisX": 474,
+      "bodyX": [
+        75,
+        810
+      ],
+      "top": 269,
+      "headROI": [
+        410,
+        250,
+        480,
+        300
+      ],
+      "feet": [
+        [
+          65,
+          1200,
+          310,
+          1478
+        ],
+        [
+          500,
+          1200,
+          850,
+          1478
+        ]
+      ]
+    },
+    "pyro-left-02": {
+      "axisX": 649,
+      "bodyX": [
+        190,
+        994
+      ],
+      "top": 134,
+      "headROI": [
+        620,
+        100,
+        690,
+        175
+      ],
+      "feet": [
+        [
+          160,
+          1200,
+          500,
+          1426
+        ],
+        [
+          650,
+          1200,
+          1020,
+          1426
+        ]
+      ]
+    },
+    "viper-right-01": {
+      "axisX": 493,
+      "bodyX": [
+        191,
+        812
+      ],
+      "top": 36,
+      "feet": [
+        [
+          170,
+          1300,
+          370,
+          1536
+        ],
+        [
+          540,
+          1280,
+          840,
+          1536
+        ]
+      ]
+    },
+    "viper-left-02": {
+      "axisX": 438,
+      "bodyX": [
+        130,
+        684
+      ],
+      "top": 23,
+      "feet": [
+        [
+          100,
+          1450,
+          420,
+          1737
+        ],
+        [
+          440,
+          1450,
+          730,
+          1737
+        ]
+      ]
+    }
+  }
+}

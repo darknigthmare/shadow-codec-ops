@@ -1,0 +1,21 @@
+[
+  {
+    "requestId": "fatman-left-03",
+    "uid": "core__fatman",
+    "direction": "left",
+    "prompt": "prompts/fatman-left-03.txt",
+    "status": "refused",
+    "error": {
+      "http": 400,
+      "code": "moderation_blocked",
+      "moderation_stage": "output",
+      "categories": [
+        "other"
+      ],
+      "requestId": "02cfc52c-f2da-4a25-8f0b-78f2c0f037e5"
+    },
+    "outputFile": null,
+    "rawMessage": "image generation failed: http400 Bad Request; Your request was rejected by the safety system. moderation_blocked, moderation_stage output, categories other. Request ID02cfc52c-f2da-4a25-8f0b-78f2c0f037e5.",
+    "resolution": "One identical prompt/reference retry explicitly authorized by root under existing user retry instruction; succeeded as fatman-left-03-retry. Original failure retained."
+  }
+]

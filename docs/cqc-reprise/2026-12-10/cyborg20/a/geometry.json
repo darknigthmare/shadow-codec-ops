@@ -1,0 +1,1775 @@
+{
+  "schema": "cqc.cyborg20-native-geometry/1",
+  "measurements": {
+    "fear-right-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fear-right-01.png",
+      "sha256": "17250e2199bf40ae68c37932aa639964a6bf81aa67e625454a5cd91714c410bd",
+      "nativeSource": "/workspace/generated_images/exec-00e08e93-ffe1-4e81-a6c0-b0594f0f35ce.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        69,
+        66,
+        883,
+        1429
+      ],
+      "pivot": [
+        0.5277463193657984,
+        0.9972008397480756
+      ],
+      "previewDatumX": 466,
+      "previewStatureBounds": {
+        "top": 4,
+        "bottom": 1425
+      },
+      "bodyHeight": 1421,
+      "bodyBounds": [
+        138,
+        4,
+        742,
+        1422
+      ],
+      "bodyBoundsNative": [
+        207,
+        70,
+        742,
+        1422
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        535,
+        1491
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            317.5,
+            1491
+          ],
+          "pointInRect": [
+            248.5,
+            1425
+          ],
+          "nativeROI": [
+            210,
+            1300,
+            410,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1491,
+          "xSpanAtRowInclusive": [
+            308,
+            327
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            19,
+            20,
+            18,
+            177
+          ],
+          "measuredAlphaAtRoundedPoint": 177,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            744.5,
+            1406
+          ],
+          "pointInRect": [
+            675.5,
+            1340
+          ],
+          "nativeROI": [
+            540,
+            1250,
+            830,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1406,
+          "xSpanAtRowInclusive": [
+            726,
+            763
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            34,
+            34,
+            33,
+            241
+          ],
+          "measuredAlphaAtRoundedPoint": 241,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1107192,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            17,
+            1004,
+            1536
+          ],
+          "8": [
+            71,
+            68,
+            950,
+            1493
+          ],
+          "32": [
+            71,
+            69,
+            950,
+            1492
+          ],
+          "128": [
+            72,
+            70,
+            949,
+            1492
+          ],
+          "250": [
+            78,
+            72,
+            935,
+            1490
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 78,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__fear",
+      "direction": "right",
+      "requestId": "fear-right-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "fear-left-02": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fear-left-02.png",
+      "sha256": "7349a0b382466e14cab1bf3a09a8ddea4a65e5cbd962f8a7b3445f6725ff98d3",
+      "nativeSource": "/workspace/generated_images/exec-ab1a3a12-b90d-4efb-97d1-c7a8832eb1a5.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        77,
+        45,
+        865,
+        1439
+      ],
+      "pivot": [
+        0.5468208092485549,
+        0.9972202918693537
+      ],
+      "previewDatumX": 473,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1435
+      },
+      "bodyHeight": 1432,
+      "bodyBounds": [
+        70,
+        3,
+        792,
+        1433
+      ],
+      "bodyBoundsNative": [
+        147,
+        48,
+        792,
+        1433
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        550,
+        1480
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            180.0,
+            1455
+          ],
+          "pointInRect": [
+            103.0,
+            1410
+          ],
+          "nativeROI": [
+            120,
+            1300,
+            400,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1455,
+          "xSpanAtRowInclusive": [
+            163,
+            197
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            18,
+            19,
+            14,
+            219
+          ],
+          "measuredAlphaAtRoundedPoint": 219,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            809.0,
+            1480
+          ],
+          "pointInRect": [
+            732.0,
+            1435
+          ],
+          "nativeROI": [
+            740,
+            1300,
+            960,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1480,
+          "xSpanAtRowInclusive": [
+            798,
+            820
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            13,
+            14,
+            9,
+            191
+          ],
+          "measuredAlphaAtRoundedPoint": 191,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1076976,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            9,
+            1010,
+            1536
+          ],
+          "8": [
+            79,
+            47,
+            940,
+            1482
+          ],
+          "32": [
+            79,
+            47,
+            939,
+            1481
+          ],
+          "128": [
+            79,
+            48,
+            939,
+            1481
+          ],
+          "250": [
+            80,
+            51,
+            937,
+            1480
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 46,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__fear",
+      "direction": "left",
+      "requestId": "fear-left-02",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "end-right-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/end-right-01.png",
+      "sha256": "0db31b0e726daf722fb4b8b643473e380c709881d83cf562a18407fb9fe414d5",
+      "nativeSource": "/workspace/generated_images/exec-1f882cc5-d99a-41fd-8110-9bcd67acfeb8.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        18,
+        10,
+        979,
+        1514
+      ],
+      "pivot": [
+        0.36976506639427986,
+        0.9973579920739762
+      ],
+      "previewDatumX": 362,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1510
+      },
+      "bodyHeight": 1507,
+      "bodyBounds": [
+        3,
+        3,
+        704,
+        1508
+      ],
+      "bodyBoundsNative": [
+        21,
+        13,
+        704,
+        1508
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        380,
+        1520
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            137.0,
+            1520
+          ],
+          "pointInRect": [
+            119.0,
+            1510
+          ],
+          "nativeROI": [
+            65,
+            1330,
+            270,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1520,
+          "xSpanAtRowInclusive": [
+            112,
+            162
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            25,
+            24,
+            20,
+            225
+          ],
+          "measuredAlphaAtRoundedPoint": 225,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            631.0,
+            1508
+          ],
+          "pointInRect": [
+            613.0,
+            1498
+          ],
+          "nativeROI": [
+            440,
+            1330,
+            710,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1508,
+          "xSpanAtRowInclusive": [
+            617,
+            645
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            19,
+            18,
+            15,
+            219
+          ],
+          "measuredAlphaAtRoundedPoint": 219,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 877804,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            1,
+            1006,
+            1524
+          ],
+          "8": [
+            20,
+            12,
+            995,
+            1522
+          ],
+          "32": [
+            20,
+            13,
+            994,
+            1522
+          ],
+          "128": [
+            21,
+            13,
+            994,
+            1521
+          ],
+          "250": [
+            22,
+            16,
+            993,
+            1520
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 12,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__end",
+      "direction": "right",
+      "requestId": "end-right-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "end-left-02": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/end-left-02.png",
+      "sha256": "c63eec23fe159c2a997218335ca9775b35acd1ccb2a8980cfb590158ee4fd086",
+      "nativeSource": "/workspace/generated_images/exec-142d6803-8f72-4ee0-8de0-4a961cda4993.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        28,
+        21,
+        946,
+        1500
+      ],
+      "pivot": [
+        0.6469344608879493,
+        0.9973333333333333
+      ],
+      "previewDatumX": 612,
+      "previewStatureBounds": {
+        "top": 7,
+        "bottom": 1496
+      },
+      "bodyHeight": 1489,
+      "bodyBounds": [
+        235,
+        7,
+        709,
+        1490
+      ],
+      "bodyBoundsNative": [
+        263,
+        28,
+        709,
+        1490
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        640,
+        1517
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            348.0,
+            1505
+          ],
+          "pointInRect": [
+            320.0,
+            1484
+          ],
+          "nativeROI": [
+            260,
+            1320,
+            520,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1505,
+          "xSpanAtRowInclusive": [
+            340,
+            354
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            32,
+            31,
+            30,
+            133
+          ],
+          "measuredAlphaAtRoundedPoint": 133,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            845.0,
+            1517
+          ],
+          "pointInRect": [
+            817.0,
+            1496
+          ],
+          "nativeROI": [
+            740,
+            1320,
+            950,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1517,
+          "xSpanAtRowInclusive": [
+            819,
+            871
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            20,
+            19,
+            19,
+            251
+          ],
+          "measuredAlphaAtRoundedPoint": 251,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 887944,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            27,
+            17,
+            1008,
+            1521
+          ],
+          "8": [
+            30,
+            23,
+            972,
+            1519
+          ],
+          "32": [
+            30,
+            23,
+            972,
+            1519
+          ],
+          "128": [
+            31,
+            24,
+            971,
+            1518
+          ],
+          "250": [
+            32,
+            25,
+            967,
+            1518
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 0,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__end",
+      "direction": "left",
+      "requestId": "end-left-02",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "fury-right-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fury-right-01.png",
+      "sha256": "3aa6728fb280ada260ee47255fa0f924c785bee57d3bd007f43ecb74ddd7686e",
+      "nativeSource": "/workspace/generated_images/exec-3429ba50-5229-4093-9230-7ed9a33c300b.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        12,
+        27,
+        997,
+        1484
+      ],
+      "pivot": [
+        0.48946840521564694,
+        0.9979784366576819
+      ],
+      "previewDatumX": 488,
+      "previewStatureBounds": {
+        "top": 2,
+        "bottom": 1481
+      },
+      "bodyHeight": 1479,
+      "bodyBounds": [
+        152,
+        2,
+        663,
+        1480
+      ],
+      "bodyBoundsNative": [
+        164,
+        29,
+        663,
+        1480
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        500,
+        1508
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            246.5,
+            1508
+          ],
+          "pointInRect": [
+            234.5,
+            1481
+          ],
+          "nativeROI": [
+            140,
+            1300,
+            350,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1508,
+          "xSpanAtRowInclusive": [
+            243,
+            250
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            29,
+            28,
+            27,
+            135
+          ],
+          "measuredAlphaAtRoundedPoint": 135,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            773.5,
+            1451
+          ],
+          "pointInRect": [
+            761.5,
+            1424
+          ],
+          "nativeROI": [
+            550,
+            1300,
+            850,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1451,
+          "xSpanAtRowInclusive": [
+            753,
+            794
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            31,
+            30,
+            28,
+            214
+          ],
+          "measuredAlphaAtRoundedPoint": 214,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 920286,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            4,
+            1009,
+            1518
+          ],
+          "8": [
+            14,
+            29,
+            1007,
+            1509
+          ],
+          "32": [
+            14,
+            29,
+            1007,
+            1509
+          ],
+          "128": [
+            15,
+            29,
+            1006,
+            1509
+          ],
+          "250": [
+            16,
+            31,
+            1005,
+            1507
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 84,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__fury",
+      "direction": "right",
+      "requestId": "fury-right-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "fury-left-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/fury-left-01.png",
+      "sha256": "a9c7ad359d1137f7d0ae45a4aa01c0c99fbe1578ac4fb4683d9f7d1256c1e630",
+      "nativeSource": "/workspace/generated_images/exec-e7c2a8b1-cb8b-4eca-9f76-4bd282a2cec9.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        7,
+        21,
+        1016,
+        1502
+      ],
+      "pivot": [
+        0.5984251968503937,
+        0.9980026631158455
+      ],
+      "previewDatumX": 608,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1499
+      },
+      "bodyHeight": 1496,
+      "bodyBounds": [
+        186,
+        3,
+        701,
+        1497
+      ],
+      "bodyBoundsNative": [
+        193,
+        24,
+        701,
+        1497
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        615,
+        1520
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            235.5,
+            1463
+          ],
+          "pointInRect": [
+            228.5,
+            1442
+          ],
+          "nativeROI": [
+            175,
+            1300,
+            455,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1463,
+          "xSpanAtRowInclusive": [
+            226,
+            245
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            39,
+            38,
+            36,
+            229
+          ],
+          "measuredAlphaAtRoundedPoint": 229,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            829.5,
+            1520
+          ],
+          "pointInRect": [
+            822.5,
+            1499
+          ],
+          "nativeROI": [
+            750,
+            1300,
+            920,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1520,
+          "xSpanAtRowInclusive": [
+            804,
+            855
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            28,
+            27,
+            25,
+            158
+          ],
+          "measuredAlphaAtRoundedPoint": 158,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 960595,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            0,
+            1024,
+            1523
+          ],
+          "8": [
+            9,
+            23,
+            1021,
+            1521
+          ],
+          "32": [
+            9,
+            23,
+            1019,
+            1521
+          ],
+          "128": [
+            10,
+            24,
+            1018,
+            1521
+          ],
+          "250": [
+            11,
+            25,
+            1015,
+            1520
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 88,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 230,
+      "uid": "core__fury",
+      "direction": "left",
+      "requestId": "fury-left-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "volgin-right-02": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/volgin-right-02.png",
+      "sha256": "522ac2353b0445e718a36965552e42483b0aaaa76e64f4cae5fbbe7551939151",
+      "nativeSource": "/workspace/generated_images/exec-ad733c2a-4029-4bab-96ec-18258923f88b.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        128,
+        65,
+        721,
+        1424
+      ],
+      "pivot": [
+        0.550624133148405,
+        0.9971910112359551
+      ],
+      "previewDatumX": 397,
+      "previewStatureBounds": {
+        "top": 4,
+        "bottom": 1420
+      },
+      "bodyHeight": 1416,
+      "bodyBounds": [
+        3,
+        4,
+        716,
+        1417
+      ],
+      "bodyBoundsNative": [
+        131,
+        69,
+        716,
+        1417
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        525,
+        1485
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            315.5,
+            1485
+          ],
+          "pointInRect": [
+            187.5,
+            1420
+          ],
+          "nativeROI": [
+            190,
+            1280,
+            410,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1485,
+          "xSpanAtRowInclusive": [
+            297,
+            334
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            33,
+            29,
+            26,
+            147
+          ],
+          "measuredAlphaAtRoundedPoint": 147,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            730.0,
+            1468
+          ],
+          "pointInRect": [
+            602.0,
+            1403
+          ],
+          "nativeROI": [
+            570,
+            1280,
+            850,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1468,
+          "xSpanAtRowInclusive": [
+            717,
+            743
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            32,
+            26,
+            23,
+            173
+          ],
+          "measuredAlphaAtRoundedPoint": 173,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 934766,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            0,
+            1023,
+            1536
+          ],
+          "8": [
+            130,
+            67,
+            847,
+            1487
+          ],
+          "32": [
+            130,
+            68,
+            847,
+            1486
+          ],
+          "128": [
+            131,
+            69,
+            847,
+            1486
+          ],
+          "250": [
+            132,
+            72,
+            844,
+            1484
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 158,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 235,
+      "uid": "core__volgin",
+      "direction": "right",
+      "requestId": "volgin-right-02",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "volgin-left-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/volgin-left-01.png",
+      "sha256": "5b9d393721b631d18b0a600e90b709bce4b29af07574ed05649ae53e5a26dffa",
+      "nativeSource": "/workspace/generated_images/exec-47603530-c81a-469a-b627-c183d94197c3.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        156,
+        44,
+        722,
+        1462
+      ],
+      "pivot": [
+        0.5110803324099723,
+        0.9972640218878249
+      ],
+      "previewDatumX": 369,
+      "previewStatureBounds": {
+        "top": 4,
+        "bottom": 1458
+      },
+      "bodyHeight": 1454,
+      "bodyBounds": [
+        2,
+        4,
+        717,
+        1455
+      ],
+      "bodyBoundsNative": [
+        158,
+        48,
+        717,
+        1455
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        525,
+        1502
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            247.0,
+            1483
+          ],
+          "pointInRect": [
+            91.0,
+            1439
+          ],
+          "nativeROI": [
+            170,
+            1280,
+            410,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1483,
+          "xSpanAtRowInclusive": [
+            218,
+            276
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            42,
+            37,
+            35,
+            238
+          ],
+          "measuredAlphaAtRoundedPoint": 238,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            698.0,
+            1502
+          ],
+          "pointInRect": [
+            542.0,
+            1458
+          ],
+          "nativeROI": [
+            620,
+            1280,
+            780,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1502,
+          "xSpanAtRowInclusive": [
+            677,
+            719
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            24,
+            22,
+            19,
+            197
+          ],
+          "measuredAlphaAtRoundedPoint": 197,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 953207,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            0,
+            0,
+            1024,
+            1518
+          ],
+          "8": [
+            158,
+            46,
+            876,
+            1504
+          ],
+          "32": [
+            158,
+            47,
+            876,
+            1503
+          ],
+          "128": [
+            158,
+            48,
+            875,
+            1503
+          ],
+          "250": [
+            160,
+            49,
+            874,
+            1502
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 263,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 235,
+      "uid": "core__volgin",
+      "direction": "left",
+      "requestId": "volgin-left-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "raikov-right-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/raikov-right-01.png",
+      "sha256": "8a8f590c3773a8124133cefb2882fc1f8f84463debbe48813d0dc65be063f135",
+      "nativeSource": "/workspace/generated_images/exec-990160cf-bdd4-40aa-b031-3ee0a50028b5.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        238,
+        5,
+        543,
+        1519
+      ],
+      "pivot": [
+        0.49171270718232046,
+        0.9973666886109283
+      ],
+      "previewDatumX": 267,
+      "previewStatureBounds": {
+        "top": 3,
+        "bottom": 1515
+      },
+      "bodyHeight": 1512,
+      "bodyBounds": [
+        2,
+        3,
+        538,
+        1513
+      ],
+      "bodyBoundsNative": [
+        240,
+        8,
+        538,
+        1513
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        505,
+        1520
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            346.5,
+            1520
+          ],
+          "pointInRect": [
+            108.5,
+            1515
+          ],
+          "nativeROI": [
+            260,
+            1300,
+            420,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1520,
+          "xSpanAtRowInclusive": [
+            326,
+            367
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            33,
+            32,
+            31,
+            244
+          ],
+          "measuredAlphaAtRoundedPoint": 244,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            721.5,
+            1484
+          ],
+          "pointInRect": [
+            483.5,
+            1479
+          ],
+          "nativeROI": [
+            530,
+            1300,
+            780,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1484,
+          "xSpanAtRowInclusive": [
+            708,
+            735
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            25,
+            24,
+            22,
+            197
+          ],
+          "measuredAlphaAtRoundedPoint": 197,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1133914,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            113,
+            0,
+            984,
+            1524
+          ],
+          "8": [
+            240,
+            7,
+            779,
+            1522
+          ],
+          "32": [
+            240,
+            7,
+            779,
+            1522
+          ],
+          "128": [
+            240,
+            8,
+            778,
+            1521
+          ],
+          "250": [
+            241,
+            9,
+            777,
+            1520
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 66,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 215,
+      "uid": "core__raikov_mgs3",
+      "direction": "right",
+      "requestId": "raikov-right-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    },
+    "raikov-left-01": {
+      "file": "docs/cqc-reprise/2026-12-10/cyborg20/a/candidates/raikov-left-01.png",
+      "sha256": "718a9d70f078362333eee0cdf88d29952d34ec4558fa954f4196af523cbfaa41",
+      "nativeSource": "/workspace/generated_images/exec-021d3d28-7ea8-45a6-bf5c-c2e150d57b44.png",
+      "nativeDimensions": [
+        1024,
+        1536
+      ],
+      "dimensions": [
+        1024,
+        1536
+      ],
+      "sourceHeight": 1536,
+      "sourceHeightDefinition": "Native PNG canvas height; anatomical head/helmet-to-sole stature is bodyHeight.",
+      "rect": [
+        238,
+        7,
+        528,
+        1522
+      ],
+      "pivot": [
+        0.5151515151515151,
+        0.9973718791064389
+      ],
+      "previewDatumX": 272,
+      "previewStatureBounds": {
+        "top": 2,
+        "bottom": 1518
+      },
+      "bodyHeight": 1516,
+      "bodyBounds": [
+        3,
+        2,
+        522,
+        1517
+      ],
+      "bodyBoundsNative": [
+        241,
+        9,
+        522,
+        1517
+      ],
+      "bodyBoundsEncoding": "[x,y,width,height], relative to rect; native form also retained",
+      "bodyBoundsMethod": "Manual anatomical AABB from original RGBA source: includes body ceramic armor/hands/feet, excludes weapon, shoulder parrot and dorsal equipment/booms. Width is visual annotation; crown and sole baseline follow alpha>128. No pixel editing.",
+      "bodyGroundAnchorNative": [
+        510,
+        1525
+      ],
+      "bodyGroundAnchorMethod": "Manually annotated pelvis-axis vertical projection at lower of two measured boot-sole tangent rows. Between-feet point is registration datum, not asserted opaque contact pixel.",
+      "contacts": [
+        {
+          "name": "screenLeftFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            290.0,
+            1505
+          ],
+          "pointInRect": [
+            52.0,
+            1498
+          ],
+          "nativeROI": [
+            230,
+            1300,
+            450,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1505,
+          "xSpanAtRowInclusive": [
+            275,
+            305
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            35,
+            34,
+            33,
+            227
+          ],
+          "measuredAlphaAtRoundedPoint": 227,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        },
+        {
+          "name": "screenRightFoot",
+          "kind": "visible-boot-sole-alpha-tangent",
+          "nativePoint": [
+            642.0,
+            1525
+          ],
+          "pointInRect": [
+            404.0,
+            1518
+          ],
+          "nativeROI": [
+            570,
+            1300,
+            720,
+            1536
+          ],
+          "solidAlphaThresholdExclusive": 128,
+          "lowestSolidRow": 1525,
+          "xSpanAtRowInclusive": [
+            623,
+            661
+          ],
+          "measuredRGBAAtRoundedPoint": [
+            22,
+            22,
+            21,
+            209
+          ],
+          "measuredAlphaAtRoundedPoint": 209,
+          "sampleSelection": "Row-span midpoint when alpha>128; nearest solid pixel on same tangent row otherwise."
+        }
+      ],
+      "alpha": {
+        "mode": "RGBA",
+        "extrema": [
+          0,
+          254
+        ],
+        "zeroPixels": 1098491,
+        "bboxesXYXYByThresholdExclusive": {
+          "0": [
+            25,
+            0,
+            1010,
+            1536
+          ],
+          "8": [
+            240,
+            9,
+            764,
+            1527
+          ],
+          "32": [
+            241,
+            9,
+            763,
+            1527
+          ],
+          "128": [
+            241,
+            9,
+            763,
+            1526
+          ],
+          "250": [
+            244,
+            11,
+            762,
+            1525
+          ]
+        },
+        "nativeBorderPixelCountByThresholdExclusive": {
+          "0": 129,
+          "8": 0,
+          "32": 0,
+          "128": 0,
+          "250": 0
+        },
+        "geometryThresholdExclusive": 8,
+        "rectPaddingPixels": 2,
+        "noNativePixelsChanged": true,
+        "lowAlphaOutsideRectQualification": "Native alpha1..8 residuals may lie outside measured rect. Entire source PNG retained byte-identical; no residuals removed."
+      },
+      "displayHeight": 215,
+      "uid": "core__raikov_mgs3",
+      "direction": "left",
+      "requestId": "raikov-left-01",
+      "independentlyGenerated": true,
+      "mirrored": false,
+      "upscaled": false,
+      "sourcePixelsEdited": false,
+      "externalPixelEditing": false,
+      "coverage": "static-pose"
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "cqc.cyborg20-browser-visual-inspection/1",
+  "observedAtUTC": "2026-12-10T23:57:23.300754+00:00",
+  "reviewer": "cyborg_art_a browser QA, separate from world_gap_audit art admission authority",
+  "status": "PASS",
+  "inspectedCases": 4,
+  "cases": [
+    {
+      "mode": "versus",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visibleWardrobeScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/wardrobe-versus-1440.png",
+      "equippedSelectionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/selection-equipped-versus-1440.png",
+      "realCombatScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/combat-versus-1440.png",
+      "result": "PASS",
+      "observation": "Real selected native full bodies fit their preview/combat surfaces; costume controls remain available and Equip works. Mobile portraits outside the visible Vestiaire dialog are not asserted visible."
+    },
+    {
+      "mode": "versus",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visibleWardrobeScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/wardrobe-versus-390.png",
+      "equippedSelectionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/selection-equipped-versus-390.png",
+      "realCombatScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/combat-versus-390.png",
+      "result": "PASS",
+      "observation": "Real selected native full bodies fit their preview/combat surfaces; costume controls remain available and Equip works. Mobile portraits outside the visible Vestiaire dialog are not asserted visible."
+    },
+    {
+      "mode": "core",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "visibleWardrobeScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/wardrobe-core-1440.png",
+      "equippedSelectionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/selection-equipped-core-1440.png",
+      "realCombatScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/combat-core-1440.png",
+      "result": "PASS",
+      "observation": "Real selected native full bodies fit their preview/combat surfaces; costume controls remain available and Equip works. Mobile portraits outside the visible Vestiaire dialog are not asserted visible."
+    },
+    {
+      "mode": "core",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "visibleWardrobeScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/wardrobe-core-390.png",
+      "equippedSelectionScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/selection-equipped-core-390.png",
+      "realCombatScreenshot": "/workspace/shadow-codec-ops/docs/cqc-reprise/2026-12-10/cyborg20/qa-browser/combat-core-390.png",
+      "result": "PASS",
+      "observation": "Real selected native full bodies fit their preview/combat surfaces; costume controls remain available and Equip works. Mobile portraits outside the visible Vestiaire dialog are not asserted visible."
+    }
+  ],
+  "actualSourcesUsed": true,
+  "nativeCyborgSpritePixelsAltered": false,
+  "UIOverlayOrStateUsedToHideDefect": false,
+  "mobileEvidenceQualification": "The four wardrobe-mode/viewport screenshots show actual displayed Vestiaire dialogs. Separate existing-canvas exports are render evidence, including hidden mobile selection canvases; they are never presented as displayed mobile previews. Visible desktop Versus portraits and the common previewGeometry convention provide additional anatomical registration evidence.",
+  "coreDrawingQualification": "Core sprites are observed on the actual offscreen scene and its real transfer to game canvas; absence of a direct PNG draw on #game alone is not treated as failure.",
+  "jonathanCorrection": {
+    "status": "PASS",
+    "catalogSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+    "initialRealWorldIssueWasConfirmed": true,
+    "originalIdleAndJumpOnlyPivotXCorrectedByAuthorizedOwner": true,
+    "anatomicalSourceDatumNativeX": 151.5,
+    "normalizedRoundedPivotX": 0.428854,
+    "originalAndCyborgInitialLogicalPositions": [
+      560,
+      1040
+    ],
+    "sameFinalP1PositionAfterActualKeyboardMovement": [
+      720.2000000000016,
+      720.2000000000016
+    ],
+    "P2RemainedAt1040": true,
+    "correctedActualIdleWalkAndReturnToIdleScreenshotsInspected": true,
+    "visibleCorrectedWardrobeScreenshotsInspected": 4,
+    "sharedPreviewStandingHeightAfter": 360.2819143473562,
+    "sharedPreviewFloorAfter": 454.59577128478963,
+    "sharedPreviewBodyX": 192,
+    "physicalStaturePixelsAndDisplayHeight": 220,
+    "qualification": "The shared fit expands after the erroneous horizontal margin disappears; Original and cyborg remain exactly equal. This is documented as a consequence of the authorized Original-only anchor correction, not a change to cybernetic art or physical stature."
+  },
+  "browserEnvironment": {
+    "privateContextTLSExceptionAuthorizedByRoot": true,
+    "userBrowserSecuritySettingsChanged": false,
+    "javaScriptExceptions": 0,
+    "failedCQCAssets": 0,
+    "implicitFavicon404Observed": true,
+    "noOther404Or403Exempted": true
+  },
+  "limits": [
+    "Static new costumes only, no authored new animations certified.",
+    "No absolute1:1,4K,whole-campaign victory or blanket absence of inherited UI loading placeholders claimed."
+  ]
+}

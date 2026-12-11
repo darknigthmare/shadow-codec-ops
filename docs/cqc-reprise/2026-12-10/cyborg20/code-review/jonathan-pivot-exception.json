@@ -1,0 +1,1080 @@
+{
+  "schema": "cqc.cyborg20-independent-jonathan-original-pivot-review/1",
+  "status": "PASS",
+  "baselineMain": "0ccfc081108b2d2844f9b9302fa187fe056c58e1",
+  "authorizedBy": "root targeted Original metadata exception",
+  "file": "public/cqc/src/cqc-pass18-sprite-catalog.js",
+  "beforeSHA256": "f02c96a7a6130f238d1b9f8cdc298c26e52fc07acce074ac6d0a5e589fe40dd4",
+  "afterSHA256": "6b5f4c8ff19b3da1dc7e1689397f758edcdbe3bcca664e9156c887a4e4f7fb50",
+  "baselineBytesExceptTwoPivotTokensIdentical": true,
+  "semanticDiffs": [
+    {
+      "path": [
+        "entries",
+        "core__jonathan_mpo",
+        "actions",
+        "idle",
+        "frames",
+        "0",
+        "pivot",
+        "0"
+      ],
+      "before": 0.079051,
+      "after": 0.428854
+    },
+    {
+      "path": [
+        "entries",
+        "core__jonathan_mpo",
+        "actions",
+        "jump",
+        "frames",
+        "0",
+        "pivot",
+        "0"
+      ],
+      "before": 0.079051,
+      "after": 0.428854
+    }
+  ],
+  "changedScalarCount": 2,
+  "allOtherUIDActionsDirectionsAndMetadataIdentical": true,
+  "sourcePNGs": [
+    {
+      "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+      "sha256": "42ec5bf9191a77fefcf3379aae8c8ceafa0058b7ced7da3a1c890dc760e0b783",
+      "bytes": 1618307
+    },
+    {
+      "file": "public/cqc/assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+      "sha256": "a5fade3ec473f296c587478f4ed5208b481f2a57817a80d13c28eb9067b1117d",
+      "bytes": 1642947
+    }
+  ],
+  "statureUnchanged": {
+    "displayHeight": 220,
+    "baseFrameHeight": 339,
+    "sourceFrameHeights": {
+      "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png": 339,
+      "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png": 344
+    },
+    "pivotY": 0.9941
+  },
+  "datum": {
+    "source": "Independent A/owner native-alpha-body-band confirmation [159,220], not rectangle or equipment centre",
+    "localX": 108.5,
+    "nativeAbsoluteX": 151.5,
+    "newNormalizedPivotX": 0.428854,
+    "nativeRoundingError": 0.00006199999999978445
+  },
+  "actualRenderer": {
+    "drawCallsCompared": 20,
+    "unchangedComparisons": 17,
+    "authorizedDestinationXComparisons": 3,
+    "idleWalkReturnAndJumpAliasExercised": true,
+    "actorStateUnchanged": true,
+    "cyborgBothDirectionsUnchanged": true,
+    "comparisons": [
+      {
+        "costume": "original",
+        "face": 1,
+        "pose": "idle",
+        "changedOnlyAuthorizedDestinationX": true,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -12.979288082595872,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -70.41301958702066,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "oldProjectedBodyX": 617.4336912684366,
+        "projectedBodyX": 559.9999597640118,
+        "actorX": 560,
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": 1,
+        "pose": "walk0",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            687,
+            9,
+            249,
+            339,
+            -75.28016265486727,
+            -218.70200000000003,
+            161.59292035398232,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            687,
+            9,
+            249,
+            339,
+            -75.28016265486727,
+            -218.70200000000003,
+            161.59292035398232,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": 1,
+        "pose": "walk1",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            1016,
+            9,
+            256,
+            339,
+            -80.47197640117994,
+            -218.70200000000003,
+            166.13569321533924,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            1016,
+            9,
+            256,
+            339,
+            -80.47197640117994,
+            -218.70200000000003,
+            166.13569321533924,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": 1,
+        "pose": "idleAfterWalk",
+        "changedOnlyAuthorizedDestinationX": true,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -12.979288082595872,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -70.41301958702066,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "oldProjectedBodyX": 617.4336912684366,
+        "projectedBodyX": 559.9999597640118,
+        "actorX": 560,
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": 1,
+        "pose": "jumpAlias",
+        "changedOnlyAuthorizedDestinationX": true,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -12.979288082595872,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/right-v1.png",
+          "args": [
+            43,
+            9,
+            253,
+            339,
+            -70.41301958702066,
+            -218.70200000000003,
+            164.188790560472,
+            220.00000000000003
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "oldProjectedBodyX": 617.4336912684366,
+        "projectedBodyX": 559.9999597640118,
+        "actorX": 560,
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": -1,
+        "pose": "idle",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": -1,
+        "pose": "walk0",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            667,
+            6,
+            235,
+            340,
+            -34.21518023255815,
+            -216.16286744186047,
+            150.29069767441862,
+            217.4418604651163
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            667,
+            6,
+            235,
+            340,
+            -34.21518023255815,
+            -216.16286744186047,
+            150.29069767441862,
+            217.4418604651163
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": -1,
+        "pose": "walk1",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            985,
+            4,
+            245,
+            346,
+            -36.13368255813954,
+            -220.00007674418606,
+            156.68604651162792,
+            221.27906976744188
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            985,
+            4,
+            245,
+            346,
+            -36.13368255813954,
+            -220.00007674418606,
+            156.68604651162792,
+            221.27906976744188
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": -1,
+        "pose": "idleAfterWalk",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "original",
+        "face": -1,
+        "pose": "jumpAlias",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/combat-sprites-pass18/core__jonathan_mpo/left-v1.png",
+          "args": [
+            44,
+            4,
+            208,
+            344,
+            -74.18600558139534,
+            -218.72092,
+            133.02325581395348,
+            220
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": 1,
+        "pose": "idle",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": 1,
+        "pose": "walk0",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": 1,
+        "pose": "walk1",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": 1,
+        "pose": "idleAfterWalk",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": 1,
+        "pose": "jumpAlias",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/right.png",
+          "args": [
+            174,
+            31,
+            631,
+            1473,
+            -46.28415300546448,
+            -220.60109289617486,
+            94.8224043715847,
+            221.35245901639345
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": -1,
+        "pose": "idle",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": -1,
+        "pose": "walk0",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": -1,
+        "pose": "walk1",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": -1,
+        "pose": "idleAfterWalk",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      },
+      {
+        "costume": "cyborg",
+        "face": -1,
+        "pose": "jumpAlias",
+        "changedOnlyAuthorizedDestinationX": false,
+        "old": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "current": {
+          "file": "assets/cyborg20-20261210/core__jonathan_mpo/left.png",
+          "args": [
+            209,
+            19,
+            536,
+            1487,
+            -38.10554803788904,
+            -220.59539918809202,
+            79.78349120433018,
+            221.33964817320702
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            1,
+            560,
+            0
+          ]
+        },
+        "actorStateUnchanged": true
+      }
+    ]
+  },
+  "frozenArtAndCyborgBindingsUnchanged": {
+    "public/cqc/src/cqc-cyborg20-costumes-20261210.js": "8c6d3360934b41688852bf5ca86afc55fbba0faba78c32a28ca948452d77b4a6",
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa/art-review.json": "848654a2c96a1e1259b14fa510dbe61eae1f9994db96f5b9347bb923bf59c475",
+    "docs/cqc-reprise/2026-12-10/cyborg20/qa/cyborg-policy-review.json": "4512b81f2d1813b54813072cada00e4bb7ad4be73d042daef36336e1acea9a8e",
+    "docs/cqc-reprise/2026-12-10/cyborg20/admission/reviewed-bindings.json": "6a454206c1748a866f296e28730fc8ebe1d0d8cf3d5dbe63a90d6bf66da43378"
+  },
+  "limits": [
+    "Native PNG transport reads actual PNG IHDR and files; actual browser decode/render confirmation is supplied separately by root QA.",
+    "The targeted native body datum is independently supplied by A/owner. Other Original action pivots and their anatomical accuracy are unchanged and not certified by this patch.",
+    "No global suite or product edit was performed by this reviewer."
+  ]
+}
