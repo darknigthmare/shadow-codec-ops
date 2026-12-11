@@ -12,7 +12,7 @@ Le ZIP contient 215 membres : 208 images PNG, 4 fichiers JSON et 3 documents Mar
 
 ## État de vérification
 
-La vérification locale est terminée. La relecture réseau indépendante est en attente ; `complete` et `remote_verified` restent faux jusqu'à sa réussite.
+Le ZIP original a été relu intégralement par API GitHub au commit de contenu fixé : **418 208 513 octets et 50 blocs** correspondent à la source octet pour octet. Les **215 membres** ont passé leurs contrôles de taille, SHA-256, SHA-1, identité Git et CRC32. Le manifeste indique `complete: true` et `remote_verified: true`. `VERIFICATION.json` documente la relecture du commit de contenu `37057e58d0a8a69a7c3a07c3a12170a8cdf5ebc0`. Tous les blocs restent inchangés lors de l'ajout de cette preuve.
 
 ## Vérifier et restaurer
 
