@@ -3,3 +3,77 @@
 
 
 .technical-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:2/3;min-height:200px;background:#1c2a21;color:#b9c4ac;border-bottom:1px solid var(--line);text-align:center;font:11px var(--mono);letter-spacing:1px;padding:20px}.technical-art small{font:10px/1.5 var(--mono);color:var(--muted);letter-spacing:0}.roster-card .technical-art{min-height:200px;padding:20px}.technical-art.dossier-art{width:100%;height:450px;object-fit:contain}
+[hidden]{display:none!important}
+.roster-card img.roster-portrait { padding:0; height:auto;aspect-ratio:1;object-fit:cover }
+.setup-dialog { width:940px;padding:24px 32px 28px;background:linear-gradient(130deg,#1f302c,#0d1817) }
+.setup-dialog h2 { margin:5px 0 20px;font-size:clamp(24px,4vw,36px) }
+.setup-dialog .eyebrow { margin:0 40px 0 0 }
+.match-preview {
+ position:relative;isolation:isolate;overflow:hidden;
+ height:clamp(200px,38vh,372px);border-block:1px solid #9fa4867a;
+ display:flex;justify-content:space-between;align-items:flex-end;
+ background:#122227;
+}
+.match-stage,#dispatchStage { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2 }
+.match-preview:before { content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0009,transparent 70%);z-index:-1 }
+.match-side { width:32%;height:100%;position:relative;display:grid;align-items:end;justify-items:start }
+.match-side img {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 40%;
+ mask-image:linear-gradient(90deg,black 64%,transparent 99%);z-index:-1;
+}
+.match-side.rival { justify-items:end }
+.rival img { transform:scaleX(-1) }
+.match-side img.unit { object-fit:contain;mask-image:none;filter:drop-shadow(3px 4px 12px #070d11b3) }
+.match-side strong { padding:13px 15px;font:800 clamp(12px,1.8vw,22px) var(--mono);letter-spacing:.04em;text-shadow:0 2px 6px black,0 1px 3px black }
+.rival strong { text-align:right }
+.theatre {
+ position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:46%;
+ display:flex;align-items:center;text-align:center;justify-content:space-between;
+ background:#071312df;border-bottom:2px solid var(--accent);
+}
+.theatre small { color:var(--accent);font:10px var(--mono);letter-spacing:.12em }
+.theatre strong { display:block;font-size:14px;line-height:1.2;margin:5px 0 8px }
+.theatre button { border:none;background:transparent;color:var(--accent);font-size:30px;width:44px;flex-shrink:0 }
+.theatre button:hover { color:white }
+.theatre button:focus-visible { outline-offset:-3px }
+.match-options { display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 2px }
+.match-options label { flex:1 1 190px;min-width:0;margin:0 }
+.match-options select { width:100%;text-overflow:ellipsis }
+.battle-loading { isolation:isolate;overflow:hidden }
+#dispatchStage { filter:brightness(.38) }
+#dispatchNames { font:700 clamp(16px,3vw,32px) var(--mono);margin:10px 0 0;letter-spacing:.05em }
+.battle-loading h2 { font-size:clamp(18px,2.4vw,26px);font-weight:500;max-width:90%;margin:12px 0 26px }
+@media(max-width:680px){
+ .setup-dialog { padding:20px 15px }
+ .setup-dialog h2 { margin-bottom:12px }
+ .match-preview { height:clamp(186px,32svh,274px);padding-bottom:54px }
+ .match-side { width:45% }
+ .match-side strong { padding:6px;letter-spacing:0 }
+ .theatre { width:100%;bottom:0;min-height:54px }
+ .theatre strong { font-size:12px }
+ .match-options { margin-top:12px;gap:12px }
+}
+@media(orientation:landscape) and (max-height:520px) {
+ .setup-dialog { padding:12px 18px;max-height:98svh }
+ .setup-dialog h2 { display:none }
+ .setup-dialog .eyebrow { margin:0 50px 10px 0 }
+ .match-preview { height:clamp(94px,39svh,195px);padding:0 }
+ .match-side { width:30% }
+ .match-side strong { font-size:10px;padding:5px }
+ .theatre { width:48%;bottom:0 }
+ .match-options { margin-top:8px;gap:8px;flex-wrap:nowrap }
+ .match-options select { margin-top:4px;padding:5px;font-size:12px }
+ .setup-dialog>.primary { margin-top:8px;padding:10px }
+ .setup-dialog>form { top:0;right:4px;z-index:1 }
+}
+/* Keep long unit names clear of the centred location controls. */
+.match-side { grid-template-columns:minmax(0,1fr) }
+.match-side strong { max-width:84%;overflow-wrap:anywhere;line-height:1.15 }
+@media(max-width:680px) {
+ .match-side strong { max-width:100% }
+ .match-preview { padding-bottom:68px }
+}
+@media(orientation:landscape) and (max-height:520px) {
+ .match-side strong { max-width:85% }
+ .match-preview { padding:0 }
+}

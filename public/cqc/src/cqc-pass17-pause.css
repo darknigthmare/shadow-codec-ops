@@ -34,3 +34,76 @@
 @media(max-width:650px){.pass17-pause-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.pass17-pause-center{grid-row:1;grid-column:1/-1;position:static;max-width:350px;width:100%;justify-self:center}.pass17-pause-side{grid-row:2;max-height:none}.pass17-pause-side[data-pause-player="0"]{grid-column:1}.pass17-pause-side[data-pause-player="1"]{grid-column:2}.pass17-pause-side>header{position:static}.pass17-pause-side kbd{font-size:10px}.pass17-pause-side h4{font-size:12px}.pass17-pause-side p{font-size:10px}}
 @media(max-width:540px){#fightScreen.pass17-pause>.canvas-wrap{inset:0 0 90px}#fightScreen.pass17-pause>.result{inset:0 0 90px}}
 @media(max-height:560px) and (min-width:651px){#pause43 .pass17-pause-center h2{font-size:25px;margin:0 0 6px}#pause43 .pass17-pause-actions>button{min-height:34px;padding:8px;font-size:10px}.pass17-pause-actions{gap:5px}.pass17-pause-center>p{margin:6px 0;font-size:10px}}
+
+/* Render the pause symbol independently of local font coverage. */
+#fightScreen.pass17-pause>#pauseBtn[aria-label="Mettre le combat en pause"] { font-size:0;padding:0 }
+#fightScreen.pass17-pause>#pauseBtn[aria-label="Mettre le combat en pause"]::before {
+  content:"";display:inline-block;width:5px;height:15px;box-sizing:content-box;
+  border-inline:4px solid currentColor;vertical-align:middle;
+}
+@media (max-width:540px) and (orientation:portrait) {
+  #touch45 button { font-size:clamp(8px,2.4vw,11px);padding:2px }
+  #touch45 button:nth-child(-n+4) { font-size:16px }
+}
+
+/* On a canvas HUD the clock occupies the top centre. Use the command strip instead. */
+@media (min-width:761px) {
+  #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:1px;left:auto;right:6px;height:32px;padding:0 }
+  #fightScreen.pass17-pause>.game-help { padding-right:56px }
+}
+body.story55 #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:6px;left:auto;right:6px }
+
+/* Short landscape screens keep the two thumb pads outside the 16:9 lane.
+   Match the breakpoint in compactHudMediaReprise so the canvas draws its own HUD. */
+@media (orientation:landscape) and (max-height:560px) and (max-width:760px),
+       (orientation:landscape) and (max-height:560px) and (pointer:coarse) {
+  body:not(.story55) #fightScreen.pass17-pause {
+    --pad-width:clamp(99px,16vw,174px);
+    --reserve-strip:0px;
+    --edge:max(4px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --wing:calc(var(--pad-width) + var(--edge));
+  }
+  body.cqc-team-match:not(.story55) #fightScreen.pass17-pause { --reserve-strip:72px }
+  body:not(.story55) #fightScreen.pass17-pause>.hud-reprise,
+  body:not(.story55) #fightScreen.pass17-pause>.game-help { display:none }
+  body.cqc-team-match:not(.story55) #fightScreen.pass17-pause>.canvas-wrap,
+  body:not(.story55) #fightScreen.pass17-pause>.canvas-wrap {
+    inset:0 var(--wing) var(--reserve-strip)!important;
+    display:flex;align-items:center;justify-content:center;
+  }
+  body:not(.story55) #fightScreen.pass17-pause>.canvas-wrap canvas {
+    width:100%;height:100%;object-fit:contain;min-width:0;
+  }
+  body:not(.story55) #fightScreen.pass17-pause>#pauseBtn {
+    left:var(--edge);top:4px;bottom:auto;right:auto;padding:0;
+    height:clamp(30px,12svh,44px);width:calc(var(--pad-width) - 4px);color:#e7dfb8;
+  }
+  body:not(.story55) #touch45 {
+    position:absolute;display:grid;z-index:5;pointer-events:none;
+    inset:auto var(--edge) calc(var(--reserve-strip) + 4px);
+    height:min(55svh,calc(100% - var(--reserve-strip) - 60px),210px);
+    grid-template-columns:repeat(2,calc(var(--pad-width) / 2 - 4px)) 1fr repeat(2,calc(var(--pad-width) / 2 - 4px));
+    grid-template-rows:repeat(3,1fr);grid-auto-flow:column;
+    gap:4px;padding:0;background:transparent;
+  }
+  body:not(.story55) #touch45:before { content:"";grid-column:3;grid-row:1/4 }
+  #touch45 button {
+    pointer-events:auto;touch-action:none;user-select:none;min-width:0;
+    padding:0;background:#142b22;border:1px solid #536b51;color:#f0eddd;
+    font:800 clamp(8px,1.2vw,12px) ui-monospace,monospace;
+  }
+  #touch45 button:active { background:#456346;border-color:#e2d59a }
+  #touch45 button:nth-child(-n+4) { font-size:18px }
+  #touch45 [data-code="ArrowLeft"] { grid-area:2/1 }
+  #touch45 [data-code="ArrowRight"] { grid-area:2/2 }
+  #touch45 [data-code="ArrowUp"] { grid-area:1/1 }
+  #touch45 [data-code="ArrowDown"] { grid-area:1/2 }
+  #touch45 [data-code="Space"] { grid-area:3/1 }
+  #touch45 [data-code="ShiftRight"] { grid-area:3/2 }
+  body.cqc-team-match #fightScreen #teamHudP74 {
+    bottom:0;min-height:0;height:var(--reserve-strip);padding:3px var(--edge);gap:10px;
+  }
+  #fightScreen #teamHudP74 .cqc-team-side { grid-template-columns:1fr 1fr;gap:2px }
+  #fightScreen #teamHudP74 .cqc-team-copy { grid-column:1/-1 }
+  #fightScreen #teamHudP74 button { min-height:36px;padding:2px }
+}

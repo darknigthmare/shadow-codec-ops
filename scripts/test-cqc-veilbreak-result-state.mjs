@@ -82,3 +82,23 @@ test('free combat victory has no campaign continuation or progression side effec
  assert.equal(h.node('resultTitle').textContent,'Secteur sécurisé.');assert.equal(h.node('resultNext').hidden,true);
  assert.equal(h.profile.campaign,12);assert.equal(h.profile.bossrush,7);assert.equal(h.result().advanced,false);once(h);
 });
+
+test('both local sides get the right verdict, and no free result opens a nonexistent route',()=>{
+ for(const [winner,title] of [[0,'Victoire du joueur 1.'],[1,'Victoire du joueur 2.'],[-1,'Égalité.']]){
+  const h=harness('local',0,0);
+  h.deliver({winner,frames:360,mode:'local'});
+  assert.equal(h.node('resultTitle').textContent,title);
+  assert.match(h.node('resultText').textContent,/6 s$/);
+  assert.equal(h.node('resultNext').hidden,true);
+  h.node('resultNext').onclick();
+  assert.deepEqual(h.scope.next,[]);
+  assert.equal(h.profile.campaign,12);
+  assert.equal(h.profile.bossrush,7);
+ }
+ for(const [mode,winner] of [['cpu',0],['campaign',1],['bossrush',-1]]){
+  const h=harness(mode,0,0);
+  h.deliver({winner,frames:120,mode:'cpu'});
+  h.node('resultNext').onclick();
+  assert.deepEqual(h.scope.next,[]);
+ }
+});

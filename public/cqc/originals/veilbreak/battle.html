@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>VEILBREAK — Combat</title>
 <link rel="stylesheet" href="battle.css">
+<link rel="stylesheet" href="battle-compact.css">
 </head>
 <body>
 <main id="battleApp">
@@ -17,9 +18,9 @@
  <section id="arenaShell" aria-label="Aire de combat">
   <canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Combat en temps réel. Les commandes et les valeurs de vie sont disponibles autour de cette zone."></canvas>
   <div class="fighter-hud" id="fighterHUD" hidden>
-   <article class="fighter-panel" id="hud0"><div class="fighter-title"><span class="side-label">J1</span><strong data-name></strong><span data-wins></span></div><div class="life-track" role="meter" aria-label="Vie joueur 1" aria-valuemin="0" aria-valuemax="10000"><i data-life-bar></i></div><div class="resource-line"><span data-life></span><span data-resource></span></div><div class="meter-track"><i data-meter-bar></i></div><div class="tactical-line"><span data-meter></span><span data-guard></span></div><div class="reserve" data-reserve hidden><strong data-reserve-name></strong><span data-reserve-status></span></div></article>
+   <article class="fighter-panel" id="hud0"><img class="hud-portrait" alt="" hidden><div class="fighter-title"><span class="side-label">J1</span><strong data-name></strong><span data-wins></span></div><div class="life-track" role="meter" aria-label="Vie joueur 1" aria-valuemin="0" aria-valuemax="10000"><i data-life-bar></i></div><div class="resource-line"><span data-life></span><span data-resource></span></div><div class="meter-track"><i data-meter-bar></i></div><div class="tactical-line"><span data-meter></span><span data-guard></span></div><div class="reserve" data-reserve hidden><strong data-reserve-name></strong><span data-reserve-status></span></div></article>
    <div class="round-panel"><strong id="clock">99</strong><span id="roundLabel">MANCHE 1</span></div>
-   <article class="fighter-panel opponent" id="hud1"><div class="fighter-title"><span class="side-label">J2</span><strong data-name></strong><span data-wins></span></div><div class="life-track" role="meter" aria-label="Vie joueur 2" aria-valuemin="0" aria-valuemax="10000"><i data-life-bar></i></div><div class="resource-line"><span data-life></span><span data-resource></span></div><div class="meter-track"><i data-meter-bar></i></div><div class="tactical-line"><span data-meter></span><span data-guard></span></div><div class="reserve" data-reserve hidden><strong data-reserve-name></strong><span data-reserve-status></span></div></article>
+   <article class="fighter-panel opponent" id="hud1"><img class="hud-portrait" alt="" hidden><div class="fighter-title"><span class="side-label">J2</span><strong data-name></strong><span data-wins></span></div><div class="life-track" role="meter" aria-label="Vie joueur 2" aria-valuemin="0" aria-valuemax="10000"><i data-life-bar></i></div><div class="resource-line"><span data-life></span><span data-resource></span></div><div class="meter-track"><i data-meter-bar></i></div><div class="tactical-line"><span data-meter></span><span data-guard></span></div><div class="reserve" data-reserve hidden><strong data-reserve-name></strong><span data-reserve-status></span></div></article>
   </div>
   <div id="phaseNotice" class="phase-notice" hidden><strong id="phaseName"></strong><span id="phaseTell"></span><small id="phaseCounter"></small></div>
   <div id="centerNotice" class="center-notice" aria-live="polite">PRÉPARATION</div>
@@ -28,7 +29,7 @@
  <section class="combat-toolbar" aria-label="Commandes et état de combat">
   <div class="team-actions" id="teamActions" hidden><button data-action="tag" id="tagButton">RELAIS <kbd>B</kbd><span id="tagStatus">PRÊT</span></button><button data-action="assist" id="assistButton">ASSIST <kbd>V</kbd><span id="assistStatus">20 JAUGE</span></button></div>
   <p id="combatFeedback" aria-live="polite">Choisissez votre combattant dans le centre des opérations.</p>
-  <div class="utility-actions"><button id="helpButton" aria-label="Ouvrir les commandes">COMMANDES</button><button id="hitboxButton" aria-pressed="false">COLLISIONS</button><button id="exitButton">QUITTER</button></div>
+  <div class="utility-actions"><button id="soundButton" aria-label="Effets sonores" aria-pressed="false">SON</button><button id="helpButton" aria-label="Ouvrir les commandes">COMMANDES</button><button id="hitboxButton" aria-pressed="false">COLLISIONS</button><button id="exitButton">QUITTER</button></div>
  </section>
  <section id="trainingTools" class="training-tools" hidden aria-label="Réglages d'entraînement"><label>Cible <select id="dummySelect"><option value="idle">Immobile</option><option value="guard">Garde</option><option value="cpu">CPU</option></select></label><label><input id="freeResource" type="checkbox"> Ressource libre</label><label><input id="autoHeal" type="checkbox" checked> Soin automatique</label><button id="trainingReset">RÉINITIALISER</button><span>Jauge tactique libre · aucun résultat de campagne</span></section>
  <section id="touchControls" class="touch-controls" aria-label="Commandes tactiles">
@@ -39,13 +40,16 @@
   <section id="battleDialog" class="battle-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
    <span class="eyebrow" id="dialogEyebrow">VEILBREAK / OPERATIONS</span><h2 id="dialogTitle">Préparation du combat</h2><p id="dialogMessage">Chargement du contenu original…</p>
    <div id="helpContent" hidden><div class="control-columns"><div><h3>JOUEUR 1</h3><p><kbd>A</kbd> / <kbd>D</kbd> déplacement · <kbd>W</kbd> saut · <kbd>S</kbd> bas · <kbd>Q</kbd> garde · <kbd>Maj</kbd> esquive</p><p><kbd>J</kbd> léger · <kbd>K</kbd> lourd · <kbd>U</kbd> saisie · <kbd>I</kbd> spécial directionnel · <kbd>L</kbd> soutien · <kbd>O</kbd> super · <kbd>B</kbd> relais · <kbd>V</kbd> assist</p></div><div><h3>JOUEUR 2 · LOCAL</h3><p>Flèches pour se déplacer/sauter. Pavé numérique : <kbd>1</kbd> léger · <kbd>2</kbd> lourd · <kbd>3</kbd> saisie · <kbd>4</kbd> spécial · <kbd>5</kbd> soutien · <kbd>6</kbd> super · <kbd>0</kbd> garde · <kbd>.</kbd> esquive · <kbd>7</kbd> relais · <kbd>8</kbd> assist</p></div></div><p class="help-detail">Manette : stick ou croix pour le déplacement, A léger, B lourd, X spécial, Y saisie, LB garde, RB soutien, LT esquive, RT super, L3 relais et R3 assist. Bas + léger/lourd : attaque basse. Les variantes du spécial utilisent la direction relative à l'adversaire.</p><p class="help-detail">Relais : préparation vulnérable 0,5 s, récupération 6 s. Assist : coût 20 de jauge, récupération 10 s ; le partenaire peut subir des dégâts. Vie et munitions restent propres à chaque membre.</p><div id="moveList" class="move-list"></div><p class="art-note">Contenu original de fan · poses de base illustrées, déplacements et effets procéduraux. Les animations propres à chaque technique restent à produire.</p></div>
-   <div class="dialog-actions"><button id="resumeButton" class="primary-button">REPRENDRE</button><button id="retryButton">RECOMMENCER</button><button id="dialogExit">RETOUR AUX OPÉRATIONS</button></div>
+   <div class="dialog-actions"><button id="resumeButton" class="primary-button">REPRENDRE</button><button id="techniquesButton" hidden>TECHNIQUES</button><button id="retryButton">RECOMMENCER</button><button id="dialogExit">RETOUR AUX OPÉRATIONS</button></div>
   </section>
  </div>
  <div id="loadStatus" class="load-status" role="status"><span class="load-dot"></span><span id="loadText">CHARGEMENT DES DONNÉES</span></div>
 </main>
 <script src="../../src/cqc-p74-tag-team.js"></script>
 <script src="../../src/cqc-pass8-combat-engine.js"></script>
+<script src="battle-audio.js"></script>
+<script src="battle-fx.js"></script>
+<script src="stage-atmosphere.js"></script>
 <script src="battle.js"></script>
 </body>
 </html>

@@ -18,8 +18,27 @@
 <footer><a class="brand" href="../../index.html"><b>CQC</b><span>RETOUR AU<br>COMMANDEMENT →</span></a><p>VEILBREAK · Une histoire originale dans l’univers du projet.<br>Création de fans, sans statut officiel ni canonique.</p><button class="quiet" id="creditsButton">Crédits & état de production</button></footer>
 <dialog id="dossierDialog" class="dossier-dialog"><form method="dialog"><button class="dialog-close" aria-label="Fermer le dossier">×</button></form><div id="dossierContent"></div></dialog>
 <dialog id="storyDialog" class="story-dialog"><form method="dialog"><button class="dialog-close" aria-label="Fermer le récit">×</button></form><div id="storyContent"></div></dialog>
-<dialog id="setupDialog" class="setup-dialog"><form method="dialog"><button class="dialog-close" aria-label="Fermer la préparation">×</button></form><p class="eyebrow">RENCONTRE LIBRE</p><h2 id="setupTitle">Préparer le combat.</h2><label>ADVERSAIRE<select id="opponentSelect"></select></label><label>TERRAIN<select id="stageSelect"></select></label><label id="controlLabel">COMMANDE ADVERSE<select id="controlSelect"><option value="cpu">Intelligence artificielle</option><option value="local">Joueur 2 · même clavier</option></select></label><button class="primary" id="launchFree">Entrer sur le terrain →</button></dialog>
+<dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
+ <form method="dialog"><button class="dialog-close" aria-label="Fermer la préparation">×</button></form>
+ <p class="eyebrow">PORT NACRE / DÉPLOIEMENT</p><h2 id="setupTitle">Préparer le combat.</h2>
+ <div class="match-preview">
+  <img id="previewStage" class="match-stage" alt="">
+  <div class="match-side"><img id="previewLead" alt=""><strong id="leadName"></strong></div>
+  <div class="match-side rival"><img id="previewRival" alt=""><strong id="rivalName"></strong></div>
+  <div class="theatre">
+   <button id="prevStage" aria-label="Terrain précédent">‹</button>
+   <div aria-live="polite"><small id="previewAct"></small><strong id="previewLocation"></strong></div>
+   <button id="nextStage" aria-label="Terrain suivant">›</button>
+  </div>
+ </div>
+ <div class="match-options">
+  <label>ADVERSAIRE<select id="opponentSelect"></select></label>
+  <label>TERRAIN<select id="stageSelect"></select></label>
+  <label id="controlLabel">COMMANDE ADVERSE<select id="controlSelect"><option value="cpu">Intelligence artificielle</option><option value="local">Joueur 2 · même clavier</option></select></label>
+ </div>
+ <button class="primary" id="launchFree">Entrer sur le terrain →</button>
+</dialog>
 <dialog id="resultDialog" class="result-dialog"><p class="eyebrow" id="resultKicker">RAPPORT DE TERRAIN</p><h2 id="resultTitle"></h2><p id="resultText"></p><div class="result-actions"><button class="primary" id="resultNext">Continuer →</button><button class="outline" id="resultRetry">Rejouer</button><button class="quiet" id="resultBack">Retour au dossier</button></div></dialog>
-<section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><p class="eyebrow">LIAISON TACTIQUE</p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>
+<section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><img id="dispatchStage" alt=""><p class="eyebrow">LIAISON TACTIQUE</p><p id="dispatchNames"></p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>
 <script type="module" src="veilbreak.js"></script>
 </body></html>

@@ -30,7 +30,7 @@ function renderCatalog(){
  }).join('')+'</div>').join('');
  }else{
   const items=currentTab==='arsenal'?[...data.props,...data.projectiles]:data[currentTab];
-  c.innerHTML='<div class="roster-grid '+(currentTab==='arsenal'?'arsenal-grid':'')+'">'+items.map(x=>'<button class="roster-card" data-detail="'+escape(x.id)+'">'+(imageOf(x)?'<img src="'+escape(asset(imageOf(x)))+'" alt="'+escape(x.name)+'" loading="lazy" decoding="async" width="1024" height="1536">':'<div class="technical-art"><span>DOSSIER TECHNIQUE</span><small>Illustration non disponible</small></div>')+'<div><h3>'+escape(x.name)+'</h3><p>'+escape(textOf(x.role||x.function||x.combat?.role||x.category||x.type||'Équipement de terrain'))+'</p></div></button>').join('')+'</div>';
+  c.innerHTML='<div class="roster-grid '+(currentTab==='arsenal'?'arsenal-grid':'')+'">'+items.map(x=>'<button class="roster-card" data-detail="'+escape(x.id)+'">'+(imageOf(x)?'<img class="'+(x.portrait?'roster-portrait':'')+'" src="'+escape(asset(x.portrait||imageOf(x)))+'" alt="'+escape(x.name)+'" loading="lazy" decoding="async" width="1024" height="1536">':'<div class="technical-art"><span>DOSSIER TECHNIQUE</span><small>Illustration non disponible</small></div>')+'<div><h3>'+escape(x.name)+'</h3><p>'+escape(textOf(x.role||x.function||x.combat?.role||x.category||x.type||'Équipement de terrain'))+'</p></div></button>').join('')+'</div>';
  }
 }
 function showTab(name,focus=false){if(!['stages','fighters','enemies','bosses','arsenal'].includes(name))return;currentTab=name;document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();});renderCatalog();}
@@ -54,7 +54,7 @@ function details(id){
  body+='</div></div>';$('dossierContent').innerHTML=body;$('dossierDialog').showModal();
 }
 function showAbout(){
- $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Illustrations originales de base et décors composés. Les poses de combat complètes, les plans de parallaxe séparés, les voix et les musiques restent à produire.</li><li>Les récits sont présentés sous forme de scènes écrites. Les tenues alternatives et neutralisations décrites dans les dossiers ne sont pas toutes animées.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, prompts et empreintes conservés dans le dossier P74 du dépôt. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
+ $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Portraits de sélection, effets de combat et ambiances propres à chaque terrain. Les poses de combat complètes, les plans de parallaxe séparés, les voix et les musiques restent à produire.</li><li>Les récits sont présentés sous forme de scènes écrites. Les tenues alternatives et neutralisations décrites dans les dossiers ne sont pas toutes animées.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, références conservées dans le suivi du projet. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
 }
 function openStory(fighter,kind='intro',onDone=null){
  const scenes=fighter.story?.[kind];if(!Array.isArray(scenes)||!scenes.length){onDone?.();return;}
@@ -66,6 +66,7 @@ function renderStory(){
  $('storyNext').onclick=()=>{if(++storyIndex<storyScenes.length){renderStory();$('storyNext').focus();}else{const callback=storyDone;storyDone=null;profile(save,storyFighter.id)[storyKind==='ending'?'ending':'intro']=true;persist();$('storyDialog').close();callback?.();}};
 }
 function startRoute(mode,index){
+ if(!routes[mode])return;
  const p=profile(save,save.selected),max=routes[mode].length;
  if(index===undefined)index=p[mode];
  if(index>=max){if(mode==='campaign')openStory(selected(),'ending');else{showTab('bosses');$('archiveTitle').scrollIntoView();}return;}
@@ -73,12 +74,53 @@ function startRoute(mode,index){
  const begin=()=>launch(mode,index);
  if(mode==='campaign'&&index===0&&!p.intro)openStory(selected(),'intro',begin);else begin();
 }
+// Keep only the last requested illustration when advancing rapidly through sectors.
+function showArt(img,path){
+ const src=asset(path);
+ if(img.dataset.requested===src)return;
+ img.dataset.requested=src;
+ const candidate=new Image();
+ candidate.onload=()=>{
+  if(img.dataset.requested!==src)return;
+  img.src=src;
+  img.style.visibility='visible';
+ };
+ candidate.onerror=()=>{
+  if(img.dataset.requested!==src)return;
+  img.style.visibility='hidden';
+  img.removeAttribute('src');
+  delete img.dataset.requested;
+ };
+ candidate.src=src;
+}
+function previewMatch(){
+ const rival=all().find(f=>f.id===$('opponentSelect').value),lead=selected();
+ const stage=data.stages[$('stageSelect').selectedIndex];
+ const index=String($('stageSelect').selectedIndex+1).padStart(2,'0');
+ $('previewAct').textContent='ACTE '+stage.act+' / SECTEUR '+index;
+ $('previewLocation').textContent=stage.name;
+ showArt($('previewStage'),stage.backgroundAsset);
+ for(const [fighter,img,name] of [[lead,'previewLead','leadName'],[rival,'previewRival','rivalName']]){
+  $(name).textContent=fighter.name;
+  $(img).classList.toggle('unit',!fighter.portrait);
+  showArt($(img),fighter.portrait||fighter.sprite);
+ }
+}
+function cycleStage(step){
+ const menu=$('stageSelect');
+ menu.selectedIndex=(menu.selectedIndex+step+data.stages.length)%data.stages.length;
+ previewMatch();
+}
 function launch(mode,index=0,extra={}){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  active={token,mode,index,fighterId:save.selected,config,started:false,handled:false};
+ const stage=data.stages.find(s=>s.id===config.stageId);
+ showArt($('dispatchStage'),stage.backgroundAsset);
+ $('dispatchNames').textContent=selected().name+' / '+all().find(f=>f.id===config.opponentId).name;
+ $('battleLoading').querySelector('h2').textContent=stage.name;
  $('battleOverlay').hidden=false;$('battleLoading').hidden=false;document.body.style.overflow='hidden';
  $('battleFrame').src='battle.html?embedded=1';
- clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(active&&!active.started){$('battleLoading').querySelector('h2').textContent='Le terrain met du temps à répondre.';}},15000);
+ clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(active?.token===token&&!$('battleLoading').hidden){$('battleLoading').querySelector('h2').textContent='Le terrain met du temps à répondre.';}},15000);
 }
 function closeBattle(){
  clearTimeout(loadTimer);$('battleFrame').src='about:blank';$('battleOverlay').hidden=true;$('battleLoading').hidden=false;$('battleLoading').querySelector('h2').textContent='Entrée sur le terrain…';document.body.style.overflow='';active=null;$('continueCampaign').focus();
@@ -91,13 +133,21 @@ function onResult(result){
  $('resultTitle').textContent=done?(run.mode==='campaign'?'Le passage est ouvert.':'Les vingt verrous sont tombés.'):win?'Secteur sécurisé.':'Le contrat tient encore.';
  const e=route?.[run.index],opponent=all().find(f=>f.id===run.config.opponentId);
  $('resultText').textContent=(e?e.title+' · ':'')+(opponent?.name||'')+' — '+(advanced?'Progression enregistrée.':win&&route?'Rencontre rejouée ; progression conservée.':'Réorganise ton approche et reprends le combat.');
+ if(!route){
+  const local=run.mode==='local';
+  if(local){
+   $('resultKicker').textContent='VERSUS LOCAL';
+   $('resultTitle').textContent=result.winner<0?'Égalité.':'Victoire du joueur '+(result.winner+1)+'.';
+  }
+  $('resultText').textContent=(all().find(f=>f.id===run.fighterId)?.name||'J1')+' / '+(opponent?.name||'J2')+' · '+Math.round(result.frames/60)+' s';
+ }
  $('resultNext').hidden=!win||!route;$('resultNext').textContent=done?(run.mode==='campaign'?'Lire le dénouement →':'Retour aux cibles →'):'Rencontre suivante →';
  $('resultDialog').showModal();
 }
 function setup(mode){
  setupMode=mode;$('setupTitle').textContent=mode==='training'?'Terrain d’exercice.':'Préparer le combat.';
  $('opponentSelect').innerHTML='<optgroup label="Agents">'+data.fighters.map(option).join('')+'</optgroup><optgroup label="Unités ennemies">'+data.enemies.map(option).join('')+'</optgroup><optgroup label="Boss">'+data.bosses.map(option).join('')+'</optgroup>';
- $('opponentSelect').value=data.fighters.find(f=>f.id!==save.selected).id;$('stageSelect').innerHTML=data.stages.map(option).join('');$('controlLabel').hidden=mode==='training';$('setupDialog').showModal();
+ $('opponentSelect').value=data.fighters.find(f=>f.id!==save.selected).id;$('stageSelect').innerHTML=data.stages.map(option).join('');$('controlLabel').hidden=mode==='training';previewMatch();$('setupDialog').showModal();$('setupDialog').scrollTop=0;
 }
 function bind(){
  document.querySelectorAll('a.brand').forEach(a=>a.addEventListener('click',e=>{if(parent!==window){e.preventDefault();parent.postMessage({type:'cqc-admin-close'},location.origin);}}));
@@ -108,6 +158,10 @@ function bind(){
  $('continueCampaign').onclick=() =>startRoute('campaign');$('campaignMode').onclick=()=>startRoute('campaign');$('bossMode').onclick=()=>startRoute('bossrush');
  $('readStory').onclick=()=>openStory(selected());$('versusMode').onclick=()=>setup('cpu');$('trainingMode').onclick=()=>setup('training');
  $('aboutButton').onclick=showAbout;$('creditsButton').onclick=showAbout;
+ $('prevStage').onclick=()=>cycleStage(-1);
+ $('nextStage').onclick=()=>cycleStage(1);
+ $('stageSelect').onchange=previewMatch;
+ $('opponentSelect').onchange=previewMatch;
  $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
  $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index);}};
  $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){save.selected=s.dataset.select;$('dossierDialog').close();syncSelection();$('operation').scrollIntoView();}else if(st){$('dossierDialog').close();openStory(data.fighters.find(f=>f.id===st.dataset.story));}};
@@ -115,11 +169,24 @@ function bind(){
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
  $('resultRetry').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,stageId:r.config.stageId});};
- $('resultNext').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)startRoute(r.mode,r.index+1);};
+ $('resultNext').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1);};
  $('storyDialog').addEventListener('close',()=>{storyDone=null;});
  window.addEventListener('message',e=>{
   const frame=$('battleFrame').contentWindow;if(!active||e.source!==frame||e.origin!==location.origin)return;
-  if(e.data?.type==='vb-ready'&&!active.started){active.started=true;frame.postMessage({type:'vb-start',token:active.token,config:active.config},location.origin);$('battleLoading').hidden=true;clearTimeout(loadTimer);$('battleFrame').focus();}
+  if(e.data?.type==='vb-ready'&&!active.started){active.started=true;frame.postMessage({type:'vb-start',token:active.token,config:active.config},location.origin);}
+  else if(validMessage(e,frame,location.origin,active.token,'vb-painted')){
+   clearTimeout(loadTimer);
+   $('battleLoading').hidden=true;
+  }
+  else if(e.data?.type==='vb-load-error'&&(!active.started||e.data.token===active.token)){
+   clearTimeout(loadTimer);
+   if(active.started){
+    $('battleLoading').hidden=true;
+   }else{
+    $('battleLoading').querySelector('h2').textContent='Données du combat indisponibles.';
+    $('abortLoad').focus();
+   }
+  }
   else if(validMessage(e,frame,location.origin,active.token,'vb-result'))onResult(e.data.result);
   else if(validMessage(e,frame,location.origin,active.token,'vb-exit'))closeBattle();
  });

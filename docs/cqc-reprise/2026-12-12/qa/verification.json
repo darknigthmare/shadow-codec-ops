@@ -1,0 +1,82 @@
+{
+  "base": "6bf0ea5ad853b07d6b14e2f1a8777ed0d0f782ce",
+  "tests": {
+    "vitest": 725,
+    "cqc:costumes:check": 75,
+    "cqc:stages:check": 27,
+    "cqc:machines:check": 10,
+    "cqc:systems:check": 12,
+    "cqc:archives:check": 61,
+    "cqc:teams:check": 22,
+    "cqc:originals:check": 52,
+    "total": 984
+  },
+  "browserChecksSeparate": {
+    "portal": 14,
+    "protocolFixtures": 2,
+    "battleViewports": 5,
+    "versusLayouts": 8,
+    "flightEvents": 12,
+    "integratedLauncher": "shadow.json"
+  },
+  "build": {
+    "node": "v24.22.3",
+    "tsc": true,
+    "vite": true,
+    "pwaCheck": true,
+    "publicAssembly": "Immutable public/cqc/assets files linked locally, other public files copied before building with copyPublicDir and emptyOutDir disabled.",
+    "verifiedSourceAndDist": true,
+    "manifestSHA256": "e3e6c0b15a835fa1d8f59586ffd65faa422799f2ff57ab706649b36944da29fe"
+  },
+  "runtime": {
+    "retained": 3518,
+    "previous": 3518,
+    "files": 3542,
+    "lost": [],
+    "changed": [
+      "data/veilbreak-content.json",
+      "modules/arsenal-files-v044.html",
+      "modules/chronicles-v056.html",
+      "modules/core-v032.html",
+      "modules/episode-archives-v052.html",
+      "modules/support-network-v053.html",
+      "modules/unified-versus-v055.html",
+      "originals/veilbreak/battle.css",
+      "originals/veilbreak/battle.html",
+      "originals/veilbreak/battle.js",
+      "originals/veilbreak/index.html",
+      "originals/veilbreak/veilbreak.css",
+      "originals/veilbreak/veilbreak.js",
+      "src/cqc-pass17-pause.css",
+      "src/cqc-stage-layers.js"
+    ],
+    "added": [
+      "assets/train-20261212/container.png",
+      "assets/train-20261212/cutting.png",
+      "assets/train-20261212/fascia.png",
+      "assets/train-20261212/gantry.png",
+      "assets/train-20261212/skyline.png",
+      "assets/train-20261212/wagons.png",
+      "originals/veilbreak/assets/portraits/vb_blind_ledger.webp",
+      "originals/veilbreak/assets/portraits/vb_breakwater.webp",
+      "originals/veilbreak/assets/portraits/vb_latch.webp",
+      "originals/veilbreak/assets/portraits/vb_lockstep.webp",
+      "originals/veilbreak/assets/portraits/vb_morrow_6.webp",
+      "originals/veilbreak/assets/portraits/vb_pale_current.webp",
+      "originals/veilbreak/assets/portraits/vb_redline.webp",
+      "originals/veilbreak/assets/portraits/vb_rookglass.webp",
+      "originals/veilbreak/assets/portraits/vb_stillwell.webp",
+      "originals/veilbreak/assets/portraits/vb_switchback.webp",
+      "originals/veilbreak/assets/projectiles/vb_proj_drone_round.png",
+      "originals/veilbreak/assets/projectiles/vb_proj_pdw_round.png",
+      "originals/veilbreak/assets/projectiles/vb_proj_piledriver_round.png",
+      "originals/veilbreak/battle-audio.js",
+      "originals/veilbreak/battle-compact.css",
+      "originals/veilbreak/battle-fx.js",
+      "originals/veilbreak/stage-atmosphere.js",
+      "src/cqc-train-20261212.js"
+    ],
+    "totalBytes": 4463894367,
+    "external": 499
+  }
+}
