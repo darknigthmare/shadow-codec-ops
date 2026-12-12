@@ -101,6 +101,7 @@
     paint(ctx,far ? images.farShin : images.shin,shin);
     paint(ctx,far ? images.farThigh : images.thigh,thigh);
     paint(ctx,images.link,link(knee,hock,rocker,1774,331,346,430));
+    return knee;
   }
 
   function arm(ctx, images, core, far, rotation, close, slide, sway) {
@@ -160,12 +161,13 @@
     ctx.save();
     ctx.translate(.47*pose.width,0);
     ctx.scale(pose.height/1000,pose.height/1000);
-    leg(ctx,images,core,true,far,brace);
+    const frontKnee=leg(ctx,images,core,true,far,brace);
     paint(ctx,images.core,core);
     root.VeilbreakPanels?.surface(ctx,images.core,pose,core);
     arm(ctx,images,core,true,starboard,pinch - .17*prepare + .31*drive,slide, .058 + .10*gait + .13*prepare - .23*drive);
     leg(ctx,images,core,false,near,brace);
     arm(ctx,images,core,false,port,pinch + .11*prepare - .054*drive + .12*hit,slide, .088 - .066*gait - .1*prepare + .055*drive);
+    root.VeilbreakPanels?.marker?.(ctx,pose,frontKnee,32);
     const lamp = root.VeilbreakJoints?.lamp;
     if (lamp && !still) {
       const color = ['#ffb244','#ff922f','#ff6c22'][phase] || '#ffb244';

@@ -52,11 +52,11 @@ test('drawn phases follow the real light-action timeline, keep both soles stable
   assert.equal(batch.addedOutfitSheets,report.data.length);
   assert.equal(art.outfitPoseSheets,report.admitted);
   assert.equal(batch.currentNativeImages,batch.previousNativeImages+art.outfitPoseSheets);
-  assert.equal(art.total,batch.currentNativeImages+art.walkSheets+art.defenseSheets);
+  assert.equal(art.total,batch.currentNativeImages+art.walkSheets+art.defenseSheets+art.lowSheets);
 });
 
 test('each of the six giant covers has separate sounds for the break and landing',async()=>{
-  const audio=await proof('../surge/audio/plates/audit.json'),rigs=await proof('../surge/giants/report.json');
+  const audio=await proof('../riptide/audio/plates/audit.json'),rigs=await proof('../riptide/giants/report.json');
   assert.equal(audio.sourceSHA256,digest(await read(prefix+'battle-audio.js')));
   assert.deepEqual(audio.errors,[]);
   assert.equal(batch.giantPanels,6);

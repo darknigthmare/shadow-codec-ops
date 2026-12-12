@@ -106,6 +106,10 @@
               el('span',null,'Les coups bas fragilisent les appuis. Leur rupture ralentit la marche et la course de '+panels.penalty+' %.'),
               el('strong',null,'Débris'),
               el('span',null,'Gardez pour repousser une plaque en vol. Elle rebondit sans vous blesser.'));
+            const point=panels.weak;
+            if(point)plate.append(el('strong',null,point.label+' · +'+point.bonus+' %'),
+              el('span',null,'Après « '+point.action+' », '+(point.index?'frappez bas':'visez la coque')+
+                ' lorsque le losange apparaît. Le premier impact hors garde profite de l’ouverture.'));
             col.append(plate);
           }
           for(const [slot,m] of Object.entries(p.f.combat.moves)){

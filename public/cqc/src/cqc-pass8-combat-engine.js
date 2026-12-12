@@ -100,7 +100,11 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
  // statistics and round results all account for the same single impact.
  if(!blocking&&!throwing){
   const scale=spatial()?.contactScale?.(d,m);
-  if(scale!=null&&scale!==1)amount=Math.round(amount*scale);
+  if(scale!=null&&scale!==1){
+   // Integer percentages must round half damage up (390 × 115% = 448.5).
+   const percent=Math.round(scale*100);
+   amount=Math.round(percent/100===scale?amount*percent/100:amount*scale);
+  }
  }
  if(blocking){amount=Math.max(1,Math.round(amount*.12));d.guard=Math.max(0,d.guard-(m.damage||0)/36);d.blockstun=Math.min(20,6+Math.round((m.damage||0)/170));d.stats.blocked++;event(s,'block',d,{damage:amount,level:m.level,slot:m.slot});if(d.guard<=0){d.hit=28;d.blockstun=0;d.guard=35;d.block=false;event(s,'guardBreak',a);}}
  if(armor){amount=Math.round(amount*.35);buffHit(d,'armor');event(s,'armor',d);}

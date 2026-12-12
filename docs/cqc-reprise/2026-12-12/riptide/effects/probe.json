@@ -1,0 +1,6770 @@
+{
+  "moduleSHA256": "50c99a61505de44912e1e832afd72354526026c7c97a13e90aed47bf980933e6",
+  "chromium": "156.0.8078.79",
+  "pending": [],
+  "arena": [
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_latch.png",
+        "originals/veilbreak/assets/fighters/vb_breakwater.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_service_low.png",
+        "defense/vb_breakwater_service.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        536.2304
+      ],
+      "toe": [
+        683,
+        534,
+        560
+      ],
+      "leg": [
+        535,
+        558
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 188,
+      "overlapGuard": 409,
+      "peak": [
+        338,
+        1076
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          528.5504
+        ],
+        "overlapAttack": 203,
+        "overlapGuard": 515,
+        "peak": [
+          383,
+          1168
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          532,
+          552
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_latch_service"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_latch.png",
+        "originals/veilbreak/assets/fighters/vb_breakwater.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_service.png",
+        "low/vb_breakwater_service_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        529.3104
+      ],
+      "toe": [
+        588,
+        528,
+        549
+      ],
+      "leg": [
+        531,
+        553
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 230,
+      "overlapGuard": 408,
+      "peak": [
+        429,
+        891
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          521.6304
+        ],
+        "overlapAttack": 381,
+        "overlapGuard": 500,
+        "peak": [
+          639,
+          1069
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          514,
+          543
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_service"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_switchback.png",
+        "originals/veilbreak/assets/fighters/vb_pale_current.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_service_low.png",
+        "defense/vb_pale_current_service.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        546.1904
+      ],
+      "toe": [
+        678,
+        543,
+        560
+      ],
+      "leg": [
+        543,
+        556
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 205,
+      "overlapGuard": 99,
+      "peak": [
+        291,
+        375
+      ],
+      "ink": [
+        524,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          538.5104
+        ],
+        "overlapAttack": 228,
+        "overlapGuard": 138,
+        "peak": [
+          354,
+          525
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          537,
+          551
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_switchback_service"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_switchback.png",
+        "originals/veilbreak/assets/fighters/vb_pale_current.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_service.png",
+        "low/vb_pale_current_service_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        541.3104
+      ],
+      "toe": [
+        589,
+        542,
+        555
+      ],
+      "leg": [
+        542,
+        560
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 215,
+      "overlapGuard": 301,
+      "peak": [
+        354,
+        783
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          533.6304
+        ],
+        "overlapAttack": 254,
+        "overlapGuard": 405,
+        "peak": [
+          390,
+          951
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          531,
+          549
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_service"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_blind_ledger.png",
+        "originals/veilbreak/assets/fighters/vb_redline.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_service_low.png",
+        "defense/vb_redline_service.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        540.9904
+      ],
+      "toe": [
+        684,
+        540,
+        558
+      ],
+      "leg": [
+        542,
+        558
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 184,
+      "overlapGuard": 178,
+      "peak": [
+        315,
+        604
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          533.3104
+        ],
+        "overlapAttack": 279,
+        "overlapGuard": 280,
+        "peak": [
+          452,
+          725
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          526,
+          544
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_blind_ledger_service"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_blind_ledger.png",
+        "originals/veilbreak/assets/fighters/vb_redline.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_service.png",
+        "low/vb_redline_service_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        603,
+        469,
+        564
+      ],
+      "leg": [
+        551,
+        564
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 222,
+      "overlapGuard": 500,
+      "peak": [
+        417,
+        1037
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          548
+        ],
+        "overlapAttack": 211,
+        "overlapGuard": 500,
+        "peak": [
+          530,
+          1037
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          558
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_redline_service"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_stillwell.png",
+        "originals/veilbreak/assets/fighters/vb_rookglass.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_service_low.png",
+        "defense/vb_rookglass_service.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        543.5504
+      ],
+      "toe": [
+        689,
+        469,
+        559
+      ],
+      "leg": [
+        469,
+        561
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 323,
+      "overlapGuard": 168,
+      "peak": [
+        566,
+        619
+      ],
+      "ink": [
+        521,
+        565
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          535.8704
+        ],
+        "overlapAttack": 186,
+        "overlapGuard": 243,
+        "peak": [
+          436,
+          732
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          538
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_stillwell_service"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_stillwell.png",
+        "originals/veilbreak/assets/fighters/vb_rookglass.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_service.png",
+        "low/vb_rookglass_service_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        529.1904
+      ],
+      "toe": [
+        601,
+        525,
+        553
+      ],
+      "leg": [
+        525,
+        549
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 200,
+      "overlapGuard": 288,
+      "peak": [
+        343,
+        779
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          521.5104
+        ],
+        "overlapAttack": 119,
+        "overlapGuard": 422,
+        "peak": [
+          232,
+          923
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          475,
+          540
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_service"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_lockstep.png",
+        "originals/veilbreak/assets/fighters/vb_morrow_6.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_service_low.png",
+        "defense/vb_morrow_6_service.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        522.0704
+      ],
+      "toe": [
+        691,
+        521,
+        538
+      ],
+      "leg": [
+        524,
+        544
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 211,
+      "overlapGuard": 497,
+      "peak": [
+        404,
+        1096
+      ],
+      "ink": [
+        500,
+        543
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          514.3904
+        ],
+        "overlapAttack": 339,
+        "overlapGuard": 464,
+        "peak": [
+          531,
+          1139
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          508,
+          529
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_lockstep_service"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/fighters/vb_lockstep.png",
+        "originals/veilbreak/assets/fighters/vb_morrow_6.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_service.png",
+        "low/vb_morrow_6_service_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        528.9904
+      ],
+      "toe": [
+        570,
+        533,
+        547
+      ],
+      "leg": [
+        530,
+        551
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 225,
+      "overlapGuard": 460,
+      "peak": [
+        363,
+        1037
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          521.3104
+        ],
+        "overlapAttack": 375,
+        "overlapGuard": 515,
+        "peak": [
+          563,
+          1138
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          516,
+          541
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_morrow_6_service"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_extraction.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_extraction_low.png",
+        "defense/vb_breakwater_extraction.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        530.4304
+      ],
+      "toe": [
+        677,
+        525,
+        559
+      ],
+      "leg": [
+        525,
+        553
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 187,
+      "overlapGuard": 496,
+      "peak": [
+        365,
+        1137
+      ],
+      "ink": [
+        508,
+        552
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          522.7504
+        ],
+        "overlapAttack": 85,
+        "overlapGuard": 522,
+        "peak": [
+          333,
+          1193
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          532,
+          550
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_latch_extraction"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_extraction.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_extraction.png",
+        "low/vb_breakwater_extraction_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        527.4304
+      ],
+      "toe": [
+        577,
+        529,
+        549
+      ],
+      "leg": [
+        535,
+        563
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 138,
+      "overlapGuard": 452,
+      "peak": [
+        389,
+        958
+      ],
+      "ink": [
+        505,
+        549
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          519.7504
+        ],
+        "overlapAttack": 307,
+        "overlapGuard": 500,
+        "peak": [
+          610,
+          1103
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          518,
+          546
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_extraction"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_extraction.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_extraction_low.png",
+        "defense/vb_pale_current_extraction.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        541.1904
+      ],
+      "toe": [
+        678,
+        538,
+        561
+      ],
+      "leg": [
+        538,
+        554
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 171,
+      "overlapGuard": 179,
+      "peak": [
+        281,
+        633
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          533.5104
+        ],
+        "overlapAttack": 135,
+        "overlapGuard": 262,
+        "peak": [
+          283,
+          747
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          540,
+          554
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_switchback_extraction"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_extraction.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_extraction.png",
+        "low/vb_pale_current_extraction_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        545.3104
+      ],
+      "toe": [
+        589,
+        543,
+        556
+      ],
+      "leg": [
+        541,
+        557
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 263,
+      "overlapGuard": 164,
+      "peak": [
+        372,
+        535
+      ],
+      "ink": [
+        523,
+        566
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          537.6304
+        ],
+        "overlapAttack": 303,
+        "overlapGuard": 204,
+        "peak": [
+          396,
+          685
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          532,
+          549
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_extraction"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_redline_extraction.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_extraction_low.png",
+        "defense/vb_redline_extraction.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        537.7904
+      ],
+      "toe": [
+        688,
+        538,
+        552
+      ],
+      "leg": [
+        539,
+        554
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 208,
+      "overlapGuard": 221,
+      "peak": [
+        402,
+        705
+      ],
+      "ink": [
+        516,
+        559
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          530.1104
+        ],
+        "overlapAttack": 261,
+        "overlapGuard": 340,
+        "peak": [
+          461,
+          817
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          518,
+          538
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_extraction"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_redline_extraction.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_extraction.png",
+        "low/vb_redline_extraction_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        599,
+        543,
+        566
+      ],
+      "leg": [
+        546,
+        566
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 286,
+      "overlapGuard": 435,
+      "peak": [
+        519,
+        989
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          548
+        ],
+        "overlapAttack": 134,
+        "overlapGuard": 435,
+        "peak": [
+          417,
+          989
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          514,
+          545
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_redline_extraction"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_extraction.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_extraction_low.png",
+        "defense/vb_rookglass_extraction.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        544.5504
+      ],
+      "toe": [
+        690,
+        469,
+        561
+      ],
+      "leg": [
+        469,
+        562
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 346,
+      "overlapGuard": 130,
+      "peak": [
+        621,
+        494
+      ],
+      "ink": [
+        522,
+        566
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          536.8704
+        ],
+        "overlapAttack": 139,
+        "overlapGuard": 142,
+        "peak": [
+          411,
+          598
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          536
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_stillwell_extraction"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_extraction.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_extraction.png",
+        "low/vb_rookglass_extraction_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        536.2704
+      ],
+      "toe": [
+        593,
+        535,
+        555
+      ],
+      "leg": [
+        538,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 202,
+      "overlapGuard": 186,
+      "peak": [
+        317,
+        699
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          528.5904
+        ],
+        "overlapAttack": 203,
+        "overlapGuard": 263,
+        "peak": [
+          377,
+          778
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          494,
+          546
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_extraction"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_extraction.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_extraction_low.png",
+        "defense/vb_morrow_6_extraction.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        521.0704
+      ],
+      "toe": [
+        691,
+        520,
+        539
+      ],
+      "leg": [
+        524,
+        544
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 183,
+      "overlapGuard": 494,
+      "peak": [
+        351,
+        1074
+      ],
+      "ink": [
+        499,
+        542
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          513.3904
+        ],
+        "overlapAttack": 285,
+        "overlapGuard": 502,
+        "peak": [
+          428,
+          1164
+        ],
+        "bottom": 566,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          511,
+          529
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_lockstep_extraction"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_extraction.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_extraction.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_extraction.png",
+        "low/vb_morrow_6_extraction_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        536.9904
+      ],
+      "toe": [
+        570,
+        541,
+        555
+      ],
+      "leg": [
+        535,
+        560
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 278,
+      "overlapGuard": 190,
+      "peak": [
+        426,
+        705
+      ],
+      "ink": [
+        515,
+        558
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          529.3104
+        ],
+        "overlapAttack": 354,
+        "overlapGuard": 287,
+        "peak": [
+          568,
+          794
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          520,
+          541
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_morrow_6_extraction"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_breakwater_after_contract.webp"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_after_contract_low.png",
+        "defense/vb_breakwater_after_contract.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        530.7104
+      ],
+      "toe": [
+        681,
+        528,
+        558
+      ],
+      "leg": [
+        528,
+        554
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 162,
+      "overlapGuard": 504,
+      "peak": [
+        352,
+        1158
+      ],
+      "ink": [
+        509,
+        552
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          523.0304
+        ],
+        "overlapAttack": 95,
+        "overlapGuard": 507,
+        "peak": [
+          342,
+          1230
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          530,
+          551
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_latch_after_contract"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_breakwater_after_contract.webp"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_after_contract.png",
+        "low/vb_breakwater_after_contract_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        530.3104
+      ],
+      "toe": [
+        589,
+        529,
+        551
+      ],
+      "leg": [
+        533,
+        556
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 203,
+      "overlapGuard": 349,
+      "peak": [
+        420,
+        840
+      ],
+      "ink": [
+        508,
+        551
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          522.6304
+        ],
+        "overlapAttack": 317,
+        "overlapGuard": 481,
+        "peak": [
+          628,
+          974
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          519,
+          550
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_after_contract"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_pale_current_after_contract.webp"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_after_contract_low.png",
+        "defense/vb_pale_current_after_contract.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        538.1904
+      ],
+      "toe": [
+        678,
+        534,
+        563
+      ],
+      "leg": [
+        534,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 166,
+      "overlapGuard": 163,
+      "peak": [
+        322,
+        582
+      ],
+      "ink": [
+        516,
+        559
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          530.5104
+        ],
+        "overlapAttack": 87,
+        "overlapGuard": 233,
+        "peak": [
+          277,
+          689
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          539,
+          553
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_switchback_after_contract"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_pale_current_after_contract.webp"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_after_contract.png",
+        "low/vb_pale_current_after_contract_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        545.3104
+      ],
+      "toe": [
+        589,
+        544,
+        557
+      ],
+      "leg": [
+        542,
+        560
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 285,
+      "overlapGuard": 140,
+      "peak": [
+        396,
+        466
+      ],
+      "ink": [
+        523,
+        566
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          537.6304
+        ],
+        "overlapAttack": 354,
+        "overlapGuard": 195,
+        "peak": [
+          495,
+          637
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          477,
+          550
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_after_contract"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_redline_after_contract.webp"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_after_contract_low.png",
+        "defense/vb_redline_after_contract.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        541.7104
+      ],
+      "toe": [
+        680,
+        539,
+        555
+      ],
+      "leg": [
+        539,
+        555
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 207,
+      "overlapGuard": 334,
+      "peak": [
+        322,
+        839
+      ],
+      "ink": [
+        520,
+        563
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          534.0304
+        ],
+        "overlapAttack": 280,
+        "overlapGuard": 417,
+        "peak": [
+          467,
+          968
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          528,
+          550
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_after_contract"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_redline_after_contract.webp"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_after_contract.png",
+        "low/vb_redline_after_contract_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        545.2304
+      ],
+      "toe": [
+        597,
+        543,
+        559
+      ],
+      "leg": [
+        543,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 255,
+      "overlapGuard": 245,
+      "peak": [
+        475,
+        729
+      ],
+      "ink": [
+        523,
+        566
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          537.5504
+        ],
+        "overlapAttack": 385,
+        "overlapGuard": 256,
+        "peak": [
+          666,
+          817
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          470,
+          546
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_redline_after_contract"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_rookglass_after_contract.webp"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_after_contract_low.png",
+        "defense/vb_rookglass_after_contract.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        546.5504
+      ],
+      "toe": [
+        690,
+        475,
+        562
+      ],
+      "leg": [
+        473,
+        562
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 356,
+      "overlapGuard": 148,
+      "peak": [
+        585,
+        513
+      ],
+      "ink": [
+        524,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          538.8704
+        ],
+        "overlapAttack": 126,
+        "overlapGuard": 143,
+        "peak": [
+          386,
+          607
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          535
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_stillwell_after_contract"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_rookglass_after_contract.webp"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_after_contract.png",
+        "low/vb_rookglass_after_contract_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        537.2704
+      ],
+      "toe": [
+        593,
+        536,
+        553
+      ],
+      "leg": [
+        539,
+        558
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 179,
+      "overlapGuard": 193,
+      "peak": [
+        326,
+        684
+      ],
+      "ink": [
+        515,
+        558
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          529.5904
+        ],
+        "overlapAttack": 149,
+        "overlapGuard": 314,
+        "peak": [
+          284,
+          801
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          488,
+          548
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_after_contract"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_after_contract.webp"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_after_contract_low.png",
+        "defense/vb_morrow_6_after_contract.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        526.0704
+      ],
+      "toe": [
+        691,
+        525,
+        542
+      ],
+      "leg": [
+        527,
+        546
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 209,
+      "overlapGuard": 494,
+      "peak": [
+        371,
+        1076
+      ],
+      "ink": [
+        504,
+        547
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          518.3904
+        ],
+        "overlapAttack": 257,
+        "overlapGuard": 505,
+        "peak": [
+          425,
+          1184
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          517,
+          535
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_lockstep_after_contract"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_after_contract.webp",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_after_contract.webp"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_after_contract.png",
+        "low/vb_morrow_6_after_contract_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        534.9904
+      ],
+      "toe": [
+        571,
+        539,
+        552
+      ],
+      "leg": [
+        529,
+        557
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 294,
+      "overlapGuard": 328,
+      "peak": [
+        470,
+        866
+      ],
+      "ink": [
+        513,
+        556
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          527.3104
+        ],
+        "overlapAttack": 298,
+        "overlapGuard": 443,
+        "peak": [
+          535,
+          1011
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          514,
+          537
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_morrow_6_after_contract"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_gala.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_gala.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_gala_low.png",
+        "defense/vb_breakwater_gala.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        538.9904
+      ],
+      "toe": [
+        683,
+        537,
+        559
+      ],
+      "leg": [
+        537,
+        558
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 189,
+      "overlapGuard": 398,
+      "peak": [
+        329,
+        1009
+      ],
+      "ink": [
+        517,
+        560
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          531.3104
+        ],
+        "overlapAttack": 204,
+        "overlapGuard": 477,
+        "peak": [
+          357,
+          1092
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          478,
+          553
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_latch_gala"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_gala.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_gala.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_gala.png",
+        "low/vb_breakwater_gala_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        521.8704
+      ],
+      "toe": [
+        583,
+        522,
+        541
+      ],
+      "leg": [
+        524,
+        550
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 215,
+      "overlapGuard": 476,
+      "peak": [
+        446,
+        932
+      ],
+      "ink": [
+        500,
+        543
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          514.1904
+        ],
+        "overlapAttack": 374,
+        "overlapGuard": 493,
+        "peak": [
+          654,
+          1080
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          508,
+          536
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_gala"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_gala.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_gala.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_gala_low.png",
+        "defense/vb_pale_current_gala.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        539.1904
+      ],
+      "toe": [
+        678,
+        536,
+        553
+      ],
+      "leg": [
+        536,
+        549
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 211,
+      "overlapGuard": 164,
+      "peak": [
+        303,
+        594
+      ],
+      "ink": [
+        517,
+        560
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          531.5104
+        ],
+        "overlapAttack": 213,
+        "overlapGuard": 270,
+        "peak": [
+          343,
+          705
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          473,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_switchback_gala"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_gala.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_gala.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_gala.png",
+        "low/vb_pale_current_gala_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        536.3104
+      ],
+      "toe": [
+        589,
+        536,
+        551
+      ],
+      "leg": [
+        539,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 201,
+      "overlapGuard": 231,
+      "peak": [
+        333,
+        655
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          528.6304
+        ],
+        "overlapAttack": 215,
+        "overlapGuard": 364,
+        "peak": [
+          346,
+          754
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          477,
+          548
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_pale_current_gala"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_gala.png",
+        "originals/veilbreak/assets/costumes/vb_redline_gala.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_gala_low.png",
+        "defense/vb_redline_gala.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        531.0704
+      ],
+      "toe": [
+        692,
+        532,
+        550
+      ],
+      "leg": [
+        535,
+        554
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 186,
+      "overlapGuard": 369,
+      "peak": [
+        341,
+        874
+      ],
+      "ink": [
+        509,
+        552
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          523.3904
+        ],
+        "overlapAttack": 283,
+        "overlapGuard": 493,
+        "peak": [
+          368,
+          1047
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          519,
+          537
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_blind_ledger_gala"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_gala.png",
+        "originals/veilbreak/assets/costumes/vb_redline_gala.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_gala.png",
+        "low/vb_redline_gala_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        597,
+        542,
+        562
+      ],
+      "leg": [
+        542,
+        562
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 328,
+      "overlapGuard": 357,
+      "peak": [
+        536,
+        822
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          544.5504
+        ],
+        "overlapAttack": 237,
+        "overlapGuard": 363,
+        "peak": [
+          505,
+          881
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          483,
+          545
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_redline_gala"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_gala.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_gala.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_gala_low.png",
+        "defense/vb_rookglass_gala.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        540.9904
+      ],
+      "toe": [
+        683,
+        539,
+        556
+      ],
+      "leg": [
+        540,
+        556
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 229,
+      "overlapGuard": 148,
+      "peak": [
+        408,
+        590
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          533.3104
+        ],
+        "overlapAttack": 229,
+        "overlapGuard": 218,
+        "peak": [
+          440,
+          693
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          520,
+          547
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_stillwell_gala"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_gala.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_gala.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_gala.png",
+        "low/vb_rookglass_gala_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        532.2704
+      ],
+      "toe": [
+        593,
+        532,
+        553
+      ],
+      "leg": [
+        537,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 111,
+      "overlapGuard": 214,
+      "peak": [
+        278,
+        746
+      ],
+      "ink": [
+        510,
+        553
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          524.5904
+        ],
+        "overlapAttack": 129,
+        "overlapGuard": 301,
+        "peak": [
+          279,
+          801
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          480,
+          544
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_gala"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_gala.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_gala.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_gala_low.png",
+        "defense/vb_morrow_6_gala.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        517.0704
+      ],
+      "toe": [
+        692,
+        516,
+        536
+      ],
+      "leg": [
+        522,
+        544
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 164,
+      "overlapGuard": 478,
+      "peak": [
+        347,
+        1085
+      ],
+      "ink": [
+        495,
+        538
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          509.3904
+        ],
+        "overlapAttack": 302,
+        "overlapGuard": 487,
+        "peak": [
+          463,
+          1127
+        ],
+        "bottom": 562,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          508,
+          529
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_lockstep_gala"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_gala.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_gala.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_gala.png",
+        "low/vb_morrow_6_gala_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        540.9904
+      ],
+      "toe": [
+        570,
+        544,
+        557
+      ],
+      "leg": [
+        535,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 239,
+      "overlapGuard": 334,
+      "peak": [
+        395,
+        900
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          533.3104
+        ],
+        "overlapAttack": 321,
+        "overlapGuard": 423,
+        "peak": [
+          576,
+          984
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          520,
+          543
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_morrow_6_gala"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_chassis.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_chassis_low.png",
+        "defense/vb_breakwater_chassis.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        534.7104
+      ],
+      "toe": [
+        681,
+        532,
+        550
+      ],
+      "leg": [
+        532,
+        550
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 224,
+      "overlapGuard": 434,
+      "peak": [
+        362,
+        1094
+      ],
+      "ink": [
+        513,
+        556
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          527.0304
+        ],
+        "overlapAttack": 181,
+        "overlapGuard": 495,
+        "peak": [
+          363,
+          1172
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          531,
+          549
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_latch_chassis"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_chassis.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_chassis.png",
+        "low/vb_breakwater_chassis_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        522.3104
+      ],
+      "toe": [
+        588,
+        518,
+        542
+      ],
+      "leg": [
+        520,
+        544
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 283,
+      "overlapGuard": 525,
+      "peak": [
+        541,
+        1150
+      ],
+      "ink": [
+        500,
+        543
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          514.6304
+        ],
+        "overlapAttack": 426,
+        "overlapGuard": 527,
+        "peak": [
+          738,
+          1221
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          504,
+          536
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_breakwater_chassis"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_chassis.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_chassis_low.png",
+        "defense/vb_pale_current_chassis.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        534.1904
+      ],
+      "toe": [
+        678,
+        530,
+        560
+      ],
+      "leg": [
+        530,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 178,
+      "overlapGuard": 357,
+      "peak": [
+        349,
+        893
+      ],
+      "ink": [
+        512,
+        555
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          526.5104
+        ],
+        "overlapAttack": 61,
+        "overlapGuard": 475,
+        "peak": [
+          253,
+          1043
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          538,
+          551
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_switchback_chassis"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_chassis.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_chassis.png",
+        "low/vb_pale_current_chassis_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        540.3104
+      ],
+      "toe": [
+        589,
+        541,
+        553
+      ],
+      "leg": [
+        540,
+        556
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 211,
+      "overlapGuard": 218,
+      "peak": [
+        338,
+        703
+      ],
+      "ink": [
+        518,
+        561
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          532.6304
+        ],
+        "overlapAttack": 230,
+        "overlapGuard": 340,
+        "peak": [
+          328,
+          870
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_chassis"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_redline_chassis.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_chassis_low.png",
+        "defense/vb_redline_chassis.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        535.5504
+      ],
+      "toe": [
+        689,
+        536,
+        548
+      ],
+      "leg": [
+        536,
+        551
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 214,
+      "overlapGuard": 329,
+      "peak": [
+        367,
+        814
+      ],
+      "ink": [
+        513,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          527.8704
+        ],
+        "overlapAttack": 308,
+        "overlapGuard": 459,
+        "peak": [
+          515,
+          990
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          517,
+          537
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_chassis"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_redline_chassis.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_chassis.png",
+        "low/vb_redline_chassis_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        605,
+        541,
+        557
+      ],
+      "leg": [
+        543,
+        554
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 221,
+      "overlapGuard": 511,
+      "peak": [
+        317,
+        1073
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          540.4704
+        ],
+        "overlapAttack": 349,
+        "overlapGuard": 518,
+        "peak": [
+          621,
+          1178
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          526,
+          561
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_redline_chassis"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_chassis.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_chassis_low.png",
+        "defense/vb_rookglass_chassis.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        540.5504
+      ],
+      "toe": [
+        690,
+        539,
+        557
+      ],
+      "leg": [
+        541,
+        557
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 260,
+      "overlapGuard": 230,
+      "peak": [
+        521,
+        747
+      ],
+      "ink": [
+        518,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          532.8704
+        ],
+        "overlapAttack": 244,
+        "overlapGuard": 298,
+        "peak": [
+          452,
+          812
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_stillwell_chassis"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_chassis.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_chassis.png",
+        "low/vb_rookglass_chassis_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        535.2704
+      ],
+      "toe": [
+        593,
+        534,
+        551
+      ],
+      "leg": [
+        536,
+        552
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 217,
+      "overlapGuard": 234,
+      "peak": [
+        382,
+        751
+      ],
+      "ink": [
+        513,
+        556
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          527.5904
+        ],
+        "overlapAttack": 205,
+        "overlapGuard": 259,
+        "peak": [
+          335,
+          771
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          529,
+          543
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_chassis"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_chassis.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_chassis_low.png",
+        "defense/vb_morrow_6_chassis.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        529.0704
+      ],
+      "toe": [
+        692,
+        530,
+        543
+      ],
+      "leg": [
+        530,
+        546
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 211,
+      "overlapGuard": 424,
+      "peak": [
+        370,
+        990
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          521.3904
+        ],
+        "overlapAttack": 325,
+        "overlapGuard": 497,
+        "peak": [
+          515,
+          1059
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          513,
+          533
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_lockstep_chassis"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_chassis.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_chassis.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_chassis.png",
+        "low/vb_morrow_6_chassis_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        528.9904
+      ],
+      "toe": [
+        570,
+        533,
+        548
+      ],
+      "leg": [
+        528,
+        554
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 274,
+      "overlapGuard": 412,
+      "peak": [
+        411,
+        979
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          521.3104
+        ],
+        "overlapAttack": 378,
+        "overlapGuard": 503,
+        "peak": [
+          647,
+          1100
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          511,
+          536
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_morrow_6_chassis"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_retro.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_retro.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_retro_low.png",
+        "defense/vb_breakwater_retro.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        528.9904
+      ],
+      "toe": [
+        683,
+        527,
+        552
+      ],
+      "leg": [
+        527,
+        551
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 168,
+      "overlapGuard": 504,
+      "peak": [
+        322,
+        1144
+      ],
+      "ink": [
+        507,
+        550
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          521.3104
+        ],
+        "overlapAttack": 148,
+        "overlapGuard": 525,
+        "peak": [
+          364,
+          1191
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          472,
+          547
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_latch_retro"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_retro.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_retro.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_retro.png",
+        "low/vb_breakwater_retro_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        518.3104
+      ],
+      "toe": [
+        588,
+        515,
+        535
+      ],
+      "leg": [
+        518,
+        541
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 251,
+      "overlapGuard": 510,
+      "peak": [
+        469,
+        1187
+      ],
+      "ink": [
+        496,
+        539
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          510.6304
+        ],
+        "overlapAttack": 377,
+        "overlapGuard": 524,
+        "peak": [
+          663,
+          1223
+        ],
+        "bottom": 563,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          504,
+          532
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_breakwater_retro"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_retro.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_retro.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_retro_low.png",
+        "defense/vb_pale_current_retro.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        536.1904
+      ],
+      "toe": [
+        678,
+        532,
+        560
+      ],
+      "leg": [
+        532,
+        555
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 200,
+      "overlapGuard": 259,
+      "peak": [
+        334,
+        770
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          528.5104
+        ],
+        "overlapAttack": 149,
+        "overlapGuard": 371,
+        "peak": [
+          328,
+          883
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          535,
+          552
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_switchback_retro"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_retro.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_retro.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_retro.png",
+        "low/vb_pale_current_retro_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        539.3104
+      ],
+      "toe": [
+        589,
+        538,
+        552
+      ],
+      "leg": [
+        539,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 231,
+      "overlapGuard": 224,
+      "peak": [
+        375,
+        724
+      ],
+      "ink": [
+        517,
+        560
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          531.6304
+        ],
+        "overlapAttack": 253,
+        "overlapGuard": 328,
+        "peak": [
+          400,
+          836
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          529,
+          547
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_pale_current_retro"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_retro.png",
+        "originals/veilbreak/assets/costumes/vb_redline_retro.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_retro_low.png",
+        "defense/vb_redline_retro.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        538.8304
+      ],
+      "toe": [
+        692,
+        538,
+        553
+      ],
+      "leg": [
+        538,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 262,
+      "overlapGuard": 204,
+      "peak": [
+        489,
+        677
+      ],
+      "ink": [
+        517,
+        560
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          531.1504
+        ],
+        "overlapAttack": 294,
+        "overlapGuard": 314,
+        "peak": [
+          545,
+          774
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          516,
+          539
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_retro"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_retro.png",
+        "originals/veilbreak/assets/costumes/vb_redline_retro.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_retro.png",
+        "low/vb_redline_retro_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        597,
+        540,
+        562
+      ],
+      "leg": [
+        541,
+        562
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 333,
+      "overlapGuard": 512,
+      "peak": [
+        556,
+        1081
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          545.5504
+        ],
+        "overlapAttack": 168,
+        "overlapGuard": 525,
+        "peak": [
+          459,
+          1119
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          542
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_redline_retro"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_retro.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_retro.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_retro_low.png",
+        "defense/vb_rookglass_retro.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        548
+      ],
+      "toe": [
+        689,
+        545,
+        562
+      ],
+      "leg": [
+        540,
+        564
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 343,
+      "overlapGuard": 233,
+      "peak": [
+        609,
+        708
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          540.8704
+        ],
+        "overlapAttack": 153,
+        "overlapGuard": 290,
+        "peak": [
+          445,
+          812
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          538
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_stillwell_retro"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_retro.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_retro.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_retro.png",
+        "low/vb_rookglass_retro_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        533.2704
+      ],
+      "toe": [
+        593,
+        531,
+        557
+      ],
+      "leg": [
+        536,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 159,
+      "overlapGuard": 405,
+      "peak": [
+        337,
+        998
+      ],
+      "ink": [
+        511,
+        554
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          525.5904
+        ],
+        "overlapAttack": 131,
+        "overlapGuard": 482,
+        "peak": [
+          313,
+          1112
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          476,
+          548
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_retro"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_retro.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_retro.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_retro_low.png",
+        "defense/vb_morrow_6_retro.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        511.0704
+      ],
+      "toe": [
+        692,
+        510,
+        531
+      ],
+      "leg": [
+        514,
+        536
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 212,
+      "overlapGuard": 498,
+      "peak": [
+        437,
+        1134
+      ],
+      "ink": [
+        489,
+        532
+      ],
+      "bottom": 564,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          503.3904
+        ],
+        "overlapAttack": 338,
+        "overlapGuard": 484,
+        "peak": [
+          550,
+          1095
+        ],
+        "bottom": 556,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          498,
+          522
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_lockstep_retro"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_retro.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_retro.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_retro.png",
+        "low/vb_morrow_6_retro_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        536.9904
+      ],
+      "toe": [
+        570,
+        537,
+        552
+      ],
+      "leg": [
+        526,
+        549
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 223,
+      "overlapGuard": 414,
+      "peak": [
+        455,
+        1028
+      ],
+      "ink": [
+        515,
+        558
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          529.3104
+        ],
+        "overlapAttack": 293,
+        "overlapGuard": 504,
+        "peak": [
+          531,
+          1143
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          510,
+          535
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_morrow_6_retro"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_derive.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_derive.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_derive_low.png",
+        "defense/vb_breakwater_derive.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        538.6304
+      ],
+      "toe": [
+        672,
+        535,
+        557
+      ],
+      "leg": [
+        535,
+        547
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 181,
+      "overlapGuard": 468,
+      "peak": [
+        215,
+        1152
+      ],
+      "ink": [
+        516,
+        560
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          530.9504
+        ],
+        "overlapAttack": 191,
+        "overlapGuard": 518,
+        "peak": [
+          321,
+          1243
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          536,
+          551
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_latch_derive"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_derive.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_derive.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_derive.png",
+        "low/vb_breakwater_derive_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        536.3104
+      ],
+      "toe": [
+        588,
+        534,
+        554
+      ],
+      "leg": [
+        537,
+        558
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 230,
+      "overlapGuard": 438,
+      "peak": [
+        452,
+        957
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          528.6304
+        ],
+        "overlapAttack": 436,
+        "overlapGuard": 499,
+        "peak": [
+          730,
+          1114
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          516,
+          548
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_derive"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_derive.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_derive.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_derive_low.png",
+        "defense/vb_pale_current_derive.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        518.9104
+      ],
+      "toe": [
+        676,
+        513,
+        545
+      ],
+      "leg": [
+        513,
+        537
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 207,
+      "overlapGuard": 493,
+      "peak": [
+        345,
+        1018
+      ],
+      "ink": [
+        497,
+        540
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          511.2304
+        ],
+        "overlapAttack": 57,
+        "overlapGuard": 497,
+        "peak": [
+          281,
+          1147
+        ],
+        "bottom": 564,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          523,
+          537
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_switchback_derive"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_derive.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_derive.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_derive.png",
+        "low/vb_pale_current_derive_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        544.3104
+      ],
+      "toe": [
+        589,
+        544,
+        556
+      ],
+      "leg": [
+        543,
+        559
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 239,
+      "overlapGuard": 139,
+      "peak": [
+        341,
+        496
+      ],
+      "ink": [
+        522,
+        565
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          536.6304
+        ],
+        "overlapAttack": 275,
+        "overlapGuard": 179,
+        "peak": [
+          403,
+          646
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          486,
+          551
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_derive"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_derive.png",
+        "originals/veilbreak/assets/costumes/vb_redline_derive.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_derive_low.png",
+        "defense/vb_redline_derive.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        527.0304
+      ],
+      "toe": [
+        688,
+        526,
+        543
+      ],
+      "leg": [
+        529,
+        547
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 193,
+      "overlapGuard": 444,
+      "peak": [
+        354,
+        984
+      ],
+      "ink": [
+        505,
+        548
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          519.3504
+        ],
+        "overlapAttack": 290,
+        "overlapGuard": 495,
+        "peak": [
+          466,
+          1095
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          513,
+          531
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_derive"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_derive.png",
+        "originals/veilbreak/assets/costumes/vb_redline_derive.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_derive.png",
+        "low/vb_redline_derive_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        601,
+        475,
+        562
+      ],
+      "leg": [
+        479,
+        562
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 307,
+      "overlapGuard": 455,
+      "peak": [
+        497,
+        1050
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          545.7504
+        ],
+        "overlapAttack": 239,
+        "overlapGuard": 477,
+        "peak": [
+          521,
+          1097
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          554
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_redline_derive"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_derive.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_derive.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_derive_low.png",
+        "defense/vb_rookglass_derive.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        545.5504
+      ],
+      "toe": [
+        689,
+        470,
+        559
+      ],
+      "leg": [
+        469,
+        560
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 320,
+      "overlapGuard": 359,
+      "peak": [
+        539,
+        884
+      ],
+      "ink": [
+        523,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          537.8704
+        ],
+        "overlapAttack": 153,
+        "overlapGuard": 398,
+        "peak": [
+          398,
+          992
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          536
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_stillwell_derive"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_derive.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_derive.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_derive.png",
+        "low/vb_rookglass_derive_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        536.2704
+      ],
+      "toe": [
+        593,
+        535,
+        553
+      ],
+      "leg": [
+        539,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 171,
+      "overlapGuard": 501,
+      "peak": [
+        302,
+        1193
+      ],
+      "ink": [
+        514,
+        557
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          528.5904
+        ],
+        "overlapAttack": 192,
+        "overlapGuard": 515,
+        "peak": [
+          378,
+          1204
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          489,
+          545
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_rookglass_derive"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_derive.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_derive.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_derive_low.png",
+        "defense/vb_morrow_6_derive.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        540.3504
+      ],
+      "toe": [
+        694,
+        541,
+        554
+      ],
+      "leg": [
+        537,
+        556
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 277,
+      "overlapGuard": 329,
+      "peak": [
+        465,
+        874
+      ],
+      "ink": [
+        518,
+        561
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          532.6704
+        ],
+        "overlapAttack": 281,
+        "overlapGuard": 372,
+        "peak": [
+          519,
+          940
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          518,
+          540
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_lockstep_derive"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_derive.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_derive.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_derive.png",
+        "low/vb_morrow_6_derive_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        523.9904
+      ],
+      "toe": [
+        570,
+        528,
+        542
+      ],
+      "leg": [
+        522,
+        550
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 264,
+      "overlapGuard": 503,
+      "peak": [
+        408,
+        1142
+      ],
+      "ink": [
+        502,
+        545
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          516.3104
+        ],
+        "overlapAttack": 354,
+        "overlapGuard": 524,
+        "peak": [
+          596,
+          1201
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          505,
+          529
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_morrow_6_derive"
+    },
+    {
+      "fighter": "vb_latch",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_breakwater",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_revenant.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_latch_revenant_low.png",
+        "defense/vb_breakwater_revenant.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        529.7104
+      ],
+      "toe": [
+        680,
+        526,
+        552
+      ],
+      "leg": [
+        526,
+        545
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 187,
+      "overlapGuard": 422,
+      "peak": [
+        343,
+        1009
+      ],
+      "ink": [
+        508,
+        551
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          522.0304
+        ],
+        "overlapAttack": 101,
+        "overlapGuard": 493,
+        "peak": [
+          330,
+          1106
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          530,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_latch_revenant"
+    },
+    {
+      "fighter": "vb_breakwater",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_latch",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_latch_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_breakwater_revenant.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_latch_revenant.png",
+        "low/vb_breakwater_revenant_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        17,
+        17
+      ],
+      "anchor": [
+        608.54,
+        520.4304
+      ],
+      "toe": [
+        577,
+        522,
+        542
+      ],
+      "leg": [
+        525,
+        553
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 192,
+      "overlapGuard": 500,
+      "peak": [
+        466,
+        1090
+      ],
+      "ink": [
+        498,
+        542
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          512.7504
+        ],
+        "overlapAttack": 392,
+        "overlapGuard": 506,
+        "peak": [
+          742,
+          1177
+        ],
+        "bottom": 566,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          506,
+          537
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_breakwater_revenant"
+    },
+    {
+      "fighter": "vb_switchback",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_pale_current",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_revenant.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_switchback_revenant_low.png",
+        "defense/vb_pale_current_revenant.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        11,
+        11
+      ],
+      "anchor": [
+        671.46,
+        535.1904
+      ],
+      "toe": [
+        678,
+        530,
+        561
+      ],
+      "leg": [
+        530,
+        556
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 198,
+      "overlapGuard": 203,
+      "peak": [
+        354,
+        649
+      ],
+      "ink": [
+        513,
+        556
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          527.5104
+        ],
+        "overlapAttack": 88,
+        "overlapGuard": 321,
+        "peak": [
+          372,
+          741
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          537,
+          551
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_switchback_revenant"
+    },
+    {
+      "fighter": "vb_pale_current",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_switchback",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_switchback_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_pale_current_revenant.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_switchback_revenant.png",
+        "low/vb_pale_current_revenant_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        535.3104
+      ],
+      "toe": [
+        589,
+        535,
+        551
+      ],
+      "leg": [
+        538,
+        559
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 204,
+      "overlapGuard": 276,
+      "peak": [
+        358,
+        747
+      ],
+      "ink": [
+        513,
+        556
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          527.6304
+        ],
+        "overlapAttack": 223,
+        "overlapGuard": 409,
+        "peak": [
+          383,
+          883
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          528,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_pale_current_revenant"
+    },
+    {
+      "fighter": "vb_blind_ledger",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_redline",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_redline_revenant.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_blind_ledger_revenant_low.png",
+        "defense/vb_redline_revenant.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        545.7104
+      ],
+      "toe": [
+        680,
+        543,
+        558
+      ],
+      "leg": [
+        543,
+        557
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 203,
+      "overlapGuard": 173,
+      "peak": [
+        292,
+        606
+      ],
+      "ink": [
+        524,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          538.0304
+        ],
+        "overlapAttack": 283,
+        "overlapGuard": 224,
+        "peak": [
+          476,
+          726
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          533,
+          556
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_blind_ledger_revenant"
+    },
+    {
+      "fighter": "vb_redline",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_blind_ledger",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_blind_ledger_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_redline_revenant.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_blind_ledger_revenant.png",
+        "low/vb_redline_revenant_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        548
+      ],
+      "toe": [
+        600,
+        469,
+        561
+      ],
+      "leg": [
+        543,
+        561
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 304,
+      "overlapGuard": 455,
+      "peak": [
+        501,
+        1056
+      ],
+      "ink": [
+        526,
+        567
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          545.2704
+        ],
+        "overlapAttack": 160,
+        "overlapGuard": 485,
+        "peak": [
+          459,
+          1115
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          543
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_redline_revenant"
+    },
+    {
+      "fighter": "vb_stillwell",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_rookglass",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_revenant.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_stillwell_revenant_low.png",
+        "defense/vb_rookglass_revenant.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        671.46,
+        542.5504
+      ],
+      "toe": [
+        690,
+        542,
+        558
+      ],
+      "leg": [
+        542,
+        560
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 259,
+      "overlapGuard": 145,
+      "peak": [
+        516,
+        524
+      ],
+      "ink": [
+        520,
+        564
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          534.8704
+        ],
+        "overlapAttack": 224,
+        "overlapGuard": 197,
+        "peak": [
+          469,
+          645
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          469,
+          547
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_stillwell_revenant"
+    },
+    {
+      "fighter": "vb_rookglass",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_stillwell",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_stillwell_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_rookglass_revenant.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_stillwell_revenant.png",
+        "low/vb_rookglass_revenant_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        12,
+        12
+      ],
+      "anchor": [
+        608.54,
+        541.2704
+      ],
+      "toe": [
+        593,
+        540,
+        560
+      ],
+      "leg": [
+        542,
+        562
+      ],
+      "knee": [
+        469,
+        566
+      ],
+      "overlapAttack": 203,
+      "overlapGuard": 143,
+      "peak": [
+        322,
+        612
+      ],
+      "ink": [
+        519,
+        562
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          533.5904
+        ],
+        "overlapAttack": 230,
+        "overlapGuard": 191,
+        "peak": [
+          352,
+          694
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          533,
+          550
+        ],
+        "knee": [
+          469,
+          566
+        ]
+      },
+      "id": "vb_rookglass_revenant"
+    },
+    {
+      "fighter": "vb_lockstep",
+      "side": 0,
+      "distance": 130,
+      "rival": "vb_morrow_6",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_revenant.png"
+      ],
+      "poses": [
+        "low-active",
+        "low-guard"
+      ],
+      "source": [
+        "low/vb_lockstep_revenant_low.png",
+        "defense/vb_morrow_6_revenant.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        14,
+        14
+      ],
+      "anchor": [
+        671.46,
+        525.0704
+      ],
+      "toe": [
+        691,
+        523,
+        550
+      ],
+      "leg": [
+        530,
+        553
+      ],
+      "knee": [
+        469,
+        565
+      ],
+      "overlapAttack": 171,
+      "overlapGuard": 388,
+      "peak": [
+        380,
+        863
+      ],
+      "ink": [
+        503,
+        546
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          655.46,
+          517.3904
+        ],
+        "overlapAttack": 347,
+        "overlapGuard": 456,
+        "peak": [
+          583,
+          1012
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          514,
+          536
+        ],
+        "knee": [
+          469,
+          565
+        ]
+      },
+      "id": "vb_lockstep_revenant"
+    },
+    {
+      "fighter": "vb_morrow_6",
+      "side": 1,
+      "distance": 130,
+      "rival": "vb_lockstep",
+      "sprites": [
+        "originals/veilbreak/assets/costumes/vb_lockstep_revenant.png",
+        "originals/veilbreak/assets/costumes/vb_morrow_6_revenant.png"
+      ],
+      "poses": [
+        "low-guard",
+        "low-active"
+      ],
+      "source": [
+        "defense/vb_lockstep_revenant.png",
+        "low/vb_morrow_6_revenant_low.png"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "initialPose": [
+        "low",
+        13,
+        13
+      ],
+      "anchor": [
+        608.54,
+        539.9904
+      ],
+      "toe": [
+        570,
+        542,
+        557
+      ],
+      "leg": [
+        534,
+        558
+      ],
+      "knee": [
+        469,
+        567
+      ],
+      "overlapAttack": 294,
+      "overlapGuard": 241,
+      "peak": [
+        484,
+        756
+      ],
+      "ink": [
+        518,
+        561
+      ],
+      "bottom": 567,
+      "ground": 568,
+      "near": {
+        "anchor": [
+          624.54,
+          532.3104
+        ],
+        "overlapAttack": 344,
+        "overlapGuard": 351,
+        "peak": [
+          591,
+          878
+        ],
+        "bottom": 567,
+        "events": [
+          "activate",
+          "block",
+          "damage"
+        ],
+        "leg": [
+          514,
+          544
+        ],
+        "knee": [
+          469,
+          567
+        ]
+      },
+      "id": "vb_morrow_6_revenant"
+    }
+  ],
+  "slides": [
+    {
+      "id": "vb_switchback_service",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_extraction",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_after_contract",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_gala",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_chassis",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_retro",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_derive",
+      "phase": "specialDown-active",
+      "contacts": 0
+    },
+    {
+      "id": "vb_switchback_revenant",
+      "phase": "specialDown-active",
+      "contacts": 0
+    }
+  ],
+  "errors": []
+}

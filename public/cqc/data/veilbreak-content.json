@@ -26394,11 +26394,11 @@
     "canonicalFidelity": "not_applicable_original_content",
     "visualCoherenceReview": "Base-pose and composite-background galleries reviewed; no main cropping or opaque background defect observed. Similar silhouettes and fine projectile readability remain documented; no canonical 1:1 or animation certification.",
     "openWork": [
-      "Dessiner la course, les gestes offensifs au-delà du geste léger, les sauts, les réceptions et les transitions. Les 80 tenues disposent de la marche, du geste léger, des deux gardes, de la position accroupie et du recul au sol.",
+      "Dessiner la course, les sauts, les réceptions, les transitions et les gestes offensifs restants. Les 80 tenues disposent de la marche, du geste léger, du coup bas, des deux gardes, de la position accroupie et du recul au sol. Switchback dispose aussi du pas glissé.",
       "Étendre les articulations aux mécanismes encore solidaires de leur silhouette et aux accessoires du geste léger.",
       "Développer les chorégraphies de combat image par image. Les trente séquences de victoire ont leur illustration, leur caméra de présentation et leurs effets sonores.",
       "Poursuivre les effets dessinés au-delà des six familles de contacts et adapter les points d’impact à chaque geste.",
-      "Étendre les ruptures aux autres machines et définir les points faibles de chaque phase. Les trois géantes ont des dégâts de coque, un ralentissement et des débris qui rebondissent sur les adversaires sans les blesser.",
+      "Étendre les ruptures et les ouvertures de phase aux autres machines. Les trois géantes ont des dégâts de coque, un ralentissement, des débris déviables et un point faible exploitable après une manœuvre différente par phase.",
       "Équilibrage par des essais humains. Les 400 confrontations ont été simulées sur trois séries indépendantes.",
       "Les effets de vol du PDW, de l’aéronef et du percuteur sont illustrés. Les concepts d’objets physiques initiaux restent sans image."
     ],
@@ -26447,7 +26447,7 @@
       "bosses": 20,
       "props": 20,
       "projectiles": 20,
-      "total": 701,
+      "total": 789,
       "portraits": 50,
       "alternativeCostumes": 70,
       "parallaxLayers": 100,
@@ -26458,7 +26458,8 @@
       "servicePoseSheets": 10,
       "outfitPoseSheets": 70,
       "walkSheets": 90,
-      "defenseSheets": 80
+      "defenseSheets": 80,
+      "lowSheets": 88
     },
     "runtimeIntegration": {
       "client": "originals/veilbreak/battle.html",
@@ -26673,6 +26674,22 @@
       "detachablePanels": 6,
       "deflectionSounds": 12,
       "defenseViewer": true
+    },
+    "reconciliationRiptide": {
+      "previous": "81a8962ccc620721df4257363b192d7b71174652",
+      "previousNativeImages": 701,
+      "currentNativeImages": 789,
+      "lowOutfits": 80,
+      "lowSheets": 88,
+      "lowPoses": 264,
+      "slides": 8,
+      "openings": 9,
+      "gestureSounds": 11,
+      "giants": [
+        "vb_boss_stilt_04",
+        "vb_boss_drydock_goliath",
+        "vb_boss_custodian_k8"
+      ]
     }
   }
 }

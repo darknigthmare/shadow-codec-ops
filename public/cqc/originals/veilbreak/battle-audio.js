@@ -38,6 +38,67 @@
     final:   [tone(165, 165, 545, .31), tone(247, 247, 460, .23, 109), tone(330, 330, 573, .19, 217), tone(660, 660, 428, .11, 217)]
   };
 
+  // A low move has a single wind-up, voiced at its accepted start. The
+  // stresses are placed inside that agent's startup window. These are dry
+  // gestures only. Whether anything connects is up to the contact events.
+  const lowMoves = new Map([
+    ['vb_latch', [ // A taut strap loosens into a heel sweep.
+      air(5300, 960, 49, .24, 0, 4), tone(490, 218, 91, .095, 8),
+      air(460, 4120, 154, .46, 26, 58), air(2240, 290, 95, .18, 83, 16)
+    ]],
+    ['vb_breakwater', [ // A planted heel and the low flex of a heavy boot.
+      tone(156, 63, 130, .23, 0, 8), air(1630, 203, 92, .35, 3, 5),
+      air(880, 3150, 177, .38, 48, 62), tone(249, 112, 121, .122, 76, 11),
+      air(3240, 580, 76, .22, 126, 16)
+    ]],
+    ['vb_switchback', [ // Short skid with an ankle clasp.
+      air(1310, 7240, 123, .315, 0, 48), tone(348, 183, 98, .107, 3, 9),
+      air(5280, 840, 98, .335, 46, 17), tone(1245, 751, 57, .083, 68)
+    ]],
+    ['vb_pale_current', [ // Two ceramic resonances over a smooth movement.
+      air(580, 4750, 168, .355, 0, 56), tone(1670, 1490, 129, .085, 0, 6),
+      tone(810, 634, 121, .098, 24, 12), air(2700, 280, 98, .28, 73, 23)
+    ]],
+    ['vb_blind_ledger', [ // Coat hem, leather crease and sole.
+      air(390, 2010, 181, .45, 0, 45), air(3210, 865, 82, .24, 14, 17),
+      tone(215, 126, 112, .133, 59, 12), air(1840, 330, 85, .3, 92, 12)
+    ]],
+    ['vb_redline', [ // A valve vents in two pulses.
+      air(6230, 1350, 84, .36, 0, 8), tone(340, 122, 101, .132, 8, 4),
+      air(2840, 5470, 106, .25, 55, 24), tone(1060, 448, 79, .062, 76, 5)
+    ]],
+    ['vb_stillwell', [ // A low, hollow rush with a short wood resonance.
+      tone(420, 313, 137, .134, 0, 9), air(700, 2410, 143, .412, 4, 33),
+      tone(193, 91, 101, .11, 51, 15), air(2900, 580, 122, .222, 61, 32)
+    ]],
+    ['vb_rookglass', [ // Cloth folds in a quick, light arc.
+      air(570, 5620, 114, .31, 0, 29), air(3430, 409, 126, .4, 32, 24),
+      tone(295, 148, 83, .079, 27, 21), air(6300, 1420, 53, .16, 94, 8)
+    ]],
+    ['vb_lockstep', [ // Two offset brace clicks and a quieter assisted turn.
+      air(4860, 1070, 35, .29, 0, 1), tone(725, 590, 86, .112, 2),
+      air(3700, 640, 42, .293, 31, 1), tone(482, 328, 103, .093, 35),
+      air(720, 3740, 156, .4, 48, 54)
+    ]],
+    ['vb_morrow_6', [ // A servo crossing the suit's higher harmonic.
+      tone(525, 244, 154, .133, 0, 8), tone(1380, 715, 126, .071, 9, 8),
+      air(360, 5500, 172, .36, 4, 68), air(3520, 690, 96, .215, 93, 18)
+    ]]
+  ]);
+  for (const [id,score] of lowMoves) scores['low/'+id] = score;
+  // Switchback's longer slip continues across the travelling frames.
+  scores['low/slide'] = [
+    air(4120, 741, 67, .25, 0, 4), tone(265, 163, 138, .125, 3, 8),
+    air(640, 5080, 224, .335, 16, 95), air(5200, 920, 171, .26, 103, 44),
+    tone(750, 989, 76, .056, 164, 10), air(2170, 420, 99, .21, 187, 14)
+  ];
+  function lowSound(actor,slot) {
+    if (slot !== 'low' && slot !== 'specialDown') return null;
+    const id = actor?.f?.id;
+    if (slot === 'low') return lowMoves.has(id) ? 'low/'+id : null;
+    return id === 'vb_switchback' ? 'low/slide' : null;
+  }
+
   // Each panel has its own resonant modes. The latch snaps first. Contact
   // excites the same modes, with a low impulse and one quieter edge bounce.
   // Larger plates have a lower pitch, longer decay and later rebound.
@@ -321,6 +382,15 @@
       const e = state.events[i], actor = e.actor === 1 ? state.b : state.a;
       const x = e.actor < 0 ? 640 : actor.x;
       if (e.type === 'start' && e.slot === 'super') play('charge', x);
+      if (e.actor >= 0 && (e.type === 'start' || e.type === 'activate')) {
+        const sound = lowSound(actor, e.slot);
+        if (sound) {
+          // The same move emits another event on activation. Never layer
+          // the generic swipe or dash on top, even after a mute or pause.
+          if (e.type === 'start') play(sound, x, null, null, e.actor);
+          continue;
+        }
+      }
       if (e.type === 'activate') {
         if (e.kind === 'melee') play(['heavy', 'throw', 'super'].includes(e.slot) ? 'swing' : 'swipe', x);
         if (e.kind === 'mobility') play('dash', x);
@@ -355,7 +425,7 @@
     const bank = new Map(), active = new Set(), recent = new Map();
     const endingBank = new Map();
     const stepBank = new Map();
-    let stepState, stepRound, stepFrame, stepStage, stepCount = 0;
+    let stepState, stepRound, stepFrame, stepStage, stepCount = 0, lowCount = 0;
     let feet = new WeakMap();
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
@@ -409,10 +479,11 @@
         syncButton();
       }
     }
-    function play(name, x, sequence, step) {
+    function play(name, x, sequence, step, lowSide) {
       if (active.size >= MAX_VOICES) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
-      const key = step ? 'step' + step.side : name + (pan < 0 ? 'L' : 'R');
+      const key = step ? 'step' + step.side : lowSide !== undefined ?
+        name + '/' + lowSide : name + (pan < 0 ? 'L' : 'R');
       const now = context.currentTime;
       if (now - (recent.get(key) ?? -1) < (step ? .09 : name === 'denied' ? .24 : .028)) return;
       const pool = step ? stepBank : sequence ? endingBank : bank;
@@ -445,7 +516,10 @@
       source.start();
       if (sequence) endingVoice = stop;
       active.add(stop);
-      recent.set(key, sequence || step ? context.currentTime : now);
+      // A cold render can itself take longer than the repeat window on a
+      // busy device. Debounce from playback, not from buffer allocation.
+      recent.set(key, context.currentTime);
+      if (lowSide !== undefined) lowCount++;
       count++;
       return true;
     }
@@ -554,7 +628,7 @@
       lastFrame = state.frame;
       const engage = phase === 'intro' && state.phase === 'fight';
       phase = state.phase;
-      if (!enabled() || context?.state !== 'running' || root.document.hidden) {
+      if (disposed || state.paused || !enabled() || context?.state !== 'running' || root.document.hidden) {
         pending.clear();
         inAir.delete(state.a);
         inAir.delete(state.b);
@@ -604,7 +678,7 @@
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
         context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,
-        debrisCues: debrisCount, steps: stepCount, active: active.size
+        debrisCues: debrisCount, lowCues: lowCount, steps: stepCount, active: active.size
       })
     });
   }

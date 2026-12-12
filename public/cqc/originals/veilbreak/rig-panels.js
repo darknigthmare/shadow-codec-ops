@@ -27,12 +27,37 @@
       plate(.29,1,[[1078,332],[1371,350],[1425,421],[1418,461],[1167,451],[1046,497]])
     ]}
   };
-  // The cover that took the last hit still protected its owner on that hit.
-  // Crossing a wear threshold takes effect on the following simulation step.
+  // Each actuator is exposed only as its current manoeuvre winds down.
+  // The target follows the attached assembly, including after its plate falls.
+  const patterns={
+    vb_boss_stilt_04:{index:1,slots:['specialForward','special','utility']},
+    vb_boss_drydock_goliath:{index:1,slots:['special','specialForward','utility']},
+    vb_boss_custodian_k8:{index:0,slots:['special','specialForward','utility']}
+  };
+  function objective(f,phase){
+    const plan=patterns[f.id],note=f.phases?.[phase];
+    if(!plan||!note)return null;
+    const slot=plan.slots[phase],move=f.combat?.moves[slot];
+    if(!move)return null;
+    return {phase,slot,index:plan.index,bonus:[10,15,20][phase],
+      label:note.weakPoint,action:move.name.split(' — ')[0]};
+  }
+  function opening(p,entry){
+    const a=p.attack;
+    if(!entry?.objective||!a||a===entry.used||a.name!==entry.objective.slot||
+      p.hit||p.blockstun||p.life<=0)return false;
+    const from=a.def.startup+a.def.active;
+    return a.t>=from&&a.t<from+a.def.recovery;
+  }
+  // The hit which breaks a plate is still protected by it. An opening adds
+  // percentage points to the existing modifier without multiplying it twice.
   function contactScale(p,move){
-    const rig=rigs[p.f.id];
-    return rig && move.level!=='low' && move.level!=='throw' && move.slot!=='low'
-      && memory.get(p)?.wear[0]===1 ? rig.exposure : 1;
+    const rig=rigs[p.f.id],entry=memory.get(p);
+    if(!rig||!entry||move.level==='throw')return 1;
+    const index=move.level==='low'||move.slot==='low'?1:0;
+    const scale=!index&&entry.wear[0]===1?rig.exposure:1;
+    if(entry.objective?.index!==index||!opening(p,entry))return scale;
+    return (Math.round(scale*100)+entry.objective.bonus)/100;
   }
   function movementScale(p){
     const rig=rigs[p.f.id];
@@ -41,9 +66,11 @@
   function condition(p){
     const rig=rigs[p?.f?.id];
     if(!rig)return null;
-    const wear=memory.get(p)?.wear.slice()||[0,0];
+    const entry=memory.get(p),wear=entry?.wear.slice()||[0,0];
+    const target=entry?.objective??objective(p.f,0);
+    const weak=target?{...target,open:opening(p,entry),hits:entry?.hits||0}:null;
     const broken=wear.map(v=>v===1);
-    return {wear,broken,exposure:broken[0]?rig.exposure:1,movement:broken[1]?rig.movement:1,
+    return {wear,broken,weak,exposure:broken[0]?rig.exposure:1,movement:broken[1]?rig.movement:1,
       bonus:Math.round((rig.exposure-1)*100),penalty:Math.round((1-rig.movement)*100)};
   }
   function path(ctx,p){
@@ -113,6 +140,19 @@
         piece(ctx,img,panel,wear);ctx.restore();
       }
     }
+    ctx.restore();
+  }
+  // Draw at the moving joint supplied by each articulated rig, including
+  // after its armour has detached. This does not participate in geometry.
+  function marker(ctx,pose,point,r){
+    if(!opening(pose.actor,memory.get(pose.actor)))return;
+    ctx.save();ctx.translate(point.x,point.y);
+    ctx.strokeStyle='#321c0c';ctx.lineWidth=r*.26;
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#ffcb59';ctx.lineWidth=r*.12;ctx.stroke();
+    ctx.rotate(Math.PI/4);ctx.fillStyle='#331609';
+    ctx.fillRect(-r*.53,-r*.53,r*1.06,r*1.06);
+    ctx.fillStyle='#fff4bf';ctx.fillRect(-r*.36,-r*.36,r*.72,r*.72);
     ctx.restore();
   }
   // Carry the parent transform through the instant the last hinge breaks.
@@ -254,6 +294,13 @@
   const receipts=new WeakMap();
   function recordDamage(state,p,move,amount){
     if(!rigs[p.f.id])return;
+    const entry=memory.get(p);
+    const index=move.level==='low'||move.slot==='low'?1:0;
+    if(amount>0&&move.level!=='throw'&&entry?.objective?.index===index&&opening(p,entry)){
+      entry.used=p.attack;
+      entry.hits++;
+      if(state.metrics)state.metrics.weakContacts=(state.metrics.weakContacts||0)+1;
+    }
     let r=receipts.get(p);
     if(!r||r.frame!==state.frame||r.round!==state.round){
       r={frame:state.frame,round:state.round,upper:0,lower:0};
@@ -288,8 +335,13 @@
       let entry=memory.get(actor);
       if(!entry||entry.scene!==scene||entry.id!==id||actor.life===actor.max&&entry.life!==actor.max){
         if(entry?.scene===scene)scene.drops=scene.drops.filter(d=>d.owner!==entry);
-        entry={id,scene,life:actor.max,wear:[0,0]};
+        entry={id,scene,life:actor.max,wear:[0,0],hits:0};
         memory.set(actor,entry);
+      }
+      const phase=phaseOf(actor)??0;
+      if(entry.phase!==phase){
+        entry.phase=phase;
+        entry.objective=objective(actor.f,phase);
       }
       const loss=Math.max(0,entry.life-actor.life)/actor.max;
       entry.life=actor.life;
@@ -373,5 +425,5 @@
         clearance:d.floor-f.y-bottom(d,f.angle),supports:f.resting?d.panel.points.filter(([x,y])=>Math.abs(d.floor-f.y-((x-d.panel.cx)*Math.sin(f.angle)+(y-d.panel.cy)*Math.cos(f.angle))*d.scale)<1e-6).length:0};
     });
   }
-  root.VeilbreakPanels=Object.freeze({surface,advance,debris,snapshot,condition,contactScale,movementScale,recordDamage});
+  root.VeilbreakPanels=Object.freeze({surface,marker,advance,debris,snapshot,condition,objective,contactScale,movementScale,recordDamage});
 })(globalThis);

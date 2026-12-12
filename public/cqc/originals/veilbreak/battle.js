@@ -5,7 +5,7 @@ const Engine=window.CQCCombat048Pass8,Teams=window.CQC_P74_TEAMS,$=id=>document.
 const sound=window.VeilbreakAudio.create($('soundButton'));
 const music=window.VeilbreakMusic.create($('musicButton'));
 const fx=window.VeilbreakFX, space=window.VeilbreakSpace;
-let scenery=null, machinePacks=new Map(), posePacks=new Map(), walkPacks=new Map(), defensePacks=new Map();
+let scenery=null, machinePacks=new Map(), posePacks=new Map(), walkPacks=new Map(), defensePacks=new Map(), lowPacks=new Map();
 const clone=x=>JSON.parse(JSON.stringify(x)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),allMembers=s=>s.teams?s.teams.flatMap(t=>t.members):[s.a,s.b];
 const labels={light:'Léger',heavy:'Lourd',low:'Bas',throw:'Saisie',special:'Spécial',specialDown:'Spécial ↓',specialForward:'Spécial avant',specialBack:'Spécial arrière',utility:'Soutien',super:'Super'};
 const maps=[{KeyA:'left',KeyD:'right',KeyS:'down',KeyQ:'guard',KeyW:'jump',ShiftLeft:'dash',KeyJ:'light',KeyK:'heavy',KeyU:'throw',KeyI:'special',KeyL:'utility',KeyO:'super',KeyB:'tag',KeyV:'assist'},{ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',Numpad0:'guard',ArrowUp:'jump',NumpadDecimal:'dash',Numpad1:'light',Numpad2:'heavy',Numpad3:'throw',Numpad4:'special',Numpad5:'utility',Numpad6:'super',Numpad7:'tag',Numpad8:'assist'}];
@@ -46,13 +46,14 @@ const outfits=ids.map((id,i)=>{
  const f=actorsById.get(id);
  return f.costumes?.find(v=>v.id===selected.outfits[slotNames[i]])?.sprite||f.sprite;
 });
-const [art,planes,packs,poses,walks,defense]=await Promise.all([
+const [art,planes,packs,poses,walks,defense,lows]=await Promise.all([
  Promise.all([loadImage(selectedStage.backgroundAsset),...outfits.map(path=>loadImage(path,true)),...objects.map(x=>loadImage(x.asset,true))]),
  window.VeilbreakLayers.load(selectedStage,loadImage),
  window.VeilbreakMachinery.load(ids,loadImage),
  window.VeilbreakPoses.load(outfits,loadImage),
  window.VeilbreakWalk.load(outfits,loadImage),
- window.VeilbreakDefense.load(outfits,loadImage)
+ window.VeilbreakDefense.load(outfits,loadImage),
+ window.VeilbreakLow.load(outfits,loadImage)
 ]);
 if(version!==requestVersion)return;
 sprites.clear();
@@ -61,11 +62,14 @@ ids.forEach((id,i)=>{
  const pivot=actorsById.get(id).costumes?.find(c=>c.sprite===outfits[i])?.pivot;
  sprites.set((i%2)+':'+id,{...pose,bounds:{...pose.bounds,pivot},path:outfits[i]});
 });
-scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;defensePacks=defense;
+scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;defensePacks=defense;lowPacks=lows;
 const retained=new Set([selectedStage.backgroundAsset,...outfits.map(path=>path+'#alpha'),...objects.map(x=>x.asset+'#alpha'),...(planes?.map(l=>l.asset)||[])]);
 for(const pack of packs.values())for(const path of pack.paths)retained.add(path);
 for(const pack of poses.values())retained.add(pack.path);
 for(const pack of defense.values())retained.add(pack.path);
+for(const pack of lows.values())for(const slot of ['low','specialDown']){
+ if(pack[slot])retained.add(pack[slot].path);
+}
 for(const pack of walks.values())for(const path of pack.paths)retained.add(path);
 for(const key of imageCache.keys())if(!retained.has(key))imageCache.delete(key);
 objectArt.clear();objects.forEach((x,i)=>objectArt.set(x.id,{...art[1+ids.length+i],baseFacing:x.orientation==='left'?-1:1}));background=art[0];stage=selectedStage;
@@ -117,6 +121,9 @@ function cpuInput(side){
 // Short field transmissions for the arena. The technical phase descriptions
 // and timing values remain in the catalogue for balancing and documentation.
 function phaseCue(actor,index){
+ const point=globalThis.VeilbreakPanels?.objective(actor,index);
+ if(point)return {tell:point.label+' · après « '+point.action+' »',
+   counter:point.index?'À l’éclat ambré, frappez bas.':'À l’éclat ambré, frappez la coque.'};
  const advice={
   vb_boss_gatekeeper_vey:['Vey verrouille le passage.','Attendez la fin de sa garde pour passer.'],
   vb_boss_stilt_04:['La pince couvre toute la travée.','Avancez après le pas du portique.'],
@@ -144,7 +151,35 @@ function phaseCue(actor,index){
  if(index===2)return {tell:'Le contrôle automatique a lâché.',counter:'La maintenance dure plus longtemps. Profitez-en.'};
  return {tell,counter};
 }
-function updateBosses(){for(const p of allMembers(state)){const source=actorsByUid.get(p.f.uid);if(!source)continue;if(!source.phases?.length)continue;let current=bossState.get(p);if(!current){p.f=clone(source);current={index:-1,phase:null};bossState.set(p,current);}let index=current.index;source.phases.forEach((phase,n)=>{if(p.life/p.max<=phase.trigger.healthRatioAtMost&&n>index)index=n;});if(index<=current.index)continue;const phase=source.phases[index],next=clone(source);for(let n=0;n<=index;n++)for(const [slot,overrides]of Object.entries(source.phases[n].combatOverrides||{}))if(next.combat.moves[slot])next.combat.moves[slot]={...next.combat.moves[slot],...overrides};p.f=next;current.index=index;current.phase=phase;state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;phaseMessage={name:p.f.name+' / '+phase.name,...phaseCue(source,index),until:state.frame+260};}}
+function contactPose(p){
+ return typeof currentPose==='function'?currentPose(p,spriteFor(p))?.contact:null;
+}
+function updateBosses(){
+ for(const p of allMembers(state)){
+  const source=actorsByUid.get(p.f.uid);
+  if(!source?.phases?.length)continue;
+  const previous=bossState.get(p);
+  // Only training recovery or a new round can restore the full opening cycle.
+  const reset=!previous||previous.round!==state.round||
+    (state.options.training&&p.life===p.max&&previous.index>0);
+  const old=reset?-1:previous.index;
+  let index=old;
+  source.phases.forEach((phase,n)=>{
+   if(p.life/p.max<=phase.trigger.healthRatioAtMost&&n>index)index=n;
+  });
+  if(index<=old)continue;
+  const phase=source.phases[index],next=clone(source);
+  for(let n=0;n<=index;n++){
+   for(const [slot,overrides] of Object.entries(source.phases[n].combatOverrides||{})){
+    if(next.combat.moves[slot])Object.assign(next.combat.moves[slot],overrides);
+   }
+  }
+  p.f=next;
+  bossState.set(p,{index,phase,round:state.round});
+  state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;
+  phaseMessage={name:p.f.name+' / '+phase.name,...phaseCue(source,index),until:state.frame+260};
+ }
+}
 function finish(){
  if(reported)return;
  reported=true;paused=true;clearInputs();music.pause();
@@ -166,7 +201,7 @@ function tick(){if(!state||paused||loading||state.finished)return;updateBosses()
  if(config.mode==='training')dojo.beforeStep?.(state,inputs);
  Engine.step(state,inputs);
  if(config.mode==='training')dojo.afterStep?.(state);
- fx.recordContacts(state,previous);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);
+ fx.recordContacts(state,previous,contactPose);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);
  window.VeilbreakWalk.advance(state,present);
  sound.steps?.(state,stage.id);
  globalThis.VeilbreakMachinery?.advance(state,present);
@@ -193,12 +228,18 @@ function showHull(node,p){
  for(let i=0;i<2;i++){
   const item=node.children[i],lost=panels.broken[i];
   const remaining=Math.ceil((1-panels.wear[i])*100);
-  if(item.dataset.integrity===String(remaining)&&item.dataset.type===p.f.id)continue;
+  const weak=panels.weak?.index===i?panels.weak:null;
+  const key=weak?weak.phase+'-'+Number(weak.open):'';
+  if(item.dataset.integrity===String(remaining)&&item.dataset.type===p.f.id&&item.dataset.window===key)continue;
+  item.dataset.window=key;
+  item.classList.toggle('weak',!!weak);
+  item.classList.toggle('open',!!weak?.open);
   item.dataset.type=p.f.id;item.dataset.integrity=remaining;
   const stat=lost?(i?'−'+panels.penalty+'%':'+'+panels.bonus+'%'):remaining+'%';
   text(item.children[1],stat);
   item.title=lost?(i?'Appuis rompus · vitesse '+stat:'Coque ouverte · dégâts reçus '+stat):
    (i?'Appuis · ':'Coque · ')+remaining+'%';
+  if(weak)item.title+=' · '+weak.label+' · '+(weak.open?'Ouverture':'Après '+weak.action)+' · +'+weak.bonus+' %';
   item.setAttribute('aria-label',item.title);
   item.classList.toggle('lost',lost);
   item.children[2].style.width=remaining+'%';
@@ -209,7 +250,8 @@ function cover(image){const scale=Math.max(1280/image.width,720/image.height),w=
 const tagColors={ballistic:'#efd48a',precision:'#b9dfed',tranq:'#83dbc0',rail:'#8ddce4',electric:'#93e4ef',emp:'#93e4ef',rocket:'#eda475',explosive:'#eda475',fire:'#ec9775',wire:'#dac6a1',snare:'#c6ae8c',blade:'#e5dfcd'};
 function spriteFor(p){return sprites.get(p.slot+':'+p.f.id);}
 function currentPose(p,art){
- return window.VeilbreakDefense.frame(defensePacks,p,art,fx.reducedMotion())||
+ return window.VeilbreakLow.frame(lowPacks,p,art,fx.reducedMotion())||
+   window.VeilbreakDefense.frame(defensePacks,p,art,fx.reducedMotion())||
    window.VeilbreakPoses.frame(posePacks,p,art)||
    window.VeilbreakWalk.frame(walkPacks,p,art,fx.reducedMotion());
 }
@@ -219,7 +261,8 @@ function drawActor(p){
  const b=Engine.box(p),s=space.shape(p),z=s.zoom,rect=space.visible(p,b);
  // Low poses are already crouching in their illustration. Keep the standing
  // reference for the artwork and the lower contact box for the simulation.
- const {w,h}=cell?.defense?s:rect;
+ const drawnHeight=cell?.low||cell?.defense;
+ const {w,h}=drawnHeight?s:rect;
  const assist=state.teams?.[p.slot]?.assist;
  const helping=assist?.actor===p;
  ctx.save();
@@ -246,7 +289,7 @@ function drawActor(p){
   if(z<.5 && !p.attack){
    ctx.save();
    ctx.scale(1/z,1/z);
-   ctx.translate(0,-(cell?.defense?cell.ratio*h:h)*z-20);
+   ctx.translate(0,-(drawnHeight?cell.ratio*h:h)*z-20);
    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.fillStyle='#06110eef';
    ctx.fillRect(-18,-16,36,22);
@@ -258,7 +301,7 @@ function drawActor(p){
   }
  }
  ctx.scale(p.face,1);
- if(p.f.playable&&p.onGround&&p.life>0&&(cell?.defense||(!p.hit&&!p.crouch))&&!p.buffs.cloak){
+ if(p.f.playable&&p.onGround&&p.life>0&&(drawnHeight||(!p.hit&&!p.crouch))&&!p.buffs.cloak){
   ctx.save();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   window.VeilbreakGround.draw(ctx,art.path,cell,h);ctx.restore();
  }
@@ -281,7 +324,7 @@ function drawActor(p){
   ctx.strokeStyle=p.buffs.barrier?'#8ec8dcaa':'#d4c7a3aa';ctx.lineWidth=3/z;
   ctx.beginPath();ctx.ellipse(rect.x+w/2,rect.y+h/2,w*.5+10,h*.52,0,0,Math.PI*2);ctx.stroke();
  }
- const hb=Engine.hitbox(p);if(hb)fx.attack(ctx,p,hb);
+ const hb=Engine.hitbox(p);if(hb)fx.attack(ctx,p,hb,cell?.contact);
  if(p.attack&&p.life>0){
   const a=p.attack,m=a.def,windup=a.t<m.startup;
   const label=(windup?'PRÉPARE · ':'')+m.name;

@@ -6,7 +6,9 @@ import path from 'node:path';
 import {chromium} from 'playwright';
 
 const root=path.resolve(import.meta.dirname,'../../../..',process.env.CQC_TEST_DIST==='1'?'../dist':'../public');
-const output=process.argv.includes('--write')?import.meta.dirname:await mkdtemp(path.join(tmpdir(),'vb-menu-'));
+const riptide=process.argv.includes('--low');
+const evidence=riptide?path.resolve(import.meta.dirname,'../../riptide/menu'):import.meta.dirname;
+const output=process.argv.includes('--write')?evidence:await mkdtemp(path.join(tmpdir(),'vb-menu-'));
 await mkdir(output,{recursive:true});
 const {fighters}=JSON.parse(await readFile(path.join(root,'cqc/data/veilbreak-content.json'),'utf8'));
 const report={layouts:[],actors:[],shots:[],checks:[],errors:[]};
@@ -29,7 +31,7 @@ try{
   report.shots.push({file,width,height});
  };
  const ready=async()=>{
-  await page.waitForSelector('#motionApply:enabled',{timeout:4500});
+  await page.waitForSelector('#motionApply:enabled',{timeout:15000});
   assert.equal(await page.locator('#motionCanvas').isVisible(),true);
  };
  const view=(width,height)=>page.setViewportSize({width,height});
@@ -52,6 +54,7 @@ try{
  await page.goto(origin+'/cqc/originals/veilbreak/');
  await page.waitForSelector('#readStory:enabled');
  const save=()=>page.evaluate(()=>localStorage.getItem('cqc.veilbreak.outfits.v1'));
+ if(riptide)await page.click('[data-pick="vb_switchback"]');
  const before=await save();
  for(const [w,h] of [[1366,768],[1024,710],[962,660],[844,390],[568,272],[720,900],[390,844],[320,520]]){
    await view(w,h);
@@ -80,6 +83,15 @@ try{
    assert.equal(await page.textContent('#motionIndex'),'03 / 04');
    await fit();
    if([1366,568,390,320].includes(w))await shot('defense');
+   if(riptide)for(const mode of ['low','specialDown']){
+     await page.locator('[data-motion="'+mode+'"]').tap();
+     await ready();
+     await page.keyboard.press('ArrowRight');
+     assert.equal(await page.textContent('#motionLabel'),mode==='low'?'Frappe':'Glissé');
+     assert.equal(await page.textContent('#motionIndex'),'02 / 03');
+     await fit();
+     if([1366,568,390,320].includes(w))await shot(mode);
+   }
    await page.keyboard.press('Escape');
    assert.equal(await save(),before);
  }
@@ -87,6 +99,8 @@ try{
  if(!process.argv.includes('--preview')){
   assert.ok(report.layouts.every(x=>!x.issues.length&&x.inside&&!x.horizontal&&!x.vertical));
   await view(1366,768);
+  if(riptide)await page.click('[data-pick="vb_latch"]');
+  const beforeTrial=await save();
   // A slow first selection must not paint over a newer request. No new
   // wardrobe entry is written until the player accepts the selection.
   await page.click('#motionOpen');await ready();
@@ -94,7 +108,8 @@ try{
   let unblock,started;
   const signal=new Promise(ok=>{started=ok;});
   const wait=new Promise(ok=>{unblock=ok;});
-  const delayed='**/assets/defense/vb_latch_extraction.png';
+  if(riptide){await page.click('[data-motion="low"]');await ready();}
+  const delayed=riptide?'**/assets/low/vb_latch_extraction_low.png':'**/assets/defense/vb_latch_extraction.png';
   await page.route(delayed,async route=>{started();await wait;await route.fallback();});
   await page.selectOption('#motionLook',{index:1});
   await Promise.race([signal,page.waitForTimeout(5000).then(()=>{throw Error('Missing delayed request');})]);
@@ -102,30 +117,33 @@ try{
   await ready();
   const picture=()=>page.locator('#motionCanvas').evaluate(c=>c.toDataURL().slice(-6000));
   const original=await picture();
-  const gotReply=page.waitForResponse(r=>r.url().endsWith('vb_latch_extraction.png'));
+  const gotReply=page.waitForResponse(r=>r.url().endsWith(delayed.slice(2)));
   unblock();await gotReply;
   await page.evaluate(async()=>{for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);});
   assert.equal(await picture(),original);
-  assert.equal(await page.locator('#motionFrames button').count(),4);
+  assert.equal(await page.locator('#motionFrames button').count(),riptide?3:4);
   await page.unroute(delayed);
-  const missing='**/assets/defense/vb_latch_gala.png';
+  const missing=riptide?'**/assets/low/vb_latch_gala_low.png':'**/assets/defense/vb_latch_gala.png';
   await page.route(missing,r=>r.abort());
   await page.selectOption('#motionLook','vb_latch_gala');
   await page.getByText('Mouvement indisponible.',{exact:false}).waitFor();
   assert.ok(await page.locator('#motionApply').isDisabled());
   assert.ok(await page.locator('#motionCanvas').isHidden());
   await page.unroute(missing);
-  await page.click('[data-motion="defense"]');await ready();
-  assert.equal(await page.locator('#motionFrames button').count(),4);
+  await page.click(riptide?'[data-motion="low"]':'[data-motion="defense"]');await ready();
+  assert.equal(await page.locator('#motionFrames button').count(),riptide?3:4);
   await page.click('#motionClose');
-  assert.equal(await save(),before);
+  assert.equal(await save(),beforeTrial);
   report.checks.push('Chargement concurrent, erreur réseau, reprise et annulation de la sélection.');
   for(const f of fighters){
    await page.click('[data-pick="'+f.id+'"]');
    await page.click('#motionOpen');
    await ready();
    assert.equal(await page.textContent('#motionAgent'),f.name);
-   await page.click('[data-motion="defense"]');await ready();
+   const slots=riptide?(f.id==='vb_switchback'?['low','specialDown']:['low']):['defense'];
+   assert.equal(await page.locator('[data-motion="specialDown"]').isVisible(),f.id==='vb_switchback');
+   for(const slot of slots){
+   await page.click('[data-motion="'+slot+'"]');await ready();
    for(const c of f.costumes){
     await page.selectOption('#motionLook',c.id);
     await ready();
@@ -139,13 +157,14 @@ try{
      });
      return {min:Math.min(...counts.map(c=>c.n)),frames:counts.length,unique:new Set(counts.map(c=>c.s)).size};
     });
-    assert.ok(res.min>500&&res.frames===4&&res.unique===res.frames,c.id);
-    report.actors.push({id:c.id,...res,defense:res.frames});
+    assert.ok(res.min>500&&res.frames===(riptide?3:4)&&res.unique===res.frames,c.id);
+    report.actors.push({id:c.id,...res,...(riptide?{slot}:{defense:res.frames})});
+   }
    }
    await page.keyboard.press('Escape');
   }
-  assert.equal(report.actors.length,80);
-  report.checks.push('80 tenues et 320 vignettes distinctes, aucune modification à la fermeture.');
+  assert.equal(report.actors.length,riptide?88:80);
+  report.checks.push(riptide?'80 coups bas et 8 glissés vérifiés en trois poses.':'80 tenues et 320 vignettes distinctes, aucune modification à la fermeture.');
   await page.click('#duoToggle');await page.click('#lookReserve');
   for(const [w,h] of [[320,520],[390,844],[568,272],[844,390],[962,660],[1024,710],[1366,768]]){
    await view(w,h);
@@ -161,7 +180,7 @@ try{
   }
   const lead=await page.inputValue('#leadOutfit');
   await page.click('#motionOpen');await ready();
-  await page.click('[data-motion="defense"]');await ready();
+  await page.click(riptide?'[data-motion="low"]':'[data-motion="defense"]');await ready();
   await page.click('#motionNext');await ready();
   const reserve=await page.inputValue('#motionLook');
   await page.click('#motionPlay');

@@ -137,12 +137,14 @@
   }
 
   // Use the *active* engine box, not a reconstruction from reach or sprite size.
-  function attack(ctx, p, hb) {
+  function attack(ctx, p, hb, contactPoint) {
     const a = p.attack, move = a.def, ink = color(move.tag), reduced = reducedMotion();
     const t = reduced ? .5 : (a.t - move.startup + .5) / move.active;
-    const w = hb.w, h = hb.h * .28;
+    const shoe = a.name==='low' && contactPoint;
+    const w = shoe ? Math.min(hb.w,shoe[0]) : hb.w, h = hb.h * .28;
+    const centerY = shoe ? p.y + Math.min(-20,shoe[1]) : palmY(p) ?? hb.y + hb.h * .5;
     ctx.save();
-    ctx.translate(p.face > 0 ? hb.x : hb.x + w, palmY(p) ?? hb.y + hb.h * .5);
+    ctx.translate(p.face > 0 ? hb.x : hb.x + hb.w, centerY);
     ctx.scale(p.face, 1);
     ctx.globalAlpha = reduced ? .7 : 1 - .5 * t;
     if (move.tag === 'strike' || move.tag === 'pressure') {
@@ -522,7 +524,7 @@
   // Capture position and orientation during the simulation tick. A recoil,
   // a side switch or a substitution before the next paint cannot move a cel.
   const contacts=new WeakMap();
-  function recordContacts(state,actors) {
+  function recordContacts(state,actors,contactPose) {
     const fx=state.fx;
     let i=fx.length;
     while(i>0 && fx[i-1].t===fx[i-1].max)i--;
@@ -551,15 +553,25 @@
           const reach=palm!=null ? box.w*(defence ? .4 : .26) : defence ? box.w*.5+14 : box.w*.17;
           mark.x+=face*Math.min(reach,Math.abs(other.x-target.x)*.5+5);
           if(packet.low){
-            // The folded knee sits just below the centre of a crouching
-            // collision box. Keep the final splinters above the soles too.
-            mark.y=box.y+box.h*(target.crouch ? .55 : .76);
             mark.low=true;
-            // Largest downward extent, including outline at the normal scale.
-            const drop=packet.family==='shatter' ? 90 : 70;
-            mark.power=Math.min(mark.power,(target.y-mark.y-1)/drop);
-          }
-          else if(palm!=null)mark.y=Math.max(box.y+box.h*.15,Math.min(palm,box.y+box.h*.9));
+            const shoe=other.attack?.name==='low' && contactPose?.(other);
+            if(shoe){
+              // Between the toe and the guard, contact is slightly higher on
+              // the shin at close range. A recoil cannot move this imprint.
+              const gap=Math.abs(other.x-target.x);
+              const leading=Math.min(box.w*.43,gap*.5);
+              const depth=Math.max(0,shoe[0]-(gap-leading));
+              mark.x=target.x+face*leading;
+              mark.y=Math.min(target.y-20,other.y+shoe[1]-depth*.24);
+              mark.power=Math.min(mark.power,.8);
+              mark.sole=target.y-mark.y;
+            }else{
+              // No pose loaded. Use the knee and the measured fragment bounds.
+              mark.y=box.y+box.h*(target.crouch ? .55 : .76);
+              const drop=packet.family==='shatter' ? 90 : 70;
+              mark.power=Math.min(mark.power,(target.y-mark.y-1)/drop);
+            }
+          }else if(palm!=null)mark.y=Math.max(box.y+box.h*.15,Math.min(palm,box.y+box.h*.9));
           else if(target.crouch)mark.y=box.y+box.h*.5;
           else if(f.tag==='counter')mark.y=box.y+box.h*.37;
         }
@@ -586,6 +598,10 @@
       const t = age / life;
       ctx.save();
       ctx.translate(mark?.x??f.x, mark?.y??f.y);
+      if(mark?.sole){
+        // Keep ankle-level fragments and their glow above the floor.
+        ctx.beginPath();ctx.rect(-128,-128,256,128+mark.sole);ctx.clip();
+      }
       if (!text && !blast && !mark?.low && zoom<.8)ctx.scale(.8/zoom,.8/zoom);
       if (text) ctx.scale(1/zoom,1/zoom);
       ctx.globalAlpha = 1 - t;

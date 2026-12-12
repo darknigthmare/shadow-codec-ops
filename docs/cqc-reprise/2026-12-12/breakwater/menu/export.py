@@ -7,24 +7,41 @@ base=game/'originals/veilbreak'
 read=lambda f: (base/f).read_text()
 catalog=json.loads((game/'data/veilbreak-content.json').read_text())
 defense='--defense' in sys.argv or globals().get('DEFENSE_ONLY',False)
-scripts=['battle-poses','battle-defense','battle-ground'] if defense else ['battle-outfit-poses','battle-poses','battle-walk','battle-ground']
+low='--low' in sys.argv or globals().get('LOW_ONLY',False)
+if defense and low:
+    raise ValueError('Choose a single collection')
+if low:
+    scripts=['battle-poses','battle-low','battle-ground']
+    tabs=('low','specialDown')
+elif defense:
+    scripts=['battle-poses','battle-defense','battle-ground']
+    tabs=('defense',)
+else:
+    scripts=['battle-outfit-poses','battle-poses','battle-walk','battle-ground']
+    tabs=('walk','light')
 code='\n'.join(read(f+'.js') for f in scripts)
 room=read('motion-room.js').replace('export function bindMotionRoom','function bindMotionRoom')
+room=room.replace("mode='walk'", "mode='"+tabs[0]+"'")
 section=re.search(r'<dialog id="motionRoom".*?</dialog>',read('index.html'),re.S)[0]
-if defense:
-    room=room.replace("mode='walk'", "mode='defense'")
-    section=re.sub(r'<button data-motion="(?:light|walk)">.*?</button>', '', section)
-    section=section.replace('class="mr-tabs"', 'class="mr-tabs" style="grid-template-columns:1fr"')
-else:
-    section=re.sub(r'<button data-motion="defense">.*?</button>', '', section)
-    section=section.replace('class="mr-tabs"', 'class="mr-tabs" style="grid-template-columns:1fr 1fr"')
-agents=[dict(id=f['id'],speed=f['speed'],name=f['name'],
-    combat=dict(moves=dict(light={k:f['combat']['moves']['light'][k] for k in ('startup','active','recovery')})),
-    costumes=[{k:c[k] for k in ('id','name','sprite')} for c in f['costumes']]) for f in catalog['fighters']]
+section=re.sub(r'<button data-motion="([a-zA-Z]+)"[^>]*>.*?</button>',
+               lambda m: m[0] if m[1] in tabs else '', section)
+section=section.replace('class="mr-tabs"', 'class="mr-tabs" style="grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr"')
+agents=[]
+for f in catalog['fighters']:
+    moves={}
+    for slot in tabs:
+        if slot not in f['combat']['moves']:
+            continue
+        moves[slot]={k:f['combat']['moves'][slot][k] for k in ('startup','active','recovery')}
+    agents.append(dict(id=f['id'],speed=f['speed'],name=f['name'],combat=dict(moves=moves),
+        costumes=[{k:c[k] for k in ('id','name','sprite')} for c in f['costumes']]))
 stages=[dict(name=s['name'],backgroundAsset=s['backgroundAsset']) for s in catalog['stages']]
 images=set(re.findall(r"""['"](originals/veilbreak/assets/(?:outfit-poses|poses|walk)/[^'"]+\.png)['"]""",code))
 if defense:
     images={f"originals/veilbreak/assets/defense/{c['id']}.png" for f in agents for c in f['costumes']}
+if low:
+    images={f"originals/veilbreak/assets/low/{c['id']}_{slot}.png" for f in agents for c in f['costumes']
+            for slot in tabs if slot=='low' or f['id']=='vb_switchback'}
 images.update(s['backgroundAsset'] for s in stages)
 payload=json.dumps(dict(agents=agents,stages=stages),ensure_ascii=False).replace('<','\\u003c')
 section=section.replace('<div><p class="eyebrow">Salon d’essayage</p><h2 id="motionAgent"></h2></div>', '''<div><h2 id="motionAgent" hidden></h2><select aria-label="Agent" id="agent"></select></div>''')
@@ -65,6 +82,7 @@ get('motionOpen').click();
 </script></body></html>"""
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
+    parser.add_argument('--low', action='store_true',help='Low strikes and Switchback slides')
     parser.add_argument('--defense', action='store_true',help='Only the four defensive poses of every look')
     parser.add_argument('destination',type=Path)
     target=parser.parse_args().destination
@@ -72,7 +90,7 @@ if __name__=='__main__':
         target.write_text(html)
     else:
         assert target.suffix=='.zip'
-        assert len(images)==(100 if defense else 190),len(images)
+        assert len(images)==(108 if low else 100 if defense else 190),len(images)
         checks=[]
         with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_STORED) as out:
             out.writestr('index.html',html)

@@ -8,7 +8,7 @@ import { freshSave, buildRoutes, encounterConfig } from '../public/cqc/originals
 const cqc = 'public/cqc/';
 const vb = cqc+'originals/veilbreak/';
 const qa = 'docs/cqc-reprise/2026-12-12/scale/qa/';
-const evidence = 'docs/cqc-reprise/2026-12-12/surge/qa/';
+const evidence = 'docs/cqc-reprise/2026-12-12/riptide/qa/';
 const hashes = {};
 function source(file) {
   const b = readFileSync(new URL('../'+file,import.meta.url));
@@ -95,7 +95,7 @@ const play = vm.runInContext(`
                    winner:state.roundWinner,life:[state.a.life,state.b.life]});
   }
   return {finished:state.finished,frames:state.frame,winner:state.winner,score:[state.a.wins,state.b.wins],
-          rounds, reports,engineEnds:state.metrics.matchEnd,bossPhases:state.metrics.bossPhase||0,
+          rounds, reports,engineEnds:state.metrics.matchEnd,weakContacts:state.metrics.weakContacts||0,bossPhases:state.metrics.bossPhase||0,
           minLife,stationary:!!state.b.f.controllerRequirements?.stationary,zoom:view.zoom,minDistance:Math.round(nearest),meanDistance:Math.round(distanceSum/fightFrames),actions};
 })`,host,{filename:'veilbreak-headless-bout.js'});
 
@@ -195,19 +195,21 @@ test('Blind Ledger can close into normal attacks against patrols, mobile bosses 
 // Optional offline audit. Keep the 1,200 full simulations out of the default CI budget.
 if(process.env.CQC_RECORD_MATRIX==='1'){
   test('sample every agent and opponent in three independent normal campaign runs',()=>{
-    const matrix={hashes,games:0,rounds:0,timeouts:0,noDamage:0,agents:[]};
+    const matrix={hashes,games:0,rounds:0,timeouts:0,noDamage:0,weakContacts:0,agents:[]};
     for(const agent of catalog.fighters){
       const row={agent:agent.id,wins:0,opponents:[]};
       for(const [index,entry] of route.entries()){
-        const match={opponent:entry.opponentId,wins:0,rounds:0,timeouts:0};
+        const match={opponent:entry.opponentId,wins:0,rounds:0,timeouts:0,weakContacts:0};
         for(let series=0;series<3;series++){
           const bout=campaignBout(agent,index,series);
           if(bout.winner===0){match.wins++;row.wins++;}
           if(bout.minLife.includes(10000))matrix.noDamage++;
           match.rounds+=bout.rounds.length;
           match.timeouts+=bout.rounds.filter(r=>r.reason==='time').length;
+          match.weakContacts+=bout.weakContacts;
           matrix.games++;
         }
+        matrix.weakContacts+=match.weakContacts;
         matrix.rounds+=match.rounds;
         matrix.timeouts+=match.timeouts;
         row.opponents.push(match);

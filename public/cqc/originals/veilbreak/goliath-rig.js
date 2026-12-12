@@ -72,6 +72,8 @@
     mount(c,img.deck,deck.x,deck.y,deck.ox,deck.oy,deck.scale);
     root.VeilbreakPanels?.surface(c,img.deck,p,deck);
     for(const l of legs.slice(2))leg(c,img,l);
+    const {root:a,end:b}=legs[3];
+    root.VeilbreakPanels?.marker?.(c,p,{x:a.x+(b.x-a.x)*.71,y:a.y+(b.y-a.y)*.71},34);
     if(!p.dead){
       const color=['#ffae46','#ff8329','#ff452d'][p.phase]||'#ffae46';
       for(const x of [759,791,822])lamp(c,x,268+y,24,color,.27+.16*Math.sin(.084*t)+(p.still?0:p.windup*.41));

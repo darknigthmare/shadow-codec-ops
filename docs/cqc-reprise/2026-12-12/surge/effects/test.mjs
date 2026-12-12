@@ -198,7 +198,7 @@ if(update||process.env.CQC_BROWSER_PATH)test('all low guard and break cels remai
       assert.ok(scene.bottom<scene.ground,JSON.stringify(scene));
     }
     assert.deepEqual(result.scenes[0].poses,['active','guard']);
-    assert.deepEqual(result.scenes[1].poses,['crouch','low-guard']);
+    assert.deepEqual(result.scenes[1].poses,['low-active','low-guard']);
     assert.ok(result.scenes[2].events.includes('guardBreak'));
     assert.equal(result.contacts.length,20);
     for(const {id,markers} of result.contacts){

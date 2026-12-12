@@ -54,6 +54,7 @@
     leg(c,img,legs[1]);
     axle(c,img.upper,shoulder,wrist,arm,size(arm,263));
     mount(c,img.clamp,wrist.x,wrist.y,418,482,.287,theta);
+    root.VeilbreakPanels?.marker?.(c,p,{x:738+shift,y:386+y},32);
     if(!p.dead){
       const color=['#ffaf44','#ff8229','#ff4326'][p.phase]||'#ffaf44';
       for(const x of [1178,1253,1320])lamp(c,211+shift+x*.515,279+y,36,color,.24+.19*Math.sin(t*.09)+(p.still?0:p.windup*.45));

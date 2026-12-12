@@ -138,6 +138,10 @@ try{
     duo.forEach(d=>arena.add(d.id));
     console.log(duo.map(d=>d.id).join(' / '));
   }
+  // The Riptide atlas takes over these four actions. Force the optional
+  // sheets to fail here so the illustrated crouch fallback remains covered.
+  const failedSheets='**/assets/low/*.png';
+  await page.route(failedSheets,r=>r.fulfill({status:200,contentType:'image/png',body:''}));
   const transitions=[];
   for(const f of fighters)for(const [name,move] of Object.entries(f.combat.moves)){
     if(!move.lowProfile)continue;
@@ -152,6 +156,7 @@ try{
     validate(transition,startState,a,0,'crouch');
     transitions.push({id:f.id,move:name});
   }
+  await page.unroute(failedSheets);
   const sample=[outfits[0],outfits.find(d=>d.fighter!==outfits[0].fighter)];
   // A damaged first sheet retains the exact base outfit. The opposite
   // player keeps their own posture, including with reduced motion.
