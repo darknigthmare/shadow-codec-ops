@@ -76,6 +76,102 @@
     ]]
   ]);
 
+  // Walking surfaces. The first number colours the material, the remaining
+  // pair gives a short, diffuse reflection from the surrounding structures.
+  const floors = new Map([
+    ['vb_stage_customs_causeway', ['wet', 1280, 40, .026]],
+    ['vb_stage_container_gantry', ['concrete', 1900, 49, .053]],
+    ['vb_stage_salvage_basin', ['concrete', 1480, 64, .030]],
+    ['vb_stage_ferry_terminal', ['wet', 1850, 32, .058]],
+    ['vb_stage_cable_intake', ['grate', 485, 29, .069]],
+    ['vb_stage_prosthetic_ward', ['tile', 2180, 36, .061]],
+    ['vb_stage_desalination', ['concrete', 2310, 58, .066]],
+    ['vb_stage_marshalling_yard', ['steel', 261, 43, .036]],
+    ['vb_stage_ceramic_kiln', ['tile', 1640, 51, .060]],
+    ['vb_stage_wind_tunnel', ['steel', 329, 73, .069]],
+    ['vb_stage_service_lift', ['steel', 212, 81, .075]],
+    ['vb_stage_paper_archive', ['lino', 957, 21, .023]],
+    ['vb_stage_cold_hold', ['rubber', 665, 37, .054]],
+    ['vb_stage_ground_station', ['concrete', 1590, 33, .021]],
+    ['vb_stage_dry_dock', ['steel', 177, 69, .053]],
+    ['vb_stage_radio_roof', ['rubber', 870, 26, .018]],
+    ['vb_stage_relay_bridge', ['grate', 342, 38, .025]],
+    ['vb_stage_switchhouse', ['lino', 1310, 39, .041]],
+    ['vb_stage_evac_runway', ['wet', 1530, 62, .016]],
+    ['vb_stage_command_barge', ['steel', 239, 34, .031]]
+  ]);
+  // Load, sole resonance (Hz), roll to the toe (ms), and a personal detail.
+  const shoes = new Map([
+    ['vb_latch',         [1.01, 181, 33, 'strap']],
+    ['vb_breakwater',    [1.23, 127, 44, 'ribs']],
+    ['vb_switchback',    [ .82, 239, 20, 'ankle']],
+    ['vb_pale_current',  [ .88, 209, 29, 'ceramic']],
+    ['vb_blind_ledger',  [1.03, 157, 36, 'coat']],
+    ['vb_redline',       [ .99, 194, 25, 'vent']],
+    ['vb_stillwell',     [ .96, 173, 31, 'shin']],
+    ['vb_rookglass',     [ .79, 205, 24, 'cloth']],
+    ['vb_lockstep',      [1.13, 144, 39, 'brace']],
+    ['vb_morrow_6',      [1.05, 214, 27, 'joint']]
+  ]);
+
+  // A dry mono buffer, also usable on the offline audio timeline. All live
+  // playback goes through the same panner, compressor and SFX gain as combat.
+  function stepBuffer(context, actorId, stageId, contact) {
+    const shoe = shoes.get(actorId), floor = floors.get(stageId);
+    if (!shoe || !floor || (contact !== 'near' && contact !== 'far')) return null;
+    const [load, sole, roll, detail] = shoe, [material, hz, echo, room] = floor;
+    const near = contact === 'near', power = load * (near ? 1 : .91);
+    const pitch = sole * (near ? .97 : 1.04), toe = roll + (near ? 0 : 4);
+    const parts = [
+      tone(pitch, pitch*.41, 101, .132*power, 0, 3),
+      air(pitch*6, 149, 76, .23*power, 0, 2),
+      air(1770, 320, 86, .14*power, toe, 6),
+      tone(pitch*.86, pitch*.51, 52, .057*power, toe),
+      air(1190, 310, 106, room*power, echo, 6)
+    ];
+    switch (material) {
+      case 'wet':
+        parts.push(air(hz, 6470, 69, .178, 1, 21), air(5330, 650, 102, .16, toe, 7),
+                   air(3560, 1300, 32, .105, toe+43), air(2710, 870, 20, .09, toe+67));
+        break;
+      case 'concrete':
+        parts.push(air(hz*2, hz*.65, 34, .217), air(hz, 347, 69, .145, toe+8));
+        break;
+      case 'steel':
+        parts.push(tone(hz, hz*.993, 184, .081*power), tone(hz*3.23, hz*3.2, 114, .049),
+                   air(4870, 520, 47, .24, 0, 1));
+        break;
+      case 'grate':
+        parts.push(tone(hz, hz*.969, 108, .074), tone(hz*2.83, hz*2.79, 141, .043, 4),
+                   air(6320, 1480, 31, .219), air(4680, 651, 53, .181, toe),
+                   tone(hz*1.6, hz*1.58, 88, .053, toe+6));
+        break;
+      case 'tile':
+        parts.push(air(hz*2.1, 776, 56, .215), tone(hz*.64, hz*.62, 87, .044, 3),
+                   air(hz, hz*.41, 51, .11, toe+12));
+        break;
+      case 'lino':
+        parts.push(air(hz, hz*1.85, 67, .156, toe, 23), tone(hz*.78, hz*.87, 43, .023, toe+4, 10));
+        break;
+      case 'rubber':
+        parts.push(air(hz*2, 225, 75, .166), air(hz*.65, hz*2.8, 92, .17, toe, 26));
+        break;
+    }
+    switch (detail) {
+      case 'strap':   parts.push(air(2770, 830, 64, .117, toe+12, 9)); break;
+      case 'ribs':    parts.push(air(680, 130, 115, .24, 8), air(2200, 415, 49, .161, 17)); break;
+      case 'ankle':   parts.push(tone(1360, 1110, 58, .044, 4), air(4420, 930, 34, .11, 12)); break;
+      case 'ceramic': parts.push(tone(1830, 1810, 94, .036, toe), tone(911, 902, 63, .027, toe+17)); break;
+      case 'coat':    parts.push(air(302, 1960, 157, .174, 4, 48)); break;
+      case 'vent':    parts.push(air(3970, 865, 111, .126, toe, 17)); break;
+      case 'shin':    parts.push(near ? tone(614, 547, 121, .074, 7) : air(986, 311, 85, .13)); break;
+      case 'cloth':   parts.push(air(455, 3120, 118, .096, toe, 38)); break;
+      case 'brace':   parts.push(tone(near ? 724 : 474, near ? 671 : 439, 77, .063, 11)); break;
+      case 'joint':   parts.push(tone(1040, 527, 90, .049, 6), tone(349, 327, 83, .052, toe)); break;
+    }
+    return render(context, null, null, parts);
+  }
+
   // The ten calls answer the three-note phrases from "Ressac". Each agent
   // has three separately scored gestures in catalogue order. Four positions
   // per visual beat place the secondary sounds. A dot leaves the space open.
@@ -152,8 +248,8 @@
 
   // Regular effects are mono and panned at playback. A cinematic beat is
   // rendered as one stereo voice with individual placements for its layers.
-  function render(context, name, sequence) {
-    const score = sequence || scores[name], rate = Math.min(context.sampleRate, sequence?24000:48000);
+  function render(context, name, sequence, step) {
+    const score = step || sequence || scores[name], rate = Math.min(context.sampleRate, sequence || step ? 24000 : 48000);
     const length = Math.ceil(rate * Math.max(...score.map(p => p.ms + p.delay)) / 1000);
     const buffer = context.createBuffer(sequence?2:1, length, rate), data = buffer.getChannelData(0);
     const right = sequence ? buffer.getChannelData(1) : null;
@@ -239,6 +335,9 @@
     const Context = root.AudioContext || root.webkitAudioContext;
     const bank = new Map(), active = new Set(), recent = new Map();
     const endingBank = new Map();
+    const stepBank = new Map();
+    let stepState, stepRound, stepFrame, stepStage, stepCount = 0;
+    let feet = new WeakMap();
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase;
@@ -291,18 +390,21 @@
         syncButton();
       }
     }
-    function play(name, x, sequence) {
+    function play(name, x, sequence, step) {
       if (active.size >= MAX_VOICES) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
-      const key = name + (pan < 0 ? 'L' : 'R');
+      const key = step ? 'step' + step.side : name + (pan < 0 ? 'L' : 'R');
       const now = context.currentTime;
-      if (now - (recent.get(key) ?? -1) < (name === 'denied' ? .24 : .028)) return;
-      const pool = sequence ? endingBank : bank;
-      if (!pool.has(name)) pool.set(name, render(context, name, sequence));
+      if (now - (recent.get(key) ?? -1) < (step ? .09 : name === 'denied' ? .24 : .028)) return;
+      const pool = step ? stepBank : sequence ? endingBank : bank;
+      if (!pool.has(name)) pool.set(name, step ?
+        stepBuffer(context, step.id, stepStage, step.contact) : render(context, name, sequence));
       const source = context.createBufferSource(), panner = sequence ? null : context.createStereoPanner?.();
       source.buffer = pool.get(name);
-      if (!sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
-        source.playbackRate.value = 1 + ((count * 7) % 13 - 6) * .006;
+      if (step) {
+        source.playbackRate.value = step.rate;
+      } else if (!sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
+        source.playbackRate.value = 1 + (((count - stepCount) * 7) % 13 - 6) * .006;
       }
       if (panner) {
         panner.pan.value = pan;
@@ -324,9 +426,58 @@
       source.start();
       if (sequence) endingVoice = stop;
       active.add(stop);
-      recent.set(key, sequence ? context.currentTime : now);
+      recent.set(key, sequence || step ? context.currentTime : now);
       count++;
       return true;
+    }
+    // The animation driver owns the distance integral and emits one contact
+    // on the crossing tick, including when walking backwards. Never infer
+    // another contact from the passage of time or from the camera.
+    function steps(state, stageId) {
+      if (!state || !Number.isInteger(state.frame)) return 0;
+      if (stepState !== state || stepRound !== state.round || stepFrame > state.frame) {
+        stepState = state;
+        stepRound = state.round;
+        stepFrame = null;
+        feet = new WeakMap();
+      }
+      if (stepFrame === state.frame) return 0;
+      stepFrame = state.frame;
+      if (disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
+          state.phase !== 'fight' || state.finished || state.paused || !floors.has(stageId) ||
+          !root.VeilbreakWalk?.motion) return 0;
+      if (stepStage !== stageId) {
+        stepBank.clear();
+        stepStage = stageId;
+      }
+      let played = 0;
+      for (let side = 0; side < 2; side++) {
+        // Leave three voices free for immediate combat feedback.
+        if (active.size >= MAX_VOICES - 3) break;
+        const actor = side ? state.b : state.a, id = actor?.f?.id;
+        if (!shoes.has(id) || !actor.onGround || actor.life <= 0 ||
+            actor.hit || actor.blockstun || actor.attack || actor.crouch || actor.block || actor.cool) continue;
+        const motion = root.VeilbreakWalk.motion(actor);
+        if (!motion || motion.frame !== stepFrame || !Number.isFinite(motion.delta) ||
+            !Number.isFinite(motion.stride) || Math.abs(motion.delta) < .01 ||
+            Math.abs(motion.delta) > motion.stride*.25 ||
+            (motion.contact !== 'near' && motion.contact !== 'far')) continue;
+        const last = feet.get(actor);
+        if (last && stepFrame - last.frame < 7) continue;
+        const contact = motion.contact, index = last ? (last.index + 1) % 5 : 0;
+        const rate = [1, .989, 1.014, 1.006, .98][index];
+        try {
+          if (play(id + '/' + contact, actor.x, null, {side, id, contact, rate})) {
+            feet.set(actor, {frame:stepFrame, index});
+            stepCount++;
+            played++;
+          }
+        } catch {
+          // A rejected optional footstep must not suppress the rest of the mix.
+          break;
+        }
+      }
+      return played;
     }
     function panelCue(id, index, beat) {
       if (disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
@@ -424,12 +575,13 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, finalCue, panelCue,
+      tick, silence, unlock, finalCue, panelCue, steps,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
-        context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount, active: active.size
+        context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,
+        steps: stepCount, active: active.size
       })
     });
   }
-  root.VeilbreakAudio = Object.freeze({create});
+  root.VeilbreakAudio = Object.freeze({create, stepBuffer});
 })(globalThis);

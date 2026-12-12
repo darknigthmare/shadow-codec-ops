@@ -1,0 +1,173 @@
+{
+  "images": [
+    {
+      "family": "hit",
+      "frames": 6,
+      "events": [
+        "activate",
+        "damage"
+      ],
+      "checks": {
+        "pixels": [
+          1934,
+          5710,
+          7365,
+          1535,
+          595,
+          184
+        ],
+        "repeat": 0,
+        "silhouettes": 6,
+        "reduced": true,
+        "expired": true
+      }
+    },
+    {
+      "family": "guard",
+      "frames": 6,
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "checks": {
+        "pixels": [
+          2293,
+          6565,
+          8647,
+          1741,
+          684,
+          211
+        ],
+        "repeat": 0,
+        "silhouettes": 6,
+        "reduced": true,
+        "expired": true
+      }
+    },
+    {
+      "family": "parry",
+      "frames": 8,
+      "events": [
+        "activate",
+        "activate",
+        "damage",
+        "parry"
+      ],
+      "checks": {
+        "pixels": [
+          2679,
+          6950,
+          9048,
+          3023,
+          1988,
+          1554,
+          713,
+          261
+        ],
+        "repeat": 0,
+        "silhouettes": 8,
+        "reduced": true,
+        "expired": true
+      }
+    },
+    {
+      "family": "shatter",
+      "frames": 8,
+      "events": [
+        "activate",
+        "block",
+        "guardBreak",
+        "damage"
+      ],
+      "checks": {
+        "pixels": [
+          2684,
+          6913,
+          8861,
+          3407,
+          2628,
+          1679,
+          756,
+          298
+        ],
+        "repeat": 0,
+        "silhouettes": 8,
+        "reduced": true,
+        "expired": true
+      }
+    },
+    {
+      "family": "escape",
+      "frames": 6,
+      "events": [
+        "activate",
+        "throwTech"
+      ],
+      "checks": {
+        "pixels": [
+          2366,
+          6600,
+          9817,
+          2278,
+          992,
+          329
+        ],
+        "repeat": 0,
+        "silhouettes": 6,
+        "reduced": true,
+        "expired": true
+      }
+    },
+    {
+      "family": "absorb",
+      "frames": 6,
+      "events": [
+        "activate",
+        "armor",
+        "damage"
+      ],
+      "checks": {
+        "pixels": [
+          2216,
+          6431,
+          8395,
+          2904,
+          1074,
+          396
+        ],
+        "repeat": 0,
+        "silhouettes": 6,
+        "reduced": true,
+        "expired": true
+      }
+    }
+  ],
+  "scene": "vb_stage_customs_causeway",
+  "planes": [
+    "far",
+    "back",
+    "floor",
+    "mid",
+    "front"
+  ],
+  "actors": [
+    "vb_latch",
+    "vb_breakwater"
+  ],
+  "errors": [],
+  "compact": {
+    "viewport": [
+      844,
+      390
+    ],
+    "canvas": [
+      169.796875,
+      0,
+      487.53125,
+      351
+    ]
+  },
+  "chromium": "156.0.8078.79",
+  "moduleSHA256": "8d93fb4c02db51dcaced2218f5a9a244cb67ef294bd93559cb680bfba93e85ff"
+}

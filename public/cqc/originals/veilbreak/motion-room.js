@@ -1,0 +1,142 @@
+/* Playback uses the arena's own crop rectangles, sole anchors and timing.
+ * Trying a different outfit does not commit it to the saved wardrobe. */
+export function bindMotionRoom({asset,view,equip}){
+  const $=id=>document.getElementById(id);
+  const dialog=$('motionRoom'),scene=$('motionScene'),canvas=$('motionCanvas'),strip=$('motionFrames');
+  const wardrobe=$('motionLook'),play=$('motionPlay'),speed=$('motionSpeed');
+  const actions=Array.from(dialog.querySelectorAll('[data-motion]'));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let agent,outfits=[],request=0,mode='walk',playing=false,rate=1,raf=0,stamp=0;
+  let cells=[],durations=[],frame=0,elapsed=0;
+
+  async function load(path){
+    const image=new Image();
+    image.src=asset(path);
+    await image.decode();
+    return {image};
+  }
+  function draw(target,cell){
+    const {width:w,height:h}=target,ctx=target.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+    // Keep every frame in the same coordinate system, including the hand
+    // reaching furthest from the planted foot. Never shrink a single frame.
+    const span=Math.max(...cells.map(c=>{
+      const anchor=c.sole*c.ratio/c.h-c.offset;
+      return Math.max(anchor,c.w*c.ratio/c.h-anchor);
+    }));
+    const scale=Math.min(h*.91/Math.max(1,...cells.map(c=>c.ratio)),w*.47/span);
+    ctx.save();ctx.translate(w*.5,h*.95);
+    window.VeilbreakGround.draw(ctx,outfits[wardrobe.selectedIndex].sprite,cell,scale);
+    ctx.translate(0,-scale);
+    window.VeilbreakPoses.draw(ctx,cell,0,scale,0);
+    ctx.restore();
+  }
+  function paint(i){
+    frame=i;
+    draw(canvas,cells[i]);
+    for(const [j,item] of Array.from(strip.children).entries()){
+      item.setAttribute('aria-pressed',String(i===j));
+    }
+    $('motionIndex').textContent=String(i+1).padStart(2,'0')+' / '+String(cells.length).padStart(2,'0');
+  }
+  function step(now){
+    if(!playing||!cells.length||!dialog.open)return;
+    elapsed+=stamp?Math.min(100,now-stamp)*rate:0;stamp=now;
+    let i=frame;
+    while(elapsed>=durations[i]){
+      elapsed-=durations[i];i=(i+1)%cells.length;
+    }
+    if(i!==frame)paint(i);
+    raf=requestAnimationFrame(step);
+  }
+  function run(enabled){
+    playing=enabled;
+    cancelAnimationFrame(raf);
+    stamp=0;
+    play.textContent=enabled?'Pause':'Lecture';
+    if(enabled&&cells.length)raf=requestAnimationFrame(step);
+  }
+  function jump(i){
+    run(false);elapsed=0;paint((i+cells.length)%cells.length);
+  }
+  function release(){
+    cancelAnimationFrame(raf);
+    cells=[];durations=[];stamp=elapsed=0;
+    canvas.hidden=true;strip.replaceChildren();
+    $('motionIndex').textContent='';
+    for(const b of [play,speed,$('motionStep'),$('motionApply')])b.disabled=true;
+  }
+  async function show(){
+    const token=++request;
+    release();
+    const look=outfits[wardrobe.selectedIndex],sprite=look.sprite;
+    const walking=mode==='walk';
+    for(const b of actions)b.setAttribute('aria-pressed',String(b.dataset.motion===mode));
+    const status=$('motionStatus');
+    status.hidden=false;status.textContent='Préparation du mouvement…';
+    const api=walking?window.VeilbreakWalk:window.VeilbreakPoses;
+    const packs=await api.load([sprite],load);
+    if(token!==request||!dialog.open)return;
+    const pack=packs.get(sprite);
+    if(!pack||pack.id!==agent.id){
+      status.textContent='Mouvement indisponible. Choisissez une autre tenue ou réessayez.';
+      return;
+    }
+    cells=Array.from(new Set(pack.cells));
+    if(walking){
+      const pace=4.4*Math.min(1.2,Math.max(.78,agent.speed||1));
+      durations=cells.map(()=>1000*pack.stride/(pace*60*cells.length));
+    }else{
+      const move=agent.combat.moves.light;
+      durations=[move.startup,move.active,move.recovery].map(n=>n*1000/60);
+    }
+    for(const [i,cell] of cells.entries()){
+      const b=document.createElement('button'),c=document.createElement('canvas');
+      b.type='button';b.setAttribute('aria-label','Afficher la pose '+(i+1));
+      c.width=156;c.height=192;draw(c,cell);b.append(c);
+      b.onclick=()=>jump(i);strip.append(b);
+    }
+    status.hidden=true;canvas.hidden=false;
+    for(const b of [play,speed,$('motionStep'),$('motionApply')])b.disabled=false;
+    paint(0);run(playing);
+  }
+  function cycle(n){
+    wardrobe.selectedIndex=(wardrobe.selectedIndex+n+outfits.length)%outfits.length;
+    show();
+  }
+  $('motionOpen').onclick=()=>{
+    const active=view();
+    agent=active.agent;outfits=agent.costumes.filter(c=>c.sprite);
+    wardrobe.replaceChildren(...outfits.map(c=>new Option(c.name,c.id)));
+    wardrobe.value=active.look.id;
+    $('motionAgent').textContent=agent.name;
+    $('motionLocation').textContent=active.stage.name;
+    scene.style.backgroundImage='url("'+asset(active.stage.backgroundAsset)+'")';
+    canvas.setAttribute('aria-label','Mouvement de '+agent.name);
+    mode='walk';rate=1;speed.textContent='×1';playing=!reduced.matches;
+    dialog.showModal();dialog.scrollTop=0;show();
+  };
+  $('motionBack').onclick=()=>cycle(-1);
+  $('motionNext').onclick=()=>cycle(1);
+  $('motionClose').onclick=()=>dialog.close();
+  $('motionApply').onclick=()=>{equip(agent,wardrobe.value);dialog.close();};
+  for(const b of actions)b.onclick=()=>{mode=b.dataset.motion;show();};
+  wardrobe.onchange=show;
+  play.onclick=()=>run(!playing);
+  $('motionStep').onclick=()=>jump(frame+1);
+  speed.onclick=()=>{
+    rate=rate===1?.5:rate===.5?.25:1;
+    speed.textContent='×'+rate.toLocaleString('fr');
+  };
+  dialog.addEventListener('keydown',e=>{
+    if(!cells.length||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();jump(frame+(e.key==='ArrowRight'?1:-1));
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden)run(false);});
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    request++;release();scene.style.backgroundImage='';
+  });
+}

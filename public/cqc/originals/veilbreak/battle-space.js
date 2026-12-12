@@ -141,6 +141,9 @@
     }
   }
   const adapter = {
+    recordDamage:(s,p,move,n)=>root.VeilbreakPanels?.recordDamage(s,p,move,n),
+    contactScale:(p,move)=>root.VeilbreakPanels?.contactScale(p,move)??1,
+    movementScale:p=>root.VeilbreakPanels?.movementScale(p)??1,
     registerEngine(){}, placeRound, clampActor, pushActors, contactBox, contactAttack,
     bodyDistance, bodyY, bodyPoint, projectilePoint, transformBox:(_p,b)=>b, ratio:()=>1,
     arena:state=>cameras.get(state), worldCeiling:state=>FLOOR-740/cameras.get(state).zoom

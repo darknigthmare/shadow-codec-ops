@@ -97,6 +97,15 @@
       for(const [side,p] of actors.entries()){
         const col=el('section');col.append(el('h3',null,'J'+(side+1)+' / '+p.f.name));
         if(kind==='tech'){
+          const panels=root.VeilbreakPanels?.condition(p);
+          if(panels){
+            const plate=el('aside','guide-hull');
+            plate.append(el('strong',null,panels.broken[0]?'Coque ouverte':'Coque'),
+              el('span',null,'Les coups hauts et médians ouvrent la coque. Ils infligent ensuite '+panels.bonus+' % de dégâts en plus hors garde.'),
+              el('strong',null,panels.broken[1]?'Appuis rompus':'Appuis'),
+              el('span',null,'Les coups bas fragilisent les appuis. Leur rupture ralentit la marche et la course de '+panels.penalty+' %.'));
+            col.append(plate);
+          }
           for(const [slot,m] of Object.entries(p.f.combat.moves)){
             col.append(technique(p,side,slot,m,labels,config.mode==='training'));
           }

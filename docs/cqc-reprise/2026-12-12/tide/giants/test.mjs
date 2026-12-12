@@ -173,13 +173,13 @@ if(update||process.env.CQC_BROWSER_PATH){
   report.machines=metrics;
   assert.deepEqual(report.errors,[]);
   if(update){
-    await p.screenshot({path:here('sequence.jpg').pathname,fullPage:true,quality:90});
-    await writeFile(here('report.json'),JSON.stringify(report,null,2)+'\n');
+    await p.screenshot({path:here('../../breakwater/giants/sequence.jpg').pathname,fullPage:true,quality:90});
+    await writeFile(here('../../breakwater/giants/report.json'),JSON.stringify(report,null,2)+'\n');
   }
  }finally{await b.close();}
 }
 test('three active giant renderers have verified matching receipts',async()=>{
- const report=JSON.parse(await readFile(here('report.json')));
+ const report=JSON.parse(await readFile(here('../../breakwater/giants/report.json')));
  assert.deepEqual(report.sources,sources);
  assert.deepEqual(report.errors,[]);
  assert.equal(report.machines.length,3);

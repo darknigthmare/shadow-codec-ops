@@ -1,3 +1,4 @@
+import {bindMotionRoom} from './motion-room.js';
 import {lookSheets} from './look-sheets.js';
 import {SAVE_KEY,freshSave,sanitizeSave,profile,buildRoutes,encounterConfig,acceptResult,validMessage,ACT_NAMES} from './campaign.js';
 const $=id=>document.getElementById(id);
@@ -95,6 +96,11 @@ function bindField(){
  $('lookLead').onclick=()=>{previewReserve=false;refreshOutfits();};
  $('lookReserve').onclick=()=>{previewReserve=true;refreshOutfits();};
  $('heroDetails').onclick=()=>details(onDisplay().id);
+ bindMotionRoom({asset,view(){
+   const agent=onDisplay();
+   const sector=Math.floor(profile(save,selected().id).campaign/2);
+   return {agent,look:outfit(agent),stage:data.stages[Math.min(data.stages.length-1,sector)]};
+ },equip(agent,id){chooseOutfit(agent,0,id);refreshOutfits();}});
  const mount=$('heroFighter').parentElement;
  new ResizeObserver(()=>fitHero()).observe(mount);
  $('heroFighter').addEventListener('load',fitHero);

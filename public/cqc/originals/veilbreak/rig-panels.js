@@ -1,5 +1,5 @@
 /* VEILBREAK · removable surface plates on the three multi-image industrial rigs.
- * Silhouette coordinates are in the native images. No engine attributes are changed.
+ * Silhouette coordinates are in the native images. Wear is per actor and never changes the roster.
  * The simulation owns detachments, the renderer samples their world positions. */
 (function(root){
   'use strict';
@@ -14,19 +14,38 @@
   // Upper and lower panels have independent wear. Lamps, cables and bearings
   // are excluded from these contours and stay on their parent assemblies.
   const rigs={
-    vb_boss_stilt_04:{source:'core',w:0,h:1000,panels:[
+    vb_boss_stilt_04:{exposure:1.16,movement:.78,source:'core',w:0,h:1000,panels:[
       plate(.36,1,[[695,502],[908,514],[1017,664],[832,655],[774,775],[663,666]]),
       plate(.30,-1,[[310,745],[435,720],[506,728],[502,949],[430,945],[310,967]])
     ]},
-    vb_boss_drydock_goliath:{source:'deck',w:1756,h:879,panels:[
+    vb_boss_drydock_goliath:{exposure:1.14,movement:.82,source:'deck',w:1756,h:879,panels:[
       plate(.36,-1,[[331,287],[684,249],[638,379],[294,395]]),
       plate(.30,1,[[1126,481],[1272,481],[1272,576],[1126,576]])
     ]},
-    vb_boss_custodian_k8:{source:'core',w:1519,h:972,panels:[
+    vb_boss_custodian_k8:{exposure:1.18,movement:.80,source:'core',w:1519,h:972,panels:[
       plate(.38,-1,[[374,179],[477,185],[500,228],[411,487],[348,489],[297,378]]),
       plate(.29,1,[[1078,332],[1371,350],[1425,421],[1418,461],[1167,451],[1046,497]])
     ]}
   };
+  // The cover that took the last hit still protected its owner on that hit.
+  // Crossing a wear threshold takes effect on the following simulation step.
+  function contactScale(p,move){
+    const rig=rigs[p.f.id];
+    return rig && move.level!=='low' && move.level!=='throw' && move.slot!=='low'
+      && memory.get(p)?.wear[0]===1 ? rig.exposure : 1;
+  }
+  function movementScale(p){
+    const rig=rigs[p.f.id];
+    return rig && memory.get(p)?.wear[1]===1 ? rig.movement : 1;
+  }
+  function condition(p){
+    const rig=rigs[p?.f?.id];
+    if(!rig)return null;
+    const wear=memory.get(p)?.wear.slice()||[0,0];
+    const broken=wear.map(v=>v===1);
+    return {wear,broken,exposure:broken[0]?rig.exposure:1,movement:broken[1]?rig.movement:1,
+      bonus:Math.round((rig.exposure-1)*100),penalty:Math.round((1-rig.movement)*100)};
+  }
   function path(ctx,p){
     ctx.beginPath();
     for(const [x,y] of p.points)ctx.lineTo(x,y);
@@ -155,6 +174,19 @@
     return {x:x+vx*(t+slide),y:after||age>=contact?floor-distance-bounce:Math.min(floor-distance,air),
       angle,age,contact:age>=contact,resting:u===1};
   }
+  // Events in team matches only identify a side. Capture the actual recipient
+  // and move here, including several contacts in the same simulation step.
+  const receipts=new WeakMap();
+  function recordDamage(state,p,move,amount){
+    if(!rigs[p.f.id])return;
+    let r=receipts.get(p);
+    if(!r||r.frame!==state.frame||r.round!==state.round){
+      r={frame:state.frame,round:state.round,upper:0,lower:0};
+      receipts.set(p,r);
+    }
+    if(move.level==='low'||move.slot==='low')r.lower+=amount;
+    else r.upper+=amount;
+  }
   function route(state,actor){
     // Use the level of the game event, including team assists. Only actual
     // lost health contributes. Identical damage at different levels can
@@ -177,7 +209,7 @@
     scene.frame=state.frame;
     for(const actor of actors){
       const id=actor.f.id,rig=rigs[id],pack=packs.get(id);
-      if(!rig||!pack||!actor.max)continue;
+      if(!rig||!actor.max)continue;
       let entry=memory.get(actor);
       if(!entry||entry.scene!==scene||entry.id!==id||actor.life===actor.max&&entry.life!==actor.max){
         if(entry?.scene===scene)scene.drops=scene.drops.filter(d=>d.owner!==entry);
@@ -187,13 +219,17 @@
       const loss=Math.max(0,entry.life-actor.life)/actor.max;
       entry.life=actor.life;
       if(!loss||entry.wear.every(v=>v>=1))continue;
-      const primary=route(state,actor);
-      const portion=loss*.77;
+      const r=receipts.get(actor);
+      const direct=r?.frame===state.frame&&r.round===state.round;
+      const lower=direct?r.lower/(r.upper+r.lower):route(state,actor);
+      const primary=lower>.5?1:0;
+      const portion=loss*(.23+.54*Math.max(lower,1-lower));
       function apply(i,amount){
         const value=entry.wear[i],capacity=rig.panels[i].hp;
         const spent=Math.min(amount,(1-value)*capacity);
         const wear=entry.wear[i]=spent>=(1-value)*capacity?1:unit(value+spent/capacity);
-        if(wear>=1&&value<1){
+        // Missing art may suppress debris, never the underlying wear.
+        if(pack&&wear>=1&&value<1){
           const shape=root.VeilbreakSpace.shape(actor);
           const pose=root.VeilbreakMachinery.pose(actor,shape.w,shape.h,state.frame,phaseOf(actor),still);
           const drop=release(state,actor,pack,rig,i,pose,shape,floor);
@@ -253,5 +289,5 @@
         clearance:d.floor-f.y-bottom(d,f.angle),supports:f.resting?d.panel.points.filter(([x,y])=>Math.abs(d.floor-f.y-((x-d.panel.cx)*Math.sin(f.angle)+(y-d.panel.cy)*Math.cos(f.angle))*d.scale)<1e-6).length:0};
     });
   }
-  root.VeilbreakPanels=Object.freeze({surface,advance,debris,snapshot});
+  root.VeilbreakPanels=Object.freeze({surface,advance,debris,snapshot,condition,contactScale,movementScale,recordDamage});
 })(globalThis);

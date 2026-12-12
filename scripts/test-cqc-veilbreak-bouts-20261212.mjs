@@ -8,6 +8,7 @@ import { freshSave, buildRoutes, encounterConfig } from '../public/cqc/originals
 const cqc = 'public/cqc/';
 const vb = cqc+'originals/veilbreak/';
 const qa = 'docs/cqc-reprise/2026-12-12/scale/qa/';
+const evidence = 'docs/cqc-reprise/2026-12-12/breakwater/qa/';
 const hashes = {};
 function source(file) {
   const b = readFileSync(new URL('../'+file,import.meta.url));
@@ -23,7 +24,7 @@ const route = buildRoutes(catalog).campaign;
 const actors = [...catalog.fighters,...catalog.enemies,...catalog.bosses];
 const byId = new Map(actors.map(f=>[f.id,f]));
 const host = vm.createContext({actorsByUid:new Map(actors.map(f=>[f.uid,f]))});
-for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js',vb+'rig-panels.js']) {
+for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js',vb+'battle-walk.js',vb+'rig-panels.js']) {
   vm.runInContext(source(lib),host,{filename:lib});
 }
 
@@ -139,7 +140,7 @@ test('VEILBREAK completes each of the 40 campaign matchups on normal rules via r
   assert.equal(report.undamagedOpponents,0);
   assert.ok(bouts.some(b=>b.stationary));
   if(process.env.CQC_RECORD_BOUTS==='1')
-    writeFileSync(new URL('../'+qa+'bouts.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+    writeFileSync(new URL('../'+evidence+'bouts.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
 });
 
 function duel(foe,mode,difficulty){
@@ -214,6 +215,6 @@ if(process.env.CQC_RECORD_MATRIX==='1'){
       matrix.agents.push(row);
     }
     assert.equal(matrix.games,1200);
-    writeFileSync(new URL('../'+qa+'matrix.json',import.meta.url),JSON.stringify(matrix,null,2)+'\n');
+    writeFileSync(new URL('../'+evidence+'matrix.json',import.meta.url),JSON.stringify(matrix,null,2)+'\n');
   });
 }

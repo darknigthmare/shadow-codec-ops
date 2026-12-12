@@ -97,3 +97,10 @@
   #battleDialog[data-guide=pause] .dialog-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
   #battleDialog[data-guide=pause] #resumeButton,#battleDialog[data-guide=pause] #dialogExit{grid-column:auto}
 }
+
+.guide-hull {
+  display:grid;gap:5px;margin:0 0 10px;padding:12px;border-left:3px solid var(--amber);
+  background:#243639;font:14px/1.45 system-ui,sans-serif;color:#d9e3df
+}
+.guide-hull strong {color:#f3c284;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.guide-hull span + strong {margin-top:5px}
