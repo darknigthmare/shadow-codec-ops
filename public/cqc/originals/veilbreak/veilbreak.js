@@ -1,10 +1,12 @@
 import {bindMotionRoom} from './motion-room.js';
+import {createSelectionMotion} from './selection-motion.js';
 import {lookSheets} from './look-sheets.js';
 import {SAVE_KEY,freshSave,sanitizeSave,profile,buildRoutes,encounterConfig,acceptResult,validMessage,ACT_NAMES} from './campaign.js';
 const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textOf=v=>typeof v==='string'?v:Array.isArray(v)?v.map(textOf).filter(Boolean).join(' · '):v&&typeof v==='object'?(v.text||v.description||v.name||v.summary||''):'';
 const asset=p=>p?new URL('../../'+p,location.href).href:'';
+const selection=createSelectionMotion(asset);
 const imageOf=x=>x.sprite||x.backgroundAsset||x.asset||x.imageAsset||x.art?.asset||x.portrait||'';
 const inputNames={light:'J',heavy:'K',low:'↓ + J',throw:'U',special:'I',specialDown:'↓ + I',specialForward:'AV + I',specialBack:'AR + I',super:'O',utility:'L'};
 let data,save,routes,currentTab='stages',active=null,resultRun=null,storageOK=true,setupMode='cpu',story=null,loadTimer=null;
@@ -71,10 +73,11 @@ function onDisplay(){
  return save.duo&&previewReserve?data.fighters.find(f=>f.id===save.reserve):selected();
 }
 function selectAgent(id){
+ const swap=save.duo&&save.reserve===id;
  if(save.reserve===id)save.reserve=save.selected;
  save.selected=id;
  previewReserve=false;
- syncSelection();
+ syncSelection(swap?'swap':undefined);
 }
 function bindField(){
  const deck=$('agentDeck');
@@ -95,15 +98,21 @@ function bindField(){
  };
  $('lookLead').onclick=()=>{previewReserve=false;refreshOutfits();};
  $('lookReserve').onclick=()=>{previewReserve=true;refreshOutfits();};
+ $('swapTeam').onclick=()=>{
+  if(!save.duo)return;
+  [save.selected,save.reserve]=[save.reserve,save.selected];
+  previewReserve=false;
+  syncSelection('swap');
+ };
  $('heroDetails').onclick=()=>details(onDisplay().id);
- bindMotionRoom({asset,view(){
+ bindMotionRoom({asset,prefersStill:selection.reduced,view(){
    const agent=onDisplay();
    const sector=Math.floor(profile(save,selected().id).campaign/2);
    return {agent,look:outfit(agent),stage:data.stages[Math.min(data.stages.length-1,sector)]};
  },equip(agent,id){chooseOutfit(agent,0,id);refreshOutfits();}});
  const mount=$('heroFighter').parentElement;
  new ResizeObserver(()=>fitHero()).observe(mount);
- $('heroFighter').addEventListener('load',fitHero);
+ $('heroFighter').addEventListener('load',()=>fitHero());
 }
 function displayLooks(agent,look){
  const strip=$('lookDeck'),available=agent.costumes.filter(c=>c.sprite);
@@ -144,7 +153,7 @@ function displayLooks(agent,look){
  $('lookLead').setAttribute('aria-pressed',String(!previewReserve));
  $('lookReserve').setAttribute('aria-pressed',String(previewReserve));
 }
-function refreshOutfits(){
+function refreshOutfits(reason){
  if(!save.duo)previewReserve=false;
  const lead=selected(),reserve=data.fighters.find(f=>f.id===save.reserve);
  fillOutfits($('leadOutfit'),lead,0);
@@ -158,7 +167,7 @@ function refreshOutfits(){
  $('heroRealName').textContent=f.realName;
  $('heroRole').textContent=f.role;
  $('heroFighter').alt=f.name+' · '+current.name;
- showArt($('heroFighter'),current.sprite);
+ selection.show($('heroFighter'),{agent:f,look:current,path:current.sprite,reason,fit:fitHero});
  displayLooks(f,current);
  highlight($('agentDeck'),data.fighters.indexOf(lead));
  for(const b of $('agentDeck').children)b.classList.toggle('support',save.duo&&b.dataset.pick===save.reserve);
@@ -175,14 +184,14 @@ function renderMission(f){
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));storageOK=true;}catch{storageOK=false;}renderStatus();}
 function renderStatus(){if(!save)return;const p=profile(save,save.selected);$('saveStatus').textContent=storageOK?'Progression personnelle · sauvegarde automatique':'Sauvegarde locale indisponible · progression conservée pour cette session';$('campaignCount').textContent=p.campaign+' / 40 rencontres';$('bossCount').textContent='Boss rush · '+p.bossrush+' / 20';}
 function selected(){return data.fighters.find(f=>f.id===save.selected);}
-function syncSelection(){
+function syncSelection(reason){
  const f=selected();if(!f)return;
  $('fighterSelect').value=f.id;
  if(save.reserve===f.id)save.reserve=data.fighters.find(x=>x.id!==f.id).id;
  $('reserveSelect').value=save.reserve;
  for(const o of $('reserveSelect').options)o.disabled=o.value===f.id;
  $('reserveSelect').disabled=!save.duo;$('duoToggle').checked=save.duo;$('difficultySelect').value=save.difficulty;
- refreshOutfits();renderMission(f);persist();
+ refreshOutfits(reason);renderMission(f);persist();
  if(currentTab==='stages'){
   if(!$('catalog').querySelector('.stage-card'))renderCatalog();
   else updateSectors();
@@ -467,29 +476,30 @@ function showArt(img,path){
 }
 // Fit the widest stance of this agent, then align every costume to its
 // support point. Transparent PNG margins never move the soles or centre.
-function fitPose(img,costume,boxWidth,baseline,mirror=false){
+function fitPose(img,costume,boxWidth,baseline,mirror=false,source=img){
  const owner=data.fighters.find(f=>f.costumes.includes(costume));
  const span=Math.max(...owner.costumes.filter(c=>c.sprite).map(c=>
   2*Math.max(c.pivot,1-c.pivot)*c.bounds[2]/c.bounds[3]));
  const [x,y,bw,bh]=costume.bounds;
  const scale=Math.max(0,Math.min(baseline-4,boxWidth/span))/bh;
  const anchor=(x+costume.pivot*bw)*scale;
- const left=boxWidth*.5-(mirror?img.naturalWidth*scale-anchor:anchor);
- Object.assign(img.style,{width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:left+'px',top:baseline-(y+bh)*scale+'px'});
+ const left=boxWidth*.5-(mirror?source.naturalWidth*scale-anchor:anchor);
+ Object.assign(img.style,{width:source.naturalWidth*scale+'px',height:source.naturalHeight*scale+'px',left:left+'px',top:baseline-(y+bh)*scale+'px'});
+ return {height:bh*scale,baseline,mirror};
 }
-function fitHero(){
+function fitHero(source){
  const img=$('heroFighter'),box=img.parentElement;
- if(!img.naturalWidth||img.currentSrc!==img.dataset.requested)return;
- fitPose(img,outfit(onDisplay()),box.clientWidth,box.clientHeight);
+ if(img.classList.contains('portrait-only')||(!source&&(!img.naturalWidth||img.currentSrc!==img.dataset.requested)))return;
+ return fitPose(img,outfit(onDisplay()),box.clientWidth,box.clientHeight,false,source);
 }
 const previewOutfits=new WeakMap();
-function fitPreview(img){
+function fitPreview(img,source){
  const c=previewOutfits.get(img);
- if(!c){for(const key of ['width','height','left','top'])img.style[key]='';return;}
- if(!img.naturalWidth || img.currentSrc!==img.dataset.requested)return;
+ if(!c||img.classList.contains('portrait-only')){for(const key of ['width','height','left','top'])img.style[key]='';return;}
+ if(!source&&(!img.naturalWidth || img.currentSrc!==img.dataset.requested))return;
  const side=img.parentElement, w=side.clientWidth, h=side.clientHeight;
  const base=h-side.querySelector('strong').offsetHeight+4;
- fitPose(img,c,w,base,side.classList.contains('rival'));
+ return fitPose(img,c,w,base,side.classList.contains('rival'),source);
 }
 const fitOnResize=new ResizeObserver(items=>items.forEach(item=>fitPreview(item.target.querySelector('img'))));
 for(const side of document.querySelectorAll('.match-side')){
@@ -497,7 +507,8 @@ for(const side of document.querySelectorAll('.match-side')){
  const img=side.querySelector('img');
  img.addEventListener('load',()=>fitPreview(img));
 }
-function previewMatch(){
+let rivalReserve=null;
+function previewMatch(reason){
  const rival=all().find(f=>f.id===$('opponentSelect').value),lead=selected();
  const stage=data.stages[$('stageSelect').selectedIndex];
  const index=String($('stageSelect').selectedIndex+1).padStart(2,'0');
@@ -509,15 +520,87 @@ function previewMatch(){
  $('matchRivalLabel').hidden=!rival.costumes?.length;
  $('opponentScale').hidden=!rival.loreHeightMeters;
  $('opponentScale').textContent=rival.loreHeightMeters?'HAUTEUR  /  '+rival.loreHeightMeters.toLocaleString('fr-FR')+' m':'';
+ const playable=data.fighters.includes(rival);
+ if(!playable)rivalReserve=null;
+ else if(!rivalReserve||rivalReserve===rival.id)rivalReserve=data.fighters.find(f=>f.id!==rival.id&&f.id!==lead.id).id;
  for(const [fighter,img,name] of [[lead,'previewLead','leadName'],[rival,'previewRival','rivalName']]){
   $(name).textContent=fighter.name;
-  const costume=outfit(fighter,img==='previewLead'?0:1);
-  previewOutfits.set($(img),costume);
-  $(img).classList.toggle('unit',!!costume||!!fighter.sprite);
-  $(img).classList.toggle('outfit',!!costume);
-  showArt($(img),costume?.sprite||fighter.sprite||fighter.portrait);
-  fitPreview($(img));
+  const second=img==='previewRival',who=second?'J2':'J1',costume=outfit(fighter,second?1:0);
+  const reserve=save.duo&&data.fighters.find(f=>f.id===(second?rivalReserve:save.reserve));
+  const note=$(second?'rivalBackup':'leadBackup'),pick=$(second?'pickRival':'pickLead');
+  note.hidden=!reserve;
+  note.textContent=reserve?'⇄ '+reserve.name:'';
+  pick.setAttribute('aria-label','Choisir un agent '+who+' · '+fighter.name+(reserve?' · Réserve '+reserve.name:''));
+  selection.show($(img),{agent:fighter,look:costume,path:costume?.sprite||fighter.sprite||fighter.portrait,
+   reason:reason?.side===Number(second)?reason.type:undefined,fit:source=>{
+    previewOutfits.set($(img),costume);
+    $(img).classList.toggle('unit',!!costume||!!fighter.sprite);
+    $(img).classList.toggle('outfit',!!costume);
+    return fitPreview($(img),source);
+   }});
  }
+}
+// Edit a draft so Escape, the close control and a cancelled touch leave
+// the saved team untouched. The two sides retain independent wardrobes.
+function bindAgentPicker(){
+ const dialog=$('agentPicker'),deck=$('pickDeck');
+ let side=0,slot=0,ids=[],initial=[];
+ const byId=id=>data.fighters.find(f=>f.id===id);
+ deck.replaceChildren(...[...$('agentDeck').children].map(original=>{
+  const b=original.cloneNode(true);
+  b.dataset.choice=b.dataset.pick;
+  delete b.dataset.pick;
+  return b;
+ }));
+ function paint(){
+  const agent=byId(ids[slot]);
+  $('pickName').textContent=agent.name+' · '+outfit(agent,side).name;
+  $('pickCrew').hidden=!save.duo;
+  for(const [index,b] of [$('pickFront'),$('pickReserve')].entries()){
+   b.setAttribute('aria-pressed',String(index===slot));
+   b.textContent=(index?'Réserve':'En tête')+' · '+byId(ids[index]).name;
+  }
+  highlight(deck,data.fighters.indexOf(agent));
+  for(const b of deck.children)b.classList.toggle('support',save.duo&&b.dataset.choice===ids[1-slot]);
+ }
+ function open(which){
+  side=which;slot=0;
+  const rivalId=$('opponentSelect').value;
+  const lead=side?(byId(rivalId)?.id||data.fighters.find(f=>f.id!==save.selected).id):save.selected;
+  const backup=side?rivalReserve:save.reserve;
+  ids=[lead,backup&&backup!==lead?backup:data.fighters.find(f=>f.id!==lead).id];
+  initial=ids.slice();
+  $('pickSide').textContent='EFFECTIF / J'+(side+1);
+  $('pickTitle').textContent=save.duo?'Composer l’équipe':'Choisir un agent';
+  paint();
+  dialog.showModal();
+  deck.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ }
+ $('pickLead').onclick=()=>open(0);
+ $('pickRival').onclick=()=>open(1);
+ $('pickFront').onclick=()=>{slot=0;paint();};
+ $('pickReserve').onclick=()=>{slot=1;paint();};
+ $('pickSwap').onclick=()=>{ids.reverse();slot=0;paint();};
+ navigateStrip(deck,5);
+ deck.onclick=e=>{
+  const id=e.target.closest('button')?.dataset.choice;
+  if(!id)return;
+  if(ids[1-slot]===id)ids.reverse();
+  else ids[slot]=id;
+  paint();
+ };
+ $('pickApply').onclick=()=>{
+  const swapped=save.duo&&initial[1]===ids[0]&&initial[0]===ids[1];
+  const type=swapped?'swap':undefined;
+  dialog.close();
+  if(side){
+   $('opponentSelect').value=ids[0];rivalReserve=ids[1];
+  }else{
+   [save.selected,save.reserve]=ids;previewReserve=false;
+   syncSelection(type);
+  }
+  previewMatch({side,type});
+ };
 }
 function cycleStage(step){
  const menu=$('stageSelect');
@@ -586,6 +669,10 @@ function bindTerrain(){
 }
 function launch(mode,index=0,extra={}){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ if(config.duo&&!routes[mode]&&extra.opponentReserveId!==config.opponentId&&data.fighters.some(f=>f.id===extra.opponentReserveId)){
+  config.opponentReserveId=extra.opponentReserveId;
+ }
+ selection.stop();
  config.outfits={};
  for(const [key,side] of [['fighterId',0],['opponentId',1],['reserveId',0],['opponentReserveId',1]]){
   const f=data.fighters.find(f=>f.id===config[key]),c=outfit(f,side);
@@ -610,11 +697,13 @@ function onResult(result,showFinale=false){
  const reveal=()=>{
  if(active!==run)return;
  closeBattle();syncSelection();
- const win=result.winner===0,route=routes[run.mode],done=win&&route&&run.index===route.length-1;
- $('resultKicker').textContent=win?'OBJECTIF ATTEINT':result.winner<0?'CONTACT ROMPU':'REPLI TACTIQUE';
- $('resultTitle').textContent=done?(run.mode==='campaign'?'Le passage est ouvert.':'Les vingt verrous sont tombés.'):win?'Secteur sécurisé.':'Le contrat tient encore.';
+ const win=result.winner===0,draw=result.winner===-1,route=routes[run.mode],done=win&&route&&run.index===route.length-1;
+ // Older campaign clients may also send -1 on a broken contact.
+ const tied=draw&&(!route||result.metrics?.drawnRounds>0);
+ $('resultKicker').textContent=tied?'MATCH NUL':win?'OBJECTIF ATTEINT':draw?'CONTACT ROMPU':'REPLI TACTIQUE';
+ $('resultTitle').textContent=tied?'Égalité.':done?(run.mode==='campaign'?'Le passage est ouvert.':'Les vingt verrous sont tombés.'):win?'Secteur sécurisé.':'Le contrat tient encore.';
  const e=route?.[run.index],opponent=all().find(f=>f.id===run.config.opponentId);
- $('resultText').textContent=(e?e.title+' · ':'')+(opponent?.name||'')+' — '+(advanced?'Progression enregistrée.':win&&route?'Rencontre rejouée ; progression conservée.':'Réorganise ton approche et reprends le combat.');
+ $('resultText').textContent=(e?e.title+' · ':'')+(opponent?.name||'')+' — '+(draw?'Progression conservée. Rejouez cette rencontre.':advanced?'Progression enregistrée.':win&&route?'Rencontre rejouée ; progression conservée.':'Réorganise ton approche et reprends le combat.');
  if(!route){
   const local=run.mode==='local';
   if(local){
@@ -626,20 +715,32 @@ function onResult(result,showFinale=false){
  $('resultNext').hidden=!win||!route;$('resultNext').textContent=done?(run.mode==='campaign'?'Lire le dénouement →':'Retour aux cibles →'):'Rencontre suivante →';
  $('resultDialog').showModal();
  };
- if(showFinale){
+ if(showFinale&&result.winner>=0){
   run.reveal=reveal;
-  // Recover the result even if the embedded client is suspended or lost.
-  run.finaleTimer=setTimeout(reveal,6000);
+  // Recover only from a missing or stalled client. A paused or advancing
+  // sequence still owns the screen, even after a late resume.
+  let observed=-1;
+  const checkFinale=()=>{
+   if(active!==run)return;
+   let scene;
+   try{scene=$('battleFrame').contentWindow?.VeilbreakBattle?.snapshot()?.finale;}catch{/* Frame unloaded. */}
+   if(scene?.paused||scene?.ms>observed){
+    if(!scene.paused)observed=scene.ms;
+    run.finaleTimer=setTimeout(checkFinale,6000);
+   }else reveal();
+  };
+  run.finaleTimer=setTimeout(checkFinale,6000);
  }else reveal();
 }
 function setup(mode){
+ rivalReserve=null;
  setupMode=mode;$('setupTitle').textContent=mode==='training'?'Terrain d’exercice.':'Préparer le combat.';
  $('opponentSelect').innerHTML='<optgroup label="Agents">'+data.fighters.map(option).join('')+'</optgroup><optgroup label="Unités ennemies">'+data.enemies.map(option).join('')+'</optgroup><optgroup label="Boss">'+data.bosses.map(option).join('')+'</optgroup>';
- $('opponentSelect').value=data.fighters.find(f=>f.id!==save.selected).id;$('stageSelect').innerHTML=data.stages.map(option).join('');$('controlLabel').hidden=mode==='training';previewMatch();$('setupDialog').showModal();$('setupDialog').scrollTop=0;
+ $('opponentSelect').value=data.fighters.find(f=>f.id!==save.selected).id;$('stageSelect').innerHTML=data.stages.map(option).join('');$('controlLabel').hidden=mode==='training';$('setupDialog').showModal();$('setupDialog').scrollTop=0;previewMatch();
 }
 function bind(){
  document.querySelectorAll('a.brand').forEach(a=>a.addEventListener('click',e=>{if(parent!==window){e.preventDefault();parent.postMessage({type:'cqc-admin-close'},location.origin);}}));
- bindField();bindTerrain();
+ bindField();bindTerrain();bindAgentPicker();
  $('fighterSelect').onchange=e=>selectAgent(e.target.value);
  $('reserveSelect').onchange=e=>{save.reserve=e.target.value;previewReserve=true;refreshOutfits();persist();};
  $('leadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);previewReserve=false;refreshOutfits();};
@@ -654,14 +755,14 @@ function bind(){
  $('prevStage').onclick=()=>cycleStage(-1);
  $('nextStage').onclick=()=>cycleStage(1);
  $('stageSelect').onchange=previewMatch;
- $('opponentSelect').onchange=previewMatch;
- $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
+ $('opponentSelect').onchange=()=>{rivalReserve=null;previewMatch();};
+ $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,opponentReserveId:rivalReserve,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
  $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index);}};
  $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){$('dossierDialog').close();selectAgent(s.dataset.select);$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
  document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[data-tab]')],i=tabs.indexOf(b);let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();showTab(tabs[n].dataset.tab,true);};});
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
- $('resultRetry').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,stageId:r.config.stageId});};
+ $('resultRetry').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,opponentReserveId:r.config.opponentReserveId,stageId:r.config.stageId});};
  $('resultNext').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1);};
  bindStory();
  window.addEventListener('message',e=>{

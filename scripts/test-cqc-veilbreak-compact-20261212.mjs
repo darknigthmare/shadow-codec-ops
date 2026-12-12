@@ -32,7 +32,7 @@ let browser;
 
 async function pageFor(options) {
   const page = await browser.newPage(options);
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(Math.max(15000, Math.min(120000, Number(process.env.CQC_BROWSER_TIMEOUT_MS) || 0)));
   page.on('pageerror', e => report.errors.push(e.message));
   page.on('response', r => {
     if (r.url().startsWith(base) && r.status() >= 400) report.errors.push(r.status() + ' ' + r.url());

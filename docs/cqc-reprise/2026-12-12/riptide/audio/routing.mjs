@@ -8,7 +8,7 @@ const root=new URL('../../../../../public/cqc/',import.meta.url);
 const script=await readFile(new URL('originals/veilbreak/battle-audio.js',root),'utf8');
 const read=async f=>JSON.parse(await readFile(f,'utf8'));
 const roster=await read(new URL('data/veilbreak-content.json',root));
-const evidence=await read(new URL('audit.json',import.meta.url));
+const evidence=await read(new URL('../../cadence/audio/low/audit.json',import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 function setup(id='vb_switchback'){
   const history=[],listeners={},storage=new Map();

@@ -278,6 +278,58 @@
     m: [tone(491,480,338,.115),tone(1117,1105,284,.072),air(3810,712,109,.23)],
     s: [air(225,2100,244,.28,0,48),air(1940,191,195,.24,75,15)]
   };
+  // The calls share the agents' three-note answers with the finale. They
+  // leave a gap before its first beat (the outro gets 35 ticks, or 583 ms).
+  // The machines have a separate, lower register. Only the ten agents and
+  // this one machine profile can allocate a buffer in the presentation bank.
+  const machineCall = [[50,57,52],2.71,['m','w','b']];
+  const callKinds = new Set(['intro','win','draw','taunt','outro']);
+  function callScore(kind,profile,defeat) {
+    const [notes,colour,patterns]=profile;
+    const [a,b,c]=notes.map(n=>440*2**((n-69)/12));
+    const parts=[];
+    function ring(freq,ms,delay,gain) {
+      parts.push(tone(freq*1.012,freq,ms,gain,delay,5),
+                 tone(freq*colour,freq*colour*.999,ms*.63,gain*.29,delay+2,3));
+    }
+    if (kind==='intro') {
+      // Breath, a short identification chime and the return of its echo.
+      parts.push(air(260,3800,331,.31,0,148),tone(82,110,391,.145,0,86));
+      ring(a,282,27,.161);
+      ring(b,348,159,.14);
+      ring(a*2,239,317,.052);
+      parts.push(air(1710,335,333,.174,268,22));
+    } else if (kind==='win') {
+      // A low response falls away as the winner's figure rises. Against
+      // the CPU, an opposing win resolves downwards for the solo listener.
+      parts.push(tone(135,54,478,.31,0,6),air(2900,260,307,.41,4,9),
+                 tone(220,146.83,386,.095,52,22));
+      ring(a,398,41,.16);
+      ring(b,367,151,.144);
+      ring(defeat?146.83:440,467,276,.187);
+      ring(defeat?110:587.33,381,372,.114);
+      parts.push(air(defeat?1390:315,defeat?158:3780,435,.205,286,154));
+    } else if (kind==='draw') {
+      // Two pitches converge on one unresolved note, equally in both ears.
+      parts.push(air(780,2390,317,.32,0,99),tone(368,329.63,480,.143,0,115),
+                 tone(293,329.63,480,.143,0,115),tone(99,82,442,.204,14,30),
+                 tone(493.88,493.88,277,.106,241,9),tone(329.63,329.63,282,.131,388,9));
+    } else if (kind==='taunt') {
+      // Reuse a single physical accent from the agent's own call, before
+      // the two short notes. Every accent belongs to this one audio voice.
+      for (const p of accents[patterns[1][0]]) parts.push({...p,level:p.level*.82});
+      ring(b,129,24,.136);
+      ring(c,203,126,.139);
+      parts.push(air(840,4150,177,.159,103,84));
+    } else {
+      // The short closing dyad comes to rest before the next scene starts.
+      parts.push(air(1940,180,302,.281,0,13),tone(110,73.42,415,.176,0,14));
+      ring(c,369,8,.164);
+      ring(defeat?110:220,376,118,.141);
+      ring(a*2,173,226,.048);
+    }
+    return parts;
+  }
   function finalScore(profile, index, machine, part) {
     const [notes, colour, patterns] = profile;
     const note = 440 * 2 ** ((notes[part] - 69) / 12);
@@ -374,7 +426,7 @@
     barrier: 'deflect', throwTech: 'guard', guardBreak: 'break', tagInterrupted: 'break',
     assistStart: 'assist', tagComplete: 'relay', knockoutTag: 'relay'
   };
-  function route(state, play) {
+  function route(state, play, cue) {
     // Pass8 keeps a rolling history. Only inspect the current tick's suffix.
     let first = state.events.length;
     while (first && state.events[first - 1].frame === state.frame) first--;
@@ -410,8 +462,13 @@
       // The portal unloads the iframe on matchEnd. Pass8 has already credited
       // the winning side at roundEnd and leaves the arena visible for 90 ticks.
       if (e.type === 'roundEnd') {
-        const decisive = state.a.wins >= state.rounds || state.b.wins >= state.rounds;
-        play(decisive ? 'final' : 'round', 640);
+        if (e.winner===-1) cue('draw',null);
+        else if (e.winner===0 || e.winner===1) cue('win',e.winner ? state.b : state.a);
+        else {
+          // Older recordings may not identify the winner.
+          const decisive = state.a.wins >= state.rounds || state.b.wins >= state.rounds;
+          play(decisive ? 'final' : 'round', 640);
+        }
       }
       if (cues[e.type]) play(cues[e.type], x);
     }
@@ -425,6 +482,9 @@
     const bank = new Map(), active = new Set(), recent = new Map();
     const endingBank = new Map();
     const stepBank = new Map();
+    const cadence = {intro:0,win:0,draw:0,taunt:0,outro:0};
+    const announced = new Set();
+    let callRound, callCount=0, pendingIntro;
     let stepState, stepRound, stepFrame, stepStage, stepCount = 0, lowCount = 0;
     let feet = new WeakMap();
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
@@ -442,6 +502,7 @@
         enabled() ? 'Couper les effets sonores' : 'Activer les effets sonores';
     }
     function silence() {
+      pendingIntro=null;
       for (const stop of active) stop();
       recent.clear();
     }
@@ -473,28 +534,30 @@
           bus.connect(output);
           output.connect(context.destination);
         }
-        if (context.state !== 'running') context.resume().catch(() => {});
+        if (context.state !== 'running') context.resume().then(flushIntro).catch(() => {});
+        else flushIntro();
       } catch {
         available = false;
         syncButton();
       }
     }
-    function play(name, x, sequence, step, lowSide) {
+    function play(name, x, sequence, step, lowSide, call) {
       if (active.size >= MAX_VOICES) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
-      const key = step ? 'step' + step.side : lowSide !== undefined ?
+      const key = call ? name+'/'+call.side : step ? 'step' + step.side : lowSide !== undefined ?
         name + '/' + lowSide : name + (pan < 0 ? 'L' : 'R');
       const now = context.currentTime;
-      if (now - (recent.get(key) ?? -1) < (step ? .09 : name === 'denied' ? .24 : .028)) return;
+      if (now - (recent.get(key) ?? -1) < (step ? .09 : call || name === 'denied' ? .24 : .028)) return;
       const pool = step ? stepBank : sequence ? endingBank : bank;
-      if (!pool.has(name)) pool.set(name, step ?
+      if (!pool.has(name)) pool.set(name, call ?
+        render(context,null,null,callScore(call.kind,call.profile,call.defeat)) : step ?
         stepBuffer(context, step.id, stepStage, step.contact) : render(context, name, sequence));
       const source = context.createBufferSource(), panner = sequence ? null : context.createStereoPanner?.();
       source.buffer = pool.get(name);
       if (step) {
         source.playbackRate.value = step.rate;
-      } else if (!sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
-        source.playbackRate.value = 1 + (((count - stepCount) * 7) % 13 - 6) * .006;
+      } else if (!call && !sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
+        source.playbackRate.value = 1 + (((count - stepCount - callCount) * 7) % 13 - 6) * .006;
       }
       if (panner) {
         panner.pan.value = pan;
@@ -522,6 +585,47 @@
       if (lowSide !== undefined) lowCount++;
       count++;
       return true;
+    }
+    // Audio may still be locked at the first pose. The first user action
+    // can start that call only while the whole chime still fits. Do not
+    // queue results, taunts or an intro left behind by a pause or retry.
+    function flushIntro() {
+      const subject=pendingIntro;
+      pendingIntro=null;
+      if (subject && lastState?.phase==='intro' && lastState.phaseT>40) cue('intro',subject);
+    }
+    function cue(kind,subject) {
+      const id=subject?.f?.id;
+      if (!callKinds.has(kind) || (kind==='draw' ? subject!=null : typeof id!=='string' || !id) ||
+          disposed || !enabled() || root.document.hidden || lastState?.paused) return false;
+      const side=subject?.slot===1 ? 1 : 0;
+      const result=kind==='win' || kind==='draw';
+      const once=result ? 'result' : kind==='intro' ? 'intro/'+side : kind;
+      // The state event and the first visible result pose may both arrive
+      // in the same round. The first one owns its single win or draw voice.
+      if (kind!=='taunt' && lastState && announced.has(once)) return false;
+      if (context?.state!=='running') {
+        if (kind==='intro' && lastState?.phase==='intro' && lastState.phaseT>40) pendingIntro=subject;
+        return false;
+      }
+      const profile=signatures.get(id) || machineCall;
+      const defeat=(kind==='win' || kind==='outro') &&
+        (subject.ai===true || (side===1 && lastState?.options?.mode==='cpu'));
+      const voice=kind==='draw' ? 'both' : profile===machineCall ? 'machine' : id;
+      const name='call/'+kind+'/'+voice+(defeat?'/cpu':'');
+      const x=Number.isFinite(subject?.x) ? subject.x : 640;
+      // Keep the result audible on both speakers, even at a corner.
+      const position=kind==='draw' ? 640 : kind==='taunt' ? x : 640+(x-640)*.54;
+      try {
+        if (!play(name,position,null,null,undefined,{kind,profile,defeat,side})) return false;
+        if (kind!=='taunt' && lastState) announced.add(once);
+        cadence[kind]++;
+        callCount++;
+        return true;
+      } catch {
+        // A missing optional accent should not disable the combat bus.
+        return false;
+      }
     }
     // The animation driver owns the distance integral and emits one contact
     // on the crossing tick, including when walking backwards. Never infer
@@ -619,6 +723,11 @@
     }
     function tick(state) {
       if (lastState === state && lastFrame === state.frame) return;
+      if (lastState !== state || callRound !== state.round || lastFrame > state.frame) {
+        announced.clear();
+        callRound=state.round;
+        pendingIntro=null;
+      }
       if (lastState !== state) {
         silence();
         pending.clear();
@@ -628,6 +737,7 @@
       lastFrame = state.frame;
       const engage = phase === 'intro' && state.phase === 'fight';
       phase = state.phase;
+      if (phase!=='intro' || state.paused || state.phaseT<=40) pendingIntro=null;
       if (disposed || state.paused || !enabled() || context?.state !== 'running' || root.document.hidden) {
         pending.clear();
         inAir.delete(state.a);
@@ -636,7 +746,7 @@
       }
       try {
         if (engage) play('engage', 640);
-        route(state, play);
+        route(state, play, cue);
         // A delayed burst is registered all at once, but sounds as each round
         // starts travelling. Retain the object across immediate collisions.
         for (const q of pending) {
@@ -674,11 +784,12 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, finalCue, panelCue, debrisCue, steps,
+      tick, silence, unlock, cue, finalCue, panelCue, debrisCue, steps,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
         context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,
-        debrisCues: debrisCount, lowCues: lowCount, steps: stepCount, active: active.size
+        debrisCues: debrisCount, lowCues: lowCount, steps: stepCount, active: active.size,
+        cadence:{...cadence}
       })
     });
   }

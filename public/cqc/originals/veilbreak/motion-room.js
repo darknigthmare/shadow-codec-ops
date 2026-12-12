@@ -1,11 +1,12 @@
 /* Playback uses the arena's own crop rectangles, sole anchors and timing.
  * Trying a different outfit does not commit it to the saved wardrobe. */
-export function bindMotionRoom({asset,view,equip}){
+export function bindMotionRoom({asset,view,equip,prefersStill=()=>false}){
   const $=id=>document.getElementById(id);
   const dialog=$('motionRoom'),scene=$('motionScene'),canvas=$('motionCanvas'),strip=$('motionFrames');
   const wardrobe=$('motionLook'),play=$('motionPlay'),speed=$('motionSpeed');
   const actions=Array.from(dialog.querySelectorAll('[data-motion]'));
-  const names={guard:'Garde haute',crouch:'Accroupi','low-guard':'Garde basse',stagger:'Recul'};
+  const names={guard:'Garde haute',crouch:'Accroupi','low-guard':'Garde basse',stagger:'Recul',
+    taunt:'Provocation',victory:'Victoire',defeat:'Défaite'};
   const phases=['Préparation','Frappe','Reprise'];
   const caption=(cell,i)=>cell.low?(cell.slot==='specialDown'&&i===1?'Glissé':phases[i]):names[cell.phase];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,7 +41,9 @@ export function bindMotionRoom({asset,view,equip}){
     for(const [j,item] of Array.from(strip.children).entries()){
       item.setAttribute('aria-pressed',String(i===j));
     }
-    $('motionLabel').textContent=caption(cells[i],i)||'Décomposition';
+    const label=caption(cells[i],i)||'Décomposition';
+    $('motionLabel').textContent=label;
+    if(mode==='cadence')scene.dataset.attitude=label;
     $('motionIndex').textContent=String(i+1).padStart(2,'0')+' / '+String(cells.length).padStart(2,'0');
   }
   function step(now){
@@ -67,6 +70,7 @@ export function bindMotionRoom({asset,view,equip}){
     cancelAnimationFrame(raf);
     cells=[];durations=[];stamp=elapsed=0;
     canvas.hidden=true;strip.replaceChildren();
+    delete scene.dataset.attitude;
     $('motionIndex').textContent=$('motionLabel').textContent='';
     for(const b of [play,speed,$('motionStep'),$('motionApply')])b.disabled=true;
   }
@@ -78,10 +82,13 @@ export function bindMotionRoom({asset,view,equip}){
     for(const b of actions)b.setAttribute('aria-pressed',String(b.dataset.motion===mode));
     const status=$('motionStatus');
     status.hidden=false;status.textContent='Préparation du mouvement…';
-    const api=low?window.VeilbreakLow:walking?window.VeilbreakWalk:mode==='defense'?window.VeilbreakDefense:window.VeilbreakPoses;
-    const packs=await api.load([sprite],load);
+    const api=low?window.VeilbreakLow:{
+      walk:window.VeilbreakWalk,defense:window.VeilbreakDefense,
+      cadence:window.VeilbreakCadence,light:window.VeilbreakPoses
+    }[mode];
+    const packs=await api?.load([sprite],load);
     if(token!==request||!dialog.open)return;
-    const pack=packs.get(sprite);
+    const pack=packs?.get(sprite);
     if(!pack||pack.id!==agent.id||(low&&!pack[mode])){
       status.textContent='Mouvement indisponible. Choisissez une autre tenue ou réessayez.';
       return;
@@ -90,9 +97,9 @@ export function bindMotionRoom({asset,view,equip}){
     if(walking){
       const pace=4.4*Math.min(1.2,Math.max(.78,agent.speed||1));
       durations=cells.map(()=>1000*pack.stride/(pace*60*cells.length));
-    }else if(mode==='defense'){
+    }else if(mode==='defense'||mode==='cadence'){
       // Held poses have no fixed duration in a bout. Allow one beat to inspect each.
-      durations=cells.map(()=>750);
+      durations=cells.map(()=>mode==='cadence'?1400:750);
     }else{
       const move=agent.combat.moves[mode];
       durations=[move.startup,move.active,move.recovery].map(n=>n*1000/60);
@@ -123,14 +130,19 @@ export function bindMotionRoom({asset,view,equip}){
     for(const action of actions){
       if(action.dataset.motion==='specialDown')action.hidden=agent.id!=='vb_switchback';
     }
-    mode='walk';rate=1;speed.textContent='×1';playing=!reduced.matches;
+    mode='walk';rate=1;speed.textContent='×1';playing=!reduced.matches&&!prefersStill();
     dialog.showModal();dialog.scrollTop=0;show();
   };
   $('motionBack').onclick=()=>cycle(-1);
   $('motionNext').onclick=()=>cycle(1);
   $('motionClose').onclick=()=>dialog.close();
   $('motionApply').onclick=()=>{equip(agent,wardrobe.value);dialog.close();};
-  for(const b of actions)b.onclick=()=>{mode=b.dataset.motion;show();};
+  for(const b of actions)b.onclick=()=>{
+    mode=b.dataset.motion;
+    // Three independent expressions. Start still and let the player choose playback.
+    if(mode==='cadence')run(false);
+    show();
+  };
   wardrobe.onchange=show;
   play.onclick=()=>run(!playing);
   $('motionStep').onclick=()=>jump(frame+1);
@@ -144,6 +156,7 @@ export function bindMotionRoom({asset,view,equip}){
       e.preventDefault();jump(frame+(e.key==='ArrowRight'?1:-1));
     }
   });
+  reduced.addEventListener('change',()=>{if(dialog.open&&reduced.matches)run(false);});
   document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden)run(false);});
   dialog.addEventListener('close',()=>{
     if(dialog.open)return;

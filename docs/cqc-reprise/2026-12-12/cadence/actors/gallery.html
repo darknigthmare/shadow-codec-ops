@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VEILBREAK · Attitudes</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#bcf4de;--edge:#37504e;--gold:#ffcd83}
+body{margin:0;background:#071011;color:#e3eeeb;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1140px,94%);margin:clamp(16px,5vh,60px) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,small,footer{font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+header{border-bottom:1px solid var(--edge);padding-bottom:12px}
+h1{font-size:clamp(29px,4vw,50px);line-height:1.04;letter-spacing:-.04em;margin:.4em 0 .65em;overflow-wrap:anywhere}
+button,select{cursor:pointer;background:#142326;border:1px solid var(--edge);min-height:46px;font:700 14px/1.2 system-ui;color:#e4efed;padding:8px;min-width:0}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}
+select{flex:1}
+.frame{margin:20px auto;display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(20px,4vw,58px);align-items:center}
+aside{min-width:0}
+figure{margin:0;background:linear-gradient(90deg,transparent 49.88%,#89c6bd20 50%,transparent 50.12%),radial-gradient(ellipse at 50% 45%,#445d5b,#192c2f 68%,#0d191b);position:relative;border:1px solid var(--edge)}
+figure:after{content:'';position:absolute;inset:auto 0 9%;height:1px;background:#a0d4c359}
+figure small,figcaption{position:absolute;top:3%;left:4%}
+figcaption{bottom:2%;top:auto;font-weight:650;font-size:13px;color:var(--gold)}
+canvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain}
+figure canvas{max-height:none}
+.row{margin:8px 0 16px}
+.row button{font-size:18px;width:44px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:17px 0 16px}
+nav button{padding:0 2px 10px;font-size:clamp(11px,1.3vw,14px)}
+nav canvas{max-height:16vh;margin:4px auto 10px}
+button[aria-pressed=true]{color:var(--gold);background:#352c21;border-color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+#facing{width:100%;color:var(--accent)}
+footer{border-top:1px solid var(--edge);padding-top:14px;color:#a6b9b8;font-size:11px;flex-wrap:wrap}
+@media(max-width:720px){.frame{grid-template-columns:1fr;gap:12px;margin:12px 0}figure{width:min(100%,46vh);margin:auto}aside{width:min(100%,480px);margin:auto}h1{margin:.25em 0 .38em}.row{margin:4px 0 8px}nav{margin:9px 0}nav canvas{max-height:10vh}figcaption{font-size:11px;bottom:1%}header{font-size:11px}figure small{font-size:10px}}
+</style>
+<main><header>VEILBREAK <span>Salon des attitudes</span></header>
+<div class="frame"><figure><small id="label">Chargement…</small><canvas id="art" width="800" height="800"></canvas><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<aside><small>Opérateur</small><h1 id="name"></h1>
+<div class="row"><button id="prev" aria-label="Agent précédent">‹</button><select id="agent" aria-label="Agent"></select><button id="next" aria-label="Agent suivant">›</button></div>
+<small>Tenue</small><div class="row"><button id="back" aria-label="Tenue précédente">‹</button><select id="look" aria-label="Tenue"></select><button id="forward" aria-label="Tenue suivante">›</button></div>
+<nav id="poses" aria-label="Attitude"></nav>
+<button id="facing">Changer de côté</button></aside></div>
+<footer><span>← → &nbsp; Attitude &nbsp; / &nbsp; ↑ ↓ &nbsp; Tenue</span><span>Entrée &nbsp; · &nbsp; Sélection</span></footer>
+</main>
+<script>
+/*source*/
+</script>
+<script>
+const cast=/*agents*/,el=id=>document.getElementById(id);
+let serial=0,pose=0,face=1,loaded=null,cache;
+const labels=['Provocation','Victoire','Défaite'];
+function draw(canvas,cell){
+ const ctx=canvas.getContext('2d'),size=canvas.width,height=.79*size;
+ ctx.clearRect(0,0,size,size);
+ ctx.save();
+ ctx.translate(size*.5,size*.91);ctx.scale(face,1);ctx.translate(-height*.5,-height);
+ VeilbreakPoses.draw(ctx,cell,height,height,.5);
+ ctx.restore();
+}
+function paint(){
+ if(!loaded)return;
+ draw(el('art'),loaded.cells[pose]);
+ el('label').textContent=labels[pose];
+ el('caption').textContent=loaded.display+' · '+(face===1?'J1':'J2');
+ el('art').setAttribute('aria-label',loaded.display+' · '+labels[pose]);
+ Array.from(el('poses').children).forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(i===pose));draw(b.firstChild,loaded.cells[i]);
+ });
+}
+function load(path){
+ if(cache?.path===path)return cache;
+ return new Promise((ok,fail)=>{
+   const image=new Image();
+   image.onload=()=>ok(cache={path,image});image.onerror=fail;image.src=path;
+ });
+}
+async function show(){
+ const version=++serial,f=cast[el('agent').selectedIndex],look=f.looks[el('look').selectedIndex];
+ const pack=(await VeilbreakCadence.load([look[1]],load)).get(look[1]);
+ if(serial!==version)return;
+ if(!pack){el('label').textContent='Planche indisponible';return}
+ loaded={...pack,display:look[0]};
+ el('name').textContent=f.name;paint();
+}
+function choose(){
+ const idx=Math.max(0,el('look').selectedIndex),agent=cast[el('agent').selectedIndex];
+ el('look').replaceChildren(...agent.looks.map(([name])=>new Option(name,name)));
+ el('look').selectedIndex=idx;show();
+}
+function step(id,n){
+ const s=el(id);s.selectedIndex=(s.selectedIndex+n+s.length)%s.length;s.onchange();
+}
+el('agent').replaceChildren(...cast.map(f=>new Option(f.name,f.name)));
+el('agent').onchange=choose;el('look').onchange=show;
+for(const [id,field,n] of [['prev','agent',-1],['next','agent',1],['back','look',-1],['forward','look',1]])el(id).onclick=()=>step(field,n);
+labels.forEach((text,i)=>{
+ const b=document.createElement('button'),c=document.createElement('canvas');
+ c.width=c.height=260;b.append(c,text);b.onclick=()=>{pose=i;paint()};el('poses').appendChild(b);
+});
+el('facing').onclick=()=>{face=-face;paint()};
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return;
+ const i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.code);
+ if(i===-1)return;e.preventDefault();
+ if(i<2){pose=(pose+(i?1:2))%3;paint()}else step('look',i===2?-1:1);
+});
+choose();
+</script></html>

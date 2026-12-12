@@ -45,6 +45,7 @@
    <div class="look-grid" id="lookDeck" role="toolbar" aria-labelledby="lookTitle"></div>
    <div class="look-target" id="lookTarget" hidden>
     <button id="lookLead" aria-pressed="true" type="button">Première ligne</button>
+    <button id="swapTeam" type="button" aria-label="Permuter la première ligne et la réserve" title="Permuter la première ligne et la réserve"><span aria-hidden="true">⇄</span></button>
     <button id="lookReserve" aria-pressed="false" type="button">Réserve</button>
    </div>
   </div>
@@ -99,6 +100,7 @@
   </div>
   <div class="mr-tabs" role="group" aria-label="Mouvement">
    <button data-motion="walk">Marche</button><button data-motion="light" aria-label="Geste léger">Léger</button><button data-motion="low">Coup bas</button><button data-motion="specialDown" hidden>Glissé</button><button data-motion="defense">Défense</button>
+   <button data-motion="cadence">Attitudes</button>
   </div>
   <div class="mr-film">
    <div class="mr-mark"><span id="motionLabel">Décomposition</span><span id="motionIndex"></span></div>
@@ -136,8 +138,14 @@
  <p class="eyebrow">PORT NACRE / DÉPLOIEMENT</p><h2 id="setupTitle">Préparer le combat.</h2>
  <div class="match-preview">
   <img id="previewStage" class="match-stage" alt="">
-  <div class="match-side"><img id="previewLead" alt=""><strong id="leadName"></strong></div>
-  <div class="match-side rival"><img id="previewRival" alt=""><strong id="rivalName"></strong></div>
+  <div class="match-side">
+   <img id="previewLead" alt="">
+   <button id="pickLead" class="pick-agent" type="button" aria-haspopup="dialog"><strong id="leadName"></strong><small id="leadBackup" hidden></small></button>
+  </div>
+  <div class="match-side rival">
+   <img id="previewRival" alt="">
+   <button id="pickRival" class="pick-agent" type="button" aria-haspopup="dialog"><strong id="rivalName"></strong><small id="rivalBackup" hidden></small></button>
+  </div>
   <div class="theatre">
    <button id="prevStage" aria-label="Terrain précédent">‹</button>
    <button id="openTerrain" type="button" aria-haspopup="dialog" aria-label="Parcourir les terrains" aria-describedby="previewLocation"><small id="previewAct"></small><strong id="previewLocation"></strong></button>
@@ -163,6 +171,19 @@
   <span id="opponentScale" hidden></span>
  </div>
  <button class="primary" id="launchFree" >Entrer sur le terrain →</button>
+</dialog>
+<dialog id="agentPicker" aria-labelledby="pickTitle">
+ <header>
+  <div><p class="eyebrow" id="pickSide"></p><h2 id="pickTitle">Choisir un agent</h2></div>
+  <form method="dialog"><button class="dialog-close" aria-label="Annuler le choix">×</button></form>
+ </header>
+ <div id="pickCrew" hidden>
+  <button type="button" id="pickFront" aria-pressed="true">Première ligne</button>
+  <button type="button" id="pickSwap" title="Permuter les agents" aria-label="Permuter les agents"><span aria-hidden="true">⇄</span></button>
+  <button type="button" id="pickReserve" aria-pressed="false">Réserve</button>
+ </div>
+ <div id="pickDeck" class="lineup" role="toolbar" aria-label="Portraits disponibles"></div>
+ <div class="pick-footer"><strong id="pickName" aria-live="polite"></strong><button class="primary" type="button" id="pickApply">Confirmer <span aria-hidden="true">→</span></button></div>
 </dialog>
 <dialog id="terrainDialog" aria-labelledby="terrainTitle">
  <header>
@@ -192,6 +213,8 @@
 <script src="battle-walk.js"></script>
 <script src="battle-defense.js"></script>
 <script src="battle-low.js"></script>
+<script src="battle-signs.js"></script>
+<script src="battle-cadence.js"></script>
 <script src="battle-ground.js"></script>
 <script type="module" src="veilbreak.js"></script>
 </body></html>

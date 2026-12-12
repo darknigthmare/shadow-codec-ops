@@ -1,0 +1,371 @@
+{
+  "chromium": "156.0.8078.79",
+  "digests": {
+    "src/cqc-pass8-combat-engine.js": "f99bd697a255c08921de33e1885d7002c1908e4321422dfea8a3c4d6667eb280",
+    "originals/veilbreak/battle-cadence.js": "8a3f2e2dc8cc75825960f6a12b5d18cfef5425abf805b5107ea72c8cf717b29c",
+    "originals/veilbreak/battle-audio.js": "d794611601b25b753611fd7959475a3f16b40acbc5bf79f1a2b1aada29ac127c"
+  },
+  "matches": [
+    {
+      "mode": "local",
+      "winner": 0,
+      "finished": true,
+      "rounds": [
+        {
+          "round": 1,
+          "from": 90,
+          "life": [
+            10000,
+            10000
+          ],
+          "draw": true,
+          "attacked": false,
+          "before": {
+            "intro": 1,
+            "win": 0,
+            "draw": 1,
+            "taunt": 2,
+            "outro": 0
+          },
+          "after": {
+            "intro": 2,
+            "win": 0,
+            "draw": 1,
+            "taunt": 2,
+            "outro": 0
+          }
+        },
+        {
+          "round": 2,
+          "from": 90,
+          "life": [
+            10000,
+            9680
+          ],
+          "draw": false,
+          "attacked": true,
+          "before": {
+            "intro": 2,
+            "win": 1,
+            "draw": 1,
+            "taunt": 4,
+            "outro": 0
+          },
+          "after": {
+            "intro": 3,
+            "win": 1,
+            "draw": 1,
+            "taunt": 4,
+            "outro": 0
+          }
+        },
+        {
+          "round": 3,
+          "from": 90,
+          "life": [
+            10000,
+            9680
+          ],
+          "draw": false,
+          "attacked": true,
+          "before": {
+            "intro": 3,
+            "win": 2,
+            "draw": 1,
+            "taunt": 6,
+            "outro": 0
+          },
+          "after": {
+            "intro": 3,
+            "win": 2,
+            "draw": 1,
+            "taunt": 6,
+            "outro": 1
+          }
+        }
+      ],
+      "events": [
+        {
+          "round": 1,
+          "frame": 1,
+          "phase": "intro",
+          "remaining": 99,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 1,
+          "frame": 101,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 1,
+          "frame": 101,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 1,
+          "frame": 400,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 670,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 490,
+          "phase": "intro",
+          "remaining": 90,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 581,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 581,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 880,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 753,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 970,
+          "phase": "intro",
+          "remaining": 90,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1061,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1061,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1360,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 753,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1415,
+          "phase": "roundEnd",
+          "remaining": 35,
+          "durationMs": 494,
+          "rate": 24000
+        }
+      ],
+      "cadence": {
+        "intro": 3,
+        "win": 2,
+        "draw": 1,
+        "taunt": 6,
+        "outro": 1
+      }
+    },
+    {
+      "mode": "cpu",
+      "winner": 1,
+      "finished": true,
+      "rounds": [
+        {
+          "round": 1,
+          "from": 90,
+          "life": [
+            10000,
+            10000
+          ],
+          "draw": true,
+          "attacked": false,
+          "before": {
+            "intro": 1,
+            "win": 0,
+            "draw": 1,
+            "taunt": 1,
+            "outro": 0
+          },
+          "after": {
+            "intro": 2,
+            "win": 0,
+            "draw": 1,
+            "taunt": 1,
+            "outro": 0
+          }
+        },
+        {
+          "round": 2,
+          "from": 90,
+          "life": [
+            9680,
+            10000
+          ],
+          "draw": false,
+          "attacked": true,
+          "before": {
+            "intro": 2,
+            "win": 1,
+            "draw": 1,
+            "taunt": 2,
+            "outro": 0
+          },
+          "after": {
+            "intro": 3,
+            "win": 1,
+            "draw": 1,
+            "taunt": 2,
+            "outro": 0
+          }
+        },
+        {
+          "round": 3,
+          "from": 90,
+          "life": [
+            9680,
+            10000
+          ],
+          "draw": false,
+          "attacked": true,
+          "before": {
+            "intro": 3,
+            "win": 2,
+            "draw": 1,
+            "taunt": 3,
+            "outro": 0
+          },
+          "after": {
+            "intro": 3,
+            "win": 2,
+            "draw": 1,
+            "taunt": 3,
+            "outro": 1
+          }
+        }
+      ],
+      "events": [
+        {
+          "round": 1,
+          "frame": 1,
+          "phase": "intro",
+          "remaining": 99,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 1,
+          "frame": 101,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 1,
+          "frame": 400,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 670,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 490,
+          "phase": "intro",
+          "remaining": 90,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 581,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 2,
+          "frame": 880,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 753,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 970,
+          "phase": "intro",
+          "remaining": 90,
+          "durationMs": 601,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1061,
+          "phase": "fight",
+          "remaining": 0,
+          "durationMs": 329,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1360,
+          "phase": "roundEnd",
+          "remaining": 90,
+          "durationMs": 753,
+          "rate": 24000
+        },
+        {
+          "round": 3,
+          "frame": 1415,
+          "phase": "roundEnd",
+          "remaining": 35,
+          "durationMs": 494,
+          "rate": 24000
+        }
+      ],
+      "cadence": {
+        "intro": 3,
+        "win": 2,
+        "draw": 1,
+        "taunt": 3,
+        "outro": 1
+      }
+    }
+  ],
+  "errors": []
+}

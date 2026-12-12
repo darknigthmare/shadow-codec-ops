@@ -12,6 +12,7 @@ const onField=s=>teams()?.actors(s)||[s.a,s.b];
 const targets=(s,p)=>s.teams?(teams()?.targets(s,p)||[other(s,p)]):[other(s,p)];
 const owner=(s,e)=>teams()?.owner(s,e)||actors(s)[e.owner];
 const actorKey=p=>teams()?.key(p)||String(p.slot);
+const boundedDraws=s=>s.options.veilbreakDraws===true&&!s.options.training;
 const empty=()=>({left:false,right:false,down:false,guard:false,jump:false,dash:false,tech:false,slot:null});
 const slotName={special:'I',specialDown:'↓ + I',specialForward:'AVANT + I',specialBack:'ARRIÈRE + I',super:'O',utility:'L',light:'J',heavy:'K',low:'↓ + J',throw:'U'};
 function rand(s){let x=s.seed>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return(s.seed>>>0)/4294967296;}
@@ -30,11 +31,13 @@ function create(a,b,options={}){const s={version:'0.45',a:makeActor(a,0),b:makeA
  rounds:options.rounds??2,round:1,phase:options.training||options.skipIntro?'fight':'intro',phaseT:options.training||options.skipIntro?0:100,
  finished:false,roundWinner:null,winner:null,projectiles:[],traps:[],fx:[],events:[],metrics:{},nextId:1,
  options:{training:false,dummy:'idle',autoheal:false,freeMeter:false,freeResource:false,...options},idleTraining:0};
+ if(boundedDraws(s)){s.drawStreak=0;s.matchDecided=false;}
  s.b.ai=options.mode==='cpu';teams()?.create(s,makeActor);spatial()?.placeRound(s);return s;}
 function actors(s){return[s.a,s.b];}
 function other(s,p){return p.slot===0?s.b:s.a;}
 function reset(s,{keepWins=true}={}){const oldA=s.a,oldB=s.b;if(!teams()?.reset(s,makeActor,keepWins)){s.a=makeActor(oldA.f,0);s.b=makeActor(oldB.f,1);s.a.ai=oldA.ai;s.b.ai=oldB.ai;
  if(keepWins){s.a.wins=oldA.wins;s.b.wins=oldB.wins;}}s.timer=s.timerStart;s.phase=s.options.training?'fight':'intro';s.phaseT=s.options.training?0:90;
+ if(boundedDraws(s)){s.matchDecided=false;if(!keepWins)s.drawStreak=0;}
  s.projectiles=[];s.traps=[];s.fx=[];s.roundWinner=null;s.idleTraining=0;spatial()?.placeRound(s);event(s,'roundReset',null);return s;}
 function baseBox(p){const reviewed=root.CQC_PASS8_COMBAT_FIDELITY?.hurtbox(p);if(reviewed)return reviewed;
  const authored=p.f.combat.simulationBody;if(authored&&[authored.width,authored.height].every(n=>Number.isFinite(n)&&n>0)){const low=p.crouch||p.attack?.def.lowProfile,h=low?(Number.isFinite(authored.crouchHeight)&&authored.crouchHeight>0?authored.crouchHeight:authored.height*.53):authored.height;return{x:p.x-authored.width/2,y:p.y-h,w:authored.width,h};}
@@ -250,11 +253,36 @@ function objectsStep(s){for(const tr of s.traps){if(tr.dead)continue;tr.age++;tr
 function destroyObjects(s,p,hb,m){for(const tr of s.traps)if(tr.owner!==p.slot&&!tr.dead&&overlap(hb,{x:tr.x-22,y:tr.y-60,w:44,h:60})){tr.hp-=Math.max(140,m.damage);if(tr.hp<=0){tr.dead=true;event(s,'trapDestroyed',p);fx(s,tr.x,tr.y-30,'hit',tr.def.tag);}}
  for(const q of s.projectiles)if(q.owner!==p.slot&&!q.dead&&q.delay<=0&&overlap(hb,{x:q.x-16,y:q.y-12,w:32,h:24})&& !['rail','laser'].includes(q.def.tag)){q.dead=true;event(s,'projectileDestroyed',p);fx(s,q.x,q.y,'ring','counter');}
 }
-function roundEnd(s,winner){s.phase='roundEnd';s.phaseT=90;s.roundWinner=winner;if(s.teams)teams().roundEnd(s,winner);else if(winner>=0)actors(s)[winner].wins++;s.projectiles=[];s.traps=[];event(s,'roundEnd',winner<0?null:actors(s)[winner],{winner});}
+function roundEnd(s,winner){
+ s.phase='roundEnd';s.phaseT=90;s.roundWinner=winner;
+ if(s.teams)teams().roundEnd(s,winner);
+ else if(winner>=0)actors(s)[winner].wins++;
+ if(boundedDraws(s)){
+  // A tie awards neither side a point. Close a tied deciding round, or
+  // resolve two consecutive ties on points, even when both scores are zero.
+  s.drawStreak=winner<0?s.drawStreak+1:0;
+  if(winner<0)s.metrics.drawnRounds=(s.metrics.drawnRounds||0)+1;
+  const bothOnMatchPoint=s.a.wins===s.rounds-1&&s.b.wins===s.rounds-1;
+  s.matchDecided=s.a.wins>=s.rounds||s.b.wins>=s.rounds||
+    (winner<0&&(bothOnMatchPoint||s.drawStreak>=2));
+ }
+ s.projectiles=[];s.traps=[];
+ event(s,'roundEnd',winner<0?null:actors(s)[winner],{winner});
+}
 function step(s,inputs=[empty(),empty()]){if(s.finished)return s;
  s.frame++;s.fx.forEach(x=>x.t--);s.fx=s.fx.filter(x=>x.t>0);
  if(s.phase==='intro'){if(--s.phaseT<=0)s.phase='fight';return s;}
- if(s.phase==='roundEnd'){if(--s.phaseT<=0){if(s.a.wins>=s.rounds||s.b.wins>=s.rounds){s.finished=true;s.winner=s.a.wins>s.b.wins?0:1;event(s,'matchEnd',actors(s)[s.winner]);}else{s.round++;reset(s);}}return s;}
+ if(s.phase==='roundEnd'){
+  if(--s.phaseT<=0){
+   const bounded=boundedDraws(s);
+   if(bounded?s.matchDecided:s.a.wins>=s.rounds||s.b.wins>=s.rounds){
+    s.finished=true;
+    s.winner=bounded&&s.a.wins===s.b.wins?-1:s.a.wins>s.b.wins?0:1;
+    event(s,'matchEnd',s.winner<0?null:actors(s)[s.winner]);
+   }else{s.round++;reset(s);}
+  }
+  return s;
+ }
  if(s.phase!=='fight')return s;
  if(!s.options.training&&s.timerStart>0)s.timer=Math.max(0,s.timer-1);
  inputs=teams()?.before(s,inputs,teamHooks())||inputs;
@@ -267,8 +295,16 @@ function step(s,inputs=[empty(),empty()]){if(s.finished)return s;
  projectileStep(s);objectsStep(s);root.CQC_PASS19_SMOKE?.step(s,{event,box});for(const p of ps)p.projectiles=s.projectiles.filter(q=>q.owner===p.slot&&(!q.ownerActorId||q.ownerActorId===p.actorId)&&!q.dead);
  teams()?.after(s,teamHooks());
  if(s.options.training){s.idleTraining++;for(const p of ps)p.life=Math.max(1,p.life);if(s.options.autoheal&&s.idleTraining>=150){for(const p of ps){p.life=10000;p.gray=0;p.guard=100;p.statuses={};}s.idleTraining=0;}}
- else if(s.teams){const aliveA=teams().alive(s,0),aliveB=teams().alive(s,1);if(!aliveA||!aliveB)roundEnd(s,aliveA===aliveB?-1:aliveA?0:1);else if(s.timerStart>0&&s.timer<=0){const a=teams().vitality(s,0),b=teams().vitality(s,1);roundEnd(s,a===b?-1:a>b?0:1);}}
- else if(s.a.life<=0||s.b.life<=0)roundEnd(s,s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
+ else if(s.teams){const aliveA=teams().alive(s,0),aliveB=teams().alive(s,1);if(!aliveA||!aliveB)roundEnd(s,aliveA===aliveB?-1:aliveA?0:1);else if(s.timerStart>0&&s.timer<=0){
+  const a=teams().vitality(s,0),b=teams().vitality(s,1);
+  // Identical team totals can differ by one ulp after normalising reserves.
+  const tied=a===b||boundedDraws(s)&&Math.abs(a-b)<=Number.EPSILON;
+  roundEnd(s,tied?-1:a>b?0:1);
+ }}
+ else if(s.a.life<=0||s.b.life<=0){
+  const doubleKO=boundedDraws(s)&&s.a.life<=0&&s.b.life<=0;
+  roundEnd(s,doubleKO||s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
+ }
  else if(s.timerStart>0&&s.timer<=0)roundEnd(s,s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
  return s;
 }

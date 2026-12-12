@@ -16,8 +16,8 @@ const {generatedArtCounts:art,reconciliationSurge:pass}=game.production;
 test('Defense • four native poses for every registered look, no duplicate sheet or missing registration',async()=>{
   const report=proof('defense/report'),qa=proof('defense/qa');
   assert.equal(pass.previousNativeImages,game.production.reconciliationBreakwater.currentNativeImages);
-  assert.equal(art.total,pass.currentNativeImages+art.lowSheets);
-  assert.equal(art.total,pass.previousNativeImages+art.defenseSheets+art.lowSheets);
+  assert.equal(art.total,pass.currentNativeImages+art.lowSheets+art.attitudeSheets);
+  assert.equal(art.total,pass.previousNativeImages+art.defenseSheets+art.lowSheets+art.attitudeSheets);
   assert.equal(art.defenseSheets,80);
   assert.equal(art.defenseSheets,looks.length);
   assert.equal(pass.outfits,looks.length);
@@ -64,7 +64,7 @@ test('Both game entries install the same art, and the offline gallery covers all
 });
 
 test('Both ricochet sounds on each panel have been measured on the current audio bus',()=>{
-  const audit=proof('../riptide/audio/debris/audit');
+  const audit=proof('../cadence/audio/debris/audit');
   assert.equal(audit.sourceSHA256,sha(vb+'battle-audio.js'));
   assert.equal(audit.rows.length,pass.deflectionSounds);
   assert.equal(pass.deflectionSounds,pass.detachablePanels*2);

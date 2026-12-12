@@ -75,3 +75,16 @@
   .hull-status:not([hidden]) {font-size:clamp(8px,1vw,10px)}
   .hull-status div {padding:1px 2px 3px}
 }
+
+/* The canvas announces the round. Retain the aria-live text for speech. */
+#fighterHUD:not([hidden]) ~ #centerNotice {
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  clip-path:inset(50%); overflow:hidden; white-space:nowrap; border:0;
+}
+#battleApp .utility-actions #exitButton { grid-column:auto }
+#tauntButton { color:#ffcd86; border-color:#80633b; }
+#tauntButton:disabled { opacity:.58; }
+@media (orientation:portrait) and (max-width:480px) {
+  #battleApp .utility-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+  #battleApp .utility-actions button { min-width:0; min-height:32px; font-size:10px; }
+}

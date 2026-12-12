@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>VEILBREAK · Les finales de Nacre</title>
+<link rel="icon" href="data:,">
+<style>
+[[style]]
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#f3be75;--sand:#f5f3e8;--mist:#aec1bd;--line:#3a5250;--dark:#071416;--cyan:#a7e4dc;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:#071112;color:var(--sand);font:500 16px/1.34 system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 0%,#1d3635,transparent 71%),linear-gradient(110deg,#161f20,transparent);z-index:-1}
+main{width:min(94vw,157vh,1620px);margin:auto;padding:max(1.7vh,env(safe-area-inset-top)) 0 max(1.7vh,env(safe-area-inset-bottom))}
+main button{border:0;background:transparent;cursor:pointer;padding:0;touch-action:manipulation;color:inherit;font:inherit;min-height:44px}
+main button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+main button:hover{color:#fff7d9}
+main button:disabled{opacity:.6;cursor:default}
+header,footer,.controls,.brand,.caption,.index,.select-heading,#context{display:flex;align-items:center}
+header,footer,.index,.caption,#context{justify-content:space-between}
+header{margin-bottom:1.75vh}
+.brand{font:950 clamp(22px,2.4vw,36px)/1 Arial,sans-serif;letter-spacing:-.07em}
+.brand b{color:var(--amber)}
+.brand svg{height:.9em;fill:var(--amber);margin-right:.3em}
+.brand em,.micro,main .controls button,#context,footer,.rival{font:650 clamp(10px,.92vw,14px)/1.25 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.brand em{border-left:1px solid #9fb6af73;color:var(--mist);margin-left:17px;padding-left:17px;line-height:1.8}
+.controls{gap:7px}
+main .controls button{padding:7px 13px;border:1px solid #475f5a;color:#dde9e1;min-width:80px}
+main .controls [aria-pressed=true]{color:var(--cyan);border-color:#79ada5;background:#20403c}
+main .controls button:hover{border-color:var(--amber)}
+#sound::before{content:"";display:inline-block;width:6px;aspect-ratio:1;border-radius:50%;margin:0 7px 1px 0;background:currentColor}
+.viewer{display:grid;grid-template-columns:2.16fr 1fr;min-width:0;border-block:1px solid #657b778c;background:#0b1c1e}
+.poster{position:relative;min-width:0;isolation:isolate;overflow:hidden;aspect-ratio:16/9;align-self:center}
+.poster>img,.poster::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.poster::after{content:"";background:linear-gradient(0deg,#020b0df7,transparent 57%),linear-gradient(90deg,#05161970,transparent 56%)}
+.caption{position:absolute;top:5%;left:5%;right:5%;text-shadow:0 1px 4px #010707}
+.caption::after{content:"";flex:1;order:1;height:1px;margin:0 16px;background:linear-gradient(90deg,#eac390bf,#dae0df59)}
+.caption>span:last-child{order:2}
+.caption>span:first-child{color:#ffe0a6}
+.panel{position:absolute;left:5%;right:4%;bottom:7%}
+#technique{margin:0 0 .4em;letter-spacing:-.05em;line-height:1;font-size:clamp(28px,min(4.4vw,7.2vh),84px);text-wrap:balance;font-weight:840;font-style:italic}
+main #play{padding:0 20px;min-width:141px;min-height:48px;color:var(--dark);background:var(--amber);font-size:16px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:14px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+main #play::before{content:"";border-left:10px solid;border-block:7px solid transparent;width:0;height:0}
+main #play:is(:hover,:focus-visible){background:#fff8e4;color:#051113}
+.duration{font:600 13px var(--mono);color:#e9dfcb;margin-left:10px}
+aside{min-width:0;display:grid;grid-template-rows:auto 1fr auto auto;gap:clamp(8px,1.3vh,17px);padding:clamp(12px,min(1.6vw,2.8vh),32px)}
+.select-heading{gap:13px;border-bottom:1px solid var(--line);padding-bottom:1.1vh;flex-wrap:wrap}
+#name{font:900 clamp(21px,2.05vw,38px)/.95 Arial,sans-serif;letter-spacing:-.04em;margin:0}
+#identity{font-size:clamp(13px,1.05vw,17px);color:var(--mist)}
+#techniques{display:grid;grid-template-rows:repeat(3,1fr);gap:6px;min-width:0}
+#techniques button{display:flex;align-items:center;gap:11px;background:#142b2e;border-left:3px solid transparent;text-align:left;padding:5px 8px;font-size:clamp(12px,1.12vw,18px);font-weight:655;line-height:1.15}
+#techniques button[aria-pressed=true]{background:linear-gradient(90deg,#3b4438,#282e26);border-color:var(--amber);color:#ffd697}
+#techniques button:hover{background:#324440}
+#techniques img{width:32%;aspect-ratio:16/9;object-fit:cover}
+#techniques b{display:block;color:#a6bbb9;font:500 11px var(--mono);margin-bottom:3px}
+#context{color:var(--mist);gap:8px;letter-spacing:.04em}
+#opponent{color:var(--cyan)}
+.rival{display:grid;grid-template-columns:1fr 1fr;border:1px solid #526963}
+.rival button{font:inherit;letter-spacing:inherit;text-transform:inherit}
+.rival [aria-pressed=true]{background:var(--cyan);color:var(--dark)}
+.index{margin:1.85vh auto 1.2vh;color:var(--mist);gap:15px}
+.index::before{content:"";order:1;flex:1;border-top:1px solid var(--line)}
+#meter{order:2;color:#bedaD2}
+#agents{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.5vw,10px)}
+#agents button{min-width:0;display:grid;grid-template-rows:auto 1fr;background:#13292a;align-items:center;position:relative}
+#agents img{display:block;width:100%;aspect-ratio:1.22;object-fit:cover;filter:saturate(.58);opacity:.82}
+#agents span{text-align:center;font:700 clamp(9px,.8vw,13px)/1.16 var(--mono);padding:8px 0;letter-spacing:-.01em;overflow-wrap:anywhere}
+#agents [aria-pressed=true]{background:var(--amber);color:var(--dark)}
+#agents [aria-pressed=true] img,#agents button:hover img{filter:none;opacity:1}
+#agents [aria-pressed=true]::after{content:"";position:absolute;inset:0;border:2px solid var(--amber)}
+footer{color:#9cb7b3;letter-spacing:.025em;gap:12px;padding-top:1.1vh;font-size:clamp(10px,.85vw,13px)}
+footer kbd{font:inherit;color:#f8eaca;border:1px solid #5b736e;padding:3px 6px}
+footer button{padding-inline:6px;color:var(--amber)}
+footer button:last-child{margin-left:11px}
+@media(min-width:861px) and (max-height:675px){main{width:95vw}aside{padding:11px;gap:8px}#techniques img{width:25%}}
+@media(max-width:980px){
+  .brand em{display:none}
+  main{width:95%}
+  #techniques button{padding:5px;gap:7px}
+  .select-heading{gap:6px}
+  #name{font-size:18px}
+  #identity{font-size:12px}
+  footer .help{display:none}
+  footer{justify-content:center}
+}
+@media(max-width:850px) and (orientation:portrait),(max-width:680px){
+  main{width:94%;padding-top:max(12px,env(safe-area-inset-top))}
+  .viewer{grid-template-columns:1fr}
+  .brand{font-size:clamp(17px,5.1vw,25px)}
+  .controls{gap:5px}
+  main .controls button{min-width:auto;padding:6px 9px;letter-spacing:.02em}
+  #full{display:none}
+  header{margin-bottom:10px}
+  aside{gap:10px;padding:12px 9px}
+  .select-heading{justify-content:space-between;padding:0;border:none}
+  #techniques{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}
+  #techniques button{display:grid;grid-template-rows:auto 1fr;align-items:center;min-width:0;border-left:none;border-bottom:3px solid transparent;font-size:clamp(11px,3vw,16px);text-align:left;overflow-wrap:anywhere}
+  #techniques img{width:100%}
+  #techniques b{display:none}
+  #agents{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #agents span{font-size:clamp(8px,2.2vw,13px);padding:5px 0;letter-spacing:-.04em}
+  .rival{font-size:12px}
+  .caption{letter-spacing:.025em}
+  #technique{font-size:clamp(23px,6.65vw,44px)}
+  main #play{min-width:114px;min-height:44px;font-size:14px}
+  main .duration{font-size:11px}
+  .index{margin:12px 0 8px}
+}
+@media(min-width:681px) and (max-width:980px) and (orientation:landscape){
+  .viewer{grid-template-columns:1.83fr 1fr}
+  main{padding-block:7px}
+  aside{gap:6px;padding:8px}
+  #techniques img{width:23%}
+  #techniques b{display:none}
+  #agents span{font-size:clamp(8px,1vw,10px)}
+  #identity{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 32"><path d="M0 0h8l10 19 10-19h8L18 32zm12 0h12l-6 11z"/></svg>VEIL<b>BREAK</b><em>Les finales de Nacre</em></div>
+  <div class="controls">
+    <button id="sound" aria-label="Effets sonores">Son</button>
+    <button id="motion" aria-label="Mouvement réduit" title="Mouvement réduit">Animé</button>
+    <button id="full">Plein écran</button>
+  </div>
+</header>
+<section class="viewer" aria-label="Séquence de victoire">
+  <div class="poster">
+    <img id="image" alt="">
+    <div class="caption micro"><span>Port Nacre · 2016</span><span id="counter"></span></div>
+    <div class="panel">
+      <h1 id="technique" aria-live="polite"></h1>
+      <button id="play">Jouer</button><span class="duration">3,2 s</span>
+    </div>
+  </div>
+  <aside>
+    <div class="select-heading"><h2 id="name"></h2><span id="identity"></span></div>
+    <div id="techniques" role="group" aria-label="Techniques"></div>
+    <div id="context"><span>Adversaire</span><span id="opponent"></span></div>
+    <div class="rival" role="group" aria-label="Type d’adversaire">
+      <button id="human">Humain</button><button id="machine">Machine</button>
+    </div>
+  </aside>
+</section>
+<div class="index micro"><span>Agents</span><span id="meter"></span></div>
+<div id="agents" role="group" aria-label="Agents"></div>
+<footer>
+  <div class="help"><kbd>←</kbd> <kbd>→</kbd> Agent　<kbd>1–3</kbd> Technique　<kbd>P</kbd> Pause　<kbd>Échap</kbd> Sortie</div>
+  <div><button id="previous">← Précédente</button><button id="next">Suivante →</button></div>
+</footer>
+</main>
+<script type="application/json" id="archive">[[archive]]</script>
+<script>
+[[audio]]
+</script>
+<script>
+[[finale]]
+</script>
+<script>
+(function(){
+  'use strict';
+  const get=id=>document.getElementById(id);
+  const {agents,machine,art}=JSON.parse(get('archive').textContent);
+  const audio=VeilbreakAudio.create(get('sound'));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced=motion.matches;
+  const player=VeilbreakFinale.create({assetURL:key=>art[key],sound:audio,reduced:()=>reduced||motion.matches});
+  let current=0,index=0,hardware=false;
+  const number=n=>String(n).padStart(2,'0');
+  const played=new Set();
+  const choice=()=>agents[current].neutralisations[index];
+  const key=()=>choice().id+'-'+hardware;
+  const opponent=()=>hardware?machine:agents.find(a=>a.id===agents[current].rival);
+  function card(label,path,select){
+    const button=document.createElement('button'),thumbnail=new Image(),caption=document.createElement('span');
+    thumbnail.alt='';
+    thumbnail.src=art[path];
+    caption.textContent=label;
+    button.append(thumbnail,caption);
+    button.onclick=select;
+    return button;
+  }
+  function mark(list,selected){
+    [...list.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
+  }
+  function refresh(){
+    get('opponent').textContent=opponent().name;
+    get('play').textContent=played.has(key())?'Rejouer':'Jouer';
+    get('human').setAttribute('aria-pressed',String(!hardware));
+    get('machine').setAttribute('aria-pressed',String(hardware));
+  }
+  function choose(n){
+    index=n;
+    mark(get('techniques'),n);
+    get('technique').textContent=choice().name;
+    get('counter').textContent='Finale '+number(n+1);
+    get('image').src=art[choice().imageAsset];
+    refresh();
+  }
+  function select(n,k=index){
+    current=(n+agents.length)%agents.length;
+    const person=agents[current];
+    get('name').textContent=person.name;
+    get('identity').textContent=person.realName;
+    get('meter').textContent=number(current+1)+' / '+agents.length;
+    mark(get('agents'),current);
+    get('techniques').replaceChildren(...person.neutralisations.map((s,i)=>{
+      const b=card(s.name,s.imageAsset,()=>choose(i)),count=document.createElement('b');
+      count.textContent=number(i+1);
+      count.setAttribute('aria-hidden','true');
+      b.querySelector('span').prepend(count);
+      return b;
+    }));
+    choose(k);
+  }
+  function travel(delta){
+    const n=(current*3+index+delta+30)%30;
+    select(Math.floor(n/3),n%3);
+  }
+  function play(){
+    if(player.active)return;
+    const shot=VeilbreakFinale.plan(agents[current],opponent(),index);
+    const requested=key();
+    audio.unlock();
+    player.play({...shot,preview:true},()=>{
+      played.add(requested);
+      refresh();
+      get('play').focus({preventScroll:true});
+    });
+  }
+  function toggleMotion(){
+    const fixed=reduced||motion.matches;
+    const btn=get('motion');
+    btn.textContent=fixed?'Fixe':'Animé';
+    btn.setAttribute('aria-pressed',String(fixed));
+    btn.disabled=motion.matches;
+    btn.title=motion.matches?'Mouvement réduit par le système':fixed?'Activer les animations':'Réduire les mouvements';
+  }
+  get('motion').onclick=()=>{reduced=!reduced;toggleMotion()};
+  motion.addEventListener?.('change',()=>{reduced=motion.matches;toggleMotion()});
+  get('full').hidden=!document.fullscreenEnabled;
+  get('full').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    }catch{get('full').hidden=true}
+  };
+  document.addEventListener('fullscreenchange',()=>{get('full').textContent=document.fullscreenElement?'Réduire':'Plein écran'});
+  get('human').onclick=()=>{hardware=false;refresh()};
+  get('machine').onclick=()=>{hardware=true;refresh()};
+  get('previous').onclick=()=>travel(-1);
+  get('next').onclick=()=>travel(1);
+  get('play').onclick=play;
+  get('agents').replaceChildren(...agents.map((a,i)=>card(a.name,a.portrait,()=>{
+    select(i);
+    if(get('play').getBoundingClientRect().top<0)get('image').scrollIntoView({block:'start'});
+  })));
+  addEventListener('keydown',e=>{
+    if(player.active||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      const focused=get('agents').contains(e.target);
+      select(current+(e.key==='ArrowRight'?1:-1));
+      if(focused)get('agents').children[current].focus();
+    }else if(['Digit1','Digit2','Digit3','Numpad1','Numpad2','Numpad3'].includes(e.code)){
+      choose(Number(e.code.slice(-1))-1);
+    }else if(e.code==='Space'&&e.target.tagName!=='BUTTON')play();
+    else return;
+    e.preventDefault();
+  });
+  select(0);toggleMotion();
+})();
+</script>
+</body>
+</html>

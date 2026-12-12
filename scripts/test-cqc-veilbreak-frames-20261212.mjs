@@ -16,7 +16,7 @@ const matches=[], errors=[], report={source,browser:browser.version(),matches,er
 const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true});
 const origin='http://localhost';
 page.on('pageerror',err=>errors.push(err.message));
-page.setDefaultTimeout(18000);
+page.setDefaultTimeout(Math.max(18000, Math.min(120000, Number(process.env.CQC_BROWSER_TIMEOUT_MS) || 0)));
 await page.route('**/*',async route=>{
   const url = new URL(route.request().url());
   if(url.origin!==origin || !url.pathname.startsWith('/cqc/'))return route.abort();
