@@ -1,0 +1,56 @@
+#dojoButton { color:var(--green); white-space:nowrap; }
+#dojoButton.has-take { border-color:var(--green); }
+#clock.dojo-counter { font-size:clamp(17px,3vw,32px); }
+#clock.dojo-counter + #roundLabel { letter-spacing:0; }
+#dojoPanel b { white-space:nowrap; }
+#dojoButton:not([data-mode="idle"]) { color:var(--amber); border-color:currentColor; }
+#dojoButton:is([data-mode="armed"],[data-mode="recording"]) { color:#ffb19b; background:#392125; }
+#dojoPanel {
+  color:#e4eeeb;
+  background:linear-gradient(145deg,#172e32,#0a171c 62%);
+  border:1px solid #536a6f;
+  border-top:3px solid var(--green);
+  padding:clamp(14px,3vw,26px);
+  width:min(530px,calc(100vw - 20px));
+  max-width:none;
+  max-height:calc(100svh - 20px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  margin:auto;
+  font:500 14px/1.45 system-ui,sans-serif;
+}
+#dojoPanel::backdrop { background:#030b0ed9; }
+#dojoPanel header, .dojo-summary { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+#dojoPanel h2 { font-size:clamp(16px,4vw,24px); margin:0; line-height:1.2; text-transform:none; letter-spacing:0; }
+#dojoPanel small, #dojoCount { color:var(--green); font:700 12px/1.5 ui-monospace,monospace; }
+#dojoPanel p { margin:13px 0; color:#c6d3d3; }
+#dojoPanel button, #dojoPanel select { font-size:13px; padding:8px 11px; }
+#dojoPanel .dojo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+#dojoPanel select { display:block; width:100%; min-width:0; margin-top:4px; }
+#dojoPanel #dojoRecord { color:#ffbdab; border-color:#a36554; }
+#dojoPanel #dojoPlay { color:#0a1a1b; background:var(--green); }
+#dojoPanel #dojoHint { color:var(--amber); font-size:13px; }
+#dojoPanel section { margin-top:16px; padding-top:10px; border-top:1px solid #466166; }
+#dojoPanel .dojo-note { margin:8px 0 0; color:#aabbbd; font-size:12px; }
+#dojoLog { margin:8px 0 0; padding:0; max-height:clamp(70px,19svh,144px); overflow:auto; }
+#dojoLog:focus-visible { outline:2px solid var(--amber); }
+#dojoLog li { display:grid; grid-template-columns:4em 1fr auto; gap:3px; padding:5px 8px; font-size:13px; }
+#dojoLog li:nth-child(odd) { background:#ffffff0b; }
+#dojoLog li span:not(:nth-child(2)) { font:500 12px/1.5 ui-monospace,monospace; color:#afc3c6; }
+@media (max-width:850px) and (orientation:portrait) {
+  #trainingTools { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  #trainingTools label:first-child { grid-column:span 2; }
+  #trainingTools label { min-width:0; line-height:1.1; }
+  #trainingTools button { font-size:clamp(9px,2.4vw,11px); padding-inline:1px; }
+}
+@media (max-width:430px) {
+  #clock.dojo-counter + #roundLabel { font-size:6px; }
+  #dojoPanel .dojo-keys, #dojoPanel kbd { display:none; }
+  #dojoPanel p { margin:9px 0; font-size:13px; }
+  #dojoPanel button { padding-inline:5px; }
+}
+@media (max-height:430px) and (orientation:landscape) {
+  #dojoPanel { width:min(720px,calc(100vw - 20px)); padding:10px 14px; }
+  #dojoPanel p, #dojoPanel section { margin:6px 0; font-size:12px; }
+  #dojoPanel select, #dojoPanel button { min-height:34px; padding-block:4px; }
+}

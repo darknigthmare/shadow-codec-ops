@@ -5,6 +5,10 @@ import {createHash} from 'node:crypto';
 const repo = new URL('../', import.meta.url);
 const read = async file => JSON.parse(await readFile(new URL(file, repo), 'utf8'));
 const data = await read('public/cqc/data/veilbreak-content.json');
+const field = 'docs/cqc-reprise/2026-12-12/field/';
+const collections = await Promise.all(['gala','chassis','retro','derive','revenant'].map(name => read(field + name + '/admission.json')));
+const fieldCostumes = new Set(collections.flatMap(batch => batch.assets.map(a => a.id)));
+const fieldPortraits = new Map((await read(field + 'portraits/admission.json')).assets.map(a => [a.actorId, a.path]));
 const effects = await read('docs/cqc-reprise/2026-12-12/projectiles/veilbreak-flight-effects.json');
 const portraits = await read('docs/cqc-reprise/2026-12-12/portraits/admission.json');
 const manifest = await read('docs/cqc-reprise/2026-12-10/world/veilbreak-image-manifest.json');
@@ -17,10 +21,13 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 
 test('new native object admission preserves the existing actor, stage, campaign and VFX definitions', async () => {
   const baseline = await read('docs/cqc-reprise/2026-12-10/world/veilbreak-gameplay-baseline.json');
+  assert.equal(fieldCostumes.size, 50);
+  assert.equal(fieldPortraits.size, 40);
   for (const [key, record] of Object.entries(baseline.lists)) {
     const list = structuredClone(data[key]);
     // Remove only the separately verified cosmetic and layer admissions before comparing historical bytes.
     if (key === 'fighters') for (const actor of list) {
+      actor.costumes = actor.costumes.filter(outfit => !fieldCostumes.has(outfit.id));
       for (const outfit of actor.costumes) {
         outfit.sprite = null;
         outfit.artStatus = 'missing';
@@ -30,6 +37,10 @@ test('new native object admission preserves the existing actor, stage, campaign 
       for (const scene of [...actor.story.intro, ...actor.story.ending]) scene.imageAsset = null;
       actor.portrait = null;
       actor.assetRequirements.find(a => a.id === actor.id + '_portrait').status = 'missing';
+    }
+    if (key === 'enemies' || key === 'bosses') for (const actor of list) {
+      assert.equal(actor.portrait, fieldPortraits.get(actor.id));
+      actor.portrait = null;
     }
     if (key === 'stages') for (const stage of list) {
       delete stage.musicTrack;
@@ -110,7 +121,7 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
   assert.equal(arsenal.isolatedObjects, 37);
   assert.equal(arsenal.flightEffects, 3);
   assert.equal(counts.projectiles, 20);
-  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts);
+  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts + fieldPortraits.size);
   const all = [...manifest.assets, ...effects.assets, ...portraits.assets];
   assert.equal(new Set(all.map(row => row.id)).size, 120);
   const byId = new Map(all.map(row => [row.id, row]));
@@ -127,7 +138,7 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
 test('all ten illustrated agents retain their source sprite and a separate native portrait at delivery size', async () => {
   const entries = new Map(portraits.assets.map(item => [item.actorId, item]));
   assert.equal(entries.size, 10);
-  assert.equal(data.production.generatedArtCounts.portraits, entries.size);
+  assert.equal(data.production.generatedArtCounts.portraits, entries.size + fieldPortraits.size);
   assert.equal(new Set(portraits.assets.map(item => item.sha256)).size, entries.size);
   for (const actor of data.fighters) {
     const entry = entries.get(actor.id);

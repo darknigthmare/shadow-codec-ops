@@ -113,7 +113,7 @@ test('20 reviewed alternatives and 10 base poses preserve the owner and foot piv
   for(const f of d.fighters){
     const base=f.costumes[0];
     assert.equal(base.sprite,f.sprite);assert.equal(base.artStatus,'service_base_pose');
-    for(const c of f.costumes.slice(1)){
+    for(const c of f.costumes.slice(1,3)){
       const record=poses.find(v=>v.actorId===f.id&&v.id===c.id);
       assert.equal(c.sprite,record.path);assert.equal(c.mechanicalChange,false);
       assert.equal(hash(cqc+c.sprite),record.sha256);assert.equal(c.artStatus,'generated_static_costume');

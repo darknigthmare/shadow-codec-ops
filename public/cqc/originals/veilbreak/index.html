@@ -2,19 +2,78 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111916"><title>VEILBREAK — La dette des soldats · CQC</title><link rel="stylesheet" href="veilbreak.css"></head>
 <body>
 <a class="skip" href="#operation">Aller à l’opération</a>
-<header class="masthead"><a class="brand" href="../../index.html" aria-label="Retour au commandement CQC"><b>CQC</b><span>TACTICAL FIGHTING<br>ORIGINAL OPERATIONS</span></a><div class="masthead-right"><span class="signal"><i></i> DOSSIER NACRE / 2016</span><button class="quiet" id="aboutButton" type="button">À propos</button></div></header>
+<header class="masthead">
+ <a class="brand" href="../../index.html" aria-label="Retour au commandement CQC"><b>CQC</b><span>TACTICAL FIGHTING<br>ORIGINAL OPERATIONS</span></a>
+ <nav aria-label="Navigation de l’opération"><a href="#operation">Équipe</a><a href="#modes">Modes</a><a href="#archives">Archives</a></nav>
+ <div class="masthead-right"><span class="signal"><i></i> PORT NACRE / 2016</span><button class="quiet" id="aboutButton" type="button">À propos</button></div>
+</header>
 <main id="main">
-<section class="hero" aria-labelledby="title"><div class="hero-grain" aria-hidden="true"></div><div class="hero-copy"><p class="eyebrow"><span>OPÉRATION 074</span> / NOUVELLE CAMPAGNE</p><h1 id="title">VEIL<span>BREAK</span></h1><h2>La dette des soldats.</h2><p class="hero-intro">Leurs corps appartiennent à des contrats.<br>Leur prochain geste leur appartient encore.</p><div class="hero-actions"><button class="primary" id="continueCampaign" disabled>Ouvrir l’opération <span>→</span></button><button class="outline" id="readStory" disabled>Le dossier de <span id="storyName">LATCH</span></button></div><p class="hero-caption">PORT NACRE · CORRIDOR MARITIME SOUS CONTRAT</p></div><div class="hero-subject" aria-hidden="true"><span class="crosshair">+</span><img id="heroFighter" alt="" width="1024" height="1536" fetchpriority="high"><div class="subject-label"><small>AGENT EN PREMIÈRE LIGNE</small><strong id="heroName">LATCH</strong><span id="heroRole">Mécanicienne de sauvetage</span></div></div><div class="hero-bottom"><span>UNE CRÉATION ORIGINALE · NON CANONIQUE</span><span>10 AGENTS <b>/</b> 20 ZONES <b>/</b> 20 BOSS</span></div></section>
-<section class="briefing" aria-labelledby="briefTitle"><div><p class="eyebrow">01 / SITUATION</p><h2 id="briefTitle">On ne rend pas<br>un soldat à crédit.</h2></div><div><p>À Nacre, les prothèses qui ont sauvé des vies peuvent être désactivées à distance. Derrière les quais, une infrastructure privée transforme la maintenance en dette perpétuelle.</p><p>Dix trajectoires convergent vers une même opération : ouvrir les contrats, couper les relais et faire sortir ceux qui n’ont plus le droit de partir.</p></div><dl class="operation-stats"><div><dt>4</dt><dd>ACTES</dd></div><div><dt>40</dt><dd>RENCONTRES</dd></div><div><dt>2v2</dt><dd>TAG & ASSIST</dd></div></dl></section>
-<section class="command-section" id="operation" aria-labelledby="operationTitle"><div class="section-heading"><div><p class="eyebrow">02 / PRÉPARATION</p><h2 id="operationTitle">Choisis ton équipe.</h2></div><p id="saveStatus" role="status" aria-live="polite">Chargement du dossier…</p></div>
-<div class="loadout"><label>PREMIÈRE LIGNE<select id="fighterSelect" aria-label="Combattant principal" disabled></select></label><label>RÉSERVE<select id="reserveSelect" aria-label="Combattant de réserve" disabled></select></label><label>DIFFICULTÉ<select id="difficultySelect"><option value="normal">Opérateur</option><option value="recruit">Recrue</option><option value="veteran">Vétéran</option></select></label><label class="duo-toggle"><input type="checkbox" id="duoToggle"><span>ÉQUIPE 2v2<small>Changement en combat + assist</small></span></label></div>
-<div class="wardrobe">
- <label><img id="leadOutfitArt" alt=""><span>TENUE DE TERRAIN<select id="leadOutfit" aria-label="Tenue du combattant"></select></span></label>
- <label id="reserveOutfitLabel" hidden><img id="reserveOutfitArt" alt=""><span>TENUE DE RÉSERVE<select id="reserveOutfit" aria-label="Tenue de réserve"></select></span></label>
-</div>
-<div class="mode-grid"><button class="mode-card selected" id="campaignMode" type="button"><span class="mode-number">01</span><strong>Opération VEILBREAK</strong><small id="campaignCount">0 / 40 rencontres</small><span class="mode-arrow">→</span></button><button class="mode-card" id="bossMode" type="button"><span class="mode-number">02</span><strong>Les vingt verrous</strong><small id="bossCount">Boss rush · 0 / 20</small><span class="mode-arrow">→</span></button><button class="mode-card" id="versusMode" type="button"><span class="mode-number">03</span><strong>Combat libre</strong><small>Versus CPU ou deux joueurs</small><span class="mode-arrow">→</span></button><button class="mode-card" id="trainingMode" type="button"><span class="mode-number">04</span><strong>Terrain d’exercice</strong><small>Techniques, ressources, équipe</small><span class="mode-arrow">→</span></button></div>
+<section class="hero" id="operation" aria-labelledby="title">
+ <img id="fieldStage" alt="" fetchpriority="high">
+ <div class="hero-copy">
+  <div class="field-title">
+   <h1 id="title">VEIL<span>BREAK</span></h1>
+   <h2>La dette des soldats</h2>
+  </div>
+  <div class="loadout">
+   <label class="slot"><span>Première ligne</span><select id="fighterSelect" aria-label="Combattant principal" disabled></select></label>
+   <label class="slot"><span>Réserve</span><select id="reserveSelect" aria-label="Combattant de réserve" disabled></select></label>
+   <label class="duo-toggle" title="Changement en combat et assistance"><input type="checkbox" id="duoToggle"><span>Équipe 2v2</span></label>
+  </div>
+  <div class="lineup" id="agentDeck" role="toolbar" aria-label="Sélection du combattant principal"></div>
+  <div class="wardrobe">
+   <label><img id="leadOutfitArt" alt=""><span>Tenue de terrain<select id="leadOutfit" aria-label="Tenue du combattant"></select></span></label>
+   <label id="reserveOutfitLabel" hidden><img id="reserveOutfitArt" alt=""><span>Tenue de réserve<select id="reserveOutfit" aria-label="Tenue de réserve"></select></span></label>
+  </div>
+  <div class="field-actions">
+   <button class="primary" id="continueCampaign" disabled>Ouvrir l’opération <span>→</span></button>
+   <button class="outline" id="readStory" disabled>Dossier de <span id="storyName">LATCH</span></button>
+  </div>
+ </div>
+ <div class="hero-subject">
+  <div class="figure-mount"><img id="heroFighter" alt="" fetchpriority="high"></div>
+  <div class="field-id" aria-live="polite">
+   <span id="heroPosition"></span><strong id="heroName"></strong>
+   <span id="heroRealName"></span><p id="heroRole"></p>
+   <button id="heroDetails" type="button">Fiche de combat <span aria-hidden="true">+</span></button>
+  </div>
+  <div class="field-looks">
+   <div class="look-header"><span id="lookTitle"></span><span id="lookCounter"></span></div>
+   <div class="look-grid" id="lookDeck" role="toolbar" aria-labelledby="lookTitle"></div>
+   <div class="look-target" id="lookTarget" hidden>
+    <button id="lookLead" aria-pressed="true" type="button">Première ligne</button>
+    <button id="lookReserve" aria-pressed="false" type="button">Réserve</button>
+   </div>
+  </div>
+ </div>
 </section>
-<section class="archives" aria-labelledby="archiveTitle"><div class="section-heading"><div><p class="eyebrow">03 / RENSEIGNEMENTS</p><h2 id="archiveTitle">Connais le terrain.</h2></div><span class="archive-marker">NCR / DOSSIERS D’OPÉRATION</span></div>
+<section class="command-section" id="modes" aria-labelledby="operationTitle">
+ <div class="mode-heading">
+  <div><p class="eyebrow" id="missionSector"></p><h2 id="operationTitle"></h2></div>
+  <p id="saveStatus" role="status" aria-live="polite">Chargement du dossier…</p>
+  <label class="difficulty">Difficulté<select id="difficultySelect"><option value="normal">Opérateur</option><option value="recruit">Recrue</option><option value="veteran">Vétéran</option></select></label>
+ </div>
+ <div class="mode-grid">
+  <button class="mode-card selected" id="campaignMode" type="button">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7l9-3 8 3 9-3v21l-9 3-8-3-9 3zM12 4v21m8-18v21"/></svg>
+   <strong>Campagne</strong><small id="campaignCount">0 / 40 rencontres</small><span class="mode-arrow" aria-hidden="true">→</span>
+  </button>
+  <button class="mode-card" id="bossMode" type="button">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7v9c0 6 6 11 11 13 5-2 11-7 11-13V7zM10 19l6-6 6 6M10 14l6-6 6 6"/></svg>
+   <strong>Les vingt verrous</strong><small id="bossCount">Boss rush · 0 / 20</small><span class="mode-arrow" aria-hidden="true">→</span>
+  </button>
+  <button class="mode-card" id="versusMode" type="button">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 6 10 10L3 26m26-20L19 16l10 10M13 8l3-3 3 3m-6 16 3 3 3-3"/></svg>
+   <strong>Combat libre</strong><small>Face à l’IA ou à deux</small><span class="mode-arrow" aria-hidden="true">→</span>
+  </button>
+  <button class="mode-card" id="trainingMode" type="button">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/><path d="M16 2v6m0 16v6M2 16h6m16 0h6"/></svg>
+   <strong>Terrain d’exercice</strong><small>Techniques et entraînement</small><span class="mode-arrow" aria-hidden="true">→</span>
+  </button>
+ </div>
+</section>
+<section class="briefing" aria-labelledby="briefTitle"><div><p class="eyebrow">01 / SITUATION</p><h2 id="briefTitle">On ne rend pas<br>un soldat à crédit.</h2></div><div><p>À Nacre, les prothèses qui ont sauvé des vies peuvent être désactivées à distance. Derrière les quais, une infrastructure privée transforme la maintenance en dette perpétuelle.</p><p>Dix trajectoires convergent vers une même opération : ouvrir les contrats, couper les relais et faire sortir ceux qui n’ont plus le droit de partir.</p></div><dl class="operation-stats"><div><dt>4</dt><dd>ACTES</dd></div><div><dt>40</dt><dd>RENCONTRES</dd></div><div><dt>2v2</dt><dd>TAG & ASSIST</dd></div></dl></section>
+<section class="archives" id="archives" aria-labelledby="archiveTitle"><div class="section-heading"><div><p class="eyebrow">02 / RENSEIGNEMENTS</p><h2 id="archiveTitle">Connais le terrain.</h2></div><span class="archive-marker">NCR / DOSSIERS D’OPÉRATION</span></div>
 <div class="tabs" role="tablist" aria-label="Dossiers VEILBREAK"><button role="tab" id="tab-stages" aria-controls="catalog" aria-selected="true" data-tab="stages">20 zones</button><button role="tab" id="tab-fighters" aria-controls="catalog" aria-selected="false" tabindex="-1" data-tab="fighters">10 agents</button><button role="tab" id="tab-enemies" aria-controls="catalog" aria-selected="false" tabindex="-1" data-tab="enemies">20 ennemis</button><button role="tab" id="tab-bosses" aria-controls="catalog" aria-selected="false" tabindex="-1" data-tab="bosses">20 boss</button><button role="tab" id="tab-arsenal" aria-controls="catalog" aria-selected="false" tabindex="-1" data-tab="arsenal">Arsenal</button></div>
 <div id="catalog" class="catalog" role="tabpanel" aria-labelledby="tab-stages"><p class="loading-text">Ouverture des archives…</p></div>
 </section>
@@ -48,7 +107,7 @@
   <div class="match-side rival"><img id="previewRival" alt=""><strong id="rivalName"></strong></div>
   <div class="theatre">
    <button id="prevStage" aria-label="Terrain précédent">‹</button>
-   <div aria-live="polite"><small id="previewAct"></small><strong id="previewLocation"></strong></div>
+   <button id="openTerrain" type="button" aria-haspopup="dialog" aria-label="Parcourir les terrains" aria-describedby="previewLocation"><small id="previewAct"></small><strong id="previewLocation"></strong></button>
    <button id="nextStage" aria-label="Terrain suivant">›</button>
   </div>
  </div>
@@ -58,11 +117,37 @@
   <label id="controlLabel">COMMANDE ADVERSE<select id="controlSelect"><option value="cpu">Intelligence artificielle</option><option value="local">Joueur 2 · même clavier</option></select></label>
  </div>
  <div class="match-outfits">
-  <label>TENUE J1<select id="matchLeadOutfit"></select></label>
-  <label id="matchRivalLabel">TENUE J2<select id="matchRivalOutfit"></select></label>
+  <div class="match-outfit-slot"><label for="matchLeadOutfit">TENUE J1</label>
+   <button type="button" data-outfit-step="-1" aria-label="Tenue précédente J1">‹</button>
+   <select id="matchLeadOutfit"></select>
+   <button type="button" data-outfit-step="1" aria-label="Tenue suivante J1">›</button>
+  </div>
+  <div class="match-outfit-slot" id="matchRivalLabel"><label for="matchRivalOutfit">TENUE J2</label>
+   <button type="button" data-outfit-step="-1" aria-label="Tenue précédente J2">‹</button>
+   <select id="matchRivalOutfit"></select>
+   <button type="button" data-outfit-step="1" aria-label="Tenue suivante J2">›</button>
+  </div>
   <span id="opponentScale" hidden></span>
  </div>
  <button class="primary" id="launchFree" >Entrer sur le terrain →</button>
+</dialog>
+<dialog id="terrainDialog" aria-labelledby="terrainTitle">
+ <header>
+  <div><p class="eyebrow">PORT NACRE / DÉPLOIEMENT</p><h2 id="terrainTitle">Choisir le terrain</h2></div>
+  <form method="dialog"><button class="dialog-close" aria-label="Retour à la préparation">×</button></form>
+ </header>
+ <div class="terrain-view">
+  <img id="terrainPainting" alt="">
+  <div aria-live="polite"><small id="terrainCode"></small><strong id="terrainName"></strong></div>
+ </div>
+ <div class="terrain-list">
+  <div id="terrainActs" role="toolbar" aria-label="Choisir un acte"></div>
+  <div id="terrainSites" role="toolbar" aria-label="Choisir un secteur"></div>
+ </div>
+ <div class="terrain-actions">
+  <p id="terrainTrack"></p>
+  <button type="button" class="primary" id="applyTerrain">Choisir ce terrain <span>→</span></button>
+ </div>
 </dialog>
 <dialog id="resultDialog" class="result-dialog"><p class="eyebrow" id="resultKicker">RAPPORT DE TERRAIN</p><h2 id="resultTitle"></h2><p id="resultText"></p><div class="result-actions"><button class="primary" id="resultNext">Continuer →</button><button class="outline" id="resultRetry">Rejouer</button><button class="quiet" id="resultBack">Retour au dossier</button></div></dialog>
 <section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><img id="dispatchStage" alt=""><p class="eyebrow">LIAISON TACTIQUE</p><p id="dispatchNames"></p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>

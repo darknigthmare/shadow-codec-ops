@@ -1,0 +1,115 @@
+{
+  "baseline": "750e310e93582190db0c1a6689191f3e3da47e08",
+  "catalogueSHA256": "3fbc0964dc0616746b8f4dc85e817b7aa33a3e03ee3980983cf03e6e4090e1d2",
+  "runtime": {
+    "previous": 3776,
+    "retained": 3776,
+    "lost": [],
+    "current": 3882,
+    "totalBytes": 4929151096,
+    "externalUnchanged": 499,
+    "manifestSHA256": "533185915844e651a1a47f7aaf0fec0adcc8bd287d4d4c347427adc810d38044"
+  },
+  "tests": {
+    "suites": [
+      {
+        "command": "cqc:costumes:check",
+        "passed": 81
+      },
+      {
+        "command": "cqc:stages:check",
+        "passed": 27
+      },
+      {
+        "command": "cqc:machines:check",
+        "passed": 13
+      },
+      {
+        "command": "cqc:systems:check",
+        "passed": 12
+      },
+      {
+        "command": "cqc:archives:check",
+        "passed": 69
+      },
+      {
+        "command": "cqc:teams:check",
+        "passed": 22
+      },
+      {
+        "command": "cqc:originals:check",
+        "passed": 120
+      }
+    ],
+    "vitest": 725,
+    "passed": 1069,
+    "failed": 0
+  },
+  "build": {
+    "typescript": true,
+    "vite": true,
+    "pwa": true,
+    "verifiedDist": true,
+    "linkedStaticFiles": 3516,
+    "linkedStaticBytes": 4815741887,
+    "copiedPublicFiles": 1584
+  },
+  "chromium": {
+    "version": "156.0.8078.79",
+    "emulatedTouch": true,
+    "frames": "frames.json",
+    "fights": 40,
+    "decodedAdversaries": 40,
+    "wardrobeFights": 25,
+    "wardrobePoses": 50,
+    "stagePlanes": 100,
+    "portal": [
+      "10 selectable agents, 20 zones and initial progression gate",
+      "Selected fighter, distinct reserve, duo and difficulty persist after reload",
+      "Three authored personal intro scenes read and closed",
+      "Dossiers show authored ten-move repertoire and select an agent",
+      "Keyboard tabs expose all 20 enemies, 20 bosses and 40 arsenal dossiers",
+      "Ten roster portraits, two visible leads and stage wrap-around use matching assets",
+      "First paint stays focused, both portraits, twenty techniques and persistent sound control",
+      "Real same-origin iframe initializes the existing combat engine and exits without campaign progression",
+      "Aborted battle catalogue request exposes a working return action without consuming progress",
+      "390px mobile viewport has no horizontal overflow; primary controls meet 44px",
+      "Real campaign and boss-rush launch their authored first enemy/boss with existing engine",
+      "Protocol fixture: replaying a completed sector continues to its boss without ending the campaign or changing progress",
+      "Protocol fixture: next encounter, retry de-duplication and next-sector unlock preserve sequential progress",
+      "Embedded return uses the existing cqc-admin-close protocol and does not nest a second command menu"
+    ],
+    "compact": [
+      "CQC → training with reserve and boss → touch controls, target, resource, pause, resume → CQC",
+      "Local match with accelerated RAF and keyboard events has no Next action or campaign progress"
+    ],
+    "storyScenes": 60,
+    "versusLayouts": 8,
+    "menu": [
+      "Grille de dix portraits au clavier et commandes de 44 px sur cinq formats",
+      "Aperçus et sélecteurs synchronisés, stabilité des hauteurs, pieds et appuis sous le pixel",
+      "Équipe 2v2 et tenues distinctes conservées après rechargement",
+      "Vingt décors dans la carte, annulation et validation, tenues indépendantes en miroir",
+      "Combat réel, pause, retour au portrait actif et échange des deux agents sans progression"
+    ],
+    "guide": [
+      "20 techniques",
+      "2 × 3 fiches entre agents",
+      "3 variantes contre machine",
+      "clavier, manette et tactile",
+      "repère actif au premier geste validé",
+      "aucun doublon de reprise",
+      "pause sans dérive"
+    ]
+  },
+  "order": "Les 40 combats, le lecteur, les effets de vol et Versus ont été vérifiés avant la compression des vignettes du menu. Sur la compilation finale, nouvelle vérification du portail, du menu, des 80 vignettes et des formats tactiles.",
+  "limits": [
+    "Cycles de mouvement et attaques distinctes pour les cinquante profils.",
+    "Articulations complètes des seize autres machines et accessoires. Leurs mécanismes secondaires sont animés sur la pose existante.",
+    "Trente neutralisations cinématiques et leurs contrôleurs, sons et caméras.",
+    "Effets dessinés image par image. Les effets procéduraux sont intégrés.",
+    "Points faibles localisés des boss, dégâts par pièce et variations de mouvement selon les dégâts.",
+    "Équilibrage par des essais humains. Les 400 confrontations ont été simulées sur trois séries indépendantes.",
+    "Les effets de vol du PDW, de l’aéronef et du percuteur sont illustrés. Les concepts d’objets physiques initiaux restent sans image."
+  ]
+}

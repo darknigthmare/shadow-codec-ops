@@ -1,3 +1,4 @@
+import {lookSheets} from './look-sheets.js';
 import {SAVE_KEY,freshSave,sanitizeSave,profile,buildRoutes,encounterConfig,acceptResult,validMessage,ACT_NAMES} from './campaign.js';
 const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,14 +39,132 @@ function fillOutfits(select,f,side){
  }
  select.value=current.id;
 }
+// Roving focus keeps each illustrated strip one Tab stop. Direction keys
+// select within it, while native selects remain available for direct access.
+function navigateStrip(strip,columns=0){
+ strip.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const buttons=[...strip.querySelectorAll('button')],at=buttons.indexOf(event.target);
+  if(at<0)return;
+  const stride=columns||getComputedStyle(strip).gridTemplateColumns.split(' ').length;
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-stride,ArrowDown:stride,
+   Home:-at,End:buttons.length-1-at}[event.key];
+  if(step===undefined)return;
+  event.preventDefault();
+  const button=buttons[(at+step+buttons.length)%buttons.length];
+  button.focus({preventScroll:true});
+  button.scrollIntoView({block:'nearest',behavior:'instant'});
+  button.click();
+ });
+}
+function highlight(strip,current){
+ for(const [index,b] of [...strip.children].entries()){
+  const on=index===current;
+  b.setAttribute('aria-pressed',String(on));
+  b.tabIndex=on?0:-1;
+ }
+}
+const numberOf=n=>String(n).padStart(2,'0');
+let previewReserve=false;
+function onDisplay(){
+ return save.duo&&previewReserve?data.fighters.find(f=>f.id===save.reserve):selected();
+}
+function selectAgent(id){
+ if(save.reserve===id)save.reserve=save.selected;
+ save.selected=id;
+ previewReserve=false;
+ syncSelection();
+}
+function bindField(){
+ const deck=$('agentDeck');
+ deck.innerHTML=data.fighters.map(f=>
+  '<button type="button" aria-label="'+escape(f.name)+'" data-pick="'+escape(f.id)+'"><img alt="" decoding="async" src="'+escape(asset(f.portrait))+'"><span>'+escape(f.name)+'</span></button>'
+ ).join('');
+ deck.onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)selectAgent(button.dataset.pick);
+ };
+ navigateStrip(deck,5);
+ navigateStrip($('lookDeck'));
+ $('lookDeck').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  chooseOutfit(onDisplay(),0,b.dataset.look);
+  refreshOutfits();
+ };
+ $('lookLead').onclick=()=>{previewReserve=false;refreshOutfits();};
+ $('lookReserve').onclick=()=>{previewReserve=true;refreshOutfits();};
+ $('heroDetails').onclick=()=>details(onDisplay().id);
+ const mount=$('heroFighter').parentElement;
+ new ResizeObserver(()=>fitHero()).observe(mount);
+ $('heroFighter').addEventListener('load',fitHero);
+}
+function displayLooks(agent,look){
+ const strip=$('lookDeck'),available=agent.costumes.filter(c=>c.sprite);
+ if(strip.dataset.agent!==agent.id){
+  strip.dataset.agent=agent.id;
+  // One small request per agent. Resolve by costume ID even after a reorder.
+  const sheet=lookSheets[agent.id];
+  strip.replaceChildren(...available.map((c,i)=>{
+   const button=document.createElement('button'),img=new Image(),label=document.createElement('span');
+   button.type='button';
+   button.dataset.look=c.id;
+   button.setAttribute('aria-label',c.name);
+   button.title=c.name;
+   img.alt='';
+   const cell=sheet?.ids.indexOf(c.id)??-1;
+   if(cell>=0){
+    img.className='look-sheet';
+    img.style.width=(sheet.ids.length*100)+'%';
+    img.style.transform='translateX('+(-100*cell/sheet.ids.length)+'%)';
+    img.onerror=()=>{
+     img.onerror=null;
+     img.className='';
+     img.removeAttribute('style');
+     img.src=asset(c.sprite);
+    };
+    img.src=asset(sheet.file);
+   }else img.src=asset(c.sprite);
+   label.textContent=numberOf(i+1);
+   button.append(img,label);
+   return button;
+  }));
+ }
+ const index=available.indexOf(look);
+ highlight(strip,index);
+ $('lookTitle').textContent=look.name;
+ $('lookCounter').textContent=numberOf(index+1)+' / '+numberOf(available.length);
+ $('lookTarget').hidden=!save.duo;
+ $('lookLead').setAttribute('aria-pressed',String(!previewReserve));
+ $('lookReserve').setAttribute('aria-pressed',String(previewReserve));
+}
 function refreshOutfits(){
+ if(!save.duo)previewReserve=false;
  const lead=selected(),reserve=data.fighters.find(f=>f.id===save.reserve);
  fillOutfits($('leadOutfit'),lead,0);
  fillOutfits($('reserveOutfit'),reserve,0);
  $('reserveOutfitLabel').hidden=!save.duo;
  showArt($('leadOutfitArt'),outfit(lead).sprite);
- showArt($('heroFighter'),outfit(lead).sprite);
  if(save.duo)showArt($('reserveOutfitArt'),outfit(reserve).sprite);
+ const f=onDisplay(),current=outfit(f);
+ $('heroPosition').textContent=(previewReserve?'Réserve':'Première ligne')+' / '+numberOf(data.fighters.indexOf(f)+1);
+ $('heroName').textContent=f.name;
+ $('heroRealName').textContent=f.realName;
+ $('heroRole').textContent=f.role;
+ $('heroFighter').alt=f.name+' · '+current.name;
+ showArt($('heroFighter'),current.sprite);
+ displayLooks(f,current);
+ highlight($('agentDeck'),data.fighters.indexOf(lead));
+ for(const b of $('agentDeck').children)b.classList.toggle('support',save.duo&&b.dataset.pick===save.reserve);
+}
+function renderMission(f){
+ const p=profile(save,f.id),last=endingAvailable(f);
+ const index=Math.min(data.stages.length-1,Math.floor(p.campaign/2)),stage=data.stages[index];
+ $('missionSector').textContent=last?'Opération terminée':('Acte '+numberOf(stage.act)+' / secteur '+numberOf(index+1)+' · '+(p.campaign%2?'Boss':'Infiltration'));
+ $('operationTitle').textContent=stage.name;
+ showArt($('fieldStage'),stage.backgroundAsset);
+ $('storyName').textContent=f.name;
+ $('continueCampaign').innerHTML=(last?'Lire le dénouement':p.campaign?'Reprendre l’opération':'Ouvrir l’opération')+' <span>→</span>';
 }
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));storageOK=true;}catch{storageOK=false;}renderStatus();}
 function renderStatus(){if(!save)return;const p=profile(save,save.selected);$('saveStatus').textContent=storageOK?'Progression personnelle · sauvegarde automatique':'Sauvegarde locale indisponible · progression conservée pour cette session';$('campaignCount').textContent=p.campaign+' / 40 rencontres';$('bossCount').textContent='Boss rush · '+p.bossrush+' / 20';}
@@ -57,17 +176,36 @@ function syncSelection(){
  $('reserveSelect').value=save.reserve;
  for(const o of $('reserveSelect').options)o.disabled=o.value===f.id;
  $('reserveSelect').disabled=!save.duo;$('duoToggle').checked=save.duo;$('difficultySelect').value=save.difficulty;
- refreshOutfits();$('heroName').textContent=f.name;$('heroRole').textContent=f.role;$('storyName').textContent=f.name;
- const p=profile(save,f.id);$('continueCampaign').innerHTML=(endingAvailable(f)?'Lire le dénouement':p.campaign?'Reprendre l’opération':'Ouvrir l’opération')+' <span>→</span>';
- persist();renderCatalog();
+ refreshOutfits();renderMission(f);persist();
+ if(currentTab==='stages'){
+  if(!$('catalog').querySelector('.stage-card'))renderCatalog();
+  else updateSectors();
+ }
 }
 function option(x){return '<option value="'+escape(x.id)+'">'+escape(x.name)+'</option>';}
+function updateSectors(){
+ const progress=profile(save,save.selected).campaign;
+ for(const b of $('catalog').querySelectorAll('[data-stage]')){
+  const index=Number(b.dataset.stage),at=index*2,done=progress>at+1;
+  b.disabled=at>progress;
+  b.closest('.stage-card').classList.toggle('current',Math.floor(progress/2)===index);
+  b.innerHTML=(b.disabled?'EN ATTENTE':done?'REJOUER LE SECTEUR':progress===at+1?'AFFRONTER LE BOSS':'ENTRER EN OPÉRATION')+' <span>'+(done?'✓':b.disabled?'—':'→')+'</span>';
+ }
+}
 function renderCatalog(){
  if(!data)return;const c=$('catalog');c.setAttribute('aria-labelledby','tab-'+currentTab);
- if(currentTab==='stages'){const progress=profile(save,save.selected).campaign;const actNames=data.campaign?.acts?.map(a=>a.name)||ACT_NAMES;c.innerHTML=actNames.map((name,act)=>'<div class="act-title"><small>ACTE 0'+(act+1)+'</small><h3>'+escape(name)+'</h3></div><div class="stage-grid">'+data.stages.slice(act*5,act*5+5).map((s,j)=>{
-  const i=act*5+j,unlocked=i*2<=progress,done=progress>i*2+1,current=Math.floor(progress/2)===i,boss=data.bosses.find(b=>b.id===s.boss_id);
-  return '<article class="stage-card '+(current?'current':'')+'"><div class="stage-image"><img src="'+escape(asset(imageOf(s)))+'" alt="'+escape(s.name)+'" loading="lazy" decoding="async" width="1536" height="1024"><span class="stage-number">'+String(i+1).padStart(2,'0')+'</span></div><div class="stage-info"><h4>'+escape(s.name)+'</h4><p>'+escape(boss?.name||'Cible de secteur')+'</p><button class="stage-action" data-stage="'+i+'" '+(!unlocked?'disabled':'')+'>'+(!unlocked?'EN ATTENTE':done?'REJOUER LE SECTEUR':progress===i*2+1?'AFFRONTER LE BOSS':'ENTRER EN OPÉRATION')+' <span>'+(done?'✓':unlocked?'→':'—')+'</span></button></div><button class="stage-details" data-detail="'+escape(s.id)+'" aria-label="Dossier : '+escape(s.name)+'">+</button></article>';
- }).join('')+'</div>').join('');
+ if(currentTab==='stages'){
+  const actNames=data.campaign?.acts?.map(a=>a.name)||ACT_NAMES;
+  c.innerHTML=actNames.map((name,act)=>{
+   const cards=data.stages.slice(act*5,act*5+5).map((s,j)=>{
+    const i=act*5+j,boss=data.bosses.find(b=>b.id===s.boss_id);
+    return '<article class="stage-card"><div class="stage-image"><img src="'+escape(asset(imageOf(s)))+'" alt="'+escape(s.name)+'" loading="lazy" decoding="async" width="1536" height="1024"><span class="stage-number">'+numberOf(i+1)+'</span></div>'+
+     '<div class="stage-info"><h4>'+escape(s.name)+'</h4><p>'+escape(boss?.name||'Cible de secteur')+'</p><button class="stage-action" data-stage="'+i+'"></button></div>'+
+     '<button class="stage-details" data-detail="'+escape(s.id)+'" aria-label="Dossier : '+escape(s.name)+'">+</button></article>';
+   }).join('');
+   return '<div class="act-title"><small>ACTE '+numberOf(act+1)+'</small><h3>'+escape(name)+'</h3></div><div class="stage-grid">'+cards+'</div>';
+  }).join('');
+  updateSectors();
  }else{
   const items=currentTab==='arsenal'?[...data.props,...data.projectiles]:data[currentTab];
   c.innerHTML='<div class="roster-grid '+(currentTab==='arsenal'?'arsenal-grid':'')+'">'+items.map(x=>'<button class="roster-card" data-detail="'+escape(x.id)+'">'+(imageOf(x)?'<img class="'+(x.portrait?'roster-portrait':'')+'" src="'+escape(asset(x.portrait||imageOf(x)))+'" alt="'+escape(x.name)+'" loading="lazy" decoding="async" width="1024" height="1536">':'<div class="technical-art"><span>DOSSIER TECHNIQUE</span><small>Illustration non disponible</small></div>')+'<div><h3>'+escape(x.name)+'</h3><p>'+escape(textOf(x.role||x.function||x.combat?.role||x.category||x.type||'Équipement de terrain'))+'</p></div></button>').join('')+'</div>';
@@ -94,6 +232,7 @@ function details(id){
  const narrative=textOf(x.biography||x.description||x.loreFunction||x.narrativeRole||x.function||x.visualBrief);
  const moves=x.combat?.moves,resource=x.combat?.resource;
  let body='<div class="dossier-layout">'+(imageOf(x)?'<img class="dossier-art '+(stage?'stage-art':'')+'" src="'+escape(asset(imageOf(x)))+'" alt="'+escape(x.name)+'">':'<div class="technical-art dossier-art"><span>DOSSIER TECHNIQUE</span><small>Illustration non disponible</small></div>')+'<div class="dossier-copy"><p class="eyebrow">'+(playable?'AGENT ORIGINAL':stage?'ZONE D’OPÉRATION':data.bosses.includes(x)?'CIBLE PRIORITAIRE':data.enemies.includes(x)?'UNITÉ ADVERSE':'ARSENAL')+'</p><h2>'+escape(x.name)+'</h2>';
+ if(x.portrait)body+='<img class="dossier-portrait" alt="" src="'+escape(asset(x.portrait))+'">';
  if(x.dossierEmblem)body+='<div class="dossier-emblem"><img alt="'+escape(x.dossierEmblem.alt)+'" src="'+escape(asset(x.dossierEmblem.asset))+'">'+escape(x.dossierEmblem.title)+'</div>';
  if(x.loreHeightMeters)body+='<span class="detail-tag">Hauteur · '+x.loreHeightMeters.toLocaleString('fr-FR')+' m</span>';
  if(x.realName)body+='<span class="detail-tag">'+escape(x.realName)+(x.age?' · '+x.age+' ans':'')+'</span>';
@@ -246,33 +385,45 @@ function showArt(img,path){
  if(img.dataset.requested===src)return;
  img.dataset.requested=src;
  const candidate=new Image();
- candidate.onload=()=>{
+ const ready=()=>{
   if(img.dataset.requested!==src)return;
   img.src=src;
   img.style.visibility='visible';
  };
- candidate.onerror=()=>{
+ const failed=()=>{
   if(img.dataset.requested!==src)return;
   img.style.visibility='hidden';
   img.removeAttribute('src');
   delete img.dataset.requested;
  };
  candidate.src=src;
+ candidate.decode().then(ready,failed);
 }
-// Keep the opaque head-to-sole height and the centre of support fixed when
-// artwork has different transparent margins. The rival is mirrored by CSS.
+// Fit the widest stance of this agent, then align every costume to its
+// support point. Transparent PNG margins never move the soles or centre.
+function fitPose(img,costume,boxWidth,baseline,mirror=false){
+ const owner=data.fighters.find(f=>f.costumes.includes(costume));
+ const span=Math.max(...owner.costumes.filter(c=>c.sprite).map(c=>
+  2*Math.max(c.pivot,1-c.pivot)*c.bounds[2]/c.bounds[3]));
+ const [x,y,bw,bh]=costume.bounds;
+ const scale=Math.max(0,Math.min(baseline-4,boxWidth/span))/bh;
+ const anchor=(x+costume.pivot*bw)*scale;
+ const left=boxWidth*.5-(mirror?img.naturalWidth*scale-anchor:anchor);
+ Object.assign(img.style,{width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:left+'px',top:baseline-(y+bh)*scale+'px'});
+}
+function fitHero(){
+ const img=$('heroFighter'),box=img.parentElement;
+ if(!img.naturalWidth||img.currentSrc!==img.dataset.requested)return;
+ fitPose(img,outfit(onDisplay()),box.clientWidth,box.clientHeight);
+}
 const previewOutfits=new WeakMap();
 function fitPreview(img){
  const c=previewOutfits.get(img);
  if(!c){for(const key of ['width','height','left','top'])img.style[key]='';return;}
  if(!img.naturalWidth || img.currentSrc!==img.dataset.requested)return;
  const side=img.parentElement, w=side.clientWidth, h=side.clientHeight;
- const [x,y,bw,bh]=c.bounds;
  const base=h-side.querySelector('strong').offsetHeight+4;
- const scale=Math.max(0,Math.min(base-5,w*1.03))/bh;
- const anchor=(x+c.pivot*bw)*scale;
- const left=side.classList.contains('rival')?w*.5-img.naturalWidth*scale+anchor:w*.5-anchor;
- Object.assign(img.style,{width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:left+'px',top:base-(y+bh)*scale+'px'});
+ fitPose(img,c,w,base,side.classList.contains('rival'));
 }
 const fitOnResize=new ResizeObserver(items=>items.forEach(item=>fitPreview(item.target.querySelector('img'))));
 for(const side of document.querySelectorAll('.match-side')){
@@ -284,7 +435,7 @@ function previewMatch(){
  const rival=all().find(f=>f.id===$('opponentSelect').value),lead=selected();
  const stage=data.stages[$('stageSelect').selectedIndex];
  const index=String($('stageSelect').selectedIndex+1).padStart(2,'0');
- $('previewAct').textContent='ACTE '+stage.act+' / SECTEUR '+index;
+ $('previewAct').textContent='CARTE · ACTE '+stage.act+' / SECTEUR '+index;
  $('previewLocation').textContent=stage.name;
  showArt($('previewStage'),stage.backgroundAsset);
  fillOutfits($('matchLeadOutfit'),lead,0);
@@ -296,9 +447,9 @@ function previewMatch(){
   $(name).textContent=fighter.name;
   const costume=outfit(fighter,img==='previewLead'?0:1);
   previewOutfits.set($(img),costume);
-  $(img).classList.toggle('unit',!!costume||!fighter.portrait);
+  $(img).classList.toggle('unit',!!costume||!!fighter.sprite);
   $(img).classList.toggle('outfit',!!costume);
-  showArt($(img),costume?.sprite||fighter.portrait||fighter.sprite);
+  showArt($(img),costume?.sprite||fighter.sprite||fighter.portrait);
   fitPreview($(img));
  }
 }
@@ -306,6 +457,66 @@ function cycleStage(step){
  const menu=$('stageSelect');
  menu.selectedIndex=(menu.selectedIndex+step+data.stages.length)%data.stages.length;
  previewMatch();
+}
+// The sector chooser is a draft. Escape returns without changing the match.
+let pendingStage=0;
+function inspectStage(index){
+ const sites=data.stages,stage=sites[index];
+ if(!stage)return;
+ pendingStage=index;
+ const act=Math.floor(index/5),strip=$('terrainSites');
+ if(strip.dataset.act!==String(act)){
+  strip.dataset.act=String(act);
+  strip.innerHTML=sites.slice(act*5,act*5+5).map((s,i)=>
+   '<button type="button" aria-label="'+escape(s.name)+'" data-site="'+(act*5+i)+'" title="'+escape(s.name)+'"><img alt="" decoding="async" fetchpriority="low" src="'+escape(asset(s.backgroundAsset))+'"><span>'+numberOf(act*5+i+1)+'</span></button>'
+  ).join('');
+ }
+ highlight($('terrainActs'),act);
+ highlight(strip,index%5);
+ $('terrainCode').textContent='Secteur '+numberOf(index+1)+' · '+(data.campaign?.acts?.[act]?.name||ACT_NAMES[act]);
+ $('terrainName').textContent=stage.name;
+ $('terrainTrack').textContent=stage.musicTrack?'♫  '+stage.musicTrack:'';
+ showArt($('terrainPainting'),stage.backgroundAsset);
+}
+function bindTerrain(){
+ const dialog=$('terrainDialog'),acts=$('terrainActs'),sites=$('terrainSites');
+ const names=data.campaign?.acts?.map(a=>a.name)||ACT_NAMES;
+ acts.innerHTML=names.map((name,i)=>'<button type="button" data-act="'+i+'" title="'+escape(name)+'">Acte '+numberOf(i+1)+'</button>').join('');
+ $('openTerrain').onclick=()=>{
+  inspectStage($('stageSelect').selectedIndex);
+  dialog.showModal();
+  sites.children[pendingStage%5].focus({preventScroll:true});
+ };
+ acts.onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)inspectStage(Number(button.dataset.act)*5+pendingStage%5);
+ };
+ sites.onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)inspectStage(Number(button.dataset.site));
+ };
+ navigateStrip(acts);
+ sites.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const count=data.stages.length;
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5,Home:-pendingStage,End:count-pendingStage-1}[e.key];
+  if(delta===undefined)return;
+  e.preventDefault();
+  inspectStage((count+pendingStage+delta)%count);
+  sites.children[pendingStage%5].focus({preventScroll:true});
+ });
+ $('applyTerrain').onclick=()=>{
+  $('stageSelect').selectedIndex=pendingStage;
+  previewMatch();
+  dialog.close();
+ };
+ for(const b of document.querySelectorAll('[data-outfit-step]')){
+  b.onclick=()=>{
+   const select=b.parentElement.querySelector('select');
+   select.selectedIndex=(select.selectedIndex+select.options.length+Number(b.dataset.outfitStep))%select.options.length;
+   select.dispatchEvent(new Event('change'));
+  };
+ }
 }
 function launch(mode,index=0,extra={}){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
@@ -352,11 +563,12 @@ function setup(mode){
 }
 function bind(){
  document.querySelectorAll('a.brand').forEach(a=>a.addEventListener('click',e=>{if(parent!==window){e.preventDefault();parent.postMessage({type:'cqc-admin-close'},location.origin);}}));
- $('fighterSelect').onchange=e=>{save.selected=e.target.value;syncSelection();};
- $('reserveSelect').onchange=e=>{save.reserve=e.target.value;refreshOutfits();persist();};
- $('leadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);refreshOutfits();};
- $('reserveOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===save.reserve),0,e.target.value);refreshOutfits();};
- $('matchLeadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);refreshOutfits();previewMatch();};
+ bindField();bindTerrain();
+ $('fighterSelect').onchange=e=>selectAgent(e.target.value);
+ $('reserveSelect').onchange=e=>{save.reserve=e.target.value;previewReserve=true;refreshOutfits();persist();};
+ $('leadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);previewReserve=false;refreshOutfits();};
+ $('reserveOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===save.reserve),0,e.target.value);previewReserve=true;refreshOutfits();};
+ $('matchLeadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);previewReserve=false;refreshOutfits();previewMatch();};
  $('matchRivalOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===$('opponentSelect').value),1,e.target.value);previewMatch();};
  $('difficultySelect').onchange=e=>{save.difficulty=e.target.value;persist();};
  $('duoToggle').onchange=e=>{save.duo=e.target.checked;syncSelection();};
@@ -369,7 +581,7 @@ function bind(){
  $('opponentSelect').onchange=previewMatch;
  $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
  $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index);}};
- $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){save.selected=s.dataset.select;$('dossierDialog').close();syncSelection();$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
+ $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){$('dossierDialog').close();selectAgent(s.dataset.select);$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
  document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[data-tab]')],i=tabs.indexOf(b);let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();showTab(tabs[n].dataset.tab,true);};});
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
@@ -393,7 +605,16 @@ function bind(){
    }
   }
   else if(validMessage(e,frame,location.origin,active.token,'vb-result'))onResult(e.data.result);
-  else if(validMessage(e,frame,location.origin,active.token,'vb-exit'))closeBattle();
+  else if(validMessage(e,frame,location.origin,active.token,'vb-exit')){
+   closeBattle();
+   if(e.data.returnTo==='selection'){
+    previewReserve=false;
+    refreshOutfits();
+    const agent=$('agentDeck').querySelector('[aria-pressed=true]');
+    agent.focus({preventScroll:true});
+    agent.scrollIntoView({block:'center',behavior:'instant'});
+   }
+  }
  });
 }
 async function boot(){

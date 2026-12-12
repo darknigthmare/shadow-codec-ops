@@ -214,7 +214,7 @@
         beacon(c,t,470+shaft,225,17,red,-.24);
         beacon(c,t,108.5+shaft,14.5,20,red,.24);
         beacon(c,t,532.5+shaft,14.5,20,red,.24);
-        glow(c,320+shift('back'),154,89,52,red,.041*light);
+        glow(c,320+shift('back'),154+shift('back',true),89,52,red,.041*light);
         for(const x of [28.5,611.5])glow(c,x+rail,156.5,19,10,'#ffe7c0',.09+.07*pulse(t,312,x/420));
         return;
       }
@@ -368,8 +368,9 @@
     try {
       c.scale(2, 2);
       c.globalCompositeOperation = 'lighter';
-      const shift=role=>{
+      const shift=(role,vertical=false)=>{
         const row=planes?.find(v=>v.role===role);
+        if(vertical)return (root.VeilbreakLayers?.offsetY?.(row,frame,false)??0)/2;
         return row ? root.VeilbreakLayers.offset(row,frame,false)/2 : 0;
       };
       scenes[id](c,frame,planes?shift:null);

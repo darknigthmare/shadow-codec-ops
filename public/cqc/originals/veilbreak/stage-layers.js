@@ -13,7 +13,7 @@
     const layers=plan(stage);
     if(!layers)return null;
     try{
-      return await Promise.all(layers.map(async row=>({...row,image:(await loadImage(row.asset)).image})));
+      return await Promise.all(layers.map(async row=>({...row,stageId:stage.id,image:(await loadImage(row.asset)).image})));
     }catch{
       // The composite is already decoded and remains a complete playable backdrop.
       return null;
@@ -26,13 +26,22 @@
     const range=row.render?.travel??Math.min(17,15*factor);
     return range*(.72*Math.sin(t*.29)+.28*Math.sin(t*.51));
   }
+  // Only free-hanging planes have vertical travel. Their lamps share this offset.
+  function offsetY(row,frame,still){
+    if(still || row?.role!=='back')return 0;
+    return root.VeilbreakScenery?.lift(row.stageId,frame)??0;
+  }
   function draw(ctx,planes,frame,foreground){
     const still=root.VeilbreakFX.reducedMotion();
     for(const plane of planes){
       if((plane.role==='front')!==foreground)continue;
       const {x,y,width}=plane.render;
-      ctx.drawImage(plane.image,x+offset(plane,frame,still),y,width,width*plane.image.naturalHeight/plane.image.naturalWidth);
+      const dx=offset(plane,frame,still),dy=offsetY(plane,frame,still);
+      ctx.drawImage(plane.image,x+dx,y+dy,width,width*plane.image.naturalHeight/plane.image.naturalWidth);
+      // Draw in the owning plane's coordinates before any opaque nearer scenery.
+      if(!still&&!foreground&&plane.role!=='floor')
+        root.VeilbreakScenery?.draw(ctx,plane.stageId,plane.role,frame,dx,dy);
     }
   }
-  root.VeilbreakLayers=Object.freeze({plan,load,draw,offset});
+  root.VeilbreakLayers=Object.freeze({plan,load,draw,offset,offsetY});
 })(globalThis);
