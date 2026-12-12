@@ -1,0 +1,128 @@
+/* Launch every archived fighter on both sides through the actual Versus loader. */
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {chromium,server} from '../../scale/archive/local-browser.mjs';
+const local=path=>new URL(path,import.meta.url);
+const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
+const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
+assert.equal(ids.length,333);
+const sources=['src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
+  'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
+async function trace(){
+  const rows={};
+  for(const name of sources)rows[name]=createHash('sha256').update(await readFile(local('../../../../../public/cqc/'+name))).digest('hex');
+  return rows;
+}
+const hashes=await trace();
+const errors=[],missing=[],failed=[],matches=[];
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||undefined,headless:true,
+    args:['--disable-component-update','--disable-dev-shm-usage','--disk-cache-size=1000000']});
+  const page=await browser.newPage({viewport:{width:1366,height:768}});
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  page.on('response',r=>{if(!r.ok()&&r.url().includes('assets/zombie-archive/'))failed.push([r.url(),r.status()]);});
+  await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded',timeout:90000});
+  await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+  const {order,portraits}=await page.evaluate(async ids=>{
+    const game=__CQC055Versus,archive=CQC_ZOMBIE_PAGES;
+    if(archive.length!==ids.length||archive.some(v=>!ids.includes(v.uid)||!game.fighters.some(f=>f.uid===v.uid)))throw Error('Missing roster entry');
+    const order=archive.slice().sort((a,b)=>a.file.localeCompare(b.file)||a.uid.localeCompare(b.uid)).map(v=>v.uid);
+    // Both quadrupeds have their own presentation path. Check that the real
+    // selection screen uses their actual archive region on each side.
+    const portraits=[],pair=['pass19__fenrir_mgr','core__blade_wolf'];
+    const slots=['p1Portrait','p2Portrait'].map(id=>document.getElementById(id).getContext('2d'));
+    for(const [side,context] of slots.entries()){
+      const native=context.drawImage;
+      context.drawImage=function(image,...args){
+        const result=native.call(this,image,...args);
+        const src=image?.currentSrc||image?.src;
+        if(src?.includes?.('/assets/zombie-archive/')&&args.length===8)
+          portraits.push([side,src.slice(src.indexOf('/assets/')+1),args.slice(0,4).join(),Math.sign(this.getTransform().a)]);
+        return result;
+      };
+    }
+    for(const uid of pair){
+      for(const slot of [0,1])CQC_COSTUMES_PASS17.select(slot,uid,'zombie-archive');
+      if(!await CQC_COMBAT_SPRITES.whenReady(uid,{costume:'zombie-archive'}))throw Error('Portrait load '+uid);
+    }
+    for(const sides of [pair,pair.slice().reverse()]){
+      game.select(...sides);
+      for(const [side,uid] of sides.entries()){
+        const r=archive.find(v=>v.uid===uid);
+        if(!portraits.some(([slot,file,rect,face])=>slot===side&&file===r.file&&rect===[r.x,r.y,r.w,r.h].join()&&face===(side?-1:1)))
+          throw Error('Portrait '+uid+' side '+side);
+      }
+    }
+    const ctx=document.getElementById('game').getContext('2d'),draw=ctx.drawImage;
+    const calls=[];
+    ctx.drawImage=function(image,...args){
+      const value=draw.call(this,image,...args),src=image?.currentSrc||image?.src;
+      if(typeof src==='string'&&args.length===8&&src.includes('/assets/')){
+        const t=this.getTransform();
+        const [x,y,w,h,dx,dy,dw,dh]=args;
+        const p=t.transformPoint({x:dx,y:dy}),q=t.transformPoint({x:dx+dw,y:dy+dh});
+        calls.push({file:src.slice(src.indexOf('/assets/')+1),rect:[x,y,w,h].join(),face:Math.sign(t.a),
+          bounds:[Math.min(p.x,q.x),Math.min(p.y,q.y),Math.max(p.x,q.x),Math.max(p.y,q.y)].map(Math.round)});
+      }
+      return value;
+    };
+    window.__versusProbe=async index=>{
+      const a=order[index],b=order[(index+1)%order.length],pair=[a,b];
+      // Adjacent pairs form a ring. Each UID owns J1 once and J2 once.
+      for(const [slot,uid] of pair.entries()){
+        if(!CQC_COSTUMES_PASS17.select(slot,uid,'zombie-archive'))throw Error('Selection '+uid);
+      }
+      let timer;
+      const fail=new Promise((_,reject)=>{timer=setInterval(()=>{
+        if(game.getLoadingState()?.status==='failed')reject(Error('Loader failed '+pair.join(' ')+' '+document.getElementById('matchLoadingTextPass10')?.textContent));
+      },150);});
+      try{
+        if(!await Promise.race([game.start(a,b,0,'local'),fail]))throw Error('Start '+pair.join(' '));
+      }finally{clearInterval(timer);}
+      const state=game.getState();
+      calls.length=0;
+      game.draw();
+      const missing=[],bounds=[];
+      for(const [side,p] of [state.a,state.b].entries()){
+        const uid=pair[side],row=archive.find(v=>v.uid===uid),face=side?-1:1;
+        if(p.f.uid!==uid||p.f.costume!=='zombie-archive'||p.face!==face)throw Error('Wrong actor '+uid+' '+p.f.uid+' '+p.f.costume);
+        const exact=calls.find(c=>c.file===row.file&&c.face===face&&c.rect===[row.x,row.y,row.w,row.h].join());
+        if(!exact)missing.push({uid,side,files:[...new Set(calls.map(c=>c.file))].slice(-8)});
+        else bounds.push(exact.bounds);
+      }
+      return {missing,match:[a,b,state.frame,...bounds]};
+    };
+    return {order,portraits:portraits.slice()};
+  },ids);
+  assert.deepEqual(order.sort(),ids);
+  for(let i=0;i<ids.length;i+=16){
+    const records=await page.evaluate(async({i,end})=>{
+      const batch=[];
+      for(let j=i;j<end;j++)batch.push(await window.__versusProbe(j));
+      return batch;
+    },{i,end:Math.min(i+16,ids.length)});
+    for(const result of records){
+      matches.push(result.match);
+      if(result.missing.length){missing.push(...result.missing);console.error(result.missing);}
+    }
+    if(matches.length%64===0||matches.length===ids.length)console.log('First frames',matches.length,'missing',missing.length);
+  }
+  assert.deepEqual(hashes,await trace());
+  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(missing,[]);
+  for(const side of [0,1])assert.deepEqual(matches.map(r=>r[side]).sort(),ids);
+  const clipped=matches.flatMap(m=>[0,1].flatMap(side=>{
+    const [x0,y0,x1,y1]=m[side+3];
+    assert.ok(x1>x0&&y1>y0&&x1>0&&y1>0&&x0<1280&&y0<720,m[side]);
+    return x0<0||y0<0||x1>1280||y1>720?[[m[side],side,m[side+3]]]:[];
+  }));
+  console.log('Off-canvas bounds',clipped.length,clipped.slice(0,8));
+  if(process.argv.includes('--write')){
+    const report={browser:browser.version(),hashes,errors,failed,missing,clipped,portraits,matches};
+    await writeFile(local('combat.json'),JSON.stringify(report)+'\n');
+  }
+}finally{await browser?.close();server.close();}

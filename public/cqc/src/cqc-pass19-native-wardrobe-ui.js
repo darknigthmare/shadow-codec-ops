@@ -21,12 +21,18 @@
   function directOption(uid,id){
    if(!uid||!id||id==='original'||isLazy(uid,id))return null;
    const option=wardrobe.optionFor(uid,id),sprite=option?.sprite;
+   // Only the exact sidecar object can select a mirrored archival pose.
+   if(option && option===host.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,id) && wardrobe.selectable(uid,id)
+     && renderer.getEntry(uid,{costume:id})===sprite)return option;
    if(!option||!host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.includes(option)||wardrobe.selectable(uid,id)!==true||wardrobe.appearanceAllowed(uid,option)!==true||option.provenance?.sourceUID!==uid||option.assetReview?.status!=='verified'||option.assetReview.independentArt!==true||sprite?.uid!==uid||sprite.review?.status!=='approved'||sprite.mirror===true||!sprite.actions?.idle||!sprite.oppositeActions?.idle||renderer.getEntry(uid,{costume:id})!==sprite)return null;
    return option;
   }
   function availableFor(uid){
    const options=new Map(library.availableFor(uid).map(option=>[option.id,option]));
-   for(const candidate of host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options||[]){
+   const candidates=[...(host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options||[])];
+   const archive=host.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,'zombie-archive');
+   if(archive)candidates.push(archive);
+   for(const candidate of candidates){
     if(options.has(candidate.id))continue;const option=directOption(uid,candidate.id);if(!option)continue;
     options.set(option.id,{uid,id:option.id,label:option.label,family:option.family,provenance:copy(option.provenance),preview:copy(option.sprite.actions.idle.frames[0]),ready:renderer.status(uid,{costume:option.id})?.ready===true});
    }

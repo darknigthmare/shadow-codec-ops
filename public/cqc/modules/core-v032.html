@@ -352,6 +352,10 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-pw-completion-costumes-20261210.js"></script>
 <script src="../src/cqc-bb-nextgen-costumes-20261210.js"></script>
 <script src="../src/cqc-cyborg20-costumes-20261210.js"></script>
+<script src="../src/cqc-zombie-pages.js"></script>
+<script src="../src/cqc-zombie-core-pages.js"></script>
+<script src="../src/cqc-zombie-core-idles.js"></script>
+<script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
 <script src="../src/cqc-pass21-native-machine-costume-adapter.js"></script>
@@ -8516,7 +8520,11 @@ function syncSelectionUI(){
  $('build-fighter-count').textContent=String(Object.keys(ROSTER).length);$('help-fighter-count').textContent=String(Object.keys(ROSTER).length);
  $('trial-count').textContent=TRIALS.filter(t=>t.id!=='none').length;
  for(const [id,key]of [['opponent','opponent'],['stage-select','stage'],['hud-select','hud'],['difficulty','difficulty'],['chapter','chapter'],['boss-select','bossId']])$(id).value=selection[key];
- document.querySelectorAll('[data-player]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.player===selection.player)));
+ document.querySelectorAll('[data-player]').forEach(b=>{
+   const active=String(b.dataset.player===selection.player);
+   if(b.getAttribute('aria-pressed')!==active)renderer.portrait(b.querySelector('canvas'),b.dataset.player);
+   b.setAttribute('aria-pressed',active);
+ });
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===selection.mode)));
 
  const f=ROSTER[selection.player];$('fighter-name').textContent=f.name;$('fighter-era').textContent=window.CQC_SELECTION_DOSSIERS.label(f);

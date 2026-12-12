@@ -7,6 +7,21 @@
 @media(max-width:390px){.costume-mobile-pass17{gap:4px}.costume-mobile-pass17 .costume-choice-pass17 span{font-size:8px;letter-spacing:0}.costume-mobile-pass17 .costume-choice-pass17 select{max-width:90px}}
 @media(max-width:600px){.costume-core-pass17{flex-wrap:wrap}.costume-core-pass17 .costume-choice-pass17{flex:1 1 190px}.costume-core-pass17 .costume-choice-pass17 select{min-width:0;max-width:140px;box-sizing:border-box}}
 
+/* Core's dossier is narrower than the stage, even on a large display.
+   Keep each player's selector beside its own wardrobe button. */
+#menu .detail{min-height:0;overflow-y:auto}
+.detail .costume-core-pass17{display:grid;grid-template-columns:minmax(0,1fr);margin:4px 0;gap:6px;flex-shrink:0}
+.costume-core-pass17>.cqc-wardrobe-slot-pass19{
+  min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px;
+}
+.costume-core-pass17>.cqc-wardrobe-slot-pass19>.costume-choice-pass17{
+  min-width:0;flex-wrap:wrap;gap:3px 6px;padding:3px 6px;background:#0c151f;border-color:#334256;
+}
+.costume-core-pass17 .costume-choice-pass17 select{
+  flex:1 1 94px;min-width:0;max-width:100%;background:#102018;min-height:36px;font-size:12px;
+}
+.costume-core-pass17 .cqc-wardrobe-button{min-height:44px;padding:6px 9px;font-size:13px}
+
 /* Keep the action bar and the pose in view. Only the garment list scrolls. */
 dialog.cqc-wardrobe-dialog[open]{
   box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);

@@ -50,7 +50,17 @@ test('Historical coverage resolves exactly one existing-style claim, preserving 
 test('Fenrir has two independently defined native views on the same historical source graph',()=>{
   const scope={};
   for(const [file,pin] of Object.entries(proof.nativeFiles)) {
-    const bytes=read(file);
+    const adapter=file.endsWith('/cqc-pass40-fenrir-native-v1.js');
+    const bytes=read(adapter?here+'fenrir-p50-bridge.txt':file);
+    if(adapter){
+      // Check the archived source and the actual game separately. The zombie
+      // option must leave both original poses and the gameplay probe identical.
+      const current=json(docs+'undead/browser/fenrir-original.json');
+      const combat=json(docs+'undead/browser/combat.json');
+      assert.equal(sha(read(file)),combat.hashes[file.slice('public/cqc/'.length)]);
+      assert.deepEqual(current,{...live,options:[...live.options,'zombie-archive']});
+      assert.deepEqual(combat.missing,[]);
+    }
     assert.equal(sha(bytes),pin.sha256,file);
     assert.equal(gitBlob(bytes),pin.gitBlob,file);
     if(/fenrir-(data|admission)-v1\.js$/.test(file))runInNewContext(bytes.toString(),scope,{filename:file});

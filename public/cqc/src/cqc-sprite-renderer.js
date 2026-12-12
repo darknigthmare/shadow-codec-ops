@@ -118,7 +118,7 @@
   // Costumes stay private to the renderer. Original catalogue entries and UIDs never change.
   function entryFor(uid, options = {}) {
     const costume = typeof options.costume === 'string' ? options.costume : 'original';
-    return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || null : entries.get(uid);
+    return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,costume)?.sprite || null : entries.get(uid);
   }
   function configureCostumes(catalog) {
     costumeEntries.clear(); previewMeasurements = new WeakMap(); previewDatumMeasurements = new WeakMap();
@@ -344,6 +344,14 @@
   }
   function has(uid, options = {}) { return !!entryFor(uid, options); }
   function framesFor(entry, options = {}) {
+    // Archive poses are outside the verified native catalogue. Preload and
+    // retain their own page even for requests referring to another action.
+    if (entry.review?.status === 'archive') {
+      const front = entry.actions.idle.frames, back = entry.oppositeActions?.idle.frames;
+      if (!back) return front;
+      if (!options.action) return [...front, ...back];
+      return options.face === -1 ? back : front;
+    }
     if (!options.action) return costumeFiles.get(entry) || entryFiles.get(entry.uid) || [];
     const face = options.face === -1 || options.face === 1 ? options.face : entry.facing;
     const directional = face !== entry.facing && entry.oppositeActions ? entry.oppositeActions : entry.actions;
@@ -512,6 +520,8 @@
     if (!envelope) {
       const variants = [['original', entries.get(entry.uid)],
         ...(costumeEntries.get(entry.uid)?.entries() || [])].filter(([, value]) => value);
+      const archive = root.CQC_ZOMBIE_ARCHIVE?.optionFor(entry.uid,'zombie-archive');
+      if (archive) variants.push([archive.id, archive.sprite]);
       // The selection screen displays the first native idle, not later leaning poses.
       // Static variants load before the first portrait; lazy variants contribute their
       // compiled metadata above. Later registration never changes this shared frame.

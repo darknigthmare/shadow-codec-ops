@@ -31,7 +31,7 @@
  const files=sprite=>new Map([...Object.values(sprite?.actions||{}),...Object.values(sprite?.oppositeActions||{})].flatMap(action=>action.frames||[]).map(frame=>[frame.file,frame.sha256]));
  function requestFor(uid,id){return requests.get(uid+':'+id)||data()?.entries?.[uid]?.requests?.find(request=>request.id===id)||null;}
  function catalog(){return root.CQC_COMBAT_COSTUME_CATALOG||{schema:'cqc.combat-costumes/1',entries:{}};}
- function optionFor(uid,id){return catalog().entries?.[uid]?.options?.find(option=>option.id===id)||null;}
+ function optionFor(uid,id){return catalog().entries?.[uid]?.options?.find(option=>option.id===id)||root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,id)||null;}
  function selectable(uid,id){if(id==='original')return!!(data()?.entries?.[uid]||catalog().entries?.[uid]);const option=optionFor(uid,id);return appearanceAllowed(uid,option)&&(!!option?.sprite||!!option?.machineParts&&root.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.ownsOption(uid,option)===true);}
  // Shared native PNGs are allowed only with explicit, disjoint authored directions.
  // Historical options without shared files retain their existing validation path.

@@ -103,7 +103,8 @@ assert right['rgbaSHA256'] == live['p50RightRGBA'] != left['rgbaSHA256']
 files = {}
 for path in sorted(pr36):
     if path.startswith(('public/cqc/src/cqc-pass40-fenrir-', 'public/cqc/assets/machines-pass40-fenrir/')):
-        binary = (REPO / path).read_bytes()
+        # The zombie route supersedes only the historical drawing adapter.
+        binary = ((OUT / 'fenrir-p50-bridge.txt') if path.endswith('/cqc-pass40-fenrir-native-v1.js') else REPO / path).read_bytes()
         assert git_id(binary) == tree[path] == pr36[path]
         files[path] = {'gitBlob': tree[path], 'sha256': sha(binary)}
 assert len(files) == 8
