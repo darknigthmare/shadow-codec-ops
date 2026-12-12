@@ -78,6 +78,7 @@
     const walking=!still&&m&&delay<(settles?16:1);
     return {
       actor:p,id:p.f.id,width,height,frame,phase:phase??0,still,
+      damage:p.max>0&&Number.isFinite(p.life)?unit(1-p.life/p.max):0,
       walk:walking?m.angle:null,direction:m?.direction??1,
       distance:still?0:m?.distance??0,settle:still?1:delay/16,
       windup:attack&&t<a?unit(t/a):0,

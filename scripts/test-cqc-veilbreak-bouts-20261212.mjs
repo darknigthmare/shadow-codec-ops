@@ -23,7 +23,7 @@ const route = buildRoutes(catalog).campaign;
 const actors = [...catalog.fighters,...catalog.enemies,...catalog.bosses];
 const byId = new Map(actors.map(f=>[f.id,f]));
 const host = vm.createContext({actorsByUid:new Map(actors.map(f=>[f.uid,f]))});
-for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js']) {
+for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js',vb+'rig-panels.js']) {
   vm.runInContext(source(lib),host,{filename:lib});
 }
 
@@ -38,6 +38,7 @@ assert.ok(controller.includes('function updateBosses()') && tick.includes('Engin
 assert.ok(create.startsWith('state=Engine.create(') && create.endsWith(';') && helpers);
 const play = vm.runInContext(`
 (function play(config,leadA,leadB,veilbreakBounds){
+  const window=globalThis, machinePacks=new Map();
   const Engine=CQCCombat048Pass8, fx=VeilbreakFX, sound={tick(){}};
   const dojo=VeilbreakDojo.recorder(Engine.empty);
   const paused=false, loading=false, bossState=new WeakMap(), stationaryAnchors=new WeakMap();

@@ -123,7 +123,7 @@
     paint(ctx,images.spreader,wrist);
   }
 
-  function draw(ctx, images, pose) {
+  function layout(pose) {
     const still = pose.still || pose.dead;
     const dead = pose.dead ? smooth(pose.still ? 1 : pose.collapse ?? 1) : 0;
     const phase = pose.phase || 0, t = still ? 0 : pose.frame || 0;
@@ -152,11 +152,17 @@
     const port = .076 + swing - .18*prepare + .092*drive - .22*guard - .085*hit - .39*dead;
     const starboard = -.009 - swing - .30*prepare + .66*drive + .075*low + .32*guard - .17*hit + .56*dead;
     const pinch = .018*idle + .027*phase + .16*guard + .15*dead;
+    return {still,phase,t,idle,near,far,core,brace,starboard,pinch,prepare,drive,slide,gait,port,hit};
+  }
+
+  function draw(ctx, images, pose) {
+    const {still,phase,t,idle,near,far,core,brace,starboard,pinch,prepare,drive,slide,gait,port,hit}=layout(pose);
     ctx.save();
     ctx.translate(.47*pose.width,0);
     ctx.scale(pose.height/1000,pose.height/1000);
     leg(ctx,images,core,true,far,brace);
     paint(ctx,images.core,core);
+    root.VeilbreakPanels?.surface(ctx,images.core,pose,core);
     arm(ctx,images,core,true,starboard,pinch - .17*prepare + .31*drive,slide, .058 + .10*gait + .13*prepare - .23*drive);
     leg(ctx,images,core,false,near,brace);
     arm(ctx,images,core,false,port,pinch + .11*prepare - .054*drive + .12*hit,slide, .088 - .066*gait - .1*prepare + .055*drive);
@@ -171,5 +177,5 @@
     ctx.restore();
   }
 
-  root.VeilbreakStilt = Object.freeze({assets,draw});
+  root.VeilbreakStilt = Object.freeze({assets,layout,draw});
 })(globalThis);

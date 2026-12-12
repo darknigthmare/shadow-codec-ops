@@ -68,7 +68,9 @@
     }
     axle(c,img.boom,base,tip,arm,reach/Math.hypot(arm[2]-arm[0],arm[3]-arm[1]));
     mount(c,img.claw,hook.x,hook.y,573,72,.172,-pendulum);
-    mount(c,img.deck,146,238+y,32,106,.56);
+    const deck=surface({y});
+    mount(c,img.deck,deck.x,deck.y,deck.ox,deck.oy,deck.scale);
+    root.VeilbreakPanels?.surface(c,img.deck,p,deck);
     for(const l of legs.slice(2))leg(c,img,l);
     if(!p.dead){
       const color=['#ffae46','#ff8329','#ff452d'][p.phase]||'#ffae46';
@@ -77,5 +79,6 @@
     }
     c.restore();
   }
-  root.VeilbreakGoliath=Object.freeze({assets,layout,draw});
+  const surface=({y})=>({x:146,y:238+y,ox:32,oy:106,scale:.56,angle:0});
+  root.VeilbreakGoliath=Object.freeze({assets,layout,surface,draw});
 })(globalThis);

@@ -270,8 +270,8 @@ if(update||process.env.CQC_BROWSER_PATH){
       assert.ok(p.changedPixels.every(v=>v>4),id);
     }
     if(update){
-      await writeFile(here('contact.json'),JSON.stringify(data,null,2)+'\n');
-      await writeFile(here('contact.jpg'),sheet);
+      await writeFile(here('../../tide/small/movement.json'),JSON.stringify(data,null,2)+'\n');
+      await writeFile(here('../../tide/small/movement.jpg'),sheet);
     }
     console.log('8 original sprites · 296 movement samples · 0 spill · static base, reduced motion and knockout stable');
   }finally{
@@ -280,7 +280,7 @@ if(update||process.env.CQC_BROWSER_PATH){
   }
 }
 test('saved Chromium report matches current code and art',async()=>{
-  const results=JSON.parse(await readFile(here('contact.json')));
+  const results=JSON.parse(await readFile(here('../../tide/small/movement.json')));
   for(const {id} of group){
     const row=results[id];
     assert.deepEqual(row.bounds,previous[id].bounds);

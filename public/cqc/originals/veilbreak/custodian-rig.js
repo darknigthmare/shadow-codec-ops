@@ -48,7 +48,9 @@
     c.save();c.scale(p.width/1519,p.height/972);
     leg(c,img,legs[0]);
     mount(c,img.reel,39+shift-11*move,123+y,204,85,.379);
-    mount(c,img.core,211+shift,3+y,0,0,.515);
+    const hull=surface({y,shift});
+    mount(c,img.core,hull.x,hull.y,hull.ox,hull.oy,hull.scale);
+    root.VeilbreakPanels?.surface(c,img.core,p,hull);
     leg(c,img,legs[1]);
     axle(c,img.upper,shoulder,wrist,arm,size(arm,263));
     mount(c,img.clamp,wrist.x,wrist.y,418,482,.287,theta);
@@ -58,5 +60,6 @@
     }
     c.restore();
   }
-  root.VeilbreakCustodian=Object.freeze({assets,layout,draw});
+  const surface=({y,shift})=>({x:211+shift,y:3+y,ox:0,oy:0,scale:.515,angle:0});
+  root.VeilbreakCustodian=Object.freeze({assets,layout,surface,draw});
 })(globalThis);

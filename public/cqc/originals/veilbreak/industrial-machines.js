@@ -23,7 +23,7 @@
       frame, phase, load, gait, travel, dead: p.dead,
       purge: frozen ? 0 : release,
       idle: frozen ? 0 : sin(frame * .048),
-      tint: p.guard ? '#98e4ec' : p.hit ? '#ff7552' : [amber, '#ff873b', '#ff5333'][phase],
+      tint: p.guard ? '#98e4ec' : p.hit && !p.still ? '#ff7552' : [amber, '#ff873b', '#ff5333'][phase],
       power: p.dead ? 0 : p.still ? .55 : clamp(.22 + .49 * heartbeat + charge * .5 + (p.hit ? .3 : 0))
     };
   }
@@ -593,8 +593,8 @@
     });
   }
 
-  function articulated(c,image,bounds,p,render) {
-    const s=layout(p,bounds), masks=compile(p.id);
+  function articulated(c,image,bounds,p,render,s) {
+    const masks=compile(p.id);
     c.save();
     c.scale(p.width/bounds.w,p.height/bounds.h);
     c.translate(-bounds.x,-bounds.y);
@@ -621,6 +621,251 @@
     c.restore();
   }
 
+  // Common detachable access covers for the two groups of carriers. Each
+  // profile uses the original face outline, a surviving hinge and a landing
+  // position in sheet coordinates. Only geometry is cached, never actor state.
+  const covers = new WeakMap();
+  function extent(points, cx, cy, angle) {
+    const a=cos(angle), b=sin(angle);
+    let bottom=-Infinity;
+    for(let i=0;i<points.length;i+=2)
+      bottom=max(bottom,(points[i]-cx)*b+(points[i+1]-cy)*a);
+    return bottom;
+  }
+  function cover(spec) {
+    if(covers.has(spec))return covers.get(spec);
+    const [xy,px,py,goal]=spec;
+    const xs=xy.filter((_,i)=>!(i%2)),ys=xy.filter((_,i)=>i%2);
+    const x=min(...xs),y=min(...ys),w=max(...xs)-x,h=max(...ys)-y;
+    const cx=x+w/2,cy=y+h/2,sign=cx>px?1:-1;
+    // Find a supporting edge under the centre after a half turn. The
+    // horizontal projection of that edge must span both sides of the centre.
+    let rest=sign*PI,best=0;
+    for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++){
+      const dx=xs[j]-xs[i],dy=ys[j]-ys[i];
+      if(!dx)continue;
+      const angle=sign*PI-Math.atan(dy/dx);
+      const project=k=>(xs[k]-cx)*cos(angle)-(ys[k]-cy)*sin(angle);
+      const bottom=(xs[i]-cx)*sin(angle)+(ys[i]-cy)*cos(angle);
+      if(project(i)*project(j)>0||bottom<extent(xy,cx,cy,angle)-.01)continue;
+      const weight=hypot(dx,dy)/(1+Math.abs(dy/dx));
+      if(weight>best){best=weight;rest=angle;}
+    }
+    const path=new Path2D();
+    polygon(path,xy);
+    const fixed={path,xy,x,y,w,h,px,py,cx,cy,sign,goal,rest};
+    covers.set(spec,fixed);
+    return fixed;
+  }
+  function damagePlates(specs,p,b,spring) {
+    if(!specs || !(p.damage>.08) || typeof Path2D!=='function')return null;
+    const damage=clamp(p.damage), down=p.dead || p.collapse>0;
+    const collapse=down ? (p.still?1:clamp(p.collapse??1)) : 0;
+    const body=root.VeilbreakSpace?.shape?.(p.actor);
+    const lift=(body?.lift||0)+max(0,568-(p.actor?.y??568));
+    const floor=b.y+b.h+lift*b.h/(body?.h||p.height);
+    const hit=p.still || down ? 0 : clamp(p.kick??Number(!!p.hit));
+    const output=[];
+    specs.forEach((spec,i)=>{
+      const start=i ? .39 : .08;
+      if(damage<=start)return;
+      const v=cover(spec);
+      const {cx,cy,px,py,w,h,xy,goal,sign,rest}=v;
+      const wear=smooth(clamp((damage-start)/(i ? .55 : .66)));
+      const release=i ? .29 : .12;
+      const springBack=hit*cos(12*(1-hit)+i*.4);
+      const shake=p.still || down ? 0 : .021*sin((p.frame||0)*.21+i*2);
+      const opening=sign*wear*(min(.29,56/w)+.118*springBack+shake+.12*clamp(collapse/release));
+      const originX=px+(cx-px)*cos(opening)-(cy-py)*sin(opening);
+      const originY=py+spring+(cx-px)*sin(opening)+(cy-py)*cos(opening);
+      const t=clamp((collapse-release)/(1-release));
+      // Match the simulation steps so contact precedes the small rebound.
+      const landing=(i ? 23 : 22)/27;
+      const flight=clamp((collapse-release)/(landing-release));
+      const bounce=clamp((collapse-landing)/(1-landing));
+      const spin=flight*(1+min(.42,w/b.h)*(1-flight));
+      const angle=opening+(rest-opening)*spin;
+      const left=originX+(goal-originX)*flight;
+      const contact=floor-3-extent(xy,cx,cy,angle);
+      const restY=floor-3-extent(xy,cx,cy,rest);
+      const top=min(contact,originY+(restY-originY)*flight**2
+        -min(h*.72,70)*flight*(1-flight)-min(.065*b.h,.16*(restY-originY))*bounce*(1-bounce));
+      output.push({v,wear,spring,opening,angle,left,top,floor,t,index:i});
+    });
+    return output.length?output:null;
+  }
+
+  // Cut the moving panels out before the original shell is sampled.
+  function cutCovers(c,b,p,parts) {
+    c.save();
+    c.save();
+    c.scale(p.width/b.w,p.height/b.h);
+    c.translate(-b.x,-b.y+parts[0].spring);
+    c.beginPath();
+    c.rect(-b.w,-b.h,b.w*3,b.h*3);
+    for(const {v} of parts)polygon(c,v.xy);
+    c.restore();
+    c.clip('evenodd');
+  }
+
+  function fastener(c,x,y,loose) {
+    disc(c,x,y,9,9,iron);
+    disc(c,x,y,7,7,loose?'#584435':'#9a896d');
+    disc(c,x,y,4.7,4.7,loose?'#130f10':'#45413d');
+    if(!loose)line(c,x-3,y-2,x+3,y+2,2.1,'#e1cca0');
+  }
+  function socket(c,{v,spring,wear,index},id,dim) {
+    const {path,x,y,w,h,px,py}=v;
+    c.save();
+    c.translate(0,spring);
+    c.fillStyle='#19191c';
+    c.fill(path);
+    c.strokeStyle='#19191c';
+    c.lineWidth=3;
+    c.stroke(path);
+    c.clip(path);
+    // Recessed rails and ribbed insulation stay with the chassis.
+    const inset=c.createLinearGradient(x,y,x+w*.25,y+h);
+    inset.addColorStop(0,'#0e0e10');
+    inset.addColorStop(.58,'#49474b');
+    inset.addColorStop(1,'#181719');
+    c.fillStyle=inset;
+    c.fillRect(x,y,w,h);
+    const vertical=index===1;
+    c.save();
+    c.translate(x,y);
+    if(vertical){c.translate(w,0);c.rotate(PI/2);}
+    const depth=vertical?w:h,span=vertical?h:w;
+    for(let q=6;q<depth;q+=19){
+      line(c,0,q,span,q,11,'#18171a');
+      line(c,0,q+6,span,q+6,1.8,'#666361');
+    }
+    for(const offset of [.24,.76]){
+      const a=span*offset;
+      line(c,a,0,a,depth,11,iron);
+      line(c,a+1,0,a+1,depth,5,offset<.5?'#775235':'#5d5755');
+      line(c,a-2,0,a-2,depth,2,'#ac9476');
+    }
+    c.restore();
+    // Different assemblies sit behind the original covers. The large
+    // porthole has a sealed inner ring, while the lift guard covers a pin.
+    if(id==='vb_boss_umbra_r1' && !index){
+      const radius=.49*w;
+      disc(c,v.cx,v.cy,radius,radius*1.16,iron);
+      for(let j=0;j<4;j++){
+        const d=radius*(.91-j*.148);
+        c.beginPath();
+        c.ellipse(v.cx,v.cy,d,d*1.14,0,0,turn);
+        c.strokeStyle=j?'#444043':brass;
+        c.lineWidth=j?4:6;
+        c.stroke();
+      }
+      bearing(c,v.cx,v.cy,radius*.24,-.3,true);
+    }else if(id==='vb_boss_counterweight'||(id==='vb_boss_spanbreaker' && index)){
+      const radius=min(w,h)*.34;
+      bearing(c,v.cx,v.cy,radius,index?1.1:-.42);
+    }else if((id==='vb_boss_cinder_pump' && !index) || (id==='vb_boss_rime_cask' && index)){
+      for(const row of [.35,.66]){
+        const mid=y+row*h;
+        c.fillStyle=metal(c,mid-11,22,row>.5);
+        c.fillRect(x,mid-11,w,22);
+        for(const offset of [.21,.78]){
+          c.fillStyle=iron;
+          c.fillRect(x+w*offset-7,mid-14,14,28);
+          c.fillStyle=metal(c,mid-13,26);
+          c.fillRect(x+w*offset-5,mid-13,10,26);
+        }
+      }
+    }else if(id==='vb_boss_rail_warden' && !index){
+      for(let i=0;i<5;i++){
+        const left=x+15+i*w*.19;
+        c.fillStyle=iron;
+        c.fillRect(left,y+12,65,68);
+        c.fillStyle=metal(c,y+25,31,true);
+        c.fillRect(left+7,y+25,51,31);
+        for(const dx of [11,53])fastener(c,left+dx,y+62,false);
+      }
+    }
+    c.lineWidth=14;
+    c.strokeStyle='#09090cd4';
+    c.stroke(path);
+    c.lineWidth=4;
+    c.strokeStyle='#87785f';
+    c.stroke(path);
+    if(wear>.35)fastener(c,px,py,true);
+    if(dim){c.fillStyle='#0b0c1180';c.fillRect(x,y,w,h);}
+    c.restore();
+  }
+
+  function paintCovers(c,image,b,p,parts) {
+    c.restore();
+    c.save();
+    c.scale(p.width/b.w,p.height/b.h);
+    c.translate(-b.x,-b.y);
+    // The parent applies a desaturation filter to the disabled hull. Keep
+    // detached covers readable and avoid a filter pass for every small rib.
+    const dim=p.dead && c.filter && c.filter!=='none';
+    if(dim)c.filter='none';
+    for(const part of parts)socket(c,part,p.id,dim);
+    // The chosen face is sampled once, in its own rigid local frame.
+    for(const {v,left,top,angle,wear,t,floor} of parts){
+      const {path,x,y,w,h,px,py,cx,cy,sign}=v;
+      c.save();
+      if(t>.54){
+        c.globalAlpha*=clamp((t-.54)*3);
+        disc(c,left,floor-3,w*.52,3,'#0d0a0ad4');
+        c.restore();
+        c.save();
+      }
+      c.translate(left,top);
+      c.rotate(angle);
+      c.translate(-cx,-cy);
+      c.lineJoin='round';
+      c.lineWidth=5*wear+.1;
+      c.strokeStyle='#17171b';
+      c.stroke(path);
+      c.clip(path);
+      c.drawImage(image,x,y,w,h,x,y,w,h);
+      if(dim){c.fillStyle='#11101645';c.fillRect(x,y,w,h);}
+      c.globalAlpha*=wear;
+      c.strokeStyle='#d3b792';
+      c.lineWidth=3.1;
+      c.stroke(path);
+      // A damaged fastener scars the free edge and exposes its empty seat.
+      const ax=cx+sign*w*.29,ay=cy+h*.21;
+      const dx=sign*min(31,w*.21),dy=min(27,h*.29);
+      for(const [offset,colour,size] of [[2,'#c7af8c',2.4],[0,'#191718',4.1]]){
+        line(c,ax+dx,ay+dy+offset,ax-dx*.29,ay-dy*.31+offset,size,colour);
+        line(c,ax-dx*.29,ay-dy*.31+offset,ax-dx*.15,ay-dy*.58+offset,size,colour);
+        line(c,ax-dx*.15,ay-dy*.58+offset,ax-dx*1.1,ay-dy+offset,size*.7,colour);
+      }
+      fastener(c,ax,ay,true);
+      fastener(c,px,py,t>0);
+      c.restore();
+    }
+    c.restore();
+  }
+  // Transit vehicles load after the industrial module in the battle frame.
+  root.VeilbreakCasing=Object.freeze({damagePlates,cutCovers,paintCovers});
+
+  const guards={
+    vb_boss_umbra_r1:[
+      [[1135,419,1140,383,1155,351,1178,330,1209,316,1244,315,1270,329,1289,354,1301,385,1305,418,1301,449,1289,482,1268,504,1240,520,1209,519,1177,506,1154,484,1140,455],1158,362,1239],
+      [[706,180,741,131,844,121,870,165,863,201,843,205,817,187,775,190,736,200,712,205],828,148,392]
+    ],
+    vb_boss_cinder_pump:[
+      [[759,451,760,350,806,346,871,342,902,382,974,379,976,460,880,464,840,448],767,360,1094],
+      [[208,488,210,397,236,364,317,356,328,371,367,358,360,504,303,511,234,505],348,383,337]
+    ],
+    vb_boss_counterweight:[
+      [[706,223,725,217,777,240,777,284,728,311,711,299,710,267,722,258,706,245],771,246,1160],
+      [[401,398,448,353,508,372,515,432,467,501,461,434,417,418],455,367,294]
+    ],
+    vb_boss_spanbreaker:[
+      [[834,279,881,220,1048,233,1087,255,1054,299,990,294,1018,271,978,265,964,292],882,228,1292],
+      [[305,224,324,198,431,191,420,223,420,271,306,277],412,225,285]
+    ]
+  };
   const mechanisms = {
     vb_boss_umbra_r1: umbra,
     vb_boss_cinder_pump: cinder,
@@ -631,17 +876,23 @@
     const { x, y, w, h } = bounds;
     const render = mechanisms[pose.id];
     // Browsers without path masks retain the original one-image renderer.
-    if (render && typeof Path2D==='function' && !pose.still && !pose.dead) {
-      articulated(ctx,image,bounds,pose,render);
-      return;
+    const animate=render && typeof Path2D==='function' && !pose.still && !pose.dead;
+    const state=animate ? layout(pose,bounds) : null;
+    const parts=damagePlates(guards[pose.id],pose,bounds,state?.sink || 0);
+    if(parts)cutCovers(ctx,bounds,pose,parts);
+    if(animate){
+      articulated(ctx,image,bounds,pose,render,state);
+    }else{
+      ctx.drawImage(image, x, y, w, h, 0, 0, pose.width, pose.height);
+      if(render){
+        ctx.save();
+        ctx.scale(pose.width / w, pose.height / h);
+        ctx.translate(-x, -y);
+        render(ctx, signals(pose));
+        ctx.restore();
+      }
     }
-    ctx.drawImage(image, x, y, w, h, 0, 0, pose.width, pose.height);
-    if (!render) return;
-    ctx.save();
-    ctx.scale(pose.width / w, pose.height / h);
-    ctx.translate(-x, -y);
-    render(ctx, signals(pose));
-    ctx.restore();
+    if(parts)paintCovers(ctx,image,bounds,pose,parts);
   }
 
   root.VeilbreakIndustrial = Object.freeze({ draw, layout });

@@ -26,8 +26,8 @@ test('the 30 victory plates are distinct, linked and retain the generated image 
   const {generatedArtCounts:counts, reconciliationEncore:pass} = game.production;
   assert.equal(assets.length, 30);
   assert.equal(counts.victoryScenes, assets.length);
-  assert.equal(counts.total, pass.previousNativeImages + assets.length + counts.servicePoseSheets);
-  assert.equal(counts.total, pass.currentNativeImages);
+  assert.equal(pass.currentNativeImages, pass.previousNativeImages + assets.length + counts.servicePoseSheets);
+  assert.equal(counts.total, pass.currentNativeImages + counts.outfitPoseSheets);
   for (const field of ['sha256','id','path','nativeSHA256']) {
     assert.equal(new Set(assets.map(r => r[field])).size, 30, field);
   }

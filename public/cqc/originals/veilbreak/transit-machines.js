@@ -377,12 +377,39 @@
     }
   }
 
+  const guards={
+    vb_boss_aerie_09:[
+      [[1112,539,1069,503,1126,467,1234,488,1355,552,1335,574,1165,571,1119,568,1134,540],1330,554,1380],
+      [[706,572,778,547,860,552,858,589,793,596,741,628],713,579,405]
+    ],
+    vb_boss_bellwether_vt6:[
+      [[949,607,980,550,1124,577,1088,624,1114,680,997,684,969,618],1074,637,1350],
+      [[722,656,842,636,860,701,827,709,818,753,766,751,720,724],734,663,351]
+    ],
+    vb_boss_rail_warden:[
+      [[603,435,603,366,624,343,1049,347,1063,366,1063,440],620,376,596],
+      [[1511,350,1605,349,1646,463,1552,466],1596,362,1546]
+    ],
+    vb_boss_rime_cask:[
+      [[775,578,948,582,952,671,878,674,852,683,761,677,769,656],791,590,1283],
+      [[295,577,449,577,412,663,273,655,273,627],416,588,302]
+    ]
+  };
   const aerieCuts=[...shrouds,...rings.map(r=>r[2])];
   const bellCuts=legs.map(r=>r[5]);
   function draw(c,image,b,p) {
     const animate=!p.still && !p.dead && !!lamps[p.id];
     const tex=animate && texture(c,image);
     const motion=!animate ? 0 : p.recover ? 1-clamp(p.recover) : p.strike ? 1 : clamp(p.windup);
+    // The covers follow the cab, never the wheel trucks or blade shafts.
+    const distance=Number.isFinite(p.distance) ? p.distance*b.h/p.height :
+      (p.walk || 0)*.8*b.h/TAU*(p.direction || 1);
+    const compression=tex && (p.id===rail || p.id===rime)
+      ? 1.6*(1-Math.cos(distance/(p.id===rail ? 33 : 17)))+
+        4*clamp(motion+.65*clamp(p.brace)+.84*clamp(p.kick)) : 0;
+    const casing=root.VeilbreakCasing;
+    const parts=casing?.damagePlates(guards[p.id],p,b,compression);
+    if(parts)casing.cutCovers(c,b,p,parts);
     c.save();
     if (!tex) {
       c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
@@ -406,12 +433,6 @@
         c.restore();
       } else {
         const truck=trucks[p.id===rail ? 0 : 1];
-        const distance=Number.isFinite(p.distance) ? p.distance*b.h/p.height :
-          (p.walk || 0)*.8*b.h/TAU*(p.direction || 1);
-        // Keep ground contact in world space. Only the sprung mass responds to
-        // travel and load. A stopped or reversed vehicle retains its exact pose.
-        const compression=1.6*(1-Math.cos(distance/(p.id===rail ? 33 : 17)))+
-          4*clamp(motion+.65*clamp(p.brace)+.84*clamp(p.kick));
         c.save();
         c.beginPath();
         c.rect(b.x,b.y,b.w,b.h);
@@ -438,6 +459,7 @@
       lighting(c,p,motion);
     }
     c.restore();
+    if(parts)casing.paintCovers(c,image,b,p,parts);
   }
   root.VeilbreakTransit=Object.freeze({draw});
 })(globalThis);

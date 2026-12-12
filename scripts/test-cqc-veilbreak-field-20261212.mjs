@@ -32,7 +32,7 @@ test('every one of the ten agents owns eight distinct poses, including the five 
   assert.equal(field.addedCostumes, 50);
   assert.equal(field.addedPortraits, 40);
   assert.equal(field.currentNativeImages, field.previousNativeImages + 90);
-  assert.equal(art.total, field.currentNativeImages + art.victoryScenes + art.servicePoseSheets);
+  assert.equal(art.total, field.currentNativeImages + art.victoryScenes + art.servicePoseSheets + art.outfitPoseSheets);
 });
 
 for (const [index, family] of families.entries()) {

@@ -163,7 +163,10 @@ function tick(){if(!state||paused||loading||state.finished)return;updateBosses()
  if(config.mode==='training')dojo.afterStep?.(state);
  fx.recordContacts(state,previous);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);
  globalThis.VeilbreakMachinery?.advance(state,present);
- updateBosses();if(state.finished)finish();}
+ updateBosses();
+ window.VeilbreakPanels.advance(state,present,machinePacks,sound,fx.reducedMotion(),p=>bossState.get(p)?.index,Engine.FLOOR);
+ if(state.finished)finish();
+}
 function teamStatus(side,action){const t=state.teams?.[side],p=side?state.b:state.a;if(!t)return{disabled:true,text:''};const partner=t.members.find(m=>m!==p),cool=t[action==='tag'?'tagCooldown':'assistCooldown'];const busy=paused||loading||state.finished||state.phase!=='fight'||p.ai||partner.life<=0||p.life<=0||!p.onGround||p.attack||p.hit||p.blockstun||p.cool||t.pending||t.assist;return{disabled:!!busy||cool>0||(action==='assist'&&p.meter<Teams.RULES.assistMeter),text:partner.life<=0?'RÉSERVE K.O.':t.pending?'TRANSITION':t.assist?'EN COURS':cool?Math.ceil(cool/60)+' s':action==='assist'?'20 JAUGE':'PRÊT'};}
 function showPortrait(side,fighter){
  const img=$('hud'+side).querySelector('.hud-portrait');
@@ -274,7 +277,13 @@ function draw(){ctx.clearRect(0,0,1280,720);if(scenery)window.VeilbreakLayers.dr
  ctx.scale(zoom,zoom);
  fx.behind(ctx,state);for(const t of state.traps){const art=objectArt.get(t.def.asset_id);if(art){const width=clamp((t.def.reach||60)*.85,28,80),height=width*art.bounds.h/art.bounds.w;ctx.save();ctx.globalAlpha=t.age<t.arm?.6:1;ctx.drawImage(art.image,art.bounds.x,art.bounds.y,art.bounds.w,art.bounds.h,t.x-width/2,t.y-height,width,height);ctx.restore();}else{ctx.fillStyle=t.age<t.arm?'#cf986b':'#c6d9a8';ctx.strokeStyle='#122019';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(t.x-13,t.y);ctx.lineTo(t.x,t.y-17);ctx.lineTo(t.x+13,t.y);ctx.closePath();ctx.fill();ctx.stroke();}if(t.age>=t.arm){ctx.strokeStyle='#d6c69588';ctx.setLineDash([5,6]);ctx.beginPath();ctx.ellipse(t.x,t.y+2,t.def.reach||60,9,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
  const actors=[...Engine.onField(state)].sort((a,b)=>Number(space.shape(b).solid)-Number(space.shape(a).solid)||a.y-b.y);
- for(const p of actors)drawActor(p);
+ // Debris belongs to the stage, even when its owner turns away or tags out.
+ for(const p of actors)if(space.shape(p).solid)drawActor(p);
+ // Both layers pass in front of the rig. The first bounce must not make
+ // a plate vanish behind a foot. Pilots still draw in front of debris.
+ window.VeilbreakPanels.debris(ctx,state,fx.reducedMotion(),true);
+ window.VeilbreakPanels.debris(ctx,state,fx.reducedMotion(),false);
+ for(const p of actors)if(!space.shape(p).solid)drawActor(p);
  for(const q of state.projectiles){
   // The simulation decrements delay to zero one frame before actual emission.
   if(q.dead||q.delay>0||!(q.age>0))continue;

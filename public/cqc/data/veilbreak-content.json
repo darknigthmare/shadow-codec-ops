@@ -26394,11 +26394,11 @@
     "canonicalFidelity": "not_applicable_original_content",
     "visualCoherenceReview": "Base-pose and composite-background galleries reviewed; no main cropping or opaque background defect observed. Similar silhouettes and fine projectile readability remain documented; no canonical 1:1 or animation certification.",
     "openWork": [
-      "Étendre les trois poses du geste léger en tenue de service aux autres gestes, tenues et adversaires. Développer les cycles de déplacement.",
-      "Étendre les articulations des seize machines aux éléments encore solidaires de leur silhouette. Les trois géantes utilisent des pièces natives indépendantes.",
+      "Dessiner les autres gestes et les cycles de déplacement. Le geste léger a trois poses sur chacune des 80 tenues des agents.",
+      "Étendre les articulations aux mécanismes encore solidaires de leur silhouette et aux accessoires du geste léger.",
       "Développer les chorégraphies de combat image par image. Les trente séquences de victoire ont leur illustration, leur caméra de présentation et leurs effets sonores.",
       "Effets dessinés image par image. Les effets procéduraux sont intégrés.",
-      "Points faibles localisés des boss, dégâts par pièce et variations de mouvement selon les dégâts.",
+      "Les panneaux ont une usure visuelle. Restent les conséquences sur les déplacements et les dégâts, les collisions autonomes et les points faibles de chaque phase.",
       "Équilibrage par des essais humains. Les 400 confrontations ont été simulées sur trois séries indépendantes.",
       "Les effets de vol du PDW, de l’aéronef et du percuteur sont illustrés. Les concepts d’objets physiques initiaux restent sans image."
     ],
@@ -26447,7 +26447,7 @@
       "bosses": 20,
       "props": 20,
       "projectiles": 20,
-      "total": 461,
+      "total": 531,
       "portraits": 50,
       "alternativeCostumes": 70,
       "parallaxLayers": 100,
@@ -26455,7 +26455,8 @@
       "storyScenes": 60,
       "rigParts": 28,
       "victoryScenes": 30,
-      "servicePoseSheets": 10
+      "servicePoseSheets": 10,
+      "outfitPoseSheets": 70
     },
     "runtimeIntegration": {
       "client": "originals/veilbreak/battle.html",
@@ -26489,7 +26490,11 @@
         "victory_audio",
         "training_input_history",
         "articulated_machine_details",
-        "light_action_service_sheets"
+        "light_action_service_sheets",
+        "light_action_outfit_sheets",
+        "machine_wear",
+        "giant_breakaway_panels",
+        "panel_audio"
       ],
       "tests": {
         "engineAndController": 21,
@@ -26621,6 +26626,18 @@
       "scoreVariants": 60,
       "shotsPerAgent": 3,
       "artProof": "docs/cqc-reprise/2026-12-12/encore/finale/admission.json"
+    },
+    "reconciliationTide": {
+      "previous": "452e9269f411e0d3519e6fe0f58eaf3d18f57a07",
+      "previousNativeImages": 461,
+      "currentNativeImages": 531,
+      "addedOutfitSheets": 70,
+      "lightActionOutfits": 80,
+      "lightActionPoses": 240,
+      "machinePanels": 30,
+      "giantPanels": 6,
+      "panelSounds": 12,
+      "evidence": "docs/cqc-reprise/2026-12-12/tide/"
     }
   }
 }

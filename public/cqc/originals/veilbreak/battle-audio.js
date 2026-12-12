@@ -38,6 +38,44 @@
     final:   [tone(165, 165, 545, .31), tone(247, 247, 460, .23, 109), tone(330, 330, 573, .19, 217), tone(660, 660, 428, .11, 217)]
   };
 
+  // Each panel has its own resonant modes. The latch snaps first. Contact
+  // excites the same modes, with a low impulse and one quieter edge bounce.
+  // Larger plates have a lower pitch, longer decay and later rebound.
+  function panel(key, body, ratio, ring, bounce, high) {
+    const release = 'panel/' + key + '/release', land = 'panel/' + key + '/land';
+    const edge = body * ratio;
+    scores[release] = [
+      air(high, 920, 38, .36, 0, 1),
+      tone(edge*1.17, edge, 59, .15, 2, 1),
+      tone(body*1.33, body, ring*.56, .19, 8),
+      air(710, high*.75, 58, .24, bounce*.47, 13),
+      tone(edge*1.95, edge*1.81, 66, .065, bounce*.63)
+    ];
+    scores[land] = [
+      tone(body*.71, 54, ring*.77, .31),
+      air(high*.88, 245, 71, .47, 0, 1),
+      tone(body*1.016, body, ring, .205, 2, 1),
+      tone(edge, edge*.98, ring*.74, .124, 3),
+      air(high*.73, 400, 55, .28, bounce, 1),
+      tone(body*1.58, body*1.42, 87, .093, bounce+2)
+    ];
+    return {release, land};
+  }
+  const panels = new Map([
+    ['vb_boss_stilt_04', [
+      panel('stilt-a', 417, 2.71, 163, 42, 7100),
+      panel('stilt-b', 532, 2.53, 141, 35, 7820)
+    ]],
+    ['vb_boss_drydock_goliath', [
+      panel('goliath-a', 148, 3.17, 246, 86, 4080),
+      panel('goliath-b', 187, 3.43, 217, 74, 4590)
+    ]],
+    ['vb_boss_custodian_k8', [
+      panel('custodian-a', 286, 4.12, 193, 63, 5800),
+      panel('custodian-b', 344, 3.84, 182, 56, 6420)
+    ]]
+  ]);
+
   // The ten calls answer the three-note phrases from "Ressac". Each agent
   // has three separately scored gestures in catalogue order. Four positions
   // per visual beat place the secondary sounds. A dot leaves the space open.
@@ -201,7 +239,7 @@
     const Context = root.AudioContext || root.webkitAudioContext;
     const bank = new Map(), active = new Set(), recent = new Map();
     const endingBank = new Map();
-    let endingKey, endingVoice, finalCount = 0, disposed = false;
+    let endingKey, endingVoice, finalCount = 0, panelCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase;
     const inAir = new WeakSet(), pending = new Set();
@@ -290,6 +328,24 @@
       count++;
       return true;
     }
+    function panelCue(id, index, beat) {
+      if (disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
+          !panels.has(id) || (index !== 0 && index !== 1) ||
+          (beat !== 'release' && beat !== 'land')) return false;
+      try {
+        // A plate is a normal effect. Both can fall at once, independently
+        // of a round transition and without occupying the cinematic voice.
+        if (play(panels.get(id)[index][beat], 640)) {
+          panelCount++;
+          return true;
+        }
+      } catch {
+        available = false;
+        silence();
+        syncButton();
+      }
+      return false;
+    }
     function finalCue(winnerId,index,againstMachine,beat) {
       const profile=signatures.get(winnerId), part=beats.get(beat);
       if (disposed || !enabled() || context?.state!=='running' || root.document.hidden ||
@@ -368,10 +424,10 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, finalCue,
+      tick, silence, unlock, finalCue, panelCue,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
-        context: context?.state || 'idle', cues: count, finalCues: finalCount, active: active.size
+        context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount, active: active.size
       })
     });
   }

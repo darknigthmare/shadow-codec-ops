@@ -1,4 +1,4 @@
-// Optional illustrated service poses. All geometry is in source pixels.
+// Optional illustrated light gestures. All geometry is in source pixels.
 (function(root) {
   'use strict';
   const assets='originals/veilbreak/assets/';
@@ -51,15 +51,22 @@
     vb_lockstep:'originals/veilbreak/assets/poses/vb_lockstep.png',
     vb_morrow_6:'originals/veilbreak/assets/poses/vb_morrow_6.png'
   };
-  const sources=new Map(Object.keys(atlas).map(id=>[assets+'fighters/'+id+'.png',id]));
+  // An exact sprite path keeps both sides of a mirror match independent.
+  // Loading only the service catalogue remains supported.
+  const sources=new Map(Object.keys(atlas).map(id=>[
+    assets+'fighters/'+id+'.png',{id,path:sheets[id],geometry:atlas[id]}
+  ]));
+  for(const [sprite,entry] of Object.entries(root.VeilbreakOutfitPoses||{})){
+    if(!sources.has(sprite))sources.set(sprite,entry);
+  }
 
   async function load(outfits,loadImage){
     const packs=new Map();
     await Promise.all([...new Set(outfits)].map(async source=>{
-      const id=sources.get(source);
-      if(!id)return;
-      const path=sheets[id];
-      const [width,height,offset,parts]=atlas[id];
+      const entry=sources.get(source);
+      if(!entry)return;
+      const {id,path,geometry}=entry;
+      const [width,height,offset,parts]=geometry;
       let sheet;
       try{sheet=await loadImage(path);}catch{return;}
       const image=sheet?.image;
@@ -83,7 +90,7 @@
   }
 
   // The host has already mirrored the actor and translated to the top left
-  // of the service sprite. Pin both sole midpoints to the same world point.
+  // of the selected sprite. Pin both sole midpoints to the same world point.
   // Scale uniformly so that arm extension never resizes the body.
   function draw(ctx,cell,w,h,pivot){
     const scale=h*cell.ratio/cell.h;

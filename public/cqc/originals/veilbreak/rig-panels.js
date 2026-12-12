@@ -1,0 +1,257 @@
+/* VEILBREAK · removable surface plates on the three multi-image industrial rigs.
+ * Silhouette coordinates are in the native images. No engine attributes are changed.
+ * The simulation owns detachments, the renderer samples their world positions. */
+(function(root){
+  'use strict';
+  const unit=t=>Math.max(0,Math.min(1,t));
+  const memory=new WeakMap(), rounds=new WeakMap();
+  function plate(hp,side,points){
+    const xs=points.map(a=>a[0]),ys=points.map(a=>a[1]);
+    const l=Math.min(...xs),t=Math.min(...ys);
+    const w=Math.max(...xs)-l,h=Math.max(...ys)-t;
+    return {hp,side,points,l,t,w,h,cx:l+w/2,cy:t+h/2};
+  }
+  // Upper and lower panels have independent wear. Lamps, cables and bearings
+  // are excluded from these contours and stay on their parent assemblies.
+  const rigs={
+    vb_boss_stilt_04:{source:'core',w:0,h:1000,panels:[
+      plate(.36,1,[[695,502],[908,514],[1017,664],[832,655],[774,775],[663,666]]),
+      plate(.30,-1,[[310,745],[435,720],[506,728],[502,949],[430,945],[310,967]])
+    ]},
+    vb_boss_drydock_goliath:{source:'deck',w:1756,h:879,panels:[
+      plate(.36,-1,[[331,287],[684,249],[638,379],[294,395]]),
+      plate(.30,1,[[1126,481],[1272,481],[1272,576],[1126,576]])
+    ]},
+    vb_boss_custodian_k8:{source:'core',w:1519,h:972,panels:[
+      plate(.38,-1,[[374,179],[477,185],[500,228],[411,487],[348,489],[297,378]]),
+      plate(.29,1,[[1078,332],[1371,350],[1425,421],[1418,461],[1167,451],[1046,497]])
+    ]}
+  };
+  function path(ctx,p){
+    ctx.beginPath();
+    for(const [x,y] of p.points)ctx.lineTo(x,y);
+    ctx.closePath();
+  }
+  function hatch(ctx,p){
+    const {l,t,w,h}=p;
+    const g=ctx.createLinearGradient(l,t,l+w*.28,t+h);
+    g.addColorStop(0,'#080d10');g.addColorStop(.58,'#472d20');g.addColorStop(1,'#0e1114');
+    ctx.fillStyle=g;ctx.fillRect(l,t,w,h);
+    const r=Math.min(w,h);
+    for(let i=1;i<6;i++){
+      const y=t+i*h/6;
+      ctx.fillStyle='#070808';ctx.fillRect(l,y,w,r*.074);
+      ctx.fillStyle='#918477';ctx.fillRect(l,y-r*.022,w,r*.023);
+      ctx.fillStyle='#58534d';ctx.fillRect(l,y,w,r*.032);
+    }
+    for(const k of [.31,.68]){
+      const x=l+w*k;
+      ctx.fillStyle='#181818';ctx.fillRect(x,t,r*.129,h);
+      ctx.fillStyle='#765038';ctx.fillRect(x+r*.015,t,r*.076,h);
+      ctx.fillStyle='#bf8659';ctx.fillRect(x+r*.025,t,r*.019,h);
+    }
+    path(ctx,p);ctx.lineWidth=r*.11;ctx.strokeStyle='#191715';ctx.stroke();
+    ctx.lineWidth=r*.026;ctx.strokeStyle='#d5b896';ctx.stroke();
+  }
+  function scuff(ctx,p,fraction){
+    const {l,t,w,h,side}=p;
+    const paint=unit(2*fraction-.1);
+    ctx.globalAlpha*=paint;
+    for(let i=0;i<4;i++){
+      const x=l+w*(.18+i*.16),y=t+h*(.12+i*.141);
+      ctx.lineWidth=w*.022;
+      ctx.strokeStyle='#0a0703';
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.13*w,y+h*.06);
+      ctx.lineTo(x+w*.11,y+h*.12);ctx.lineTo(x+w*.27,y+h*.23);ctx.stroke();
+      ctx.strokeStyle=side>0?'#fedba1':'#d7c6a9';ctx.lineWidth=w*.009;
+      ctx.beginPath();ctx.moveTo(x,y+h*.02);ctx.lineTo(x+.13*w,y+h*.08);ctx.stroke();
+    }
+  }
+  function piece(ctx,img,p,wear){
+    ctx.save();path(ctx,p);ctx.clip();
+    ctx.drawImage(img,p.l,p.t,p.w,p.h,p.l,p.t,p.w,p.h);
+    scuff(ctx,p,wear);ctx.restore();
+  }
+  function surface(ctx,img,pose,anchor){
+    const entry=memory.get(pose.actor);
+    if(!entry)return;
+    const rig=rigs[entry.id];
+    ctx.save();ctx.translate(anchor.x,anchor.y);ctx.rotate(anchor.angle);
+    ctx.scale(anchor.scale,anchor.scale);ctx.translate(-anchor.ox,-anchor.oy);
+    for(let i=0;i<2;i++){
+      const panel=rig.panels[i],wear=entry.wear[i];
+      if(!wear)continue;
+      ctx.save();path(ctx,panel);ctx.clip();
+      const slack=unit((wear-.45)/.55);
+      if(slack>0)hatch(ctx,panel);
+      else scuff(ctx,panel,wear);
+      ctx.restore();
+      if(slack>0&&wear<1){
+        const [x,y]=panel.points[0];
+        const shake=pose.still?0:Math.sin(pose.frame*.25+i)*.021+pose.kick*.09;
+        ctx.save();ctx.translate(x,y);
+        ctx.rotate(panel.side*slack*(.17+shake));ctx.translate(-x,-y);
+        piece(ctx,img,panel,wear);ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  // Carry the parent transform through the instant the last hinge breaks.
+  // After that point neither the live camera nor an actor enters the trajectory.
+  function release(state,actor,pack,rig,index,pose,shape,floor){
+    const layout=pack.module.layout(pose);
+    const at=pack.module.surface?pack.module.surface(layout):layout.core;
+    const panel=rig.panels[index],face=actor.face;
+    const sx=rig.w?shape.w/rig.w:shape.h/rig.h,sy=shape.h/rig.h;
+    const origin=rig.w?-shape.pivot*shape.w:(.47-shape.pivot)*shape.w;
+    const [hx,hy]=panel.points[0],hinge=.17*panel.side;
+    const x0=hx+(panel.cx-hx)*Math.cos(hinge)-(panel.cy-hy)*Math.sin(hinge);
+    const y0=hy+(panel.cy-hy)*Math.cos(hinge)+(panel.cx-hx)*Math.sin(hinge);
+    const dx=(x0-at.ox)*at.scale,dy=(y0-at.oy)*at.scale;
+    const x=actor.x+face*(origin+sx*(at.x+dx*Math.cos(at.angle)-dy*Math.sin(at.angle)));
+    const y=actor.y-shape.lift-shape.h+sy*(at.y+dx*Math.sin(at.angle)+dy*Math.cos(at.angle));
+    const sign=face*panel.side;
+    const scale=sy*at.scale,gravity=shape.h*.00194;
+    const vy=-shape.h*.008;
+    const speed=shape.h*(index===0?.009:.0075);
+    // Choose a supporting edge of the convex hull. Both contacts must
+    // straddle the centre, with every other vertex above the floor.
+    let rest=Infinity;
+    for(const a of panel.points)for(const b of panel.points){
+      if(a[0]>=b[0])continue;
+      const theta=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+      const sin=Math.sin(theta),cos=Math.cos(theta);
+      const project=([px,py])=>(px-panel.cx)*cos-(py-panel.cy)*sin;
+      if(project(a)>0||project(b)<0)continue;
+      if(panel.points.some(([px,py])=>(px-a[0])*sin+(py-a[1])*cos>1e-6))continue;
+      if(Math.abs(theta)<Math.abs(rest))rest=theta;
+    }
+    if(!Number.isFinite(rest))rest=0;
+    const drop={id:actor.f.id,index,panel,image:pack.images[rig.source],face,x,y,floor,scale,
+      frame:state.frame,start:at.angle+hinge,rest:rest+panel.side*2*Math.PI,
+      vx:sign*speed,vy,gravity,landed:false};
+    const height=floor-y-bottom(drop,drop.rest);
+    drop.contact=Math.max(1,(-vy+Math.sqrt(vy*vy+2*gravity*Math.max(0,height)))/gravity);
+    return drop;
+  }
+  function bottom(drop,angle){
+    const {panel:p,scale}=drop;
+    let h=-Infinity;
+    for(const [x,y] of p.points)h=Math.max(h,((x-p.cx)*Math.sin(angle)+(y-p.cy)*Math.cos(angle))*scale);
+    return h;
+  }
+  function sample(drop,frame,still){
+    const {x,y,start,rest,vx,vy,gravity,contact,floor}=drop;
+    const age=still?contact+18:Math.max(0,frame-drop.frame);
+    const t=Math.min(contact,age),after=still?18:Math.min(18,age-t);
+    let angle=start+(rest-start)*(t/contact);
+    const u=after/18;
+    const hop=4*u*(1-u);
+    angle+=hop*(1-u)*.32*drop.panel.side;
+    const slide=after*(1-u*.5)*.44;
+    const distance=bottom(drop,angle);
+    const air=y+t*vy+gravity*t*t*.5;
+    const bounce=hop*gravity*37;
+    return {x:x+vx*(t+slide),y:after||age>=contact?floor-distance-bounce:Math.min(floor-distance,air),
+      angle,age,contact:age>=contact,resting:u===1};
+  }
+  function route(state,actor){
+    // Use the level of the game event, including team assists. Only actual
+    // lost health contributes. Identical damage at different levels can
+    // therefore loosen different covers first.
+    for(let i=state.events.length-1;i>=0;i--){
+      const e=state.events[i];
+      if(e.frame<state.frame)break;
+      if(e.type!=='damage'||e.target!==actor.slot)continue;
+      const source=e.actor===0?state.a:state.b;
+      return source?.f.combat?.moves[e.slot]?.level==='low'||e.slot==='low'?1:0;
+    }
+    return 0;
+  }
+  function advance(state,actors,packs,sound,still,phaseOf,floor){
+    let scene=rounds.get(state);
+    if(!scene||scene.round!==state.round||scene.frame>state.frame){
+      scene={round:state.round,frame:state.frame,drops:[]};
+      rounds.set(state,scene);
+    }
+    scene.frame=state.frame;
+    for(const actor of actors){
+      const id=actor.f.id,rig=rigs[id],pack=packs.get(id);
+      if(!rig||!pack||!actor.max)continue;
+      let entry=memory.get(actor);
+      if(!entry||entry.scene!==scene||entry.id!==id||actor.life===actor.max&&entry.life!==actor.max){
+        if(entry?.scene===scene)scene.drops=scene.drops.filter(d=>d.owner!==entry);
+        entry={id,scene,life:actor.max,wear:[0,0]};
+        memory.set(actor,entry);
+      }
+      const loss=Math.max(0,entry.life-actor.life)/actor.max;
+      entry.life=actor.life;
+      if(!loss||entry.wear.every(v=>v>=1))continue;
+      const primary=route(state,actor);
+      const portion=loss*.77;
+      function apply(i,amount){
+        const value=entry.wear[i],capacity=rig.panels[i].hp;
+        const spent=Math.min(amount,(1-value)*capacity);
+        const wear=entry.wear[i]=spent>=(1-value)*capacity?1:unit(value+spent/capacity);
+        if(wear>=1&&value<1){
+          const shape=root.VeilbreakSpace.shape(actor);
+          const pose=root.VeilbreakMachinery.pose(actor,shape.w,shape.h,state.frame,phaseOf(actor),still);
+          const drop=release(state,actor,pack,rig,i,pose,shape,floor);
+          drop.owner=entry;scene.drops.push(drop);
+          sound?.panelCue?.(id,i,'release');
+        }
+        return amount-spent;
+      }
+      const spare=apply(primary,portion);
+      const left=apply(1-primary,loss-portion+spare);
+      if(left>0)apply(primary,left);
+    }
+    for(const d of scene.drops){
+      if(!d.landed&&state.frame-d.frame>=d.contact){
+        d.landed=true;sound?.panelCue?.(d.id,d.index,'land');
+      }
+    }
+  }
+  function debris(ctx,state,still,behind){
+    const scene=rounds.get(state);
+    if(!scene||scene.round!==state.round)return;
+    for(const d of scene.drops){
+      const f=sample(d,state.frame,still);
+      if(behind!==f.contact)continue;
+      ctx.save();
+      const p=d.panel;
+      if(f.contact){
+        ctx.fillStyle='#07070688';ctx.beginPath();
+        ctx.ellipse(f.x,d.floor-2,p.w*d.scale*.61,4,0,0,Math.PI*2);ctx.fill();
+      }
+      if(!still){
+        const dt=f.contact?f.age-d.contact:f.age;
+        if(dt>=0&&dt<14){
+          ctx.save();ctx.translate(f.x,f.contact?d.floor:f.y);
+          ctx.globalCompositeOperation='lighter';
+          ctx.globalAlpha=1-dt/14;
+          for(let i=0;i<11;i++){
+            const vx=Math.cos(i*2.39)*(2+i*.42),vy=-3-(i*7%11)*.4;
+            const y=vy*dt+.21*dt*dt;
+            ctx.strokeStyle=i%3?'#eda24f':'#faf2be';
+            ctx.lineWidth=i%2?1.7:2.5;
+            ctx.beginPath();ctx.moveTo(vx*dt,y);ctx.lineTo(vx*(dt+.95),y+vy+.42*dt);ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+      ctx.translate(f.x,f.y);ctx.scale(d.face*d.scale,d.scale);ctx.rotate(f.angle);
+      ctx.translate(-p.cx,-p.cy);piece(ctx,d.image,p,1);ctx.restore();
+    }
+  }
+  function snapshot(state,still=false){
+    const scene=rounds.get(state);
+    if(!scene||scene.round!==state.round)return [];
+    return scene.drops.map(d=>{
+      const f=sample(d,state.frame,still);
+      return {id:d.id,index:d.index,x:f.x,y:f.y,angle:f.angle,contact:f.contact,resting:f.resting,
+        clearance:d.floor-f.y-bottom(d,f.angle),supports:f.resting?d.panel.points.filter(([x,y])=>Math.abs(d.floor-f.y-((x-d.panel.cx)*Math.sin(f.angle)+(y-d.panel.cy)*Math.cos(f.angle))*d.scale)<1e-6).length:0};
+    });
+  }
+  root.VeilbreakPanels=Object.freeze({surface,advance,debris,snapshot});
+})(globalThis);

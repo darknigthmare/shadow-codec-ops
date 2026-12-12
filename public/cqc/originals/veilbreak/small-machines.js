@@ -109,6 +109,100 @@
     }
   };
 
+  // One cosmetic access cover per machine. Each contour follows a real seam
+  // in the source PNG. The pin, signed play and landing lane are independent.
+  // The sentry cover belongs to the swivelling shell, not the fixed support.
+  function cover(pin,play,lane,points){
+    const cut=part(points);
+    // The first two vertices form a stable edge straddling the landed centre.
+    const rest=Math.sign(play)*Math.PI-atan2(points[3]-points[1],points[2]-points[0]);
+    return {pin,play,lane,cut,rest,cx:cut.x+cut.w/2,cy:cut.y+cut.h/2};
+  }
+  const covers={
+    vb_enemy_tripod_tug:cover([821,202],.42,424,
+      [824,190,951,201,960,209,922,277,909,284,799,269,792,262,811,200]),
+    vb_enemy_ceiling_crawler:cover([727,383],-.23,365,
+      [527,326,654,342,662,351,770,364,774,379,723,416,704,446,546,431,
+        521,381,444,379,441,369,474,333]),
+    vb_enemy_hover_lens:cover([1002,367],-.34,641,
+      [876,555,901,403,915,357,920,343,998,349,1047,375,1030,438,984,558,974,565]),
+    vb_enemy_tracked_shield:cover([415,488],-.26,1159,
+      [189,430,440,473,438,565,202,531,174,504,174,445]),
+    vb_enemy_countermine_beetle:cover([545,520],-.35,379,
+      [379,501,549,509,561,518,560,611,389,610,361,573,361,511]),
+    vb_enemy_harpoon_drone:cover([407,617],.37,1043,
+      [396,607,541,606,577,627,530,694,373,693,354,656]),
+    vb_enemy_fixed_sentry:cover([558,164],.28,513,
+      [546,147,703,182,716,193,680,284,607,350,546,307,485,277,533,183]),
+    vb_enemy_courier_scanner:cover([530,503],-.27,572,
+      [269,489,558,491,560,569,501,568,476,593,271,594])
+  };
+
+  function unit(n){return Math.max(0,Math.min(1,n));}
+
+  // No accumulated offsets. Both the loosened hinge and the released part
+  // can be replayed directly at any simulation tick, in either facing.
+  function damagePose(p,b,panel){
+    if(!(p.damage>.16))return null;
+    const {pin:[x,y],play,lane,cut,rest,cx,cy}=panel;
+    const wear=unit((p.damage-.16)/.84);
+    const fall=p.dead?(p.still?1:unit(p.collapse||0)):0;
+    const loose=p.still||p.dead?0:.18*sin(p.frame*.27+x)+.11*sin(p.frame*.13+y)+.32*(p.kick||0);
+    const angle=play*wear*(.86+loose+.69*unit(fall/.12));
+    if(fall<=.12)return {angle,dx:0,dy:0,wear};
+
+    // The last hinge pose determines the release centre and orientation.
+    // Spin about that centre in flight. At contact use the lowest projected
+    // vertex, rather than the unrotated bounding box, to meet the ground.
+    const t=unit((fall-.12)/.71),bounce=unit((fall-.83)/.17);
+    const spin=angle+(rest-angle)*t+.12*sin(Math.PI*bounce)*(1-bounce);
+    const a=cos(spin),s=sin(spin);
+    let extent=-Infinity;
+    for(let i=0;i<cut.points.length;i+=2){
+      extent=Math.max(extent,s*(cut.points[i]-cx)+a*(cut.points[i+1]-cy));
+    }
+    const actorSpace=root.VeilbreakSpace?.shape?.(p.actor);
+    const lift=actorSpace?.lift?actorSpace.lift/actorSpace.h:0;
+    const deck=b.y+b.h*(1+lift)-extent-3;
+    const u=cx-x,v=cy-y;
+    const startX=x+u*cos(angle)-v*sin(angle),startY=y+u*sin(angle)+v*cos(angle);
+    const coast=16*Math.sign(lane-startX);
+    const centerX=startX+(lane-startX-coast)*t+coast*bounce*(2-bounce);
+    const rise=b.h*.25*t*(1-t),rebound=b.h*.135*bounce*(1-bounce);
+    const centerY=Math.min(deck,startY+(deck-startY)*t*t-rise)-rebound;
+    return {angle:spin,dx:centerX-(x+u*a-v*s),dy:centerY-(y+u*s+v*a),wear,free:t};
+  }
+
+  function drawCover(c,image,panel,pose){
+    const {pin:[x,y],cut}=panel;
+    const {angle,dx,dy,wear}=pose;
+    // Backing plate and two short ribs are only visible through the opening.
+    c.save();clip(c,cut);
+    c.fillStyle='#242221';c.fillRect(cut.x-2,cut.y-2,cut.w+4,cut.h+4);
+    for(const n of [.35,.63]){
+      const u=cut.x+cut.w*n;
+      line(c,u,cut.y,u-16,cut.y+cut.h,17,'#121518');
+      line(c,u+6,cut.y,u-10,cut.y+cut.h,4,'#615a4d');
+    }
+    oval(c,x,y,10,10,'#8e8067');
+    c.restore();
+
+    c.save();turn(c,x,y,angle,dx,dy);
+    // Retain the match's knockout treatment but let the loose edge catch
+    // enough light to remain visible against the darkened shell.
+    if(pose.free&&typeof c.filter==='string'&&c.filter!=='none'){
+      c.filter+=' brightness('+(1+.7*unit(pose.free*4))+')';
+    }
+    layer(c,image,cut);
+    c.beginPath();shape(c,cut);c.lineJoin='round';c.lineWidth=4;c.strokeStyle='#171718';c.stroke();
+    if(wear>.35){
+      const r=cut.points;
+      line(c,r[0],r[1],r[2],r[3],5,'#c7af8c');
+      oval(c,x,y,8,8,'#2d2925');oval(c,x-1,y-2,4,4,'#bfad8c');
+    }
+    c.restore();
+  }
+
   function shape(c,cut){
     const pts=cut.points;
     c.moveTo(pts[0],pts[1]);
@@ -291,7 +385,7 @@
     c.restore();
   }
 
-  function housing(c,image,rig,p,signal,tilt,load){
+  function housing(c,image,rig,p,signal,tilt,load,damage){
     const [x,y]=rig.pivot;
     if(rig.carrier)oval(c,x,y,161,29,'#282521');
     else oval(c,x,y-1,52,15,'#2f2b27');
@@ -303,7 +397,9 @@
       c.save();c.translate(-load*13,-load*18);
       layer(c,image,rig.carrier);
       c.restore();
-      c.beginPath();c.rect(149,0,1280,627);shape(c,rig.carrier);c.clip('evenodd');
+      c.beginPath();c.rect(149,0,1280,627);shape(c,rig.carrier);
+      if(damage)shape(c,covers[p.id].cut);
+      c.clip('evenodd');
     }
     sample(c,image,rig.head.x,rig.head.y,rig.head.w,rig.head.h);
     lamps(c,p,signal,...rig.eye);
@@ -352,6 +448,7 @@
   function draw(c,image,b,p){
     const rig=rigs[p.id],sx=p.width/b.w,sy=p.height/b.h;
     const active=!(p.still||p.dead);
+    const panel=covers[p.id],damage=damagePose(p,b,panel);
     const moving=active&&Number.isFinite(p.walk);
     const travel=moving?1:active?Math.max(0,1-(p.settle??1)):0;
     const frame=active?p.frame:0;
@@ -369,18 +466,19 @@
     // Construct one path in native pixels. Canvas retains it across restore,
     // allowing the base to keep the battle adapter's exact crop and scale.
     c.save();
-    if(active){
+    if(active||damage){
       c.beginPath();c.rect(-8,-8,p.width+16,p.height+16);
       c.save();c.scale(sx,sy);c.translate(-b.x,-b.y);
       if(articulate)for(const leg of rig.legs)shape(c,leg.cut);
-      if(rig.head)shape(c,rig.head);
+      if(damage&&!(active&&rig.carrier))shape(c,panel.cut);
+      if(active&&rig.head)shape(c,rig.head);
       if(rig.pads&&travel)for(const pad of rig.pads)shape(c,pad.cut);
-      if(rig.ducts)for(const pod of rig.ducts)shape(c,pod.shell);
-      if(rig.plate){
+      if(active&&rig.ducts)for(const pod of rig.ducts)shape(c,pod.shell);
+      if(active&&rig.plate){
         shape(c,rig.plate);
         for(const belt of belts)shape(c,belt.cut);
       }
-      if(rig.arch){
+      if(active&&rig.arch){
         shape(c,rig.arch);
         for(const slide of rig.slides)shape(c,slide);
       }
@@ -411,8 +509,14 @@
     }else if(active&&rig.arch){
       gantry(c,image,rig,p,signal,14+8*sin(frame*.052)+9*load,56+54*sin(frame*.063+effort));
     }else if(active&&rig.head){
-      housing(c,image,rig,p,signal,tilt,load+.22*sin(frame*.049));
+      housing(c,image,rig,p,signal,tilt,load+.22*sin(frame*.049),damage);
     }else lamps(c,p,signal,...rig.eye);
+    if(damage){
+      c.save();
+      if(active&&rig.carrier)turn(c,...rig.pivot,tilt);
+      drawCover(c,image,panel,damage);
+      c.restore();
+    }
     if(!active&&rig.plate)lamps(c,p,signal,1193,83,15);
     if(rig.arch&&!p.dead)lamps(c,p,signal,1088,679,15);
     c.restore();
