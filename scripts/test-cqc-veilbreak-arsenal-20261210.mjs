@@ -35,6 +35,12 @@ test('new native object admission preserves the existing actor, stage, campaign 
         delete outfit.bounds;
       }
       for (const scene of [...actor.story.intro, ...actor.story.ending]) scene.imageAsset = null;
+      for (const scene of actor.neutralisations) {
+        assert.equal(scene.status, 'illustrated_victory_sequence');
+        assert.ok(scene.imageAsset);
+        delete scene.imageAsset;
+        scene.status = 'concept_animation_and_controller_pending';
+      }
       actor.portrait = null;
       actor.assetRequirements.find(a => a.id === actor.id + '_portrait').status = 'missing';
     }
@@ -121,7 +127,7 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
   assert.equal(arsenal.isolatedObjects, 37);
   assert.equal(arsenal.flightEffects, 3);
   assert.equal(counts.projectiles, 20);
-  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts + fieldPortraits.size);
+  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts + fieldPortraits.size + counts.victoryScenes + counts.servicePoseSheets);
   const all = [...manifest.assets, ...effects.assets, ...portraits.assets];
   assert.equal(new Set(all.map(row => row.id)).size, 120);
   const byId = new Map(all.map(row => [row.id, row]));

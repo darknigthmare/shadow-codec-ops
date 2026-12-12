@@ -102,3 +102,20 @@ test('both local sides get the right verdict, and no free result opens a nonexis
   assert.deepEqual(h.scope.next,[]);
  }
 });
+
+test('a victory illustration delays the verdict, never the save or the next encounter',()=>{
+ const h=harness('campaign',12,12),result={winner:0,frames:500,mode:'cpu'};
+ h.deliver(result,true);
+ const run=h.active();
+ clearTimeout(run.finaleTimer);
+ assert.ok(run.handled);
+ assert.equal(h.profile.campaign,13);
+ assert.equal(h.node('resultDialog').open,false);
+ assert.deepEqual(h.scope.calls,{persist:1,close:0,sync:0});
+ h.deliver(result,true);
+ run.reveal();
+ run.reveal();
+ once(h);
+ h.node('resultNext').onclick();
+ assert.deepEqual(h.scope.next,[{mode:'campaign',index:13}]);
+});

@@ -1,5 +1,5 @@
-// Coordinates in the four original PNGs before alpha trimming. The load-bearing
-// chassis stays rigid. Only the smaller mechanisms below have their own axes.
+// VEILBREAK industrial carriers. Native source coordinates before alpha trimming.
+// The hull, sliding struts, support plates and carriage use rigid image masks.
 (function (root) {
   'use strict';
   const { PI, sin, cos, hypot, atan2, max, min } = Math;
@@ -10,14 +10,14 @@
 
   function signals(p) {
     const frozen = p.still || p.dead;
-    const frame = frozen ? 0 : p.frame;
-    const gait = frozen || p.walk == null ? 0 : p.walk * p.direction;
+    const frame = frozen ? 0 : p.frame || 0;
+    const gait = frozen || p.walk == null ? 0 : p.walk * (p.direction || 1);
     // Keep the rotary parts indexed to distance when the gait stops or reverses.
     const travel = frozen ? 0 : p.distance == null ? gait : p.distance * turn / (.8 * p.height);
-    const charge = p.strike ? 1 : p.recover ? 1 - smooth(p.recover) : smooth(p.windup);
+    const charge = p.strike ? 1 : p.recover ? 1 - smooth(p.recover) : smooth(p.windup || 0);
     const release = p.recover > 0 && p.recover < 1 ? sin(PI * p.recover) : 0;
-    const phase = p.dead ? 0 : p.phase;
-    const load = frozen ? 0 : clamp(charge + (p.guard ? .34 : 0) - (p.hit ? .23 : 0));
+    const phase = p.dead ? 0 : p.phase || 0;
+    const load = frozen ? 0 : clamp(charge + .34*(p.brace ?? Number(!!p.guard)) - .23*(p.kick ?? Number(!!p.hit)));
     const heartbeat = .5 - .5 * cos(turn * frame / [118, 79, 48][phase]);
     return {
       frame, phase, load, gait, travel, dead: p.dead,
@@ -197,7 +197,7 @@
     c.restore();
     dial(c, 689, 446, 39, s.dead ? 0 : .27 + s.load * .59 + s.idle * .05 + s.phase * .05, true);
     for (const [x, y, r, sign] of [[314, 615, 19, 1], [851, 650, 18, -1], [1299, 663, 16, 1]]) {
-      bearing(c, x, y, r, sign * (sin(s.gait) * 1.8 + s.load * .82), true);
+      bearing(c, x, y, r, sign * ((s.step ?? sin(s.gait)) * 1.8 + s.load * .82), true);
     }
     lamp(c, s, 978, 108, 13);
     if (s.dead) {
@@ -217,11 +217,12 @@
     dial(c, 843, 482, 29, s.dead ? 0 : clamp(.37 + s.load * .5 - s.purge * .3 + s.idle * .04 + .055 * s.phase), true);
     lamp(c, s, 1238, 240, 13);
     // Three guide collars follow the chrome shafts in alternating diagonals.
-    for (const [x, y, dx, dy, sign] of [[200, 755, 30, -52, -1], [720, 762, -27, -68, 1], [1266, 750, -40, -62, -1]]) {
-      const t = .45 + .29 * sin(s.gait) * sign + .15 * s.load;
+    for (const [x, y, dx, dy, sign,index] of [[200,755,30,-52,-1,0],[720,762,-27,-68,1,2],[1266,750,-40,-62,-1,3]]) {
+      const t = .45 + .29 * (s.step ?? sin(s.gait)) * sign + .15 * s.load;
       c.save();
-      c.translate(x + dx * t, y + dy * t);
-      c.rotate(atan2(dy, dx));
+      const pin=follow(s,index,x+dx*t,y+dy*t);
+      c.translate(pin.x,pin.y);
+      c.rotate(atan2(dy,dx)+pin.yaw);
       c.fillStyle = metal(c, -20, 40, true);
       c.fillRect(-6, -20, 12, 40);
       line(c, -6, -20, -6, 20, 3, iron);
@@ -231,9 +232,9 @@
     mist(c, s, 496, 414, 90, '#c9e8f5');
   }
 
-  function counterweight(c, s) {
+  function auxiliaryGauge(c, s) {
     // The traveller rises as the twin cranks load. It stays between the stops.
-    const y = 670 - 36 * s.load + 19 * s.purge + 8 * sin(s.gait) + 2 * s.idle - 4 * s.phase;
+    const y = 670 - 36 * s.load + 19 * s.purge + 8 * (s.step ?? sin(s.gait)) + 2 * s.idle - 4 * s.phase;
     c.save();
     c.translate(518, 668);
     c.transform(1, .07, -.069, 1, 0, 0);
@@ -257,11 +258,15 @@
       disc(c, 25, n + 10, 2, 2, '#c6b8a5');
     }
     c.restore();
-    const step = sin(s.gait);
-    crank(c, 1133, 304, 29, -.62 + 2.1 * s.load - .54 * s.purge + .28 * step, 1084, 225, 49);
-    crank(c, 318, 616, 28, .37 - 2.2 * s.load + .55 * s.purge - .3 * step, 361, 791, 113);
-    bearing(c, 443, 896, 13, step * 2 + s.load);
-    bearing(c, 915, 911, 12, -step * 2 - s.load);
+  }
+  function counterweight(c, s) {
+    if (!s.legs) auxiliaryGauge(c,s);
+    const step = (s.step ?? sin(s.gait));
+    crank(c, 1133, 304, 29, -.62 + 2.1 * s.load - .54 * s.purge + .28 * step, ...gripPin(s,0,1084,225),49);
+    crank(c, 318, 616, 28, .37 - 2.2 * s.load + .55 * s.purge - .3 * step, ...gripPin(s,3,361,791),113);
+    const left=follow(s,0,443,896),right=follow(s,1,915,911);
+    bearing(c,left.x,left.y,13,step*2+s.load);
+    bearing(c,right.x,right.y,12,-step*2-s.load);
     lamp(c, s, 847, 202, 12);
   }
 
@@ -315,7 +320,7 @@
     c.restore();
     vent(c, 253, 197, 31, 51, -.03, clamp(.18 + s.phase * .14 + s.purge * .5 + s.idle * .13));
     for (const [x, y, sign] of [[235, 423, 1], [600, 448, -1], [988, 460, 1]]) {
-      const angle = sign * (sin(s.gait) * 2 + s.load * 1.47 + s.idle * .09);
+      const angle = sign * ((s.step ?? sin(s.gait)) * 2 + s.load * 1.47 + s.idle * .09);
       bearing(c, x, y, 26, angle);
     }
     lamp(c, s, 1363, 339, 15);
@@ -327,6 +332,295 @@
     }
   }
 
+  // Joint coordinates are measured on the full source sheets. A support consists
+  // of a proximal sleeve, a sliding lower link and a level sole. The first
+  // polyline separates it from the hull, the second cuts around its ankle.
+  // gauge gives the two edges of the sliding insert normal to the leg axis.
+  function support(group, hip, ankle, split, gauge, crown, ankleEdge, base) {
+    return {group, hip, ankle, split, gauge, crown, ankleEdge, base};
+  }
+  const suspensions = {
+    vb_boss_umbra_r1: [
+      support(0,[314,615],[164,854],0.57,[-17,110],
+        [149,567,236,568,256,579,274,599,277,641,308,660,332,687,344,710,284,762],
+        [0,806,87,847,127,858,152,836,180,839,199,856,202,856,281,855], [0,280,956]),
+      support(1,[602,659],[556,816],0.56,[-37,60],
+        [485,675,547,676,558,676,578,647,636,648,687,661,711,683,730,699],
+        [413,805,504,818,514,819,555,811,585,820,594,820,683,815], [415,687,890]),
+      support(1,[851,650],[984,899],0.58,[-119,19],
+        [771,744,831,709,845,701,859,676,879,646,873,623,850,601,856,579,930,576,983,621,996,647,1096,737],
+        [842,881,960,887,971,884,995,894,1026,907,1069,906,1160,890], [852,1164,1024]),
+      support(0,[1299,663],[1397,839],0.57,[-68,46],
+        [1187,721,1202,710,1232,709,1285,695,1319,661,1306,623,1262,611,1254,576,1420,551],
+        [1228,829,1360,833,1383,827,1412,839,1436,836,1536,809], [1255,1536,939])
+    ],
+    vb_boss_cinder_pump: [
+      support(0,[182,649],[96,855],0.49,[-86,80],
+        [0,635,84,644,106,661,163,669,192,675,222,665,260,631,294,635,320,679,331,698],
+        [0,802,50,835,58,849,91,835,118,855,156,847,186,854,194,851,274,821], [0,285,970]),
+      support(1,[522,696],[458,832],0.51,[-63,71],
+        [382,720,425,695,483,701,552,700,597,697,604,705,629,735],
+        [346,811,413,825,448,834,482,841,505,811,537,810,618,809], [347,625,916]),
+      support(1,[756,637],[852,895],0.54,[-83,105],
+        [640,724,645,695,654,646,689,621,714,650,744,671,776,654,834,657,878,641,919,701,925,714,947,764],
+        [638,837,751,854,759,857,795,881,836,895,881,908,908,879,927,868,1002,851], [633,1016,1024]),
+      support(0,[1234,653],[1310,836],0.47,[-84,36],
+        [1095,735,1153,702,1162,696,1214,649,1255,636,1284,692,1320,679,1340,677,1442,744],
+        [1179,833,1274,830,1296,835,1338,846,1364,810,1387,809,1526,819], [1176,1525,941])
+    ],
+    vb_boss_counterweight: [
+      support(1,[605,832],[448,944],0.57,[-12,94],
+        [424,798,525,802,542,803,590,804,611,805,617,831,603,867,579,886,571,904],
+        [337,921,408,935,410,935,443,931,479,938,562,925], [335,564,1024]),
+      support(0,[767,841],[945,953],0.6,[-72,27],
+        [758,886,764,880,792,850,798,823,805,810,808,795,949,793],
+        [806,939,872,949,901,953,942,941,968,946,1063,924], [799,1066,1023])
+    ],
+    vb_boss_spanbreaker: [
+      support(0,[235,423],[148,617],0.59,[-17,104],
+        [43,379,141,371,171,333,217,315,249,355,239,384,215,405,211,455,238,478,248,512],
+        [0,621,79,606,109,603,139,602,165,626,167,628,274,670], [0,278,790]),
+      support(1,[695,533],[663,605],0.5,[-18,49],
+        [598,557,648,534,650,533,680,519,725,546,761,563],
+        [577,593,624,589,644,587,669,603,702,595,788,606], [581,788,697]),
+      support(1,[600,448],[490,675],0.56,[-10,112],
+        [403,573,432,522,433,520,452,436,493,404,534,360,583,355,608,383,571,417,566,472,592,493,578,556],
+        [301,690,423,652,438,652,475,654,490,663,507,680,563,694], [297,634,852]),
+      support(0,[988,460],[917,683],0.55,[-15,124],
+        [797,585,818,519,842,432,881,420,924,364,967,362,1000,402,966,437,969,491,1001,517,994,567,991,590],
+        [793,712,826,680,856,666,890,655,911,667,931,687,1084,739], [739,1085,889]),
+      support(0,[1278,538],[1250,626],0.53,[-19,56],
+        [1161,608,1217,530,1267,536,1318,535,1335,593],
+        [1140,622,1209,627,1222,614,1255,616,1276,605,1384,623], [1140,1383,738]),
+      support(1,[1524,556],[1570,657],0.52,[-62,20],
+        [1418,606,1430,552,1442,551,1510,551,1582,551,1598,551,1663,622],
+        [1437,652,1550,656,1566,647,1597,643,1621,641,1634,643,1765,672], [1440,1767,810])
+    ]
+  };
+  // Maintenance clamps hinge around their individual root pins. The ballast
+  // is the original hazard-striped block, constrained by two vertical guides.
+  const carriage = [
+    [405,558,467,553,528,554,569,563,588,583,581,622,560,651,558,692,575,722,550,727,550,756,581,780,399,777],
+    [1077,111,1135,89,1183,37,1536,31,1536,280,1354,275,1298,239,1238,257,1191,286,1159,270,1121,246,1109,203,1063,185],
+    [1175,415,1175,353,1205,331,1247,343,1263,352,1339,341,1380,291,1517,292,1517,453,1220,454],
+    [0,687,84,665,148,661,194,679,200,776,121,905,116,916,4,919],
+    [183,849,233,798,272,779,299,759,276,700,269,636,285,593,329,580,355,605,387,650,398,690,411,727,410,831,319,943,261,963,127,961,108,927]
+  ];
+
+  // Compile only the active machine's paths. Keep the two contours of each
+  // seam shared by both neighbours and exclude the moving parts from the hull.
+  const outlines = new Map();
+  function polygon(path, points) {
+    path.moveTo(points[0],points[1]);
+    for (let i=2;i<points.length;i+=2) path.lineTo(points[i],points[i+1]);
+    path.closePath();
+  }
+  function compile(id) {
+    if (outlines.has(id)) return outlines.get(id);
+    const hull = new Path2D();
+    hull.rect(-1,-1,1800,1050);
+    const pieces = points => {
+      const clip = new Path2D();
+      polygon(clip, points);
+      return clip;
+    };
+    const legs = suspensions[id].map(spec=>{
+      const {crown,ankleEdge:edge,base:[left,right,bottom]} = spec;
+      const reversed = [];
+      for(let i=edge.length-2;i>=0;i-=2) reversed.push(edge[i],edge[i+1]);
+      const sole=[...edge,right,bottom,left,bottom];
+      const shank=[...crown,...reversed];
+      polygon(hull,[...crown,...edge.slice(-2),right,bottom,left,bottom,...edge.slice(0,2)]);
+      return {sole:pieces(sole),shank:pieces(shank),top:crown.slice(2,-2),bottom:edge.slice(2,-2)};
+    });
+    const blocks = id==='vb_boss_counterweight' ? carriage.map(points=>{
+      polygon(hull,points);
+      return pieces(points);
+    }) : [];
+    const masks = {hull,legs,blocks};
+    outlines.set(id,masks);
+    return masks;
+  }
+  // Body translation comes from the game. A sole in contact cancels exactly
+  // that displacement until its own swing. Both diagonals overlap by 6%.
+  function stride(group, cycles, settle, h) {
+    const stance = .56, half = (1-stance)/2;
+    const f = cycles + stance/2 + group*.5, u = f-Math.floor(f);
+    const first = group && Math.abs(cycles)<half;
+    const swing = first ? Math.abs(cycles)/half : max(0,(u-stance)/(1-stance));
+    const progress = smooth(swing);
+    const dx = .16*h*(first ? Math.sign(cycles)*.5*progress-cycles : stance/2-u+progress);
+    const home = smooth(clamp(2*settle-(u>=.5?0:1)));
+    const lift = .032*h*sin(PI*swing)**2*(1-home)+min(15,Math.abs(dx))*4*home*(1-home);
+    return {x:dx*(1-home),y:-lift,planted:lift<1e-8};
+  }
+  function layout(p,bounds) {
+    const s = signals(p);
+    const walking = !p.dead && !p.still && Number.isFinite(p.walk);
+    // Standalone poses without a transition clock brace for pressure changes.
+    const settle = walking ? p.settle ?? (s.load || s.purge ? 1 : 0) : 1;
+    const cycle = s.gait/turn;
+    const weight = walking ? (1-settle)*sin(s.gait)**2 : 0;
+    const h = bounds.h;
+    // The short jack under the carriage has a third of the spring travel.
+    const springs = p.id === 'vb_boss_counterweight' ? .32 : p.id === 'vb_boss_spanbreaker' ? .64 : 1;
+    const sink = p.still || p.dead ? 0 : h*springs*(.021*s.load + .006*s.purge +
+      .007*weight + .002*(1-cos(.048*s.frame)) + .009*(p.kick || 0));
+    const pads=[stride(0,cycle,settle,h),stride(1,cycle,settle,h)];
+    const legs = suspensions[p.id].map(spec=>{
+      const [x,y]=spec.hip, [a,b]=spec.ankle;
+      const length=hypot(a-x,b-y), angle=atan2(b-y,a-x);
+      // The short rear jacks have less clearance under the chassis.
+      const stridePad=pads[spec.group];
+      const pad={...stridePad,y:max(-.17*length,stridePad.y)};
+      const dx=a+pad.x-x, dy=b+pad.y-y-sink;
+      const yaw=atan2(dy,dx)-angle;
+      return {x,y:y+sink,a:a+pad.x,b:b+pad.y,pad,angle,yaw,
+        extension:hypot(dx,dy)-length,cut:length*spec.split,gauge:spec.gauge};
+    });
+    s.sink=sink;
+    s.legs=legs;
+    s.step=(1-settle)*sin(s.gait);
+    s.slide=-33*s.load + 10*s.purge + 5*sin(s.gait)*(1-settle) + 2*s.idle;
+    s.grip=s.load-.13*s.purge+.044*s.idle;
+    return s;
+  }
+
+  // Map a detail on a sliding link to the moving image, in hull coordinates.
+  function follow(s,index,x,y) {
+    const link=s.legs?.[index];
+    if(!link)return {x,y,yaw:0};
+    const {angle,yaw,cut,extension}=link;
+    const dx=x-link.x,dy=y-link.y+s.sink;
+    const shift=dx*cos(angle)+dy*sin(angle)>cut ? extension : 0;
+    return {x:link.x+dx*cos(yaw)-dy*sin(yaw)+shift*cos(angle+yaw),
+      y:link.y-s.sink+dx*sin(yaw)+dy*cos(yaw)+shift*sin(angle+yaw),yaw};
+  }
+  function clipped(c,image,bounds,path) {
+    c.save();
+    c.clip(path,'evenodd');
+    const {x,y,w,h}=bounds;
+    c.drawImage(image,x,y,w,h,x,y,w,h);
+    c.restore();
+  }
+
+  // Back the mating surfaces with dark steel. The narrow ring follows both
+  // edge contours at the actual joint, never a copy of the source image.
+  function seal(c, edge, x, y, angle, dx=0, dy=0) {
+    const a=cos(angle), b=sin(angle);
+    c.beginPath();
+    c.moveTo(edge[0]+dx,edge[1]+dy);
+    for(let i=2;i<edge.length;i+=2)c.lineTo(edge[i]+dx,edge[i+1]+dy);
+    for(let i=edge.length-2;i>=0;i-=2){
+      const u=edge[i]-x, v=edge[i+1]-y;
+      c.lineTo(x+a*u-b*v+dx,y+b*u+a*v+dy);
+    }
+    c.closePath();
+    c.fillStyle='#252327';
+    c.fill();
+    c.lineJoin='round';
+    c.lineWidth=2;
+    c.strokeStyle=iron;
+    c.stroke();
+  }
+  const pivots=[
+    [1133,304,.117,[1240,256,1238,257,1191,286,1159,270,1121,246,1109,203,1078,191]],
+    [1229,371,-.16,[1175,405,1175,353,1205,331,1247,343,1263,352,1325,343]],
+    [190,665,-.082,[84,665,148,661,194,679,195,697]],
+    [318,616,.074,[255,787,272,779,299,759,276,700,269,636,285,593,329,580,346,596]]
+  ];
+  function gripPin(s,index,x,y) {
+    const [a,b,travel]=pivots[index];
+    const angle=(s.grip || 0)*travel;
+    return [a+(x-a)*cos(angle)-(y-b)*sin(angle),b+(x-a)*sin(angle)+(y-b)*cos(angle)];
+  }
+
+  function suspension(c,image,bounds,masks,leg,sink) {
+    const {x,y,angle,yaw,cut,extension,gauge,pad}=leg;
+    c.save();
+    c.translate(x,y);
+    c.rotate(angle+yaw);
+    // Chrome is visible only in extension. During compression the lower
+    // tube disappears into its sleeve, keeping the support plate level.
+    if(extension>0){
+      const [edge,end]=gauge, width=end-edge;
+      c.fillStyle=iron;
+      c.fillRect(cut-2,edge,extension+4,width);
+      // Keep the extension in the shadow of the fixed sleeve.
+      c.fillStyle=metal(c,edge,width);
+      c.fillRect(cut-1,edge+width*.10,extension+2,width*.8);
+      c.fillStyle='#25232988';
+      c.fillRect(cut-1,edge+width*.10,extension+2,width*.8);
+      c.fillStyle='#19191ccc';
+      c.fillRect(cut-1,edge+width*.55,extension+2,width*.09);
+    }
+    for (const lower of [false,true]) {
+      c.save();
+      c.beginPath();
+      c.rect(lower ? cut+max(0,extension)-1 : cut-1024, -512,1024,1024);
+      c.clip();
+      if(lower)c.translate(extension,0);
+      c.rotate(-angle);
+      c.translate(-x,sink-y);
+      clipped(c,image,bounds,masks.shank);
+      c.restore();
+    }
+    c.restore();
+    c.save();
+    c.translate(pad.x,pad.y);
+    clipped(c,image,bounds,masks.sole);
+    c.restore();
+  }
+
+  function carriageParts(c,image,bounds,masks,s) {
+    // Both pairs of jaws and the carriage were excluded from the fixed hull.
+    for(const x of [492,541]){
+      line(c,x,564,x,718,14,iron);
+      line(c,x,564,x,718,7,'#6f685c');
+      line(c,x-1,564,x-1,718,2,'#b3a68f');
+    }
+    c.save();
+    c.translate(0,s.slide);
+    clipped(c,image,bounds,masks[0]);
+    c.restore();
+    pivots.forEach(([x,y,a],i)=>{
+      c.save();
+      c.translate(x,y);
+      c.rotate(a*s.grip);
+      c.translate(-x,-y);
+      clipped(c,image,bounds,masks[i+1]);
+      c.restore();
+    });
+  }
+
+  function articulated(c,image,bounds,p,render) {
+    const s=layout(p,bounds), masks=compile(p.id);
+    c.save();
+    c.scale(p.width/bounds.w,p.height/bounds.h);
+    c.translate(-bounds.x,-bounds.y);
+    const specs=suspensions[p.id];
+    s.legs.forEach(({yaw,pad},i)=>{
+      const {hip,ankle}=specs[i];
+      seal(c,masks.legs[i].top,...hip,yaw,0,s.sink);
+      seal(c,masks.legs[i].bottom,...ankle,yaw,pad.x,pad.y);
+    });
+    c.save();
+    c.translate(0,s.sink);
+    if(masks.blocks.length) {
+      for(const [x,y,a,seam] of pivots)seal(c,seam,x,y,a*s.grip);
+      // Fixed side of the traveller, behind its moving guide shoes.
+      c.fillStyle=iron;
+      c.fillRect(535,550,32,187);
+    }
+    clipped(c,image,bounds,masks.hull);
+    if(masks.blocks.length)carriageParts(c,image,bounds,masks.blocks,s);
+    c.restore();
+    s.legs.forEach((leg,i)=>suspension(c,image,bounds,masks.legs[i],leg,s.sink));
+    c.translate(0,s.sink);
+    render(c,s);
+    c.restore();
+  }
+
   const mechanisms = {
     vb_boss_umbra_r1: umbra,
     vb_boss_cinder_pump: cinder,
@@ -335,8 +629,13 @@
   };
   function draw(ctx, image, bounds, pose) {
     const { x, y, w, h } = bounds;
-    ctx.drawImage(image, x, y, w, h, 0, 0, pose.width, pose.height);
     const render = mechanisms[pose.id];
+    // Browsers without path masks retain the original one-image renderer.
+    if (render && typeof Path2D==='function' && !pose.still && !pose.dead) {
+      articulated(ctx,image,bounds,pose,render);
+      return;
+    }
+    ctx.drawImage(image, x, y, w, h, 0, 0, pose.width, pose.height);
     if (!render) return;
     ctx.save();
     ctx.scale(pose.width / w, pose.height / h);
@@ -345,5 +644,5 @@
     ctx.restore();
   }
 
-  root.VeilbreakIndustrial = Object.freeze({ draw });
+  root.VeilbreakIndustrial = Object.freeze({ draw, layout });
 })(globalThis);

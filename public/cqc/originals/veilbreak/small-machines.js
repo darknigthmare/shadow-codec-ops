@@ -1,51 +1,131 @@
-/* Eight VEILBREAK utility machines. All pivots, apertures and part windows
- * are in original PNG pixels, before the alpha trim. Only the caller sets
- * perspective, facing, lift, scale, support origin and screen position. */
+/* Eight VEILBREAK machines, one native PNG each. The outer renderer owns
+ * orientation, combat size and floor. Shapes below are in the uncropped PNG.
+ * Every independent cut is removed from the base before being drawn again.
+ * No pixel reads, secondary canvas or image mutation on the render path. */
 (function(root){
   'use strict';
   const tau=Math.PI*2;
-  // Leg windows [left,top,right,bottom, hingeX, ankleX,ankleY, cycleOffset].
-  // The foot is a separate, level rigid plate. Diagonal pairs alternate on
-  // the crawler. The three-legged hulls always keep two supports planted.
+  const {sin,cos,hypot,atan2}=Math;
+
+  // Separate silhouettes, ordered rear to front. The top part turns about
+  // the original bearing. Everything below the ankle cut travels level.
+  function leg(x,y,ankle,sole,phase,points,seat,opening){
+    return {x,y,ankle,sole,phase,cut:part(points),seat:seat&&part(seat),opening:opening&&part(opening)};
+  }
+  function part(points){
+    const xs=points.filter((_,i)=>!(i%2)),ys=points.filter((_,i)=>i%2);
+    const x=Math.min(...xs),y=Math.min(...ys);
+    return {points,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
+  }
+
   const rigs={
     vb_enemy_tripod_tug:{
       eye:[1143,294,19],
-      legs:[[495,621,730,822,614,591,748,0],
-            [18,683,308,976,185,151,861,1/3],
-            [977,669,1351,1006,1095,1175,877,2/3]]
+      legs:[
+        leg(633,572,598,724,0,[479,655,543,590,588,519,624,543,688,551,722,564,744,615,727,827,494,828],
+          [584,515,711,530,687,581,648,595,593,569]),
+        leg(370,530,154,845,1/3,[26,693,243,430,327,437,395,454,422,503,420,553,400,579,
+          361,606,338,647,294,674,245,773,281,859,309,969,23,976]),
+        leg(971,558,1173,846,2/3,[913,509,942,477,1047,468,1132,480,1272,687,1345,1000,1063,1000,
+          1061,852,1002,753,971,664,954,622,930,606])
+      ]
     },
     vb_enemy_ceiling_crawler:{
       eye:[1085,444,28],
-      legs:[[410,591,610,727,533,514,651,.5],
-            [1285,618,1511,811,1365,1406,716,0],
-            [14,588,237,775,138,130,663,0],
-            [610,615,863,907,756,725,776,.5]]
+      legs:[
+        leg(548,577,513,651,.5,[434,596,479,552,514,559,611,568,596,632,605,733,422,733]),
+        leg(1278,550,1405,718,0,[1243,539,1260,519,1287,506,1294,481,1398,485,1510,660,1509,812,
+          1303,812,1292,640,1259,590,1242,565],
+          [1234,522,1283,497,1301,498,1312,555,1276,583,1236,575],
+          [1243,469,1543,461,1543,926,1140,926,1140,593,1243,573]),
+        leg(292,490,132,681,0,[26,592,173,414,222,412,287,418,308,434,335,482,333,503,314,528,276,552,
+          213,591,186,654,240,775,30,775],
+          [282,463,341,476,344,548,291,554,263,540]),
+        leg(884,545,720,787,.5,[616,746,690,582,757,493,786,485,816,462,861,460,887,476,
+          919,532,913,573,869,593,829,688,844,907,607,907],
+          [730,485,853,453,913,471,925,568,828,598,760,565,726,564])
+      ]
     },
     vb_enemy_countermine_beetle:{
-      eye:[1018,214,21], head:[787,38,306,235,925,266],
-      legs:[[1174,746,1440,926,1277,1329,818,0],
-            [29,743,250,939,142,146,818,1/3],
-            [517,746,812,992,631,624,833,2/3]]
+      eye:[1018,214,21],
+      head:part([772,34,1097,34,1095,258,991,271,860,271,801,254,777,228]),
+      pivot:[925,266],
+      legs:[
+        leg(1231,681,1323,841,0,[1167,674,1224,669,1243,662,1262,642,1273,635,1335,663,
+          1389,720,1431,922,1217,922,1218,786,1162,733],
+          [1150,651,1264,635,1266,705,1210,734,1150,696],
+          [1110,678,1224,669,1243,662,1262,642,1273,635,1435,626,1540,953,1110,956]),
+        leg(264,677,137,840,1/3,[36,728,158,570,224,569,280,588,304,629,303,682,290,712,
+          215,799,219,939,35,939]),
+        leg(760,661,622,871,2/3,[538,751,567,743,599,679,633,629,662,597,697,593,749,598,774,617,
+          783,655,777,693,752,718,692,795,716,863,758,989,541,989],
+          [570,596,791,563,795,689,731,725,700,721,669,707,573,706])
+      ]
     },
     vb_enemy_hover_lens:{
       eye:[1201,537,27],
-      // Centre and projected radii of the two openings inside the fixed rims.
-      fans:[[431,177,319,73,461,190,77,47],[1417,234,244,51,1446,243,61,36]]
+      ducts:[
+        {pin:[1367,352],shell:part([1099,261,1112,131,1739,135,1739,461,1405,455,
+          1297,465,1297,393,1289,378,1246,352,1180,299,1117,266]),
+          rim:[1429,238,274,58,.08],hub:[1441,243,68,39]},
+        {pin:[787,431],shell:part([47,68,792,64,775,271,761,306,701,339,761,386,
+          822,387,812,462,729,466,645,435,518,432,291,393,43,342]),
+          rim:[430,175,323,75,.057],hub:[457,189,76,45]}
+      ]
     },
-    vb_enemy_tracked_shield:{eye:[1064,90,18]},
+    vb_enemy_tracked_shield:{
+      eye:[1064,90,18],
+      plate:part([748,284,792,112,828,84,836,5,1291,4,1352,90,1387,451,1449,599,
+        1443,671,1448,742,1391,766,913,906,916,829,889,767,871,680,815,582,784,471]),
+      link:part([814,545,829,528,852,527,872,543,966,695,969,729,953,755,923,765,
+        899,755,881,723,815,582,811,558])
+    },
     vb_enemy_harpoon_drone:{
-      eye:[946,241,20], head:[704,13,326,272,803,278],
-      // Telescoping pads retract for travel, independently of the wheel hubs.
-      pads:[[775,893,183,105,73],[1070,920,206,51,35]],
-      wheels:[[225,808,52,81,138],[613,819,54,83,144]]
+      eye:[946,241,20],
+      head:part([688,187,702,13,1038,14,1031,295,845,286,740,265,723,238,708,212]),
+      pivot:[802,275],
+      pads:[
+        {pin:[826,838],ankle:[870,944],lift:56,
+          cut:part([809,854,825,836,852,836,899,931,925,933,954,946,954,993,774,992,774,925,829,922])},
+        {pin:[1122,827],ankle:[1186,926],lift:50,
+          cut:part([1096,848,1112,825,1134,825,1211,914,1241,917,1263,944,1263,969,1087,968,1097,927,1130,916,1147,916])}
+      ],
+      wheels:[[228,807,51,82,141],[615,824,54,84,151]]
     },
-    vb_enemy_fixed_sentry:{eye:[966,225,19],head:[164,12,1231,575,703,580]},
+    vb_enemy_fixed_sentry:{
+      eye:[966,225,19],pivot:[703,581],
+      head:part([158,12,1394,11,1396,467,957,462,849,579,710,587,531,591,385,588,177,477]),
+      carrier:part([171,143,332,147,401,153,444,167,469,188,472,227,460,327,
+        437,373,418,447,418,472,397,471,170,462])
+    },
     vb_enemy_courier_scanner:{
       eye:[945,76,15],
-      wheels:[[274,847,48,72,131],[887,875,54,79,141]]
+      arch:part([624,0,1129,0,1127,164,992,162,923,136,795,120,626,124]),
+      slides:[
+        part([740,158,771,158,771,230,740,230]),
+        part([1069,192,1104,192,1104,257,1069,257])
+      ],
+      wheels:[[276,845,49,72,131],[888,875,55,80,147]]
     }
   };
 
+  function shape(c,cut){
+    const pts=cut.points;
+    c.moveTo(pts[0],pts[1]);
+    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+    c.closePath();
+  }
+  function clip(c,cut){
+    c.beginPath();shape(c,cut);c.clip();
+  }
+  function turn(c,x,y,angle,dx=0,dy=0){
+    c.translate(x+dx,y+dy);c.rotate(angle);c.translate(-x,-y);
+  }
+  function layer(c,image,cut){
+    c.save();clip(c,cut);
+    sample(c,image,cut.x,cut.y,cut.w,cut.h);
+    c.restore();
+  }
   function line(c,x,y,u,v,size,color){
     c.strokeStyle=color;c.lineWidth=size;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
@@ -71,95 +151,204 @@
       for(const a of [offset,offset+Math.PI])arc(c,x,y,r*2,r*2,a-len/2,len,10,signal.color);
     }
   }
-  function leg(c,image,part,cycle,support,strength,stride,load){
-    const [left,top,right,bottom,hinge,ankle,y,offset]=part;
-    const t=((cycle+offset)%1+1)%1;
+
+  // In the contact interval the pad's local x exactly subtracts signed
+  // chassis displacement. The return is eased with zero slip at both ends.
+  function step(leg,distance,stride,support,travel,load){
+    const t=((distance/stride+leg.phase)%1+1)%1;
     const swing=Math.max(0,(t-support)/(1-support));
-    // Ground travel cancels hull displacement exactly. Swing returns the foot
-    // above the floor, then the original horizontal plate takes the load.
-    const delta=stride*strength*(support*.5-t+swing*swing*(3-2*swing));
-    const lift=strength*stride*.208*Math.sin(Math.PI*swing)**2;
-    const x=ankle+delta, height=y-lift, w=right-left;
-    const angle=Math.atan2(ankle-hinge,y-top)-Math.atan2(x-hinge,height-top)+load*.72;
-    const length=Math.hypot(x-hinge,height-top);
-    const radius=Math.min(34,w*.14);
-    // The upper socket stays with the hull. The rigid sleeve turns about it
-    // while the polished inner rod slides through, ending at the ankle.
-    c.save();c.translate(hinge,top);c.rotate(-Math.atan2(x-hinge,height-top));
-    // The compressed shoe support remains under the panel while bracing.
-    if(load)line(c,0,0,0,length*.7,radius*(1.9+Math.abs(load)*.5),'#37352e');
-    line(c,0,0,0,length,1.96*radius,'#1b1b19');
-    line(c,0,0,0,length,1.53*radius,'#52483d');
-    line(c,-radius*.25,0,-radius*.25,length,.45*radius,'#b2a68e');
-    const sleeve=Math.min(length*.9,(.78+load*.1)*Math.hypot(ankle-hinge,y-top));
-    c.beginPath();c.moveTo(-radius*1.52,-14);c.lineTo(radius*1.52,-14);
-    c.lineTo(radius,sleeve);c.lineTo(-radius,sleeve);c.closePath();c.clip();
-    c.rotate(Math.atan2(ankle-hinge,y-top));c.translate(-hinge,-top);
-    sample(c,image,left,top-18,w,y-top+18);
-    c.restore();
-    c.save();c.translate(delta,-lift);
-    sample(c,image,left,y,w,bottom-y);
-    c.restore();
-    // Two collars cover the variable overlap between the sleeve and its rod.
-    for(const [a,b] of [[hinge,top],[x,height]]){
-      oval(c,a,b,radius,radius,'#191e20');
-      oval(c,a,b,radius*.79,radius*.83,'#58554b');
-      arc(c,a,b,radius*.72,radius*.72,3.55+angle,1.65,7,'#c7b999');
-      oval(c,a,b,radius*.36,radius*.39,'#34302b');
-      line(c,a-9*Math.cos(angle),b-9*Math.sin(angle),a+9*Math.cos(angle),b+9*Math.sin(angle),4,'#c5b495');
-    }
+    const dx=stride*travel*(support*.5-t+swing*swing*(3-2*swing));
+    const dy=-stride*travel*.208*sin(Math.PI*swing)**2;
+    const sag=load*7+dy*.2;
+    const a=leg.ankle-leg.x,b=leg.sole-leg.y;
+    const angle=atan2(a,b)-atan2(a+dx,b+dy-sag);
+    return {dx,dy,sag,angle};
   }
-  function fan(c,image,part,spin){
-    const [x,y,w,h,hx,hy,hw,hh]=part;
+  // The actual painted strut stays rigid, including its knee housing. A short
+  // sliding piston behind it takes up the difference in the ankle distance.
+  function strut(c,image,leg,motion){
+    const {x,y,ankle,sole,cut}=leg,{dx,dy,sag,angle}=motion;
+    const u=ankle+dx,v=sole+dy;
+    const a=u-x,b=v-y-sag,d=hypot(a,b);
+    const radius=Math.min(43,hypot(ankle-x,sole-y)*.17);
+    const sleeve=Math.min(d*.75,hypot(ankle-x,sole-y)*.68);
+    // Behind the crown is a dark bearing seat, partly occluded in the PNG.
+    c.save();clip(c,cut);
+    if(leg.seat){
+      c.beginPath();shape(c,leg.seat);c.fillStyle='#242320';c.fill();
+    }
+    oval(c,x,y,radius,radius*1.06,'#292725');
+    c.restore();
+    c.save();c.translate(x,y+sag);c.rotate(-atan2(a,b));
+    line(c,0,sleeve,0,d,radius*1.65,'#191a1c');
+    line(c,0,sleeve,0,d,radius*1.33,'#564c40');
+    line(c,-radius*.19,sleeve,-radius*.19,d,radius*.52,'#b3a68e');
+    line(c,-radius*.22,sleeve,-radius*.22,d,radius*.16,'#e1d6be');
+    c.restore();
+    // The upper plate disappears into its socket on compression. No part of
+    // the translated shoe is re-sampled in the rotating layer.
     c.save();
-    c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.clip();
-    oval(c,x,y,w,h,'#10141670');
-    line(c,x-w,y+13,hx,hy,18,'#342f28');
-    line(c,hx,hy,x+w*.25,y+h,20,'#433b31');
-    c.save();c.translate(x,y);c.scale(1,h/w);c.rotate(spin);
+    c.beginPath();c.rect(-250,-200,2400,v+216);c.clip();
+    if(leg.opening)clip(c,leg.opening);
+    turn(c,x,y,angle,0,sag);
+    clip(c,cut);
+    sample(c,image,cut.x,cut.y,cut.w,sole-cut.y);
+    c.restore();
+    c.save();c.translate(dx,dy);
+    sample(c,image,cut.x,sole,cut.w,cut.y+cut.h-sole);
+    c.restore();
+  }
+
+  // The housings rock around separate mounts. Only the blades are projected
+  // into the local plane of the opening. The native hubs rotate with neither.
+  function duct(c,image,pod,rock,spin){
+    const [x,y,w,h,rake]=pod.rim,[hx,hy,hw,hh]=pod.hub;
+    c.save();turn(c,...pod.pin,rock);
+    clip(c,pod.shell);
+    c.save();
+    c.beginPath();c.ellipse(x,y,w,h,rake,0,tau);c.clip();
+    c.save();turn(c,x,y,rake);oval(c,x,y-35,w*1.3,h*.95,'#2b251e');c.restore();
+    line(c,x-w,y+8,hx,hy,16,'#312c26');
+    line(c,hx,hy,x+w*.24,y+h,19,'#433b31');
+    c.save();c.translate(hx,hy);c.rotate(rake);c.scale(1,h/w);c.rotate(spin);
     for(let i=0;i<5;i++){
       c.rotate(tau/5);
-      c.fillStyle='#302f2bdd';c.beginPath();c.moveTo(19,-26);
-      c.lineTo(w-24,-85);c.lineTo(w,8);c.lineTo(32,32);c.fill();
-      line(c,45,-27,w-30,-81,14,'#beae91c2');
+      c.fillStyle='#35312e';c.beginPath();c.moveTo(19,-26);
+      c.lineTo(w-28,-118);c.lineTo(w,15);c.lineTo(32,35);c.fill();
+      line(c,45,-31,w-30,-112,7,'#776e62');
     }
+    c.restore();c.restore();
+    c.beginPath();
+    c.rect(pod.shell.x,pod.shell.y,pod.shell.w,pod.shell.h);
+    c.moveTo(x+w*cos(rake),y+w*sin(rake));
+    c.ellipse(x,y,w,h,rake,0,tau);
+    c.moveTo(hx+hw,hy);c.ellipse(hx,hy,hw,hh,0,0,tau);
+    c.clip('evenodd');
+    sample(c,image,pod.shell.x,pod.shell.y,pod.shell.w,pod.shell.h);
     c.restore();
-    c.beginPath();c.ellipse(hx,hy,hw,hh,0,0,tau);c.clip();
-    sample(c,image,hx-hw,hy-hh,hw*2,hh*2);c.restore();
   }
+
+  // Both pad carriers retract along the original inclined slide. The upper
+  // socket hides the extra length while the tread below stays horizontal.
+  function stabiliser(c,image,pad,travel){
+    const [x,y]=pad.pin,[u,v]=pad.ankle;
+    const dy=-travel*pad.lift,dx=dy*(u-x)/(v-y);
+    if(x>1000){
+      c.save();clip(c,pad.cut);
+      oval(c,1132,807,118,134,'#201e1c');
+      arc(c,1132,807,96,123,.41,1.8,14,'#2c2823');
+      c.restore();
+    }
+    c.save();
+    c.beginPath();c.rect(x-92,y,237,182);c.clip();
+    c.translate(dx,dy);layer(c,image,pad.cut);
+    c.restore();
+  }
+
+  // Two independent sliders inside the gantry. The lens pixels, not just
+  // the light between them, travel along the fixed guide grooves.
+  function gantry(c,image,rig,p,signal,stroke,scan){
+    c.save();c.translate(0,stroke);layer(c,image,rig.arch);
+    lamps(c,p,signal,...rig.eye);c.restore();
+    for(const slide of rig.slides){
+      const {x,y,w,h}=slide;
+      c.fillStyle='#241f1b';
+      c.fillRect(x-2,y-2,w+4,h+5);
+      line(c,x+w*.4,y+12,x+w*.4,y+h,6,'#6b4c29');
+      c.save();c.translate(0,scan+stroke);
+      layer(c,image,slide);
+      c.restore();
+    }
+    const y=scan+stroke;
+    line(c,754,192+y,1084,224+y,10,signal.color+(p.guard||p.windup?'cf':'a6'));
+    lamps(c,p,signal,748,193+y,12);
+    lamps(c,p,signal,1079,224+y,12);
+  }
+
+  // The moving front panel rides the end of the visible short rocker.
+  // Compute its translation from the same pin arc, then pitch about that pin.
+  function shield(c,image,rig,p,signal,rock,pitch){
+    const x=837,y=563,u=920,v=721;
+    const dx=(u-x)*(cos(rock)-1)-(v-y)*sin(rock);
+    const dy=(u-x)*sin(rock)+(v-y)*(cos(rock)-1);
+    // Reveal the dark stationary frame where the front plate uncovers it.
+    c.save();clip(c,rig.plate);
+    c.fillStyle='#282624';c.fillRect(735,252,205,345);
+    c.fillStyle='#1b1b19';c.fillRect(763,515,242,179);
+    c.beginPath();c.moveTo(890,641);c.lineTo(1407,641);c.lineTo(1407,760);
+    c.lineTo(916,891);c.closePath();c.fill();
+    c.restore();
+    c.save();turn(c,u,v,pitch,dx,dy);
+    clip(c,rig.plate);
+    c.beginPath();shape(c,rig.link);c.fillStyle='#332f29';c.fill();
+    c.beginPath();c.rect(730,0,757,915);shape(c,rig.link);c.clip('evenodd');
+    sample(c,image,rig.plate.x,rig.plate.y,rig.plate.w,rig.plate.h);
+    lamps(c,p,signal,...rig.eye);
+    lamps(c,p,signal,1193,83,15);
+    c.restore();
+    c.save();turn(c,x,y,rock);
+    layer(c,image,rig.link);
+    c.restore();
+  }
+
+  function housing(c,image,rig,p,signal,tilt,load){
+    const [x,y]=rig.pivot;
+    if(rig.carrier)oval(c,x,y,161,29,'#282521');
+    else oval(c,x,y-1,52,15,'#2f2b27');
+    c.save();turn(c,x,y,tilt);
+    clip(c,rig.head);
+    if(rig.carrier){
+      // The rear case rides its own damped runner inside the moving housing.
+      c.fillStyle='#242324';c.fillRect(381,189,90,261);
+      c.save();c.translate(-load*13,-load*18);
+      layer(c,image,rig.carrier);
+      c.restore();
+      c.beginPath();c.rect(149,0,1280,627);shape(c,rig.carrier);c.clip('evenodd');
+    }
+    sample(c,image,rig.head.x,rig.head.y,rig.head.w,rig.head.h);
+    lamps(c,p,signal,...rig.eye);
+    c.restore();
+  }
+
+  // The wheel centre is recessed behind an oval rim. Carry the visible
+  // polished studs on the same ellipse rather than skewing the tyre bitmap.
   function wheel(c,part,distance){
     const [x,y,w,h,radius]=part;
-    // Signed displacement, so reversing or braking does not reset a wheel.
-    const turn=distance/radius;
-    for(let i=0;i<3;i++){
-      const a=turn+i*tau/3;
-      arc(c,x,y,w,h,a,.93,13,'#cabb92ac');
-      line(c,x+Math.cos(a)*w*.55,y+Math.sin(a)*h*.55,
-        x+Math.cos(a)*w,y+Math.sin(a)*h,12,'#272621');
+    const spin=distance/radius;
+    for(let i=0;i<6;i++){
+      const a=spin+i*tau/6;
+      const u=x+cos(a)*w*.73,v=y+sin(a)*h*.73;
+      oval(c,u,v,6,9,'#292822');
+      oval(c,u-1,v-1,4,6,'#ad9d79');
     }
-    // Sidewall marks keep their perspective around the nearer axle.
     for(let i=0;i<8;i++){
-      const a=turn+i*tau/8;
+      const a=spin+i*tau/8;
       arc(c,x,y,w*1.56,h*1.52,a,.16,10,'#b3a68e85');
     }
   }
-  function track(c,distance,brace){
-    const offset=((distance%49)+49)%49;
-    for(let t=offset;t<630;t+=49){
-      const x=113+t,y=585+t*.198;
-      line(c,x,y,x-28,y+11,8,'#dbc79fa3');
-      const u=748-t,v=1008-t*.202;
-      line(c,u,v-21,u-2,v,7,'#cebd988e');
+
+  // The visible straight runs roll in opposite directions, with the
+  // bottom run cancelling actual chassis travel. Preserve both native slopes.
+  const belts=[
+    {cut:part([157,593,654,692,653,709,154,611]),pitch:49,slope:.198,sign:1},
+    {cut:part([158,870,650,972,650,996,158,894]),pitch:47,slope:.207,sign:-1}
+  ];
+  function track(c,image,distance){
+    for(const {cut,pitch,slope,sign} of belts){
+      const offset=sign*distance;
+      const dx=offset-pitch*Math.round(offset/pitch);
+      c.save();clip(c,cut);c.translate(dx,dx*slope);
+      sample(c,image,cut.x-32,cut.y-10,cut.w+64,cut.h+20);
+      c.restore();
     }
     for(const [x,y,r] of [[135,729,82],[252,821,49],[515,874,57],[700,855,105]]){
       const a=distance/(r+22);
-      // The centre of each wheel sits behind the original suspension plate.
       arc(c,x,y,r*.79,r,.44,2.4,11,'#181917');
       const b=((a%1.12)+1.12)%1.12;
       for(let t=.48+b;t<2.66;t+=1.12)arc(c,x,y,r*.79,r,t,.29,10,'#ceb998b3');
     }
-    arc(c,920,723,30,32,1.85+brace,2.5,12,'#c8af85');
   }
+
   function draw(c,image,b,p){
     const rig=rigs[p.id],sx=p.width/b.w,sy=p.height/b.h;
     const active=!(p.still||p.dead);
@@ -168,64 +357,64 @@
     const frame=active?p.frame:0;
     const distance=active?(p.distance==null?(p.walk||0)*p.direction*b.h*.8/tau:p.distance/sy):0;
     const brace=p.brace??Number(p.guard),kick=p.kick??Number(p.hit);
-    const effort=active ? p.windup*.6+(p.strike ? .6+.4*Math.sin(Math.PI*p.strike) : 0)
+    const effort=active ? p.windup*.6+(p.strike ? .6+.4*sin(Math.PI*p.strike) : 0)
       +(p.recover ? .6*(1-p.recover) : 0) : 0;
-    const load=active?brace-kick:0;
-    const articulate=rig.legs&&(travel||load);
+    const load=active?brace-kick+.38*effort:0;
     const signal={
       color:p.hit?'#ff7754':p.guard?'#79eeff':p.strike?'#fff5b0':p.windup?'#ff9b3b':'#ffc060',
-      level:p.hit||p.guard?1.38:p.still?1:1+.105*Math.sin(frame*.09)+effort*.52
+      level:p.hit||p.guard?1.38:p.still?1:1+.105*sin(frame*.09)+effort*.52
     };
-    const tilt=active?(.03*Math.sin(frame*.043)+brace*.105-kick*.115-effort*.073):0;
-    const head=rig.head&&tilt!==0;
-    // Cut each moving window out *before* presenting its native pixels in the
-    // new location. Nothing is cleared on the shared stage or copied to disk.
+    const tilt=active?(.03*sin(frame*.043)+brace*.105-kick*.115-effort*.073):0;
+    const articulate=rig.legs&&(travel||load);
+    // Construct one path in native pixels. Canvas retains it across restore,
+    // allowing the base to keep the battle adapter's exact crop and scale.
     c.save();
-    c.beginPath();c.rect(-8,-8,p.width+16,p.height+16);
-    function mask(x,y,w,h){c.rect((x-b.x)*sx,(y-b.y)*sy,w*sx,h*sy);}
-    if(head)mask(...rig.head);
-    if(articulate)for(const [x,y,u,v] of rig.legs)mask(x,y,u-x,v-y);
-    if(travel&&rig.pads)for(const part of rig.pads)mask(...part);
-    if(active&&rig.fans)for(const [x,y,w,h] of rig.fans){
-      c.moveTo((x+w-b.x)*sx,(y-b.y)*sy);
-      c.ellipse((x-b.x)*sx,(y-b.y)*sy,w*sx,h*sy,0,0,tau);
+    if(active){
+      c.beginPath();c.rect(-8,-8,p.width+16,p.height+16);
+      c.save();c.scale(sx,sy);c.translate(-b.x,-b.y);
+      if(articulate)for(const leg of rig.legs)shape(c,leg.cut);
+      if(rig.head)shape(c,rig.head);
+      if(rig.pads&&travel)for(const pad of rig.pads)shape(c,pad.cut);
+      if(rig.ducts)for(const pod of rig.ducts)shape(c,pod.shell);
+      if(rig.plate){
+        shape(c,rig.plate);
+        for(const belt of belts)shape(c,belt.cut);
+      }
+      if(rig.arch){
+        shape(c,rig.arch);
+        for(const slide of rig.slides)shape(c,slide);
+      }
+      c.restore();c.clip('evenodd');
     }
-    c.clip('evenodd');
     c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
     c.restore();
     c.save();c.scale(sx,sy);c.translate(-b.x,-b.y);c.lineCap='round';
     if(articulate){
       const tripod=rig.legs.length===3;
       const stride=b.h*.8/(tripod?3:2);
-      for(const part of rig.legs)leg(c,image,part,distance/stride,tripod?2/3:.5,travel,stride,load);
+      for(const leg of rig.legs)strut(c,image,leg,step(leg,distance,stride,tripod?2/3:.5,travel,load));
     }
-    if(rig.fans&&active){
-      fan(c,image,rig.fans[0],frame*.181+distance*.002+effort);
-      fan(c,image,rig.fans[1],-frame*.191-distance*.002-effort);
+    if(rig.ducts&&active){
+      const bank=.043*sin(frame*.058)+.082*load+.029*sin(distance*.012);
+      c.save();clip(c,rig.ducts[0].shell);
+      line(c,1147,284,1293,363,61,'#403931');
+      line(c,1243,348,1305,418,63,'#302c28');
+      c.restore();
+      duct(c,image,rig.ducts[0],bank,-frame*.191-distance*.002-effort);
+      duct(c,image,rig.ducts[1],-bank,frame*.181+distance*.002+effort);
     }
-    if(rig.pads&&travel)for(const [x,y,w,h,range] of rig.pads){
-      const dy=Math.round(range*travel);
-      c.drawImage(image,x,y,w,h,x,y-dy,w,h);
-    }
+    if(rig.pads&&travel)for(const pad of rig.pads)stabiliser(c,image,pad,travel);
     if(rig.wheels&&active)for(const part of rig.wheels)wheel(c,part,distance);
-    if(p.id==='vb_enemy_tracked_shield'){
-      if(active)track(c,distance,brace-kick);
-      lamps(c,p,signal,1193,83,15);
-    }
-    if(p.id==='vb_enemy_courier_scanner'&&!p.dead){
-      const y=320+42*Math.sin(frame*.063+effort);
-      line(c,757,y,757,y+24,14,signal.color);
-      line(c,1088,y+9,1088,y+33,14,signal.color);
-      line(c,759,y+12,1086,y+21,7,signal.color+(p.guard||p.windup?'bf':'6f'));
-      lamps(c,p,signal,1088,679,15);
-    }
-    if(head){
-      const [x,y,w,h,u,v]=rig.head;
-      if(p.id==='vb_enemy_fixed_sentry')oval(c,u,v,151,31,'#282521');
-      c.translate(u,v);c.rotate(tilt);c.translate(-u,-v);
-      sample(c,image,x,y,w,h);
-    }
-    lamps(c,p,signal,...rig.eye);
+    if(active&&rig.plate){
+      track(c,image,distance);
+      shield(c,image,rig,p,signal,-.058-.052*load-.026*sin(frame*.046),.042*load+.018*sin(frame*.046));
+    }else if(active&&rig.arch){
+      gantry(c,image,rig,p,signal,14+8*sin(frame*.052)+9*load,56+54*sin(frame*.063+effort));
+    }else if(active&&rig.head){
+      housing(c,image,rig,p,signal,tilt,load+.22*sin(frame*.049));
+    }else lamps(c,p,signal,...rig.eye);
+    if(!active&&rig.plate)lamps(c,p,signal,1193,83,15);
+    if(rig.arch&&!p.dead)lamps(c,p,signal,1088,679,15);
     c.restore();
   }
   root.VeilbreakSmall=Object.freeze({draw});

@@ -11,7 +11,7 @@
     registrations.set('vb_boss_'+name,['VeilbreakTransit',.8]);
   }
   for(const name of ['umbra_r1','cinder_pump','counterweight','spanbreaker']){
-    registrations.set('vb_boss_'+name,['VeilbreakIndustrial',.8]);
+    registrations.set('vb_boss_'+name,['VeilbreakIndustrial',.16]);
   }
   for(const name of ['tripod_tug','ceiling_crawler','hover_lens','tracked_shield','countermine_beetle','harpoon_drone','fixed_sentry','courier_scanner']){
     registrations.set('vb_enemy_'+name,['VeilbreakSmall',.8]);

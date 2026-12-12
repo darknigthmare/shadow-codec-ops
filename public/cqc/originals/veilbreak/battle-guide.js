@@ -93,7 +93,7 @@
       if(kind==='help')return;
       $('guideHint').textContent=kind==='tech'?
         (using==='keys'?'J2 utilise le pavé numérique. ':'')+'Ouvrez une technique pour voir ses temps en images à 60 Hz.'+(config.mode==='training'?' Suivez un geste de J1 au dojo.':''):
-        'Fiches de fin de combat. Aucune commande pendant la manche.';
+        'Choisissez une séquence après victoire. Le choix reste associé à cet agent et à ce joueur.';
       for(const [side,p] of actors.entries()){
         const col=el('section');col.append(el('h3',null,'J'+(side+1)+' / '+p.f.name));
         if(kind==='tech'){
@@ -102,6 +102,9 @@
           }
         }else{
           const opponent=actors[1-side].f,items=p.f.neutralisations||[];
+          if(items.length){
+            col.append(root.VeilbreakFinale.selector(p.f,side));
+          }
           if(!items.length)col.append(el('p','guide-unavailable','Aucune neutralisation attribuée à cette unité.'));
           for(const [i,n] of items.entries()){
             const entry=el('article','guide-ending'),variant=opponent.visual.kind==='machine'?n.machineVariant:n.humanVariant;

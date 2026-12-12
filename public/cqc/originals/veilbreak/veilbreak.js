@@ -227,6 +227,63 @@ function rivalDialogue(fighter){
  }).join('');
  return '<details class="rivalry"><summary>Face à '+escape(peer.name)+'</summary><ol>'+lines+'</ol></details>';
 }
+let gallerySound,galleryPlayer;
+function reviewScene(shot){
+ if(!shot)return;
+ if(!galleryPlayer){
+  gallerySound=window.VeilbreakAudio.create();
+  galleryPlayer=window.VeilbreakFinale.create({
+   assetURL:asset,sound:gallerySound,reduced:()=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return true;
+    try{
+     const s=JSON.parse(localStorage.getItem('cqc-v044-profile'))?.settings||JSON.parse(localStorage.getItem('cqc-v044-shell'));
+     return s?.reducedMotion===true||s?.motion===false;
+    }catch{return false;}
+   }
+  });
+ }
+ gallerySound.unlock();
+ galleryPlayer.play({...shot,preview:true});
+}
+function victoryGallery(agent){
+ const block=$('dossierContent').querySelector('.victory-dossier');
+ if(!block)return;
+ const toggle=block.querySelector('[data-target]');
+ let machine=false;
+ toggle.onclick=()=>{
+  machine=!machine;
+  toggle.setAttribute('aria-pressed',String(machine));
+  toggle.textContent=machine?'Cible · Machine':'Cible · Agent';
+ };
+ const controls=block.querySelector('.victory-settings');
+ controls.prepend(window.VeilbreakFinale.selector(agent,0));
+ for(const [index,n] of agent.neutralisations.entries()){
+  const b=document.createElement('button');
+  b.type='button';b.dataset.plate=String(index);b.textContent=numberOf(index+1)+' / '+n.name;
+  b.setAttribute('aria-label','Aperçu de '+n.name);
+  b.onclick=()=>{
+   const foe=machine?data.bosses.find(f=>f.visual.kind==='machine'):data.fighters.find(f=>f.id!==agent.id);
+   reviewScene(window.VeilbreakFinale.plan(agent,foe,index));
+  };
+  block.append(b);
+ }
+}
+function bindFinalReplay(result,run){
+ const button=$('reviewFinale');
+ button.hidden=true;button.onclick=null;
+ const clip=result?.clip;
+ if(!clip||![0,1].includes(result.winner)||!Number.isInteger(clip.index))return;
+ const {fighterId,reserveId,opponentId,opponentReserveId,duo}=run.config;
+ const pair=(a,b)=>duo?[a,b]:[a];
+ const sides=[pair(fighterId,reserveId),pair(opponentId,opponentReserveId)];
+ if(!sides[result.winner].includes(clip.winner)||!sides[1-result.winner].includes(clip.foe))return;
+ const agent=data.fighters.find(f=>f.id===clip.winner),other=all().find(f=>f.id===clip.foe);
+ const shot=window.VeilbreakFinale.plan(agent,other,clip.index,result.winner);
+ if(!shot)return;
+ button.hidden=false;
+ button.textContent='Revoir · '+shot.action.name;
+ button.onclick=()=>reviewScene(shot);
+}
 function details(id){
  const x=all().find(x=>x.id===id);if(!x)return;const playable=data.fighters.includes(x),stage=data.stages.includes(x);
  const narrative=textOf(x.biography||x.description||x.loreFunction||x.narrativeRole||x.function||x.visualBrief);
@@ -240,7 +297,8 @@ function details(id){
  body+='<p>'+escape(narrative)+'</p>';
  if(playable){
   const ending=endingAvailable(x)?'<button class="outline" data-story="'+escape(id)+'" data-chapter="ending">Lire le dénouement</button>':'';
-  body+='<div class="dossier-actions"><button class="primary" data-select="'+escape(id)+'">Choisir '+escape(x.name)+' →</button><button class="outline" data-story="'+escape(id)+'" data-chapter="intro">Lire son dossier</button>'+ending+'</div>'+rivalDialogue(x);
+  body+='<div class="dossier-actions"><button class="primary" data-select="'+escape(id)+'">Choisir '+escape(x.name)+' →</button><button class="outline" data-story="'+escape(id)+'" data-chapter="intro">Lire son dossier</button>'+ending+'</div>';
+  body+='<div class="victory-dossier"><h3>Neutralisations</h3><div class="victory-settings"><button type="button" data-target aria-pressed="false">Cible · Agent</button></div><p>Choisissez une séquence pour la voir. Le réglage de victoire s’applique à J1.</p></div>'+rivalDialogue(x);
  }
  if(stage)body+=list('Objectif',x.campaignObjective)+list('Lecture du terrain',x.hazardPolicy);
  if(x.counterplay)body+=list('Contre-mesures',x.counterplay);
@@ -249,10 +307,12 @@ function details(id){
  if(resource)body+='<h3>'+escape(resource.name||'Ressource')+'</h3><p>'+escape(resource.description||resource.label||resource.kind)+' · Capacité '+escape(resource.max)+'</p>';
  if(moves)body+='<div class="moves"><h3>Répertoire de combat</h3>'+Object.entries(moves).map(([slot,m])=>'<div class="move"><kbd>'+escape(inputNames[slot]||slot)+'</kbd><div><strong>'+escape(m.name)+'</strong><small>'+escape(m.kind)+' · '+escape(m.damage||0)+' dégâts · '+escape(m.startup)+' / '+escape(m.active)+' / '+escape(m.recovery)+' frames'+(m.cost?' · coût '+m.cost:'')+(m.meter?' · jauge '+m.meter:'')+'</small></div></div>').join('')+'</div>';
  if(x.mechanics)body+=list('Lecture du boss',x.mechanics);
- body+='</div></div>';$('dossierContent').innerHTML=body;$('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
+ body+='</div></div>';$('dossierContent').innerHTML=body;
+ if(playable)victoryGallery(x);
+ $('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
 }
 function showAbout(){
- $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Portraits de sélection, effets de combat et décors à cinq plans de parallaxe.</li><li>Chaque agent a son récit illustré et un échange avec un rival. Son dénouement se débloque à la fin de sa campagne. Les tenues alternatives et neutralisations décrites dans les dossiers ne sont pas toutes animées.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, références conservées dans le suivi du projet. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
+ $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Portraits de sélection, effets de combat et décors à cinq plans de parallaxe.</li><li>Chaque agent a son récit illustré et un échange avec un rival. Son dénouement se débloque à la fin de sa campagne. Les fiches de combat donnent accès aux séquences illustrées de victoire. La pose en combat suit la tenue choisie, les illustrations de dossier montrent la tenue de service.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, références conservées dans le suivi du projet. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
 }
 // Bookmarks are separate from encounter progress and never carry a launch callback.
 const bookmarks=new Map();
@@ -535,11 +595,15 @@ function launch(mode,index=0,extra={}){
  clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(active?.token===token&&!$('battleLoading').hidden){$('battleLoading').querySelector('h2').textContent='Le terrain met du temps à répondre.';}},15000);
 }
 function closeBattle(){
+ clearTimeout(active?.finaleTimer);
  clearTimeout(loadTimer);$('battleFrame').src='about:blank';$('battleOverlay').hidden=true;$('battleLoading').hidden=false;$('battleLoading').querySelector('h2').textContent='Entrée sur le terrain…';document.body.style.overflow='';active=null;$('continueCampaign').focus();
 }
-function onResult(result){
+function onResult(result,showFinale=false){
  if(!active||active.handled||!result||![-1,0,1].includes(result.winner)||!Number.isInteger(result.frames)||result.frames<1)return;
- active.handled=true;const run=active,advanced=acceptResult(save,run,result);resultRun={...run,result,advanced};persist();closeBattle();syncSelection();
+ active.handled=true;const run=active,advanced=acceptResult(save,run,result);resultRun={...run,result,advanced};persist();
+ const reveal=()=>{
+ if(active!==run)return;
+ closeBattle();syncSelection();
  const win=result.winner===0,route=routes[run.mode],done=win&&route&&run.index===route.length-1;
  $('resultKicker').textContent=win?'OBJECTIF ATTEINT':result.winner<0?'CONTACT ROMPU':'REPLI TACTIQUE';
  $('resultTitle').textContent=done?(run.mode==='campaign'?'Le passage est ouvert.':'Les vingt verrous sont tombés.'):win?'Secteur sécurisé.':'Le contrat tient encore.';
@@ -555,6 +619,12 @@ function onResult(result){
  }
  $('resultNext').hidden=!win||!route;$('resultNext').textContent=done?(run.mode==='campaign'?'Lire le dénouement →':'Retour aux cibles →'):'Rencontre suivante →';
  $('resultDialog').showModal();
+ };
+ if(showFinale){
+  run.reveal=reveal;
+  // Recover the result even if the embedded client is suspended or lost.
+  run.finaleTimer=setTimeout(reveal,6000);
+ }else reveal();
 }
 function setup(mode){
  setupMode=mode;$('setupTitle').textContent=mode==='training'?'Terrain d’exercice.':'Préparer le combat.';
@@ -604,7 +674,11 @@ function bind(){
     $('abortLoad').focus();
    }
   }
-  else if(validMessage(e,frame,location.origin,active.token,'vb-result'))onResult(e.data.result);
+  else if(validMessage(e,frame,location.origin,active.token,'vb-result')){
+   if(!active.handled)bindFinalReplay(e.data.result,active);
+   onResult(e.data.result,e.data.finale===true);
+  }
+  else if(validMessage(e,frame,location.origin,active.token,'vb-finale-end'))active.reveal?.();
   else if(validMessage(e,frame,location.origin,active.token,'vb-exit')){
    closeBattle();
    if(e.data.returnTo==='selection'){

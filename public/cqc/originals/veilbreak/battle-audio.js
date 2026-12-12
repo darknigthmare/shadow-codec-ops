@@ -38,17 +38,93 @@
     final:   [tone(165, 165, 545, .31), tone(247, 247, 460, .23, 109), tone(330, 330, 573, .19, 217), tone(660, 660, 428, .11, 217)]
   };
 
-  // Render once per cue, then reuse one mono buffer per score. Local noise
-  // state and pitch variation never consume the simulation's random stream.
-  function render(context, name) {
-    const score = scores[name], rate = Math.min(context.sampleRate, 48000);
+  // The ten calls answer the three-note phrases from "Ressac". Each agent
+  // has three separately scored gestures in catalogue order. Four positions
+  // per visual beat place the secondary sounds. A dot leaves the space open.
+  const signatures = new Map([
+    ['vb_latch', [[62,69,64],2.01,['h.t. b.h. t..s','t.th d..t h.p.','s.ht bt.t m..h']]],
+    ['vb_breakwater', [[57,62,69],1.50,['b..s w.b. h..t','w.tt b.t. w..m','s..b mb.w h.p.']]],
+    ['vb_switchback', [[69,64,69],3.02,['t.st s.bw t..p','s..t w.tb s..h','w.s. th.t p..s']]],
+    ['vb_pale_current', [[74,69,64],4.01,['p..h d.p. h..p','d.pd pt.h p..s','h.dp b..d m..h']]],
+    ['vb_blind_ledger', [[64,62,57],1.99,['s..t w.t. s..p','t.s. s..w t..s','s.tt bt.s w..t']]],
+    ['vb_redline', [[62,64,74],2.99,['d.hh t.b. h..d','t.dd b..h d.t.','h.bd m.bt h..s']]],
+    ['vb_stillwell', [[64,69,62],2.51,['p..s h..p s..h','h.s. p..w t..p','s.p. t.sp h..p']]],
+    ['vb_rookglass', [[69,62,64],4.98,['t..p pt.. d..s','p.ts w..p s..t','d.p. t.tt p..m']]],
+    ['vb_lockstep', [[57,64,62],1.49,['w.w. b..t w..s','w.tt tb.w m..t','b.wt wt.b s..p']]],
+    ['vb_morrow_6', [[74,64,62],3.99,['d..h mb.h p..s','p.dd t.dp s..h','s..p w..d h..p']]]
+  ]);
+  const beats = new Map([['start',0],['contact',1],['release',2]]);
+  const accents = {
+    h: [air(780,4800,301,.21,0,52),air(3900,670,212,.23,74,20)],
+    b: [tone(145,52,301,.26),air(1000,186,225,.28)],
+    w: [tone(248,179,164,.18),tone(378,322,118,.09),air(1850,350,122,.24)],
+    t: [air(6900,1130,78,.32),tone(850,614,67,.096),tone(1340,1180,73,.054,21)],
+    d: [tone(540,980,112,.105),tone(1079,786,159,.072,52),air(4300,710,83,.12)],
+    p: [tone(879,880,346,.092,0,7),tone(1318,1319,287,.057,36,9)],
+    m: [tone(491,480,338,.115),tone(1117,1105,284,.072),air(3810,712,109,.23)],
+    s: [air(225,2100,244,.28,0,48),air(1940,191,195,.24,75,15)]
+  };
+  function finalScore(profile, index, machine, part) {
+    const [notes, colour, patterns] = profile;
+    const note = 440 * 2 ** ((notes[part] - 69) / 12);
+    const side = index===1 ? -1 : 1, high = machine ? 1 : .66;
+    const score = [];
+    function add(p, pan=0) { score.push({...p, pan:pan*side}); }
+    if (part===0) {
+      // Slow intake, closer movement and a held note from the winning agent.
+      add(air(180,2490,918,.31,12,630),-.31);
+      add(tone(62,107,839,.174,21,491));
+      add(tone(note*.492,note*.5,840,.164,0,48),-.12);
+      add(tone(note,note,688,.115,147,36),.17);
+      add(tone(note*colour,note*colour,441,.051*high,389,45),.44);
+      add(machine?air(1940,314,372,.24,538,35):air(640,1710,364,.25,556,127),.30);
+    } else if (part===1) {
+      // Centre the transient. An inharmonic resonance and a rolling low end
+      // distinguish the machinery from the shorter, softer fabric response.
+      add(tone(machine?157:184,machine?43:67,375,.43));
+      add(air(5800,430,121,machine ? .53 : .39),.11);
+      add(tone(note,note,841,.135,69,19),-.17);
+      add(tone(note*colour,note*colour,600,.064,94,12),.37);
+      if (machine) {
+        add(tone(948,919,665,.119,11),-.30);
+        add(tone(2093,2084,455,.067,39),.34);
+        add(tone(147,50,787,.205,264,95));
+        add(air(2110,180,836,.29,273,129),.28);
+      } else {
+        add(air(1170,207,323,.36,42,10),-.25);
+        add(air(316,1690,498,.24,163,142),.41);
+        add(tone(98,69,533,.16,433,44));
+      }
+    } else {
+      // A suspended D/A dyad leaves room for all ten final notes.
+      add(tone(146.83,146.83,972,.17,0,49),-.21);
+      add(tone(220,220,912,.123,65,41),.23);
+      add(tone(note,note,875,.183,111,12));
+      add(tone(note*colour,note*colour,572,.060,143,10),.28);
+      add(tone(note*2.002,note*2,601,.078,346,35),-.38);
+      add(machine?tone(521,124,659,.095,9,16):air(1780,341,735,.25,8,66),.43);
+    }
+    const hits=patterns[index].split(' ')[part];
+    for (let i=0;i<4;i++) {
+      const delay=[0,128,321,538][i] + (part===1 ? i*41 : 0);
+      for (const p of accents[hits[i]] || []) add({...p,delay:p.delay+delay},i*.29-.435);
+    }
+    return score;
+  }
+
+  // Regular effects are mono and panned at playback. A cinematic beat is
+  // rendered as one stereo voice with individual placements for its layers.
+  function render(context, name, sequence) {
+    const score = sequence || scores[name], rate = Math.min(context.sampleRate, sequence?24000:48000);
     const length = Math.ceil(rate * Math.max(...score.map(p => p.ms + p.delay)) / 1000);
-    const buffer = context.createBuffer(1, length, rate), data = buffer.getChannelData(0);
+    const buffer = context.createBuffer(sequence?2:1, length, rate), data = buffer.getChannelData(0);
+    const right = sequence ? buffer.getChannelData(1) : null;
     let seed = 41;
     for (const p of score) {
       const first = Math.floor(rate * p.delay / 1000), count = Math.floor(rate * p.ms / 1000);
       const attack = rate * p.attack / 1000, decay = Math.exp(-5 / (count - attack));
       const glide = (p.end / p.start) ** (1 / count);
+      const l = right ? Math.sqrt((1-p.pan)*.5) : 1, r = right ? Math.sqrt((1+p.pan)*.5) : 0;
       let phase = 0, hz = p.start, level = p.level, low = 0, body = 0;
       for (let i = 0; i < count; i++, hz *= glide) {
         let signal;
@@ -63,10 +139,13 @@
           signal = Math.sin(phase);
         }
         if (i >= attack) level *= decay;
-        data[first + i] += signal * level * Math.min(1, i / attack, (count - i - 1) / 32);
+        const sample = signal * level * Math.min(1, i / attack, (count - i - 1) / 32);
+        data[first + i] += sample*l;
+        if (right) right[first + i] += sample*r;
       }
     }
     for (let i = 0; i < data.length; i++) data[i] = Math.tanh(data[i]);
+    if (right) for (let i=0;i<right.length;i++) right[i]=Math.tanh(right[i]);
     return buffer;
   }
 
@@ -121,6 +200,8 @@
   function create(button) {
     const Context = root.AudioContext || root.webkitAudioContext;
     const bank = new Map(), active = new Set(), recent = new Map();
+    const endingBank = new Map();
+    let endingKey, endingVoice, finalCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase;
     const inAir = new WeakSet(), pending = new Set();
@@ -151,7 +232,7 @@
       syncButton();
     }
     function unlock() {
-      if (!enabled() || root.document.hidden) return;
+      if (disposed || !enabled() || root.document.hidden) return;
       try {
         if (!context) {
           context = new Context({latencyHint: 'interactive'});
@@ -172,16 +253,17 @@
         syncButton();
       }
     }
-    function play(name, x) {
+    function play(name, x, sequence) {
       if (active.size >= MAX_VOICES) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
       const key = name + (pan < 0 ? 'L' : 'R');
       const now = context.currentTime;
       if (now - (recent.get(key) ?? -1) < (name === 'denied' ? .24 : .028)) return;
-      if (!bank.has(name)) bank.set(name, render(context, name));
-      const source = context.createBufferSource(), panner = context.createStereoPanner?.();
-      source.buffer = bank.get(name);
-      if (!['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
+      const pool = sequence ? endingBank : bank;
+      if (!pool.has(name)) pool.set(name, render(context, name, sequence));
+      const source = context.createBufferSource(), panner = sequence ? null : context.createStereoPanner?.();
+      source.buffer = pool.get(name);
+      if (!sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
         source.playbackRate.value = 1 + ((count * 7) % 13 - 6) * .006;
       }
       if (panner) {
@@ -193,14 +275,41 @@
         source.onended = null;
         source.disconnect();
         panner?.disconnect();
+        if (endingVoice === stop) endingVoice = null;
         active.delete(stop);
       }
       function stop() { source.stop(); release(); }
       source.onended = release;
+      // A late animation frame can put two beats very close together. Keep
+      // just the newest one without cancelling unrelated combat effects.
+      if (sequence) endingVoice?.();
       source.start();
+      if (sequence) endingVoice = stop;
       active.add(stop);
-      recent.set(key, now);
+      recent.set(key, sequence ? context.currentTime : now);
       count++;
+      return true;
+    }
+    function finalCue(winnerId,index,againstMachine,beat) {
+      const profile=signatures.get(winnerId), part=beats.get(beat);
+      if (disposed || !enabled() || context?.state!=='running' || root.document.hidden ||
+          !profile || part===undefined || !Number.isInteger(index) || index<0 || index>2 ||
+          typeof againstMachine!=='boolean') return false;
+      try {
+        const key=winnerId+'/'+index+'/'+Number(againstMachine);
+        // Keep only the current ending in the cache (three short stereo
+        // buffers). Its visual controller owns timing, pauses and skipping.
+        if (endingKey!==key) { endingBank.clear(); endingKey=key; }
+        if (play(key+'/'+beat,640,finalScore(profile,index,againstMachine,part))) {
+          finalCount++;
+          return true;
+        }
+      } catch {
+        available=false;
+        silence();
+        syncButton();
+      }
+      return false;
     }
     function tick(state) {
       if (lastState === state && lastFrame === state.frame) return;
@@ -257,12 +366,12 @@
       if (!e.key || e.key === PROFILE || e.key === PREFERENCE) refresh();
     });
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
-    root.addEventListener('pagehide', silence);
+    root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence,
+      tick, silence, unlock, finalCue,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
-        context: context?.state || 'idle', cues: count, active: active.size
+        context: context?.state || 'idle', cues: count, finalCues: finalCount, active: active.size
       })
     });
   }

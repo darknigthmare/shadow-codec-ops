@@ -46,113 +46,22 @@
       c.bezierCurveTo(233,219,240,247,265,261);
       c.lineTo(264,304);
       c.lineTo(214,335);
-      c.bezierCurveTo(144,338,89,310,58,272);
+      c.bezierCurveTo(151,343,94,320,58,272);
       c.closePath();
       c.moveTo(1365,418);
       c.bezierCurveTo(1430,321,1613,284,1729,344);
       c.quadraticCurveTo(1696,393,1643,416);
       c.lineTo(1604,387);
-      c.bezierCurveTo(1570,353,1497,371,1497,411);
-      c.lineTo(1496,428);
-      c.lineTo(1444,454);
-      c.quadraticCurveTo(1392,448,1365,418);
+      c.bezierCurveTo(1570,353,1497,371,1501,403);
+      c.lineTo(1515,422);
+      c.lineTo(1508,435);
+      c.lineTo(1491,439);
+      c.lineTo(1445,455);
+      c.quadraticCurveTo(1392,455,1365,418);
       c.closePath();
     }
   }
 
-  // Fan blades pass behind the duct housing. Both polar bases include shear
-  // to follow the receding wing instead of spinning flat against the screen.
-  function fan(c,x,y,xx,xy,yx,yy,angle) {
-    c.save();
-    c.transform(xx,xy,yx,yy,x,y);
-    c.rotate(angle);
-    for (let i=0;i<5;i++) {
-      plate(c,[.10,-.18,.92,-.31,1.27,-.2,1.27,.24,.62,.22,.11,.08],'#11131532');
-      plate(c,[.11,-.13,.77,-.27,1.27,-.21,1.27,.045,.58,.07,.12,.08],'#292827');
-      plate(c,[.12,.025,.66,.01,1.27,-.045,1.27,.045,.58,.07,.12,.08],'#131514');
-      plate(c,[.14,-.11,.76,-.27,1.27,-.21,1.27,-.195,.76,-.25],'#887c66');
-      plate(c,[.77,-.24,.80,-.24,.82,.018,.79,.02],'#ac7845');
-      c.rotate(TAU/5);
-    }
-    c.restore();
-  }
-
-  // Four pitched airfoils in a receding plane. Interpolate the chord in that
-  // plane before projecting, so the blade seen end-on foreshortens correctly.
-  function rotor(c,x,y,span,rise,lean,angle) {
-    c.save();
-    c.translate(x,y);
-    for (let i=0;i<4;i++) {
-      const a=angle+i*TAU/4, cs=Math.cos(a), sn=Math.sin(a);
-      function shape(coords,colour,drop=0) {
-        c.beginPath();
-        for (let j=0;j<coords.length;j+=2) {
-          const u=coords[j]*cs-coords[j+1]*sn, v=coords[j]*sn+coords[j+1]*cs;
-          const depth=1+.205*v;
-          const dx=span*u/depth, dy=(rise*v+lean*u+drop)/depth;
-          if (!j) c.moveTo(dx,dy); else c.lineTo(dx,dy);
-        }
-        c.closePath();
-        c.fillStyle=colour;
-        c.fill();
-      }
-      const blade=[.14,-.10,.25,-.17,.97,-.12,1,.02,.97,.105,.26,.17,.14,.08];
-      shape([0,-.08,.28,-.09,.28,.09,0,.08],'#171818',5);
-      shape([0,-.08,.28,-.09,.28,.09,0,.08],'#605a51');
-      // Bridge the thickness at oblique tips so the underside cannot detach.
-      shape(blade,'#171819',3.3);
-      shape(blade,'#171819',1.65);
-      const steel=c.createLinearGradient(0,0,cs*span,sn*rise);
-      steel.addColorStop(0,'#262727');
-      steel.addColorStop(.31,sn<0?'#43413d':'#3e3d3b');
-      steel.addColorStop(.63,sn<0?'#393735':'#333230');
-      steel.addColorStop(.92,'#504d48');
-      steel.addColorStop(1,'#383733');
-      shape(blade,steel);
-      shape([.20,-.11,.25,-.17,.97,-.12,1,.02,.97,-.09,.25,-.148],'#aaa08b');
-      shape([.25,.089,.98,.04,.97,.105,.26,.17],'#242526');
-      shape([.875,-.124,.907,-.123,.907,.11,.875,.111],'#c69a4c');
-      shape([.93,-.122,.95,-.121,.95,.108,.93,.109],'#aa8141');
-      shape([.42,-.15,.434,-.15,.435,.145,.42,.145],'#797060');
-    }
-    c.restore();
-  }
-  function aircraft(c,p) {
-    const spin=p.frame*(p.id===bell ? .131 : .155);
-    if (p.id===aerie) {
-      c.save();
-      c.beginPath();
-      apertures(c,p.id);
-      c.clip();
-      fan(c,315,226,313,-58,-56,121,spin);
-      fan(c,1548,395,210,-28,-42,76,-spin+.14);
-      c.restore();
-    } else {
-      rotor(c,514,116,467,78,16,spin-.5);
-      rotor(c,1406,247,332,47,2,.25-spin);
-    }
-  }
-
-  // The face of each wheel sits behind an opaque axle box. Paint only the
-  // visible portion. Travel is measured at the tread, not at the hub.
-  function wheel(c,x,y,rx,ry,angle,clip) {
-    c.save();
-    c.beginPath();
-    polygon(c,clip);
-    c.clip();
-    c.translate(x,y);
-    c.scale(rx,ry);
-    c.rotate(angle+x*.018);
-    for (let i=0;i<6;i++) {
-      plate(c,[.21,-.065,.81,-.15,.81,.083,.21,.062],'#0a0c0dc2');
-      plate(c,[.23,.025,.8,.046,.8,.085,.23,.062],'#8b7b6377');
-      disc(c,.68,-.035,.056,'#111314');
-      disc(c,.68,-.03,.024,'#b49a79');
-      c.rotate(TAU/6);
-    }
-    plate(c,[.72,-.10,.974,-.10,.978,.08,.72,.08],'#ddae6590');
-    c.restore();
-  }
   const flanges = [
     [200,637,65,81,[147,597,159,601,162,658,203,667,214,674,263,679,254,715,184,724,132,688]],
     [403,638,64,82,[348,680,376,674,416,664,418,612,433,592,462,593,482,674,440,727,358,722]],
@@ -167,7 +76,7 @@
     [1256,687,68],[1141,769,62],[1113,778,40],[1092,778,0],
     [213,762,0],[182,748,25],[116,683,13],[108,661,0]];
   const farBelt = [[1690,656,0],[1668,691,0],[1583,755,0],[1548,764,0],[1340,764,0]];
-  function tracks(c,route,travel,near) {
+  function tracks(c,route,travel,near,tex) {
     const pitch=31, h=near?6.6:5;
     let segment=1, length=0, origin=0;
     function point(s) {
@@ -188,57 +97,33 @@
       if (size<2) continue;
       if (d>=30 && e>=30) {
         plate(c,[x,y,u,v,u+e,v+2,x+d,y+2],'#171718');
-        plate(c,[x+3,y+1,u+4,v-3,u+e-1,v-1,x+d-2,y+2],'#353334');
-        plate(c,[x+3,y+1,x+d-1,y+2,x+d-1,y+5,x+4,y+4],'#73695e');
-        plate(c,[x+d*.37,y+1,u+e*.37,v,u+e*.58,v,x+d*.58,y+1],'#232325');
+        // The broad tread face turns through the nose. Project the single
+        // unobstructed shoe from the front idler between its neighbouring pins.
+        if (v>y+1) {
+          c.save();
+          c.beginPath();
+          polygon(c,[x,y,u,v,u+e,v+2,x+d,y+2]);
+          c.clip();
+          c.transform(Math.max(d,e)/72,2/72,(u-x)/34,(v-y)/34,x,y);
+          c.translate(-1262,-645);
+          c.fillStyle=tex;
+          c.fillRect(1262,645,72,34);
+          c.restore();
+        }
       }
       c.save();
       c.translate(x,y);
       c.rotate(Math.atan2(v-y,u-x));
       c.fillStyle=near?'#242324':'#17181a';
       c.fillRect(0,-h,size,h*2);
-      c.fillStyle=near?'#423e3a':'#2d2b2c';
-      c.fillRect(1,-h+1,size*.67,h*1.6);
-      c.fillStyle=near?'#796d5f':'#534d46';
-      c.fillRect(1,-h,size*.65,2);
-      c.fillRect(1,-h,2,h*1.3);
-      c.fillStyle='#161514';
-      c.fillRect(size*.67,-h+1,2,h*1.4);
+      c.translate(-689,-771);
+      c.fillStyle=tex;
+      c.fillRect(689,771-h,size,2*h);
+      c.fillStyle=near?'#14121045':'#1113169e';
+      c.fillRect(689,771-h,size,2*h);
       c.restore();
     }
   }
-  function valve(c,x,y,r,angle) {
-    c.save();
-    c.translate(x,y);
-    c.scale(r*.9,r);
-    c.rotate(angle);
-    disc(c,0,0,.88,'#2c2521');
-    for (let i=0;i<5;i++) {
-      plate(c,[0,-.10,.87,-.085,.87,.10,0,.084],'#bd501d');
-      plate(c,[0,-.095,.84,-.09,.84,-.025,0,-.045],'#ffb255');
-      c.rotate(TAU/5);
-    }
-    disc(c,0,0,.26,'#171914');
-    disc(c,-.035,-.03,.16,'#bdad91');
-    c.restore();
-  }
-  function ground(c,p,b,motion) {
-    const travel=Number.isFinite(p.distance) ? p.distance*b.h/p.height :
-      (p.walk || 0)*.8*b.h/TAU*(p.direction || 1);
-    if (p.id===rail) {
-      for (const [x,y,rx,ry,clip] of flanges) wheel(c,x,y,rx,ry,travel/ry,clip);
-    } else {
-      for (const [x,y,lip] of [[266,696,680],[387,698,674],[517,700,682],[651,701,689],
-        [784,703,692],[916,706,695],[1047,709,698]]) {
-        wheel(c,x,y,43,48,travel/54,[x-45,lip,x+45,lip,x+45,y+51,x-45,y+51]);
-      }
-      tracks(c,belt,travel,true);
-      tracks(c,farBelt,travel,false);
-      valve(c,535,454,18,1.4*motion);
-      valve(c,1169,435,20,-1.4*motion);
-    }
-  }
-
   const lamps = {
     [aerie]:[[1388,600,7],[1410,631,14]],
     [bell]:[[1416,692,19],[1377,729,6],[1395,730,5]],
@@ -263,28 +148,295 @@
     c.restore();
   }
 
-  function draw(c,image,b,p) {
-    const plane=p.id===aerie || p.id===bell;
-    const animate=!p.still && !p.dead;
-    c.save();
-    if (plane && animate) {
-      c.save();
-      local(c,b,p);
-      aircraft(c,p);
-      c.beginPath();
-      c.rect(b.x,b.y,b.w,b.h);
-      apertures(c,p.id);
-      c.restore();
-      c.clip('evenodd');
+  // One unmodified sheet per machine. The pattern samples it in original pixel
+  // coordinates, including its painted alpha. No full-size offscreen canvases.
+  const patterns=new WeakMap();
+  function texture(c,image) {
+    let source=patterns.get(image);
+    if (!source) {
+      source=c.createPattern(image,'no-repeat');
+      if (source) patterns.set(image,source);
     }
+    return source;
+  }
+  function hinge(c,x,y,angle) {
+    c.translate(x,y);
+    c.rotate(angle);
+    c.translate(-x,-y);
+  }
+  function hull(c,image,b,p,holes) {
+    c.save();
+    c.beginPath();
+    c.rect(b.x,b.y,b.w,b.h);
+    for (const mask of holes) polygon(c,mask);
+    c.clip('evenodd');
+    c.translate(b.x,b.y);
+    c.scale(b.w/p.width,b.h/p.height);
     c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
     c.restore();
-    if (p.dead || !lamps[p.id]) return;
+  }
+
+  // The cut follows the shoulder of each nacelle. A narrow, dark bearing
+  // extends behind the arm, covering the area hidden in the neutral view.
+  const shrouds=[
+    [0,0,653,0,653,329,501,335,492,355,481,387,460,435,452,459,428,507,425,554,0,554],
+    [1274,209,1792,209,1792,682,1520,682,1495,596,1467,560,1412,533,1534,492,1532,479,1451,462,1382,468,1330,470,1274,451]
+  ];
+  const rings=[
+    [554,722,[516,735,531,724,572,724,590,737,587,793,520,793]],
+    [782,707,[747,719,768,708,795,709,803,717,807,737,818,767,807,789,748,789]],
+    [1178,683,[1147,694,1157,684,1194,683,1205,694,1209,749,1146,751]]
+  ];
+  // A blade rotates in its own plane. The two bases describe the circular
+  // motion as seen from the camera. The hull and bearings are never skewed.
+  function blades(c,tex,mask,x,y,ax,ay,bx,by,count,angle,chord=1) {
+    const det=ax*by-bx*ay;
     c.save();
-    local(c,b,p);
+    c.translate(x,y);
+    c.transform(ax,ay,bx,by,0,0);
+    c.rotate(angle);
+    for (let i=0;i<count;i++) {
+      c.save();
+      c.transform(by/det,-ay*chord/det,-bx/det,ax*chord/det,0,0);
+      c.translate(-x,-y);
+      plate(c,mask,'#242325');
+      plate(c,mask,tex);
+      c.restore();
+      c.rotate(TAU/count);
+    }
+    c.restore();
+  }
+  const impellers=[
+    [319,218,285,-54,-22,112,[300,114,377,106,346,180,326,218,310,218,291,182]],
+    [1555,389,194,-31,-22,74,[1545,319,1604,316,1579,369,1561,391,1542,392,1533,369]]
+  ];
+  function aerieParts(c,tex,p,motion) {
+    const t=p.frame, load=clamp(p.kick), rise=clamp((568-(p.actor?.y??568))/109);
+    const tilt=.021*Math.sin(t*.043)-.056*motion+.029*rise+.032*load;
+    for (const [i,mask] of shrouds.entries()) {
+      const px=i ? 1556 : 444, py=i ? 489 : 365;
+      if (i===0) plate(c,[461,334,500,339,524,365,478,436,446,455,417,453,421,395],'#282625');
+      else plate(c,[1344,452,1454,453,1553,461,1572,502,1495,586,1440,552,1398,526,1345,487],'#302e2b');
+      c.save();
+      hinge(c,px,py,tilt*(i ? .66 : 1));
+      c.beginPath();
+      polygon(c,mask);
+      c.clip();
+      const [x,y,a,b,d,e,blade]=impellers[i];
+      c.save();
+      c.beginPath();
+      apertures(c,aerie);
+      // Extend the moving root behind the printed central bearing. The mask
+      // that removes the original blades must leave that bearing intact.
+      c.moveTo(x+(i ? 78 : 113),y);
+      c.ellipse(x,y,i ? 78 : 113,i ? 34 : 50,0,0,TAU);
+      c.clip();
+      blades(c,tex,blade,x,y,a,b,d,e,5,i ? .2-.155*t : .155*t);
+      c.restore();
+      c.beginPath();
+      c.rect(0,0,1792,895);
+      apertures(c,aerie);
+      c.clip('evenodd');
+      c.fillStyle=tex;
+      c.fillRect(0,0,1792,895);
+      c.restore();
+    }
+    plate(c,[530,719,577,718,576,732,534,733],'#262422');
+    plate(c,[742,702,801,698,818,761,786,752,769,733,745,729],'#1b1919');
+    plate(c,[1156,680,1198,678,1201,692,1160,694],'#2d2b29');
+    for (const [i,[x,y,mask]] of rings.entries()) {
+      c.save();
+      hinge(c,x,y,.126*Math.sin(t*.076+i*.9)-.19*motion+.21*load);
+      plate(c,mask,tex);
+      c.restore();
+      disc(c,x,y,6,'#4e493e');
+      disc(c,x-1,y-1,3,'#99917c');
+    }
+  }
+
+  const legs=[
+    [613,764,566,823,1,[468,868,468,806,532,784,566,733,596,735,587,756,587,768,600,779,618,779,587,822,595,863,555,868],
+     [485,821,526,820,563,829,585,828,590,866,484,864]],
+    [1038,767,1093,832,-1,[1051,746,1093,746,1131,818,1175,828,1174,883,1050,877,1060,819,1049,797,1038,784,1054,783,1061,778,1063,766],
+     [1056,837,1086,835,1100,832,1132,832,1176,834,1176,877,1056,874]]
+  ];
+  const airfoils=[
+    [514,116,472,-39,19,97,[514,111,558,105,608,97,619,93,953,58,991,76,955,87,641,137,603,126,558,123,514,121]],
+    [1406,247,340,-36,11,72,[1406,243,1468,231,1498,221,1722,193,1752,211,1499,266,1472,256,1406,252]]
+  ];
+  function bellParts(c,tex,p,motion) {
+    for (const [i,[x,y,a,b,d,e,mask]] of airfoils.entries())
+      blades(c,tex,mask,x,y,a,b,d,e,4,i ? .25-.131*p.frame : .131*p.frame-.5,.63);
+    // Each lower leg pivots at a real pin. Keep the shoes approximately level
+    // using the ankle in the child transform, independent of flight direction.
+    const rise=clamp((568-(p.actor?.y??568))/109);
+    const fold=.07+.05*Math.sin(p.frame*.037)+.4*rise+.26*motion+.12*clamp(p.kick);
+    plate(c,[569,737,603,733,617,766,598,766,583,754],'#262522');
+    plate(c,[1038,735,1097,738,1096,755,1055,758],'#242322');
+    for (const [x,y,u,v,sign,mask,foot] of legs) {
+      const angle=sign*fold;
+      c.save();
+      hinge(c,x,y,angle);
+      plate(c,[x-9,y-7,x+9,y-7,u+10,v-9,u-8,v-8],'#302e2d');
+      plate(c,[u-24*sign,v-11,u+4*sign,v-11,u+4*sign,v+5,u-24*sign,v+5],'#302c29');
+      c.save();
+      c.beginPath();
+      polygon(c,mask);
+      c.clip();
+      c.beginPath();
+      c.rect(0,0,1792,896);
+      polygon(c,foot);
+      c.clip('evenodd');
+      c.fillStyle=tex;
+      c.fillRect(468,730,708,144);
+      c.restore();
+      disc(c,u,v,10,'#292725');
+      hinge(c,u,v,-angle*.91);
+      plate(c,foot,tex);
+      disc(c,u,v,5,'#625f5a');
+      disc(c,u-1,v-1,2.4,'#aea18e');
+      c.restore();
+      disc(c,x,y,11,'#292725');
+      disc(c,x,y,7,'#5b544b');
+      disc(c,x-2,y-2,3,'#a89479');
+    }
+  }
+
+  // Top edges of the unsprung assemblies. These follow the actual split
+  // between the wheel trucks and side beams, or between tracks and skirt.
+  const trucks=[
+    [105,551,132,550,139,583,206,584,248,596,248,616,311,616,311,598,371,589,467,594,
+      484,617,520,650,697,653,717,691,952,692,978,636,998,601,1074,605,1122,617,
+      1122,637,1185,637,1185,620,1230,608,1325,609,1366,657,1442,658,1448,714,
+      1497,738,1497,780,105,780],
+    [66,575,240,575,273,603,274,654,299,674,497,681,503,674,613,675,619,685,
+      705,687,715,677,752,675,757,685,856,690,871,677,989,678,1062,590,1337,587,
+      1359,615,1362,661,1431,671,1466,708,1574,705,1679,622,1745,615,1745,815,66,815]
+  ];
+  // Use only an unobstructed lower sector of each painted wheel for the
+  // rotating face. Repeat it about the axle behind the original axle box.
+  function tyre(c,tex,x,y,rx,ry,angle,clip,isRail) {
+    c.save();
+    c.beginPath();
+    polygon(c,clip);
+    c.clip();
+    c.translate(x,y);
+    c.scale(rx,ry);
+    c.rotate(angle+x*.018);
+    const step=isRail ? TAU/6 : TAU/3;
+    const inset=isRail ? .63 : .32;
+    const arc=isRail ? .94 : .97;
+    for(let i=0;i<(isRail ? 6 : 3);i++) {
+      c.save();
+      c.beginPath();
+      c.arc(0,0,arc,Math.PI/2-step/2-.012,Math.PI/2+step/2+.012);
+      c.arc(0,0,inset,Math.PI/2+step/2+.012,Math.PI/2-step/2-.012,true);
+      c.closePath();
+      c.clip();
+      c.scale(1/rx,1/ry);
+      c.translate(-x,-y);
+      c.fillStyle=tex;
+      c.fillRect(x-rx,y,rx*2,ry);
+      c.restore();
+      c.rotate(step);
+    }
+    // A brass inspection mark makes direction legible in the narrow opening.
+    plate(c,[-.061,inset,.061,inset,.042,arc,-.042,arc],'#caa561ac');
+    for(let i=0;i<6;i++) {
+      disc(c,0,.7,.038,'#141416');
+      disc(c,0,.709,.016,'#b49a79');
+      c.rotate(TAU/6);
+    }
+    c.restore();
+  }
+  function handwheel(c,tex,x,y,r,angle) {
+    c.save();
+    c.translate(x,y);
+    c.scale(.9,1);
+    c.rotate(angle);
+    c.scale(1/.9,1);
+    c.translate(-x,-y);
+    c.beginPath();
+    c.ellipse(x,y,r*.9,r,0,0,TAU);
+    c.clip();
+    c.fillStyle=tex;
+    c.fillRect(x-r,y-r,2*r,2*r);
+    c.restore();
+  }
+  function drive(c,tex,p,travel) {
+    if(p.id===rail) {
+      for (const [x,y,rx,ry,clip] of flanges)
+        tyre(c,tex,x,y,rx,ry,travel/ry,clip,true);
+    } else {
+      for (const [x,y,lip] of [[266,696,680],[387,698,674],[517,700,682],[651,701,689],
+        [784,703,692],[916,706,695],[1047,709,706]]) {
+        tyre(c,tex,x,y,43,48,travel/54,[x-45,lip,x+45,lip,x+45,y+51,x-45,y+51],false);
+      }
+      tracks(c,belt,travel,true,tex);
+      tracks(c,farBelt,travel,false,tex);
+    }
+  }
+
+  const aerieCuts=[...shrouds,...rings.map(r=>r[2])];
+  const bellCuts=legs.map(r=>r[5]);
+  function draw(c,image,b,p) {
+    const animate=!p.still && !p.dead && !!lamps[p.id];
+    const tex=animate && texture(c,image);
     const motion=!animate ? 0 : p.recover ? 1-clamp(p.recover) : p.strike ? 1 : clamp(p.windup);
-    if (!plane && animate) ground(c,p,b,motion);
-    lighting(c,p,motion);
+    c.save();
+    if (!tex) {
+      c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
+      if (!p.dead && lamps[p.id]) {
+        local(c,b,p);
+        lighting(c,p,0);
+      }
+    } else {
+      local(c,b,p);
+      if (p.id===aerie) {
+        aerieParts(c,tex,p,motion);
+        hull(c,image,b,p,aerieCuts);
+      } else if (p.id===bell) {
+        bellParts(c,tex,p,motion);
+        c.save();
+        c.beginPath();
+        c.rect(b.x,b.y,b.w,b.h);
+        apertures(c,bell);
+        c.clip('evenodd');
+        hull(c,image,b,p,bellCuts);
+        c.restore();
+      } else {
+        const truck=trucks[p.id===rail ? 0 : 1];
+        const distance=Number.isFinite(p.distance) ? p.distance*b.h/p.height :
+          (p.walk || 0)*.8*b.h/TAU*(p.direction || 1);
+        // Keep ground contact in world space. Only the sprung mass responds to
+        // travel and load. A stopped or reversed vehicle retains its exact pose.
+        const compression=1.6*(1-Math.cos(distance/(p.id===rail ? 33 : 17)))+
+          4*clamp(motion+.65*clamp(p.brace)+.84*clamp(p.kick));
+        c.save();
+        c.beginPath();
+        c.rect(b.x,b.y,b.w,b.h);
+        c.clip();
+        // Slight overlap at the join covers antialiasing between the two masks.
+        c.save();
+        c.beginPath();
+        c.translate(0,-1.7);
+        polygon(c,truck);
+        c.clip();
+        c.translate(0,1.7);
+        c.fillStyle=tex;
+        c.fillRect(0,500,1800,310);
+        c.restore();
+        drive(c,tex,p,distance);
+        c.restore();
+        c.translate(0,compression);
+        hull(c,image,b,p,[truck]);
+        if(p.id===rime) {
+          handwheel(c,tex,535,454,18,1.4*motion);
+          handwheel(c,tex,1169,435,20,-1.4*motion);
+        }
+      }
+      lighting(c,p,motion);
+    }
     c.restore();
   }
   root.VeilbreakTransit=Object.freeze({draw});
