@@ -1,0 +1,125 @@
+{
+  "balance": {
+    "games": 1200,
+    "rounds": 2848,
+    "timeouts": 0,
+    "noDamage": 0
+  },
+  "portable": {
+    "agents": 10,
+    "defense": 320,
+    "images": 100,
+    "stages": 20
+  },
+  "baseline": "08e435a9f079316a608fd2d08ca5e4fc49798e35",
+  "catalogueSHA256": "ca9aa1331ecc2cd1d7b7d2569d919b862274d3dc41fb3f4791384bf92fb34cda",
+  "runtime": {
+    "previous": 4092,
+    "retained": 4092,
+    "lost": [],
+    "current": 4173,
+    "totalBytes": 5300522399,
+    "externalUnchanged": 499,
+    "manifestSHA256": "d374988fff08ea0df8b8aa99e70bec96ebdf63f1748ac69556e1038906ee66bc"
+  },
+  "tests": {
+    "suites": [
+      {
+        "command": "cqc:costumes:check",
+        "passed": 81
+      },
+      {
+        "command": "cqc:stages:check",
+        "passed": 27
+      },
+      {
+        "command": "cqc:machines:check",
+        "passed": 13
+      },
+      {
+        "command": "cqc:systems:check",
+        "passed": 12
+      },
+      {
+        "command": "cqc:archives:check",
+        "passed": 77
+      },
+      {
+        "command": "cqc:teams:check",
+        "passed": 22
+      },
+      {
+        "command": "cqc:originals:check",
+        "passed": 229
+      }
+    ],
+    "vitest": 725,
+    "passed": 1186,
+    "failed": 0
+  },
+  "build": {
+    "typescript": true,
+    "vite": true,
+    "pwa": true,
+    "verifiedDist": true,
+    "linkedStaticFiles": 5209,
+    "linkedStaticBytes": 5364494717,
+    "copiedPublicFiles": 182
+  },
+  "chromium": {
+    "version": "156.0.8078.79",
+    "emulatedTouch": true,
+    "frames": "frames.json",
+    "fights": 40,
+    "decodedAdversaries": 40,
+    "portal": [
+      "10 selectable agents, 20 zones and initial progression gate",
+      "Selected fighter, distinct reserve, duo and difficulty persist after reload",
+      "Three authored personal intro scenes read and closed",
+      "Dossiers show authored ten-move repertoire and select an agent",
+      "Keyboard tabs expose all 20 enemies, 20 bosses and 40 arsenal dossiers",
+      "Ten roster portraits, two visible leads and stage wrap-around use matching assets",
+      "First paint stays focused, both portraits, twenty techniques and persistent sound control",
+      "Real same-origin iframe initializes the existing combat engine and exits without campaign progression",
+      "Aborted battle catalogue request exposes a working return action without consuming progress",
+      "390px mobile viewport has no horizontal overflow; primary controls meet 44px",
+      "Real campaign and boss-rush launch their authored first enemy/boss with existing engine",
+      "Protocol fixture: replaying a completed sector continues to its boss without ending the campaign or changing progress",
+      "Protocol fixture: next encounter, retry de-duplication and next-sector unlock preserve sequential progress",
+      "Embedded return uses the existing cqc-admin-close protocol and does not nest a second command menu"
+    ],
+    "compact": [
+      "CQC → training with reserve and boss → touch controls, target, resource, pause, resume → CQC",
+      "Local match with accelerated RAF and keyboard events has no Next action or campaign progress"
+    ],
+    "storyScenes": 60,
+    "versusLayouts": 8,
+    "menu": [
+      "Grille de dix portraits au clavier et commandes de 44 px sur cinq formats",
+      "Aperçus et sélecteurs synchronisés, stabilité des hauteurs, pieds et appuis sous le pixel",
+      "Équipe 2v2 et tenues distinctes conservées après rechargement",
+      "Vingt décors dans la carte, annulation et validation, tenues indépendantes en miroir",
+      "Combat réel, pause, retour au portrait actif et échange des deux agents sans progression"
+    ],
+    "finaleScenes": 30,
+    "finale": [
+      "Dossiers, images distinctes, fermeture, annulation et mouvement réduit sans progression",
+      "Victoire locale après le dernier round, choix de J1, rapport et relecture"
+    ],
+    "localVictory": {
+      "winner": 0,
+      "frame": 4488,
+      "finale": "vb_latch_neutralisation_scellé_de_quai"
+    },
+    "movementRoomLayouts": 24
+  },
+  "limits": [
+    "Dessiner la course, les gestes offensifs au-delà du geste léger, les sauts, les réceptions et les transitions. Les 80 tenues disposent de la marche, du geste léger, des deux gardes, de la position accroupie et du recul au sol.",
+    "Étendre les articulations aux mécanismes encore solidaires de leur silhouette et aux accessoires du geste léger.",
+    "Développer les chorégraphies de combat image par image. Les trente séquences de victoire ont leur illustration, leur caméra de présentation et leurs effets sonores.",
+    "Poursuivre les effets dessinés au-delà des six familles de contacts et adapter les points d’impact à chaque geste.",
+    "Étendre les ruptures aux autres machines et définir les points faibles de chaque phase. Les trois géantes ont des dégâts de coque, un ralentissement et des débris qui rebondissent sur les adversaires sans les blesser.",
+    "Équilibrage par des essais humains. Les 400 confrontations ont été simulées sur trois séries indépendantes.",
+    "Les effets de vol du PDW, de l’aéronef et du percuteur sont illustrés. Les concepts d’objets physiques initiaux restent sans image."
+  ]
+}

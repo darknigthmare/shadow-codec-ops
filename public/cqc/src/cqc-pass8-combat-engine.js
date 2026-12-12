@@ -96,10 +96,17 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
  const precision=(m.tag==='precision'||m.tag==='rail')&&(projectile?.steady||a.attack?.steady)?1.15:1;
  const marked=!!d.statuses.marked&&(!!projectile||!!a.f.combat.passive.markMelee&&m.kind==='melee');
  const comboScale=clamp(1-.13*Math.max(0,d.comboHits),.35,1);let amount=Math.round(base*precision*(marked?1.12:1)*(a.buffs.power?1.24:1)*(a.buffs.taunt?1.16:1)*(d.buffs.taunt?1.2:1)*(d.buffs.power?1.08:1)*comboScale);
+ // Optional arena rules act before damage is capped, so life, combos,
+ // statistics and round results all account for the same single impact.
+ if(!blocking&&!throwing){
+  const scale=spatial()?.contactScale?.(d,m);
+  if(scale!=null&&scale!==1)amount=Math.round(amount*scale);
+ }
  if(blocking){amount=Math.max(1,Math.round(amount*.12));d.guard=Math.max(0,d.guard-(m.damage||0)/36);d.blockstun=Math.min(20,6+Math.round((m.damage||0)/170));d.stats.blocked++;event(s,'block',d,{damage:amount,level:m.level,slot:m.slot});if(d.guard<=0){d.hit=28;d.blockstun=0;d.guard=35;d.block=false;event(s,'guardBreak',a);}}
  if(armor){amount=Math.round(amount*.35);buffHit(d,'armor');event(s,'armor',d);}
  if(reactive){amount=Math.round(amount*.42);buffHit(d,'reactive');event(s,'reactive',d);if(Math.abs(a.x-d.x)<150){const rd=Math.min(300,a.life-1);a.life-=rd;a.hit=20;a.attack=null;}}
  if(blocking)amount=Math.min(amount,Math.max(0,d.life-1));else amount=Math.min(amount,d.life);
+ if(amount)spatial()?.recordDamage?.(s,d,m,amount);
  d.life-=amount;d.gray=clamp(d.gray+Math.round(amount*.35),0,10000-d.life);d.lastHit=s.frame;d.steady=false;d.still=0;d.flash=7;
  delete d.buffs.cloak;delete d.buffs.focus;if(marked)delete d.statuses.marked;
  if(!blocking&&!armor&&!reactive){
@@ -157,9 +164,12 @@ function prepare(s,p,input){if(p.life<=0){p.state='ko';p.vx=0;return;}const o=ot
  if(input.slot)start(s,p,input.slot);
  if(p.attack){p.state='attack';p.block=false;return;}
  if(input.jump&&p.onGround){p.vy=-12.6;p.onGround=false;p.crouch=false;p.block=false;event(s,'jump',p);}
+ // Apply terrain or mobility penalties only to commanded ground motion.
+ // Knockback, airborne drift, scripted actions and pending dashes keep their velocity.
+ const pace=p.onGround?(spatial()?.movementScale?.(p)??1):1;
  const dir=(input.right?1:0)-(input.left?1:0);const slowed=p.statuses.slow||p.statuses.drowsy;
- if(p.onGround&&input.dash&&!p.cool){p.vx=p.face*10*clamp(p.f.speed||1,.8,1.15);p.cool=14;event(s,'dash',p);}
- else if(!p.cool)p.vx=p.block?dir*1.2:dir*4.4*clamp(p.f.speed||1,.78,1.2)*(slowed?.68:1)*(p.crouch?.4:1);
+ if(p.onGround&&input.dash&&!p.cool){p.vx=p.face*10*clamp(p.f.speed||1,.8,1.15)*pace;p.cool=14;event(s,'dash',p);}
+ else if(!p.cool)p.vx=(p.block?dir*1.2:dir*4.4*clamp(p.f.speed||1,.78,1.2)*(slowed?.68:1)*(p.crouch?.4:1))*pace;
  p.state=!p.onGround?'jump':p.block?'guard':p.crouch?'crouch':Math.abs(p.vx)>1?'walk':'idle';
 }
 function upkeep(s,p){for(const k of ['hit','blockstun','cool','flash','throwProtect','shockImmune','sleepImmune','resourceDelay','feedbackT'])p[k]=Math.max(0,(p[k]||0)-1);

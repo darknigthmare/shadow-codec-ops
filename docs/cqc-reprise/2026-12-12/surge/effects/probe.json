@@ -1,0 +1,464 @@
+{
+  "scene": "vb_stage_customs_causeway",
+  "actors": [
+    "originals/veilbreak/assets/costumes/vb_latch_derive.png",
+    "originals/veilbreak/assets/costumes/vb_breakwater_revenant.png"
+  ],
+  "scenes": [
+    {
+      "label": "Garde haute",
+      "poses": [
+        "active",
+        "guard"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "anchor": [
+        663.8,
+        384
+      ],
+      "frames": 6,
+      "unique": 6,
+      "ground": 568,
+      "bottom": 450,
+      "visible": true,
+      "static": true,
+      "expired": true
+    },
+    {
+      "label": "Garde basse",
+      "poses": [
+        "crouch",
+        "low-guard"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "damage"
+      ],
+      "anchor": [
+        642,
+        513.145
+      ],
+      "frames": 6,
+      "unique": 6,
+      "ground": 568,
+      "bottom": 564,
+      "visible": true,
+      "static": true,
+      "expired": true
+    },
+    {
+      "label": "Rupture basse",
+      "poses": [
+        "crouch",
+        "stagger"
+      ],
+      "events": [
+        "activate",
+        "block",
+        "guardBreak",
+        "damage"
+      ],
+      "anchor": [
+        642,
+        513.145
+      ],
+      "frames": 8,
+      "unique": 8,
+      "ground": 568,
+      "bottom": 565,
+      "visible": true,
+      "static": true,
+      "expired": true
+    }
+  ],
+  "contacts": [
+    {
+      "id": "vb_latch_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 656,
+          "offset": 8,
+          "overlap": 365,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 634,
+          "offset": 8,
+          "overlap": 238,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_latch_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 644,
+          "offset": 20,
+          "overlap": 463,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 637,
+          "offset": 5,
+          "overlap": 162,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_breakwater_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 627,
+          "offset": 37,
+          "overlap": 724,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 626,
+          "offset": 16,
+          "overlap": 390,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_breakwater_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 646,
+          "offset": 18,
+          "overlap": 521,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 636,
+          "offset": 6,
+          "overlap": 209,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_switchback_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 640,
+          "offset": 24,
+          "overlap": 532,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 640,
+          "offset": 2,
+          "overlap": 88,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_switchback_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 650,
+          "offset": 14,
+          "overlap": 414,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 632,
+          "offset": 10,
+          "overlap": 278,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_pale_current_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 650,
+          "offset": 14,
+          "overlap": 511,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 639,
+          "offset": 3,
+          "overlap": 120,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_pale_current_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 652,
+          "offset": 12,
+          "overlap": 498,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 640,
+          "offset": 2,
+          "overlap": 65,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_blind_ledger_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 645,
+          "offset": 19,
+          "overlap": 620,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 633,
+          "offset": 9,
+          "overlap": 328,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_blind_ledger_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 638,
+          "offset": 26,
+          "overlap": 631,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 628,
+          "offset": 14,
+          "overlap": 361,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_redline_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 653,
+          "offset": 11,
+          "overlap": 469,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 639,
+          "offset": 3,
+          "overlap": 99,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_redline_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 643,
+          "offset": 21,
+          "overlap": 499,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 633,
+          "offset": 9,
+          "overlap": 246,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_stillwell_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 651,
+          "offset": 13,
+          "overlap": 528,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 633,
+          "offset": 9,
+          "overlap": 351,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_stillwell_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 636,
+          "offset": 28,
+          "overlap": 604,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 639,
+          "offset": 3,
+          "overlap": 139,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_rookglass_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 648,
+          "offset": 16,
+          "overlap": 426,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 633,
+          "offset": 9,
+          "overlap": 287,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_rookglass_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 651,
+          "offset": 13,
+          "overlap": 449,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 646,
+          "offset": -4,
+          "overlap": 25,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_lockstep_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 639,
+          "offset": 25,
+          "overlap": 527,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 633,
+          "offset": 9,
+          "overlap": 285,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_lockstep_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 638,
+          "offset": 26,
+          "overlap": 526,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 636,
+          "offset": 6,
+          "overlap": 181,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_morrow_6_derive",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 649,
+          "offset": 15,
+          "overlap": 462,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 635,
+          "offset": 7,
+          "overlap": 210,
+          "bottom": 567
+        }
+      ]
+    },
+    {
+      "id": "vb_morrow_6_revenant",
+      "markers": [
+        {
+          "phase": "guard",
+          "front": 649,
+          "offset": 15,
+          "overlap": 460,
+          "bottom": 567
+        },
+        {
+          "phase": "low-guard",
+          "front": 642,
+          "offset": 0,
+          "overlap": 37,
+          "bottom": 567
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "moduleSHA256": "29d35c6855481e48c597e7e22e4795a1ec75454ef336939a26b0cda137315795",
+  "chromium": "156.0.8078.79"
+}

@@ -1,0 +1,181 @@
+{
+  "scope": "VEILBREAK / revue indépendante de sélection",
+  "verdict": "PASS",
+  "source": "docs/cqc-reprise/2026-12-12/portraits/admission.json",
+  "sourceSHA256": "3a044d24329734e25f68f942e81e883035965f98debcfee38367eca774c357e4",
+  "visualReview": "Les dix portraits natifs et les dix versions WebP ont été examinés côte à côte avec les dix sprites de référence. Identité, vêtements visibles, orientation et attributs de chaque agent sont cohérents. Les détails fins des visages interprètent la pose de référence.",
+  "absolute1to1Certified": false,
+  "integrity": {
+    "sha256Checked": 30,
+    "assetsInRuntimeManifest": 10,
+    "distinctNatives": 10,
+    "distinctWebp": 10,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "webpMetric": "PSNR en dB des trois canaux RVB sur les pixels décodés dans Chromium, par rapport au PNG natif.",
+    "webpResults": [
+      {
+        "id": "vb_latch",
+        "psnr": 39.16,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_breakwater",
+        "psnr": 37.96,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_switchback",
+        "psnr": 39.9,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_pale_current",
+        "psnr": 40.21,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_blind_ledger",
+        "psnr": 39.58,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_redline",
+        "psnr": 38.05,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_stillwell",
+        "psnr": 39.37,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_rookglass",
+        "psnr": 40.03,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_lockstep",
+        "psnr": 39.76,
+        "dimensionsOK": true
+      },
+      {
+        "id": "vb_morrow_6",
+        "psnr": 39.31,
+        "dimensionsOK": true
+      }
+    ]
+  },
+  "portal": {
+    "selectionCardsTested": 20,
+    "widths": [
+      1366,
+      390
+    ],
+    "localMatchStarts": [
+      {
+        "width": 1366,
+        "height": 768,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      },
+      {
+        "width": 690,
+        "height": 800,
+        "keyboardFocus": "battleFrame",
+        "pageErrors": []
+      }
+    ],
+    "initialDefect": "Le nom de certaines unités passait sous le sélecteur central du terrain.",
+    "correctionChecked": true,
+    "css": "public/cqc/originals/veilbreak/veilbreak.css",
+    "cssSHA256": "698e2c3c96e98ebc2589ae4b9ac29b7a14ef0714544ae5477debc978b213b1a2",
+    "geometry": "Substitutions de texte dans le dialogue de sélection réel sous Chromium et mesure par Range.getClientRects(). Contrôle du nom adverse par rapport aux boutons de terrain et aux bords de la prévisualisation.",
+    "opponentLabels": 50,
+    "locationLabels": 20,
+    "viewports": [
+      [
+        1366,
+        768
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        320,
+        568
+      ],
+      [
+        568,
+        320
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        690,
+        800
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        960,
+        520
+      ],
+      [
+        667,
+        375
+      ],
+      [
+        480,
+        228
+      ],
+      [
+        375,
+        667
+      ]
+    ],
+    "geometryCombinations": 12000,
+    "collisions": 0
+  }
+}
