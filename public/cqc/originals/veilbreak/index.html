@@ -98,10 +98,10 @@
    <button id="motionNext" aria-label="Tenue suivante">›</button>
   </div>
   <div class="mr-tabs" role="group" aria-label="Mouvement">
-   <button data-motion="walk">Marche</button><button data-motion="light">Geste léger</button>
+   <button data-motion="walk">Marche</button><button data-motion="light">Geste léger</button><button data-motion="defense">Défense</button>
   </div>
   <div class="mr-film">
-   <div class="mr-mark"><span>Décomposition</span><span id="motionIndex"></span></div>
+   <div class="mr-mark"><span id="motionLabel">Décomposition</span><span id="motionIndex"></span></div>
    <div id="motionFrames" role="group" aria-label="Choisir une pose"></div>
   </div>
   <div class="mr-playback">
@@ -190,6 +190,7 @@
 <script src="battle-outfit-poses.js"></script>
 <script src="battle-poses.js"></script>
 <script src="battle-walk.js"></script>
+<script src="battle-defense.js"></script>
 <script src="battle-ground.js"></script>
 <script type="module" src="veilbreak.js"></script>
 </body></html>

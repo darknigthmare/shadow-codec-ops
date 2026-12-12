@@ -55,7 +55,8 @@
 #motionRoom #motionClose {position:absolute;right:13px;top:13px;width:44px;font:26px/1 Arial}
 .mr-select,.mr-tabs,.mr-playback {display:grid;gap:6px;grid-template-columns:44px minmax(0,1fr) 44px}
 #motionRoom .mr-select button {font:26px/1 Arial}
-.mr-tabs {grid-template-columns:1fr 1fr;gap:0}
+.mr-tabs {grid-template-columns:1fr 1.22fr 1fr;gap:0}
+#motionRoom .mr-tabs button {min-width:0;padding:4px 1px;font-size:clamp(12px,2.1vw,14px);line-height:1.04}
 #motionRoom .mr-tabs [aria-pressed=true] {background:var(--cyan);color:#082424;border-color:var(--cyan)}
 .mr-playback {grid-template-columns:1fr 72px 1fr}
 .mr-mark {display:flex;justify-content:space-between;font:600 11px/1.5 var(--mono);color:#c3d3cc;letter-spacing:.1em;text-transform:uppercase}

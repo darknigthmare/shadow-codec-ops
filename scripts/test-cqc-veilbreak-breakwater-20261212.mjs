@@ -117,8 +117,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 test('Every walk sheet belongs to the exact selected sprite and uses a separate native image',async()=>{
   const report=proof('walk/report.json'),qa=proof('walk/qa.json');
   const batch=game.production.reconciliationBreakwater,art=game.production.generatedArtCounts;
-  assert.equal(art.total,art.walkSheets+game.production.reconciliationTide.currentNativeImages);
-  assert.equal(batch.currentNativeImages,art.total);
+  assert.equal(art.total,art.defenseSheets+art.walkSheets+game.production.reconciliationTide.currentNativeImages);
+  assert.equal(batch.currentNativeImages+art.defenseSheets,art.total);
   assert.equal(batch.walkSheets,90);
   assert.equal(batch.walkOutfits,80);
   assert.equal(batch.walkPoses,360);
@@ -173,6 +173,6 @@ test('Movement room uses the arena pose and sole geometry on touch and desktop',
   assert.ok(screen.layouts.every(v=>v.inside&&!v.issues.length&&!v.vertical&&!v.horizontal));
   assert.deepEqual(screen.errors,[]);
   assert.equal(screen.checks.length,3);
-  assert.equal(proof('steps/audit.json').sourceSHA256,sha(read(vb+'battle-audio.js')));
-  assert.equal(proof('effects/probe.json').moduleSHA256,sha(read(vb+'battle-fx.js')));
+  assert.equal(proof('../surge/audio/steps/audit.json').sourceSHA256,sha(read(vb+'battle-audio.js')));
+  assert.equal(proof('../surge/effects/probe.json').moduleSHA256,sha(read(vb+'battle-fx.js')));
 });

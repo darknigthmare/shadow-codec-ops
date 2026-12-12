@@ -116,7 +116,7 @@
     ctx.restore();
   }
   // Carry the parent transform through the instant the last hinge breaks.
-  // After that point neither the live camera nor an actor enters the trajectory.
+  // The initial throw depends on the hull alone, never on a target or camera.
   function release(state,actor,pack,rig,index,pose,shape,floor){
     const layout=pack.module.layout(pose);
     const at=pack.module.surface?pack.module.surface(layout):layout.core;
@@ -149,9 +149,83 @@
     const drop={id:actor.f.id,index,panel,image:pack.images[rig.source],face,x,y,floor,scale,
       frame:state.frame,start:at.angle+hinge,rest:rest+panel.side*2*Math.PI,
       vx:sign*speed,vy,gravity,landed:false};
-    const height=floor-y-bottom(drop,drop.rest);
-    drop.contact=Math.max(1,(-vy+Math.sqrt(vy*vy+2*gravity*Math.max(0,height)))/gravity);
+    drop.contact=duration(drop);
+    // Wide decks otherwise shed their forward skirt inside the chassis.
+    // Clear the front support by a fixed distance, regardless of who is nearby.
+    if(panel.side===1&&Number.isFinite(shape.radius)){
+      const reach=shape.radius+85-face*(x-actor.x);
+      drop.vx=face*Math.max(speed,reach/drop.contact);
+    }
+    drop.side=actor.slot;drop.checked=state.frame;drop.touches=[];drop.touched=new Set();
+    // In reduced motion the plate is placed once, with no mid-flight jumps.
+    drop.staticPose=sample(drop,state.frame,true);
     return drop;
+  }
+  // Clip the actual moving contour against a body. The plates include concave
+  // cutouts, so a rectangle enclosing a plate would report false contacts.
+  function intersection(d,f,b){
+    const c=Math.cos(f.angle)*d.scale,s=Math.sin(f.angle)*d.scale;
+    let poly=d.panel.points.map(([x,y])=>{
+      const dx=x-d.panel.cx,dy=y-d.panel.cy;
+      return [f.x+d.face*(dx*c-dy*s),f.y+dx*s+dy*c];
+    });
+    for(const [axis,edge,sign] of [[0,b.x,1],[0,b.x+b.w,-1],[1,b.y,1],[1,b.y+b.h,-1]]){
+      const out=[];
+      let a=poly.at(-1),inside=(a[axis]-edge)*sign>=0;
+      for(const v of poly){
+        const next=(v[axis]-edge)*sign>=0;
+        if(inside!==next){
+          const t=(edge-a[axis])/(v[axis]-a[axis]);
+          out.push([a[0]+(v[0]-a[0])*t,a[1]+(v[1]-a[1])*t]);
+        }
+        if(next)out.push(v);
+        a=v;inside=next;
+      }
+      if(!out.length)return null;
+      poly=out;
+    }
+    return poly[0];
+  }
+  function duration(d){
+    const height=Math.max(0,d.floor-d.y-bottom(d,d.rest));
+    return Math.max(1,(Math.sqrt(d.vy*d.vy+2*d.gravity*height)-d.vy)/d.gravity);
+  }
+  // Resolve only the fragment. The actor never loses health, guard or time.
+  // A block returns it away from the contact, a graze sheds most of its speed.
+  function deflect(d,f,p,point,t,frame,sound){
+    const guarded=!!(p.block||p.blockstun>0);
+    const away=Math.sign(f.x-p.x)||-Math.sign(d.vx);
+    const vx=away*Math.max(3,Math.abs(d.vx))*(guarded?.78:.32);
+    const vy=-Math.sqrt(d.gravity*(guarded?92:28));
+    const [x,y]=point;
+    d.touches.push({frame,actorId:p.actorId??String(p.slot),side:p.slot,guarded,x,y,vx,vy});
+    d.touched.add(p);
+    Object.assign(d,{x:f.x,y:f.y,start:f.angle,frame:t,vx,vy});
+    d.contact=duration(d);
+    sound?.debrisCue?.(d.id,d.index,guarded);
+  }
+  function intercept(d,frame,actors,boxOf,sound){
+    if(d.landed||frame<=d.checked)return;
+    const start=d.checked;
+    d.checked=frame;
+    const bodies=actors.filter(p=>p.slot!==d.side&&p.life>0&&!d.touched.has(p))
+      .map(p=>[p,boxOf(p)]);
+    if(!bodies.length)return;
+    // Sweep in chronological order through the final fractional frame of flight.
+    // In particular the dock carrier can cross a shoulder in less than a tick.
+    const end=Math.min(frame,d.frame+d.contact);
+    const n=Math.max(1,Math.ceil((end-start)*6));
+    for(let i=1;i<=n;i++){
+      const t=start+(end-start)*i/n;
+      const f=sample(d,t,false);
+      for(const [p,b] of bodies){
+        const point=intersection(d,f,b);
+        if(point){
+          deflect(d,f,p,point,t,frame,sound);
+          return;
+        }
+      }
+    }
   }
   function bottom(drop,angle){
     const {panel:p,scale}=drop;
@@ -160,6 +234,7 @@
     return h;
   }
   function sample(drop,frame,still){
+    if(still&&drop.staticPose)return drop.staticPose;
     const {x,y,start,rest,vx,vy,gravity,contact,floor}=drop;
     const age=still?contact+18:Math.max(0,frame-drop.frame);
     const t=Math.min(contact,age),after=still?18:Math.min(18,age-t);
@@ -200,7 +275,7 @@
     }
     return 0;
   }
-  function advance(state,actors,packs,sound,still,phaseOf,floor){
+  function advance(state,actors,packs,sound,still,phaseOf,floor,boxOf){
     let scene=rounds.get(state);
     if(!scene||scene.round!==state.round||scene.frame>state.frame){
       scene={round:state.round,frame:state.frame,drops:[]};
@@ -243,6 +318,7 @@
       if(left>0)apply(primary,left);
     }
     for(const d of scene.drops){
+      if(boxOf)intercept(d,state.frame,actors,boxOf,sound);
       if(!d.landed&&state.frame-d.frame>=d.contact){
         d.landed=true;sound?.panelCue?.(d.id,d.index,'land');
       }
@@ -261,6 +337,14 @@
         ctx.ellipse(f.x,d.floor-2,p.w*d.scale*.61,4,0,0,Math.PI*2);ctx.fill();
       }
       if(!still){
+        const touch=d.touches.at(-1);
+        if(touch&&state.frame-touch.frame<10){
+          const u=(state.frame-touch.frame)/10;
+          ctx.save();ctx.translate(touch.x,touch.y);
+          ctx.globalAlpha=1-u;ctx.strokeStyle=touch.guarded?'#96fff3':'#ffb963';
+          ctx.lineWidth=4*(1-u)+1;
+          ctx.beginPath();ctx.arc(0,0,9+u*(touch.guarded?48:26),0,2*Math.PI);ctx.stroke();ctx.restore();
+        }
         const dt=f.contact?f.age-d.contact:f.age;
         if(dt>=0&&dt<14){
           ctx.save();ctx.translate(f.x,f.contact?d.floor:f.y);
@@ -285,7 +369,7 @@
     if(!scene||scene.round!==state.round)return [];
     return scene.drops.map(d=>{
       const f=sample(d,state.frame,still);
-      return {id:d.id,index:d.index,x:f.x,y:f.y,angle:f.angle,contact:f.contact,resting:f.resting,
+      return {id:d.id,index:d.index,touches:d.touches.map(t=>({...t})),x:f.x,y:f.y,angle:f.angle,contact:f.contact,resting:f.resting,
         clearance:d.floor-f.y-bottom(d,f.angle),supports:f.resting?d.panel.points.filter(([x,y])=>Math.abs(d.floor-f.y-((x-d.panel.cx)*Math.sin(f.angle)+(y-d.panel.cy)*Math.cos(f.angle))*d.scale)<1e-6).length:0};
     });
   }

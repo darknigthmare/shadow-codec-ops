@@ -103,7 +103,9 @@
             plate.append(el('strong',null,panels.broken[0]?'Coque ouverte':'Coque'),
               el('span',null,'Les coups hauts et médians ouvrent la coque. Ils infligent ensuite '+panels.bonus+' % de dégâts en plus hors garde.'),
               el('strong',null,panels.broken[1]?'Appuis rompus':'Appuis'),
-              el('span',null,'Les coups bas fragilisent les appuis. Leur rupture ralentit la marche et la course de '+panels.penalty+' %.'));
+              el('span',null,'Les coups bas fragilisent les appuis. Leur rupture ralentit la marche et la course de '+panels.penalty+' %.'),
+              el('strong',null,'Débris'),
+              el('span',null,'Gardez pour repousser une plaque en vol. Elle rebondit sans vous blesser.'));
             col.append(plate);
           }
           for(const [slot,m] of Object.entries(p.f.combat.moves)){

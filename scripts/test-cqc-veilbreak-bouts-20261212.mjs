@@ -8,7 +8,7 @@ import { freshSave, buildRoutes, encounterConfig } from '../public/cqc/originals
 const cqc = 'public/cqc/';
 const vb = cqc+'originals/veilbreak/';
 const qa = 'docs/cqc-reprise/2026-12-12/scale/qa/';
-const evidence = 'docs/cqc-reprise/2026-12-12/breakwater/qa/';
+const evidence = 'docs/cqc-reprise/2026-12-12/surge/qa/';
 const hashes = {};
 function source(file) {
   const b = readFileSync(new URL('../'+file,import.meta.url));

@@ -26394,11 +26394,11 @@
     "canonicalFidelity": "not_applicable_original_content",
     "visualCoherenceReview": "Base-pose and composite-background galleries reviewed; no main cropping or opaque background defect observed. Similar silhouettes and fine projectile readability remain documented; no canonical 1:1 or animation certification.",
     "openWork": [
-      "Dessiner les autres gestes, la course et les transitions entre garde, saut et réception. Les 80 tenues des agents disposent du geste léger et de la marche.",
+      "Dessiner la course, les gestes offensifs au-delà du geste léger, les sauts, les réceptions et les transitions. Les 80 tenues disposent de la marche, du geste léger, des deux gardes, de la position accroupie et du recul au sol.",
       "Étendre les articulations aux mécanismes encore solidaires de leur silhouette et aux accessoires du geste léger.",
       "Développer les chorégraphies de combat image par image. Les trente séquences de victoire ont leur illustration, leur caméra de présentation et leurs effets sonores.",
       "Poursuivre les effets dessinés au-delà des six familles de contacts et adapter les points d’impact à chaque geste.",
-      "Étendre les conséquences des ruptures aux autres machines. Les trois géantes ont des dégâts de coque et des ralentissements distincts. Restent les collisions autonomes des débris et les points faibles de chaque phase.",
+      "Étendre les ruptures aux autres machines et définir les points faibles de chaque phase. Les trois géantes ont des dégâts de coque, un ralentissement et des débris qui rebondissent sur les adversaires sans les blesser.",
       "Équilibrage par des essais humains. Les 400 confrontations ont été simulées sur trois séries indépendantes.",
       "Les effets de vol du PDW, de l’aéronef et du percuteur sont illustrés. Les concepts d’objets physiques initiaux restent sans image."
     ],
@@ -26447,7 +26447,7 @@
       "bosses": 20,
       "props": 20,
       "projectiles": 20,
-      "total": 621,
+      "total": 701,
       "portraits": 50,
       "alternativeCostumes": 70,
       "parallaxLayers": 100,
@@ -26457,7 +26457,8 @@
       "victoryScenes": 30,
       "servicePoseSheets": 10,
       "outfitPoseSheets": 70,
-      "walkSheets": 90
+      "walkSheets": 90,
+      "defenseSheets": 80
     },
     "runtimeIntegration": {
       "client": "originals/veilbreak/battle.html",
@@ -26656,6 +26657,22 @@
       "mobileGiants": 3,
       "gameplayPanels": 6,
       "evidence": "docs/cqc-reprise/2026-12-12/breakwater/"
+    },
+    "reconciliationSurge": {
+      "previous": "08e435a9f079316a608fd2d08ca5e4fc49798e35",
+      "previousNativeImages": 621,
+      "currentNativeImages": 701,
+      "outfits": 80,
+      "defensivePoses": 320,
+      "states": [
+        "guard",
+        "crouch",
+        "low-guard",
+        "stagger"
+      ],
+      "detachablePanels": 6,
+      "deflectionSounds": 12,
+      "defenseViewer": true
     }
   }
 }

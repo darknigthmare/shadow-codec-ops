@@ -1,20 +1,30 @@
 """Portable fitting room. Only sprite paths registered by the game are included."""
 from pathlib import Path
-import argparse, json, hashlib, zipfile, re
+import argparse, json, hashlib, zipfile, re, sys
 here=Path(__file__).resolve().parent
 game=here.parents[4]/'public/cqc'
 base=game/'originals/veilbreak'
 read=lambda f: (base/f).read_text()
 catalog=json.loads((game/'data/veilbreak-content.json').read_text())
-scripts=['battle-outfit-poses','battle-poses','battle-walk','battle-ground']
+defense='--defense' in sys.argv or globals().get('DEFENSE_ONLY',False)
+scripts=['battle-poses','battle-defense','battle-ground'] if defense else ['battle-outfit-poses','battle-poses','battle-walk','battle-ground']
 code='\n'.join(read(f+'.js') for f in scripts)
 room=read('motion-room.js').replace('export function bindMotionRoom','function bindMotionRoom')
 section=re.search(r'<dialog id="motionRoom".*?</dialog>',read('index.html'),re.S)[0]
+if defense:
+    room=room.replace("mode='walk'", "mode='defense'")
+    section=re.sub(r'<button data-motion="(?:light|walk)">.*?</button>', '', section)
+    section=section.replace('class="mr-tabs"', 'class="mr-tabs" style="grid-template-columns:1fr"')
+else:
+    section=re.sub(r'<button data-motion="defense">.*?</button>', '', section)
+    section=section.replace('class="mr-tabs"', 'class="mr-tabs" style="grid-template-columns:1fr 1fr"')
 agents=[dict(id=f['id'],speed=f['speed'],name=f['name'],
     combat=dict(moves=dict(light={k:f['combat']['moves']['light'][k] for k in ('startup','active','recovery')})),
     costumes=[{k:c[k] for k in ('id','name','sprite')} for c in f['costumes']]) for f in catalog['fighters']]
 stages=[dict(name=s['name'],backgroundAsset=s['backgroundAsset']) for s in catalog['stages']]
 images=set(re.findall(r"""['"](originals/veilbreak/assets/(?:outfit-poses|poses|walk)/[^'"]+\.png)['"]""",code))
+if defense:
+    images={f"originals/veilbreak/assets/defense/{c['id']}.png" for f in agents for c in f['costumes']}
 images.update(s['backgroundAsset'] for s in stages)
 payload=json.dumps(dict(agents=agents,stages=stages),ensure_ascii=False).replace('<','\\u003c')
 section=section.replace('<div><p class="eyebrow">Salon d’essayage</p><h2 id="motionAgent"></h2></div>', '''<div><h2 id="motionAgent" hidden></h2><select aria-label="Agent" id="agent"></select></div>''')
@@ -55,13 +65,14 @@ get('motionOpen').click();
 </script></body></html>"""
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
+    parser.add_argument('--defense', action='store_true',help='Only the four defensive poses of every look')
     parser.add_argument('destination',type=Path)
     target=parser.parse_args().destination
     if target.suffix=='.html':
         target.write_text(html)
     else:
         assert target.suffix=='.zip'
-        assert len(images)==190,len(images)
+        assert len(images)==(100 if defense else 190),len(images)
         checks=[]
         with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_STORED) as out:
             out.writestr('index.html',html)

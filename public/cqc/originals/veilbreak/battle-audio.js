@@ -59,7 +59,26 @@
       air(high*.73, 400, 55, .28, bounce, 1),
       tone(body*1.58, body*1.42, 87, .093, bounce+2)
     ];
-    return {release, land};
+    // In-flight contacts retain the plate's pitch, but never use a damage
+    // sting. A soft brush against cloth contrasts with a bright double tap
+    // and a rising overtone when a guard sends the plate away.
+    const brush = 'panel/' + key + '/brush', glance = 'panel/' + key + '/glance';
+    scores[brush] = [
+      air(high*.49, 340, 66, .32, 0, 6),
+      tone(body*1.04, body*.83, ring*.37, .16, 1, 3),
+      air(410, 1740, 65, .28, 8, 24),
+      tone(edge*1.04, edge*.92, ring*.28, .065, 6),
+      air(1300, 215, 54, .12, bounce*.48, 7)
+    ];
+    scores[glance] = [
+      air(high, 1400, 29, .32, 0, 1),
+      tone(edge*1.04, edge, ring*.51, .16, 0, 1),
+      tone(body*1.63, body*1.58, ring*.4, .105, 3),
+      air(high*.71, 2400, 34, .18, bounce*.38, 1),
+      tone(edge*1.81, edge*2.08, ring*.33, .09, bounce*.38),
+      air(1400, high*.83, 59, .075, bounce*.42, 16)
+    ];
+    return {release, land, brush, glance};
   }
   const panels = new Map([
     ['vb_boss_stilt_04', [
@@ -338,7 +357,7 @@
     const stepBank = new Map();
     let stepState, stepRound, stepFrame, stepStage, stepCount = 0;
     let feet = new WeakMap();
-    let endingKey, endingVoice, finalCount = 0, panelCount = 0, disposed = false;
+    let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase;
     const inAir = new WeakSet(), pending = new Set();
@@ -479,23 +498,29 @@
       }
       return played;
     }
-    function panelCue(id, index, beat) {
+    function plateSound(id, index, beat) {
       if (disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
-          !panels.has(id) || (index !== 0 && index !== 1) ||
-          (beat !== 'release' && beat !== 'land')) return false;
+          !panels.has(id) || (index !== 0 && index !== 1)) return false;
       try {
         // A plate is a normal effect. Both can fall at once, independently
         // of a round transition and without occupying the cinematic voice.
-        if (play(panels.get(id)[index][beat], 640)) {
-          panelCount++;
-          return true;
-        }
+        return !!play(panels.get(id)[index][beat], 640);
       } catch {
         available = false;
         silence();
         syncButton();
       }
       return false;
+    }
+    function panelCue(id, index, beat) {
+      if ((beat !== 'release' && beat !== 'land') || !plateSound(id, index, beat)) return false;
+      panelCount++;
+      return true;
+    }
+    function debrisCue(id, index, guarded) {
+      if (typeof guarded !== 'boolean' || !plateSound(id, index, guarded ? 'glance' : 'brush')) return false;
+      debrisCount++;
+      return true;
     }
     function finalCue(winnerId,index,againstMachine,beat) {
       const profile=signatures.get(winnerId), part=beats.get(beat);
@@ -575,11 +600,11 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, finalCue, panelCue, steps,
+      tick, silence, unlock, finalCue, panelCue, debrisCue, steps,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
         context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,
-        steps: stepCount, active: active.size
+        debrisCues: debrisCount, steps: stepCount, active: active.size
       })
     });
   }

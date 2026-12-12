@@ -1,6 +1,6 @@
 /* VEILBREAK contact shadows. Call in local foot space after facing, before
  * translating to the top left of the sprite. No texture reads during play.
- * Ground measurements from breakwater/ground/admit.mjs, in thousandths
+ * Measurements from the breakwater and surge ground tools, in thousandths
  * of actor height. Each contact is [centre, depth, radius, opacity %].
  */
 (function(root){
@@ -89,15 +89,105 @@
     ["originals/veilbreak/assets/costumes/vb_morrow_6_revenant.png",[[-315,0,119,89,315,-2,192,86],[-295,-1,129,87,294,-3,192,85],[-294,-1,126,87,293,-3,192,85],[-294,-1,127,87,294,-3,192,85],[-214,0,117,78,334,0,127,84],null,[47,0,183,84],null,[-226,0,121,84,309,0,85,55],null,[40,0,187,87]]]
     // END MEASUREMENTS
   ]);
-  const slots = new Map(['idle','anticipation','active','recovery',
-    'walk-1','walk-2','walk-3','walk-4','walk-5','walk-6','walk-7','walk-8'
-  ].map((key,i)=>[key,i]));
+  // The four defensive poses use the same standing reference height even
+  // when the figure crouches. Measured separately by surge/ground/admit.mjs.
+  const defense = new Map([
+    // BEGIN DEFENSE
+    ["originals/veilbreak/assets/fighters/vb_latch.png",[[-256,0,147,88,225,-4,204,84],[-159,0,133,88,123,-3,202,85],[-136,0,137,88,105,-3,201,85],[-212,0,135,88,175,-3,206,85]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_extraction.png",[[-261,-1,127,87,223,-4,198,84],[-148,-1,140,87,112,-4,208,84],[-132,0,140,88,97,-3,209,85],[-248,-1,133,87,212,-3,203,85]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_after_contract.webp",[[-260,0,124,88,226,-4,193,84],[-164,0,127,88,125,-3,202,85],[-131,-1,143,87,100,-4,202,84],[-263,-1,127,87,228,-3,195,85]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_gala.png",[[-265,-1,120,87,229,0,193,88],[-126,-1,124,87,99,-1,180,87],[-119,-1,133,87,123,-6,125,82],[-259,-1,130,87,259,-6,120,82]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_chassis.png",[[-238,-1,152,87,203,-3,215,85],[-153,0,142,88,116,-3,215,85],[-144,0,156,88,111,-1,215,87],[-225,-1,158,87,195,-3,215,85]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_retro.png",[[-263,0,130,88,227,-1,200,87],[-159,0,134,88,120,-1,205,87],[-152,0,134,88,114,-1,206,87],[-254,0,135,88,218,-4,202,84]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_derive.png",[[-240,-1,129,87,243,-9,110,78],[-123,-1,134,87,137,-4,191,83],[-103,-1,134,87,134,-4,190,83],[-223,-1,127,87,225,-7,118,80]]],
+    ["originals/veilbreak/assets/costumes/vb_latch_revenant.png",[[-238,0,133,88,205,-1,198,87],[-147,-1,143,87,121,-4,199,84],[-137,-1,130,87,99,-3,204,85],[-244,0,135,88,212,-1,204,87]]],
+    ["originals/veilbreak/assets/fighters/vb_breakwater.png",[[-256,0,146,88,221,0,215,88],[-179,0,147,88,131,-1,215,87],[-161,0,149,88,114,0,215,88],[-228,0,169,88,196,0,215,88]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_extraction.png",[[-255,0,164,88,214,-4,215,84],[-185,-1,162,87,151,-3,215,85],[-158,0,162,88,123,-6,215,82],[-220,-1,168,87,178,-6,215,82]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_after_contract.webp",[[-232,0,156,88,201,0,214,88],[-177,0,139,88,134,-1,215,87],[-170,0,141,88,126,-1,215,87],[-231,0,157,88,196,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_gala.png",[[-249,0,153,88,214,-3,215,85],[-182,0,156,88,142,-1,215,87],[-177,0,156,88,137,-1,215,87],[-256,0,154,88,218,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_chassis.png",[[-242,0,193,88,257,-1,164,87],[-185,-1,188,87,202,-3,155,85],[-176,-1,186,87,193,-3,154,85],[-222,-1,193,87,239,-1,161,87]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_retro.png",[[-244,-1,171,87,210,-1,215,87],[-171,-1,167,87,134,-1,215,87],[-133,-1,173,87,104,-1,215,87],[-209,-1,173,87,174,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_derive.png",[[-246,-1,150,87,211,-1,215,87],[-168,0,145,88,167,-3,215,85],[-165,0,145,88,146,-4,215,83],[-250,-1,150,87,206,-3,215,85]]],
+    ["originals/veilbreak/assets/costumes/vb_breakwater_revenant.png",[[-245,-1,151,87,208,-3,215,85],[-171,0,151,88,118,-3,215,85],[-144,0,161,88,100,-3,215,85],[-232,0,156,88,195,-1,215,87]]],
+    ["originals/veilbreak/assets/fighters/vb_switchback.png",[[-220,0,156,88,202,-3,190,85],[-156,-1,144,87,129,-3,196,85],[-132,-1,152,87,111,-3,190,85],[-219,-1,155,87,200,-1,194,87]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_extraction.png",[[-230,0,152,88,208,-1,194,87],[-122,-1,135,87,131,-6,112,82],[-117,-1,143,87,94,-4,189,84],[-211,-1,159,87,193,-1,197,87]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_after_contract.webp",[[-237,0,155,88,214,-4,191,84],[-93,0,151,88,72,-3,191,85],[-94,0,160,88,77,-3,191,85],[-221,0,161,88,199,-3,198,85]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_gala.png",[[-212,-1,150,87,196,-1,182,87],[-134,0,137,88,142,-3,121,85],[-112,0,145,88,123,-1,124,87],[-212,-1,151,87,196,-1,182,87]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_chassis.png",[[-223,0,171,88,209,-1,198,87],[-157,0,166,88,144,-3,190,85],[-119,-1,173,87,104,-3,201,85],[-214,-1,173,87,199,-3,204,85]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_retro.png",[[-212,-1,173,87,198,-1,201,87],[-119,-1,168,87,103,-1,198,87],[-118,-1,168,87,102,-1,198,87],[-216,-1,173,87,201,-1,201,87]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_derive.png",[[-231,-1,163,87,216,-1,192,87],[-148,-1,137,87,116,-3,196,85],[-115,-1,143,87,91,-3,189,85],[-225,-1,171,87,211,-3,196,85]]],
+    ["originals/veilbreak/assets/costumes/vb_switchback_revenant.png",[[-220,0,156,88,200,-1,194,87],[-165,0,157,88,143,-4,196,84],[-108,0,155,88,85,-4,197,84],[-211,0,168,88,192,-1,199,87]]],
+    ["originals/veilbreak/assets/fighters/vb_pale_current.png",[[-273,-1,112,87,238,-1,178,87],[-123,-1,110,87,85,-1,178,87],[-107,0,116,88,75,-1,180,87],[-266,0,107,88,230,-1,177,87]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_extraction.png",[[-245,0,133,88,210,-3,200,85],[-154,0,137,88,124,-4,193,84],[-127,0,139,88,98,-4,196,84],[-233,0,139,88,200,-3,202,85]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_after_contract.webp",[[-261,-1,125,87,228,-1,189,87],[-119,-1,127,87,86,-1,192,87],[-111,0,141,88,83,-1,194,87],[-244,-1,133,87,216,-1,188,87]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_gala.png",[[-239,-1,109,87,234,-7,119,80],[-133,-1,111,87,127,-7,123,80],[-115,0,133,88,118,-6,129,82],[-225,0,119,88,221,-6,126,82]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_chassis.png",[[-248,0,137,88,218,0,192,88],[-180,0,119,88,134,-1,206,87],[-171,0,117,88,124,-1,205,87],[-232,-1,140,87,198,-3,203,85]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_retro.png",[[-248,-1,130,87,205,-1,212,87],[-168,-1,133,87,130,-1,205,87],[-142,-1,135,87,103,-1,211,87],[-246,-1,132,87,202,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_derive.png",[[-266,0,125,88,239,-6,176,82],[-96,0,131,88,154,-7,116,80],[-25,-1,196,87,130,-9,113,79],[-229,0,127,88,198,-3,187,85]]],
+    ["originals/veilbreak/assets/costumes/vb_pale_current_revenant.png",[[-241,-1,117,87,203,-1,190,87],[-150,-1,126,87,114,-1,194,87],[-122,0,124,88,88,-1,190,87],[-257,-1,119,87,221,-3,191,85]]],
+    ["originals/veilbreak/assets/fighters/vb_blind_ledger.png",[[-226,0,138,88,193,-1,203,87],[-126,0,130,88,185,-1,200,87],[-91,-1,133,87,156,-3,206,85],[-224,0,141,88,189,-1,206,87]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_extraction.png",[[-245,-1,152,87,253,-3,142,85],[-163,0,138,88,121,-3,215,85],[-119,0,151,88,149,-3,215,85],[-245,0,148,88,204,-3,215,85]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_after_contract.webp",[[-275,0,144,88,274,-3,145,85],[-177,-1,145,87,143,-1,212,87],[-167,0,145,88,131,0,212,88],[-277,0,145,88,236,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_gala.png",[[-222,0,133,88,221,-7,133,80],[-141,-1,126,87,186,-6,199,82],[-119,0,127,88,206,-7,134,80],[-225,-1,131,87,224,-7,128,80]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_chassis.png",[[-224,0,145,88,194,0,205,88],[-292,-4,111,84,291,-7,89,80],[-285,-6,116,82,276,-8,101,79],[-245,-1,141,87,210,-1,209,87]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_retro.png",[[-217,0,146,88,182,0,212,88],[-160,0,135,88,155,0,206,88],[-158,0,142,88,146,0,210,88],[-227,0,146,88,191,0,215,88]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_derive.png",[[-223,-1,149,87,191,-1,209,87],[-127,-3,141,85,143,0,204,88],[-109,-1,129,87,155,0,203,88],[-221,-1,149,87,189,-1,210,87]]],
+    ["originals/veilbreak/assets/costumes/vb_blind_ledger_revenant.png",[[-232,0,140,88,194,-1,212,87],[-107,0,140,88,182,-1,208,87],[-80,-1,145,87,142,-3,215,85],[-221,0,127,88,177,-1,212,87]]],
+    ["originals/veilbreak/assets/fighters/vb_redline.png",[[-246,0,137,88,215,-1,195,87],[-114,0,147,88,87,-1,198,87],[-101,-1,147,87,76,-3,195,85],[-242,0,138,88,210,0,199,88]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_extraction.png",[[-260,0,130,88,223,-1,200,87],[-119,0,135,88,85,-3,201,85],[-122,0,141,88,87,-3,208,85],[-246,-1,128,87,207,0,200,88]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_after_contract.webp",[[-266,-3,127,85,225,-1,204,87],[-168,0,121,88,126,0,204,88],[-152,-1,123,87,107,-3,209,85],[-275,-1,127,87,233,-1,207,87]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_gala.png",[[-278,0,119,88,239,-1,194,87],[-180,0,126,88,140,-3,202,85],[-152,0,129,88,116,-3,198,85],[-298,0,121,88,254,-1,203,87]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_chassis.png",[[-252,0,122,88,210,-1,203,87],[-142,0,126,88,104,-1,199,87],[-139,0,136,88,106,-1,199,87],[-236,0,127,88,192,0,211,88]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_retro.png",[[-254,-1,130,87,218,-1,198,87],[-166,-1,131,87,128,-1,204,87],[-116,-1,132,87,75,-1,211,87],[-255,0,136,88,218,0,207,88]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_derive.png",[[-268,0,131,88,230,0,200,88],[-188,0,132,88,150,-1,203,87],[-154,0,137,88,120,-1,202,87],[-244,0,133,88,208,-1,202,87]]],
+    ["originals/veilbreak/assets/costumes/vb_redline_revenant.png",[[-271,-1,127,87,231,0,204,88],[-161,-1,138,87,125,0,206,88],[-123,-1,154,87,100,0,198,88],[-256,-3,135,85,222,-1,204,87]]],
+    ["originals/veilbreak/assets/fighters/vb_stillwell.png",[[-247,-1,128,87,205,-4,205,84],[-151,0,138,88,117,-1,203,87],[-145,0,147,88,115,-1,205,87],[-256,0,131,88,215,-3,209,85]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_extraction.png",[[-253,-3,129,85,211,-1,210,87],[-182,0,126,88,133,0,215,88],[-177,0,128,88,125,0,215,88],[-251,0,140,88,215,0,208,88]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_after_contract.webp",[[-256,-1,126,87,216,-1,201,87],[-171,-1,123,87,125,-1,210,87],[-147,0,133,88,113,0,209,88],[-247,0,138,88,210,0,208,88]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_gala.png",[[-266,0,121,88,224,-1,201,87],[-191,0,121,88,145,-1,207,87],[-188,-1,124,87,144,-1,208,87],[-260,0,122,88,216,-1,206,87]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_chassis.png",[[-249,0,132,88,202,-1,215,87],[-193,0,132,88,152,0,211,88],[-196,0,134,88,152,-1,213,87],[-237,0,135,88,191,0,215,88]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_retro.png",[[-240,0,136,88,207,-1,197,87],[-181,-1,141,87,143,-3,212,85],[-180,0,143,88,145,-1,211,87],[-245,0,134,88,209,-1,204,87]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_derive.png",[[-250,-3,126,85,208,-1,207,87],[-129,-1,127,87,165,-1,215,87],[-146,0,133,88,175,0,215,88],[-240,-3,131,85,196,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_stillwell_revenant.png",[[-265,-1,131,87,223,-1,212,87],[-155,-1,138,87,110,-4,215,83],[-155,-1,134,87,108,-4,215,83],[-251,0,135,88,200,-4,215,83]]],
+    ["originals/veilbreak/assets/fighters/vb_rookglass.png",[[-247,-1,140,87,224,-3,184,85],[-162,0,117,88,128,-1,183,87],[-125,0,149,88,105,-1,186,87],[-256,0,139,88,229,-1,191,87]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_extraction.png",[[-245,-1,148,87,225,-4,184,84],[-120,0,155,88,103,-4,190,84],[-118,-1,154,87,103,-6,186,82],[-238,0,144,88,217,-1,187,87]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_after_contract.webp",[[-239,0,158,88,214,-3,204,85],[-168,0,137,88,132,-3,205,85],[-135,0,153,88,108,-3,203,85],[-256,0,162,88,231,-1,209,87]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_gala.png",[[-242,0,142,88,219,-3,186,85],[-122,-1,152,87,102,-7,189,80],[-108,-1,128,87,104,-7,190,80],[-241,-1,147,87,219,-4,189,83]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_chassis.png",[[-227,-1,170,87,216,-3,188,85],[-143,0,163,88,127,-3,193,85],[-146,-1,160,87,126,-3,195,85],[-229,-1,165,87,218,-3,188,85]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_retro.png",[[-229,-1,167,87,211,-1,200,87],[-138,-1,151,87,113,-1,198,87],[-134,-1,154,87,109,-1,201,87],[-230,-1,167,87,212,-1,201,87]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_derive.png",[[-248,0,156,88,229,-3,192,85],[-199,0,150,88,168,-3,209,85],[-65,0,160,88,159,-3,203,85],[-248,0,152,88,222,-3,200,85]]],
+    ["originals/veilbreak/assets/costumes/vb_rookglass_revenant.png",[[-230,0,158,88,208,-1,198,87],[-134,-1,166,87,118,-3,196,85],[-107,-1,172,87,96,-4,192,83],[-220,0,171,88,204,-1,205,87]]],
+    ["originals/veilbreak/assets/fighters/vb_lockstep.png",[[-242,0,136,88,254,-4,124,83],[-179,0,138,88,187,-4,127,83],[-149,-1,144,87,164,-7,123,80],[-232,0,143,88,241,-6,132,82]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_extraction.png",[[-217,0,164,88,236,-4,133,84],[-134,-1,158,87,147,-7,126,80],[-129,-1,162,87,146,-6,129,82],[-191,-1,170,87,212,-6,128,82]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_after_contract.webp",[[-238,0,161,88,205,-3,215,85],[-151,0,168,88,121,-3,215,85],[-149,0,165,88,117,-3,215,85],[-211,0,180,88,187,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_gala.png",[[-245,0,138,88,210,-3,215,85],[-182,0,128,88,136,-1,215,87],[-172,0,135,88,132,-1,212,87],[-242,0,145,88,201,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_chassis.png",[[-213,0,157,88,182,-1,214,87],[-180,-1,155,87,147,-3,215,85],[-149,0,157,88,116,-3,215,85],[-202,-1,157,87,168,-3,215,85]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_retro.png",[[-234,-1,154,87,206,-3,208,85],[-154,0,163,88,132,-3,207,85],[-141,0,166,88,117,-3,213,85],[-234,0,151,88,205,-1,209,87]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_derive.png",[[-246,0,156,88,210,-1,215,87],[-190,-1,159,87,154,-4,215,83],[-151,-1,184,87,175,-4,139,83],[-221,-1,162,87,185,-1,215,87]]],
+    ["originals/veilbreak/assets/costumes/vb_lockstep_revenant.png",[[-226,0,152,88,235,-1,139,87],[-163,0,153,88,174,-1,134,87],[-132,0,153,88,143,-1,136,87],[-218,0,161,88,230,-1,141,87]]],
+    ["originals/veilbreak/assets/fighters/vb_morrow_6.png",[[-254,-1,124,87,220,-1,190,87],[-167,-3,117,85,134,-3,180,85],[-174,-3,118,85,140,-3,183,85],[-255,-1,124,87,221,-1,190,87]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_extraction.png",[[-271,-1,115,87,228,-3,199,85],[-181,-1,118,87,140,-3,193,85],[-165,0,129,88,167,-3,123,85],[-269,0,126,88,231,-3,199,85]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_after_contract.webp",[[-302,0,129,88,270,-3,191,85],[-169,-6,129,82,175,-7,116,80],[-166,0,143,88,137,-3,196,85],[-288,-1,137,87,256,-3,197,85]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_gala.png",[[-270,-1,112,87,267,-3,117,85],[-178,-1,116,87,141,-3,186,85],[-181,0,113,88,142,-4,187,84],[-254,-1,112,87,252,-3,118,85]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_chassis.png",[[-285,0,131,88,247,-1,204,87],[-179,0,139,88,146,-3,203,85],[-183,-1,134,87,146,-3,202,85],[-288,-1,134,87,250,-1,206,87]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_retro.png",[[-265,-1,133,87,231,-1,198,87],[-197,-1,135,87,162,-1,206,87],[-187,-1,135,87,147,-1,210,87],[-265,-1,135,87,228,-1,205,87]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_derive.png",[[-295,0,138,88,262,-1,200,87],[-207,-1,126,87,169,-6,198,82],[-187,-2,130,87,198,-9,120,78],[-300,-1,138,87,306,-4,128,83]]],
+    ["originals/veilbreak/assets/costumes/vb_morrow_6_revenant.png",[[-245,0,132,88,253,-4,116,83],[-165,0,131,88,172,-9,111,78],[-149,0,133,88,156,-9,111,78],[-253,0,135,88,261,-4,117,83]]]
+    // END DEFENSE
+  ]);
+  const slots = new Map();
+  function register(table,phases){
+    phases.forEach((phase,index)=>slots.set(phase,{table,index}));
+  }
+  register(supports,['idle','anticipation','active','recovery',
+    'walk-1','walk-2','walk-3','walk-4','walk-5','walk-6','walk-7','walk-8']);
+  register(defense,['guard','crouch','low-guard','stagger']);
   const shades = new WeakMap();
 
   function draw(ctx,sprite,cell,h){
-    const row=supports.get(sprite);
-    if(!row||!Number.isFinite(h)||h<=0)return 0;
-    const marks=row[slots.get(cell ? cell.phase : 'idle')];
+    const slot=slots.get(cell ? cell.phase : 'idle');
+    if(slot===undefined||!Number.isFinite(h)||h<=0)return 0;
+    const marks=slot.table.get(sprite)?.[slot.index];
     if(!marks)return 0;
     let shade=shades.get(ctx);
     if(!shade){

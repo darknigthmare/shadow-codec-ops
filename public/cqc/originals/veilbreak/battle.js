@@ -5,7 +5,7 @@ const Engine=window.CQCCombat048Pass8,Teams=window.CQC_P74_TEAMS,$=id=>document.
 const sound=window.VeilbreakAudio.create($('soundButton'));
 const music=window.VeilbreakMusic.create($('musicButton'));
 const fx=window.VeilbreakFX, space=window.VeilbreakSpace;
-let scenery=null, machinePacks=new Map(), posePacks=new Map(), walkPacks=new Map();
+let scenery=null, machinePacks=new Map(), posePacks=new Map(), walkPacks=new Map(), defensePacks=new Map();
 const clone=x=>JSON.parse(JSON.stringify(x)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),allMembers=s=>s.teams?s.teams.flatMap(t=>t.members):[s.a,s.b];
 const labels={light:'Léger',heavy:'Lourd',low:'Bas',throw:'Saisie',special:'Spécial',specialDown:'Spécial ↓',specialForward:'Spécial avant',specialBack:'Spécial arrière',utility:'Soutien',super:'Super'};
 const maps=[{KeyA:'left',KeyD:'right',KeyS:'down',KeyQ:'guard',KeyW:'jump',ShiftLeft:'dash',KeyJ:'light',KeyK:'heavy',KeyU:'throw',KeyI:'special',KeyL:'utility',KeyO:'super',KeyB:'tag',KeyV:'assist'},{ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',Numpad0:'guard',ArrowUp:'jump',NumpadDecimal:'dash',Numpad1:'light',Numpad2:'heavy',Numpad3:'throw',Numpad4:'special',Numpad5:'utility',Numpad6:'super',Numpad7:'tag',Numpad8:'assist'}];
@@ -46,12 +46,13 @@ const outfits=ids.map((id,i)=>{
  const f=actorsById.get(id);
  return f.costumes?.find(v=>v.id===selected.outfits[slotNames[i]])?.sprite||f.sprite;
 });
-const [art,planes,packs,poses,walks]=await Promise.all([
+const [art,planes,packs,poses,walks,defense]=await Promise.all([
  Promise.all([loadImage(selectedStage.backgroundAsset),...outfits.map(path=>loadImage(path,true)),...objects.map(x=>loadImage(x.asset,true))]),
  window.VeilbreakLayers.load(selectedStage,loadImage),
  window.VeilbreakMachinery.load(ids,loadImage),
  window.VeilbreakPoses.load(outfits,loadImage),
- window.VeilbreakWalk.load(outfits,loadImage)
+ window.VeilbreakWalk.load(outfits,loadImage),
+ window.VeilbreakDefense.load(outfits,loadImage)
 ]);
 if(version!==requestVersion)return;
 sprites.clear();
@@ -60,10 +61,11 @@ ids.forEach((id,i)=>{
  const pivot=actorsById.get(id).costumes?.find(c=>c.sprite===outfits[i])?.pivot;
  sprites.set((i%2)+':'+id,{...pose,bounds:{...pose.bounds,pivot},path:outfits[i]});
 });
-scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;
+scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;defensePacks=defense;
 const retained=new Set([selectedStage.backgroundAsset,...outfits.map(path=>path+'#alpha'),...objects.map(x=>x.asset+'#alpha'),...(planes?.map(l=>l.asset)||[])]);
 for(const pack of packs.values())for(const path of pack.paths)retained.add(path);
 for(const pack of poses.values())retained.add(pack.path);
+for(const pack of defense.values())retained.add(pack.path);
 for(const pack of walks.values())for(const path of pack.paths)retained.add(path);
 for(const key of imageCache.keys())if(!retained.has(key))imageCache.delete(key);
 objectArt.clear();objects.forEach((x,i)=>objectArt.set(x.id,{...art[1+ids.length+i],baseFacing:x.orientation==='left'?-1:1}));background=art[0];stage=selectedStage;
@@ -169,7 +171,7 @@ function tick(){if(!state||paused||loading||state.finished)return;updateBosses()
  sound.steps?.(state,stage.id);
  globalThis.VeilbreakMachinery?.advance(state,present);
  updateBosses();
- window.VeilbreakPanels.advance(state,present,machinePacks,sound,fx.reducedMotion(),p=>bossState.get(p)?.index,Engine.FLOOR);
+ window.VeilbreakPanels.advance(state,present,machinePacks,sound,fx.reducedMotion(),p=>bossState.get(p)?.index,Engine.FLOOR,Engine.box);
  if(state.finished)finish();
 }
 function teamStatus(side,action){const t=state.teams?.[side],p=side?state.b:state.a;if(!t)return{disabled:true,text:''};const partner=t.members.find(m=>m!==p),cool=t[action==='tag'?'tagCooldown':'assistCooldown'];const busy=paused||loading||state.finished||state.phase!=='fight'||p.ai||partner.life<=0||p.life<=0||!p.onGround||p.attack||p.hit||p.blockstun||p.cool||t.pending||t.assist;return{disabled:!!busy||cool>0||(action==='assist'&&p.meter<Teams.RULES.assistMeter),text:partner.life<=0?'RÉSERVE K.O.':t.pending?'TRANSITION':t.assist?'EN COURS':cool?Math.ceil(cool/60)+' s':action==='assist'?'20 JAUGE':'PRÊT'};}
@@ -207,14 +209,17 @@ function cover(image){const scale=Math.max(1280/image.width,720/image.height),w=
 const tagColors={ballistic:'#efd48a',precision:'#b9dfed',tranq:'#83dbc0',rail:'#8ddce4',electric:'#93e4ef',emp:'#93e4ef',rocket:'#eda475',explosive:'#eda475',fire:'#ec9775',wire:'#dac6a1',snare:'#c6ae8c',blade:'#e5dfcd'};
 function spriteFor(p){return sprites.get(p.slot+':'+p.f.id);}
 function currentPose(p,art){
- return window.VeilbreakPoses.frame(posePacks,p,art)||
+ return window.VeilbreakDefense.frame(defensePacks,p,art,fx.reducedMotion())||
+   window.VeilbreakPoses.frame(posePacks,p,art)||
    window.VeilbreakWalk.frame(walkPacks,p,art,fx.reducedMotion());
 }
 function drawActor(p){
  const art=spriteFor(p);if(!art)return;
  const cell=currentPose(p,art);
  const b=Engine.box(p),s=space.shape(p),z=s.zoom,rect=space.visible(p,b);
- const {w,h}=rect;
+ // Low poses are already crouching in their illustration. Keep the standing
+ // reference for the artwork and the lower contact box for the simulation.
+ const {w,h}=cell?.defense?s:rect;
  const assist=state.teams?.[p.slot]?.assist;
  const helping=assist?.actor===p;
  ctx.save();
@@ -241,7 +246,7 @@ function drawActor(p){
   if(z<.5 && !p.attack){
    ctx.save();
    ctx.scale(1/z,1/z);
-   ctx.translate(0,-h*z-20);
+   ctx.translate(0,-(cell?.defense?cell.ratio*h:h)*z-20);
    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
    ctx.fillStyle='#06110eef';
    ctx.fillRect(-18,-16,36,22);
@@ -253,7 +258,7 @@ function drawActor(p){
   }
  }
  ctx.scale(p.face,1);
- if(p.f.playable&&p.onGround&&p.life>0&&!p.hit&&!p.crouch&&!p.buffs.cloak){
+ if(p.f.playable&&p.onGround&&p.life>0&&(cell?.defense||(!p.hit&&!p.crouch))&&!p.buffs.cloak){
   ctx.save();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   window.VeilbreakGround.draw(ctx,art.path,cell,h);ctx.restore();
  }
@@ -261,7 +266,7 @@ function drawActor(p){
   // Rigid machines keep their supporting feet on the floor, including in guard.
   if(p.life<=0)ctx.filter='brightness(.45) saturate(.35)';
  }else if(p.life<=0){ctx.translate(0,-w/2);ctx.rotate(-Math.PI/2);}
- else if(p.hit)ctx.rotate(-.07);
+ else if(p.hit&&!cell?.defense)ctx.rotate(-.07);
  else if(!cell&&p.attack&&p.attack.t<p.attack.def.startup)ctx.rotate(.035);
  if(helping)ctx.globalAlpha=assist.phase==='attack'?.94:.68;
  if(p.buffs.cloak)ctx.globalAlpha*=.45;
@@ -349,6 +354,6 @@ $('hitboxButton').onclick=()=>{showBoxes=!showBoxes;$('hitboxButton').setAttribu
 document.addEventListener('keydown',e=>{if(e.code!=='Tab'||$('dialogBackdrop').hidden)return;const buttons=[...$('battleDialog').querySelectorAll('button,select,summary')].filter(b=>!b.disabled&&b.getClientRects().length);if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('battleDialog'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('battleDialog'))){e.preventDefault();first.focus();}});
 addEventListener('message',e=>{if(e.source!==parent||parent===window||e.origin!==origin||e.data?.type!=='vb-start')return;if(typeof e.data.token!=='string'||!/^[A-Za-z0-9._:-]{1,160}$/.test(e.data.token)){fault('Identifiant de session invalide.');return;}start(e.data.config,e.data.token);});
 const dataReady=fetch('../../data/veilbreak-content.json').then(r=>{if(!r.ok)throw Error('Données VEILBREAK indisponibles ('+r.status+').');return r.json();}).then(data=>{catalog=data;const all=[...data.fighters,...data.enemies,...data.bosses];actorsById=new Map(all.map(f=>[f.id,f]));actorsByUid=new Map(all.map(f=>[f.uid,f]));stagesById=new Map(data.stages.map(s=>[s.id,s]));if(actorsById.size!==all.length||all.some(f=>!f.combat?.moves||!f.combat?.resource))throw Error('Catalogue de combat incomplet ou doublonné.');return data;});
-window.VeilbreakBattle=Object.freeze({version:'p74-veilbreak-client-v1',snapshot:()=>({audio:sound.snapshot(),music:music.snapshot(),dojo:dojo.snapshot(),finale:finale.snapshot(),ready:!!catalog,loading,paused,dialog:dialogKind,config:config?clone(config):null,frame:state?.frame??0,phase:state?.phase??null,finished:state?.finished??false,winner:state?.winner??null,metrics:state?clone(state.metrics):{},opponentPanels:window.VeilbreakPanels.condition(state?.b),playerPanels:window.VeilbreakPanels.condition(state?.a),camera:state?{...space.view(state)}:null,planes:scenery?.map(l=>l.role)||[],actors:state?allMembers(state).map(p=>({id:p.f.id,rig:machinePacks.has(p.f.id),pieces:machinePacks.get(p.f.id)?.paths.length??0,sprite:spriteFor(p)?.path,pose:currentPose(p,spriteFor(p))?.phase??null,box:Engine.box(p),bounds:space.visible(p,Engine.box(p)),meters:space.shape(p).meters,actorId:p.actorId,side:p.slot,active:p===(p.slot?state.b:state.a),life:p.life,resource:p.r,meter:p.meter,x:p.x,y:p.y,phase:bossState.get(p)?.index??null,attack:p.attack?.name??null})):[],teamCooldowns:state?.teams?.map(t=>({tag:t.tagCooldown,assist:t.assistCooldown,pending:t.pending?.kind||null,assisting:t.assist?.phase||null}))||null,assets:sprites.size+(background?1:0),objectAssets:[...objectArt.keys()],errors:[...errors]})});
+window.VeilbreakBattle=Object.freeze({version:'p74-veilbreak-client-v1',snapshot:()=>({audio:sound.snapshot(),music:music.snapshot(),dojo:dojo.snapshot(),finale:finale.snapshot(),ready:!!catalog,loading,paused,dialog:dialogKind,config:config?clone(config):null,frame:state?.frame??0,phase:state?.phase??null,finished:state?.finished??false,winner:state?.winner??null,metrics:state?clone(state.metrics):{},debris:state?window.VeilbreakPanels.snapshot(state,fx.reducedMotion()):[],opponentPanels:window.VeilbreakPanels.condition(state?.b),playerPanels:window.VeilbreakPanels.condition(state?.a),camera:state?{...space.view(state)}:null,planes:scenery?.map(l=>l.role)||[],actors:state?allMembers(state).map(p=>({id:p.f.id,rig:machinePacks.has(p.f.id),pieces:machinePacks.get(p.f.id)?.paths.length??0,sprite:spriteFor(p)?.path,pose:currentPose(p,spriteFor(p))?.phase??null,box:Engine.box(p),bounds:space.visible(p,Engine.box(p)),meters:space.shape(p).meters,actorId:p.actorId,side:p.slot,active:p===(p.slot?state.b:state.a),life:p.life,resource:p.r,meter:p.meter,x:p.x,y:p.y,phase:bossState.get(p)?.index??null,attack:p.attack?.name??null})):[],teamCooldowns:state?.teams?.map(t=>({tag:t.tagCooldown,assist:t.assistCooldown,pending:t.pending?.kind||null,assisting:t.assist?.phase||null}))||null,assets:sprites.size+(background?1:0),objectAssets:[...objectArt.keys()],errors:[...errors]})});
 dataReady.then(()=>{setLoading(false);post('vb-ready');if(parent===window)start(defaultConfig(),null);else{text($('centerNotice'),'EN ATTENTE DE MISSION');text($('loadText'),'PRÊT');}}).catch(e=>fault(e.message||e));lastTime=performance.now();requestAnimationFrame(loop);
 })();

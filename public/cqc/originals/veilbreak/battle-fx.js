@@ -550,7 +550,15 @@
           const defence=packet.family!=='hit' && packet.family!=='escape';
           const reach=palm!=null ? box.w*(defence ? .4 : .26) : defence ? box.w*.5+14 : box.w*.17;
           mark.x+=face*Math.min(reach,Math.abs(other.x-target.x)*.5+5);
-          if(packet.low)mark.y=box.y+box.h*(target.crouch ? .65 : .79);
+          if(packet.low){
+            // The folded knee sits just below the centre of a crouching
+            // collision box. Keep the final splinters above the soles too.
+            mark.y=box.y+box.h*(target.crouch ? .55 : .76);
+            mark.low=true;
+            // Largest downward extent, including outline at the normal scale.
+            const drop=packet.family==='shatter' ? 90 : 70;
+            mark.power=Math.min(mark.power,(target.y-mark.y-1)/drop);
+          }
           else if(palm!=null)mark.y=Math.max(box.y+box.h*.15,Math.min(palm,box.y+box.h*.9));
           else if(target.crouch)mark.y=box.y+box.h*.5;
           else if(f.tag==='counter')mark.y=box.y+box.h*.37;
@@ -578,7 +586,7 @@
       const t = age / life;
       ctx.save();
       ctx.translate(mark?.x??f.x, mark?.y??f.y);
-      if (!text && !blast && zoom<.8)ctx.scale(.8/zoom,.8/zoom);
+      if (!text && !blast && !mark?.low && zoom<.8)ctx.scale(.8/zoom,.8/zoom);
       if (text) ctx.scale(1/zoom,1/zoom);
       ctx.globalAlpha = 1 - t;
       if (text) {

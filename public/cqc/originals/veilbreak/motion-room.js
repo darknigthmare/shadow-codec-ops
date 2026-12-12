@@ -5,6 +5,7 @@ export function bindMotionRoom({asset,view,equip}){
   const dialog=$('motionRoom'),scene=$('motionScene'),canvas=$('motionCanvas'),strip=$('motionFrames');
   const wardrobe=$('motionLook'),play=$('motionPlay'),speed=$('motionSpeed');
   const actions=Array.from(dialog.querySelectorAll('[data-motion]'));
+  const names={guard:'Garde haute',crouch:'Accroupi','low-guard':'Garde basse',stagger:'Recul'};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let agent,outfits=[],request=0,mode='walk',playing=false,rate=1,raf=0,stamp=0;
   let cells=[],durations=[],frame=0,elapsed=0;
@@ -37,6 +38,7 @@ export function bindMotionRoom({asset,view,equip}){
     for(const [j,item] of Array.from(strip.children).entries()){
       item.setAttribute('aria-pressed',String(i===j));
     }
+    $('motionLabel').textContent=names[cells[i].phase]||'Décomposition';
     $('motionIndex').textContent=String(i+1).padStart(2,'0')+' / '+String(cells.length).padStart(2,'0');
   }
   function step(now){
@@ -63,7 +65,7 @@ export function bindMotionRoom({asset,view,equip}){
     cancelAnimationFrame(raf);
     cells=[];durations=[];stamp=elapsed=0;
     canvas.hidden=true;strip.replaceChildren();
-    $('motionIndex').textContent='';
+    $('motionIndex').textContent=$('motionLabel').textContent='';
     for(const b of [play,speed,$('motionStep'),$('motionApply')])b.disabled=true;
   }
   async function show(){
@@ -74,7 +76,7 @@ export function bindMotionRoom({asset,view,equip}){
     for(const b of actions)b.setAttribute('aria-pressed',String(b.dataset.motion===mode));
     const status=$('motionStatus');
     status.hidden=false;status.textContent='Préparation du mouvement…';
-    const api=walking?window.VeilbreakWalk:window.VeilbreakPoses;
+    const api=walking?window.VeilbreakWalk:mode==='defense'?window.VeilbreakDefense:window.VeilbreakPoses;
     const packs=await api.load([sprite],load);
     if(token!==request||!dialog.open)return;
     const pack=packs.get(sprite);
@@ -86,13 +88,16 @@ export function bindMotionRoom({asset,view,equip}){
     if(walking){
       const pace=4.4*Math.min(1.2,Math.max(.78,agent.speed||1));
       durations=cells.map(()=>1000*pack.stride/(pace*60*cells.length));
+    }else if(mode==='defense'){
+      // Held poses have no fixed duration in a bout. Allow one beat to inspect each.
+      durations=cells.map(()=>750);
     }else{
       const move=agent.combat.moves.light;
       durations=[move.startup,move.active,move.recovery].map(n=>n*1000/60);
     }
     for(const [i,cell] of cells.entries()){
       const b=document.createElement('button'),c=document.createElement('canvas');
-      b.type='button';b.setAttribute('aria-label','Afficher la pose '+(i+1));
+      b.type='button';b.setAttribute('aria-label',names[cell.phase]||'Afficher la pose '+(i+1));
       c.width=156;c.height=192;draw(c,cell);b.append(c);
       b.onclick=()=>jump(i);strip.append(b);
     }
