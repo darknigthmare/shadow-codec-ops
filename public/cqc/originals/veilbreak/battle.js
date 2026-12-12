@@ -84,16 +84,27 @@ function queue(side,action,hold=false){if(!state||paused||loading||state.finishe
 function gamepad(side){const pad=navigator.getGamepads?.()[side];if(!pad){padEdges[side]=[];return Engine.empty();}const b=pad.buttons.map(x=>x.pressed),rising=i=>b[i]&&!padEdges[side][i],i=Engine.empty();i.left=(pad.axes[0]||0)<-.3||!!b[14];i.right=(pad.axes[0]||0)>.3||!!b[15];i.down=(pad.axes[1]||0)>.3||!!b[13];i.guard=!!b[4];i.jump=rising(12)||((pad.axes[1]||0)<-.65&&!padEdges[side][20]);i.dash=rising(6);i.tech=rising(3);for(const [idx,slot]of [[0,'light'],[1,'heavy'],[2,'special'],[3,'throw'],[5,'utility'],[7,'super']])if(rising(idx))i.slot=slot;i.teamAction=rising(10)?'tag':rising(11)?'assist':null;padEdges[side]=b;padEdges[side][20]=(pad.axes[1]||0)<-.65;return i;}
 function playerInput(side){const p=side?state.b:state.a,g=gamepad(side),h=held[side],e=pulses[side],i={...Engine.empty(),left:h.has('left')||g.left,right:h.has('right')||g.right,down:h.has('down')||g.down,guard:h.has('guard')||g.guard,jump:e.has('jump')||g.jump,dash:e.has('dash')||g.dash,tech:e.has('throw')||g.tech,slot:g.slot,teamAction:e.has('tag')?'tag':e.has('assist')?'assist':g.teamAction};for(const slot of ['light','heavy','throw','special','utility','super'])if(e.has(slot))i.slot=slot;if(i.down&&['light','heavy'].includes(i.slot))i.slot='low';if(i.slot==='special')i.slot=Engine.directionSlot(i,p.face);e.clear();return i;}
 function constraints(p,input){const rules=p.f.controllerRequirements||{};if(rules.stationary){input.left=input.right=input.dash=false;}if(rules.jumpAllowed===false)input.jump=false;if(rules.blockAllowed===false)input.guard=false;return input;}
-function cpuInput(side){const p=side?state.b:state.a,o=side?state.a:state.b;let i;if(config.difficulty==='recruit'&&state.frame%6!==0)i={...lastCpu[side],slot:null,jump:false,dash:false,tech:false,teamAction:null};else{i=Engine.cpu(state,p,o);const phase=bossState.get(p)?.phase;if(i.slot&&phase?.preferredSlots?.length&&!i.teamAction){const slot=phase.preferredSlots[Math.floor(state.frame/120)%phase.preferredSlots.length],move=p.f.combat.moves[slot];if(move&&Engine.costAllowed(p,move)&&p.meter>=(move.meter||0)&&!(p.cooldowns[slot]>0))i.slot=slot;}
- // Keep walking during the decision delay until the silhouettes are about
- // one metre apart. A selected attack, defense or evasive move takes priority.
+function cpuInput(side){
+ const p=side?state.b:state.a, o=side?state.a:state.b;
+ if(config.difficulty==='recruit'&&state.frame%6!==0){
+  return {...lastCpu[side],slot:null,jump:false,dash:false,tech:false,teamAction:null};
+ }
+ const i=Engine.cpu(state,p,o), phase=bossState.get(p)?.phase;
+ if(i.slot&&phase?.preferredSlots?.length&&!i.teamAction){
+  const slot=phase.preferredSlots[Math.floor(state.frame/120)%phase.preferredSlots.length];
+  const move=p.f.combat.moves[slot];
+  if(move&&Engine.costAllowed(p,move)&&p.meter>=(move.meter||0)&&!(p.cooldowns[slot]>0))i.slot=slot;
+ }
+ // During decision delays keep closing a gap of about one metre. Blind Ledger
+ // has no advancing melee special. Stopping early leaves only repeated retreats
+ // between the two action ranges, so use the reach of the lead's light attack.
+ const approach=p.f.id==='vb_blind_ledger'?p.f.combat.moves.light.reach:129;
  const free=!p.f.controllerRequirements?.stationary&&!p.attack&&!p.hit&&!p.blockstun;
- if(free&&!i.guard&&!i.jump&&!i.dash&&!i.slot&&!i.teamAction&&globalThis.CQC_PASS19_VERSUS_SPATIAL.bodyDistance(p,o)>129){
+ if(free&&!i.guard&&!i.jump&&!i.dash&&!i.slot&&!i.teamAction&&globalThis.CQC_PASS19_VERSUS_SPATIAL.bodyDistance(p,o)>approach){
   i.left=o.x<p.x;
   i.right=o.x>p.x;
  }
  lastCpu[side]={...i};
- }
  return i;
 }
 function updateBosses(){for(const p of allMembers(state)){const source=actorsByUid.get(p.f.uid);if(!source)continue;if(!source.phases?.length)continue;let current=bossState.get(p);if(!current){p.f=clone(source);current={index:-1,phase:null};bossState.set(p,current);}let index=current.index;source.phases.forEach((phase,n)=>{if(p.life/p.max<=phase.trigger.healthRatioAtMost&&n>index)index=n;});if(index<=current.index)continue;const phase=source.phases[index],next=clone(source);for(let n=0;n<=index;n++)for(const [slot,overrides]of Object.entries(source.phases[n].combatOverrides||{}))if(next.combat.moves[slot])next.combat.moves[slot]={...next.combat.moves[slot],...overrides};p.f=next;current.index=index;current.phase=phase;state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;phaseMessage={name:p.f.name+' / '+phase.name,tell:phase.tell,counter:phase.counterplay,until:state.frame+330};}}

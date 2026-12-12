@@ -30,6 +30,14 @@ La première simulation produisait 69 fins au temps sur 82 manches. Dix adversai
 
 La [seconde simulation](qa/bouts.json) reprend les mêmes 40 rencontres indépendantes, une graine par adversaire, en difficulté normale avec l’IA aux deux commandes. Chaque duel va à son terme et les deux côtés infligent des dégâts. Latch en gagne 14, les adversaires 26. Les 95 manches se terminent avant le chrono. Ces essais couvrent un agent et une configuration par duel. L’équilibrage avec des joueurs reste à vérifier.
 
+### Contrôle étendu aux dix agents
+
+La [matrice de campagne](qa/matrix.json) couvre les 400 combinaisons avec trois suites de graines identiques entre agents. Le contrôle lance chaque rencontre directement. La progression, les sauvegardes et les fins de campagne ont leurs propres tests.
+
+Avant ce dernier réglage, l’IA de Blind Ledger s’arrêtait entre deux portées. Elle perdait ses 120 duels et n’utilisait jamais l’attaque légère. Pour cet agent, le seuil de fin d’approche reprend maintenant la portée de son attaque légère, soit 78 unités. Ses possibilités de repli, les coûts, les dégâts et les commandes humaines ne changent pas. Les cinq adversaires du test de régression incluent le Patrouilleur de quai, Gatekeeper Vey, Rail Warden, Goliath et Custodian K8.
+
+Sur les 1 200 [duels simulés](qa/comparison.json), les deux côtés infligent des dégâts dans chaque rencontre. Les 2 849 manches vont à leur terme avant le chrono. Blind Ledger atteint la portée voulue dans les 120 essais et gagne 89 duels. Les résultats des 1 080 autres duels restent identiques. Les écarts entre Switchback (36 victoires sur 120) et Redline (111 sur 120) méritent des essais manuels. La patrouille du quai et Dr Suture ont perdu chacun leurs 30 simulations.
+
 ## Reprises du catalogue CQC
 
 Les [deux paires zombie P48](archive/README.md) de The End et Volgin sont récupérées dans l’historique. La présentation de leurs actions spéciales est réparée. Les [tenues rétro P21](p21/README.md) du Mk. II et du Gekko nain fonctionnent avec les articulations actuelles. Neuf éléments du Mk. II conservent la finition P30. Les choix distincts passent de 562 à 566 dans le Versus standard, ou de 569 à 573 avec Parallaxe.
@@ -42,6 +50,7 @@ Le [relevé de validation](qa/validation.json) détaille les suites et la fabric
 
 ```sh
 npm run qa
+CQC_RECORD_MATRIX=1 node --test --test-name-pattern="sample every agent" scripts/test-cqc-veilbreak-bouts-20261212.mjs
 CQC_TEST_DIST=1 node docs/cqc-reprise/2026-12-12/scale/qa/check-support.mjs
 CQC_TEST_DIST=1 npm run cqc:frames:browser
 CQC_TEST_DIST=1 npm run cqc:originals:browser

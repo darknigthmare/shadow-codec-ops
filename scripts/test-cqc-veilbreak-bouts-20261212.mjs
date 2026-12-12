@@ -163,3 +163,55 @@ test('Recruit and veteran retain their round targets with a stationary opponent 
     assert.equal(result.score[result.winner],wins,foe.id);
   }
 });
+
+function campaignBout(agent,index,series=0){
+  const config=encounterConfig(catalog,{...freshSave(),selected:agent.id},'campaign',index);
+  config.seed=20261212+series*100007+index;
+  const rival=byId.get(config.opponentId);
+  const result=play(config,structuredClone(agent),structuredClone(rival),{
+    ['0:'+agent.id]:{...bounds[agent.id],pivot:agent.costumes[0].pivot},['1:'+rival.id]:bounds[rival.id]
+  });
+  assert.equal(result.finished,true,rival.id);
+  assert.equal(result.engineEnds,1,rival.id);
+  assert.equal(result.reports,1,rival.id);
+  return {opponent:rival.id,seed:config.seed,...result};
+}
+
+test('Blind Ledger can close into normal attacks against patrols, mobile bosses and large machines',()=>{
+  const agent=byId.get('vb_blind_ledger');
+  for(const id of ['vb_enemy_quay_patrol','vb_boss_gatekeeper_vey','vb_boss_rail_warden','vb_boss_drydock_goliath','vb_boss_custodian_k8']){
+    const index=route.findIndex(row=>row.opponentId===id);
+    assert.ok(index>=0);
+    const bout=campaignBout(agent,index);
+    assert.ok(bout.minDistance<=agent.combat.moves.light.reach,id);
+    assert.ok(bout.actions[0].light>0,id);
+    assert.ok(bout.actions[0].specialBack>0,id);
+  }
+});
+
+// Optional offline audit. Keep the 1,200 full simulations out of the default CI budget.
+if(process.env.CQC_RECORD_MATRIX==='1'){
+  test('sample every agent and opponent in three independent normal campaign runs',()=>{
+    const matrix={hashes,games:0,rounds:0,timeouts:0,noDamage:0,agents:[]};
+    for(const agent of catalog.fighters){
+      const row={agent:agent.id,wins:0,opponents:[]};
+      for(const [index,entry] of route.entries()){
+        const match={opponent:entry.opponentId,wins:0,rounds:0,timeouts:0};
+        for(let series=0;series<3;series++){
+          const bout=campaignBout(agent,index,series);
+          if(bout.winner===0){match.wins++;row.wins++;}
+          if(bout.minLife.includes(10000))matrix.noDamage++;
+          match.rounds+=bout.rounds.length;
+          match.timeouts+=bout.rounds.filter(r=>r.reason==='time').length;
+          matrix.games++;
+        }
+        matrix.rounds+=match.rounds;
+        matrix.timeouts+=match.timeouts;
+        row.opponents.push(match);
+      }
+      matrix.agents.push(row);
+    }
+    assert.equal(matrix.games,1200);
+    writeFileSync(new URL('../'+qa+'matrix.json',import.meta.url),JSON.stringify(matrix,null,2)+'\n');
+  });
+}
