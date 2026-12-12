@@ -1,0 +1,2831 @@
+{
+  "schema": "veilbreak.campaign-bouts/1",
+  "fighter": "vb_latch",
+  "difficulty": "normal",
+  "method": "Independent campaign encounters. Engine CPU controls both sides. One deterministic seed per matchup. No save mutation or forced outcomes.",
+  "hashes": {
+    "public/cqc/data/veilbreak-content.json": "5b262d152943aa0d95b1c9c329d890aaf8bcce87847ba9c7525edae1a5157ffd",
+    "docs/cqc-reprise/2026-12-12/scale/qa/alpha-bounds.json": "7f2fef9441e67ccb86445704a34d15c103213a0a09b181096692bfa65135df8b",
+    "public/cqc/originals/veilbreak/campaign.js": "54a7060c4a803b7e772f2ebdbbd26631df9675015bd18936c06895f29aa80e64",
+    "public/cqc/originals/veilbreak/battle.js": "112b079b0aaa03f65c0235cfc21151f9d7c1f99af90c86314119d3b2943de3eb",
+    "public/cqc/src/cqc-p74-tag-team.js": "053f4b8fdf6328a41bdcc659f3bc7ab4b4fe70f731ebb26e5909bb6f254afd7b",
+    "public/cqc/originals/veilbreak/battle-space.js": "2444a3ab9f1a5818afd7d45a0876b19578b562dd1cd29c0dd63808641fe1d846",
+    "public/cqc/src/cqc-pass8-combat-engine.js": "4afc480bda3dfdc38517e6598c775ce67def6486758e460986e578af84b1f17a",
+    "public/cqc/originals/veilbreak/battle-fx.js": "e9adbfb617bcc7f6dadde8fd77d93497d9cce3f7398f8f48d92793923f5b95a5"
+  },
+  "completed": 40,
+  "leadWins": 14,
+  "opponentWins": 26,
+  "rounds": 95,
+  "undamagedLead": 0,
+  "undamagedOpponents": 0,
+  "timeouts": 0,
+  "frames": 316054,
+  "bouts": [
+    {
+      "index": 1,
+      "stage": "vb_stage_customs_causeway",
+      "kind": "enemy",
+      "opponent": "vb_enemy_quay_patrol",
+      "seed": 20261212,
+      "finished": true,
+      "frames": 6511,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3404,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2729,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6421,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4199,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        2729,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 154,
+      "actions": [
+        {
+          "specialDown": 1,
+          "specialBack": 17,
+          "special": 5,
+          "heavy": 44,
+          "low": 9,
+          "specialForward": 1
+        },
+        {
+          "special": 6,
+          "specialBack": 13,
+          "specialForward": 16,
+          "heavy": 17,
+          "low": 6,
+          "specialDown": 19
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "stage": "vb_stage_customs_causeway",
+      "kind": "boss",
+      "opponent": "vb_boss_gatekeeper_vey",
+      "seed": 20261213,
+      "finished": true,
+      "frames": 6380,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3128,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            479
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6290,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1372
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        0,
+        479
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 140,
+      "actions": [
+        {
+          "specialDown": 4,
+          "specialBack": 14,
+          "specialForward": 4,
+          "heavy": 42,
+          "low": 5,
+          "special": 1
+        },
+        {
+          "specialDown": 4,
+          "heavy": 19,
+          "special": 11,
+          "specialBack": 7,
+          "specialForward": 22,
+          "low": 9,
+          "utility": 4
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "stage": "vb_stage_container_gantry",
+      "kind": "enemy",
+      "opponent": "vb_enemy_lockshield",
+      "seed": 20261214,
+      "finished": true,
+      "frames": 11170,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3350,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3154,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7037,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1623
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 11080,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            929
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 145,
+      "actions": [
+        {
+          "special": 2,
+          "specialDown": 4,
+          "specialBack": 29,
+          "specialForward": 7,
+          "heavy": 73,
+          "low": 5
+        },
+        {
+          "specialBack": 28,
+          "specialDown": 3,
+          "special": 34,
+          "specialForward": 34,
+          "heavy": 25,
+          "low": 3,
+          "super": 3
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "stage": "vb_stage_container_gantry",
+      "kind": "boss",
+      "opponent": "vb_boss_stilt_04",
+      "seed": 20261215,
+      "finished": true,
+      "frames": 5146,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2424,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            7232
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5056,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            7119
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 2,
+      "minLife": [
+        0,
+        7119
+      ],
+      "stationary": false,
+      "zoom": 0.5554698457223002,
+      "minDistance": 115,
+      "meanDistance": 183,
+      "actions": [
+        {
+          "specialDown": 5,
+          "specialBack": 18,
+          "special": 3,
+          "utility": 2,
+          "heavy": 21,
+          "specialForward": 1
+        },
+        {
+          "special": 4,
+          "specialDown": 3,
+          "heavy": 34,
+          "specialBack": 7,
+          "low": 11,
+          "light": 2,
+          "throw": 1
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "stage": "vb_stage_salvage_basin",
+      "kind": "enemy",
+      "opponent": "vb_enemy_precision_collector",
+      "seed": 20261216,
+      "finished": true,
+      "frames": 7183,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3446,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2218,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7093,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2775,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        2218,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 116,
+      "meanDistance": 147,
+      "actions": [
+        {
+          "special": 2,
+          "specialDown": 4,
+          "specialBack": 19,
+          "heavy": 54,
+          "specialForward": 2
+        },
+        {
+          "specialBack": 20,
+          "special": 3,
+          "heavy": 30,
+          "specialForward": 24,
+          "specialDown": 1,
+          "super": 1,
+          "low": 2
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "stage": "vb_stage_salvage_basin",
+      "kind": "boss",
+      "opponent": "vb_boss_deadweight_oren",
+      "seed": 20261217,
+      "finished": true,
+      "frames": 5869,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2870,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1709,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5779,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1088,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        1088,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 100,
+      "meanDistance": 151,
+      "actions": [
+        {
+          "specialBack": 13,
+          "special": 2,
+          "specialDown": 2,
+          "heavy": 38,
+          "specialForward": 6,
+          "low": 5
+        },
+        {
+          "special": 7,
+          "specialDown": 3,
+          "heavy": 21,
+          "specialBack": 7,
+          "low": 23,
+          "utility": 5,
+          "specialForward": 2
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "stage": "vb_stage_ferry_terminal",
+      "kind": "enemy",
+      "opponent": "vb_enemy_cordon_grenadier",
+      "seed": 20261218,
+      "finished": true,
+      "frames": 10436,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2831,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4939,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6987,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2169
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 10346,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1303
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 150,
+      "actions": [
+        {
+          "special": 6,
+          "specialBack": 26,
+          "specialDown": 2,
+          "heavy": 66,
+          "low": 8,
+          "specialForward": 5
+        },
+        {
+          "specialBack": 35,
+          "special": 5,
+          "specialDown": 15,
+          "heavy": 33,
+          "specialForward": 37,
+          "low": 4
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "stage": "vb_stage_ferry_terminal",
+      "kind": "boss",
+      "opponent": "vb_boss_choir_marshal",
+      "seed": 20261219,
+      "finished": true,
+      "frames": 7442,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3835,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            595
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7352,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1272
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        0,
+        595
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 112,
+      "meanDistance": 146,
+      "actions": [
+        {
+          "special": 5,
+          "specialDown": 1,
+          "specialBack": 18,
+          "heavy": 41,
+          "low": 4,
+          "specialForward": 5,
+          "super": 1
+        },
+        {
+          "special": 5,
+          "specialDown": 3,
+          "heavy": 55,
+          "specialForward": 6,
+          "specialBack": 4,
+          "low": 16,
+          "utility": 4
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "stage": "vb_stage_cable_intake",
+      "kind": "enemy",
+      "opponent": "vb_enemy_cable_rigger",
+      "seed": 20261220,
+      "finished": true,
+      "frames": 12108,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 4489,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            478,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 8557,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1884
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 12018,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1647
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 114,
+      "meanDistance": 145,
+      "actions": [
+        {
+          "special": 5,
+          "specialBack": 36,
+          "specialDown": 3,
+          "heavy": 79,
+          "low": 4,
+          "specialForward": 4
+        },
+        {
+          "specialDown": 4,
+          "specialBack": 29,
+          "special": 7,
+          "specialForward": 59,
+          "heavy": 42,
+          "low": 4,
+          "utility": 1
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "stage": "vb_stage_cable_intake",
+      "kind": "boss",
+      "opponent": "vb_boss_umbra_r1",
+      "seed": 20261221,
+      "finished": true,
+      "frames": 6368,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3226,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1919
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6278,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2915
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        0,
+        1919
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 113,
+      "meanDistance": 142,
+      "actions": [
+        {
+          "special": 3,
+          "specialBack": 20,
+          "specialForward": 4,
+          "heavy": 36,
+          "low": 3,
+          "specialDown": 1
+        },
+        {
+          "special": 9,
+          "specialDown": 3,
+          "heavy": 19,
+          "low": 25,
+          "specialBack": 5,
+          "throw": 5,
+          "light": 3,
+          "utility": 2,
+          "specialForward": 1
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "stage": "vb_stage_prosthetic_ward",
+      "kind": "enemy",
+      "opponent": "vb_enemy_chaff_technician",
+      "seed": 20261222,
+      "finished": true,
+      "frames": 8101,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3094,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3783,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 8011,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1755,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        1755,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 110,
+      "meanDistance": 143,
+      "actions": [
+        {
+          "special": 4,
+          "specialBack": 19,
+          "heavy": 48,
+          "low": 7,
+          "specialForward": 3,
+          "specialDown": 2,
+          "super": 1
+        },
+        {
+          "specialBack": 16,
+          "specialDown": 5,
+          "special": 3,
+          "specialForward": 33,
+          "heavy": 37,
+          "low": 4,
+          "utility": 1
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "stage": "vb_stage_prosthetic_ward",
+      "kind": "boss",
+      "opponent": "vb_boss_dr_suture",
+      "seed": 20261223,
+      "finished": true,
+      "frames": 7505,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 4378,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            587,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7415,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2907,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        587,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 115,
+      "meanDistance": 148,
+      "actions": [
+        {
+          "specialDown": 3,
+          "specialBack": 19,
+          "special": 3,
+          "specialForward": 4,
+          "heavy": 51,
+          "low": 3,
+          "utility": 1
+        },
+        {
+          "special": 11,
+          "specialDown": 6,
+          "heavy": 40,
+          "specialForward": 3,
+          "low": 9,
+          "specialBack": 9,
+          "utility": 8
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "stage": "vb_stage_desalination",
+      "kind": "enemy",
+      "opponent": "vb_enemy_shock_breacher",
+      "seed": 20261224,
+      "finished": true,
+      "frames": 8404,
+      "winner": 0,
+      "score": [
+        2,
+        1
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3010,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2534,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5560,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2592
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 8314,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4836,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 105,
+      "meanDistance": 150,
+      "actions": [
+        {
+          "specialDown": 4,
+          "special": 5,
+          "specialBack": 18,
+          "heavy": 64,
+          "low": 2,
+          "specialForward": 2
+        },
+        {
+          "specialBack": 22,
+          "specialDown": 3,
+          "special": 5,
+          "specialForward": 35,
+          "heavy": 33,
+          "low": 4
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "stage": "vb_stage_desalination",
+      "kind": "boss",
+      "opponent": "vb_boss_cinder_pump",
+      "seed": 20261225,
+      "finished": true,
+      "frames": 8524,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2497,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3776
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5195,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3854,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 8434,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1962
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 8,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 118,
+      "meanDistance": 141,
+      "actions": [
+        {
+          "specialBack": 18,
+          "specialDown": 6,
+          "specialForward": 8,
+          "heavy": 58,
+          "utility": 2,
+          "special": 1,
+          "low": 2
+        },
+        {
+          "special": 13,
+          "specialDown": 4,
+          "heavy": 29,
+          "low": 28,
+          "throw": 6,
+          "specialBack": 10,
+          "utility": 2,
+          "specialForward": 1,
+          "light": 1
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "stage": "vb_stage_marshalling_yard",
+      "kind": "enemy",
+      "opponent": "vb_enemy_sprung_runner",
+      "seed": 20261226,
+      "finished": true,
+      "frames": 7498,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3714,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2217,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7408,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1775,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        1775,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 100,
+      "meanDistance": 142,
+      "actions": [
+        {
+          "specialBack": 20,
+          "specialDown": 3,
+          "specialForward": 4,
+          "heavy": 53,
+          "low": 7
+        },
+        {
+          "specialBack": 13,
+          "specialForward": 32,
+          "specialDown": 5,
+          "special": 6,
+          "heavy": 23,
+          "low": 9
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "stage": "vb_stage_marshalling_yard",
+      "kind": "boss",
+      "opponent": "vb_boss_rail_warden",
+      "seed": 20261227,
+      "finished": true,
+      "frames": 4818,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2562,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3542
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 4728,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            6022
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 4,
+      "minLife": [
+        0,
+        3542
+      ],
+      "stationary": false,
+      "zoom": 0.8937519619548449,
+      "minDistance": 116,
+      "meanDistance": 143,
+      "actions": [
+        {
+          "special": 2,
+          "specialDown": 4,
+          "specialForward": 4,
+          "low": 1,
+          "heavy": 23,
+          "specialBack": 13,
+          "utility": 1
+        },
+        {
+          "special": 7,
+          "specialDown": 3,
+          "heavy": 22,
+          "low": 20,
+          "throw": 1,
+          "specialBack": 3,
+          "light": 2
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "stage": "vb_stage_ceramic_kiln",
+      "kind": "enemy",
+      "opponent": "vb_enemy_cold_cutter",
+      "seed": 20261228,
+      "finished": true,
+      "frames": 9341,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2631,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            4710
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6169,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2374,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 9251,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1696
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 112,
+      "meanDistance": 143,
+      "actions": [
+        {
+          "special": 1,
+          "specialDown": 7,
+          "specialBack": 23,
+          "heavy": 63,
+          "low": 3,
+          "specialForward": 5
+        },
+        {
+          "specialBack": 20,
+          "specialForward": 6,
+          "special": 3,
+          "heavy": 74,
+          "low": 6,
+          "specialDown": 2
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "stage": "vb_stage_ceramic_kiln",
+      "kind": "boss",
+      "opponent": "vb_boss_kiln_saint",
+      "seed": 20261229,
+      "finished": true,
+      "frames": 6794,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2843,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3734
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6704,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2892
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 5,
+      "minLife": [
+        0,
+        2892
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 111,
+      "meanDistance": 147,
+      "actions": [
+        {
+          "specialDown": 6,
+          "special": 2,
+          "specialBack": 18,
+          "heavy": 43,
+          "specialForward": 1,
+          "low": 2,
+          "utility": 1
+        },
+        {
+          "special": 5,
+          "specialDown": 2,
+          "heavy": 28,
+          "specialBack": 13,
+          "low": 34,
+          "specialForward": 1
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "stage": "vb_stage_wind_tunnel",
+      "kind": "enemy",
+      "opponent": "vb_enemy_audit_spotter",
+      "seed": 20261230,
+      "finished": true,
+      "frames": 10714,
+      "winner": 0,
+      "score": [
+        2,
+        1
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3393,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3239,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6382,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5202
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 10624,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1161,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 110,
+      "meanDistance": 149,
+      "actions": [
+        {
+          "specialDown": 4,
+          "specialBack": 27,
+          "specialForward": 6,
+          "heavy": 79,
+          "low": 4,
+          "special": 3,
+          "utility": 1
+        },
+        {
+          "special": 5,
+          "specialBack": 25,
+          "specialDown": 8,
+          "heavy": 69,
+          "low": 14,
+          "specialForward": 2
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "stage": "vb_stage_wind_tunnel",
+      "kind": "boss",
+      "opponent": "vb_boss_aerie_09",
+      "seed": 20261231,
+      "finished": true,
+      "frames": 6860,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3327,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            4063
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6770,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5343
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 4,
+      "minLife": [
+        0,
+        4063
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 112,
+      "meanDistance": 141,
+      "actions": [
+        {
+          "special": 1,
+          "specialBack": 26,
+          "specialDown": 3,
+          "specialForward": 4,
+          "heavy": 28,
+          "low": 6
+        },
+        {
+          "specialDown": 6,
+          "heavy": 30,
+          "special": 6,
+          "specialBack": 6,
+          "low": 23,
+          "light": 4,
+          "throw": 2
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "stage": "vb_stage_service_lift",
+      "kind": "enemy",
+      "opponent": "vb_enemy_prosthetic_heavy",
+      "seed": 20261232,
+      "finished": true,
+      "frames": 10244,
+      "winner": 0,
+      "score": [
+        2,
+        1
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2919,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            4057
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7013,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            955,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 10154,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1292,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 101,
+      "meanDistance": 147,
+      "actions": [
+        {
+          "specialBack": 28,
+          "specialDown": 3,
+          "special": 5,
+          "specialForward": 5,
+          "heavy": 64,
+          "low": 5
+        },
+        {
+          "specialDown": 3,
+          "specialBack": 28,
+          "specialForward": 3,
+          "heavy": 40,
+          "low": 46,
+          "special": 2
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "stage": "vb_stage_service_lift",
+      "kind": "boss",
+      "opponent": "vb_boss_counterweight",
+      "seed": 20261233,
+      "finished": true,
+      "frames": 4787,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2166,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            6250
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 4697,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            6822
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 3,
+      "minLife": [
+        0,
+        6250
+      ],
+      "stationary": false,
+      "zoom": 0.8399787910922589,
+      "minDistance": 113,
+      "meanDistance": 154,
+      "actions": [
+        {
+          "special": 1,
+          "specialDown": 4,
+          "specialBack": 15,
+          "specialForward": 2,
+          "heavy": 20,
+          "low": 2
+        },
+        {
+          "special": 4,
+          "specialDown": 3,
+          "heavy": 29,
+          "specialBack": 5,
+          "low": 13,
+          "throw": 1,
+          "light": 1
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "stage": "vb_stage_paper_archive",
+      "kind": "enemy",
+      "opponent": "vb_enemy_field_reclaimer",
+      "seed": 20261234,
+      "finished": true,
+      "frames": 11453,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3971,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1205
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7644,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            671,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 11363,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3026
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 98,
+      "meanDistance": 143,
+      "actions": [
+        {
+          "specialBack": 35,
+          "special": 3,
+          "heavy": 65,
+          "specialForward": 7,
+          "low": 12,
+          "specialDown": 3,
+          "utility": 1
+        },
+        {
+          "specialBack": 23,
+          "specialForward": 40,
+          "special": 14,
+          "low": 9,
+          "heavy": 41,
+          "super": 1
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "stage": "vb_stage_paper_archive",
+      "kind": "boss",
+      "opponent": "vb_boss_notary",
+      "seed": 20261235,
+      "finished": true,
+      "frames": 9446,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2799,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            5432,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6246,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5187
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 9356,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2530
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 8,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 147,
+      "actions": [
+        {
+          "specialDown": 6,
+          "special": 3,
+          "specialBack": 26,
+          "heavy": 58,
+          "specialForward": 4,
+          "low": 3
+        },
+        {
+          "specialDown": 6,
+          "specialBack": 13,
+          "heavy": 63,
+          "special": 8,
+          "low": 20,
+          "utility": 5,
+          "specialForward": 2
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "stage": "vb_stage_cold_hold",
+      "kind": "enemy",
+      "opponent": "vb_enemy_tripod_tug",
+      "seed": 20261236,
+      "finished": true,
+      "frames": 10153,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3110,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3612,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6970,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1579
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 10063,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1919
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 112,
+      "meanDistance": 149,
+      "actions": [
+        {
+          "specialBack": 28,
+          "specialDown": 3,
+          "special": 4,
+          "specialForward": 4,
+          "low": 10,
+          "heavy": 66
+        },
+        {
+          "specialDown": 3,
+          "specialBack": 14,
+          "low": 20,
+          "specialForward": 40,
+          "throw": 7,
+          "special": 12,
+          "heavy": 21
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "stage": "vb_stage_cold_hold",
+      "kind": "boss",
+      "opponent": "vb_boss_rime_cask",
+      "seed": 20261237,
+      "finished": true,
+      "frames": 6034,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3439,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            148
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5944,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3317
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        0,
+        148
+      ],
+      "stationary": false,
+      "zoom": 0.9872906124135084,
+      "minDistance": 115,
+      "meanDistance": 139,
+      "actions": [
+        {
+          "specialBack": 17,
+          "specialForward": 2,
+          "specialDown": 5,
+          "heavy": 34,
+          "low": 4,
+          "special": 1
+        },
+        {
+          "specialDown": 3,
+          "low": 17,
+          "heavy": 27,
+          "special": 9,
+          "light": 7,
+          "throw": 2,
+          "utility": 1,
+          "specialBack": 3
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "stage": "vb_stage_ground_station",
+      "kind": "enemy",
+      "opponent": "vb_enemy_ceiling_crawler",
+      "seed": 20261238,
+      "finished": true,
+      "frames": 5808,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2668,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4163,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5718,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3384,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        3384,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 109,
+      "meanDistance": 150,
+      "actions": [
+        {
+          "specialDown": 2,
+          "special": 4,
+          "specialBack": 11,
+          "heavy": 46,
+          "low": 1,
+          "utility": 1,
+          "specialForward": 3
+        },
+        {
+          "specialBack": 11,
+          "specialDown": 6,
+          "specialForward": 12,
+          "heavy": 17,
+          "throw": 3,
+          "special": 1,
+          "low": 15
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "stage": "vb_stage_ground_station",
+      "kind": "boss",
+      "opponent": "vb_boss_phase_clerk",
+      "seed": 20261239,
+      "finished": true,
+      "frames": 6942,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3516,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4454,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6852,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            415,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        415,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 100,
+      "meanDistance": 145,
+      "actions": [
+        {
+          "specialDown": 3,
+          "special": 2,
+          "specialForward": 3,
+          "heavy": 46,
+          "specialBack": 17,
+          "super": 1,
+          "low": 4
+        },
+        {
+          "specialDown": 5,
+          "specialBack": 11,
+          "heavy": 33,
+          "special": 5,
+          "specialForward": 4,
+          "low": 19,
+          "utility": 5
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "stage": "vb_stage_dry_dock",
+      "kind": "enemy",
+      "opponent": "vb_enemy_hover_lens",
+      "seed": 20261240,
+      "finished": true,
+      "frames": 10957,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3288,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4927,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6874,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3262
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 10867,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5168
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 106,
+      "meanDistance": 144,
+      "actions": [
+        {
+          "specialBack": 29,
+          "specialDown": 3,
+          "specialForward": 8,
+          "heavy": 59,
+          "low": 10,
+          "special": 4,
+          "utility": 1,
+          "super": 1
+        },
+        {
+          "specialBack": 25,
+          "special": 2,
+          "specialForward": 36,
+          "heavy": 32,
+          "low": 28,
+          "throw": 9,
+          "specialDown": 1
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "stage": "vb_stage_dry_dock",
+      "kind": "boss",
+      "opponent": "vb_boss_drydock_goliath",
+      "seed": 20261241,
+      "finished": true,
+      "frames": 7426,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 4126,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            650
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7336,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5963
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 5,
+      "minLife": [
+        0,
+        650
+      ],
+      "stationary": false,
+      "zoom": 0.2602018173714965,
+      "minDistance": 111,
+      "meanDistance": 276,
+      "actions": [
+        {
+          "specialBack": 28,
+          "special": 4,
+          "specialDown": 7,
+          "utility": 6,
+          "heavy": 33,
+          "specialForward": 2
+        },
+        {
+          "special": 8,
+          "specialDown": 5,
+          "heavy": 32,
+          "specialBack": 7,
+          "utility": 5,
+          "low": 25,
+          "light": 4,
+          "throw": 1,
+          "specialForward": 2
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "stage": "vb_stage_radio_roof",
+      "kind": "enemy",
+      "opponent": "vb_enemy_tracked_shield",
+      "seed": 20261242,
+      "finished": true,
+      "frames": 5834,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3268,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3339,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5744,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            4590,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        3339,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 113,
+      "meanDistance": 155,
+      "actions": [
+        {
+          "specialBack": 15,
+          "special": 2,
+          "specialDown": 2,
+          "heavy": 45,
+          "low": 3,
+          "specialForward": 3
+        },
+        {
+          "specialDown": 2,
+          "specialBack": 15,
+          "specialForward": 15,
+          "heavy": 12,
+          "low": 11,
+          "special": 4,
+          "throw": 5
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "stage": "vb_stage_radio_roof",
+      "kind": "boss",
+      "opponent": "vb_boss_ash_receiver",
+      "seed": 20261243,
+      "finished": true,
+      "frames": 9186,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2818,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2614,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5275,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            4559
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 9096,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1555
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 8,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 108,
+      "meanDistance": 152,
+      "actions": [
+        {
+          "specialDown": 5,
+          "specialBack": 25,
+          "heavy": 60,
+          "specialForward": 3,
+          "low": 3,
+          "special": 5,
+          "utility": 1
+        },
+        {
+          "special": 10,
+          "specialDown": 4,
+          "heavy": 52,
+          "specialBack": 14,
+          "low": 22,
+          "utility": 5,
+          "specialForward": 4
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "stage": "vb_stage_relay_bridge",
+      "kind": "enemy",
+      "opponent": "vb_enemy_countermine_beetle",
+      "seed": 20261244,
+      "finished": true,
+      "frames": 12780,
+      "winner": 1,
+      "score": [
+        1,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3692,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1142
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7522,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1774,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 12690,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3726
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 114,
+      "meanDistance": 145,
+      "actions": [
+        {
+          "special": 2,
+          "specialBack": 41,
+          "specialDown": 6,
+          "heavy": 68,
+          "specialForward": 7,
+          "low": 3
+        },
+        {
+          "specialDown": 3,
+          "special": 4,
+          "specialBack": 40,
+          "specialForward": 37,
+          "heavy": 37,
+          "low": 33,
+          "throw": 5
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "stage": "vb_stage_relay_bridge",
+      "kind": "boss",
+      "opponent": "vb_boss_spanbreaker",
+      "seed": 20261245,
+      "finished": true,
+      "frames": 6613,
+      "winner": 0,
+      "score": [
+        2,
+        0
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2999,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            2615,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 6523,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            1810,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 6,
+      "minLife": [
+        1810,
+        0
+      ],
+      "stationary": false,
+      "zoom": 0.67530461124564,
+      "minDistance": 111,
+      "meanDistance": 141,
+      "actions": [
+        {
+          "specialBack": 15,
+          "special": 4,
+          "heavy": 50,
+          "specialDown": 2,
+          "low": 2,
+          "specialForward": 3
+        },
+        {
+          "specialDown": 4,
+          "specialBack": 9,
+          "heavy": 27,
+          "special": 3,
+          "throw": 4,
+          "light": 2,
+          "low": 17,
+          "utility": 3,
+          "specialForward": 1
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "stage": "vb_stage_switchhouse",
+      "kind": "enemy",
+      "opponent": "vb_enemy_harpoon_drone",
+      "seed": 20261246,
+      "finished": true,
+      "frames": 7562,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3907,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1795
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7472,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3063
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        1795
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 105,
+      "meanDistance": 151,
+      "actions": [
+        {
+          "special": 1,
+          "specialBack": 28,
+          "heavy": 38,
+          "specialForward": 2,
+          "specialDown": 5,
+          "low": 4,
+          "utility": 1
+        },
+        {
+          "specialDown": 2,
+          "special": 3,
+          "specialBack": 21,
+          "heavy": 25,
+          "throw": 8,
+          "specialForward": 19,
+          "low": 15,
+          "light": 1
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "stage": "vb_stage_switchhouse",
+      "kind": "boss",
+      "opponent": "vb_boss_switch_queen",
+      "seed": 20261247,
+      "finished": true,
+      "frames": 7355,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3659,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3768
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7265,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            2135
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 5,
+      "minLife": [
+        0,
+        2135
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 114,
+      "meanDistance": 147,
+      "actions": [
+        {
+          "specialDown": 1,
+          "special": 4,
+          "specialBack": 27,
+          "heavy": 41,
+          "low": 2,
+          "specialForward": 1
+        },
+        {
+          "special": 4,
+          "specialDown": 5,
+          "heavy": 49,
+          "specialBack": 10,
+          "low": 20,
+          "utility": 2,
+          "specialForward": 2
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "stage": "vb_stage_evac_runway",
+      "kind": "enemy",
+      "opponent": "vb_enemy_fixed_sentry",
+      "seed": 20261248,
+      "finished": true,
+      "frames": 5525,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3035,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            5797
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5435,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            8651
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        5797
+      ],
+      "stationary": true,
+      "zoom": 1,
+      "minDistance": 118,
+      "meanDistance": 182,
+      "actions": [
+        {
+          "special": 5,
+          "specialBack": 16,
+          "utility": 2,
+          "specialDown": 4,
+          "heavy": 27,
+          "specialForward": 1,
+          "low": 3
+        },
+        {
+          "special": 9,
+          "specialDown": 2,
+          "specialBack": 2,
+          "utility": 2,
+          "heavy": 16,
+          "low": 16,
+          "specialForward": 16,
+          "throw": 4
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "stage": "vb_stage_evac_runway",
+      "kind": "boss",
+      "opponent": "vb_boss_bellwether_vt6",
+      "seed": 20261249,
+      "finished": true,
+      "frames": 3882,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 1899,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            7320
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 3792,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            6841
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 2,
+      "minLife": [
+        0,
+        6841
+      ],
+      "stationary": false,
+      "zoom": 0.6289403058550762,
+      "minDistance": 119,
+      "meanDistance": 186,
+      "actions": [
+        {
+          "specialDown": 3,
+          "special": 3,
+          "specialBack": 17,
+          "heavy": 15,
+          "utility": 1
+        },
+        {
+          "special": 7,
+          "specialDown": 3,
+          "heavy": 19,
+          "low": 9,
+          "throw": 3,
+          "specialBack": 2,
+          "light": 1
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "stage": "vb_stage_command_barge",
+      "kind": "enemy",
+      "opponent": "vb_enemy_courier_scanner",
+      "seed": 20261250,
+      "finished": true,
+      "frames": 7617,
+      "winner": 1,
+      "score": [
+        0,
+        2
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 3935,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            1229
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 7527,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3959
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 0,
+      "minLife": [
+        0,
+        1229
+      ],
+      "stationary": false,
+      "zoom": 1,
+      "minDistance": 104,
+      "meanDistance": 150,
+      "actions": [
+        {
+          "specialBack": 24,
+          "specialDown": 3,
+          "specialForward": 3,
+          "heavy": 42,
+          "low": 5,
+          "special": 1
+        },
+        {
+          "special": 4,
+          "specialBack": 22,
+          "specialForward": 32,
+          "low": 17,
+          "heavy": 15,
+          "throw": 6,
+          "specialDown": 1
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "stage": "vb_stage_command_barge",
+      "kind": "boss",
+      "opponent": "vb_boss_custodian_k8",
+      "seed": 20261251,
+      "finished": true,
+      "frames": 9278,
+      "winner": 0,
+      "score": [
+        2,
+        1
+      ],
+      "rounds": [
+        {
+          "round": 1,
+          "frame": 2897,
+          "reason": "KO",
+          "winner": 1,
+          "life": [
+            0,
+            3908
+          ]
+        },
+        {
+          "round": 2,
+          "frame": 5610,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            3624,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "frame": 9188,
+          "reason": "KO",
+          "winner": 0,
+          "life": [
+            469,
+            0
+          ]
+        }
+      ],
+      "reports": 1,
+      "engineEnds": 1,
+      "bossPhases": 8,
+      "minLife": [
+        0,
+        0
+      ],
+      "stationary": false,
+      "zoom": 0.43048913043478265,
+      "minDistance": 109,
+      "meanDistance": 168,
+      "actions": [
+        {
+          "specialDown": 8,
+          "specialBack": 20,
+          "special": 3,
+          "heavy": 64,
+          "specialForward": 1,
+          "low": 8,
+          "utility": 1
+        },
+        {
+          "special": 12,
+          "heavy": 26,
+          "specialDown": 5,
+          "low": 45,
+          "specialBack": 8,
+          "light": 4,
+          "utility": 2
+        }
+      ]
+    }
+  ]
+}

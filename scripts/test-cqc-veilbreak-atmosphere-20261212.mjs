@@ -36,8 +36,8 @@ function canvas() {
     }
   };
   return {
-    render(api, id, frame) {
-      api.draw(ctx, id, frame);
+    render(api, id, frame, planes) {
+      api.draw(ctx, id, frame, planes);
       assert.equal(stack.length, 0);
       assert.equal(ctx.fillStyle, '#fff');
       assert.equal(ctx.globalCompositeOperation, 'source-over');
@@ -87,4 +87,24 @@ test('particle count scales down on small or touch devices without losing any lo
     assert.ok(normal <= 90 && mobile <= 48 && mobile <= normal && mobile > 0, id);
     if (normal > 20) assert.ok(mobile < normal, id);
   }
+});
+
+test('every layered sector animates at its native offsets and freezes with reduced motion', async () => {
+  const {api,scope,reduce}=setup(), screen=canvas();
+  vm.runInContext(await readFile(new URL('originals/veilbreak/stage-layers.js',root),'utf8'),scope);
+  const seen=new Set();
+  for(const scene of stages){
+    const planes=scope.VeilbreakLayers.plan(scene);
+    assert.ok(planes,scene.id);
+    const render=frame=>screen.render(api,scene.id,frame,planes);
+    const initial=render(0), motion=render(60);
+    assert.notDeepEqual(initial,motion,scene.id);
+    assert.deepEqual(render(60),motion);
+    assert.notDeepEqual(motion,screen.render(api,scene.id,60));
+    seen.add(JSON.stringify(motion));
+    reduce.matches=true;
+    assert.deepEqual(render(60),[]);
+    reduce.matches=false;
+  }
+  assert.equal(seen.size,20);
 });

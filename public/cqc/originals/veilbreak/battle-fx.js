@@ -188,7 +188,8 @@
   function tether(ctx, q, field) {
     const p = field?.find(actor => actor.slot === q.owner && actor.actorId === q.ownerActorId);
     if (!p || p.life <= 0) return;
-    const x = p.x + q.face * 32, y = p.y - (q.def.height || 120);
+    const origin = root.VeilbreakSpace && root.CQC_PASS19_VERSUS_SPATIAL?.projectilePoint(p,q.def,root.CQCCombat048Pass8.box(p));
+    const x = origin?.x ?? p.x + q.face * 32, y = origin?.y ?? p.y - (q.def.height || 120);
     const sag = Math.min(20, Math.abs(q.x - x) * .075);
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -280,6 +281,20 @@
     ctx.restore();
   }
 
+  // Capture the contact during its simulation tick. The machine may recoil
+  // several times before the next browser paint, so never re-match by x later.
+  const contactPositions=new WeakMap();
+  function recordContacts(state,actors) {
+    for(const f of state.fx) {
+      if(f.t!==f.max || !['hit','guard','ring'].includes(f.kind))continue;
+      const p=actors.find(a=>a.f.visual?.kind==='machine' && Math.abs(a.x-f.x)<.01);
+      if(!p)continue;
+      const s=root.VeilbreakSpace.shape(p);
+      const other=p.slot ? state.a : state.b;
+      contactPositions.set(f,f.x + (other.x>p.x ? 1 : -1)*s.radius);
+    }
+  }
+
   function impacts(ctx, state) {
     const reduced = reducedMotion();
     stance(ctx, state.a);
@@ -292,7 +307,11 @@
       if (age >= life || (!text && i < state.fx.length - 16)) continue;
       const t = age / life;
       ctx.save();
-      ctx.translate(f.x, f.y);
+      const camera = root.VeilbreakSpace?.view(state);
+      const zoom = camera?.zoom || 1;
+      ctx.translate(contactPositions.get(f)??f.x, f.y);
+      if (!text && !blast && zoom<.8)ctx.scale(.8/zoom,.8/zoom);
+      if (text) ctx.scale(1/zoom,1/zoom);
       ctx.globalAlpha = 1 - t;
       if (text) {
         ctx.font = '700 14px ui-monospace,monospace';
@@ -324,5 +343,5 @@
     }
   }
 
-  root.VeilbreakFX = Object.freeze({ behind, attack, trail, impacts, reducedMotion });
+  root.VeilbreakFX = Object.freeze({ behind, attack, trail, impacts, recordContacts, reducedMotion });
 })(globalThis);

@@ -19,10 +19,25 @@ test('new native object admission preserves the existing actor, stage, campaign 
   const baseline = await read('docs/cqc-reprise/2026-12-10/world/veilbreak-gameplay-baseline.json');
   for (const [key, record] of Object.entries(baseline.lists)) {
     const list = structuredClone(data[key]);
-    // Reverse just the two independently tested portrait fields before comparing historical bytes.
+    // Remove only the separately verified cosmetic and layer admissions before comparing historical bytes.
     if (key === 'fighters') for (const actor of list) {
+      for (const outfit of actor.costumes) {
+        outfit.sprite = null;
+        outfit.artStatus = 'missing';
+        delete outfit.pivot;
+        delete outfit.bounds;
+      }
       actor.portrait = null;
       actor.assetRequirements.find(a => a.id === actor.id + '_portrait').status = 'missing';
+    }
+    if (key === 'stages') for (const stage of list) {
+      stage.parallaxStatus = 'planned_separate_layers_missing';
+      delete stage.layerOrder;
+      for (const plane of stage.layers) {
+        plane.asset = null;
+        plane.status = 'missing';
+        delete plane.render;
+      }
     }
     assert.equal(digest(JSON.stringify(list)), record.sha256, key);
   }
@@ -91,9 +106,9 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
   assert.equal(arsenal.isolatedObjects, 37);
   assert.equal(arsenal.flightEffects, 3);
   assert.equal(counts.projectiles, 20);
-  assert.equal(counts.total, 120);
+  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems);
   const all = [...manifest.assets, ...effects.assets, ...portraits.assets];
-  assert.equal(new Set(all.map(row => row.id)).size, counts.total);
+  assert.equal(new Set(all.map(row => row.id)).size, 120);
   const byId = new Map(all.map(row => [row.id, row]));
   const images = new Set();
   for (const [id, entry] of definitions) {

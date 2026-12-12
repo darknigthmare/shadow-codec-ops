@@ -7,6 +7,46 @@ const imageOf=x=>x.sprite||x.backgroundAsset||x.asset||x.imageAsset||x.art?.asse
 const inputNames={light:'J',heavy:'K',low:'↓ + J',throw:'U',special:'I',specialDown:'↓ + I',specialForward:'AV + I',specialBack:'AR + I',super:'O',utility:'L'};
 let data,save,routes,currentTab='stages',active=null,resultRun=null,storageOK=true,setupMode='cpu',storyDone=null,storyIndex=0,storyScenes=[],storyFighter=null,storyKind='intro',loadTimer=null;
 const all=()=>[...data.fighters,...data.enemies,...data.bosses,...data.stages,...data.props,...data.projectiles];
+// A cosmetic choice belongs to the exact agent and side. Campaign progress
+// stays in its own save and does not change when choosing an outfit.
+const outfitKey='cqc.veilbreak.outfits.v1';
+const wardrobe=new Map();
+function readOutfits(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(outfitKey)||'{}');
+  for(const f of data.fighters)for(const side of [0,1]){
+   const key=side+':'+f.id;
+   if(f.costumes.some(c=>c.id===saved?.[key]&&c.sprite))wardrobe.set(key,saved[key]);
+  }
+ }catch{/* A corrupt local preference must never block the game. */}
+}
+function outfit(f,side=0){
+ if(!f?.costumes?.length)return null;
+ return f.costumes.find(c=>c.id===wardrobe.get(side+':'+f.id)&&c.sprite)||f.costumes[0];
+}
+function chooseOutfit(f,side,id){
+ if(!f?.costumes?.some(c=>c.id===id&&c.sprite))return;
+ wardrobe.set(side+':'+f.id,id);
+ try{localStorage.setItem(outfitKey,JSON.stringify(Object.fromEntries(wardrobe)));}catch{/* Session only. */}
+}
+function fillOutfits(select,f,side){
+ const current=outfit(f,side);
+ if(!current)return;
+ if(select.dataset.fighter!==f.id){
+  select.replaceChildren(...f.costumes.filter(c=>c.sprite).map(c=>new Option(c.name,c.id)));
+  select.dataset.fighter=f.id;
+ }
+ select.value=current.id;
+}
+function refreshOutfits(){
+ const lead=selected(),reserve=data.fighters.find(f=>f.id===save.reserve);
+ fillOutfits($('leadOutfit'),lead,0);
+ fillOutfits($('reserveOutfit'),reserve,0);
+ $('reserveOutfitLabel').hidden=!save.duo;
+ showArt($('leadOutfitArt'),outfit(lead).sprite);
+ showArt($('heroFighter'),outfit(lead).sprite);
+ if(save.duo)showArt($('reserveOutfitArt'),outfit(reserve).sprite);
+}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));storageOK=true;}catch{storageOK=false;}renderStatus();}
 function renderStatus(){if(!save)return;const p=profile(save,save.selected);$('saveStatus').textContent=storageOK?'Progression personnelle · sauvegarde automatique':'Sauvegarde locale indisponible · progression conservée pour cette session';$('campaignCount').textContent=p.campaign+' / 40 rencontres';$('bossCount').textContent='Boss rush · '+p.bossrush+' / 20';}
 function selected(){return data.fighters.find(f=>f.id===save.selected);}
@@ -17,7 +57,7 @@ function syncSelection(){
  $('reserveSelect').value=save.reserve;
  for(const o of $('reserveSelect').options)o.disabled=o.value===f.id;
  $('reserveSelect').disabled=!save.duo;$('duoToggle').checked=save.duo;$('difficultySelect').value=save.difficulty;
- $('heroFighter').src=asset(imageOf(f));$('heroName').textContent=f.name;$('heroRole').textContent=f.role;$('storyName').textContent=f.name;
+ refreshOutfits();$('heroName').textContent=f.name;$('heroRole').textContent=f.role;$('storyName').textContent=f.name;
  const p=profile(save,f.id);$('continueCampaign').innerHTML=(p.campaign===40?'Opération accomplie':p.campaign?'Reprendre l’opération':'Ouvrir l’opération')+' <span>→</span>';
  persist();renderCatalog();
 }
@@ -40,6 +80,8 @@ function details(id){
  const narrative=textOf(x.biography||x.description||x.loreFunction||x.narrativeRole||x.function||x.visualBrief);
  const moves=x.combat?.moves,resource=x.combat?.resource;
  let body='<div class="dossier-layout">'+(imageOf(x)?'<img class="dossier-art '+(stage?'stage-art':'')+'" src="'+escape(asset(imageOf(x)))+'" alt="'+escape(x.name)+'">':'<div class="technical-art dossier-art"><span>DOSSIER TECHNIQUE</span><small>Illustration non disponible</small></div>')+'<div class="dossier-copy"><p class="eyebrow">'+(playable?'AGENT ORIGINAL':stage?'ZONE D’OPÉRATION':data.bosses.includes(x)?'CIBLE PRIORITAIRE':data.enemies.includes(x)?'UNITÉ ADVERSE':'ARSENAL')+'</p><h2>'+escape(x.name)+'</h2>';
+ if(x.dossierEmblem)body+='<div class="dossier-emblem"><img alt="'+escape(x.dossierEmblem.alt)+'" src="'+escape(asset(x.dossierEmblem.asset))+'">'+escape(x.dossierEmblem.title)+'</div>';
+ if(x.loreHeightMeters)body+='<span class="detail-tag">Hauteur · '+x.loreHeightMeters.toLocaleString('fr-FR')+' m</span>';
  if(x.realName)body+='<span class="detail-tag">'+escape(x.realName)+(x.age?' · '+x.age+' ans':'')+'</span>';
  if(x.role)body+='<span class="detail-tag">'+escape(x.role)+'</span>';
  body+='<p>'+escape(narrative)+'</p>';
@@ -93,6 +135,27 @@ function showArt(img,path){
  };
  candidate.src=src;
 }
+// Keep the opaque head-to-sole height and the centre of support fixed when
+// artwork has different transparent margins. The rival is mirrored by CSS.
+const previewOutfits=new WeakMap();
+function fitPreview(img){
+ const c=previewOutfits.get(img);
+ if(!c){for(const key of ['width','height','left','top'])img.style[key]='';return;}
+ if(!img.naturalWidth || img.currentSrc!==img.dataset.requested)return;
+ const side=img.parentElement, w=side.clientWidth, h=side.clientHeight;
+ const [x,y,bw,bh]=c.bounds;
+ const base=h-side.querySelector('strong').offsetHeight+4;
+ const scale=Math.max(0,Math.min(base-5,w*1.03))/bh;
+ const anchor=(x+c.pivot*bw)*scale;
+ const left=side.classList.contains('rival')?w*.5-img.naturalWidth*scale+anchor:w*.5-anchor;
+ Object.assign(img.style,{width:img.naturalWidth*scale+'px',height:img.naturalHeight*scale+'px',left:left+'px',top:base-(y+bh)*scale+'px'});
+}
+const fitOnResize=new ResizeObserver(items=>items.forEach(item=>fitPreview(item.target.querySelector('img'))));
+for(const side of document.querySelectorAll('.match-side')){
+ fitOnResize.observe(side);
+ const img=side.querySelector('img');
+ img.addEventListener('load',()=>fitPreview(img));
+}
 function previewMatch(){
  const rival=all().find(f=>f.id===$('opponentSelect').value),lead=selected();
  const stage=data.stages[$('stageSelect').selectedIndex];
@@ -100,10 +163,19 @@ function previewMatch(){
  $('previewAct').textContent='ACTE '+stage.act+' / SECTEUR '+index;
  $('previewLocation').textContent=stage.name;
  showArt($('previewStage'),stage.backgroundAsset);
+ fillOutfits($('matchLeadOutfit'),lead,0);
+ fillOutfits($('matchRivalOutfit'),rival,1);
+ $('matchRivalLabel').hidden=!rival.costumes?.length;
+ $('opponentScale').hidden=!rival.loreHeightMeters;
+ $('opponentScale').textContent=rival.loreHeightMeters?'HAUTEUR  /  '+rival.loreHeightMeters.toLocaleString('fr-FR')+' m':'';
  for(const [fighter,img,name] of [[lead,'previewLead','leadName'],[rival,'previewRival','rivalName']]){
   $(name).textContent=fighter.name;
-  $(img).classList.toggle('unit',!fighter.portrait);
-  showArt($(img),fighter.portrait||fighter.sprite);
+  const costume=outfit(fighter,img==='previewLead'?0:1);
+  previewOutfits.set($(img),costume);
+  $(img).classList.toggle('unit',!!costume||!fighter.portrait);
+  $(img).classList.toggle('outfit',!!costume);
+  showArt($(img),costume?.sprite||fighter.portrait||fighter.sprite);
+  fitPreview($(img));
  }
 }
 function cycleStage(step){
@@ -113,6 +185,11 @@ function cycleStage(step){
 }
 function launch(mode,index=0,extra={}){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ config.outfits={};
+ for(const [key,side] of [['fighterId',0],['opponentId',1],['reserveId',0],['opponentReserveId',1]]){
+  const f=data.fighters.find(f=>f.id===config[key]),c=outfit(f,side);
+  if(c)config.outfits[key]=c.id;
+ }
  active={token,mode,index,fighterId:save.selected,config,started:false,handled:false};
  const stage=data.stages.find(s=>s.id===config.stageId);
  showArt($('dispatchStage'),stage.backgroundAsset);
@@ -152,7 +229,11 @@ function setup(mode){
 function bind(){
  document.querySelectorAll('a.brand').forEach(a=>a.addEventListener('click',e=>{if(parent!==window){e.preventDefault();parent.postMessage({type:'cqc-admin-close'},location.origin);}}));
  $('fighterSelect').onchange=e=>{save.selected=e.target.value;syncSelection();};
- $('reserveSelect').onchange=e=>{save.reserve=e.target.value;persist();};
+ $('reserveSelect').onchange=e=>{save.reserve=e.target.value;refreshOutfits();persist();};
+ $('leadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);refreshOutfits();};
+ $('reserveOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===save.reserve),0,e.target.value);refreshOutfits();};
+ $('matchLeadOutfit').onchange=e=>{chooseOutfit(selected(),0,e.target.value);refreshOutfits();previewMatch();};
+ $('matchRivalOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===$('opponentSelect').value),1,e.target.value);previewMatch();};
  $('difficultySelect').onchange=e=>{save.difficulty=e.target.value;persist();};
  $('duoToggle').onchange=e=>{save.duo=e.target.checked;syncSelection();};
  $('continueCampaign').onclick=() =>startRoute('campaign');$('campaignMode').onclick=()=>startRoute('campaign');$('bossMode').onclick=()=>startRoute('bossrush');
@@ -199,7 +280,7 @@ async function boot(){
  save=sanitizeSave(raw,data.fighters.map(f=>f.id));routes=buildRoutes(data);
  $('fighterSelect').innerHTML=data.fighters.map(option).join('');$('reserveSelect').innerHTML=data.fighters.map(option).join('');
  $('fighterSelect').disabled=false;$('continueCampaign').disabled=false;$('readStory').disabled=false;
- bind();syncSelection();
+ readOutfits();bind();syncSelection();
  }catch(error){$('catalog').innerHTML='<p class="error-text">Le dossier ne peut pas être ouvert. Recharge la page lorsque la liaison est rétablie.</p>';$('saveStatus').textContent='Chargement interrompu';console.error('VEILBREAK',error);}
 }
 boot();

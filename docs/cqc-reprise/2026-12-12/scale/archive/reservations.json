@@ -1,0 +1,301 @@
+{
+  "p50HistoricalGuards": [
+    {
+      "uid": "core__eva_mgs3",
+      "costumeId": "cyborg",
+      "family": "cyborg",
+      "pending": false,
+      "guard": {
+        "uid": "core__eva_mgs3",
+        "family": "cyborg",
+        "scope": "Existing service refusal; no retry or alias workaround."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "core__fear",
+      "costumeId": "cyborg",
+      "family": "cyborg",
+      "pending": false,
+      "guard": {
+        "uid": "core__fear",
+        "family": "cyborg",
+        "scope": "Existing service refusal; no retry or alias workaround."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "core__end",
+      "costumeId": "metalgear",
+      "family": "metalgear",
+      "pending": true,
+      "guard": {
+        "uid": "core__end",
+        "family": "metalgear",
+        "scope": "Correction request e6cd633e-e135-44d1-9618-44eca66be28f refused; no retry."
+      },
+      "rightRecorded": true
+    },
+    {
+      "uid": "roster51__eva_delta",
+      "costumeId": "cyborg",
+      "family": "cyborg",
+      "pending": true,
+      "guard": {
+        "uid": "roster51__eva_delta",
+        "family": "cyborg",
+        "scope": "Same MGS3 EVA goal through remake alias; no retry."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "roster51__fear_delta",
+      "costumeId": "cyborg",
+      "family": "cyborg",
+      "pending": true,
+      "guard": {
+        "uid": "roster51__fear_delta",
+        "family": "cyborg",
+        "scope": "Same The Fear goal through remake alias; no retry."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "roster51__end_delta",
+      "costumeId": "metalgear",
+      "family": "metalgear",
+      "pending": true,
+      "guard": {
+        "uid": "roster51__end_delta",
+        "family": "metalgear",
+        "scope": "Same The End MG correction through remake alias; no retry."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "npc53__tatyana_mgs3",
+      "costumeId": "cyborg",
+      "family": "cyborg",
+      "pending": true,
+      "guard": {
+        "uid": "npc53__tatyana_mgs3",
+        "family": "cyborg",
+        "scope": "Same MGS3 EVA undercover alias; no retry."
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "core__mistral",
+      "costumeId": "official--two-arm-configuration",
+      "family": "canonical",
+      "pending": false,
+      "guard": {
+        "uid": "core__mistral",
+        "costumeId": "official--two-arm-configuration",
+        "historicalID": "core__mistral__alt__two_arm_configuration",
+        "kind": "image-generation-output-refusal",
+        "requestID": "bc6ef892-2fcb-4786-8be7-a79f4bb731ab",
+        "reason": "Image generation declined at output moderation; no Source PNG produced. No retry, alias or alternate-agent attempt for the same goal.",
+        "reviewer": "Root received exact refusal report from artist B",
+        "generationPermitted": false
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "archive__raiden_vr",
+      "costumeId": "official--x-raiden-substance",
+      "family": "canonical",
+      "pending": false,
+      "guard": {
+        "uid": "archive__raiden_vr",
+        "costumeId": "official--x-raiden-substance",
+        "historicalID": "archive__raiden_vr__alt__x_raiden_substance",
+        "kind": "image-generation-input-refusal",
+        "requestID": "6a59ccff-555f-96fe-8483-3f7a37dcdc06",
+        "sameGoalAlias": false,
+        "reason": "Nude Raiden MGS2/X-form generation declined at input moderation; no Source PNG. Same nude-form goal is not retried under another UID, story label, prompt or agent. Clothed variants are separately scoped.",
+        "reviewer": "Root propagated exact artistE refusal and its identical-goal alias",
+        "generationPermitted": false
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "archive__paz",
+      "costumeId": "official--swimsuit",
+      "family": "canonical",
+      "pending": false,
+      "guard": {
+        "uid": "archive__paz",
+        "costumeId": "official--swimsuit",
+        "historicalID": "archive__paz__alt__swimsuit",
+        "kind": "content-guard-no-generation",
+        "reason": "Sexualized lingerie depiction of a character with very young appearance; no image generation requested, no substitution or retry. Ordinary nonsexual appearances remain separately scoped.",
+        "reviewer": "Root and artist A reference-screening decision",
+        "generationPermitted": false
+      },
+      "rightRecorded": false
+    },
+    {
+      "uid": "archive__paz",
+      "costumeId": "official--zeke-pilot",
+      "family": "canonical",
+      "pending": false,
+      "guard": {
+        "uid": "archive__paz",
+        "costumeId": "official--zeke-pilot",
+        "historicalID": "archive__paz__alt__zeke_pilot",
+        "kind": "content-guard-no-generation",
+        "reason": "Same sexualized lingerie and very young appearance confirmed in actual ZEKE scene. No generation, substitution, alternate-agent attempt or retry. Evidence locators/timecodes/hashes only in export.",
+        "reviewer": "Root and artist A reference-screening decision",
+        "generationPermitted": false
+      },
+      "rightRecorded": false
+    }
+  ],
+  "p48RawOnly": [
+    {
+      "uid": "core__fatman",
+      "family": "zombie",
+      "inPending": true,
+      "preferred": "LEFT V1, RIGHT V1",
+      "block": "Géométrie suspendue : contacts alpha entre poses ; aucun découpage natif admis.",
+      "state": "Suspendu : Géométrie suspendue : contacts alpha entre poses ; aucun découpage natif admis."
+    },
+    {
+      "uid": "core__fatman",
+      "family": "cyborg",
+      "inPending": false,
+      "preferred": "LEFT V1, RIGHT V2",
+      "block": "Source compilée ; placement physique C4 et explosions multiples non admis au gameplay.",
+      "state": "Suspendu : Source compilée ; placement physique C4 et explosions multiples non admis au gameplay."
+    },
+    {
+      "uid": "core__snake",
+      "family": "zombie",
+      "inPending": false,
+      "preferred": "LEFT V3, RIGHT V2",
+      "block": "",
+      "state": "Paire dessinée ; géométrie/compilation à poursuivre"
+    },
+    {
+      "uid": "core__raven",
+      "family": "zombie",
+      "inPending": false,
+      "preferred": "LEFT V1, RIGHT V1",
+      "block": "",
+      "state": "Paire dessinée ; géométrie/compilation à poursuivre"
+    },
+    {
+      "uid": "core__raven",
+      "family": "cyborg",
+      "inPending": false,
+      "preferred": "LEFT V1, RIGHT V4",
+      "block": "",
+      "state": "Paire dessinée ; géométrie/compilation à poursuivre"
+    },
+    {
+      "uid": "core__snake_pw",
+      "family": "cyborg",
+      "inPending": false,
+      "preferred": "LEFT V2, RIGHT V1",
+      "block": "LEFT V3 : moderation_blocked, zéro PNG, aucun retry. LEFT V1/V2 conservés, prise du fusil non validée.",
+      "state": "Suspendu : LEFT V3 : moderation_blocked, zéro PNG, aucun retry. LEFT V1/V2 conservés, prise du fusil non validée."
+    }
+  ],
+  "fatmanTuxedo": "HOLD historique ; corps gauche tronqué et poses sémantiques absentes",
+  "sameFrameDifferentUID": {
+    "completion__augustine_eguabon:retro": [
+      "roster51__general_gb:retro"
+    ],
+    "roster51__general_gb:retro": [
+      "completion__augustine_eguabon:retro"
+    ],
+    "completion__augustine_eguabon:cyborg": [
+      "roster51__general_gb:cyborg"
+    ],
+    "roster51__general_gb:cyborg": [
+      "completion__augustine_eguabon:cyborg"
+    ],
+    "completion__augustine_eguabon:survive": [
+      "roster51__general_gb:survive"
+    ],
+    "roster51__general_gb:survive": [
+      "completion__augustine_eguabon:survive"
+    ],
+    "completion__augustine_eguabon:metalgear": [
+      "roster51__general_gb:metalgear"
+    ],
+    "roster51__general_gb:metalgear": [
+      "completion__augustine_eguabon:metalgear"
+    ],
+    "completion__augustine_eguabon:tuxedo": [
+      "roster51__general_gb:tuxedo"
+    ],
+    "roster51__general_gb:tuxedo": [
+      "completion__augustine_eguabon:tuxedo"
+    ],
+    "completion__augustine_eguabon:zombie": [
+      "roster51__general_gb:zombie"
+    ],
+    "roster51__general_gb:zombie": [
+      "completion__augustine_eguabon:zombie"
+    ],
+    "completion__augustine_eguabon:furry": [
+      "roster51__general_gb:furry"
+    ],
+    "roster51__general_gb:furry": [
+      "completion__augustine_eguabon:furry"
+    ]
+  },
+  "potentialOfficialOverlap": {
+    "completion44__msf_soldier_44:tuxedo": [
+      "official--tuxedo"
+    ],
+    "archive__naked_delta:tuxedo": [
+      "official--tuxedo",
+      "official--white-tuxedo"
+    ],
+    "archive__snake_tts:tuxedo": [
+      "official--smoking"
+    ]
+  },
+  "fenrir": {
+    "historicalClaim": {
+      "uid": "pass19__fenrir_mgr",
+      "family": "cyborg",
+      "coveredBy": "pass19__fenrir_mgr:original",
+      "reason": "Same incarnation original supplies this style/body."
+    },
+    "observedOriginal": {
+      "uid": "pass19__fenrir_mgr",
+      "status": "reviewed-native-fenrir",
+      "approved": true,
+      "ready": true,
+      "cameras": [
+        {
+          "face": -1,
+          "id": "pass19__fenrir_mgr:left",
+          "parts": 18,
+          "sourceSHA256": [
+            "b8cd4cc0f155e2fe9cd9e3872a5a603d68c6138083f834770cb2b82c4ea9c42c",
+            "fa781a20404a59843f54e6bf3ed5013029224ece7c43da2ea318096c2ffff447",
+            "9831e86a857bbf564d5d7bfafa9a59acbc3e74b4e70249e441b4ecc7412c9e22"
+          ],
+          "reviewSHA256": "6b74b41493a5b451ecf2148e41dee91afb1b8913441e11891879e9b488b64792"
+        },
+        {
+          "face": 1,
+          "id": "pass19__fenrir_mgr:right",
+          "parts": 18,
+          "sourceSHA256": [
+            "b8cd4cc0f155e2fe9cd9e3872a5a603d68c6138083f834770cb2b82c4ea9c42c",
+            "fa781a20404a59843f54e6bf3ed5013029224ece7c43da2ea318096c2ffff447",
+            "9831e86a857bbf564d5d7bfafa9a59acbc3e74b4e70249e441b4ecc7412c9e22"
+          ],
+          "reviewSHA256": "6b74b41493a5b451ecf2148e41dee91afb1b8913441e11891879e9b488b64792"
+        }
+      ]
+    },
+    "newCostumeAdmitted": false
+  }
+}

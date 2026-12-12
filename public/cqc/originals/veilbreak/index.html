@@ -8,6 +8,10 @@
 <section class="briefing" aria-labelledby="briefTitle"><div><p class="eyebrow">01 / SITUATION</p><h2 id="briefTitle">On ne rend pas<br>un soldat à crédit.</h2></div><div><p>À Nacre, les prothèses qui ont sauvé des vies peuvent être désactivées à distance. Derrière les quais, une infrastructure privée transforme la maintenance en dette perpétuelle.</p><p>Dix trajectoires convergent vers une même opération : ouvrir les contrats, couper les relais et faire sortir ceux qui n’ont plus le droit de partir.</p></div><dl class="operation-stats"><div><dt>4</dt><dd>ACTES</dd></div><div><dt>40</dt><dd>RENCONTRES</dd></div><div><dt>2v2</dt><dd>TAG & ASSIST</dd></div></dl></section>
 <section class="command-section" id="operation" aria-labelledby="operationTitle"><div class="section-heading"><div><p class="eyebrow">02 / PRÉPARATION</p><h2 id="operationTitle">Choisis ton équipe.</h2></div><p id="saveStatus" role="status" aria-live="polite">Chargement du dossier…</p></div>
 <div class="loadout"><label>PREMIÈRE LIGNE<select id="fighterSelect" aria-label="Combattant principal" disabled></select></label><label>RÉSERVE<select id="reserveSelect" aria-label="Combattant de réserve" disabled></select></label><label>DIFFICULTÉ<select id="difficultySelect"><option value="normal">Opérateur</option><option value="recruit">Recrue</option><option value="veteran">Vétéran</option></select></label><label class="duo-toggle"><input type="checkbox" id="duoToggle"><span>ÉQUIPE 2v2<small>Changement en combat + assist</small></span></label></div>
+<div class="wardrobe">
+ <label><img id="leadOutfitArt" alt=""><span>TENUE DE TERRAIN<select id="leadOutfit" aria-label="Tenue du combattant"></select></span></label>
+ <label id="reserveOutfitLabel" hidden><img id="reserveOutfitArt" alt=""><span>TENUE DE RÉSERVE<select id="reserveOutfit" aria-label="Tenue de réserve"></select></span></label>
+</div>
 <div class="mode-grid"><button class="mode-card selected" id="campaignMode" type="button"><span class="mode-number">01</span><strong>Opération VEILBREAK</strong><small id="campaignCount">0 / 40 rencontres</small><span class="mode-arrow">→</span></button><button class="mode-card" id="bossMode" type="button"><span class="mode-number">02</span><strong>Les vingt verrous</strong><small id="bossCount">Boss rush · 0 / 20</small><span class="mode-arrow">→</span></button><button class="mode-card" id="versusMode" type="button"><span class="mode-number">03</span><strong>Combat libre</strong><small>Versus CPU ou deux joueurs</small><span class="mode-arrow">→</span></button><button class="mode-card" id="trainingMode" type="button"><span class="mode-number">04</span><strong>Terrain d’exercice</strong><small>Techniques, ressources, équipe</small><span class="mode-arrow">→</span></button></div>
 </section>
 <section class="archives" aria-labelledby="archiveTitle"><div class="section-heading"><div><p class="eyebrow">03 / RENSEIGNEMENTS</p><h2 id="archiveTitle">Connais le terrain.</h2></div><span class="archive-marker">NCR / DOSSIERS D’OPÉRATION</span></div>
@@ -36,7 +40,12 @@
   <label>TERRAIN<select id="stageSelect"></select></label>
   <label id="controlLabel">COMMANDE ADVERSE<select id="controlSelect"><option value="cpu">Intelligence artificielle</option><option value="local">Joueur 2 · même clavier</option></select></label>
  </div>
- <button class="primary" id="launchFree">Entrer sur le terrain →</button>
+ <div class="match-outfits">
+  <label>TENUE J1<select id="matchLeadOutfit"></select></label>
+  <label id="matchRivalLabel">TENUE J2<select id="matchRivalOutfit"></select></label>
+  <span id="opponentScale" hidden></span>
+ </div>
+ <button class="primary" id="launchFree" >Entrer sur le terrain →</button>
 </dialog>
 <dialog id="resultDialog" class="result-dialog"><p class="eyebrow" id="resultKicker">RAPPORT DE TERRAIN</p><h2 id="resultTitle"></h2><p id="resultText"></p><div class="result-actions"><button class="primary" id="resultNext">Continuer →</button><button class="outline" id="resultRetry">Rejouer</button><button class="quiet" id="resultBack">Retour au dossier</button></div></dialog>
 <section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><img id="dispatchStage" alt=""><p class="eyebrow">LIAISON TACTIQUE</p><p id="dispatchNames"></p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>
