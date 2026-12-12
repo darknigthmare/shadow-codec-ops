@@ -7,6 +7,7 @@
 <title>VEILBREAK — Combat</title>
 <link rel="stylesheet" href="battle.css">
 <link rel="stylesheet" href="battle-compact.css">
+<link rel="stylesheet" href="battle-music.css">
 </head>
 <body>
 <main id="battleApp">
@@ -29,7 +30,7 @@
  <section class="combat-toolbar" aria-label="Commandes et état de combat">
   <div class="team-actions" id="teamActions" hidden><button data-action="tag" id="tagButton">RELAIS <kbd>B</kbd><span id="tagStatus">PRÊT</span></button><button data-action="assist" id="assistButton">ASSIST <kbd>V</kbd><span id="assistStatus">20 JAUGE</span></button></div>
   <p id="combatFeedback" aria-live="polite">Choisissez votre combattant dans le centre des opérations.</p>
-  <div class="utility-actions"><button id="soundButton" aria-label="Effets sonores" aria-pressed="false">SON</button><button id="helpButton" aria-label="Ouvrir les commandes">COMMANDES</button><button id="hitboxButton" aria-pressed="false">COLLISIONS</button><button id="exitButton">QUITTER</button></div>
+  <div class="utility-actions"><button id="soundButton" aria-label="Effets sonores" aria-pressed="false">SON</button><button id="musicButton" type="button" aria-label="Musique" aria-pressed="false">MUSIQUE</button><button id="helpButton" aria-label="Ouvrir les commandes">COMMANDES</button><button id="hitboxButton" aria-pressed="false">COLLISIONS</button><button id="exitButton">QUITTER</button></div>
  </section>
  <section id="trainingTools" class="training-tools" hidden aria-label="Réglages d'entraînement"><label>Cible <select id="dummySelect"><option value="idle">Immobile</option><option value="guard">Garde</option><option value="cpu">CPU</option></select></label><label><input id="freeResource" type="checkbox"> Ressource libre</label><label><input id="autoHeal" type="checkbox" checked> Soin automatique</label><button id="trainingReset">RÉINITIALISER</button><span>Jauge tactique libre · aucun résultat de campagne</span></section>
  <section id="touchControls" class="touch-controls" aria-label="Commandes tactiles">
@@ -49,9 +50,18 @@
 <script src="battle-space.js"></script>
 <script src="../../src/cqc-pass8-combat-engine.js"></script>
 <script src="battle-audio.js"></script>
+<script src="battle-music.js"></script>
 <script src="battle-fx.js"></script>
 <script src="stage-atmosphere.js"></script>
 <script src="stage-layers.js"></script>
+<script src="rig-joints.js"></script>
+<script src="goliath-rig.js"></script>
+<script src="custodian-rig.js"></script>
+<script src="stilt-rig.js"></script>
+<script src="small-machines.js"></script>
+<script src="industrial-machines.js"></script>
+<script src="transit-machines.js"></script>
+<script src="battle-machines.js"></script>
 <script src="battle.js"></script>
 </body>
 </html>

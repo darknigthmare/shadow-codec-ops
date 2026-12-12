@@ -27,10 +27,14 @@ test('new native object admission preserves the existing actor, stage, campaign 
         delete outfit.pivot;
         delete outfit.bounds;
       }
+      for (const scene of [...actor.story.intro, ...actor.story.ending]) scene.imageAsset = null;
       actor.portrait = null;
       actor.assetRequirements.find(a => a.id === actor.id + '_portrait').status = 'missing';
     }
     if (key === 'stages') for (const stage of list) {
+      delete stage.musicTrack;
+      stage.audioStatus = 'missing';
+      stage.musicBrief = stage.musicBrief.replace(/Ligne de flottaison · .+$/, 'Composition originale à produire.');
       stage.parallaxStatus = 'planned_separate_layers_missing';
       delete stage.layerOrder;
       for (const plane of stage.layers) {
@@ -106,7 +110,7 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
   assert.equal(arsenal.isolatedObjects, 37);
   assert.equal(arsenal.flightEffects, 3);
   assert.equal(counts.projectiles, 20);
-  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems);
+  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts);
   const all = [...manifest.assets, ...effects.assets, ...portraits.assets];
   assert.equal(new Set(all.map(row => row.id)).size, 120);
   const byId = new Map(all.map(row => [row.id, row]));

@@ -3,8 +3,9 @@
 (function(){'use strict';
 const Engine=window.CQCCombat048Pass8,Teams=window.CQC_P74_TEAMS,$=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d'),origin=location.origin;
 const sound=window.VeilbreakAudio.create($('soundButton'));
+const music=window.VeilbreakMusic.create($('musicButton'));
 const fx=window.VeilbreakFX, space=window.VeilbreakSpace;
-let scenery=null;
+let scenery=null, machinePacks=new Map();
 const clone=x=>JSON.parse(JSON.stringify(x)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),allMembers=s=>s.teams?s.teams.flatMap(t=>t.members):[s.a,s.b];
 const labels={light:'Léger',heavy:'Lourd',low:'Bas',throw:'Saisie',special:'Spécial',specialDown:'Spécial ↓',specialForward:'Spécial avant',specialBack:'Spécial arrière',utility:'Soutien',super:'Super'};
 const maps=[{KeyA:'left',KeyD:'right',KeyS:'down',KeyQ:'guard',KeyW:'jump',ShiftLeft:'dash',KeyJ:'light',KeyK:'heavy',KeyU:'throw',KeyI:'special',KeyL:'utility',KeyO:'super',KeyB:'tag',KeyV:'assist'},{ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',Numpad0:'guard',ArrowUp:'jump',NumpadDecimal:'dash',Numpad1:'light',Numpad2:'heavy',Numpad3:'throw',Numpad4:'special',Numpad5:'utility',Numpad6:'super',Numpad7:'tag',Numpad8:'assist'}];
@@ -28,15 +29,16 @@ for(const slot of ['fighterId','opponentId','reserveId','opponentReserveId']){
 }
 return c;}
 function defaultConfig(){const q=new URLSearchParams(location.search),f=catalog.fighters;return{outfits:{fighterId:q.get('costume'),opponentId:q.get('opponentCostume')},fighterId:q.get('fighterId')||f[0].id,opponentId:q.get('opponentId')||f[1].id,reserveId:q.get('reserveId')||f[2].id,opponentReserveId:q.get('opponentReserveId')||f[3].id,stageId:q.get('stageId')||catalog.stages[0].id,mode:q.get('mode')||'cpu',difficulty:q.get('difficulty')||'normal',duo:q.get('duo')==='1',seed:q.has('seed')?Number(q.get('seed')):450194};}
-async function start(raw,nextToken){sound.silence();const version=++requestVersion;exitToken=nextToken||null;token=null;config=null;paused=true;clearInputs();closeDialog();setLoading(true);try{await dataReady;if(version!==requestVersion)return;const selected=validate(raw);config=selected;const selectedStage=stagesById.get(selected.stageId),ids=[selected.fighterId,selected.opponentId,...(selected.duo?[selected.reserveId,selected.opponentReserveId]:[])];const objects=objectDefinitions(ids);
+async function start(raw,nextToken){music.stop();sound.silence();const version=++requestVersion;exitToken=nextToken||null;token=null;config=null;paused=true;clearInputs();closeDialog();setLoading(true);try{await dataReady;if(version!==requestVersion)return;const selected=validate(raw);config=selected;const selectedStage=stagesById.get(selected.stageId),ids=[selected.fighterId,selected.opponentId,...(selected.duo?[selected.reserveId,selected.opponentReserveId]:[])];const objects=objectDefinitions(ids);
 const slotNames=['fighterId','opponentId','reserveId','opponentReserveId'];
 const outfits=ids.map((id,i)=>{
  const f=actorsById.get(id);
  return f.costumes?.find(v=>v.id===selected.outfits[slotNames[i]])?.sprite||f.sprite;
 });
-const [art,planes]=await Promise.all([
+const [art,planes,packs]=await Promise.all([
  Promise.all([loadImage(selectedStage.backgroundAsset),...outfits.map(path=>loadImage(path,true)),...objects.map(x=>loadImage(x.asset,true))]),
- window.VeilbreakLayers.load(selectedStage,loadImage)
+ window.VeilbreakLayers.load(selectedStage,loadImage),
+ window.VeilbreakMachinery.load(ids,loadImage)
 ]);
 if(version!==requestVersion)return;
 sprites.clear();
@@ -45,16 +47,18 @@ ids.forEach((id,i)=>{
  const pivot=actorsById.get(id).costumes?.find(c=>c.sprite===outfits[i])?.pivot;
  sprites.set((i%2)+':'+id,{...pose,bounds:{...pose.bounds,pivot},path:outfits[i]});
 });
-scenery=planes;
+scenery=planes;machinePacks=packs;
 const retained=new Set([selectedStage.backgroundAsset,...outfits.map(path=>path+'#alpha'),...objects.map(x=>x.asset+'#alpha'),...(planes?.map(l=>l.asset)||[])]);
+for(const pack of packs.values())for(const path of pack.paths)retained.add(path);
 for(const key of imageCache.keys())if(!retained.has(key))imageCache.delete(key);
 objectArt.clear();objects.forEach((x,i)=>objectArt.set(x.id,{...art[1+ids.length+i],baseFacing:x.orientation==='left'?-1:1}));background=art[0];stage=selectedStage;
 $('arenaShell').style.setProperty('--stage-image','url("'+background.image.src+'")');
 config=selected;token=nextToken||null;const [leadA,leadB,...reserves]=ids.map(id=>clone(actorsById.get(id)));const veilbreakBounds=Object.fromEntries([...sprites].map(([key,art])=>[key,art.bounds]));
 state=Engine.create(leadA,leadB,{veilbreakBounds,mode:config.mode,training:config.mode==='training',autoheal:config.mode==='training',freeMeter:config.mode==='training',freeResource:false,seed:config.seed,rounds:config.mode==='local'?2:config.difficulty==='recruit'?1:config.difficulty==='veteran'?3:2,seconds:99,...(config.duo?{teams:[[leadA,reserves[0]],[leadB,reserves[1]]]}:{})});state.b.ai=config.mode==='cpu';reported=false;paused=false;bossState=new WeakMap();stationaryAnchors=new WeakMap();stationaryPresent=new Set();phaseMessage=null;lastCpu=[Engine.empty(),Engine.empty()];accumulator=0;lastTime=performance.now();$('fighterHUD').hidden=false;$('teamActions').hidden=!state.teams;$('trainingTools').hidden=config.mode!=='training';$('touchPlayer').hidden=config.mode!=='local';document.querySelectorAll('[data-team-touch]').forEach(n=>n.hidden=!state.teams);activeTouchSide=0;updateTouchLabel();$('dummySelect').value='idle';$('freeResource').checked=false;$('autoHeal').checked=true;text($('stageName'),stage.name);text($('stageCaption'),'ACTE '+stage.act+' / NACRE · 2016');text($('modeLabel'),config.mode==='training'?'ENTRAÎNEMENT':config.mode==='local'?'VERSUS LOCAL':config.duo?'ÉQUIPE 2v2':'OPÉRATION');text($('rulesLabel'),config.mode==='training'?'Cible réglable · jauge libre · ressources réelles':config.mode==='local'?'Deux joueurs · 2 manches gagnantes':config.difficulty==='recruit'?'Recrue · décision CPU / 6 images · 1 manche gagnante':config.difficulty==='veteran'?'Vétéran · règles identiques · 3 manches gagnantes':'Normal · 2 manches gagnantes · mêmes règles et dégâts');const view=space.view(state);
 $('arenaShell').classList.toggle('wide-fight',view.zoom<1);
-if(leadB.loreHeightMeters)text($('rulesLabel'),$('rulesLabel').textContent+' · '+leadB.name+' · '+leadB.loreHeightMeters.toLocaleString('fr-FR')+' m');lastFeedback='';lastNotice=null;setLoading(false);updateBosses();draw();updateHUD();post('vb-painted',{token});canvas.focus({preventScroll:true});}catch(e){if(version===requestVersion)fault(e.message||e);}}
+if(leadB.loreHeightMeters)text($('rulesLabel'),$('rulesLabel').textContent+' · '+leadB.name+' · '+leadB.loreHeightMeters.toLocaleString('fr-FR')+' m');lastFeedback='';lastNotice=null;setLoading(false);music.start(stage.act);updateBosses();draw();updateHUD();post('vb-painted',{token});canvas.focus({preventScroll:true});}catch(e){if(version===requestVersion)fault(e.message||e);}}
 function showDialog(kind,title,message){
+ music.pause();
  if(kind!=='result')sound.silence();
  $('techniquesButton').hidden=kind!=='pause';
  $('battleDialog').scrollTop=0;
@@ -77,9 +81,9 @@ function showDialog(kind,title,message){
  }
  $('battleDialog').focus({preventScroll:true});}
 function closeDialog(){dialogKind=null;$('dialogBackdrop').hidden=true;}
-function resume(){if(!state||state.finished||loading)return;closeDialog();paused=false;lastTime=performance.now();accumulator=0;clearInputs();canvas.focus({preventScroll:true});}
+function resume(){if(!state||state.finished||loading)return;closeDialog();music.resume();paused=false;lastTime=performance.now();accumulator=0;clearInputs();canvas.focus({preventScroll:true});}
 function togglePause(){if(!state||state.finished||loading)return;if(paused)resume();else showDialog('pause','Combat en pause','Le temps et les récupérations sont suspendus. Reprenez le combat lorsque vous êtes prêt.');}
-function leave(){sound.silence();requestVersion++;paused=true;clearInputs();if(parent!==window)post('vb-exit',{token:exitToken});else location.href='index.html';}
+function leave(){music.stop();sound.silence();requestVersion++;paused=true;clearInputs();if(parent!==window)post('vb-exit',{token:exitToken});else location.href='index.html';}
 function queue(side,action,hold=false){if(!state||paused||loading||state.finished||![0,1].includes(side))return;if(side===1&&config.mode!=='local')return;(hold?held[side]:pulses[side]).add(action);}
 function gamepad(side){const pad=navigator.getGamepads?.()[side];if(!pad){padEdges[side]=[];return Engine.empty();}const b=pad.buttons.map(x=>x.pressed),rising=i=>b[i]&&!padEdges[side][i],i=Engine.empty();i.left=(pad.axes[0]||0)<-.3||!!b[14];i.right=(pad.axes[0]||0)>.3||!!b[15];i.down=(pad.axes[1]||0)>.3||!!b[13];i.guard=!!b[4];i.jump=rising(12)||((pad.axes[1]||0)<-.65&&!padEdges[side][20]);i.dash=rising(6);i.tech=rising(3);for(const [idx,slot]of [[0,'light'],[1,'heavy'],[2,'special'],[3,'throw'],[5,'utility'],[7,'super']])if(rising(idx))i.slot=slot;i.teamAction=rising(10)?'tag':rising(11)?'assist':null;padEdges[side]=b;padEdges[side][20]=(pad.axes[1]||0)<-.65;return i;}
 function playerInput(side){const p=side?state.b:state.a,g=gamepad(side),h=held[side],e=pulses[side],i={...Engine.empty(),left:h.has('left')||g.left,right:h.has('right')||g.right,down:h.has('down')||g.down,guard:h.has('guard')||g.guard,jump:e.has('jump')||g.jump,dash:e.has('dash')||g.dash,tech:e.has('throw')||g.tech,slot:g.slot,teamAction:e.has('tag')?'tag':e.has('assist')?'assist':g.teamAction};for(const slot of ['light','heavy','throw','special','utility','super'])if(e.has(slot))i.slot=slot;if(i.down&&['light','heavy'].includes(i.slot))i.slot='low';if(i.slot==='special')i.slot=Engine.directionSlot(i,p.face);e.clear();return i;}
@@ -107,9 +111,41 @@ function cpuInput(side){
  lastCpu[side]={...i};
  return i;
 }
-function updateBosses(){for(const p of allMembers(state)){const source=actorsByUid.get(p.f.uid);if(!source)continue;if(!source.phases?.length)continue;let current=bossState.get(p);if(!current){p.f=clone(source);current={index:-1,phase:null};bossState.set(p,current);}let index=current.index;source.phases.forEach((phase,n)=>{if(p.life/p.max<=phase.trigger.healthRatioAtMost&&n>index)index=n;});if(index<=current.index)continue;const phase=source.phases[index],next=clone(source);for(let n=0;n<=index;n++)for(const [slot,overrides]of Object.entries(source.phases[n].combatOverrides||{}))if(next.combat.moves[slot])next.combat.moves[slot]={...next.combat.moves[slot],...overrides};p.f=next;current.index=index;current.phase=phase;state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;phaseMessage={name:p.f.name+' / '+phase.name,tell:phase.tell,counter:phase.counterplay,until:state.frame+330};}}
+// Short field transmissions for the arena. The technical phase descriptions
+// and timing values remain in the catalogue for balancing and documentation.
+function phaseCue(actor,index){
+ const advice={
+  vb_boss_gatekeeper_vey:['Vey verrouille le passage.','Attendez la fin de sa garde pour passer.'],
+  vb_boss_stilt_04:['La pince couvre toute la travée.','Avancez après le pas du portique.'],
+  vb_boss_deadweight_oren:['Le ballast revient vers Oren.','Sautez au retour et profitez du rembobinage.'],
+  vb_boss_choir_marshal:['Le signal porte à courte distance.','Reculez, puis revenez après la sommation.'],
+  vb_boss_umbra_r1:['Le réservoir est sous pression.','Attendez la fin de la purge pour approcher.'],
+  vb_boss_dr_suture:['La sonde prolonge sa portée.','Passez à l’offensive pendant le soin.'],
+  vb_boss_cinder_pump:['La pompe enchaîne deux purges.','Gardez vos distances jusqu’à la décompression.'],
+  vb_boss_rail_warden:['La voie est occupée.','Esquivez la charge et revenez au freinage.'],
+  vb_boss_kiln_saint:['Le volet se referme.','Saisissez pendant la garde.'],
+  vb_boss_aerie_09:['L’appareil entame sa descente.','Laissez passer la rafale avant de vous avancer.'],
+  vb_boss_counterweight:['Un bras du treuil se déploie.','Profitez du retour du bras pour avancer.'],
+  vb_boss_notary:['La balise marque votre position.','Restez mobile jusqu’au retrait du bouclier.'],
+  vb_boss_rime_cask:['Le circuit de froid se vide.','Revenez pendant la remise en pression.'],
+  vb_boss_phase_clerk:['La sonde lit vos déplacements.','Changez de rythme pour la déjouer.'],
+  vb_boss_drydock_goliath:['La grue balaie le quai.','Guettez la remontée de la pince.'],
+  vb_boss_ash_receiver:['Le palet vous coupe la route.','Décalez-vous avant la pose du prochain relais.'],
+  vb_boss_spanbreaker:['La travée se replie au ras du sol.','Sautez et profitez du transfert de poids.'],
+  vb_boss_switch_queen:['La parade se referme sur le premier coup.','Retardez votre attaque.'],
+  vb_boss_bellwether_vt6:['Le survol est imminent.','Baissez-vous et attendez la passe basse.'],
+  vb_boss_custodian_k8:['La pince verrouille le pont.','Avancez quand elle se replie.']
+ };
+ const [tell,counter]=advice[actor.id]||[actor.phases[0].tell,actor.phases[0].counterplay];
+ if(index===1)return {tell:'Le cycle s’accélère.',counter};
+ if(index===2)return {tell:'Le contrôle automatique a lâché.',counter:'La maintenance dure plus longtemps. Profitez-en.'};
+ return {tell,counter};
+}
+function updateBosses(){for(const p of allMembers(state)){const source=actorsByUid.get(p.f.uid);if(!source)continue;if(!source.phases?.length)continue;let current=bossState.get(p);if(!current){p.f=clone(source);current={index:-1,phase:null};bossState.set(p,current);}let index=current.index;source.phases.forEach((phase,n)=>{if(p.life/p.max<=phase.trigger.healthRatioAtMost&&n>index)index=n;});if(index<=current.index)continue;const phase=source.phases[index],next=clone(source);for(let n=0;n<=index;n++)for(const [slot,overrides]of Object.entries(source.phases[n].combatOverrides||{}))if(next.combat.moves[slot])next.combat.moves[slot]={...next.combat.moves[slot],...overrides};p.f=next;current.index=index;current.phase=phase;state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;phaseMessage={name:p.f.name+' / '+phase.name,...phaseCue(source,index),until:state.frame+260};}}
 function finish(){if(reported)return;reported=true;const result={winner:state.winner,frames:state.frame,metrics:clone(state.metrics),mode:config.mode};post('vb-result',{token,result});const win=state.winner===0?state.a:state.winner===1?state.b:null;showDialog('result',win?win.f.name+' — VICTOIRE':'ÉGALITÉ',Math.round(state.frame/60)+' secondes de simulation · '+(state.metrics.damage||0)+' impacts · '+(state.metrics.tagComplete||0)+' relais réussis. '+(state.teams?'Résultat confirmé pour l’ensemble de l’équipe.':'Résultat confirmé par le moteur de combat.'));}
-function tick(){if(!state||paused||loading||state.finished)return;updateBosses();state.options.freeResource=config.mode==='training'&&$('freeResource').checked;state.options.autoheal=config.mode==='training'&&$('autoHeal').checked;let inputs=[playerInput(0),Engine.empty()];if(config.mode==='local')inputs[1]=playerInput(1);else if(config.mode==='cpu'||$('dummySelect').value==='cpu')inputs[1]=cpuInput(1);else if($('dummySelect').value==='guard')inputs[1].guard=true;inputs=inputs.map((i,side)=>constraints(side?state.b:state.a,i));const previous=Engine.onField(state);for(const p of previous)if(p.f.controllerRequirements?.stationary&&!stationaryPresent.has(p))stationaryAnchors.set(p,p.x);Engine.step(state,inputs);fx.recordContacts(state,previous);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);updateBosses();if(state.finished)finish();}
+function tick(){if(!state||paused||loading||state.finished)return;updateBosses();state.options.freeResource=config.mode==='training'&&$('freeResource').checked;state.options.autoheal=config.mode==='training'&&$('autoHeal').checked;let inputs=[playerInput(0),Engine.empty()];if(config.mode==='local')inputs[1]=playerInput(1);else if(config.mode==='cpu'||$('dummySelect').value==='cpu')inputs[1]=cpuInput(1);else if($('dummySelect').value==='guard')inputs[1].guard=true;inputs=inputs.map((i,side)=>constraints(side?state.b:state.a,i));const previous=Engine.onField(state);for(const p of previous)if(p.f.controllerRequirements?.stationary&&!stationaryPresent.has(p))stationaryAnchors.set(p,p.x);Engine.step(state,inputs);fx.recordContacts(state,previous);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);
+ globalThis.VeilbreakMachinery?.advance(state,present);
+ updateBosses();if(state.finished)finish();}
 function teamStatus(side,action){const t=state.teams?.[side],p=side?state.b:state.a;if(!t)return{disabled:true,text:''};const partner=t.members.find(m=>m!==p),cool=t[action==='tag'?'tagCooldown':'assistCooldown'];const busy=paused||loading||state.finished||state.phase!=='fight'||p.ai||partner.life<=0||p.life<=0||!p.onGround||p.attack||p.hit||p.blockstun||p.cool||t.pending||t.assist;return{disabled:!!busy||cool>0||(action==='assist'&&p.meter<Teams.RULES.assistMeter),text:partner.life<=0?'RÉSERVE K.O.':t.pending?'TRANSITION':t.assist?'EN COURS':cool?Math.ceil(cool/60)+' s':action==='assist'?'20 JAUGE':'PRÊT'};}
 function showPortrait(side,fighter){
  const img=$('hud'+side).querySelector('.hud-portrait');
@@ -178,7 +214,9 @@ function drawActor(p){
  if(p.buffs.cloak)ctx.globalAlpha*=.45;
  if(p.flash&&!fx.reducedMotion())ctx.filter='brightness(1.65) sepia(.2)';
  const src=art.bounds;
- ctx.drawImage(art.image,src.x,src.y,src.w,src.h,-s.pivot*w,-h,w,h);
+ ctx.translate(-s.pivot*w,-h);
+ const rigged=s.machine&&window.VeilbreakMachinery.draw(ctx,machinePacks,p,art,w,h,state.frame,bossState.get(p)?.index,fx.reducedMotion());
+ if(!rigged)ctx.drawImage(art.image,src.x,src.y,src.w,src.h,0,0,w,h);
  ctx.restore();
  if(p.buffs.barrier||p.buffs.armor){
   ctx.strokeStyle=p.buffs.barrier?'#8ec8dcaa':'#d4c7a3aa';ctx.lineWidth=3/z;
@@ -209,6 +247,7 @@ function drawProjectile(q){const owner=Engine.owner(state,q),color=tagColors[q.d
 ctx.rotate(Math.atan2((q.vy||0)*direction,Math.abs(q.vx)));
 ctx.scale(direction*art.baseFacing,1);ctx.drawImage(art.image,art.bounds.x,art.bounds.y,art.bounds.w,art.bounds.h,-width/2,-height/2,width,height);ctx.restore();return;}ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=2;if(['rocket','explosive','fire'].includes(q.def.tag)){ctx.fillRect(-9,-4,18,8);ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(-Math.sign(q.vx)*12,-5);ctx.lineTo(-Math.sign(q.vx)*30,0);ctx.lineTo(-Math.sign(q.vx)*12,5);ctx.fill();}else if(['electric','emp','wire','snare'].includes(q.def.tag)){ctx.beginPath();ctx.arc(0,0,q.radius||8,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(10,0);ctx.stroke();}else{ctx.beginPath();ctx.moveTo(-Math.sign(q.vx)*20,0);ctx.lineTo(4*Math.sign(q.vx),0);ctx.stroke();ctx.fillRect(-3,-2,6,4);}ctx.restore();}
 function draw(){ctx.clearRect(0,0,1280,720);if(scenery)window.VeilbreakLayers.draw(ctx,scenery,state?.frame||0,false);else if(background)cover(background.image);else{ctx.fillStyle='#081318';ctx.fillRect(0,0,1280,720);}if(state&&stage)window.VeilbreakAtmosphere.draw(ctx,stage.id,state.frame,scenery);const shade=ctx.createLinearGradient(0,0,0,720);shade.addColorStop(0,'#04101740');shade.addColorStop(.7,'#04101700');shade.addColorStop(1,'#03090dc0');ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);if(!state)return;
+ music.intensity(Math.max((bossState.get(state.a)?.index??-1)+1,(bossState.get(state.b)?.index??-1)+1));
  const {zoom,width}=space.view(state);
  ctx.save();
  ctx.translate(0,Engine.FLOOR*(1-zoom));
@@ -238,6 +277,6 @@ $('touchPlayer').onclick=()=>{clearInputs();activeTouchSide=1-activeTouchSide;up
 document.addEventListener('keydown',e=>{if(e.code!=='Tab'||$('dialogBackdrop').hidden)return;const buttons=[...$('battleDialog').querySelectorAll('button:not([hidden])')].filter(b=>!b.disabled);if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('battleDialog'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('battleDialog'))){e.preventDefault();first.focus();}});
 addEventListener('message',e=>{if(e.source!==parent||parent===window||e.origin!==origin||e.data?.type!=='vb-start')return;if(typeof e.data.token!=='string'||!/^[A-Za-z0-9._:-]{1,160}$/.test(e.data.token)){fault('Identifiant de session invalide.');return;}start(e.data.config,e.data.token);});
 const dataReady=fetch('../../data/veilbreak-content.json').then(r=>{if(!r.ok)throw Error('Données VEILBREAK indisponibles ('+r.status+').');return r.json();}).then(data=>{catalog=data;const all=[...data.fighters,...data.enemies,...data.bosses];actorsById=new Map(all.map(f=>[f.id,f]));actorsByUid=new Map(all.map(f=>[f.uid,f]));stagesById=new Map(data.stages.map(s=>[s.id,s]));if(actorsById.size!==all.length||all.some(f=>!f.combat?.moves||!f.combat?.resource))throw Error('Catalogue de combat incomplet ou doublonné.');return data;});
-window.VeilbreakBattle=Object.freeze({version:'p74-veilbreak-client-v1',snapshot:()=>({audio:sound.snapshot(),ready:!!catalog,loading,paused,dialog:dialogKind,config:config?clone(config):null,frame:state?.frame??0,phase:state?.phase??null,finished:state?.finished??false,winner:state?.winner??null,metrics:state?clone(state.metrics):{},camera:state?{...space.view(state)}:null,planes:scenery?.map(l=>l.role)||[],actors:state?allMembers(state).map(p=>({id:p.f.id,sprite:spriteFor(p)?.path,box:Engine.box(p),bounds:space.visible(p,Engine.box(p)),meters:space.shape(p).meters,actorId:p.actorId,side:p.slot,active:p===(p.slot?state.b:state.a),life:p.life,resource:p.r,meter:p.meter,x:p.x,y:p.y,phase:bossState.get(p)?.index??null,attack:p.attack?.name??null})):[],teamCooldowns:state?.teams?.map(t=>({tag:t.tagCooldown,assist:t.assistCooldown,pending:t.pending?.kind||null,assisting:t.assist?.phase||null}))||null,assets:sprites.size+(background?1:0),objectAssets:[...objectArt.keys()],errors:[...errors]})});
+window.VeilbreakBattle=Object.freeze({version:'p74-veilbreak-client-v1',snapshot:()=>({audio:sound.snapshot(),music:music.snapshot(),ready:!!catalog,loading,paused,dialog:dialogKind,config:config?clone(config):null,frame:state?.frame??0,phase:state?.phase??null,finished:state?.finished??false,winner:state?.winner??null,metrics:state?clone(state.metrics):{},camera:state?{...space.view(state)}:null,planes:scenery?.map(l=>l.role)||[],actors:state?allMembers(state).map(p=>({id:p.f.id,rig:machinePacks.has(p.f.id),pieces:machinePacks.get(p.f.id)?.paths.length??0,sprite:spriteFor(p)?.path,box:Engine.box(p),bounds:space.visible(p,Engine.box(p)),meters:space.shape(p).meters,actorId:p.actorId,side:p.slot,active:p===(p.slot?state.b:state.a),life:p.life,resource:p.r,meter:p.meter,x:p.x,y:p.y,phase:bossState.get(p)?.index??null,attack:p.attack?.name??null})):[],teamCooldowns:state?.teams?.map(t=>({tag:t.tagCooldown,assist:t.assistCooldown,pending:t.pending?.kind||null,assisting:t.assist?.phase||null}))||null,assets:sprites.size+(background?1:0),objectAssets:[...objectArt.keys()],errors:[...errors]})});
 dataReady.then(()=>{setLoading(false);post('vb-ready');if(parent===window)start(defaultConfig(),null);else{text($('centerNotice'),'EN ATTENTE DE MISSION');text($('loadText'),'PRÊT');}}).catch(e=>fault(e.message||e));lastTime=performance.now();requestAnimationFrame(loop);
 })();

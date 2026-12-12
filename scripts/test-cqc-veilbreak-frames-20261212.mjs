@@ -72,6 +72,10 @@ try{
       assert.equal(initial.config.stageId,stage.id);
       assert.deepEqual([hero.id,boss.id],[lead.id,foe]);
       assert.equal(hero.sprite,outfit.sprite);
+      const enemy = data[kind==='boss'?'bosses':'enemies'].find(a=>a.id===foe);
+      assert.equal(boss.rig,enemy.visual.kind==='machine',foe);
+      assert.equal(boss.pieces,data.production.reconciliationKinetics.articulated[foe]??0,foe);
+      assert.equal(hero.rig,false);
       assert.deepEqual(initial.planes,stage.layerOrder||[]);
       const {zoom,width}=initial.camera;
       assert.ok(Math.abs(boss.bounds.h/hero.bounds.h-boss.meters/1.78)<1e-6);
@@ -106,7 +110,7 @@ try{
       await arena.locator('#resumeButton').click();
       await arena.locator('#exitButton').click();
       await portal.locator('#battleOverlay').waitFor({state:'hidden'});
-      matches.push({id,stage:stage.id,lead:lead.id,outfit:outfit.id,foe,meters:boss.meters,
+      matches.push({id,stage:stage.id,lead:lead.id,outfit:outfit.id,foe,meters:boss.meters,rig:boss.rig,pieces:boss.pieces,
         zoom,heroPx:hero.bounds.h*zoom,opponentPx:boss.bounds.h*zoom,planes:initial.planes.length,
         pausedFrame:paused.frame});
       console.log(id,stage.id,initial.planes.length);

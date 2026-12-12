@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const data=JSON.parse(readFileSync(root+'public/cqc/data/veilbreak-content.json','utf8'));
 const source=readFileSync(root+'public/cqc/originals/veilbreak/battle.js','utf8');
 // Execute the actual small client functions; the combat simulation remains the production engine.
-function harness(){const c=vm.createContext({console,data});for(const path of ['public/cqc/src/cqc-p74-tag-team.js','public/cqc/src/cqc-pass8-combat-engine.js'])vm.runInContext(readFileSync(root+path,'utf8'),c);const extracted=['validate','constraints','cpuInput','updateBosses','finish'].map(name=>{
+function harness(){const c=vm.createContext({console,data});for(const path of ['public/cqc/src/cqc-p74-tag-team.js','public/cqc/src/cqc-pass8-combat-engine.js'])vm.runInContext(readFileSync(root+path,'utf8'),c);const extracted=['validate','constraints','cpuInput','phaseCue','updateBosses','finish'].map(name=>{
   const start=source.indexOf('\nfunction '+name+'(');
   assert.notEqual(start,-1,'Missing client function '+name);
   const end=source.indexOf('\nfunction ', start+1);

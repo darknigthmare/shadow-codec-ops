@@ -5,7 +5,7 @@ const textOf=v=>typeof v==='string'?v:Array.isArray(v)?v.map(textOf).filter(Bool
 const asset=p=>p?new URL('../../'+p,location.href).href:'';
 const imageOf=x=>x.sprite||x.backgroundAsset||x.asset||x.imageAsset||x.art?.asset||x.portrait||'';
 const inputNames={light:'J',heavy:'K',low:'↓ + J',throw:'U',special:'I',specialDown:'↓ + I',specialForward:'AV + I',specialBack:'AR + I',super:'O',utility:'L'};
-let data,save,routes,currentTab='stages',active=null,resultRun=null,storageOK=true,setupMode='cpu',storyDone=null,storyIndex=0,storyScenes=[],storyFighter=null,storyKind='intro',loadTimer=null;
+let data,save,routes,currentTab='stages',active=null,resultRun=null,storageOK=true,setupMode='cpu',story=null,loadTimer=null;
 const all=()=>[...data.fighters,...data.enemies,...data.bosses,...data.stages,...data.props,...data.projectiles];
 // A cosmetic choice belongs to the exact agent and side. Campaign progress
 // stays in its own save and does not change when choosing an outfit.
@@ -58,7 +58,7 @@ function syncSelection(){
  for(const o of $('reserveSelect').options)o.disabled=o.value===f.id;
  $('reserveSelect').disabled=!save.duo;$('duoToggle').checked=save.duo;$('difficultySelect').value=save.difficulty;
  refreshOutfits();$('heroName').textContent=f.name;$('heroRole').textContent=f.role;$('storyName').textContent=f.name;
- const p=profile(save,f.id);$('continueCampaign').innerHTML=(p.campaign===40?'Opération accomplie':p.campaign?'Reprendre l’opération':'Ouvrir l’opération')+' <span>→</span>';
+ const p=profile(save,f.id);$('continueCampaign').innerHTML=(endingAvailable(f)?'Lire le dénouement':p.campaign?'Reprendre l’opération':'Ouvrir l’opération')+' <span>→</span>';
  persist();renderCatalog();
 }
 function option(x){return '<option value="'+escape(x.id)+'">'+escape(x.name)+'</option>';}
@@ -75,6 +75,20 @@ function renderCatalog(){
 }
 function showTab(name,focus=false){if(!['stages','fighters','enemies','bosses','arsenal'].includes(name))return;currentTab=name;document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();});renderCatalog();}
 function list(title,values){const rows=(Array.isArray(values)?values:[values]).map(textOf).filter(Boolean);return rows.length?'<h3>'+escape(title)+'</h3><ul class="detail-list">'+rows.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>':'';}
+function endingAvailable(fighter){
+ return save.profiles[fighter.id]?.campaign===routes.campaign.length;
+}
+function rivalDialogue(fighter){
+ const rival=fighter.story?.rival;
+ const peer=data.fighters.find(f=>f.id===rival?.fighter_id);
+ if(!peer||!rival.dialogue?.length)return '';
+ const lines=rival.dialogue.map(({speaker,text})=>{
+  // The other agent may open the exchange.
+  const self=speaker===fighter.realName.split(' ')[0];
+  return '<li class="'+(self?'agent':'peer')+'"><img loading="lazy" src="'+escape(asset((self?fighter:peer).portrait))+'" alt=""><div><strong>'+escape(speaker)+'</strong><p>'+escape(text)+'</p></div></li>';
+ }).join('');
+ return '<details class="rivalry"><summary>Face à '+escape(peer.name)+'</summary><ol>'+lines+'</ol></details>';
+}
 function details(id){
  const x=all().find(x=>x.id===id);if(!x)return;const playable=data.fighters.includes(x),stage=data.stages.includes(x);
  const narrative=textOf(x.biography||x.description||x.loreFunction||x.narrativeRole||x.function||x.visualBrief);
@@ -85,27 +99,137 @@ function details(id){
  if(x.realName)body+='<span class="detail-tag">'+escape(x.realName)+(x.age?' · '+x.age+' ans':'')+'</span>';
  if(x.role)body+='<span class="detail-tag">'+escape(x.role)+'</span>';
  body+='<p>'+escape(narrative)+'</p>';
+ if(playable){
+  const ending=endingAvailable(x)?'<button class="outline" data-story="'+escape(id)+'" data-chapter="ending">Lire le dénouement</button>':'';
+  body+='<div class="dossier-actions"><button class="primary" data-select="'+escape(id)+'">Choisir '+escape(x.name)+' →</button><button class="outline" data-story="'+escape(id)+'" data-chapter="intro">Lire son dossier</button>'+ending+'</div>'+rivalDialogue(x);
+ }
  if(stage)body+=list('Objectif',x.campaignObjective)+list('Lecture du terrain',x.hazardPolicy);
  if(x.counterplay)body+=list('Contre-mesures',x.counterplay);
  if(x.combat?.limitations)body+=list('Points de vigilance',x.combat.limitations);
  if(x.loadout)body+=list('Équipement',x.loadout);
  if(resource)body+='<h3>'+escape(resource.name||'Ressource')+'</h3><p>'+escape(resource.description||resource.label||resource.kind)+' · Capacité '+escape(resource.max)+'</p>';
- if(playable)body+='<div class="dossier-actions"><button class="primary" data-select="'+escape(id)+'">Choisir '+escape(x.name)+' →</button><button class="outline" data-story="'+escape(id)+'">Lire son dossier</button></div>';
  if(moves)body+='<div class="moves"><h3>Répertoire de combat</h3>'+Object.entries(moves).map(([slot,m])=>'<div class="move"><kbd>'+escape(inputNames[slot]||slot)+'</kbd><div><strong>'+escape(m.name)+'</strong><small>'+escape(m.kind)+' · '+escape(m.damage||0)+' dégâts · '+escape(m.startup)+' / '+escape(m.active)+' / '+escape(m.recovery)+' frames'+(m.cost?' · coût '+m.cost:'')+(m.meter?' · jauge '+m.meter:'')+'</small></div></div>').join('')+'</div>';
  if(x.mechanics)body+=list('Lecture du boss',x.mechanics);
- body+='</div></div>';$('dossierContent').innerHTML=body;$('dossierDialog').showModal();
+ body+='</div></div>';$('dossierContent').innerHTML=body;$('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
 }
 function showAbout(){
- $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Portraits de sélection, effets de combat et ambiances propres à chaque terrain. Les poses de combat complètes, les plans de parallaxe séparés, les voix et les musiques restent à produire.</li><li>Les récits sont présentés sous forme de scènes écrites. Les tenues alternatives et neutralisations décrites dans les dossiers ne sont pas toutes animées.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, références conservées dans le suivi du projet. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
+ $('dossierContent').innerHTML='<div class="dossier-copy"><p class="eyebrow">CQC / OPÉRATIONS ORIGINALES</p><h2>VEILBREAK.</h2><p>La dette des soldats est une extension originale du projet CQC, située à Port Nacre en 2016. Elle met en scène des personnages, lieux, ennemis et machines créés pour cette histoire. Elle ne revendique aucun statut officiel ou canonique.</p><p>Ses thèmes : la dépendance aux systèmes de maintenance, le travail militaire sous contrat et le droit de disposer de son propre corps. Les événements restent locaux ; ils ne ressuscitent aucun personnage et ne remplacent aucun événement de la saga.</p><h3>Dans cette version</h3><ul class="detail-list"><li>10 agents jouables, 20 zones, 20 unités ennemies, 20 boss.</li><li>40 rencontres de campagne et un parcours séparé de 20 boss, avec progression personnelle par agent.</li><li>Combat libre, entraînement et équipe 2v2 : tag, assist vulnérable, ressources séparées et relève après K.-O.</li><li>Portraits de sélection, effets de combat et décors à cinq plans de parallaxe.</li><li>Chaque agent a son récit illustré et un échange avec un rival. Son dénouement se débloque à la fin de sa campagne. Les tenues alternatives et neutralisations décrites dans les dossiers ne sont pas toutes animées.</li></ul><h3>Commandes</h3><p>Les commandes de chaque joueur, les options d’entraînement et la pause sont accessibles pendant le combat. Les quatre spéciaux utilisent I avec la direction choisie. Une réserve devient disponible lorsque l’équipe 2v2 est activée.</p><h3>Repères d’univers</h3><ul class="source-links"><li><a href="https://www.konami.com/mg/history/jp/ja/mgs4" target="_blank" rel="noopener">KONAMI · Metal Gear Solid 4</a></li><li><a href="https://www.konami.com/mg/archive/mgr/jp/story/" target="_blank" rel="noopener">KONAMI · Metal Gear Rising</a></li><li><a href="https://www.platinumgames.com/official-blog/article/4527" target="_blank" rel="noopener">PlatinumGames · Staying True to Metal Gear</a></li></ul><p class="small-print">Conception originale et intégration : projet MGS Codec Simulator / CQC. Illustrations produites avec ImageGen, références conservées dans le suivi du projet. Les marques et personnages officiels appartiennent à leurs ayants droit.</p></div>';$('dossierDialog').showModal();
+}
+// Bookmarks are separate from encounter progress and never carry a launch callback.
+const bookmarks=new Map();
+function markStory(key,id){
+ bookmarks.set(key,id);
+ try{
+  if(id)localStorage.setItem(key,id);
+  else localStorage.removeItem(key);
+ }catch{/* The session bookmark still works. */}
 }
 function openStory(fighter,kind='intro',onDone=null){
- const scenes=fighter.story?.[kind];if(!Array.isArray(scenes)||!scenes.length){onDone?.();return;}
- storyScenes=scenes;storyIndex=0;storyFighter=fighter;storyKind=kind;storyDone=onDone;renderStory();$('storyDialog').showModal();
+ if(story||!fighter||!(kind==='intro'||kind==='ending'&&endingAvailable(fighter)))return;
+ const scenes=fighter.story?.[kind];
+ if(!Array.isArray(scenes)||!scenes.length){onDone?.();return;}
+ const key='cqc.veilbreak.story.v1.'+fighter.id+'.'+kind;
+ let bookmark=bookmarks.get(key);
+ if(bookmark===undefined)try{bookmark=localStorage.getItem(key);}catch{/* Fresh read. */}
+ const index=Math.max(0,scenes.findIndex(s=>s.id===bookmark));
+ story={fighter,kind,scenes,index,key,onDone,frames:new Map()};
+ $('storyChapter').textContent=kind==='ending'?'Après l’opération':'Dossier personnel';
+ $('storyTitle').textContent=fighter.name;
+ renderStory();
+ $('storyDialog').showModal();
+ if(kind==='ending')window.VeilbreakStoryMusic?.open?.(fighter.id);
+}
+function storyFrame(reader,scene,priority){
+ if(!scene.imageAsset)return Promise.resolve(null);
+ if(!reader.frames.has(scene.id)){
+  const image=new Image();
+  image.alt=scene.imageBrief?.split(';')[0]||'';
+  image.fetchPriority=priority;
+  image.src=asset(scene.imageAsset);
+  reader.frames.set(scene.id,image.decode().then(()=>image,()=>null));
+ }
+ return reader.frames.get(scene.id);
 }
 function renderStory(){
- const scene=storyScenes[storyIndex],title=scene.title||storyFighter.name;
- $('storyContent').innerHTML='<article class="story-page"><p class="eyebrow">'+escape(storyKind==='ending'?'APRÈS L’OPÉRATION':'DOSSIER PERSONNEL')+' / '+escape(storyFighter.name)+'</p><h2>'+escape(title)+'</h2><p class="story-text">'+escape(textOf(scene))+'</p><div class="story-footer"><small>SCÈNE '+(storyIndex+1)+' / '+storyScenes.length+'</small><button class="primary" id="storyNext">'+(storyIndex<storyScenes.length-1?'Scène suivante':'Fermer le dossier')+' <span>→</span></button></div></article>';
- $('storyNext').onclick=()=>{if(++storyIndex<storyScenes.length){renderStory();$('storyNext').focus();}else{const callback=storyDone;storyDone=null;profile(save,storyFighter.id)[storyKind==='ending'?'ending':'intro']=true;persist();$('storyDialog').close();callback?.();}};
+ const reader=story,{index,scenes}=reader,scene=scenes[index];
+ const art=$('storyArt'),next=$('storyNext'),prev=$('storyPrev');
+ const last=index===scenes.length-1;
+ markStory(reader.key,scene.id);
+ $('storyCount').textContent='Scène '+(index+1)+' / '+scenes.length;
+ $('storyTrack').style.setProperty('--progress',100*(index+1)/scenes.length+'%');
+ $('storyText').textContent=scene.text;
+ $('storyText').parentElement.scrollTop=0;
+ $('storyAction').textContent=last?(reader.onDone?'Entrer en combat':'Terminer'):'Scène suivante';
+ if(last)next.removeAttribute('aria-keyshortcuts');
+ else next.setAttribute('aria-keyshortcuts','ArrowRight');
+ if(index===0&&document.activeElement===prev)next.focus({preventScroll:true});
+ prev.disabled=index===0;
+
+ // Keep a fixed frame while decoding. No fallback illustration, stale scene or broken image.
+ art.replaceChildren();
+ art.setAttribute('aria-busy','true');
+ storyFrame(reader,scene,'high').then(image=>{
+  if(story!==reader||reader.index!==index)return;
+  art.setAttribute('aria-busy','false');
+  if(image)art.replaceChildren(image);
+  else{
+   const notice=document.createElement('span');
+   notice.textContent='Illustration indisponible';
+   art.replaceChildren(notice);
+  }
+ });
+ for(const adjacent of [scenes[index+1],scenes[index-1]]){
+  if(adjacent)storyFrame(reader,adjacent,'low');
+ }
+}
+function turnPage(direction){
+ if(!story||!story.scenes[story.index+direction])return;
+ story.index+=direction;
+ renderStory();
+}
+function closeStory(finished=false){
+ const reader=story;
+ if(!reader)return;
+ story=null;
+ $('storyDialog').close();
+ if(reader.kind==='ending')window.VeilbreakStoryMusic?.close?.();
+ $('storyArt').replaceChildren();
+ if(!finished)return;
+ markStory(reader.key,null);
+ profile(save,reader.fighter.id)[reader.kind]=true;
+ persist();
+ reader.onDone?.();
+}
+function bindStory(){
+ const dialog=$('storyDialog'),art=$('storyArt');
+ $('storyClose').onclick=()=>closeStory();
+ $('storyPrev').onclick=()=>turnPage(-1);
+ $('storyNext').onclick=()=>{
+  if(!story)return;
+  if(story.index===story.scenes.length-1)closeStory(true);
+  else turnPage(1);
+ };
+ dialog.addEventListener('cancel',e=>{e.preventDefault();closeStory();});
+ dialog.addEventListener('close',()=>{if(!dialog.open)closeStory();});
+ dialog.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault();
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();
+  if(!e.repeat)turnPage(e.key==='ArrowRight'?1:-1);
+ });
+ // A swipe may turn a page, but cannot finish a chapter or launch a fight.
+ art.onpointerdown=e=>{
+  if(story&&e.isPrimary&&e.pointerType==='touch')story.touch={pointerId:e.pointerId,x:e.clientX,y:e.clientY};
+ };
+ art.onpointercancel=()=>{if(story)story.touch=null;};
+ art.onpointerup=e=>{
+  const start=story?.touch;
+  if(!start||start.pointerId!==e.pointerId)return;
+  story.touch=null;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  if(Math.abs(dx)>Math.max(45,Math.abs(dy)*1.5))turnPage(dx<0?1:-1);
+ };
 }
 function startRoute(mode,index){
  if(!routes[mode])return;
@@ -245,13 +369,13 @@ function bind(){
  $('opponentSelect').onchange=previewMatch;
  $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
  $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index);}};
- $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){save.selected=s.dataset.select;$('dossierDialog').close();syncSelection();$('operation').scrollIntoView();}else if(st){$('dossierDialog').close();openStory(data.fighters.find(f=>f.id===st.dataset.story));}};
+ $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){save.selected=s.dataset.select;$('dossierDialog').close();syncSelection();$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
  document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[data-tab]')],i=tabs.indexOf(b);let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();showTab(tabs[n].dataset.tab,true);};});
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
  $('resultRetry').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,stageId:r.config.stageId});};
  $('resultNext').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1);};
- $('storyDialog').addEventListener('close',()=>{storyDone=null;});
+ bindStory();
  window.addEventListener('message',e=>{
   const frame=$('battleFrame').contentWindow;if(!active||e.source!==frame||e.origin!==location.origin)return;
   if(e.data?.type==='vb-ready'&&!active.started){active.started=true;frame.postMessage({type:'vb-start',token:active.token,config:active.config},location.origin);}

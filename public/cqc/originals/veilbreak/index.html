@@ -21,7 +21,24 @@
 </main>
 <footer><a class="brand" href="../../index.html"><b>CQC</b><span>RETOUR AU<br>COMMANDEMENT →</span></a><p>VEILBREAK · Une histoire originale dans l’univers du projet.<br>Création de fans, sans statut officiel ni canonique.</p><button class="quiet" id="creditsButton">Crédits & état de production</button></footer>
 <dialog id="dossierDialog" class="dossier-dialog"><form method="dialog"><button class="dialog-close" aria-label="Fermer le dossier">×</button></form><div id="dossierContent"></div></dialog>
-<dialog id="storyDialog" class="story-dialog"><form method="dialog"><button class="dialog-close" aria-label="Fermer le récit">×</button></form><div id="storyContent"></div></dialog>
+<dialog id="storyDialog" class="story-dialog" aria-labelledby="storyTitle storyChapter">
+ <article id="storyContent" class="story-page">
+  <div id="storyArt" class="story-art"></div>
+  <button type="button" id="storyMusicButton" hidden aria-pressed="false" aria-label="Musique d’épilogue">Écouter le thème</button>
+  <div class="story-heading">
+   <div><p class="eyebrow" id="storyChapter"></p><h2 id="storyTitle"></h2></div>
+   <button type="button" class="dialog-close" id="storyClose" aria-label="Fermer le récit" aria-keyshortcuts="Escape">×</button>
+  </div>
+  <div class="story-copy" aria-live="polite" aria-atomic="true">
+   <div class="story-position"><small id="storyCount"></small><span id="storyTrack" aria-hidden="true"></span></div>
+   <p class="story-text" id="storyText"></p>
+  </div>
+  <div class="story-footer">
+   <button class="outline" type="button" id="storyPrev" aria-label="Scène précédente" aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">←</span> <span>Retour</span></button>
+   <button class="primary" type="button" id="storyNext" autofocus><span id="storyAction"></span> <span aria-hidden="true">→</span></button>
+  </div>
+ </article>
+</dialog>
 <dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
  <form method="dialog"><button class="dialog-close" aria-label="Fermer la préparation">×</button></form>
  <p class="eyebrow">PORT NACRE / DÉPLOIEMENT</p><h2 id="setupTitle">Préparer le combat.</h2>
@@ -49,5 +66,6 @@
 </dialog>
 <dialog id="resultDialog" class="result-dialog"><p class="eyebrow" id="resultKicker">RAPPORT DE TERRAIN</p><h2 id="resultTitle"></h2><p id="resultText"></p><div class="result-actions"><button class="primary" id="resultNext">Continuer →</button><button class="outline" id="resultRetry">Rejouer</button><button class="quiet" id="resultBack">Retour au dossier</button></div></dialog>
 <section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><img id="dispatchStage" alt=""><p class="eyebrow">LIAISON TACTIQUE</p><p id="dispatchNames"></p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>
+<script src="story-music.js"></script>
 <script type="module" src="veilbreak.js"></script>
 </body></html>
