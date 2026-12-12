@@ -37,7 +37,9 @@ async function exercise({row,face,low,browser}){
   const packs=await machinery.load([id],async path=>{
     let image=path;
     if(browser){
-      image=new Image();image.src='/'+path;await image.decode();
+      const img=new Image();img.src='/'+path;await img.decode();
+      // Keep the decoded inputs identical across the full sequence.
+      image=await createImageBitmap(img);
     }
     images.set(path,image);
     return {image};
@@ -60,7 +62,8 @@ async function exercise({row,face,low,browser}){
     if(!browser)return '';
     const c=document.createElement('canvas');
     c.width=490;c.height=322;
-    const ctx=c.getContext('2d');
+    // Read back lossless frames from a CPU canvas for exact reset comparisons.
+    const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#19282d';ctx.fillRect(0,0,490,322);
     const scale=Math.min(408/w,265/h);
     ctx.translate(238-1700*scale,296-floor*scale);ctx.scale(scale,scale);
@@ -70,7 +73,7 @@ async function exercise({row,face,low,browser}){
     ctx.translate(actor.x,floor);ctx.scale(actor.face,1);ctx.translate(-w*pivot,-h);
     machinery.draw(ctx,packs,actor,null,w,h,s.frame,0,still);
     ctx.restore();api.debris(ctx,s,still,true);api.debris(ctx,s,still,false);
-    return c.toDataURL('image/webp',.925);
+    return c.toDataURL('image/png');
   }
   tick();
   const baseline=render(true);
@@ -117,7 +120,9 @@ async function exercise({row,face,low,browser}){
   check(calls.length===4,'sound count');
   for(const i of [0,1])check(calls.filter(a=>a[0]===id&&a[1]===i).map(a=>a[2]).join()==='release,land','sound order');
   s.round++;actor.life=10000;
-  check(!tick().length&&render(true)===baseline,'round reset');
+  check(!tick().length,'debris on round reset');
+  check(render(true)===baseline,'pixels on round reset');
+  if(browser)for(const image of images.values())image.close();
   tick(8100);
   actor.life=10000;
   check(!tick().length,'training reset');

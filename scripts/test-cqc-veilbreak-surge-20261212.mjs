@@ -16,8 +16,8 @@ const {generatedArtCounts:art,reconciliationSurge:pass}=game.production;
 test('Defense • four native poses for every registered look, no duplicate sheet or missing registration',async()=>{
   const report=proof('defense/report'),qa=proof('defense/qa');
   assert.equal(pass.previousNativeImages,game.production.reconciliationBreakwater.currentNativeImages);
-  assert.equal(art.total,pass.currentNativeImages+art.lowSheets+art.attitudeSheets);
-  assert.equal(art.total,pass.previousNativeImages+art.defenseSheets+art.lowSheets+art.attitudeSheets);
+  assert.equal(art.total,pass.currentNativeImages+art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets);
+  assert.equal(art.total,pass.previousNativeImages+art.defenseSheets+art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets);
   assert.equal(art.defenseSheets,80);
   assert.equal(art.defenseSheets,looks.length);
   assert.equal(pass.outfits,looks.length);

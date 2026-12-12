@@ -52,7 +52,7 @@ test('drawn phases follow the real light-action timeline, keep both soles stable
   assert.equal(batch.addedOutfitSheets,report.data.length);
   assert.equal(art.outfitPoseSheets,report.admitted);
   assert.equal(batch.currentNativeImages,batch.previousNativeImages+art.outfitPoseSheets);
-  assert.equal(art.total,batch.currentNativeImages+art.walkSheets+art.defenseSheets+art.lowSheets+art.attitudeSheets);
+  assert.equal(art.total,batch.currentNativeImages+art.walkSheets+art.defenseSheets+art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets);
 });
 
 test('each of the six giant covers has separate sounds for the break and landing',async()=>{

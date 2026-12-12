@@ -117,8 +117,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 test('Every walk sheet belongs to the exact selected sprite and uses a separate native image',async()=>{
   const report=proof('walk/report.json'),qa=proof('walk/qa.json');
   const batch=game.production.reconciliationBreakwater,art=game.production.generatedArtCounts;
-  assert.equal(art.total,art.lowSheets+art.attitudeSheets+art.defenseSheets+art.walkSheets+game.production.reconciliationTide.currentNativeImages);
-  assert.equal(batch.currentNativeImages+art.defenseSheets+art.lowSheets+art.attitudeSheets,art.total);
+  assert.equal(art.total,art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets+art.defenseSheets+art.walkSheets+game.production.reconciliationTide.currentNativeImages);
+  assert.equal(batch.currentNativeImages+art.defenseSheets+art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets,art.total);
   assert.equal(batch.walkSheets,90);
   assert.equal(batch.walkOutfits,80);
   assert.equal(batch.walkPoses,360);

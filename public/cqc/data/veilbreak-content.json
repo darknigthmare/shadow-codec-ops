@@ -743,9 +743,10 @@
         {
           "id": "vb_latch_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_latch_guard",
@@ -1379,9 +1380,10 @@
         {
           "id": "vb_breakwater_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_breakwater_guard",
@@ -2026,9 +2028,10 @@
         {
           "id": "vb_switchback_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_switchback_guard",
@@ -2665,9 +2668,10 @@
         {
           "id": "vb_pale_current_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_pale_current_guard",
@@ -3315,9 +3319,10 @@
         {
           "id": "vb_blind_ledger_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_blind_ledger_guard",
@@ -3948,9 +3953,10 @@
         {
           "id": "vb_redline_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_redline_guard",
@@ -4587,9 +4593,10 @@
         {
           "id": "vb_stillwell_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_stillwell_guard",
@@ -5232,9 +5239,10 @@
         {
           "id": "vb_rookglass_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_rookglass_guard",
@@ -5870,9 +5878,10 @@
         {
           "id": "vb_lockstep_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_lockstep_guard",
@@ -6505,9 +6514,10 @@
         {
           "id": "vb_morrow_6_jump",
           "kind": "fighter_sprite",
-          "status": "missing",
+          "status": "illustrated",
           "brief": "Anticipation, impulsion, sommet et réception.",
-          "motion": "battle-mobility.js"
+          "motion": "battle-mobility.js",
+          "poses": "battle-elevation.js"
         },
         {
           "id": "vb_morrow_6_guard",
@@ -26444,7 +26454,7 @@
     "canonicalFidelity": "not_applicable_original_content",
     "visualCoherenceReview": "Base-pose and composite-background galleries reviewed; no main cropping or opaque background defect observed. Similar silhouettes and fine projectile readability remain documented; no canonical 1:1 or animation certification.",
     "openWork": [
-      "Dessiner les cycles dédiés de course, de saut, de réception, les transitions et les gestes offensifs restants. Les 80 tenues disposent des attitudes de provocation, de victoire et de défaite. Les sauts, les réceptions, les ruées et les entrées sont animés avec les dessins existants.",
+      "Dessiner les cycles complets de course et les gestes offensifs restants. Les 80 tenues disposent de dessins de flexion, montée, sommet, descente, réception et foulée de sprint. La fin de ruée et certaines transitions utilisent des dessins existants.",
       "Étendre les articulations aux mécanismes encore solidaires de leur silhouette et aux accessoires du geste léger.",
       "Développer les chorégraphies finales image par image. Les trente illustrations de neutralisation disposent de leurs effets animés selon le type d’adversaire, de trois temps sonores et de commandes de pause.",
       "Poursuivre les effets dessinés au-delà des six familles de contacts et adapter les points d’impact à chaque geste.",
@@ -26497,7 +26507,7 @@
       "bosses": 20,
       "props": 20,
       "projectiles": 20,
-      "total": 809,
+      "total": 849,
       "portraits": 50,
       "alternativeCostumes": 70,
       "parallaxLayers": 100,
@@ -26510,7 +26520,9 @@
       "walkSheets": 90,
       "defenseSheets": 80,
       "lowSheets": 88,
-      "attitudeSheets": 20
+      "attitudeSheets": 20,
+      "jumpSheets": 20,
+      "impulseSheets": 20
     },
     "runtimeIntegration": {
       "client": "originals/veilbreak/battle.html",
@@ -26548,7 +26560,19 @@
         "light_action_outfit_sheets",
         "machine_wear",
         "giant_breakaway_panels",
-        "panel_audio"
+        "panel_audio",
+        "native_walk_cycles",
+        "outfit_defense_poses",
+        "native_low_strikes",
+        "costume_motion_room",
+        "selection_transitions",
+        "taunt_input",
+        "round_attitudes",
+        "bounded_draws",
+        "pausable_finales",
+        "outfit_jump_sequences",
+        "dash_sprint_pose",
+        "first_intro_audio"
       ],
       "tests": {
         "engineAndController": 21,
@@ -26751,6 +26775,16 @@
       "attitudePoses": 240,
       "finales": 30,
       "finaleVariants": 60
+    },
+    "reconciliationElevation": {
+      "previous": "1d99bbe769225e1ee93a707a9924bbe6a1b195ba",
+      "previousNativeImages": 809,
+      "currentNativeImages": 849,
+      "jumpSheets": 20,
+      "impulseSheets": 20,
+      "outfits": 80,
+      "jumpPoses": 240,
+      "impulsePoses": 240
     }
   }
 }

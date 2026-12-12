@@ -36,8 +36,8 @@ const inputs=(i={},j={})=>[i,j];
 
 test('20 native sheets and 240 labelled poses match the eight exact costumes of each agent',()=>{
   assert.equal(brief.previousNativeImages,src.production.reconciliationRiptide.currentNativeImages);
-  assert.equal(brief.currentNativeImages,signs.total);
-  assert.equal(signs.total,brief.previousNativeImages+20);
+  assert.equal(brief.currentNativeImages+signs.jumpSheets+signs.impulseSheets,signs.total);
+  assert.equal(brief.currentNativeImages,brief.previousNativeImages+20);
   assert.equal(signs.attitudeSheets,files.length);
   assert.equal(files.length,20);
   assert.equal(brief.outfits,packs.signs.size);

@@ -62,7 +62,8 @@
     if(!variants[mobility]){
       const {image,phase,x,y,w,h,sole,ratio,offset}=source;
       const tuck=mobility==='apex'||mobility==='fall'?Math.max(0,.945-ratio):0;
-      variants[mobility]=Object.freeze({image,phase,x,y,w,h,sole,ratio,offset,mobility,tuck});
+      variants[mobility]=Object.freeze({image,phase,x,y,w,h,sole,ratio,offset,mobility,
+        tuck:source.tuck??tuck,elevation:!!source.elevation});
     }
     return variants[mobility];
   }
@@ -83,6 +84,24 @@
     if(reduced||!r?.action||!art?.path||!packs||r.frame!==r.state.frame||
         r.round!==r.state.round||!free(r.state,p))return null;
     const age=r.frame-r.start;
+    const sheet=packs.jump?.get(art.path);
+    if(sheet?.id===p.f.id){
+      const {cells:air,impulse}=sheet;
+      if(r.action==='jump'&&!p.onGround){
+        // Spring as the feet leave the floor. Switch from the tuck to the
+        // open descent by vertical velocity, even on a skipped display frame.
+        if(p.vy< -3.3)return cell(age<2&&impulse?impulse[1]:air[0],'rise');
+        if(p.vy<=3.2)return cell(air[1],'apex');
+        return cell(impulse?.[0]||air[0],'fall');
+      }
+      if(p.onGround){
+        if(r.action==='land')return cell(age>=4&&impulse?impulse[1]:air[2],'land');
+        if(r.action==='dash'&&impulse){
+          if(age<3)return cell(impulse[1],'dash');
+          if(age<7)return cell(impulse[2],'dash');
+        }
+      }
+    }
     const read=kind=>{
       const pack=packs[kind]?.get(art.path);
       if(pack?.id!==p.f.id)return;

@@ -401,7 +401,7 @@ function turnPage(direction){
  story.index+=direction;
  renderStory();
 }
-function closeStory(finished=false){
+function closeStory(finished=false,gesture){
  const reader=story;
  if(!reader)return;
  story=null;
@@ -412,15 +412,15 @@ function closeStory(finished=false){
  markStory(reader.key,null);
  profile(save,reader.fighter.id)[reader.kind]=true;
  persist();
- reader.onDone?.();
+ reader.onDone?.(gesture);
 }
 function bindStory(){
  const dialog=$('storyDialog'),art=$('storyArt');
  $('storyClose').onclick=()=>closeStory();
  $('storyPrev').onclick=()=>turnPage(-1);
- $('storyNext').onclick=()=>{
+ $('storyNext').onclick=e=>{
   if(!story)return;
-  if(story.index===story.scenes.length-1)closeStory(true);
+  if(story.index===story.scenes.length-1)closeStory(true,e);
   else turnPage(1);
  };
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeStory();});
@@ -445,14 +445,14 @@ function bindStory(){
   if(Math.abs(dx)>Math.max(45,Math.abs(dy)*1.5))turnPage(dx<0?1:-1);
  };
 }
-function startRoute(mode,index){
+function startRoute(mode,index,gesture){
  if(!routes[mode])return;
  const p=profile(save,save.selected),max=routes[mode].length;
  if(index===undefined)index=p[mode];
  if(index>=max){if(mode==='campaign')openStory(selected(),'ending');else{showTab('bosses');$('archiveTitle').scrollIntoView();}return;}
  if(!Number.isInteger(index)||index<0||index>p[mode])return;
- const begin=()=>launch(mode,index);
- if(mode==='campaign'&&index===0&&!p.intro)openStory(selected(),'intro',begin);else begin();
+ const begin=e=>launch(mode,index,{},e);
+ if(mode==='campaign'&&index===0&&!p.intro)openStory(selected(),'intro',begin);else begin(gesture);
 }
 // Keep only the last requested illustration when advancing rapidly through sectors.
 function showArt(img,path){
@@ -667,7 +667,7 @@ function bindTerrain(){
   };
  }
 }
-function launch(mode,index=0,extra={}){
+function launch(mode,index=0,extra={},gesture){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  if(config.duo&&!routes[mode]&&extra.opponentReserveId!==config.opponentId&&data.fighters.some(f=>f.id===extra.opponentReserveId)){
   config.opponentReserveId=extra.opponentReserveId;
@@ -678,7 +678,11 @@ function launch(mode,index=0,extra={}){
   const f=data.fighters.find(f=>f.id===config[key]),c=outfit(f,side);
   if(c)config.outfits[key]=c.id;
  }
- active={token,mode,index,fighterId:save.selected,config,started:false,handled:false};
+ // The click happened before the arena iframe existed. Pass only an intent
+ // for this launch. Its own audio context still needs browser permission.
+ const launchSound=gesture?.isTrusted===true&&navigator.userActivation?.isActive===true&&
+  !document.hidden&&!navigator.connection?.saveData;
+ active={token,mode,index,fighterId:save.selected,config,launchSound,started:false,handled:false};
  const stage=data.stages.find(s=>s.id===config.stageId);
  showArt($('dispatchStage'),stage.backgroundAsset);
  $('dispatchNames').textContent=selected().name+' / '+all().find(f=>f.id===config.opponentId).name;
@@ -749,25 +753,26 @@ function bind(){
  $('matchRivalOutfit').onchange=e=>{chooseOutfit(data.fighters.find(f=>f.id===$('opponentSelect').value),1,e.target.value);previewMatch();};
  $('difficultySelect').onchange=e=>{save.difficulty=e.target.value;persist();};
  $('duoToggle').onchange=e=>{save.duo=e.target.checked;syncSelection();};
- $('continueCampaign').onclick=() =>startRoute('campaign');$('campaignMode').onclick=()=>startRoute('campaign');$('bossMode').onclick=()=>startRoute('bossrush');
+ $('continueCampaign').onclick=$('campaignMode').onclick=e=>startRoute('campaign',undefined,e);
+ $('bossMode').onclick=e=>startRoute('bossrush',undefined,e);
  $('readStory').onclick=()=>openStory(selected());$('versusMode').onclick=()=>setup('cpu');$('trainingMode').onclick=()=>setup('training');
  $('aboutButton').onclick=showAbout;$('creditsButton').onclick=showAbout;
  $('prevStage').onclick=()=>cycleStage(-1);
  $('nextStage').onclick=()=>cycleStage(1);
  $('stageSelect').onchange=previewMatch;
  $('opponentSelect').onchange=()=>{rivalReserve=null;previewMatch();};
- $('launchFree').onclick=()=>{const extra={opponentId:$('opponentSelect').value,opponentReserveId:rivalReserve,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra);};
- $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index);}};
+ $('launchFree').onclick=e=>{const extra={opponentId:$('opponentSelect').value,opponentReserveId:rivalReserve,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra,e);};
+ $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index,e);}};
  $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){$('dossierDialog').close();selectAgent(s.dataset.select);$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
  document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[data-tab]')],i=tabs.indexOf(b);let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();showTab(tabs[n].dataset.tab,true);};});
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
- $('resultRetry').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,opponentReserveId:r.config.opponentReserveId,stageId:r.config.stageId});};
- $('resultNext').onclick=()=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1);};
+ $('resultRetry').onclick=e=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,opponentReserveId:r.config.opponentReserveId,stageId:r.config.stageId},e);};
+ $('resultNext').onclick=e=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1,e);};
  bindStory();
  window.addEventListener('message',e=>{
   const frame=$('battleFrame').contentWindow;if(!active||e.source!==frame||e.origin!==location.origin)return;
-  if(e.data?.type==='vb-ready'&&!active.started){active.started=true;frame.postMessage({type:'vb-start',token:active.token,config:active.config},location.origin);}
+  if(e.data?.type==='vb-ready'&&!active.started){active.started=true;frame.postMessage({type:'vb-start',token:active.token,config:active.config,launchSound:active.launchSound},location.origin);}
   else if(validMessage(e,frame,location.origin,active.token,'vb-painted')){
    clearTimeout(loadTimer);
    $('battleLoading').hidden=true;

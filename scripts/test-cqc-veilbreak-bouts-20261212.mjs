@@ -8,7 +8,7 @@ import { freshSave, buildRoutes, encounterConfig } from '../public/cqc/originals
 const cqc = 'public/cqc/';
 const vb = cqc+'originals/veilbreak/';
 const qa = 'docs/cqc-reprise/2026-12-12/scale/qa/';
-const evidence = 'docs/cqc-reprise/2026-12-12/cadence/qa/';
+const evidence = 'docs/cqc-reprise/2026-12-12/elevation/qa/';
 const hashes = {};
 function source(file) {
   const b = readFileSync(new URL('../'+file,import.meta.url));
@@ -24,7 +24,7 @@ const route = buildRoutes(catalog).campaign;
 const actors = [...catalog.fighters,...catalog.enemies,...catalog.bosses];
 const byId = new Map(actors.map(f=>[f.id,f]));
 const host = vm.createContext({actorsByUid:new Map(actors.map(f=>[f.uid,f]))});
-for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js',vb+'battle-walk.js',vb+'rig-panels.js',vb+'battle-mobility.js',vb+'battle-cadence.js']) {
+for (const lib of [cqc+'src/cqc-p74-tag-team.js',vb+'battle-space.js',vb+'battle-dojo.js',cqc+'src/cqc-pass8-combat-engine.js',vb+'battle-fx.js',vb+'battle-walk.js',vb+'rig-panels.js',vb+'battle-elevation.js',vb+'battle-mobility.js',vb+'battle-cadence.js']) {
   vm.runInContext(source(lib),host,{filename:lib});
 }
 

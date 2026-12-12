@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEILBREAK · Élévation</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#edf7f1;--ink:#071112;--teal:#9ce3cf;--gold:#ffcb88;--edge:#37504e}
+body{margin:0;background:#081113;color:var(--paper);font:500 15px/1.35 system-ui,sans-serif}
+main{width:min(1220px,95vw);margin:clamp(10px,2vh,36px) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:13px;border-bottom:1px solid var(--edge);padding-bottom:11px}
+h1{font:bold clamp(18px,2.4vw,27px)/1 ui-monospace,monospace;letter-spacing:.1em;margin:0}
+small,footer,output,span{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--teal)}
+header small{color:#c3d6d0}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+aside{display:grid;grid-template-columns:36px 1.05fr 1fr;align-items:center;gap:6px;min-width:0}
+aside b{font:italic 900 18px/1 system-ui;color:var(--teal)}
+aside:nth-child(2) b{color:#ffb085}
+select,button{background:#122225;color:#e3f0ed;border:1px solid var(--edge);border-radius:3px;padding:8px 10px;min-width:0;min-height:42px;font:650 14px/1.1 system-ui;cursor:pointer}
+select:hover,button:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid white;outline-offset:3px}
+select{max-width:100%;text-overflow:ellipsis}
+button:disabled,select:disabled{opacity:.55}
+figure{background:#111c1f;position:relative;margin:12px auto;border:1px solid var(--edge);overflow:hidden}
+canvas{display:block;width:100%;height:auto;object-fit:contain}
+figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+output{color:var(--gold);background:#091112ed;display:block;padding:7px 25px;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0}
+nav button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#3d3021;box-shadow:inset 0 -3px var(--gold)}
+input{min-width:40px;flex:auto;accent-color:var(--teal);height:34px;cursor:pointer}
+#play{background:var(--teal);border-color:var(--teal);color:#08221e;min-width:102px}
+#next,#prev{width:44px;font-size:17px}
+footer{padding-top:12px;margin-top:12px;font-size:11px;color:#a2beba;border-top:1px solid var(--edge)}
+#problem{color:#ffd49f;margin:6px 0}
+@media(max-width:740px){
+ header small,footer span{display:none}
+ section{gap:7px}
+ aside{grid-template-columns:24px minmax(0,1fr);gap:4px}aside select+select{grid-column:1/-1}
+ select,button{font-size:12px;padding:7px 5px}
+ nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .row{gap:5px;flex-wrap:wrap}
+ input{flex:1 0 100%;order:-1;margin:0}
+ figure{margin:9px auto}
+ canvas{width:138%;margin-left:-19%;max-height:none}
+ output{padding:3px 14px;font-size:10px}
+ footer{letter-spacing:.03em}
+}
+@media(max-height:460px){
+ header,footer{display:none}
+ main{width:98vw;margin:5px auto}
+ aside{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr)}aside select+select{grid-column:auto}
+ button,select{min-height:32px;font-size:11px;padding:4px}
+ canvas{max-height:48vh;margin:0;width:100%}
+ nav{grid-template-columns:repeat(6,minmax(0,1fr));margin:4px 0}
+ input{flex:1 1 36px;order:0}
+ figure{margin:4px auto}
+}
+</style></head>
+<body><main>
+<header><h1>VEILBREAK</h1><small>Étude du mouvement</small><span>Élévation</span></header>
+<section aria-label="Comparaison">
+<aside><b>J1</b><select id="left" aria-label="Agent J1"></select><select id="leftLook" aria-label="Tenue J1"></select></aside>
+<aside><b>J2</b><select id="right" aria-label="Agent J2"></select><select id="rightLook" aria-label="Tenue J2"></select></aside>
+</section>
+<figure><canvas id="screen" width="1280" height="540" aria-label="Comparaison en vis-à-vis de deux mouvements synchronisés"></canvas><figcaption><output id="pose">En préparation</output></figcaption></figure>
+<div id="problem" role="alert" hidden></div>
+<div class="row">
+<button id="play" disabled>Lecture</button>
+<button id="prev" aria-label="Image précédente">‹</button>
+<button id="next" aria-label="Image suivante">›</button>
+<input id="time" type="range" min="0" max="39" value="16" aria-label="Image du saut">
+<select id="speed" aria-label="Vitesse"><option value=".15">× 0,15</option><option value=".35" selected>× 0,35</option><option value=".6">× 0,6</option><option value="1">× 1</option></select>
+<button id="swap">Permuter</button>
+</div>
+<nav aria-label="Examiner une pose"></nav>
+<footer>Espace · Lecture &nbsp; ← → · Image par image <span>Nacre / Chaussée des douanes</span></footer>
+</main>
+<script>
+/*library*/
+const actors=/*actors*/;
+const stage=/*stage*/;
+const by=id=>document.getElementById(id);
+const view=by('screen'),ctx=view.getContext('2d'),time=by('time');
+const labels={spring:'Flexion',rise:'Montée',apex:'Sommet',fall:'Descente',land:'Réception',sprint:'Sprint'};
+const controls=[],marks=[0,7,17,27,35,40],ids=['left','right'];
+const background=new Image(),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let pair=[],version=0,frame=16,running=false,previous=0;
+function play(enabled){
+  running=enabled&&pair.length===2;
+  previous=0;
+  by('play').textContent=running?'Pause':'Lecture';
+  by('play').setAttribute('aria-pressed',String(running));
+}
+function draw(t){
+  if(pair.length!==2)return;
+  frame=t;
+  const n=Math.floor(frame),flat=n===40;
+  const y=flat?0:Math.max(0,12.6*n-.36*n*(n+1));
+  const select=p=>flat?p.impulse[2]:VeilbreakJump.sequence(p,n);
+  const phase=select(pair[0]).phase;
+  time.value=flat?0:n;
+  time.setAttribute('aria-valuetext',labels[phase]+' · '+(flat?'Pose seule':n+1));
+  controls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.phase===phase)));
+  by('pose').textContent=labels[phase];
+  ctx.drawImage(background,0,-103,1280,720);
+  ctx.fillStyle='#06121655';
+  ctx.fillRect(0,0,1280,540);
+  const grad=ctx.createLinearGradient(0,455,0,540);
+  grad.addColorStop(0,'#06101200');grad.addColorStop(1,'#061012ca');
+  ctx.fillStyle=grad;ctx.fillRect(0,455,1280,85);
+  for(const [side,p] of pair.entries()){
+    const x=side?889:391,c=select(p),h=247,scale=h*c.ratio/c.h;
+    const floor=461,drop=y*h/230;
+    ctx.save();ctx.translate(x,floor);ctx.scale(side?-1:1,1);
+    ctx.fillStyle='rgba(0,7,7,'+(.55-y/400)+')';
+    ctx.beginPath();ctx.ellipse(0,1,76-y*.24,9,0,0,2*Math.PI);ctx.fill();
+    ctx.drawImage(c.image,c.x,c.y,c.w,c.h,-c.sole*scale,-drop-c.tuck*h-c.h*scale,c.w*scale,c.h*scale);
+    ctx.restore();
+    const name=p.actorName;
+    ctx.fillStyle=side?'#ffbf95':'#adf7de';ctx.textAlign='center';ctx.font='italic 750 20px system-ui';
+    ctx.fillText(name,x,506);
+  }
+  view.dataset.phase=phase;
+}
+function tick(now){
+  if(running){
+    const t=frame===40?0:(frame+Math.min(70,previous?now-previous:0)*.06*Number(by('speed').value))%40;
+    draw(t);previous=now;
+  }
+  requestAnimationFrame(tick);
+}
+function choose(id,agent,look){
+  by(id).value=agent;
+  const costumes=by(id+'Look');
+  costumes.replaceChildren(...actors[agent].looks.map(([text],i)=>new Option(text,i)));
+  costumes.value=look;
+}
+const loadImage=async url=>{
+  const image=new Image();image.src=url;await image.decode();return {image};
+};
+async function refresh(){
+  const rev=++version;
+  const names=ids.map(id=>actors[by(id).value].name);
+  const urls=ids.map(id=>actors[by(id).value].looks[by(id+'Look').value][1]);
+  by('problem').hidden=true;by('play').disabled=true;
+  view.setAttribute('aria-busy','true');
+  try{
+    const [packs]=await Promise.all([VeilbreakJump.load(urls,loadImage),background.decode()]);
+    if(rev!==version)return;
+    const fresh=urls.map(url=>packs.get(url));
+    if(!fresh.every(p=>p?.impulse))throw Error('Planches absentes');
+    pair=fresh.map((p,i)=>({...p,actorName:names[i]}));
+    by('play').disabled=false;
+    draw(frame);
+  }catch{
+    if(rev!==version)return;
+    pair=[];play(false);ctx.clearRect(0,0,view.width,view.height);
+    by('pose').textContent='Illustration indisponible';
+    by('problem').textContent='Extraire le dossier entier avec ses images, puis ouvrir index.html.';
+    by('problem').hidden=false;
+  }finally{if(rev===version)view.setAttribute('aria-busy','false');}
+}
+function setFrame(n){play(false);draw(n);}
+function step(n){setFrame(((frame===40?0:Math.floor(frame))+40+n)%40);}
+for(const [i,id] of ids.entries()){
+  by(id).replaceChildren(...actors.map((a,k)=>new Option(a.name,k)));
+  choose(id,i?5:0,i?1:0);
+  by(id).onchange=()=>{choose(id,by(id).value,by(id+'Look').value);refresh();};
+  by(id+'Look').onchange=refresh;
+}
+for(const [i,[phase,label]] of Object.entries(labels).entries()){
+  const b=document.createElement('button');b.textContent=label;b.dataset.phase=phase;
+  b.onclick=()=>setFrame(marks[i]);controls.push(b);document.querySelector('nav').appendChild(b);
+}
+by('play').onclick=()=>play(!running);
+by('prev').onclick=()=>step(-1);by('next').onclick=()=>step(1);
+time.oninput=()=>setFrame(Number(time.value));
+by('swap').onclick=()=>{
+  const rotate=ids.map(id=>[by(id).value,by(id+'Look').value]).reverse();
+  ids.forEach((id,i)=>choose(id,...rotate[i]));refresh();
+};
+addEventListener('keydown',e=>{
+  if(e.target.matches('button,select,input')||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==='Space'){e.preventDefault();play(!running);}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);});
+motion.addEventListener('change',()=>{if(motion.matches)play(false);});
+background.src=stage;
+refresh().then(()=>{requestAnimationFrame(tick);});
+</script></body></html>

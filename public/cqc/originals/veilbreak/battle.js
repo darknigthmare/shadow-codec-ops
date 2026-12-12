@@ -6,7 +6,7 @@ const sound=window.VeilbreakAudio.create($('soundButton'));
 const cadence=window.VeilbreakCadence.create(sound);
 const music=window.VeilbreakMusic.create($('musicButton'));
 const fx=window.VeilbreakFX, space=window.VeilbreakSpace;
-let signPacks=new Map();
+let signPacks=new Map(),jumpPacks=new Map();
 let scenery=null, machinePacks=new Map(), posePacks=new Map(), walkPacks=new Map(), defensePacks=new Map(), lowPacks=new Map();
 const clone=x=>JSON.parse(JSON.stringify(x)),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),allMembers=s=>s.teams?s.teams.flatMap(t=>t.members):[s.a,s.b];
 const labels={light:'Léger',heavy:'Lourd',low:'Bas',throw:'Saisie',special:'Spécial',specialDown:'Spécial ↓',specialForward:'Spécial avant',specialBack:'Spécial arrière',utility:'Soutien',super:'Super'};
@@ -48,7 +48,7 @@ const outfits=ids.map((id,i)=>{
  const f=actorsById.get(id);
  return f.costumes?.find(v=>v.id===selected.outfits[slotNames[i]])?.sprite||f.sprite;
 });
-const [art,planes,packs,poses,walks,defense,lows,signs]=await Promise.all([
+const [art,planes,packs,poses,walks,defense,lows,signs,jumps]=await Promise.all([
  Promise.all([loadImage(selectedStage.backgroundAsset),...outfits.map(path=>loadImage(path,true)),...objects.map(x=>loadImage(x.asset,true))]),
  window.VeilbreakLayers.load(selectedStage,loadImage),
  window.VeilbreakMachinery.load(ids,loadImage),
@@ -56,7 +56,8 @@ const [art,planes,packs,poses,walks,defense,lows,signs]=await Promise.all([
  window.VeilbreakWalk.load(outfits,loadImage),
  window.VeilbreakDefense.load(outfits,loadImage),
  window.VeilbreakLow.load(outfits,loadImage),
- window.VeilbreakCadence.load(outfits,loadImage)
+ window.VeilbreakCadence.load(outfits,loadImage),
+ window.VeilbreakJump.load(outfits,loadImage)
 ]);
 if(version!==requestVersion)return;
 sprites.clear();
@@ -65,12 +66,16 @@ ids.forEach((id,i)=>{
  const pivot=actorsById.get(id).costumes?.find(c=>c.sprite===outfits[i])?.pivot;
  sprites.set((i%2)+':'+id,{...pose,bounds:{...pose.bounds,pivot},path:outfits[i]});
 });
-scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;defensePacks=defense;lowPacks=lows;signPacks=signs;
+scenery=planes;machinePacks=packs;posePacks=poses;walkPacks=walks;defensePacks=defense;lowPacks=lows;signPacks=signs;jumpPacks=jumps;
 cadence.reset();
 const retained=new Set([selectedStage.backgroundAsset,...outfits.map(path=>path+'#alpha'),...objects.map(x=>x.asset+'#alpha'),...(planes?.map(l=>l.asset)||[])]);
 for(const pack of packs.values())for(const path of pack.paths)retained.add(path);
 for(const pack of poses.values())retained.add(pack.path);
 for(const pack of signs.values())retained.add(pack.path);
+for(const pack of jumps.values()){
+ retained.add(pack.path);
+ if(pack.impulsePath)retained.add(pack.impulsePath);
+}
 for(const pack of defense.values())retained.add(pack.path);
 for(const pack of lows.values())for(const slot of ['low','specialDown']){
  if(pack[slot])retained.add(pack[slot].path);
@@ -261,7 +266,7 @@ function cover(image){const scale=Math.max(1280/image.width,720/image.height),w=
 const tagColors={ballistic:'#efd48a',precision:'#b9dfed',tranq:'#83dbc0',rail:'#8ddce4',electric:'#93e4ef',emp:'#93e4ef',rocket:'#eda475',explosive:'#eda475',fire:'#ec9775',wire:'#dac6a1',snare:'#c6ae8c',blade:'#e5dfcd'};
 function spriteFor(p){return sprites.get(p.slot+':'+p.f.id);}
 function currentPose(p,art){
- const packs={poses:posePacks,walk:walkPacks,defense:defensePacks,low:lowPacks,signs:signPacks};
+ const packs={poses:posePacks,walk:walkPacks,defense:defensePacks,low:lowPacks,signs:signPacks,jump:jumpPacks};
  return cadence.pose(state,p,art,packs,fx.reducedMotion())||
    window.VeilbreakLow.frame(lowPacks,p,art,fx.reducedMotion())||
    window.VeilbreakDefense.frame(defensePacks,p,art,fx.reducedMotion())||
@@ -321,7 +326,7 @@ function drawActor(p){
  ctx.scale(p.face,1);
  if(p.f.playable&&!p.buffs.cloak&&(cell?.action?(p.onGround||cell.settle===1):p.onGround&&p.life>0&&(drawnHeight||(!p.hit&&!p.crouch)))){
   ctx.save();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  if(cell?.sign){
+  if(cell?.sign||cell?.elevation){
    ctx.fillStyle='#06111688';ctx.beginPath();
    ctx.ellipse(0,0,Math.min(w*.46,h*cell.ratio*cell.w/cell.h*.43),h*.021,0,0,Math.PI*2);
    ctx.fill();
@@ -424,7 +429,10 @@ for(const button of $('guideTab').querySelectorAll('button'))button.onclick=()=>
 $('guideLayout').onchange=e=>{guide.change(e.target.value);openGuide('tech');$('guideLayout').focus();};
 $('hitboxButton').onclick=()=>{showBoxes=!showBoxes;$('hitboxButton').setAttribute('aria-pressed',String(showBoxes));};$('trainingReset').onclick=()=>config&&start(config,exitToken);
 document.addEventListener('keydown',e=>{if(e.code!=='Tab'||$('dialogBackdrop').hidden)return;const buttons=[...$('battleDialog').querySelectorAll('button,select,summary')].filter(b=>!b.disabled&&b.getClientRects().length);if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('battleDialog'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('battleDialog'))){e.preventDefault();first.focus();}});
-addEventListener('message',e=>{if(e.source!==parent||parent===window||e.origin!==origin||e.data?.type!=='vb-start')return;if(typeof e.data.token!=='string'||!/^[A-Za-z0-9._:-]{1,160}$/.test(e.data.token)){fault('Identifiant de session invalide.');return;}start(e.data.config,e.data.token);});
+addEventListener('message',e=>{if(e.source!==parent||parent===window||e.origin!==origin||e.data?.type!=='vb-start')return;if(typeof e.data.token!=='string'||!/^[A-Za-z0-9._:-]{1,160}$/.test(e.data.token)){fault('Identifiant de session invalide.');return;}
+ if(e.data.launchSound===true&&navigator.userActivation?.hasBeenActive&&!navigator.connection?.saveData)sound.unlock();
+ start(e.data.config,e.data.token);
+});
 const dataReady=fetch('../../data/veilbreak-content.json').then(r=>{if(!r.ok)throw Error('Données VEILBREAK indisponibles ('+r.status+').');return r.json();}).then(data=>{catalog=data;const all=[...data.fighters,...data.enemies,...data.bosses];actorsById=new Map(all.map(f=>[f.id,f]));actorsByUid=new Map(all.map(f=>[f.uid,f]));stagesById=new Map(data.stages.map(s=>[s.id,s]));if(actorsById.size!==all.length||all.some(f=>!f.combat?.moves||!f.combat?.resource))throw Error('Catalogue de combat incomplet ou doublonné.');return data;});
 window.VeilbreakBattle=Object.freeze({version:'p74-veilbreak-client-v1',snapshot:()=>({audio:sound.snapshot(),music:music.snapshot(),cadence:state?cadence.snapshot(state):null,dojo:dojo.snapshot(),finale:finale.snapshot(),ready:!!catalog,loading,paused,dialog:dialogKind,config:config?clone(config):null,frame:state?.frame??0,phase:state?.phase??null,finished:state?.finished??false,winner:state?.winner??null,metrics:state?clone(state.metrics):{},debris:state?window.VeilbreakPanels.snapshot(state,fx.reducedMotion()):[],opponentPanels:window.VeilbreakPanels.condition(state?.b),playerPanels:window.VeilbreakPanels.condition(state?.a),camera:state?{...space.view(state)}:null,planes:scenery?.map(l=>l.role)||[],actors:state?allMembers(state).map(p=>({id:p.f.id,rig:machinePacks.has(p.f.id),pieces:machinePacks.get(p.f.id)?.paths.length??0,sprite:spriteFor(p)?.path,pose:currentPose(p,spriteFor(p))?.phase??null,motion:currentPose(p,spriteFor(p))?.action??currentPose(p,spriteFor(p))?.mobility??null,box:Engine.box(p),bounds:space.visible(p,Engine.box(p)),meters:space.shape(p).meters,actorId:p.actorId,side:p.slot,active:p===(p.slot?state.b:state.a),life:p.life,resource:p.r,meter:p.meter,x:p.x,y:p.y,phase:bossState.get(p)?.index??null,attack:p.attack?.name??null})):[],teamCooldowns:state?.teams?.map(t=>({tag:t.tagCooldown,assist:t.assistCooldown,pending:t.pending?.kind||null,assisting:t.assist?.phase||null}))||null,assets:sprites.size+(background?1:0),objectAssets:[...objectArt.keys()],errors:[...errors]})});
 dataReady.then(()=>{setLoading(false);post('vb-ready');if(parent===window)start(defaultConfig(),null);else{text($('centerNotice'),'EN ATTENTE DE MISSION');text($('loadText'),'PRÊT');}}).catch(e=>fault(e.message||e));lastTime=performance.now();requestAnimationFrame(loop);

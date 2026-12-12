@@ -95,8 +95,8 @@ test('A damaged cover and a timed K8 opening add percentage points once before t
 test('The original roster has 80 low strikes and 8 slides with unique native sheets',async()=>{
  const report=proof('low/report'),qa=proof('low/qa');
  assert.equal(pass.previousNativeImages,game.production.reconciliationSurge.currentNativeImages);
- assert.equal(art.total,pass.currentNativeImages+art.attitudeSheets);
- assert.equal(art.total,pass.previousNativeImages+art.lowSheets+art.attitudeSheets);
+ assert.equal(art.total,pass.currentNativeImages+art.attitudeSheets+art.jumpSheets+art.impulseSheets);
+ assert.equal(art.total,pass.previousNativeImages+art.lowSheets+art.attitudeSheets+art.jumpSheets+art.impulseSheets);
  assert.equal(art.lowSheets,crew.length);
  assert.equal(pass.lowOutfits,80);assert.equal(pass.slides,8);assert.equal(pass.openings,9);
  assert.equal(report.poses,264);assert.equal(report.files,88);assert.equal(pass.lowPoses,264);

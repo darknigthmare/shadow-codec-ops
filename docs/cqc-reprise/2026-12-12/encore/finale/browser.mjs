@@ -67,9 +67,14 @@ try {
      assert.ok(!info.overlap&&!info.cover&&info.inside&&info.overflow<=1,JSON.stringify(report.layouts.at(-1)));
      if(width===390)await shot(p,'portrait');
     }
-    await p.clock.resume();
+    // Keep the remaining verdict time frozen through the last resize. On a
+    // busy renderer an early resume can let the cut-in close on its own and
+    // send Escape to the dossier underneath instead.
     await p.setViewportSize(viewport);
+    assert.ok(await reel.isVisible());
     await p.keyboard.press('Escape');
+    assert.ok(await reel.isHidden());
+    await p.clock.resume();
    }else if(i===0&&k===2){
     await p.emulateMedia({reducedMotion:'reduce'});
     await reel.locator('button').tap();

@@ -44,7 +44,10 @@ test('new native object admission preserves the existing actor, stage, campaign 
       actor.portrait = null;
       actor.assetRequirements.find(a => a.id === actor.id + '_portrait').status = 'missing';
       const jump = actor.assetRequirements.find(a => a.id === actor.id + '_jump');
-      assert.equal(jump.status, 'missing');
+      assert.equal(jump.status, 'illustrated');
+      assert.equal(jump.poses, 'battle-elevation.js');
+      jump.status = 'missing';
+      delete jump.poses;
       assert.equal(jump.motion, 'battle-mobility.js');
       delete jump.motion;
       for (const pose of ['taunt', 'victory']) {
@@ -140,7 +143,7 @@ test('all 40 arsenal entries have distinct illustrations, including three origin
   assert.equal(arsenal.isolatedObjects, 37);
   assert.equal(arsenal.flightEffects, 3);
   assert.equal(counts.projectiles, 20);
-  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts + fieldPortraits.size + counts.victoryScenes + counts.servicePoseSheets + counts.outfitPoseSheets + counts.walkSheets + counts.defenseSheets + counts.lowSheets + counts.attitudeSheets);
+  assert.equal(counts.total, 120 + counts.alternativeCostumes + counts.parallaxLayers + counts.dossierEmblems + counts.storyScenes + counts.rigParts + fieldPortraits.size + counts.victoryScenes + counts.servicePoseSheets + counts.outfitPoseSheets + counts.walkSheets + counts.defenseSheets + counts.lowSheets + counts.attitudeSheets+counts.jumpSheets+counts.impulseSheets);
   const all = [...manifest.assets, ...effects.assets, ...portraits.assets];
   assert.equal(new Set(all.map(row => row.id)).size, 120);
   const byId = new Map(all.map(row => [row.id, row]));

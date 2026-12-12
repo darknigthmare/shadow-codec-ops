@@ -86,7 +86,7 @@
 <dialog id="motionRoom" aria-labelledby="motionAgent">
  <div class="mr-view" id="motionScene">
   <div class="mr-shadow"></div>
-  <canvas id="motionCanvas" width="1152" height="1300" hidden></canvas>
+  <canvas id="motionCanvas" width="1152" height="1300" role="img" hidden></canvas>
   <p id="motionStatus" role="status"></p>
   <span id="motionLocation"></span>
  </div>
@@ -99,8 +99,10 @@
    <button id="motionNext" aria-label="Tenue suivante">›</button>
   </div>
   <div class="mr-tabs" role="group" aria-label="Mouvement">
-   <button data-motion="walk">Marche</button><button data-motion="light" aria-label="Geste léger">Léger</button><button data-motion="low">Coup bas</button><button data-motion="specialDown" hidden>Glissé</button><button data-motion="defense">Défense</button>
-   <button data-motion="cadence">Attitudes</button>
+   <button data-motion="walk">Marche</button><button data-motion="sprint">Sprint</button>
+   <button data-motion="jump">Saut</button><button data-motion="specialDown" hidden>Glissé</button>
+   <button data-motion="light" aria-label="Geste léger">Léger</button><button data-motion="low">Coup bas</button>
+   <button data-motion="defense">Défense</button><button data-motion="cadence">Attitudes</button>
   </div>
   <div class="mr-film">
    <div class="mr-mark"><span id="motionLabel">Décomposition</span><span id="motionIndex"></span></div>
@@ -215,6 +217,7 @@
 <script src="battle-low.js"></script>
 <script src="battle-signs.js"></script>
 <script src="battle-cadence.js"></script>
+<script src="battle-elevation.js"></script>
 <script src="battle-ground.js"></script>
 <script type="module" src="veilbreak.js"></script>
 </body></html>
