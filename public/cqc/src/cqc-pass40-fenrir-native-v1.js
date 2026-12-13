@@ -10,7 +10,7 @@
  const own=value=>!privateNative(value)&&((typeof value==='object'?value?.uid:value)===UID||ids.includes(value)),faceOf=value=>typeof value==='string'&&value.endsWith(':left')?-1:1,id=face=>UID+':'+(face===-1?'left':'right'),finite=(v,d=0)=>Number.isFinite(v)?v:d;
  // The archive supplies only the artwork. Fenrir keeps its physical and
  // simulation ownership even when its native body is hidden.
- const archived=value=>value?.uid===UID&&value.costume==='zombie-archive'&&
+ const archived=value=>value?.uid===UID&&value.costume&&value.costume!=='original'&&
   !!root.CQC_ZOMBIE_ARCHIVE?.optionFor(UID,value.costume);
  const calibrationHeight=data.nativeCalibrationHeight;if(!Number.isFinite(calibrationHeight)||calibrationHeight<=0)throw Error('Native calibration height required');
  const height=()=>root.CQC_PASS19_WORLD_SCALE?.height({uid:UID}).pixels||1.25*220/1.82;

@@ -42,3 +42,41 @@ dialog.art-modal h2{font-size:20px;margin-bottom:12px}.art-viewer canvas{display
 .hero:has(>canvas[data-full-scene=true]) .hero-content{margin-left:auto}
 .hero:has(>canvas[data-full-scene=true]):after{background:linear-gradient(270deg,#050e17ed 0,#07131dbb 28%,#07100c10 90%),linear-gradient(0deg,#050c09e8 0,transparent 70%)}
 @media(max-width:720px){.hero:has(>canvas[data-full-scene=true]) .hero-content{max-width:74%;padding-left:8px}.hero:has(>canvas[data-full-scene=true]) h1{font-size:26px}.hero:has(>canvas[data-full-scene=true]) p{max-height:56px}}
+
+/* The viewport only holds the prologue image. Keep the controls outside the crop. */
+.gallery-card{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.gallery-card .actions{flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.gallery-card .actions button{min-height:36px}
+.gallery-card .actions button:enabled{border-color:var(--gold)}
+.gallery-card .actions button:disabled{opacity:.58}
+.gallery-cover{position:relative;aspect-ratio:16/9;overflow:hidden;margin:-18px -18px 15px;background:linear-gradient(140deg,#152735,#081119);border-bottom:1px solid var(--line)}
+.gallery-cover img{position:absolute;max-width:none;height:auto}
+.gallery-cover canvas{position:absolute;left:5%;bottom:9%;height:80%;width:auto;border:1px solid #d5bc8885;box-shadow:0 4px 16px #000b;background:#09141d}
+.art-viewer p{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.art-viewer p button{font-size:12px;padding:8px 12px}
+@media(max-width:720px){
+ #gallery .section-head{align-items:flex-start;flex-wrap:wrap;gap:10px}
+ #galleryGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+ #gallerySearch{min-width:0;max-width:100%;flex:1 1 150px}
+ .gallery-card .actions button{min-height:42px}
+ .hero canvas[data-full-scene=false]{object-position:70% center}
+}
+.gallery-cover canvas:is([data-codex-source=native],[data-codex-source=native-assembled]){
+ left:0;bottom:0;height:96%;border:0;background:transparent;box-shadow:none;filter:drop-shadow(2px 3px 7px #000b)
+}
+@media(max-width:720px){
+ header strong{font-size:13px;line-height:1.05}
+ header .version,header #inputMode{display:none}
+ header button{padding:9px 6px}
+}
+@media(max-width:375px){
+ header{gap:4px;padding:0 7px}
+ header strong{font-size:11px}
+ header button{font-size:9px;padding:10px 4px}
+}
+.gallery-filters{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
+.gallery-filters :is(input,select){font-size:14px;flex:1 1 165px;min-width:0}
+.gallery-card.location-card{padding:18px;text-align:left;align-items:stretch;text-transform:none;font:500 15px/1.4 'Segoe UI',Arial,sans-serif}
+.gallery-card.location-card .gallery-cover{display:block}
+.gallery-card.location-card:hover{background:#213541;color:var(--gold)}
+@media(max-width:720px){.gallery-filters{width:100%}.gallery-filters :is(input,select){font-size:13px}}

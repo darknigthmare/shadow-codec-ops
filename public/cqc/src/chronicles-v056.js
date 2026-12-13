@@ -8,7 +8,7 @@ function save(){try{const v=revision+1,blob=C.envelope(D,profile,v),slot=KEY+'.'
 function updateSaveLabel(){const complete=profile.unlocked.length;$('#saveStatus').textContent=volatile?'Mémoire temporaire · export conseillé':`${complete} / ${D.fighters.length} dossiers validés · sauvegarde locale doublée`;}
 function tone(){if(!profile.settings.audio)return;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=460;g.gain.setValueAtTime(.025,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.09);o.connect(g).connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.1)}catch{}}
 function settings(){document.documentElement.style.setProperty('--text',profile.settings.text+'px');document.body.dataset.motion=profile.settings.motion?'on':'off';}
-function setScreen(next){clearTimeout(autoTimer);screen=next;for(const id of ['menu','scene','gallery','fight'])$('#'+id).hidden=id!==next;}
+function setScreen(next){clearTimeout(autoTimer);if(screen==='gallery'&&next!=='gallery')clearGallery();screen=next;for(const id of ['menu','scene','gallery','fight'])$('#'+id).hidden=id!==next;}
 function send(data){$('#engine').contentWindow?.postMessage(data,'*');}
 function press(code,down,source='keyboard'){const before=held.get(code)?.size||0;let owners=held.get(code)||new Set();if(down)owners.add(source);else owners.delete(source);if(owners.size)held.set(code,owners);else held.delete(code);if(!!before!==!!owners.size&&pending&&ready)send({type:'cqc55.input',token:pending.token,code,down:!!owners.size});}
 function release(){if(pending&&ready)for(const code of held.keys())send({type:'cqc55.input',token:pending.token,code,down:false});held.clear();$$('[data-key]').forEach(b=>b.classList.remove('held'));}
@@ -39,21 +39,169 @@ function scheduleAuto(){
  autoTimer=setTimeout(()=>{if(screen==='scene'&&!$('#modal').open)advance()},Math.max(7000,cards[v.page].text.length*55));
 }
 function showIllustration(){
- const v=current();if(!v||!['intro','outro'].includes(v.phase))return;
- const card=v.s[v.phase][v.page],full=card.visual.fullScene||window.CQC56_PLATE_CATALOG?.[card.visual.set]?.fullScene;
- dialog((full?'Illustration':'Décor')+' · '+card.title,box=>{
-  box.className='art-viewer';const canvas=document.createElement('canvas');canvas.width=1672;canvas.height=941;
-  canvas.setAttribute?.('aria-label',card.place);box.append(canvas);
-  const p=document.createElement('p');p.textContent=v.s.name+' · '+(v.phase==='intro'?'Prologue':'Épilogue')+' · '+(v.page+1)+' / 3 — '+card.place;box.append(p);
-  window.CQC56_CINEMA.drawPlate(canvas,card.visual,{fit:'contain',motion:false});
- },[{text:'Revenir au récit',primary:true}]);
- $('#modal').classList.add('art-modal');
+  const v=current();if(!v||!['intro','outro'].includes(v.phase))return;
+  const pages=v.s[v.phase],card=pages[v.page];
+  const full=card.visual.fullScene||window.CQC56_PLATE_CATALOG?.[card.visual.set]?.fullScene;
+  dialog('Illustration · '+card.title,box=>{
+    box.className='art-viewer';
+    const canvas=document.createElement('canvas');
+    canvas.setAttribute('role','img');
+    const caption=document.createElement('p');
+    caption.textContent=v.s.name+' · '+(v.phase==='intro'?'Prologue':'Épilogue')+' · '+(v.page+1)+' / '+pages.length+' — '+card.place;
+    const toggle=document.createElement('button');
+    let backgroundOnly=false;
+    function render(){
+      const plate=full||backgroundOnly;
+      canvas.width=plate?1672:1280;canvas.height=plate?941:720;
+      canvas.setAttribute('aria-label',backgroundOnly?card.visual.environment:v.s.name+' · '+card.place);
+      toggle.textContent=backgroundOnly?'Voir la scène':'Voir le décor seul';
+      if(plate) window.CQC56_CINEMA.drawPlate(canvas,card.visual,{fit:'contain',motion:false});
+      else window.CQC56_CINEMA.draw(canvas,v.s,v.phase,v.index,v.page,{viewer:true,motion:false,fighters:BY,stages:ST});
+    }
+    box.append(canvas,caption);
+    // A painting is already complete. A simulation uses the actual stage layers.
+    if(!full&&v.s.edition!=='simulation'){
+      toggle.onclick=()=>{backgroundOnly=!backgroundOnly;render();};
+      caption.append(toggle);
+    }
+    render();
+  },[{text:'Revenir au récit',primary:true}]);
+  $('#modal').classList.add('art-modal');
 }
+$('#modal').addEventListener('close',()=>{
+  if($('#modal').open)return;
+  const canvas=$('.art-viewer canvas');
+  if(canvas){window.CQC56_PORTRAITS?.cancel(canvas);canvas.remove();}
+});
 
 function advance(){if($('#modal').open||screen!=='scene')return;tone();if(replay){if(replay.page<D.stories[replay.uid][replay.phase].length-1){replay.page++;renderScene()}else{replay=null;showGallery()}return;}if(profile.active?.phase==='pre'){launch();return;}profile=C.next(D,profile);save();if(profile.active)renderScene();else menu();}
 function skip(){const v=current();if(!v||!['intro','outro'].includes(v.phase))return;if(replay){replay=null;showGallery();return;}profile.active.page=v.s[v.phase].length-1;save();advance();}
 function showGallery(){abort();replay=null;setScreen('gallery');renderGallery();}
-function renderGallery(){const q=$('#gallerySearch').value.toLocaleUpperCase('fr'),g=$('#galleryGrid');g.replaceChildren();for(const f of [...D.fighters].sort((a,b)=>Number(profile.unlocked.includes(b.uid))-Number(profile.unlocked.includes(a.uid)))){const s=D.stories[f.uid];if(q&&!`${f.name} ${s.title} ${s.group}`.toLocaleUpperCase('fr').includes(q))continue;const card=document.createElement('article');card.className='gallery-card'+(profile.unlocked.includes(f.uid)?' done':'');card.dataset.uid=f.uid;const meta=document.createElement('small');meta.textContent=s.group;const h=document.createElement('h3');h.textContent=f.name;const p=document.createElement('p');p.textContent=s.title+(profile.unlocked.includes(f.uid)?' · 8 victoires'+(profile.records[f.uid].bestContinues===0?' · sans reprise':''):'');const acts=document.createElement('div');acts.className='actions';for(const phase of ['intro','outro']){const b=document.createElement('button');b.textContent=phase==='intro'?'Prologue':'Épilogue';b.disabled=!(phase==='intro'?profile.introSeen:profile.unlocked).includes(f.uid);b.onclick=()=>{replay={uid:f.uid,phase,page:0,index:phase==='intro'?0:7};renderScene()};acts.append(b)}card.append(meta,h,p,acts);g.append(card)}}
+// Off-screen cards must not retain hundreds of decoded portraits or evict the active
+// narrative frame. Each visible cover uses its own prologue cell, never an epilogue.
+function clearCover(cover){
+  const portrait=cover.querySelector('canvas');
+  if(portrait)window.CQC56_PORTRAITS?.cancel(portrait);
+  cover.replaceChildren();
+}
+function paintCover(cover){
+  if(cover.firstChild||!cover.isConnected)return;
+  const uid=cover.dataset.uid;
+  const visual=uid?D.stories[uid].intro[0].visual:{set:cover.dataset.set,tile:Number(cover.dataset.tile)};
+  const plate=window.CQC56_PLATE_CATALOG[visual.set];
+  if(!plate)return;
+  const img=new Image();img.decoding='async';img.alt='';
+  img.onload=()=>{
+    if(img.parentElement!==cover)return;
+    const sw=img.naturalWidth/plate.cols,sh=img.naturalHeight/plate.rows;
+    const inset=plate.inset??(plate.cols*plate.rows>1?2:0);
+    const scale=Math.max(16/(sw-2*inset),9/(sh-2*inset));
+    const col=visual.tile%plate.cols,row=Math.floor(visual.tile/plate.cols);
+    img.style.width=100*img.naturalWidth*scale/16+'%';
+    img.style.left=50-(col+.5)*sw*scale*100/16+'%';
+    img.style.top=50-(row+.5)*sh*scale*100/9+'%';
+    img.hidden=false;
+  };
+  img.hidden=true;cover.append(img);img.src='../'+plate.file;
+  if(uid&&!plate.fullScene&&!visual.fullScene){
+    const portrait=document.createElement('canvas');
+    portrait.width=portrait.height=240;
+    cover.append(portrait);
+    const portraits=window.CQC56_PORTRAITS;
+    const source=portraits?.status(uid)?.source;
+    if(source==='native'||source==='native-assembled'){
+      const paint=()=>{
+        if(portrait.parentElement!==cover)return;
+        const ready=portraits.draw(portrait.getContext('2d'),uid,0,0,240,240,{small:true});
+        if(!ready)portraits.whenReady(portrait,[uid],paint);
+      };
+      paint();
+    }else A.drawPortrait(portrait,BY[uid]);
+  }
+}
+const galleryObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting}of entries){
+    if(isIntersecting&&screen==='gallery')paintCover(target);
+    else clearCover(target);
+  }
+},{root:$('#gallery'),rootMargin:'150px 0px'}):null;
+function clearGallery(){
+  galleryObserver?.disconnect();
+  for(const cover of $$('.gallery-cover'))clearCover(cover);
+}
+function watchCover(cover){
+  if(galleryObserver)galleryObserver.observe(cover);else paintCover(cover);
+}
+function galleryEmpty(grid,message){
+  const empty=document.createElement('p');empty.textContent=message;empty.setAttribute('role','status');grid.append(empty);
+}
+function renderLocations(grid,q){
+  for(const [set,plate] of Object.entries(window.CQC56_PLATE_CATALOG)){
+    if(plate.fullScene)continue;
+    plate.cells.forEach((label,tile)=>{
+      if(q&&!label.toLocaleUpperCase('fr').includes(q))return;
+      const card=document.createElement('button');card.type='button';card.className='gallery-card location-card';
+      const cover=document.createElement('span');cover.className='gallery-cover';
+      cover.setAttribute('aria-hidden','true');cover.dataset.set=set;cover.dataset.tile=String(tile);
+      const name=document.createElement('span');name.textContent=label;
+      card.append(cover,name);grid.append(card);watchCover(cover);
+      card.onclick=()=> {
+        dialog(label,box=>{
+          box.className='art-viewer';
+          const canvas=document.createElement('canvas');canvas.width=1672;canvas.height=941;
+          canvas.setAttribute('role','img');canvas.setAttribute('aria-label',label);
+          box.append(canvas);window.CQC56_CINEMA.drawPlate(canvas,{set,tile},{fit:'contain',motion:false});
+        },[{text:'Retour aux décors',primary:true}]);
+        $('#modal').classList.add('art-modal');
+      };
+    });
+  }
+  if(!grid.childElementCount)galleryEmpty(grid,'Aucun décor trouvé. Essayez un autre lieu.');
+}
+const storyHint=$('#galleryHint').textContent;
+$('#galleryMode').onchange=()=>{$('#gallerySearch').value='';renderGallery();};
+function renderGallery(){
+  const q=$('#gallerySearch').value.trim().toLocaleUpperCase('fr'),g=$('#galleryGrid');
+  clearGallery();g.replaceChildren();$('#gallery').scrollTop=0;
+  const mode=$('#galleryMode').value;
+  $('#galleryHint').textContent=mode==='art'?'Sélectionnez un lieu pour afficher le décor en grand.':storyHint;
+  $('#gallerySearch').placeholder=mode==='art'?'Chercher un lieu':'Chercher un récit';
+  if(mode==='art')return renderLocations(g,q);
+  const seen=new Set(profile.introSeen),won=new Set(profile.unlocked);
+  const rank=uid=>won.has(uid)?2:seen.has(uid)?1:0;
+  for(const f of [...D.fighters].sort((a,b)=>rank(b.uid)-rank(a.uid))){
+    const s=D.stories[f.uid];
+    if((mode==='seen'&&!seen.has(f.uid))||(mode==='won'&&!won.has(f.uid)))continue;
+    if(q&&!(f.name+' '+s.title+' '+s.group).toLocaleUpperCase('fr').includes(q))continue;
+    const card=document.createElement('article');card.className='gallery-card'+(won.has(f.uid)?' done':'');card.dataset.uid=f.uid;
+    const cover=document.createElement('div');cover.className='gallery-cover';cover.dataset.uid=f.uid;
+    cover.setAttribute('aria-hidden','true');
+    const meta=document.createElement('small');meta.textContent=s.group;
+    const h=document.createElement('h3');h.textContent=f.name;
+    const p=document.createElement('p');p.textContent=s.title+(won.has(f.uid)?' · 8 victoires'+(profile.records[f.uid].bestContinues===0?' · sans reprise':''):'');
+    const acts=document.createElement('div');acts.className='actions';
+    for(const phase of ['intro','outro']){
+      const b=document.createElement('button');
+      b.textContent=phase==='intro'?'Prologue':'Épilogue';
+      b.disabled=!(phase==='intro'?seen:won).has(f.uid);
+      b.hidden=!seen.has(f.uid);
+      b.title=b.disabled?(phase==='intro'?'Commencez ce récit':'Gagnez ses huit duels'):'Revoir cette scène';
+      b.onclick=()=>{replay={uid:f.uid,phase,page:0,index:phase==='intro'?0:s.route.length-1};renderScene()};
+      acts.append(b);
+    }
+    if(!seen.has(f.uid)){
+      const chooseStory=document.createElement('button');chooseStory.textContent='Choisir ce récit';
+      chooseStory.onclick=()=>{profile.selected=f.uid;$('#search').value='';$('#filter').value='all';page=Math.floor(D.fighters.indexOf(f)/PAGE);save();menu();};
+      acts.prepend(chooseStory);
+    }
+    card.append(cover,meta,h,p,acts);g.append(card);
+    watchCover(cover);
+  }
+  if(!g.childElementCount){
+    galleryEmpty(g,q?'Aucun récit trouvé. Essayez un autre nom ou épisode.':
+      mode==='won'?'Terminez un parcours pour retrouver son épilogue ici.':'Commencez un récit pour le retrouver ici.');
+  }
+}
 function log(){const v=current();if(!v)return;dialog('Journal du récit',box=>{box.className='read-log';const texts=[];if(replay)texts.push(...v.s[v.phase].slice(0,v.page+1).map(x=>x.text));else{if(v.phase==='intro')texts.push(...v.s.intro.slice(0,v.page+1).map(x=>x.text));else{texts.push(...v.s.intro.map(x=>x.text));for(let i=0;i<v.a.won;i++)texts.push(v.s.route[i].before+'\n« '+v.s.route[i].challenge+' »',v.s.route[i].after);if(['pre','fight','defeat'].includes(v.phase))texts.push(v.s.route[v.a.index].before+'\n« '+v.s.route[v.a.index].challenge+' »');if(['outro','finished'].includes(v.phase))texts.push(...v.s.outro.slice(0,v.phase==='finished'?v.s.outro.length:v.page+1).map(x=>x.text));}}for(const t of texts){const p=document.createElement('p');p.textContent=t;box.append(p)}},[{text:'Revenir au récit',primary:true,action:renderScene}]);}
 function routeMap(){const v=current();if(!v)return;dialog('Parcours de '+v.s.name,box=>{const ul=document.createElement('ol');ul.className='route-list';for(const [i,m]of v.s.route.entries()){const li=document.createElement('li'),name=document.createElement('span'),tag=document.createElement('small');name.textContent=`${i+1}. ${BY[m.opponent].name}`;tag.textContent=replay?(profile.unlocked.includes(v.s.uid)?'TERMINÉ':''):(i<v.a.won?'VICTOIRE':i===v.a.index?'EN COURS':'À VENIR');li.append(name,tag);ul.append(li)}box.append(ul)},[{text:'Fermer',primary:true}]);}
 function ensureEngine(){if(ready)return Promise.resolve();if(readyPromise)return readyPromise;readyPromise=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject;const f=$('#engine');if(!f.dataset.loaded){f.dataset.loaded='1';if(window.CQC55_ENGINE){const bin=atob(CQC55_ENGINE),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));f.srcdoc=new TextDecoder().decode(bytes);}else f.src='unified-versus-v055.html?embed=story55';}clearInterval(pingTimer);pingTimer=setInterval(()=>send({type:'cqc55.ping'}),220);send({type:'cqc55.ping'});clearTimeout(readyTimer);readyTimer=setTimeout(()=>{clearInterval(pingTimer);readyPromise=null;readyResolve=null;readyReject=null;diag.timeouts++;reject(Error('Le moteur n’a pas répondu. Votre étape a été conservée.'));},12000);});return readyPromise;}

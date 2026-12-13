@@ -11,11 +11,14 @@
     if (record.options?.some(zombie)) existing.add(uid);
   }
 
-  function valid(row, pairUID, dite = false) {
+  function valid(row, pairUID, dite = false, wardrobe = false) {
     if (!row) return false;
     if (pairUID) {
       if (!/^assets\/combat-costumes-pass4[78]\/core__[a-z0-9_]+\/zombie\/[a-zA-Z0-9_-]+\.png$/.test(row.file) ||
           row.file.split('/')[2] !== pairUID) return false;
+    } else if (wardrobe) {
+      if (!/^assets\/wardrobe-archive\/(oc|of|atelier|gala)-[0-9]{3}\.png$/.test(row.file) ||
+          !/^[0-9a-f]{64}$/.test(row.sha256)) return false;
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
     } else if (!/^assets\/zombie-archive\/[a-zA-Z0-9_-]+\.png$/.test(row.file)) return false;
@@ -73,7 +76,7 @@
       game: base?.game || record?.game || row.game || '',
       incarnation: base?.incarnation || row.incarnation || record?.game || uid,
       coverage: 'static-pose', displayHeight: base?.displayHeight || row.displayHeight || 230,
-      baseFrameHeight: height(frame), facing: 1, mirror: !left, fallbackMissingActions: false, renderStyle: 'painted',
+      baseFrameHeight: height(frame) / (row.scale || 1), facing: 1, mirror: !left, fallbackMissingActions: false, renderStyle: 'painted',
       actionMap: {}, actions: idle(frame),
       review: {status: 'archive', limits: [left ? 'Pose statique dans les deux sens.' : 'Pose statique à droite et reflet à gauche.']}
     };
@@ -81,10 +84,12 @@
       sprite.oppositeActions = idle(left);
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
+    if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
+    if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';
-    return freeze({id:choice, family:survival?'survive':'zombie', label:survival?'Dité':'Zombie', sprite,
+    return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label:row.label || (survival?'Dité':'Zombie'), sprite,
       provenance: {kind: 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
-        originalDesign: true, canonicalAppearanceAttested: false, mirrored: !left}});
+        originalDesign: row.origin !== 'official', canonicalAppearanceAttested: false, mirrored: !left}});
   }
   // Keep static poses independent from the original multi-action wardrobe.
   const survivalPages = new Map(), survivalOptions = new Map();
@@ -96,10 +101,33 @@
         root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[row.uid]?.options?.some(isSurvival)) continue;
     survivalPages.set(row.uid,row);
   }
+  // A costume belongs to one incarnation. A static record can never replace a
+  // registered local option or a downloadable multi-action descriptor.
+  const wardrobe = new Map();
+  const reserved = new Set((root.CQC_NATIVE_WARDROBE_INDEX?.entries || []).map(r=>r.uid+':'+r.id));
+  const families = new Set(['cyborg','furry','metalgear','retro','survive','tuxedo']);
+  for (const row of root.CQC_WARDROBE_PAGES || []) {
+    if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,false,true) ||
+        !row.label || row.left || (row.scale !== undefined && !(row.scale>0 && row.scale<=1))) continue;
+    const {uid,id:choice,family,origin} = row;
+    const official = origin==='official' && family==='canonical' && /^official--[a-z0-9-]+$/.test(choice);
+    const custom = origin==='invented' && families.has(family) &&
+      (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier');
+    if ((!official && !custom) || reserved.has(uid+':'+choice) ||
+        root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) continue;
+    if (!wardrobe.has(uid)) wardrobe.set(uid,new Map());
+    const options=wardrobe.get(uid);
+    if (!options.has(choice)) options.set(choice,{row:freeze(row)});
+  }
   function optionsFor(uid) {
-    return [optionFor(uid,id),optionFor(uid,'dite-archive')].filter(Boolean);
+    const result=[optionFor(uid,id),optionFor(uid,'dite-archive')].filter(Boolean);
+    const added=wardrobe.get(uid);
+    if (added) for (const choice of added.keys()) result.push(optionFor(uid,choice));
+    return result;
   }
   function optionFor(uid, choice) {
+    const item=wardrobe.get(uid)?.get(choice);
+    if (item) return item.option ||= build(item.row,choice);
     if (choice==='dite-archive' && survivalPages.has(uid)) {
       if (!survivalOptions.has(uid)) survivalOptions.set(uid,build(survivalPages.get(uid),choice));
       return survivalOptions.get(uid);

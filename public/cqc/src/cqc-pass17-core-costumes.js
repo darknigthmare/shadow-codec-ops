@@ -4,7 +4,7 @@
   const loader=()=>root.CQC_COMBAT_SPRITES, choices=()=>root.CQC_COSTUMES_PASS17;
   const legacyOriginals=new Set(['core__snake','core__viper','core__runner_mg2','core__ninja_mg2','core__redblaster_mg2','core__jungle_evil','npc53__elsie_frances_acid']);
   const portraits=new WeakMap();let pending=null,dialog=null,serial=0,previousFocus=null;
-  function uidFor(id){const uid='core__'+id;return root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]||root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,'zombie-archive')?uid:null;}
+  function uidFor(id){const uid='core__'+id;return root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]||root.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid).length?uid:null;}
   function costumed(actor){const uid=uidFor(actor?.id);return uid?{uid,costume:choices()?.normalize(uid,actor.costume)||'original'}:null;}
   function applyActors(state){
     if(!Array.isArray(state?.fighters)||!Array.isArray(state.options?.costumes))return state;

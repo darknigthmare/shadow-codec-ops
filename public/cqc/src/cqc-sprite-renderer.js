@@ -550,7 +550,8 @@
     const { radius, above, below } = envelope;
     const fit = Math.min(innerWidth / (radius * 2 * stature.pixels), innerHeight / ((above + below) * stature.pixels));
     const referenceFactor = entry.displayHeight / sourceStandingHeight(entry, body.frame);
-    const scale = fit * stature.pixels / (body.height * referenceFactor);
+    // Preserve a seated or kneeling silhouette relative to standing height.
+    const scale = fit * stature.pixels * (entry.archivePosture || 1) / (body.height * referenceFactor);
     const floor = box.y + box.height - padding - below * stature.pixels * fit;
     const datum = previewDatum(fighter, face), bodyX = box.x + box.width / 2;
     const mirror = face !== entry.facing && !entry.oppositeActions && entry.mirror === true ? -1 : 1;
