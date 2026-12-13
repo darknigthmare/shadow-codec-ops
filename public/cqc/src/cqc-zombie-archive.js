@@ -1,4 +1,4 @@
-/* One archived CQC pose per incarnation. These choices do not certify new
+/* Archived CQC poses per incarnation. These choices do not certify new
    two-sided native animation sets or modify the original costume catalogue. */
 (function (root) {
   'use strict';
@@ -69,6 +69,52 @@
     if (row.previewStatureBounds) frame.previewStatureBounds = {...row.previewStatureBounds};
     return frame;
   }
+  // All six drawings use one native right-facing sheet per costume. The
+  // standing scale is shared, so a crouch or knockdown cannot grow to idle height.
+  const terrainActions = ['walk','guard','crouch','attack','hit','ko'];
+  const terrainFiles = new Map([
+    ['archive__paz:oc-alternate-sauvetage','001'],
+    ['archive__paz:oc-alternate-pilote','002'],
+    ['archive__raiden_vr:oc-alternate-simulation','003']
+  ]);
+  function addTerrainActions(sprite, row, choice) {
+    const sheet = row.sheet;
+    if (!sheet || !root.CQC_TERRAIN_PAGES?.includes(row) || row.family !== 'alternate' ||
+        row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
+    const number = terrainFiles.get(row.uid+':'+choice);
+    const {file,sha256,width,height,standingHeight,cells} = sheet;
+    if (!number || row.file !== 'assets/wardrobe-archive/terrain-'+number+'.png' ||
+        file !== 'assets/wardrobe-archive/terrain-actions-'+number+'.png' ||
+        typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === row.sha256 ||
+        ![width,height].every(n=>Number.isSafeInteger(n) && n>0) ||
+        !Number.isFinite(standingHeight) || standingHeight<=0 || standingHeight>height ||
+        !cells || Object.keys(cells).length !== terrainActions.length) return;
+    const actions = {}, bounds = [];
+    for (const action of terrainActions) {
+      if (!Object.hasOwn(cells,action) || !cells[action]) return;
+      const {x,y,w,h,pivot} = cells[action];
+      if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
+          x+w>width || y+h>height || !Array.isArray(pivot) || pivot.length!==2 ||
+          ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
+          bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
+      bounds.push({left:x,top:y,right:x+w,bottom:y+h});
+      actions[action] = {fps:0,loop:false,frames:[frameFor({file,sha256,x,y,w,h,pivot})]};
+    }
+    // Commit only a complete sheet. Broken metadata keeps the approved rest pose.
+    Object.assign(sprite.actions,actions);
+    sprite.coverage = 'action-frames';
+    sprite.sourceFrameHeights = {[row.file]:sprite.baseFrameHeight, [file]:standingHeight};
+    sprite.archiveActionFrame = actions.attack.frames[0];
+    // Paz's specials recover, observe or move. None of them deals damage.
+    const paz = row.uid === 'archive__paz';
+    sprite.actionMap = {
+      light:'attack', heavy:'attack', low:'crouch', throw:'attack',
+      special:paz?'guard':'attack', specialDown:paz?'crouch':'attack',
+      specialForward:paz?'walk':'attack', specialBack:'walk',
+      super:paz?'guard':'attack', utility:'guard'
+    };
+    sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
+  }
   function build(row, choice = id) {
     const {uid} = row;
     const base = root.CQC_COMBAT_SPRITES?.getEntry(uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid];
@@ -89,11 +135,12 @@
       sprite.oppositeActions = idle(left);
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
+    addTerrainActions(sprite,row,choice);
     if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
     if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';
     return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label:row.label || (survival?'Dité':'Zombie'), sprite,
-      provenance: {kind: 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
+      provenance: {kind: sprite.archiveActionFrame ? 'archived-action-costume' : 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
         originalDesign: row.origin !== 'official', canonicalAppearanceAttested: false, mirrored: !left}});
   }
   // Keep static poses independent from the original multi-action wardrobe.
@@ -152,5 +199,13 @@
     if (!options.has(uid)) options.set(uid, build(pages.get(uid)));
     return options.get(uid);
   }
-  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), optionsFor, optionFor});
+  // A reader can ask for a Versus move slot or a pose without loading images.
+  function frameForAction(uid,choice,action='idle',face=1) {
+    const sprite = optionFor(uid,choice)?.sprite;
+    if (!sprite || typeof action !== 'string' || (face!==1 && face!==-1)) return null;
+    const poses = face!==sprite.facing && sprite.oppositeActions || sprite.actions;
+    const key = Object.hasOwn(sprite.actionMap,action) ? sprite.actionMap[action] : action;
+    return (Object.hasOwn(poses,key) ? poses[key] : poses.idle).frames[0];
+  }
+  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), optionsFor, optionFor, frameForAction});
 })(globalThis);

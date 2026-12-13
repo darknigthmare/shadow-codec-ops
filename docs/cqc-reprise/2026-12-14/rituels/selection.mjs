@@ -1,0 +1,142 @@
+// TMPDIR=/dev/shm node docs/cqc-reprise/2026-12-14/rituels/selection.mjs
+import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
+import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
+
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const meryl='core__meryl_mgs1',olga='core__olga_ninja',delta='archive__naked_delta';
+let browser;
+try{
+  browser=await chromium.launch({
+    executablePath:process.env.CQC_BROWSER_PATH||process.env.CHROMIUM_PATH||
+      (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
+    args:['--disable-component-update','--disable-gpu','--disk-cache-size=1000000']
+  });
+  const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(90000);
+  await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_RITUELS_MATCH&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+
+  const settle=()=>page.waitForFunction(()=>[1,2].every(side=>document.getElementById('p'+side+'Portrait').dataset.artState==='ready')&&
+    !document.querySelector('.cqc-transition,.cqc-selection-cue'));
+  const show=(a,b)=>page.evaluate(([a,b])=>{
+    window.__CQC055Versus.select(a,b);
+    return [...document.querySelectorAll('.cqc-transition,.cqc-selection-cue')].map(n=>[n.dataset.player,n.dataset.kind||'outgoing']);
+  },[a,b]);
+  const inspect=()=>page.evaluate(()=>window.selectionProbe);
+  const reset=()=>page.evaluate(()=>{window.selectionProbe={poses:[],cues:[],last:{}}});
+  await show(meryl,olga);
+  await settle();
+  await reset();
+  await page.evaluate(()=>{
+    // Observe the public renderer and real DOM. Never replace the frames or
+    // the readiness signal, which are the very things under test.
+    const api=window.CQC_COMBAT_SPRITES,draw=api.drawFitted;
+    api.drawFitted=function(c,f,box,face,pose){
+      const drawn=draw.apply(this,arguments);
+      if(!drawn)return drawn;
+      const layer=c.canvas;
+      if(/^p[12]Portrait$/.test(layer.id))selectionProbe.last[layer.id]=[f.uid,face,f.costume||'original'];
+      if(layer.classList.contains('cqc-entree')){
+        const entry=api.getEntry(f.uid,f),actions=entry.facing===face?entry.actions:entry.oppositeActions||entry.actions;
+        const frame=api.selectFrame({...entry,actions},pose).frame,rest=actions.idle.frames[0];
+        const geometry=api.previewGeometry(f,box,face);
+        const main=document.getElementById('p'+layer.dataset.player+'Portrait');
+        const {width,height}=main;
+        const original=api.previewGeometry(f,{x:0,y:0,width,height,padding:Math.min(width,height)*.055},face);
+        selectionProbe.poses.push({id:f.uid,side:layer.dataset.player,face,
+          independent:frame.file!==rest.file||frame.rect.join()!==rest.rect.join(),
+          eligible:CQC_RITUELS_MATCH.eligible(f,face),
+          stable:width===layer.width&&height===layer.height&&geometry.scale===original.scale&&geometry.floor===original.floor&&geometry.x===original.x});
+      }
+      return drawn;
+    };
+    new MutationObserver(records=>{
+      for(const r of records)for(const n of r.addedNodes)if(n.classList?.contains('cqc-selection-cue')){
+        selectionProbe.cues.push([n.dataset.player,n.dataset.kind]);
+      }
+    }).observe(document.getElementById('selectScreen'),{childList:true,subtree:true});
+  });
+
+  const swap=await show(olga,meryl);
+  for(const side of ['1','2'])for(const kind of ['release','select','outgoing'])assert(swap.some(([id,k])=>id===side&&k===kind),side+' · '+kind);
+  await settle();
+  const swapped=await inspect();
+  assert(swapped.poses.some(p=>p.side==='1'&&p.id===olga&&p.face===1));
+  assert(swapped.poses.some(p=>p.side==='2'&&p.id===meryl&&p.face===-1));
+  assert(swapped.poses.every(p=>p.independent&&p.eligible&&p.stable));
+  assert.deepEqual(await show(olga,meryl),[],'An unchanged selection must stay still.');
+
+  // One zoom must never change the other side's size or orientation.
+  await page.click('.portraitZoom[aria-controls="p1Portrait"]');
+  await reset();
+  const change=await show(meryl,meryl);
+  assert(change.length&&change.every(([side])=>side==='1'));
+  await settle();
+  assert.equal(await page.getAttribute('#p1Portrait','data-zoom'),'true');
+  assert.notEqual(await page.getAttribute('#p2Portrait','data-zoom'),'true');
+  assert((await inspect()).poses.every(p=>p.stable&&p.side==='1'&&p.face===1));
+  await page.click('.portraitZoom[aria-controls="p1Portrait"]');
+
+  // Hold a real, previously unrequested sheet and switch away before decode.
+  const pending='archive__raiden_vr';
+  const sheet=await page.evaluate(uid=>CQC_COMBAT_SPRITES.getEntry(uid).actions.idle.frames[0].file,pending);
+  let unblock;
+  const gate=new Promise(r=>{unblock=r});
+  await page.route('**/'+sheet,async route=>{await gate;await route.continue()});
+  try{
+    const outgoing=await show(pending,meryl);
+    assert(outgoing.some(([side,kind])=>side==='1'&&kind==='outgoing'));
+    assert.equal(await page.getAttribute('#p1Portrait','data-art-state'),'loading');
+    assert(await page.locator('.cqc-depart[data-player="1"]').isVisible());
+    await show(olga,meryl);
+  }finally{unblock()}
+  assert(await page.evaluate(uid=>CQC_COMBAT_SPRITES.whenReady(uid,{action:'idle',face:1}),pending));
+  await settle();
+  assert.equal((await inspect()).last.p1Portrait[0],olga,'A stale decoder replaced a newer choice.');
+
+  // A pose-only costume receives frame feedback, never borrowed movements.
+  await show(delta,meryl);
+  await settle();
+  await reset();
+  await page.click('.cqc-wardrobe-slot-pass19:has(#costume-p1-pass17) .cqc-wardrobe-button');
+  const costume='official--one-eyed-crocodile-cap-archives';
+  await page.click('dialog[open] button[data-costume="'+costume+'"]');
+  await page.click('dialog[open] .cqc-wardrobe-action:last-child');
+  await page.waitForFunction(({delta,costume})=>CQC_COSTUMES_PASS17.chosen(0,delta)===costume,{delta,costume});
+  await settle();
+  const dressed=await inspect();
+  assert.deepEqual(dressed.last.p1Portrait,[delta,1,costume]);
+  assert(dressed.cues.some(([side,kind])=>side==='1'&&kind==='costume'));
+  assert.deepEqual(dressed.poses,[]);
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.deepEqual(await show(meryl,olga),[]);
+  await settle();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(()=>localStorage.setItem('cqc-v044-profile',JSON.stringify({settings:{motion:false}})));
+  assert.deepEqual(await show(olga,meryl),[]);
+  await page.evaluate(()=>localStorage.removeItem('cqc-v044-profile'));
+  await show(meryl,olga);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await settle();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await page.click('#mobileP2');
+  await reset();
+  await page.click('#roster [data-uid="'+meryl+'"]');
+  await settle();
+  const mobile=await inspect();
+  assert(mobile.cues.some(([side,kind])=>side==='2'&&kind==='release'));
+  assert(mobile.cues.some(([side,kind])=>side==='2'&&kind==='select'));
+  assert(!mobile.cues.some(([side])=>side==='1'));
+  assert.deepEqual(mobile.poses,[]);
+  assert.deepEqual(errors,[]);
+  console.log('Versus · deux orientations, poses natives, désélection, zoom, chargement tardif, tenue fixe, mouvements réduits et mobile validés.');
+}finally{
+  await browser?.close();
+  server.close();
+}

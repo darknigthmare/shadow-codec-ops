@@ -20,7 +20,9 @@ const series={
   npc53__mosquito_tpp:'ecusson',
   completion44__msf_soldier_44:'dojo',
   roster51__volgin_delta:'maquette',
-  archive__naked_delta:'coutures'
+  archive__naked_delta:'coutures',
+  archive__paz:'mesure',
+  archive__raiden_vr:'secondes'
 };
 const errors=[];
 let browser;
@@ -31,6 +33,11 @@ try{
   page.on('pageerror',err=>errors.push(err.message));
   page.on('response',response=>{if(response.status()>=400)errors.push(response.url());});
   await page.goto(url);await page.waitForFunction(()=>window.CQC56);
+  const coverage=await page.evaluate(()=>{
+    const {authored,fullyPaintedStories,fullScenePaintings,composedScenes}=CQC56.data.counts;
+    return {authored,fullyPaintedStories,fullScenePaintings,composedStories:authored-fullyPaintedStories,composedScenes};
+  });
+  assert.deepEqual(coverage,{authored:354,fullyPaintedStories:95,fullScenePaintings:570,composedStories:259,composedScenes:1554});
   const gallery=()=>page.click('#galleryBtn');
   const painted='canvas[data-art-state="ready"]';
   const viewer='.art-viewer '+painted;
@@ -235,7 +242,7 @@ try{
   assert.equal(results.towers,1);
   assert.equal(results.archives,1);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({gallery:size,initialCovers:loaded,locations:148,galleryOnly:Object.values(galleryOnly),storyPages:Object.keys(series).length*6,viewportWidths:[320,390,768,1280],...results,errors}));
+  console.log(JSON.stringify({gallery:size,initialCovers:loaded,locations:148,galleryOnly:Object.values(galleryOnly),storyPages:Object.keys(series).length*6,viewportWidths:[320,390,768,1280],...coverage,...results,errors}));
 }finally{
   await browser?.close();
   server.close();

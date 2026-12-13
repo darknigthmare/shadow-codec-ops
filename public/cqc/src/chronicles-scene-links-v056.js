@@ -162,6 +162,16 @@
   // Each painting tells one particular moment in the story. Never assign these
   // to another character based on place names shared between campaigns.
   const paintedStories = {
+    archive__raiden_vr: {key:'secondes', files:[
+      'assets/chroniques-secondes/01.png', 'assets/chroniques-secondes/02.png',
+      'assets/chroniques-secondes/03.png', 'assets/chroniques-secondes/04.png',
+      'assets/chroniques-secondes/05.png', 'assets/chroniques-secondes/06.png'
+    ]},
+    archive__paz: {key:'mesure', files:[
+      'assets/chroniques-mesure/01.png', 'assets/chroniques-mesure/02.png',
+      'assets/chroniques-mesure/03.png', 'assets/chroniques-mesure/04.png',
+      'assets/chroniques-mesure/05.png', 'assets/chroniques-mesure/06.png'
+    ]},
     archive__naked_delta: {key:'coutures', files:[
       'assets/chroniques-coutures/01.png', 'assets/chroniques-coutures/02.png',
       'assets/chroniques-coutures/03.png', 'assets/chroniques-coutures/04.png',

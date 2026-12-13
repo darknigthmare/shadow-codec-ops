@@ -64,6 +64,7 @@ function instrument({batch,smoke,detailed,expected,retained}) {
     byKey.set(key(r), r);
     files.add(r.file);
     if (r.left) files.add(r.left.file);
+    if (r.sheet) files.add(r.sheet.file);
   }
   const order = [...byKey.values()].sort((a,b) => a.file.localeCompare(b.file) || key(a).localeCompare(key(b))).map(key);
   const ui = CQC_NATIVE_WARDROBE_UI.createSource(), choices = CQC_COSTUMES_PASS17, sprites = CQC_COMBAT_SPRITES;
@@ -259,7 +260,17 @@ function instrument({batch,smoke,detailed,expected,retained}) {
     for (const [slot,player] of [state.a,state.b].entries()) {
       const row = pair[slot];
       if (player.f.uid!==row.uid || player.f.costume!==row.id || player.face!==(slot?-1:1)) throw Error('Actor ' + key(row));
-      const shot = stamp(field,row,slot);
+      // Match intros can use a guard or crouch tile from the selected
+      // terrain outfit. Still require the exact frame, file and orientation.
+      let cell=row;
+      if(row.sheet && state.phase==='intro'){
+        const ritual=window.CQC_RITUELS_MATCH, cue=ritual.stageCue(state,player);
+        const pose=ritual.pose(player.f,player.face,cue.type,cue.age);
+        if(!pose)throw Error('Missing terrain intro '+key(row));
+        const action=pose.crouch?'crouch':pose.guard?'guard':'idle';
+        if(action!=='idle')cell={...row.sheet.cells[action],file:row.sheet.file};
+      }
+      const shot = stamp(field,cell,slot);
       if (!shot) throw Error('Match source ' + key(row) + ' J' + (slot+1) + ' ' + JSON.stringify(seen.get(field)));
       const [x,y,x1,y1] = shot.bounds;
       if (!(x1>x && y1>y && x1>0 && y1>0 && x<field.width && y<field.height)) throw Error('Invisible ' + key(row));

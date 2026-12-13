@@ -1,0 +1,40 @@
+/* Selection feedback paints the frame. The fighter and the zoom stay on
+   their existing, independently sized portrait surfaces. */
+#selectScreen .portrait :is(.slot-tag,.portraitZoom,.portrait-status-pass10){z-index:4}
+#selectScreen .portrait .cqc-transition{
+ position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
+ pointer-events:none;
+}
+#selectScreen .portrait .cqc-depart{z-index:2}
+#selectScreen .portrait:has(.cqc-depart) .portrait-status-pass10{opacity:0}
+#selectScreen .cqc-selection-cue{
+ --ink:#efcf82;--line:14px;
+ position:absolute;inset:3px;z-index:3;pointer-events:none;
+ border:1px solid var(--ink);
+ box-shadow:inset 0 0 20px -5px var(--ink);
+ background:
+  linear-gradient(var(--ink) 0 0) left top/var(--line) 2px,
+  linear-gradient(var(--ink) 0 0) left top/2px var(--line),
+  linear-gradient(var(--ink) 0 0) right bottom/var(--line) 2px,
+  linear-gradient(var(--ink) 0 0) right bottom/2px var(--line);
+ background-repeat:no-repeat;
+}
+#selectScreen .cqc-selection-cue[data-player="2"]{--ink:#80e1d9}
+#selectScreen .portrait .cqc-selection-cue{--line:27px;inset:5px}
+#selectScreen .cqc-selection-cue[data-kind="costume"]{border-style:dashed}
+#selectScreen .cqc-selection-cue::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 0 86%,color-mix(in srgb,var(--ink) 18%,transparent) 96%,var(--ink) 100%);
+ background-repeat:no-repeat;background-size:40% 100%;
+ animation:cqc-scan 320ms cubic-bezier(.27,.6,.31,1) both;
+}
+#selectScreen .cqc-selection-cue[data-player="2"]::after{
+ background-image:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--ink) 18%,transparent) 4%,transparent 14% 100%);
+ animation-direction:reverse;
+}
+#selectScreen .cqc-selection-cue[data-kind="release"]::after{display:none}
+@keyframes cqc-scan{from{background-position:-67% 0}to{background-position:168% 0}}
+@media(prefers-reduced-motion:reduce){
+ #selectScreen :is(.cqc-transition,.cqc-selection-cue){display:none!important}
+ #selectScreen .cqc-selection-cue::after{animation:none}
+}

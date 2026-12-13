@@ -29,10 +29,12 @@ const series={
   npc53__mosquito_tpp:'ecusson',
   completion44__msf_soldier_44:'dojo',
   roster51__volgin_delta:'maquette',
-  archive__naked_delta:'coutures'
+  archive__naked_delta:'coutures',
+  archive__paz:'mesure',
+  archive__raiden_vr:'secondes'
 };
 const seriesCounts=Object.fromEntries(Object.values(series).map(name=>[name,0]));
-const newPaintings=new Set(), complete=new Set();
+const newPaintings=new Set(), complete=new Set(), composed=new Set();
 const newSets=new Set(),changedStories=new Set();
 const final=cells();
 for (const story of Object.values(data.stories)) {
@@ -40,7 +42,7 @@ for (const story of Object.values(data.stories)) {
   const folder=series[story.uid];
   const plain=JSON.parse(JSON.stringify(story));
   for (const phase of ['intro','outro']) {
-    if(folder)assert.equal(plain[phase].length,3,story.uid+' '+phase);
+    assert.equal(plain[phase].length,3,story.uid+' '+phase);
     for (const [i,card] of plain[phase].entries()){
       const previous=prior[phase][i].visual;
       const {set,tile}=card.visual;
@@ -71,6 +73,7 @@ for (const story of Object.values(data.stories)) {
       }else{
         assert.ok(!plate.fullScene && !card.visual.fullScene);
         compositions++;
+        composed.add(story.uid);
         if(set!==previous.set||tile!==previous.tile){
           assert.equal(card.visual.environment,plate.cells[tile]);
           remapped++;
@@ -93,23 +96,26 @@ for(const [uid,folder] of Object.entries(series)){
   assert.equal(seriesCounts[folder],6,uid+' expected six scenes');
 }
 assert.equal(newPaintings.size,6*Object.keys(series).length,'no duplicate PNG across the illustrated stories');
-assert.equal(complete.size,93);
+assert.equal(complete.size,95);
+assert.equal(composed.size,259);
+assert.equal(complete.size+composed.size,data.counts.stories,'no partly illustrated stories');
 const totalArt=art+newPaintings.size;
+assert.equal(totalArt,570);
 assert.equal(data.counts.fullScenePaintings,totalArt);
 assert.equal(data.counts.fullSceneUses,totalArt);
 assert.equal(data.counts.fullyPaintedStories,complete.size);
 assert.equal(data.counts.partiallyPaintedStories,0);
-assert.equal(compositions,1566);
+assert.equal(compositions,1554);
 assert.equal(data.counts.composedScenes,compositions);
 assert.equal(totalArt+compositions,2124);
 assert.equal(data.counts.usedArtCells,final.size);
 assert.equal(data.counts.paintedEnvironments,148);
-assert.equal(data.counts.availableArtCells,706);
+assert.equal(data.counts.availableArtCells,718);
 assert.equal(newSets.size,18);
-assert.equal(remapped,341);
-assert.equal(changedStories.size,140);
-assert.equal(premieres,161);
-assert.equal(final.size,702);
+assert.equal(remapped,334);
+assert.equal(changedStories.size,138);
+assert.equal(premieres,157);
+assert.equal(final.size,714);
 const galleryOnly=Object.entries(plates).flatMap(([set,plate])=>plate.cells.map((_,tile)=>set+':'+tile))
   .filter(cell=>!final.has(cell)).sort();
 assert.deepEqual(galleryOnly,['endings-desert58:3','endings-sea58:4','endings-war58:3','sea:4']);
@@ -124,5 +130,5 @@ assert.ok(reused.length>=15);
 assert.deepEqual([...data.stories.core__vamp_mgs4.intro,...data.stories.core__vamp_mgs4.outro].map(c=>c.visual.set),
   ['bassin1','bassin2','bassin3','bassin4','bassin5','bassin6']);
 console.log(JSON.stringify({authoredStories:data.counts.stories,art:totalArt,historicalPaintings:art,
-  seriesCounts,fullyPainted:complete.size,compositions,remapped,storiesRevised:changedStories.size,
+  seriesCounts,fullyPainted:complete.size,composedStories:composed.size,compositions,remapped,storiesRevised:changedStories.size,
   newEnvironments:newSets.size,panelsWithNewEnvironments:premieres,reusedExistingCells:reused.length,usedCells:final.size,galleryOnly}));

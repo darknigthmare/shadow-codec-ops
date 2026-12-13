@@ -1,0 +1,137 @@
+/* Read only the real Versus roster. No game hooks or catalogue replacements. */
+import assert from 'node:assert/strict';
+import { readFile, writeFile, rename } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium, server } from '../../2026-12-12/scale/archive/local-browser.mjs';
+
+const [cache,mode]=process.argv.slice(2);
+assert.ok(['direct','differe','archives'].includes(mode));
+const remote='https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/';
+const pins=JSON.parse(await readFile(new URL('../../2026-12-12/field/archive/sources.json',import.meta.url)));
+const files=new Map(pins.filter(([engine])=>engine==='versus').map(([,,,url,sha])=>[remote+url,sha]));
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
+    headless:true,args:['--disable-gpu','--disk-cache-size=1000000']});
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.on('console',e=>{if(e.text().startsWith('audit '))console.log(e.text())});
+  // All immutable external bytes still pass through the wardrobe's normal SHA-256 checks.
+  await page.route('https://**/*',async route=>{
+    const url=route.request().url(),digest=files.get(url);
+    if(!digest||!/^[a-f0-9]{64}$/.test(digest))return route.abort();
+    await route.fulfill({path:path.join(cache,digest),
+      headers:{'Access-Control-Allow-Origin':'*'},
+      contentType:url.endsWith('.png')?'image/png':'application/json'});
+  });
+  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:90000});
+  await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
+    window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:90000});
+  const result=await page.evaluate(async mode=>{
+    const fighters=window.__CQC055Versus.fighters,choices=CQC_COSTUMES_PASS17;
+    const ui=CQC_NATIVE_WARDROBE_UI.createSource(),lib=CQC_NATIVE_WARDROBE,S=CQC_COMBAT_SPRITES;
+    const machine=CQC_PASS18_MACHINES,ritual=CQC_RITUELS_MATCH;
+    const rows=[],all=[],errors=[],frames=[],ids=new Map();
+    const frameID=f=>{
+      const key=JSON.stringify([f.file,f.rect,f.clipPolygon]);
+      if(!ids.has(key)){
+        ids.set(key,frames.length);
+        frames.push([f.file,f.sha256||null,f.rect,f.clipPolygon||null]);
+      }
+      return ids.get(key);
+    };
+    function sample(entry,f,face){
+      const opposite=face!==entry.facing&&entry.oppositeActions;
+      if(!opposite&&face!==entry.facing&&!entry.mirror)return null;
+      const e=opposite?{...entry,actions:opposite}:entry;
+      const unique=list=>[...new Set(list)];
+      const actions=Object.fromEntries(Object.entries(e.actions).map(([key,clip])=>[key,unique(clip.frames.map(frameID))]));
+      const groups={},moves={},cues={};
+      const choose=pose=>{
+        if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
+        return frameID(S.selectFrame(e,pose).frame);
+      };
+      for(const [name,def] of Object.entries(f.combat.moves)){
+        const tiles=new Set();
+        // A stationary, uninterrupted attack. t=0 and the terminal tick never render.
+        for(let t=1;t<def.startup+def.active+def.recovery;t++){
+          const active=t>=def.startup&&t<def.startup+def.active,windup=t<def.startup;
+          const pose={animationActive:true,moveSlot:name,moveKind:def.kind,moveTag:def.tag,attackTime:t/60,
+            attack:active||(windup&&t>def.startup*.6),walk:def.kind==='mobility',crouch:!!def.lowProfile,
+            guard:def.kind==='parry',attackPhase:windup?'startup':active?'active':'recovery',
+            phaseProgress:windup?t/def.startup:active?(t-def.startup)/def.active:(t-def.startup-def.active)/def.recovery};
+          tiles.add(choose(pose));
+        }
+        moves[name]=[...tiles];
+      }
+      const eligible=ritual.eligible(f,face);
+      if(eligible){
+        for(const [type,duration] of Object.entries({intro:100,victoire:90,defaite:90,ko:90,nul:90,
+            provocation:ritual.tauntFrames,resultat:101,repos:101,auSol:101})){
+          const tiles=new Set(),names=[];
+          for(let age=0;age<duration;age++){
+            const pose=ritual.pose(f,face,type,age);
+            if(!pose)continue;
+            const action=S.actionName(pose,e);
+            if(action!==names.at(-1))names.push(action);
+            tiles.add(choose(pose));
+          }
+          groups[type]=names;
+          cues[type]=[...tiles];
+        }
+      }
+      return {actions,moves,cues,groups,eligible};
+    }
+    // Freeze the list before lazy publication changes the private controls.
+    const pending=[];
+    for(const f of fighters){
+      const uid=f.uid;
+      const menu=choices.optionsFor(uid),dialog=ui.availableFor(uid);
+      const items=new Map([...menu,...dialog].map(o=>[o.id,o]));
+      if(!items.has('original'))throw Error('Original absent '+uid);
+      for(const [id,o] of items){
+        const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(f,0,id);
+        if((actor.costume||'original')!==id||actor.uid!==uid)throw Error('Contrôle incohérent '+uid+' '+id);
+        const type=lib.known(uid,id)?'differe':CQC_ZOMBIE_ARCHIVE.optionFor(uid,id)?'archives':'direct';
+        all.push([uid,id,type]);
+        if(mode===type)pending.push({actor,o,type});
+      }
+    }
+    for(const {actor:f,o,type} of pending){
+      const {uid,ep,name}=f,{id,label}=o;
+      const record={uid,id,name,ep,label,type};
+      try{
+        if(type==='differe')await lib.ensure(uid,id,{publish:true});
+        const entry=S.getEntry(uid,{costume:id});
+        record.composite=machine.hasComposite(f);
+        if(entry){
+          if(entry.uid!==uid)throw Error('Incorrect UID');
+          record.archive=entry.review?.status==='archive';
+          record.source=entry.facing;
+          record.mirror=entry.mirror===true&&!entry.oppositeActions;
+          record.parts=!!entry.costumeParts;
+          record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
+          record.dirs=[1,-1].map(face=>sample(entry,f,face));
+        }else if(record.composite){
+          record.rig=await machine.whenReadyComposite(uid);
+          if(!record.rig)throw Error('Machine indisponible');
+        }else throw Error('Sans entrée de rendu');
+      }catch(e){errors.push({uid,id,message:e.message});}
+      rows.push(record);
+      if(mode==='differe'&&rows.length%20===0)console.log('audit '+rows.length+'/'+pending.length+' erreurs '+errors.length);
+    }
+    return JSON.stringify({all,rows,frames,errors});
+  },mode);
+  const data=JSON.parse(result);
+  assert.deepEqual(errors,[]);
+  const target=path.join(cache,mode+'.json');
+  await writeFile(target+'.tmp',result);
+  await rename(target+'.tmp',target);
+  console.log(mode,data.rows.length,'options',data.frames.length,'cellules',data.errors.slice(0,8));
+  assert.equal(data.errors.length,0);
+}finally{
+  await browser?.close();
+  server.close();
+}

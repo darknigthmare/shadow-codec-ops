@@ -348,6 +348,8 @@
     // retain their own page even for requests referring to another action.
     if (entry.review?.status === 'archive') {
       const front = entry.actions.idle.frames, back = entry.oppositeActions?.idle.frames;
+      // Explicit idle requests are portrait-only. A match also needs the action sheet.
+      if (entry.archiveActionFrame && options.action !== 'idle') return [...front, entry.archiveActionFrame];
       if (!back) return front;
       if (!options.action) return [...front, ...back];
       return options.face === -1 ? back : front;

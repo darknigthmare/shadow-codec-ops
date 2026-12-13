@@ -20,7 +20,7 @@ function measure() {
     return [b.x, b.y, b.width, b.height].map(Math.round);
   };
   const fight = box(document.querySelector('#game'));
-  const controls = [...document.querySelectorAll('#pauseBtn, #touch45 button, #teamHudP74:not([hidden]) button')];
+  const controls = [...document.querySelectorAll('#pauseBtn, #tauntBtn, #touch45 button, #teamHudP74:not([hidden]) button')];
   const failures = [];
   for (const control of controls) {
     const [x,y,w,h] = box(control);
@@ -76,7 +76,7 @@ try {
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
         const layout = await page.evaluate(measure);
         layouts.push(layout);
-        assert.equal(layout.controls, team ? 17 : 13);
+        assert.equal(layout.controls, team ? 18 : 14);
         assert.ok(layout.fight[2] >= 350 && layout.fight[3] >= 190);
         assert.deepEqual(layout.failures, [], JSON.stringify(layout));
         if (width === 844 || width === 390) await page.screenshot({
