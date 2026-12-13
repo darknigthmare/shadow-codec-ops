@@ -17,7 +17,7 @@
       if (!/^assets\/combat-costumes-pass4[78]\/core__[a-z0-9_]+\/zombie\/[a-zA-Z0-9_-]+\.png$/.test(row.file) ||
           row.file.split('/')[2] !== pairUID) return false;
     } else if (wardrobe) {
-      if (!/^assets\/wardrobe-archive\/(oc|of|atelier|gala)-[0-9]{3}\.png$/.test(row.file) ||
+      if (!/^assets\/wardrobe-archive\/(oc|of|atelier|gala|complement)-[0-9]{3}\.png$/.test(row.file) ||
           !/^[0-9a-f]{64}$/.test(row.sha256)) return false;
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
@@ -106,12 +106,15 @@
   const wardrobe = new Map();
   const reserved = new Set((root.CQC_NATIVE_WARDROBE_INDEX?.entries || []).map(r=>r.uid+':'+r.id));
   const families = new Set(['cyborg','furry','metalgear','retro','survive','tuxedo']);
-  for (const row of root.CQC_WARDROBE_PAGES || []) {
+  for (const row of [...(root.CQC_WARDROBE_PAGES || []), ...(root.CQC_COMPLEMENT_PAGES || [])]) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,false,true) ||
         !row.label || row.left || (row.scale !== undefined && !(row.scale>0 && row.scale<=1))) continue;
     const {uid,id:choice,family,origin} = row;
     const official = origin==='official' && family==='canonical' && /^official--[a-z0-9-]+$/.test(choice);
-    const custom = origin==='invented' && families.has(family) &&
+    // An extra roster member may have no entry in the historical zombie archive.
+    const extraZombie = uid==='archive__xof_hospital_1984' && family==='zombie' && choice==='oc-zombie-atelier' &&
+      !existing.has(uid) && !pages.has(uid) && row.file.startsWith('assets/wardrobe-archive/complement-');
+    const custom = origin==='invented' && (families.has(family) || extraZombie) &&
       (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier');
     if ((!official && !custom) || reserved.has(uid+':'+choice) ||
         root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) continue;

@@ -143,6 +143,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass18-incarnation-scale.js"></script>
 <script src="../src/cqc-pass19-costume-parts.js"></script>
 <script src="../src/cqc-pass19-pixel-style.js"></script>
+<script src="../src/cqc-xof-1984.js"></script>
 <script src="../src/cqc-sprite-renderer.js"></script>
 <script src="../src/cqc-pass35-bladewolf-articulation.js"></script>
 <script src="../src/cqc-pass35-pw-box-articulation.js"></script>
@@ -222,6 +223,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-zombie-pages.js"></script>
 <script src="../src/cqc-dite-pages.js"></script>
 <script src="../src/cqc-wardrobe-pages.js"></script>
+<script src="../src/cqc-complement-pages.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -551,6 +553,7 @@ window.CQC_PASS10_COMBAT_FIDELITY.apply(FIGHTERS);
 window.CQC_PASS19_ROSTER_NATIVE.install(FIGHTERS);
  window.CQC_PASS20_ROSTER_NATIVE.install(FIGHTERS);window.CQC_PASS28_HAMMERHEAD_ACTIONS.applyRoster(FIGHTERS);window.CQC_PASS28_HAMMERHEAD_ACTIONS.installAim();
  window.CQC_PASS20_MECHANICAL_COSTUMES.install();
+window.CQC_XOF_1984?.install(FIGHTERS);
 window.CQC_PASS19_NEW_EFFECTS.registerFighters(FIGHTERS);
 window.CQC_PASS18_ROSTER_PRESENTATION?.apply(FIGHTERS);
 const filters=window.CQC_SELECTION_DOSSIERS.dossiers.filter(d=>d.id!=='ORIGINAL').map(d=>d.id);
@@ -819,7 +822,8 @@ function resetDojo(){if(!state||!dojo.on)return;resetRound();state.phase='fight'
 function drawDojo(c){if(!dojo.on)return;c.save();c.fillStyle='#06120ee3';c.fillRect(24,133,301,134);c.strokeStyle='#788c72';c.strokeRect(24,133,301,134);c.textAlign='left';c.font='800 11px ui-monospace';c.fillStyle='#e3d397';c.fillText('DOJO · '+({'idle':'IMMOBILE','guard':'GARDE','after':'GARDE APRÈS IMPACT','cpu':'CPU'}[dojo.dummy]),38,155);c.fillStyle='#c9d5c1';c.fillText('DERNIER  '+dojo.lastDamage.toFixed(0)+'     CUMUL  '+dojo.total.toFixed(0),38,178);let m=dojo.lastMove;c.fillText(m?m.name.toUpperCase()+'  '+m.startup+' / '+m.active+' / '+m.recovery+' IMAGES':'DÉMARRAGE / ACTIVES / RÉCUPÉRATION',38,201);c.fillStyle='#9cbda8';c.fillText(dojo.history.slice(-8).map(x=>x.label).join('  '),38,226);c.fillText('N : RESET  ·  JAUGE LIBRE  ·  TEMPS ∞',38,249);
  if(dojo.boxes){const {zoom,cam}=combatCameraPass19(state);for(const p of [state.a,state.b]){const r=hurtbox(p);c.strokeStyle='#89dfc2';c.lineWidth=2;c.strokeRect(640+(r.x-640-cam)*zoom,568+(r.y-568)*zoom,r.w*zoom,r.h*zoom);const a=hitbox(p);if(a){c.fillStyle='#f19b6866';c.fillRect(640+(a.x-640-cam)*zoom,568+(a.y-568)*zoom,a.w*zoom,a.h*zoom);}}}c.restore();}
 const Combat=window.CQCCombat048Pass8||window.CQCCombat046||window.CQCCombat045;window.CQC_PASS7_COMBAT_FIDELITY?.attachEngine(Combat);window.CQC_PASS19_VERSUS_SPATIAL?.registerRenderer('pass19-world-camera-v1');let lastMatchNotified=false,trial45=null;
-const FIN46=window.CQC_FINISHERS_053;window.CQC_PASS19_ROSTER_NATIVE.finishers(FIN46,FIGHTERS);window.CQC_CANONICAL_COMBAT_REPRISE?.applyFinishers(FIN46);window.CQC_PASS6_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS7_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS8_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS9_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS10_COMBAT_FIDELITY.applyFinishers(FIN46,FIGHTERS);let finishSettings46={mode:'stylized',window:300,captions:true};let finishProgress46={done:{},history:[]};try{finishSettings46={...finishSettings46,...JSON.parse(localStorage.getItem('cqc-v046-finisher-settings')||'{}')};finishProgress46={...finishProgress46,...JSON.parse(localStorage.getItem('cqc-v046-finishers')||'{}')}}catch{}let finishWindow46=null,finishScene46=null,finishOpen46=false,finishWho46=0,finishPaused46=false,finishLast46=0;
+const FIN46=window.CQC_FINISHERS_053;window.CQC_PASS19_ROSTER_NATIVE.finishers(FIN46,FIGHTERS);window.CQC_CANONICAL_COMBAT_REPRISE?.applyFinishers(FIN46);window.CQC_PASS6_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS7_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS8_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS9_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS10_COMBAT_FIDELITY.applyFinishers(FIN46,FIGHTERS);
+window.CQC_XOF_1984?.finishers(FIN46,FIGHTERS);let finishSettings46={mode:'stylized',window:300,captions:true};let finishProgress46={done:{},history:[]};try{finishSettings46={...finishSettings46,...JSON.parse(localStorage.getItem('cqc-v046-finisher-settings')||'{}')};finishProgress46={...finishProgress46,...JSON.parse(localStorage.getItem('cqc-v046-finishers')||'{}')}}catch{}let finishWindow46=null,finishScene46=null,finishOpen46=false,finishWho46=0,finishPaused46=false,finishLast46=0;
 function saveFinish46(){try{localStorage.setItem('cqc-v046-finisher-settings',JSON.stringify(finishSettings46));localStorage.setItem('cqc-v046-finishers',JSON.stringify(finishProgress46))}catch{}}
 function finishProfile46(actor){return FIN46.profiles[actor?.f?.uid]||null}
 function beginFinishWindow46(w){if(dojo.on||finishSettings46.mode==='off'||!w)return false;const p=finishProfile46(w);if(!p)return false;finishWindow46={winner:w.slot,loser:w.slot?0:1,t:0,max:Number(finishSettings46.window)||300,profile:p};$('#finishPromptText46').textContent=`${fighterLabelPass18(w.f)} peut choisir une conclusion. O / Y sans direction, bas, avant ou arrière.`;$('#finishOptions46').innerHTML=p.finishers.map((f,i)=>`<button class="finish-option46" data-fin="${i}"><kbd>${w.slot?f.commandP2:f.commandP1}</kbd><b>${escape45(f.name)}</b><small>${f.family.toUpperCase()} · ${f.tone.toUpperCase()}</small></button>`).join('');for(const b of $$('#finishOptions46 [data-fin]'))b.onclick=()=>startFinisher46(Number(b.dataset.fin));$('#finishPrompt46').classList.remove('hidden');$('#finishMeter46').style.width='100%';return true}

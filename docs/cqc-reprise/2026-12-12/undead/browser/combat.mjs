@@ -1,6 +1,6 @@
 /* Launch every archived fighter on both sides through the actual Versus loader. */
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium,server} from '../../scale/archive/local-browser.mjs';
 const local=path=>new URL(path,import.meta.url);
@@ -123,6 +123,8 @@ try{
   console.log('Off-canvas bounds',clipped.length,clipped.slice(0,8));
   if(process.argv.includes('--write')){
     const report={browser:browser.version(),hashes,errors,failed,missing,clipped,portraits,matches};
-    await writeFile(local('combat.json'),JSON.stringify(report)+'\n');
+    const temp=local('combat.'+process.pid+'.tmp');
+    await writeFile(temp,JSON.stringify(report)+'\n',{flag:'wx'});
+    await rename(temp,local('combat.json'));
   }
 }finally{await browser?.close();server.close();}

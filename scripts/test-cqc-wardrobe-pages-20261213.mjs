@@ -73,3 +73,69 @@ test('Archive poses cannot shadow a downloaded, preinstalled or malformed option
   sidecar.runInContext(context);
   assert.equal(context.CQC_ZOMBIE_ARCHIVE.optionsFor(uid).length,0);
 });
+
+test('Complement poses keep their edition and cannot replace a P50 original', () => {
+  const context=createContext({});
+  context.window=context;
+  source('wardrobe-pages').runInContext(context);
+  source('complement-pages').runInContext(context);
+  sidecar.runInContext(context);
+  const pending=JSON.parse(read('data/costume-archives-p50-20261210.json')).entries
+    .filter(o=>o.origin==='official' && !o.source);
+  const entries=context.CQC_COMPLEMENT_PAGES, store=context.CQC_ZOMBIE_ARCHIVE;
+  const key=r=>r.uid+':'+r.id;
+  const used=new Set(rows.map(key)), files=new Map(), art=new Set();
+  const xof='archive__xof_hospital_1984', families=new Set();
+  for (const r of entries) {
+    assert.equal(used.has(key(r)),false);
+    used.add(key(r));
+    if (r.uid===xof) {
+      assert.equal(r.origin,'invented');
+      families.add(r.family);
+    } else {
+      assert.ok(pending.some(p=>p.uid===r.uid && p.costumeId===r.id));
+      assert.equal(r.origin,'official');
+      assert.match(r.label,/Adaptation$/);
+    }
+    const option=store.optionFor(r.uid,r.id);
+    assert.ok(option);
+    assert.equal(option.provenance.sourceUID,r.uid);
+    assert.equal(option.provenance.canonicalAppearanceAttested,false);
+    assert.equal(store.optionsFor(r.uid).filter(o=>o.id===r.id).length,1);
+    const {file,x,y,w,h}=r;
+    if(!files.has(file)){
+      const bytes=read(file);
+      files.set(file,{width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),
+        digest:createHash('sha256').update(bytes).digest('hex')});
+    }
+    const page=files.get(file);
+    assert.equal(page.digest,r.sha256);
+    assert.ok(x>=4 && y>=4 && x+w+4<=page.width && y+h+4<=page.height);
+    const frame=option.sprite.actions.idle.frames[0];
+    assert.deepEqual(Array.from(frame.rect),[x,y,w,h]);
+    assert.equal(frame.file,file);
+    art.add([file,x,y,w,h].join());
+  }
+  assert.equal(entries.length,26);
+  assert.equal(art.size,26);
+  assert.deepEqual([...families].sort(),['cyborg','furry','metalgear','retro','survive','tuxedo','zombie']);
+  assert.equal(store.optionFor('completion44__xof_trooper_44','official--hospital-raid'),null);
+  for(const mode of ['core-v032','unified-versus-v055']){
+    const html=read('modules/'+mode+'.html').toString();
+    const tag='<script src="../src/cqc-complement-pages.js"></script>';
+    assert.equal(html.split(tag).length,2);
+    assert.ok(html.indexOf(tag)<html.indexOf('cqc-zombie-archive.js'));
+  }
+});
+
+test('The additional zombie pose cannot displace an existing zombie or leak to another profile', () => {
+  const context=createContext({});
+  context.window=context;
+  source('complement-pages').runInContext(context);
+  const zombie=context.CQC_COMPLEMENT_PAGES.find(r=>r.family==='zombie');
+  const other='completion44__xof_trooper_44';
+  context.CQC_COMPLEMENT_PAGES=[zombie,{...zombie,uid:other}];
+  context.CQC_NATIVE_WARDROBE_INDEX={entries:[{uid:zombie.uid,family:'zombie',id:'zombie'}]};
+  sidecar.runInContext(context);
+  for(const uid of [zombie.uid,other]) assert.equal(context.CQC_ZOMBIE_ARCHIVE.optionFor(uid,zombie.id),null);
+});

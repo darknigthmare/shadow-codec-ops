@@ -44,15 +44,20 @@ for(const [list,receipt] of [[common,'art/proof.json'],[extra,'art/core-proof.js
   }
 }
 for(const nativePair of native)for(const r of [nativePair,nativePair.left])assert.equal(hash(cqc+r.file),r.sha256);
-assert.deepEqual([versus.roster,core.roster,versus.older.length,core.older.length],[381,95,40,26]);
+assert.deepEqual([versus.roster,core.roster,versus.older.length,core.older.length],[382,95,40,26]);
 assert.deepEqual([versus.priorChoices,core.priorChoices],[573,381]);
-equalSet(versus.ids,[...ids(common),...versus.older,...menu.originals]);
+assert.deepEqual(versus.additions,[{uid:'archive__xof_hospital_1984',id:'oc-zombie-atelier'}]);
+assert.deepEqual(core.additions,[]);
+const legacy=[...ids(common),...versus.older,...menu.originals];
+assert.equal(legacy.length,381);
+equalSet(versus.ids,[...legacy,...ids(versus.additions)]);
 equalSet(core.coreOnly,[...ids(extra),...ids(native)]);
 equalSet(core.ids,[...ids(common).filter(s=>s.startsWith('core__')),...core.older,...core.coreOnly]);
 for(const mode of [versus,core]){
   assert.deepEqual(mode.errors,[]);assert.deepEqual(mode.failed,[]);assert.deepEqual(mode.edgeContact,[]);
   assert.ok(mode.slotsRestored);
-  equalSet(mode.views.map(r=>r[0]),mode.ids.filter(uid=>!mode.older.includes(uid)&&!menu.originals.includes(uid)));
+  const expectedViews=mode===versus?ids(common):[...ids(common).filter(uid=>uid.startsWith('core__')),...core.coreOnly];
+  equalSet(mode.views.map(r=>r[0]),expectedViews);
 }
 assert.deepEqual(core.second.players.map(p=>p[0]),['core__meryl_mgs1','core__meryl_mgs4']);
 for(const label of ['missing','failed','errors','clipped'])assert.deepEqual(combat[label],[]);

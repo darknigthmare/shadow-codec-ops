@@ -136,7 +136,14 @@ def browser_data(refs, aliases, prior, pages, extras):
         live = set(run['ids'])
         assert len(live) == run['roster']
         if mode == 'versus':
-            assert live == refs.keys()
+            # The dated workbook covers P50 only. Audit the later admission
+            # independently before comparing every historical UID and pose.
+            assert run['additions'] == [{'uid': 'archive__xof_hospital_1984', 'id': 'oc-zombie-atelier'}]
+            later = {r['uid'] for r in run['additions']}
+            assert later.isdisjoint(refs) and live == refs.keys() | later
+            live -= later
+        else:
+            assert not run['additions']
         seen = {row[0] for row in run['views']}
         assert len(seen) == len(run['views'])
         assert seen == live - prior[mode].keys() - aliases

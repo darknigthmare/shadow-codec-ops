@@ -1,4 +1,4 @@
-/* Narrative backgrounds only. Never change a duel, unlock, story text or fighter identity. */
+/* Story illustrations and backgrounds only. Never change a duel, unlock, story text or fighter identity. */
 (() => {
   'use strict';
   const data = window.CQC55_DATA, plates = window.CQC56_PLATE_CATALOG;
@@ -51,6 +51,7 @@
   // Specific locations in reading order, prologue 1–3 then epilogue 1–3.
   // Unlisted panels retain the original art direction. Never borrow another hero's painting.
   const scenes = {
+    core__cunningham: {3:'resolutions58:4'},
     core__vamp_mgs4: ['bassin1','bassin2','bassin3','bassin4','bassin5','bassin6'],
     core__campbell_mpo: {3:'endings-jungle58:2'},
     core__khamsin: {5:'resolutions58:2'},
@@ -131,11 +132,29 @@
     dite:['virtual:2','endings-virtual58:2'], middle_east:['war:0','endings-war58:0'],
     world_marshal:['war:2','endings-war58:2'], mother_base:['desert:1','endings-desert58:1']
   };
+  // Each painting tells one particular moment in the story. Never assign these
+  // to another character based on place names shared between campaigns.
+  const paintedStories = {
+    core__amanda_pw: {key:'amanda', files:[
+      'assets/chroniques-amanda/01.png', 'assets/chroniques-amanda/02.png',
+      'assets/chroniques-amanda/03.png', 'assets/chroniques-amanda/04.png',
+      'assets/chroniques-amanda/05.png', 'assets/chroniques-amanda/06.png'
+    ]}
+  };
   const used = new Set();
+  let complete = 0, partial = 0, painted = 0, composed = 0;
   for (const story of Object.values(data.stories)) {
+    let illustrated = 0;
     for (const phase of ['intro','outro']) story[phase].forEach((card, page) => {
       const ending = phase === 'outro', visual = card.visual || {};
-      if (!visual.fullScene && !plates[visual.set]?.fullScene) {
+      const series = paintedStories[story.uid];
+      if (series && story.edition !== 'simulation') {
+        const index = page + (ending ? story.intro.length : 0) + 1;
+        const set = series.key + index, label = card.title;
+        const file = series.files[index-1];
+        plates[set] = {file, cols:1, rows:1, inset:0, fullScene:true, label, cells:[label]};
+        card.visual = {set, tile:0, environment:label, fullScene:true};
+      } else if (!visual.fullScene && !plates[visual.set]?.fullScene) {
         const ref = story.edition === 'simulation' ? simulations[card.stage]?.[Number(ending)]
           : scenes[story.uid]?.[page + (ending ? story.intro.length : 0)] || room(card.place, ending);
         if (ref) {
@@ -144,12 +163,24 @@
           if (environment) card.visual = {...visual, set, tile, environment};
         }
       }
-      if (story.edition !== 'simulation') used.add(card.visual.set + ':' + card.visual.tile);
+      if (story.edition !== 'simulation') {
+        used.add(card.visual.set + ':' + card.visual.tile);
+        if (card.visual.fullScene || plates[card.visual.set]?.fullScene) illustrated++;
+      }
     });
+    if (story.edition === 'simulation') continue;
+    const panels = story.intro.length + story.outro.length;
+    if (illustrated === panels) complete++;
+    else if (illustrated) partial++;
+    painted += illustrated;
+    composed += panels - illustrated;
   }
   const all = Object.values(plates), available = all.reduce((n, p) => n + p.cells.length, 0);
+  const full = all.reduce((n, p) => n + (p.fullScene ? p.cells.length : 0), 0);
   Object.assign(data.counts, {
+    fullScenePaintings:full, fullSceneUses:painted, composedScenes:composed,
+    fullyPaintedStories:complete, partiallyPaintedStories:partial,
     availableArtCells: available, usedArtCells: used.size,
-    paintedEnvironments: available - data.counts.fullScenePaintings
+    paintedEnvironments: available - full
   });
 })();

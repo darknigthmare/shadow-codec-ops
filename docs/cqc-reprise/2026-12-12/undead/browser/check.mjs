@@ -2,7 +2,7 @@
    The queue, the published wardrobe and the eight original creature aliases
    are independent baselines. No generated catalogue is used as the oracle. */
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,rename} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium,server} from '../../scale/archive/local-browser.mjs';
 
@@ -24,11 +24,16 @@ assert.equal(previous.length,66);
 assert.equal(new Set(previous.map(r=>r[1])).size,40);
 const roster=[...new Set([...wanted,...originals,...previous.map(r=>r[1])])].sort();
 assert.equal(roster.length,381);
+// A later admission has its own OC pose. Keep the historical set and the
+// new key independent so neither can silently count toward the other.
+const addition={uid:'archive__xof_hospital_1984',id:'oc-zombie-atelier'};
+assert.ok(!roster.includes(addition.uid));
 const originalCore=previous.filter(r=>r[0]==='core').map(r=>r[1]);
 const extraCore=previous.filter(r=>r[0]==='versus'&&r[1].startsWith('core__')&&!originalCore.includes(r[1])).map(r=>r[1]).sort();
 assert.equal(extraCore.length,11);
 const files=['src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','src/cqc-sprite-renderer.js',
   'src/cqc-zombie-core-idles.js','src/cqc-zombie-core-pages.js',
+  'src/cqc-xof-1984.js','src/cqc-complement-pages.js',
   'src/cqc-pass17-costumes.js','src/cqc-pass17-costumes.css','src/cqc-pass17-core-costumes.js','src/cqc-pass19-costumes.js',
   'src/cqc-pass19-native-wardrobe-ui.js','modules/unified-versus-v055.html','modules/core-v032.html'];
 const hashes=Object.fromEntries(await Promise.all(files.map(async name=>[name,sha(await read(baseData+name))])));
@@ -70,7 +75,7 @@ function observe(){
   };
 }
 
-function inspect({choice,wanted,known,baseline,aliases,mode}){
+function inspect({choice,wanted,known,baseline,aliases,mode,addition}){
   const {CQC_COSTUMES_PASS17:choices,CQC_ZOMBIE_ARCHIVE:archive,CQC_ZOMBIE_PAGES:pages}=window;
   const ui=CQC_NATIVE_WARDROBE_UI.createSource();
   const fighters=window.__CQC055Versus?.fighters||Object.keys(CQC.roster).map(k=>({uid:'core__'+k}));
@@ -79,6 +84,16 @@ function inspect({choice,wanted,known,baseline,aliases,mode}){
     menu:choices.optionsFor(uid).map(o=>o.id),
     wardrobe:ui.availableFor(uid).map(o=>o.id)
   }]));
+  const additions=[];
+  if(mode==='versus'){
+    const {uid,id}=addition,c=controls.get(uid);
+    const zombies=ui.availableFor(uid).filter(o=>o.family==='zombie');
+    if(!c || c.menu.filter(key=>key===id).length!==1 || zombies.length!==1 ||
+       zombies[0].id!==id || zombies[0].provenance.sourceUID!==uid ||
+       !zombies[0].provenance.originalDesign || archive.optionFor(uid,choice))
+      throw Error('Separate zombie option missing or duplicated '+uid);
+    additions.push({uid,id:zombies[0].id});
+  }
   const older=[];
   for(const [client,uid,id,family,menu,wardrobe] of baseline){
     if(mode!==client)continue;
@@ -101,7 +116,7 @@ function inspect({choice,wanted,known,baseline,aliases,mode}){
     }
   }
   const approved=archive.uids.slice().sort(),table=pages.map(r=>r.uid).sort();
-  return {ids,eligible,menu,wardrobe,older:older.sort(),approved,table,coreOnly:[...archive.coreOnly].sort()};
+  return {ids,eligible,menu,wardrobe,additions,older:older.sort(),approved,table,coreOnly:[...archive.coreOnly].sort()};
 }
 
 // Drive the real wardrobe, launcher and renderer for each eligible UID.
@@ -323,15 +338,16 @@ try{
       await boot(page,mode);
       const extra=mode==='core'?extraCore:[];
       const expected=[...wanted,...extra].sort();
-      const inventory=await page.evaluate(inspect,{choice,wanted:expected,known:previous.filter(r=>r[0]===mode).map(r=>r[1]),baseline,aliases:originals,mode});
-      const {ids,eligible,menu,wardrobe:available,older,approved,table,coreOnly}=inventory;
+      const inventory=await page.evaluate(inspect,{choice,wanted:expected,known:previous.filter(r=>r[0]===mode).map(r=>r[1]),baseline,aliases:originals,mode,addition});
+      const {ids,eligible,menu,wardrobe:available,additions,older,approved,table,coreOnly}=inventory;
       console.log(mode,ids.length,'fighters',eligible.length,'archive',older.length,'previous');
       assert.deepEqual(table,wanted);
       assert.deepEqual(approved,expected);
       assert.deepEqual(coreOnly,extra);
       assert.deepEqual(menu,eligible);
       assert.deepEqual(available,eligible);
-      if(mode==='versus')assert.deepEqual(ids,roster);
+      assert.deepEqual(additions,mode==='versus'?[addition]:[]);
+      if(mode==='versus')assert.deepEqual(ids,[...roster,addition.uid].sort());
       else assert.deepEqual(eligible,expected.filter(s=>s.startsWith('core__')));
       assert.deepEqual(older,previous.filter(r=>r[0]===mode).map(r=>r[1]).sort());
       const actorList=reduced?leads:eligible,views=[];
@@ -347,7 +363,7 @@ try{
       assert.deepEqual(failed,[]);
       const edgeContact=views.filter(([,a,b])=>[a,b].some(r=>!r[0]||!r[1]||r[2]===383||r[3]===479)).map(r=>r[0]);
       assert.deepEqual(edgeContact,[]);
-      sessions[mode]={roster:ids.length,ids,coreOnly,priorChoices:baseline.filter(r=>r[0]===mode).length,older,
+      sessions[mode]={roster:ids.length,ids,additions,coreOnly,priorChoices:baseline.filter(r=>r[0]===mode).length,older,
         views,edgeContact,dialogs,slotsRestored:true,combat:players.map(p=>p[0]),teams,drawn,second,errors,failed};
       console.log(mode,'OK',views.length*2,'previews',edgeContact.length,'edge contacts',players);
     }catch(error){
@@ -367,6 +383,8 @@ try{
     for(const [name,hash] of Object.entries(hashes))
       assert.equal(sha(await read(baseData+name)),hash,name+' changed during the checks');
     const report={browser:browser.version(),hashes,originals,sessions};
-    await writeFile(here('report.json'),JSON.stringify(report,null,2)+'\n');
+    const temp=here('report.'+process.pid+'.tmp');
+    await writeFile(temp,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+    await rename(temp,here('report.json'));
   }
 }finally{await browser?.close();server.close();}

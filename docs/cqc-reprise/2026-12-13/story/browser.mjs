@@ -36,6 +36,10 @@ try{
   await page.waitForSelector(viewer+'[data-plate="endings-sea58:4"]');
   await closeArt();
   await page.selectOption('#galleryMode','all');
+  await page.fill('#gallerySearch','Amanda');
+  const amandaCover='.gallery-card[data-uid="core__amanda_pw"] .gallery-cover';
+  await page.waitForSelector(amandaCover+' img[src$="/chroniques-amanda/01.png"]:not([hidden])');
+  assert.equal(await page.locator(amandaCover+' canvas').count(),0);
   await page.fill('#gallerySearch','Vamp');
   const profile='.gallery-card[data-uid="core__vamp_mgs4"]';
   await page.waitForSelector(profile+' .gallery-cover img:not([hidden])');
@@ -74,6 +78,20 @@ try{
   await page.waitForSelector('.location-card:last-child .gallery-cover img:not([hidden])');
   await page.click('.location-card:last-child');await page.waitForSelector(viewer);
   await closeArt();
+  // Real prologue navigation, without unlocking any of the eight fights for the ending.
+  await page.evaluate(()=>localStorage.clear());
+  await page.goto(url+'?uid=core__amanda_pw');
+  await page.waitForSelector('#heroArt[data-plate="amanda1:0"][data-art-ready=true]');
+  await page.click('#beginBtn');
+  for(let i=1;i<=3;i++){
+    const key='[data-plate="amanda'+i+':0"][data-full-scene=true]';
+    await page.waitForSelector('#sceneArt'+key+'[data-art-ready=true][data-composition="full-scene"]');
+    await page.click('#illustrationBtn');
+    await page.waitForSelector(viewer+key);
+    assert.equal(await page.locator('.art-viewer button').count(),0);
+    await closeArt();
+    if(i<3)await page.click('#nextBtn');
+  }
   await page.goto(url+'?uid=pass19__wanderer_survive');
   await page.evaluate(()=>{localStorage.clear();});await page.reload();
   await page.click('#beginBtn');
@@ -86,7 +104,16 @@ try{
     const d=CQC56.data,env={motion:false,viewer:true,fighters:Object.fromEntries(d.fighters.map(f=>[f.uid,f])),
       stages:Object.fromEntries(d.stages.map(s=>[s.id,s]))};
     const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;document.body.append(canvas);
-    let exercises=0,panels=0,paintings=0;
+    let exercises=0,panels=0,paintings=0,towers=0;
+    const amanda=[];
+    // Record the actual image drawn, so stale readiness flags cannot pass the test.
+    const ctx=canvas.getContext('2d'),draw=ctx.drawImage;
+    let paintedFile='';
+    ctx.drawImage=function(source,...args){
+      const result=draw.call(this,source,...args);
+      if(source instanceof HTMLImageElement)paintedFile=new URL(source.src).pathname;
+      return result;
+    };
     const failed=[],keys=new Set();
     for(const s of Object.values(d.stories)){
       for(const phase of ['intro','outro']){
@@ -95,28 +122,45 @@ try{
           const legacy=CQC56_PLATE_CATALOG[visual.set];
           if(!legacy?.cells?.[visual.tile])failed.push([s.uid,phase,i,'missing artwork']);
           const simulation=s.edition==='simulation', full=legacy.fullScene;
+          const isAmanda=s.uid==='core__amanda_pw';
+          const isTower=s.uid==='core__cunningham'&&phase==='outro'&&i===0;
           if(!simulation){
-            if(full&&s.uid!=='core__meryl_mgs1')continue;
-            if(!full&&(!/^assets\/chroniques-/.test(legacy.file)||keys.has(visual.set)))continue;
+            if(full&&!isAmanda&&s.uid!=='core__meryl_mgs1')continue;
+            if(!isTower&&!full&&(!/^assets\/chroniques-/.test(legacy.file)||keys.has(visual.set)))continue;
             keys.add(visual.set);
           }
+          paintedFile='';
           const begin=performance.now();
           CQC56_CINEMA.draw(canvas,s,phase,phase==='outro'?7:0,i,env);
           const ready=()=>canvas.dataset.artReady==='true'&&(full||canvas.dataset.portraitReady==='true')
             && canvas.dataset.stageLayers===String(simulation);
           while(!ready()&&performance.now()-begin<8500)await new Promise(resolve=>setTimeout(resolve,30));
           if(!ready())failed.push([s.uid,phase,i,{...canvas.dataset}]);
-          if(simulation)exercises++;else if(full)paintings++;else panels++;
+          if(isAmanda){
+            const index=i+(phase==='intro'?1:4);
+            const frame=canvas.dataset;
+            if(frame.plate!=='amanda'+index+':0'||frame.sceneKey!==s.uid+':'+phase+':'+i||
+               frame.fullScene!=='true'||frame.composition!=='full-scene'||frame.portraitReady!=='not-required'||
+               frame.actorRenderer||paintedFile!=='/assets/chroniques-amanda/0'+index+'.png'){
+              failed.push([s.uid,phase,i,paintedFile,{...frame}]);
+            }
+            amanda.push(paintedFile);
+          }else if(isTower){
+            if(canvas.dataset.plate!=='resolutions58:4')failed.push([s.uid,phase,i,canvas.dataset.plate]);
+            towers++;
+          }else if(simulation)exercises++;else if(full)paintings++;else panels++;
         }
       }
     }
     canvas.remove();
-    return {exercises,panels,paintings,failed};
+    return {exercises,panels,paintings,amanda,towers,failed};
   });
   assert.deepEqual(results.failed,[]);
   assert.equal(results.exercises,52);
   assert.equal(results.paintings,6);
+  assert.deepEqual(results.amanda,[1,2,3,4,5,6].map(i=>'/assets/chroniques-amanda/0'+i+'.png'));
   assert.equal(results.panels,18);
+  assert.equal(results.towers,1);
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({gallery:size,initialCovers:loaded,locations:148,viewportWidths:[320,390,768,1280],...results,errors}));
 }finally{

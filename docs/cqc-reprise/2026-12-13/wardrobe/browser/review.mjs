@@ -1,16 +1,21 @@
-// Run from the project root. Append --write to retain a compact, reproducible receipt.
+// Run without a mode for the original 2,039 options, or add --complement
+// for the subsequent batch. Append --write to retain each separate receipt.
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, rename } from 'node:fs/promises';
 import { chromium, server } from '../../../2026-12-12/scale/archive/local-browser.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
 const local = file => new URL(file, import.meta.url);
 const smoke = process.argv.includes('--smoke'); // Previous Dité release as a small control.
+const complement = process.argv.includes('--complement');
+assert.ok(!(smoke && complement),'Select one review batch');
+const xof = 'archive__xof_hospital_1984';
 const sources = [
   'modules/unified-versus-v055.html', 'modules/core-v032.html',
   'src/cqc-zombie-archive.js', smoke ? 'src/cqc-dite-pages.js' : 'src/cqc-wardrobe-pages.js',
   'src/cqc-pass17-costumes.js', 'src/cqc-pass17-core-costumes.js',
+  'src/cqc-complement-pages.js', 'src/cqc-xof-1984.js',
   'src/cqc-pass18-machine-bridge.js', 'src/cqc-pass40-fenrir-native-v1.js',
   'src/cqc-pass19-native-wardrobe-ui.js', 'src/cqc-sprite-renderer.js',
 ];
@@ -21,14 +26,19 @@ async function trace() {
 }
 
 // Keep one isolated page per mode. Sort by atlas to stay within the renderer’s image cache.
-function instrument({smoke,expected}) {
+function instrument({smoke,complement,expected}) {
   const game = window.__CQC055Versus;
-  const rows = smoke ? CQC_OC_PAGES.map(r => ({...r,id:'dite-archive',family:'survive',origin:'invented'})) : CQC_WARDROBE_PAGES;
+  const rows = smoke ? CQC_OC_PAGES.map(r => ({...r,id:'dite-archive',family:'survive',origin:'invented'})) :
+    complement ? CQC_COMPLEMENT_PAGES : CQC_WARDROBE_PAGES;
   const pool = game?.fighters || Object.keys(CQC.roster).map(k => ({uid:'core__' + k}));
   const roster = new Map(pool.map(f => [f.uid, f]));
   const byKey = new Map();
   const files = new Set();
   const key = r => r.uid + '/' + r.id;
+  if (complement) {
+    const archived = new Set(CQC_WARDROBE_PAGES.map(key));
+    for (const r of rows) if (archived.has(key(r))) throw Error('Archive collision '+key(r));
+  }
   for (const r of rows) {
     if (!game && !r.uid.startsWith('core__')) continue;
     if (!roster.has(r.uid)) throw Error('Absent from roster ' + key(r));
@@ -189,7 +199,8 @@ function instrument({smoke,expected}) {
 async function launch(page, mode, order, labels) {
   const first = Math.max(0,labels.indexOf('official'));
   const uid = i => order[i].split('/')[0];
-  const other = order.findIndex((_,i) => uid(i)!==uid(first) && labels[i]!==labels[first]);
+  const other = complement && mode==='versus' ? order.indexOf(xof+'/oc-zombie-atelier') :
+    order.findIndex((_,i) => uid(i)!==uid(first) && labels[i]!==labels[first]);
   const second = other<0 ? order.findIndex((_,i) => uid(i)!==uid(first)) : other;
   assert.ok(second>=0);
   const keys = [order[first],order[second]];
@@ -232,12 +243,17 @@ async function launch(page, mode, order, labels) {
 
 const expected = [];
 if (!smoke) {
-  for (const name of ['oc','of','atelier','gala']) {
-    let data;
-    try { data = await readFile(local('../'+name+'.json'),'utf8'); }
-    catch (e) { if (['atelier','gala'].includes(name) && e.code==='ENOENT') continue; throw e; }
+  const manifests = complement ? ['../complements/sources'] : ['oc','of','atelier','gala'];
+  for (const name of manifests) {
+    const data = await readFile(local('../'+name+'.json'),'utf8');
     for (const {uid,id,label,family,origin} of JSON.parse(data)) expected.push({uid,id,label,family,origin});
   }
+  if (complement) {
+    const outfits = expected.filter(r=>r.uid===xof && r.origin==='invented');
+    assert.equal(outfits.length,7);
+    assert.deepEqual(outfits.map(r=>r.family).sort(),['cyborg','furry','metalgear','retro','survive','tuxedo','zombie']);
+    assert.equal(outfits.find(r=>r.family==='zombie').id,'oc-zombie-atelier');
+  } else assert.equal(expected.length,2039);
 }
 const hashes = await trace();
 const errors = [], failed = [], summary = {};
@@ -257,7 +273,7 @@ try {
     await page.route('**/*',r=>r.request().url().startsWith(base) ? r.continue() : r.abort());
     await page.goto(base+'modules/'+route,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-    const {order,size,labels} = await page.evaluate(instrument,{smoke,expected});
+    const {order,size,labels} = await page.evaluate(instrument,{smoke,complement,expected});
     if (!smoke) {
       const keys = expected.filter(r=>mode==='versus' || r.uid.startsWith('core__')).map(r=>r.uid+'/'+r.id);
       assert.deepEqual([...order].sort(),keys.sort());
@@ -293,6 +309,7 @@ try {
       }
       for (const slot of [0,1]) assert.deepEqual(matches.map(p=>p[slot]).sort(),[...order].sort());
     }
+    assert.deepEqual(clipped,[]);
     await page.close();
     summary[mode]={choices:order.length,wardrobePreviews:preview.length*2,selectionPortraits:mode==='versus'?preview.length*2:0,
       coreActorDraws:mode==='core'?preview.length*2:0,firstFrames:matches.length,launch:active,clipped,previewSHA256:digest(JSON.stringify(preview)),matchSHA256:digest(JSON.stringify(matches))};
@@ -301,7 +318,12 @@ try {
   assert.deepEqual(errors,[]);
   assert.deepEqual(failed,[]);
   const report = {browser:browser.version(), hashes, summary, errors, failed};
-  if (!smoke && process.argv.includes('--write')) await writeFile(local('report.json'),JSON.stringify(report,null,2)+'\n');
+  if (!smoke && process.argv.includes('--write')) {
+    const name = complement ? 'complement-report.json' : 'report.json';
+    const temp = local(name+'.'+process.pid+'.tmp');
+    await writeFile(temp,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+    await rename(temp,local(name));
+  }
   console.log(JSON.stringify(summary));
 } finally {
   await browser?.close();
