@@ -53,7 +53,11 @@ function isGun(m){return m.kind==='projectile'&&['ballistic','precision','tranq'
 function costAllowed(p,d){const r=p.f.combat.resource,c=d.cost||0;return ['heat','cost'].includes(r.kind)?p.r+c<=r.max+.001:p.r>=c;}
 function denied(s,p,why){p.stats.denied++;p.feedback=why;p.feedbackT=48;event(s,'denied',p,{why});return false;}
 function start(s,p,slot){const d=p.f.combat.moves[slot];p.stats.attempts++;if(!d)return denied(s,p,'Technique inconnue');
- if(p.attack){const a=p.attack,link=p.f.combat.links?.some(l=>l[0]===a.name&&l[1]===slot);if(!(a.confirmed&&link&&p.chainDepth<2&&a.t>=a.def.startup&&a.t<a.def.startup+a.def.active+12))return false;else{p.attack=null;p.chainDepth++;p.chainQuiet=0;event(s,'confirmCancel',p,{slot});}}
+ const previous=p.attack;
+ if(previous){
+  const link=p.f.combat.links?.some(l=>l[0]===previous.name&&l[1]===slot);
+  if(!previous.confirmed||!link||p.chainDepth>=2||previous.t<previous.def.startup||previous.t>=previous.def.startup+previous.def.active+12)return false;
+ }
  if(p.hit>0||p.blockstun>0||p.cool>0||p.life<=0)return false;
  if(d.requiresStagger&&!(other(s,p).hit>0&&s.frame-other(s,p).lastHit<40))return denied(s,p,'Créer une ouverture par un impact de lame');
  if(d.level==='throw'&&!p.onGround)return denied(s,p,'Saisie au sol uniquement');
@@ -62,8 +66,11 @@ function start(s,p,slot){const d=p.f.combat.moves[slot];p.stats.attempts++;if(!d
  if(p.cooldowns[slot]>0)return denied(s,p,'Technique en récupération');
  if((d.meter||0)>p.meter)return denied(s,p,'Jauge tactique insuffisante');
  if(!costAllowed(p,d))return denied(s,p,p.f.combat.resource.kind==='ammo'?'Recharger avec L / H':'Ressource indisponible');
+ // Only consume a confirmed attack after the follow-up has passed all gates.
+ if(previous){p.chainDepth++;p.chainQuiet=0;event(s,'confirmCancel',p,{from:previous.name,slot});}
  const old=p.r;p.r=clamp(p.r+(['heat','cost'].includes(p.f.combat.resource.kind)?1:-1)*(d.cost||0),0,p.f.combat.resource.max);p.meter-=d.meter||0;p.resourceDelay=80;
  p.cooldowns[slot]=d.cooldown||0;p.attack={name:slot,def:d,t:0,id:++p.sequence,hit:false,activated:false,confirmed:false,steady:p.steady,face:p.face};p.state='attack';p.block=false;p.vx=0;p.lastStarted=slot;p.stats.starts++;
+ if(previous?.signatureTarget!=null&&p.f.combat.signature?.to===slot)p.attack.followTarget=previous.signatureTarget;
  if(!['heal','recover','reload'].includes(d.kind)){p.lastOffense=s.frame;if(d.kind!=='buff'||d.buff!=='cloak')delete p.buffs.cloak;}
  if(d.kind==='projectile'||d.damage>0){p.steady=false;p.still=0;}event(s,'start',p,{slot,name:d.name,cost:d.cost,resourceBefore:old,resourceAfter:p.r});return true;}
 function canParry(p,m,projectile){const a=p.attack;if(!inActive(a)||a.def.kind!=='parry'||m.level==='throw')return false;
@@ -97,7 +104,7 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
  const reactive=!forced&&!throwing&&!['electric','emp','rail'].includes(m.tag)&&!!d.buffs.reactive;
  const base=Math.max(0,m.damage||0)*clamp(a.f.power||1,.85,1.18)*scale*(projectile?.damageScale||1);
  const precision=(m.tag==='precision'||m.tag==='rail')&&(projectile?.steady||a.attack?.steady)?1.15:1;
- const marked=!!d.statuses.marked&&(!!projectile||!!a.f.combat.passive.markMelee&&m.kind==='melee');
+ const marked=!!d.statuses.marked&&(!!projectile||(a.f.combat.passive.markMelee||d.statuses.marked.contactUntil>s.frame)&&m.kind==='melee');
  const comboScale=clamp(1-.13*Math.max(0,d.comboHits),.35,1);let amount=Math.round(base*precision*(marked?1.12:1)*(a.buffs.power?1.24:1)*(a.buffs.taunt?1.16:1)*(d.buffs.taunt?1.2:1)*(d.buffs.power?1.08:1)*comboScale);
  // Optional arena rules act before damage is capped, so life, combos,
  // statistics and round results all account for the same single impact.
@@ -125,7 +132,11 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
   a.meter=clamp(a.meter+6,0,100);d.meter=clamp(d.meter+4,0,100);
   if(a.f.combat.passive.bladeEnergy&&['blade','knife','tentacle'].includes(m.tag))a.r=clamp(a.r+a.f.combat.passive.bladeEnergy,0,a.f.combat.resource.max);
   if(m.restoreEnergy&&(d.f.combat.passive.machine||d.f.combat.passive.bladeEnergy||d.f.visual?.outfit==='cyborg')){a.r=clamp(a.r+m.restoreEnergy,0,a.f.combat.resource.max);const restored=heal(s,a,m.heal||0,600);event(s,'zandatsu',a,{restored});fx(s,a.x,bodyY(a,220),'ring','electric','ZANDATSU');}
-  if(a.attack)a.attack.confirmed=true;
+  if(a.attack){
+   a.attack.confirmed=true;
+   if(a.f.combat.signature&&m.kind==='melee'&&a.attack.def===m&&!forced&&!projectile)
+    root.CQC_STYLES?.contact(s,a,d,a.attack,{event,fx,bodyY,heal,actorKey,actorX});
+  }
  }
  a.stats.hits++;a.stats.damage+=amount;s.idleTraining=0;fx(s,d.x,bodyY(d,100),blocking?'guard':'hit',m.tag);event(s,'damage',a,{target:d.slot,amount,blocked:blocking,slot:m.slot,tag:m.tag});
  return{hit:true,blocked:blocking,amount};
@@ -310,7 +321,11 @@ function step(s,inputs=[empty(),empty()]){if(s.finished)return s;
 }
 function cpu(s,p,o){const i=empty(),d=spatial()?.bodyDistance?.(p,o)??Math.abs(o.x-p.x)/(spatial()?.ratio(p)||1),dir=o.x>p.x?1:-1;if(p.hit||p.blockstun)return i;
  if(p.cpuGuard>0){p.cpuGuard--;i.guard=true;i.down=!!p.cpuLow;return i;}
- if(p.attack)return i;
+ if(p.attack){
+  const sig=p.f.combat.signature;
+  if(sig&&p.attack.confirmed&&p.attack.signatureTarget===actorKey(o)&&p.attack.name===sig.from&&p.chainDepth<2)i.slot=sig.to;
+  return i;
+ }
  // Only reacts to visible committed startup, never future player inputs.
  if(o.attack&&o.attack.t>5&&d<270&&rand(s)<.075){p.cpuGuard=16+Math.floor(rand(s)*18);p.cpuLow=o.attack.def.level==='low';i.guard=true;i.down=p.cpuLow;return i;}
  if(p.cpuWait>0){p.cpuWait--;if(d>230){i.left=dir<0;i.right=dir>0;}return i;}

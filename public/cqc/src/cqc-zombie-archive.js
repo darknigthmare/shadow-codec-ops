@@ -20,7 +20,9 @@
       const packed = /^assets\/wardrobe-archive\/(oc|of|atelier|gala|complement|restauration|portraits|collection)-[0-9]{3}\.png$/.test(row.file);
       const source = root.CQC_DOSSIERS_PAGES?.includes(row) && row.x === 0 && row.y === 0 &&
         (row.facing === 1 || row.facing === -1) && /^assets\/p(60|61|64|67|69)\/[a-z0-9-]+\.png$/.test(row.file);
-      if ((!packed && !source) ||
+      const field = root.CQC_TERRAIN_PAGES?.includes(row) && row.x === 0 && row.y === 0 &&
+        /^assets\/wardrobe-archive\/terrain-00[123]\.png$/.test(row.file);
+      if ((!packed && !source && !field) ||
           !/^[0-9a-f]{64}$/.test(row.sha256)) return false;
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
@@ -111,7 +113,7 @@
   const families = new Set(['cyborg','furry','metalgear','retro','survive','tuxedo']);
   for (const row of [...(root.CQC_WARDROBE_PAGES || []), ...(root.CQC_COMPLEMENT_PAGES || []), ...(root.CQC_RESTAURATION_PAGES || []),
                      ...(root.CQC_PORTRAITS_PAGES || []), ...(root.CQC_DOSSIERS_PAGES || []),
-                     ...(root.CQC_COLLECTION_PAGES || [])]) {
+                     ...(root.CQC_COLLECTION_PAGES || []), ...(root.CQC_TERRAIN_PAGES || [])]) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,false,true) ||
         !row.label || row.left || (row.scale !== undefined && !(row.scale>0 && row.scale<=1))) continue;
     const {uid,id:choice,family,origin} = row;
@@ -122,7 +124,10 @@
     const collection = root.CQC_COLLECTION_PAGES?.includes(row) &&
       row.file.startsWith('assets/wardrobe-archive/collection-') &&
       (families.has(family) || family==='nextgen' || family==='alternate') && choice==='oc-'+family+'-collection';
-    const custom = origin==='invented' && (collection || ((families.has(family) || extraZombie) &&
+    const field = root.CQC_TERRAIN_PAGES?.includes(row) && family==='alternate' &&
+      ((uid==='archive__paz' && ['oc-alternate-sauvetage','oc-alternate-pilote'].includes(choice)) ||
+        (uid==='archive__raiden_vr' && choice==='oc-alternate-simulation'));
+    const custom = origin==='invented' && (collection || field || ((families.has(family) || extraZombie) &&
       (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier')));
     if ((!official && !custom) || reserved.has(uid+':'+choice) ||
         root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) continue;

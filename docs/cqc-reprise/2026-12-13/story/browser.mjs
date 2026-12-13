@@ -18,7 +18,9 @@ const series={
   completion44__diamond_dogs_scout_44:'fenetre',
   archive__snake_tts:'cadre',
   npc53__mosquito_tpp:'ecusson',
-  completion44__msf_soldier_44:'dojo'
+  completion44__msf_soldier_44:'dojo',
+  roster51__volgin_delta:'maquette',
+  archive__naked_delta:'coutures'
 };
 const errors=[];
 let browser;

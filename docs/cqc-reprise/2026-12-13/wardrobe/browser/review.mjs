@@ -1,5 +1,5 @@
 // No mode checks the original 2,039 choices. Additional batches are selected by
-// --complement, --restauration, --portraits, --dossiers or --collection. Use --write to
+// --complement, --restauration, --portraits, --dossiers, --collection or --terrain. Use --write to
 // retain separate receipts. --smoke checks Dité without generating a receipt.
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
@@ -11,13 +11,13 @@ const local = file => new URL(file, import.meta.url);
 const manifests = {
   wardrobe:['oc','of','atelier','gala'], complement:['../complements/sources'],
   restauration:['../restitution/sources'], portraits:['../portraits/sources'], dossiers:['../dossiers/sources'],
-  collection:['../collection/sources']
+  collection:['../collection/sources'], terrain:['../techniques/terrain']
 };
 const modes = process.argv.slice(2).filter(arg=>arg!=='--write').map(arg=>arg.slice(2));
 assert.ok(modes.length<=1,'Select one review batch');
 const batch = modes[0] || 'wardrobe';
 const smoke = batch==='smoke', complement = batch==='complement', restoration = batch==='restauration';
-const detailed = ['restauration','portraits','dossiers','collection'].includes(batch);
+const detailed = ['restauration','portraits','dossiers','collection','terrain'].includes(batch);
 assert.ok(smoke || Object.hasOwn(manifests,batch),'Unknown review batch');
 const xof = 'archive__xof_hospital_1984';
 const sources = [
@@ -26,6 +26,7 @@ const sources = [
   'src/cqc-pass17-costumes.js', 'src/cqc-pass17-core-costumes.js',
   'src/cqc-complement-pages.js', 'src/cqc-xof-1984.js', 'src/cqc-restauration-pages.js',
   'src/cqc-portraits-pages.js', 'src/cqc-dossiers-pages.js', 'src/cqc-collection-pages.js',
+  ...(batch==='terrain'?['src/cqc-terrain-pages.js']:[]),
   'src/cqc-dossier-search.js', 'src/cqc-dossier-search.css',
   'src/cqc-pass18-machine-bridge.js', 'src/cqc-pass40-fenrir-native-v1.js',
   'src/cqc-pass19-native-wardrobe-ui.js', 'src/cqc-sprite-renderer.js',
@@ -42,7 +43,8 @@ function instrument({batch,smoke,detailed,expected,retained}) {
   const key = r => r.uid + '/' + r.id;
   const data = {
     wardrobe:CQC_WARDROBE_PAGES, complement:CQC_COMPLEMENT_PAGES, restauration:CQC_RESTAURATION_PAGES,
-    portraits:CQC_PORTRAITS_PAGES, dossiers:CQC_DOSSIERS_PAGES, collection:CQC_COLLECTION_PAGES
+    portraits:CQC_PORTRAITS_PAGES, dossiers:CQC_DOSSIERS_PAGES, collection:CQC_COLLECTION_PAGES,
+    ...(batch==='terrain'?{terrain:window.CQC_TERRAIN_PAGES}:{})
   };
   const rows = smoke ? CQC_OC_PAGES.map(r => ({...r,id:'dite-archive',family:'survive',origin:'invented'})) :
     [...data[batch],...data.complement.filter(r => retained.includes(key(r)))];
@@ -67,11 +69,11 @@ function instrument({batch,smoke,detailed,expected,retained}) {
   const ui = CQC_NATIVE_WARDROBE_UI.createSource(), choices = CQC_COSTUMES_PASS17, sprites = CQC_COMBAT_SPRITES;
   // When adding the OC collection, also check all existing records against the live adapters.
   let priorBindings;
-  if (batch==='collection') {
+  if (batch==='collection'||batch==='terrain') {
     priorBindings=0;
     const catalogs=new Map();
     for (const [group,records] of Object.entries(data)) {
-      if (group==='collection') continue;
+      if (group===batch) continue;
       for (const r of records) {
         if (!game && !r.uid.startsWith('core__')) continue;
         if (!catalogs.has(r.uid)) catalogs.set(r.uid,[ui.availableFor(r.uid),choices.optionsFor(r.uid)]);
@@ -126,10 +128,12 @@ function instrument({batch,smoke,detailed,expected,retained}) {
       const linked = CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,r.id);
       if (!linked || linked.label!==r.label || linked.family!==r.family) throw Error('Registration '+k);
       if (detailed) {
-        if (batch==='dossiers' && !retained.includes(k) &&
+        if (['dossiers','terrain'].includes(batch) && !retained.includes(k) &&
             (page.file!==r.file || page.sha256!==r.sha256 || page.x!==0 || page.y!==0 ||
              (page.facing || 1)!==(r.facing || 1)))
           throw Error('Direct PNG binding '+k);
+        if (batch==='terrain' && (!linked.provenance.originalDesign || linked.provenance.canonicalAppearanceAttested!==false))
+          throw Error('Original outfit provenance '+k);
         if (batch==='portraits' && (choices.optionsFor(r.uid).filter(o=>o.id==='original').length!==1 ||
             CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,'original')))
           throw Error('Base selection has been displaced '+k);
@@ -328,13 +332,19 @@ const expected = [], retained = [], counterparts = new Map();
 if (!smoke) {
   for (const name of manifests[batch]) {
     const data = await readFile(local('../'+name+'.json'),'utf8');
-    for (const {uid,id,label,family,origin,p50Id,scale,facing,file,path,sha256,workId} of JSON.parse(data)) {
+    for (const {uid,id,label,family,origin,p50Id,scale,facing,file,path,sha256,workId,reference,referenceSha256} of JSON.parse(data)) {
       const row = {uid,id,label,family,origin,...(detailed ? {p50Id,scale,facing} : {})};
       if (batch==='dossiers') {
         row.file = (file || path).replace(/^public\/cqc\//,'');
         assert.match(row.file,/^assets\/p(?:60|61|64|67|69)\/[a-zA-Z0-9_-]+\.png$/);
         row.sha256 = digest(await readFile(local('../../../../../public/cqc/'+row.file)));
         assert.equal(row.sha256,sha256,row.file);
+      }
+      if (batch==='terrain') {
+        assert.match(file,/^assets\/wardrobe-archive\/terrain-00[123]\.png$/);
+        assert.equal(digest(await readFile(local('../../../../../public/cqc/'+file))),sha256);
+        assert.equal(digest(await readFile(local('../../../../../public/cqc/'+reference))),referenceSha256);
+        Object.assign(row,{file,sha256});
       }
       if (batch==='collection') row.workId=workId;
       expected.push(row);
@@ -384,6 +394,9 @@ if (!smoke) {
       assert.equal(row.origin,'invented');
       assert.equal(row.id,'oc-'+row.family+'-collection');
     }
+  } else if (batch==='terrain') {
+    assert.deepEqual(expected.map(r=>r.uid),['archive__paz','archive__paz','archive__raiden_vr']);
+    assert.ok(expected.every(r=>r.family==='alternate'&&r.origin==='invented'));
   } else if (batch==='portraits') {
     assert.equal(expected.length,5);
     assert.equal(new Set(expected.map(r=>r.uid)).size,5);
@@ -403,7 +416,7 @@ let browser;
 try {
   browser = await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',headless:true,
     args:['--disable-component-update','--disk-cache-size=1000000']});
-  for (const mode of ['versus','core']) {
+  for (const mode of batch==='terrain'?['versus']:['versus','core']) {
     const route = mode==='versus' ? 'unified-versus-v055.html?original=parallaxe' : 'core-v032.html';
     const preview = [], matches = [], clipped = [];
     const page = await browser.newPage({viewport:{width:1440,height:1000}});
@@ -419,6 +432,7 @@ try {
       assert.deepEqual([...order].sort(),keys.sort());
     }
     if (batch==='collection') assert.equal(priorBindings,mode==='versus'?2093:356);
+    if (batch==='terrain') assert.equal(priorBindings,2114);
     assert.ok(order.length>1);
     console.log(mode,order.length,'choices');
     for (let i=0; i<order.length; i+=16) {

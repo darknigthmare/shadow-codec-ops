@@ -162,6 +162,16 @@
   // Each painting tells one particular moment in the story. Never assign these
   // to another character based on place names shared between campaigns.
   const paintedStories = {
+    archive__naked_delta: {key:'coutures', files:[
+      'assets/chroniques-coutures/01.png', 'assets/chroniques-coutures/02.png',
+      'assets/chroniques-coutures/03.png', 'assets/chroniques-coutures/04.png',
+      'assets/chroniques-coutures/05.png', 'assets/chroniques-coutures/06.png'
+    ]},
+    roster51__volgin_delta: {key:'maquette', files:[
+      'assets/chroniques-maquette/01.png', 'assets/chroniques-maquette/02.png',
+      'assets/chroniques-maquette/03.png', 'assets/chroniques-maquette/04.png',
+      'assets/chroniques-maquette/05.png', 'assets/chroniques-maquette/06.png'
+    ]},
     completion44__msf_soldier_44: {key:'dojo', files:[
       'assets/chroniques-dojo/01.png', 'assets/chroniques-dojo/02.png',
       'assets/chroniques-dojo/03.png', 'assets/chroniques-dojo/04.png',

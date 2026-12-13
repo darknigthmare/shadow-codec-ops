@@ -27,7 +27,9 @@ const series={
   completion44__diamond_dogs_scout_44:'fenetre',
   archive__snake_tts:'cadre',
   npc53__mosquito_tpp:'ecusson',
-  completion44__msf_soldier_44:'dojo'
+  completion44__msf_soldier_44:'dojo',
+  roster51__volgin_delta:'maquette',
+  archive__naked_delta:'coutures'
 };
 const seriesCounts=Object.fromEntries(Object.values(series).map(name=>[name,0]));
 const newPaintings=new Set(), complete=new Set();
@@ -91,23 +93,23 @@ for(const [uid,folder] of Object.entries(series)){
   assert.equal(seriesCounts[folder],6,uid+' expected six scenes');
 }
 assert.equal(newPaintings.size,6*Object.keys(series).length,'no duplicate PNG across the illustrated stories');
-assert.equal(complete.size,91);
+assert.equal(complete.size,93);
 const totalArt=art+newPaintings.size;
 assert.equal(data.counts.fullScenePaintings,totalArt);
 assert.equal(data.counts.fullSceneUses,totalArt);
 assert.equal(data.counts.fullyPaintedStories,complete.size);
 assert.equal(data.counts.partiallyPaintedStories,0);
-assert.equal(compositions,1578);
+assert.equal(compositions,1566);
 assert.equal(data.counts.composedScenes,compositions);
 assert.equal(totalArt+compositions,2124);
 assert.equal(data.counts.usedArtCells,final.size);
 assert.equal(data.counts.paintedEnvironments,148);
-assert.equal(data.counts.availableArtCells,694);
+assert.equal(data.counts.availableArtCells,706);
 assert.equal(newSets.size,18);
-assert.equal(remapped,344);
-assert.equal(changedStories.size,142);
+assert.equal(remapped,341);
+assert.equal(changedStories.size,140);
 assert.equal(premieres,161);
-assert.equal(final.size,690);
+assert.equal(final.size,702);
 const galleryOnly=Object.entries(plates).flatMap(([set,plate])=>plate.cells.map((_,tile)=>set+':'+tile))
   .filter(cell=>!final.has(cell)).sort();
 assert.deepEqual(galleryOnly,['endings-desert58:3','endings-sea58:4','endings-war58:3','sea:4']);
