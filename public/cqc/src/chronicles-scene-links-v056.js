@@ -162,6 +162,36 @@
   // Each painting tells one particular moment in the story. Never assign these
   // to another character based on place names shared between campaigns.
   const paintedStories = {
+    completion44__msf_soldier_44: {key:'dojo', files:[
+      'assets/chroniques-dojo/01.png', 'assets/chroniques-dojo/02.png',
+      'assets/chroniques-dojo/03.png', 'assets/chroniques-dojo/04.png',
+      'assets/chroniques-dojo/05.png', 'assets/chroniques-dojo/06.png'
+    ]},
+    npc53__mosquito_tpp: {key:'ecusson', files:[
+      'assets/chroniques-ecusson/01.png', 'assets/chroniques-ecusson/02.png',
+      'assets/chroniques-ecusson/03.png', 'assets/chroniques-ecusson/04.png',
+      'assets/chroniques-ecusson/05.png', 'assets/chroniques-ecusson/06.png'
+    ]},
+    archive__snake_tts: {key:'cadre', files:[
+      'assets/chroniques-cadre/01.png', 'assets/chroniques-cadre/02.png',
+      'assets/chroniques-cadre/03.png', 'assets/chroniques-cadre/04.png',
+      'assets/chroniques-cadre/05.png', 'assets/chroniques-cadre/06.png'
+    ]},
+    completion44__diamond_dogs_scout_44: {key:'fenetre', files:[
+      'assets/chroniques-fenetre/01.png', 'assets/chroniques-fenetre/02.png',
+      'assets/chroniques-fenetre/03.png', 'assets/chroniques-fenetre/04.png',
+      'assets/chroniques-fenetre/05.png', 'assets/chroniques-fenetre/06.png'
+    ]},
+    npc53__viscount_tpp: {key:'registre', files:[
+      'assets/chroniques-registre/01.png', 'assets/chroniques-registre/02.png',
+      'assets/chroniques-registre/03.png', 'assets/chroniques-registre/04.png',
+      'assets/chroniques-registre/05.png', 'assets/chroniques-registre/06.png'
+    ]},
+    npc53__malak_tpp: {key:'carton', files:[
+      'assets/chroniques-carton/01.png', 'assets/chroniques-carton/02.png',
+      'assets/chroniques-carton/03.png', 'assets/chroniques-carton/04.png',
+      'assets/chroniques-carton/05.png', 'assets/chroniques-carton/06.png'
+    ]},
     archive__virgil_at9: {key:'virgil', files:[
       'assets/chroniques-virgil/01.png', 'assets/chroniques-virgil/02.png',
       'assets/chroniques-virgil/03.png', 'assets/chroniques-virgil/04.png',

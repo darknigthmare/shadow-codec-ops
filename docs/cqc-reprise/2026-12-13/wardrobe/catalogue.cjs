@@ -4,8 +4,8 @@ const sharp=require('sharp');
 sharp.cache(false);
 const read=file=>JSON.parse(fs.readFileSync(__dirname+'/'+file+'.json'));
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-const extra=process.argv.includes('--restauration')?'restauration':process.argv.includes('--complement')?'complement':null;
-const location={complement:'../complements/',restauration:'../restitution/'}[extra] || '';
+const extra=process.argv.includes('--collection')?'collection':process.argv.includes('--portraits')?'portraits':process.argv.includes('--restauration')?'restauration':process.argv.includes('--complement')?'complement':null;
+const location={complement:'../complements/',restauration:'../restitution/',portraits:'../portraits/',collection:'../collection/'}[extra] || '';
 const base='public/cqc/', file=base+'src/cqc-'+(extra || 'wardrobe')+'-pages.js';
 const groups=extra?[extra]:['of','oc','gala','atelier'];
 const table=[], keys=new Set(), frames=new Set();
@@ -22,7 +22,10 @@ async function run(){
       const cells=proof.poses.filter(o=>o.file===page.file);
       for(const {uid,id,sha256,x,y,w,h,rgba,pivot,previewStatureBounds:box} of cells){
         assert.ok(!keys.has(uid+':'+id));keys.add(uid+':'+id);
-        assert.ok(x>=4&&y>=4&&x+w+4<=page.width&&y+h+4<=page.height);
+        if(page.wholePage){
+          assert.equal(cells.length,1);
+          assert.deepEqual([x,y,w,h],[0,0,page.width,page.height]);
+        }else assert.ok(x>=4&&y>=4&&x+w+4<=page.width&&y+h+4<=page.height);
         assert.equal(sha256,page.sha256);
         assert.ok(pivot.every(v=>v>=0&&v<=1));
         assert.ok(box.top>=0&&box.bottom<=h&&box.left>=0&&box.right<=w);

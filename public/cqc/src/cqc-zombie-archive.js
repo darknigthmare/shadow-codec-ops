@@ -17,7 +17,10 @@
       if (!/^assets\/combat-costumes-pass4[78]\/core__[a-z0-9_]+\/zombie\/[a-zA-Z0-9_-]+\.png$/.test(row.file) ||
           row.file.split('/')[2] !== pairUID) return false;
     } else if (wardrobe) {
-      if (!/^assets\/wardrobe-archive\/(oc|of|atelier|gala|complement|restauration)-[0-9]{3}\.png$/.test(row.file) ||
+      const packed = /^assets\/wardrobe-archive\/(oc|of|atelier|gala|complement|restauration|portraits|collection)-[0-9]{3}\.png$/.test(row.file);
+      const source = root.CQC_DOSSIERS_PAGES?.includes(row) && row.x === 0 && row.y === 0 &&
+        (row.facing === 1 || row.facing === -1) && /^assets\/p(60|61|64|67|69)\/[a-z0-9-]+\.png$/.test(row.file);
+      if ((!packed && !source) ||
           !/^[0-9a-f]{64}$/.test(row.sha256)) return false;
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
@@ -76,9 +79,9 @@
       game: base?.game || record?.game || row.game || '',
       incarnation: base?.incarnation || row.incarnation || record?.game || uid,
       coverage: 'static-pose', displayHeight: base?.displayHeight || row.displayHeight || 230,
-      baseFrameHeight: height(frame) / (row.scale || 1), facing: 1, mirror: !left, fallbackMissingActions: false, renderStyle: 'painted',
+      baseFrameHeight: height(frame) / (row.scale || 1), facing: row.facing === -1 ? -1 : 1, mirror: !left, fallbackMissingActions: false, renderStyle: 'painted',
       actionMap: {}, actions: idle(frame),
-      review: {status: 'archive', limits: [left ? 'Pose statique dans les deux sens.' : 'Pose statique à droite et reflet à gauche.']}
+      review: {status: 'archive', limits: [left ? 'Pose statique dans les deux sens.' : row.facing === -1 ? 'Pose statique à gauche et reflet à droite.' : 'Pose statique à droite et reflet à gauche.']}
     };
     if (left) {
       sprite.oppositeActions = idle(left);
@@ -106,7 +109,9 @@
   const wardrobe = new Map();
   const reserved = new Set((root.CQC_NATIVE_WARDROBE_INDEX?.entries || []).map(r=>r.uid+':'+r.id));
   const families = new Set(['cyborg','furry','metalgear','retro','survive','tuxedo']);
-  for (const row of [...(root.CQC_WARDROBE_PAGES || []), ...(root.CQC_COMPLEMENT_PAGES || []), ...(root.CQC_RESTAURATION_PAGES || [])]) {
+  for (const row of [...(root.CQC_WARDROBE_PAGES || []), ...(root.CQC_COMPLEMENT_PAGES || []), ...(root.CQC_RESTAURATION_PAGES || []),
+                     ...(root.CQC_PORTRAITS_PAGES || []), ...(root.CQC_DOSSIERS_PAGES || []),
+                     ...(root.CQC_COLLECTION_PAGES || [])]) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,false,true) ||
         !row.label || row.left || (row.scale !== undefined && !(row.scale>0 && row.scale<=1))) continue;
     const {uid,id:choice,family,origin} = row;
@@ -114,8 +119,11 @@
     // An extra roster member may have no entry in the historical zombie archive.
     const extraZombie = uid==='archive__xof_hospital_1984' && family==='zombie' && choice==='oc-zombie-atelier' &&
       !existing.has(uid) && !pages.has(uid) && row.file.startsWith('assets/wardrobe-archive/complement-');
-    const custom = origin==='invented' && (families.has(family) || extraZombie) &&
-      (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier');
+    const collection = root.CQC_COLLECTION_PAGES?.includes(row) &&
+      row.file.startsWith('assets/wardrobe-archive/collection-') &&
+      (families.has(family) || family==='nextgen' || family==='alternate') && choice==='oc-'+family+'-collection';
+    const custom = origin==='invented' && (collection || ((families.has(family) || extraZombie) &&
+      (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier')));
     if ((!official && !custom) || reserved.has(uid+':'+choice) ||
         root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) continue;
     if (!wardrobe.has(uid)) wardrobe.set(uid,new Map());

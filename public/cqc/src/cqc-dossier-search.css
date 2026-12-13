@@ -1,0 +1,30 @@
+/* Fit the filters between the operator heading and the native preview. */
+dialog.cqc-wardrobe-dialog[open]:has(.wardrobe-tools){
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+}
+.wardrobe-tools{
+  grid-column:1/-1;display:grid;gap:8px;align-items:center;
+  grid-template-columns:minmax(0,1fr) minmax(130px,32%) auto;
+}
+.wardrobe-tools :is(input,select){
+  min-width:0;width:100%;padding:8px 9px;min-height:40px;
+  border:1px solid #517462;background:#08150f;color:inherit;font:14px "Segoe UI",sans-serif;
+}
+.wardrobe-tools input::placeholder{color:#b4c6b9}
+.wardrobe-tools [role=status]{font:12px ui-monospace,monospace;color:var(--gold);text-align:right}
+.wardrobe-tools :is(input,select):focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+dialog.wardrobe-empty .cqc-wardrobe-content>div:last-child{visibility:hidden}
+dialog.wardrobe-empty .cqc-wardrobe-action:disabled{cursor:not-allowed}
+#selectScreen .dossier-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:8px;grid-column:1/-1;font-size:14px;color:#cad8cf;
+}
+.dossier-empty button{padding:9px 13px;color:var(--gold);background:#14281e;border:1px solid #657860}
+#selectScreen .fighter-card .copy .dossier-tenue{color:var(--gold);font-size:10px}
+#selectScreen .pager button:disabled{opacity:.45;cursor:default}
+@media(max-width:540px){
+  .wardrobe-tools{grid-template-columns:minmax(0,1fr) minmax(0,42%);gap:5px}
+  .wardrobe-tools :is(input,select){padding-inline:5px;font-size:12px}
+  .wardrobe-tools [role=status]{grid-column:1/-1;text-align:center;font-size:11px}
+  #selectScreen .dossier-heading-pass16 #search{width:62%}
+}

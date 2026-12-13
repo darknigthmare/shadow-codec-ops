@@ -12,7 +12,13 @@ const series={
   core__amanda_pw:'amanda',
   completion44__xof_trooper_44:'quai',
   archive__snake_nes:'sentier',
-  archive__virgil_at9:'virgil'
+  archive__virgil_at9:'virgil',
+  npc53__malak_tpp:'carton',
+  npc53__viscount_tpp:'registre',
+  completion44__diamond_dogs_scout_44:'fenetre',
+  archive__snake_tts:'cadre',
+  npc53__mosquito_tpp:'ecusson',
+  completion44__msf_soldier_44:'dojo'
 };
 const errors=[];
 let browser;
@@ -227,7 +233,7 @@ try{
   assert.equal(results.towers,1);
   assert.equal(results.archives,1);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({gallery:size,initialCovers:loaded,locations:148,galleryOnly:Object.values(galleryOnly),storyPages:24,viewportWidths:[320,390,768,1280],...results,errors}));
+  console.log(JSON.stringify({gallery:size,initialCovers:loaded,locations:148,galleryOnly:Object.values(galleryOnly),storyPages:Object.keys(series).length*6,viewportWidths:[320,390,768,1280],...results,errors}));
 }finally{
   await browser?.close();
   server.close();
