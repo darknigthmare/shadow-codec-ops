@@ -139,3 +139,62 @@ test('The additional zombie pose cannot displace an existing zombie or leak to a
   sidecar.runInContext(context);
   for(const uid of [zombie.uid,other]) assert.equal(context.CQC_ZOMBIE_ARCHIVE.optionFor(uid,zombie.id),null);
 });
+
+test('P51/P52 restorations preserve the six previous choices and every original binding', () => {
+  const context=createContext({});
+  context.window=context;
+  for(const script of ['wardrobe-pages','complement-pages','restauration-pages']){
+    source(script).runInContext(context);
+  }
+  sidecar.runInContext(context);
+  const store=context.CQC_ZOMBIE_ARCHIVE;
+  const entries=context.CQC_RESTAURATION_PAGES;
+  const sources=JSON.parse(readFileSync(new URL('../docs/cqc-reprise/2026-12-13/restitution/sources.json',import.meta.url)));
+  const old=[...context.CQC_WARDROBE_PAGES,...context.CQC_COMPLEMENT_PAGES];
+  const hashes=new Map();
+  assert.equal(entries.length,10);
+  assert.equal(new Set(entries.map(r=>r.uid+':'+r.id)).size,10);
+  assert.equal(sources.length,10);
+  let alternatives=0;
+  for(const row of entries){
+    const {uid,id,x,y,w,h,file,sha256}=row;
+    const record=sources.find(r=>r.uid===uid && r.id===id);
+    assert.ok(record);
+    assert.equal(record.path,'docs/cqc-reprise/pass52/static-poses/catalogue/assets/source-pages/'+record.sha256+'.png');
+    assert.deepEqual(record.rect.slice(2),[w,h]);
+    assert.deepEqual(Array.from(row.pivot),record.pivot);
+    assert.ok(!old.some(r=>r.uid===uid && r.id===id));
+    assert.equal(store.optionFor(uid,'original'),null);
+    const option=store.optionFor(uid,id);
+    assert.equal(option.sprite.uid,uid);
+    assert.equal(option.sprite.coverage,'static-pose');
+    assert.equal(option.provenance.canonicalAppearanceAttested,false);
+    const prior=old.find(r=>r.uid===uid && r.id===record.p50Id);
+    if(prior){
+      assert.equal(id,prior.id+'-archives');
+      const retained=store.optionFor(uid,prior.id);
+      assert.equal(retained.sprite.actions.idle.frames[0].file,prior.file);
+      assert.notEqual(retained.label,option.label);
+      alternatives++;
+    } else assert.equal(id,record.p50Id);
+    if(!hashes.has(file)){
+      const bytes=read(file);
+      hashes.set(file,{hash:createHash('sha256').update(bytes).digest('hex'),
+        width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)});
+    }
+    const page=hashes.get(file);
+    assert.equal(page.hash,sha256);
+    assert.ok(x>=4&&y>=4&&x+w+4<=page.width&&y+h+4<=page.height);
+  }
+  assert.equal(alternatives,6);
+  for(const uid of ['core__snake_acid2','core__venus']){
+    assert.equal(store.optionFor(uid,'official--link-battle-color-b').sprite.uid,uid);
+  }
+  assert.equal(store.optionFor('npc53__malak_tpp','official--captive').sprite.archivePosture,.68);
+  for(const mode of ['core-v032','unified-versus-v055']){
+    const html=read('modules/'+mode+'.html').toString();
+    const tag='<script src="../src/cqc-restauration-pages.js"></script>';
+    assert.equal(html.split(tag).length,2);
+    assert.ok(html.indexOf(tag)<html.indexOf('cqc-zombie-archive.js'));
+  }
+});

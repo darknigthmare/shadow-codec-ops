@@ -33,7 +33,7 @@
  .hero-content{max-width:100%}.hero p{max-height:63px;max-width:95%;font-size:12px}.hero h3{font-size:18px}.hero .actions{padding-top:6px}
 }
 
-/* Illustration viewer: native aspect ratio, readable return control, current scene only. */
+/* Illustration viewer: native aspect ratio, readable return control, current phase only. */
 dialog.art-modal{max-width:min(1400px,96vw);width:96vw;padding:18px 20px 15px;max-height:94vh;background:#071018}
 dialog.art-modal h2{font-size:20px;margin-bottom:12px}.art-viewer canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#020609}.art-viewer p{font-size:12px;margin:10px 0 0;line-height:1.4}dialog.art-modal .buttons{margin-top:12px}
 @media(max-width:720px){dialog.art-modal{padding:12px}.art-viewer canvas{max-height:64vh}dialog.art-modal h2{font-size:17px}.hero canvas[data-full-scene=true]{object-position:35% center}#sceneArt[data-full-scene=true]{object-position:35% center}}
@@ -80,3 +80,26 @@ dialog.art-modal h2{font-size:20px;margin-bottom:12px}.art-viewer canvas{display
 .gallery-card.location-card .gallery-cover{display:block}
 .gallery-card.location-card:hover{background:#213541;color:var(--gold)}
 @media(max-width:720px){.gallery-filters{width:100%}.gallery-filters :is(input,select){font-size:13px}}
+
+/* Search state and the resumable story are independent. */
+#roster{grid-auto-rows:max-content;align-content:start}
+#roster .fighter{min-width:0}
+#roster .fighter div{min-width:0}
+#roster .fighter small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b4c6ba}
+.hero-content{overflow:auto;scrollbar-width:thin}
+.hero-content>*{flex-shrink:0}
+.hero .actions{max-width:100%;align-items:center}
+.hero .actions #resumeBtn{max-width:100%;overflow-wrap:anywhere;text-align:left;font-size:13px}
+.hero:has(#resumeBtn:not([hidden])) .bottom-info{display:none}
+#artNavigation{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px}
+#artNavigation button{font-size:13px;min-height:40px}
+#artPosition{font:600 13px ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+dialog.art-modal:has(#artNavigation:not([hidden])) canvas{max-height:clamp(130px,calc(90dvh - 245px),65vh)}
+@media(max-width:720px){
+ .hero .actions #resumeBtn{font-size:12px;line-height:1.3}
+ #artNavigation{gap:8px}
+ #artNavigation button{font-size:12px;padding:9px 6px}
+ #artPosition{font-size:11px}
+ #roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roster .fighter{grid-template-columns:36px minmax(0,1fr);padding-inline:6px}
+}

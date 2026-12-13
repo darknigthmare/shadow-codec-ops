@@ -4,14 +4,15 @@ const sharp=require('sharp');
 sharp.cache(false);
 const read=file=>JSON.parse(fs.readFileSync(__dirname+'/'+file+'.json'));
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-const extra=process.argv.includes('--complement');
-const base='public/cqc/', file=base+'src/cqc-'+(extra?'complement':'wardrobe')+'-pages.js';
-const groups=extra?['complement']:['of','oc','gala','atelier'];
+const extra=process.argv.includes('--restauration')?'restauration':process.argv.includes('--complement')?'complement':null;
+const location={complement:'../complements/',restauration:'../restitution/'}[extra] || '';
+const base='public/cqc/', file=base+'src/cqc-'+(extra || 'wardrobe')+'-pages.js';
+const groups=extra?[extra]:['of','oc','gala','atelier'];
 const table=[], keys=new Set(), frames=new Set();
 const full=process.argv.includes('--verify');
 async function run(){
   for(const group of groups){
-    const source=read(extra?'../complements/sources':group),proof=read((extra?'../complements/':'')+group+'-proof');
+    const source=read(extra?location+'sources':group),proof=read(location+group+'-proof');
     const key=r=>r.uid+':'+r.id;
     assert.deepEqual(source.map(key).sort(),proof.poses.map(key).sort());
     for(const page of proof.pages){
@@ -36,7 +37,7 @@ async function run(){
     for(const {rgba,...row} of proof.poses)table.push(row);
   }
   assert.equal(keys.size,table.length);
-  const js='/* CQC · archival single poses and original costumes · lazy image loading */\nwindow.CQC_'+(extra?'COMPLEMENT':'WARDROBE')+'_PAGES = [\n'+table.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n';
+  const js='/* CQC · archival single poses and original costumes · lazy image loading */\nwindow.CQC_'+(extra || 'wardrobe').toUpperCase()+'_PAGES = [\n'+table.map(row=>JSON.stringify(row)).join(',\n')+'\n];\n';
   if(process.argv.includes('--write'))fs.writeFileSync(file,js);
   else assert.equal(fs.readFileSync(file,'utf8'),js);
   global.window=globalThis;

@@ -1,5 +1,6 @@
-// Run without a mode for the original 2,039 options, or add --complement
-// for the subsequent batch. Append --write to retain each separate receipt.
+// No mode checks the 2,039 originals. --complement checks the 26 additions.
+// --restauration checks 10 recovered poses alongside 6 prior adaptations.
+// Append --write to retain separate receipts for the three batches.
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, rename } from 'node:fs/promises';
@@ -9,13 +10,14 @@ const digest = data => createHash('sha256').update(data).digest('hex');
 const local = file => new URL(file, import.meta.url);
 const smoke = process.argv.includes('--smoke'); // Previous Dité release as a small control.
 const complement = process.argv.includes('--complement');
-assert.ok(!(smoke && complement),'Select one review batch');
+const restoration = process.argv.includes('--restauration');
+assert.ok([smoke,complement,restoration].filter(Boolean).length <= 1,'Select one review batch');
 const xof = 'archive__xof_hospital_1984';
 const sources = [
   'modules/unified-versus-v055.html', 'modules/core-v032.html',
   'src/cqc-zombie-archive.js', smoke ? 'src/cqc-dite-pages.js' : 'src/cqc-wardrobe-pages.js',
   'src/cqc-pass17-costumes.js', 'src/cqc-pass17-core-costumes.js',
-  'src/cqc-complement-pages.js', 'src/cqc-xof-1984.js',
+  'src/cqc-complement-pages.js', 'src/cqc-xof-1984.js', 'src/cqc-restauration-pages.js',
   'src/cqc-pass18-machine-bridge.js', 'src/cqc-pass40-fenrir-native-v1.js',
   'src/cqc-pass19-native-wardrobe-ui.js', 'src/cqc-sprite-renderer.js',
 ];
@@ -26,18 +28,22 @@ async function trace() {
 }
 
 // Keep one isolated page per mode. Sort by atlas to stay within the renderer’s image cache.
-function instrument({smoke,complement,expected}) {
+function instrument({smoke,complement,restoration,expected,retained}) {
   const game = window.__CQC055Versus;
+  const key = r => r.uid + '/' + r.id;
   const rows = smoke ? CQC_OC_PAGES.map(r => ({...r,id:'dite-archive',family:'survive',origin:'invented'})) :
+    restoration ? [...CQC_RESTAURATION_PAGES,...CQC_COMPLEMENT_PAGES.filter(r => retained.includes(key(r)))] :
     complement ? CQC_COMPLEMENT_PAGES : CQC_WARDROBE_PAGES;
   const pool = game?.fighters || Object.keys(CQC.roster).map(k => ({uid:'core__' + k}));
   const roster = new Map(pool.map(f => [f.uid, f]));
   const byKey = new Map();
   const files = new Set();
-  const key = r => r.uid + '/' + r.id;
-  if (complement) {
+  if (complement || restoration) {
     const archived = new Set(CQC_WARDROBE_PAGES.map(key));
-    for (const r of rows) if (archived.has(key(r))) throw Error('Archive collision '+key(r));
+    for (const r of [...CQC_COMPLEMENT_PAGES,...CQC_RESTAURATION_PAGES]) {
+      if (archived.has(key(r))) throw Error('Archive collision '+key(r));
+      archived.add(key(r));
+    }
   }
   for (const r of rows) {
     if (!game && !r.uid.startsWith('core__')) continue;
@@ -85,6 +91,21 @@ function instrument({smoke,complement,expected}) {
       if (!page || ['uid','id','label','family','origin'].some(field => page[field]!==r[field])) throw Error('Manifest mismatch '+k);
       const linked = CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,r.id);
       if (!linked || linked.label!==r.label || linked.family!==r.family) throw Error('Registration '+k);
+      if (restoration) {
+        const exact = option => option.id===r.id && option.label===r.label;
+        for (const options of [choices.optionsFor(r.uid),ui.availableFor(r.uid),CQC_ZOMBIE_ARCHIVE.optionsFor(r.uid)]) {
+          if (options.filter(exact).length!==1 || options.filter(o=>o.label===r.label).length!==1)
+            throw Error('Missing or duplicate option '+k);
+        }
+        if (retained.includes(k) && linked.provenance.canonicalAppearanceAttested!==false)
+          throw Error('Adaptation has changed provenance '+k);
+        if (r.scale!==undefined) {
+          const {bottom,top}=page.previewStatureBounds;
+          const ratio=(bottom-top)/linked.sprite.baseFrameHeight;
+          if (Math.abs(ratio-r.scale)>1e-6 || linked.sprite.archivePosture!==r.scale)
+            throw Error('Incorrect posture scale '+k);
+        }
+      }
     }
   }
   const canvas = document.createElement('canvas');
@@ -111,7 +132,7 @@ function instrument({smoke,complement,expected}) {
     check(choices.optionsFor(uid).filter(r => r.id === id).length === 1, 'slot options');
     const entry = sprites.getEntry(uid,{costume:id});
     check(entry.uid===uid && entry.facing===1 && entry.mirror===!row.left, 'binding');
-    const views = [];
+    const views = [], digests = [];
     // The Core adapter normalizes actor IDs separately from the wardrobe.
     // Test its idle draw on both sides; a real menu launch follows below.
     const coreState = !game && CQC_PASS17_CORE_COSTUMES.applyActors({
@@ -133,6 +154,11 @@ function instrument({smoke,complement,expected}) {
       const view = measure();
       check(view[4]>50 && view[2]>view[0] && view[3]>view[1], 'empty preview');
       views.push(view);
+      if (restoration) {
+        const pixels = ctx.getImageData(0,0,box.width,box.height).data;
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',pixels));
+        digests.push(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join(''));
+      }
       if (game) {
         const portrait = document.getElementById(slot ? 'p2Portrait' : 'p1Portrait');
         seen.delete(portrait);
@@ -153,7 +179,7 @@ function instrument({smoke,complement,expected}) {
     if (!row.left) check(Math.abs(a[1]-b[1])<=2 && Math.abs(a[3]-b[3])<=2, 'mirrored stature');
     check(choices.select(0,uid,'original') && choices.chosen(0,uid)==='original' && choices.chosen(1,uid)===id, 'restore J1');
     check(choices.select(1,uid,'original') && choices.chosen(1,uid)==='original', 'restore J2');
-    return [k,...views];
+    return [k,...views,...digests];
   }
   async function match(k1,k2) {
     const pair = [k1,k2].map(k => byKey.get(k));
@@ -241,14 +267,36 @@ async function launch(page, mode, order, labels) {
   return active;
 }
 
-const expected = [];
+const expected = [], retained = [];
 if (!smoke) {
-  const manifests = complement ? ['../complements/sources'] : ['oc','of','atelier','gala'];
+  const manifests = restoration ? ['../restitution/sources'] :
+    complement ? ['../complements/sources'] : ['oc','of','atelier','gala'];
   for (const name of manifests) {
     const data = await readFile(local('../'+name+'.json'),'utf8');
-    for (const {uid,id,label,family,origin} of JSON.parse(data)) expected.push({uid,id,label,family,origin});
+    for (const {uid,id,label,family,origin,p50Id,scale} of JSON.parse(data))
+      expected.push({uid,id,label,family,origin,...(restoration ? {p50Id,scale} : {})});
   }
-  if (complement) {
+  if (restoration) {
+    const prior = JSON.parse(await readFile(local('../../complements/sources.json'),'utf8'));
+    assert.equal(prior.length,26);
+    assert.equal(expected.length,10);
+    assert.equal(expected.find(r=>r.uid==='npc53__malak_tpp' && r.id==='official--captive')?.scale,0.68);
+    for (const row of expected.slice()) {
+      const original = row.id.replace(/-archives$/,'');
+      assert.equal(original,row.p50Id);
+      assert.equal(row.origin,'official');
+      const matches = prior.filter(r=>r.uid===row.uid && r.id===original);
+      assert.equal(matches.length,original===row.id ? 0 : 1,row.uid+'/'+original);
+      if (!matches.length) continue;
+      const {uid,id,label,family,origin} = matches[0];
+      assert.notEqual(label,row.label);
+      assert.equal(origin,'official');
+      retained.push(uid+'/'+id);
+      expected.push({uid,id,label,family,origin});
+    }
+    assert.equal(retained.length,6);
+    assert.equal(new Set(expected.map(r=>r.uid+'/'+r.id)).size,16);
+  } else if (complement) {
     const outfits = expected.filter(r=>r.uid===xof && r.origin==='invented');
     assert.equal(outfits.length,7);
     assert.deepEqual(outfits.map(r=>r.family).sort(),['cyborg','furry','metalgear','retro','survive','tuxedo','zombie']);
@@ -273,7 +321,7 @@ try {
     await page.route('**/*',r=>r.request().url().startsWith(base) ? r.continue() : r.abort());
     await page.goto(base+'modules/'+route,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-    const {order,size,labels} = await page.evaluate(instrument,{smoke,complement,expected});
+    const {order,size,labels} = await page.evaluate(instrument,{smoke,complement,restoration,expected,retained});
     if (!smoke) {
       const keys = expected.filter(r=>mode==='versus' || r.uid.startsWith('core__')).map(r=>r.uid+'/'+r.id);
       assert.deepEqual([...order].sort(),keys.sort());
@@ -289,7 +337,9 @@ try {
       if (preview.length%128===0 || preview.length===order.length) console.log(mode,preview.length,'preview pairs');
     }
     assert.deepEqual(preview.map(p=>p[0]),order);
-    const active = await launch(page,mode,order,labels);
+    // Launch the menu match using only newly delivered options.
+    const selectable = (_,i)=>!retained.includes(order[i]);
+    const active = await launch(page,mode,order.filter(selectable),labels.filter(selectable));
     console.log(mode,'launch',JSON.stringify(active));
     if (mode==='versus') {
       // A ring covering every UID + costume key once on each side.
@@ -309,9 +359,33 @@ try {
       }
       for (const slot of [0,1]) assert.deepEqual(matches.map(p=>p[slot]).sort(),[...order].sort());
     }
+    if (restoration) {
+      const visible = new Map(preview.map(([key,,,right,left])=>[key,[right,left]]));
+      assert.equal(new Set(preview.map(row=>row[3])).size,preview.length,'Repeated right artwork');
+      assert.equal(new Set(preview.map(row=>row[4])).size,preview.length,'Repeated left artwork');
+      const previous = retained.filter(k=>visible.has(k));
+      const coexistence = [];
+      for (const k of previous) {
+        const added = k+'-archives';
+        assert.ok(visible.has(added),added);
+        // Mirror matches are the direct test that two choices for the same UID
+        // stay independent when equipped simultaneously by opposite players.
+        if (mode==='versus') {
+          for (const pair of [[k,added],[added,k]]) {
+            const frame = await page.evaluate(pair=>wardrobeCheck.match(...pair),pair);
+            assert.deepEqual(frame.slice(0,2),pair);
+            for (const [x,y,x1,y1] of frame.slice(2)) assert.ok(x>=0 && y>=0 && x1<=size[0] && y1<=size[1]);
+            coexistence.push(pair);
+          }
+        }
+      }
+      if (mode==='versus') assert.equal(coexistence.length,12);
+      summary[mode]={newChoices:order.length-previous.length,retainedChoices:previous.length,
+        poseSHA256:Object.fromEntries(visible),sameFighterDuels:coexistence};
+    }
     assert.deepEqual(clipped,[]);
     await page.close();
-    summary[mode]={choices:order.length,wardrobePreviews:preview.length*2,selectionPortraits:mode==='versus'?preview.length*2:0,
+    summary[mode]={...summary[mode],choices:order.length,wardrobePreviews:preview.length*2,selectionPortraits:mode==='versus'?preview.length*2:0,
       coreActorDraws:mode==='core'?preview.length*2:0,firstFrames:matches.length,launch:active,clipped,previewSHA256:digest(JSON.stringify(preview)),matchSHA256:digest(JSON.stringify(matches))};
   }
   assert.deepEqual(hashes,await trace());
@@ -319,7 +393,7 @@ try {
   assert.deepEqual(failed,[]);
   const report = {browser:browser.version(), hashes, summary, errors, failed};
   if (!smoke && process.argv.includes('--write')) {
-    const name = complement ? 'complement-report.json' : 'report.json';
+    const name = restoration ? 'restauration-report.json' : complement ? 'complement-report.json' : 'report.json';
     const temp = local(name+'.'+process.pid+'.tmp');
     await writeFile(temp,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
     await rename(temp,local(name));

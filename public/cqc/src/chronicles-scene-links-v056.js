@@ -51,6 +51,33 @@
   // Specific locations in reading order, prologue 1–3 then epilogue 1–3.
   // Unlisted panels retain the original art direction. Never borrow another hero's painting.
   const scenes = {
+    // Story-specific corrections. A shared place name (e.g. "pont") can
+    // refer to a ship, a forest path or an offshore exercise platform.
+    core__pyro: {1:'war:1',3:'endings-war58:1'},
+    archive__eli: {0:'jungle:5',4:'endings-jungle58:5'},
+    archive__vince: {4:'endings-extra58:5'},
+    archive__golab: {1:'war:1',2:'endings-war58:1',3:'endings-extra58:5',5:'virtual:0'},
+    archive__naked_delta: {0:'jungle:5',4:'endings-jungle58:5'},
+    archive__raiden_vr: {0:'studio3',1:'detention5',2:'virtual:3',3:'studio1',5:'endings-virtual58:3'},
+    archive__ddog: {5:'sea:1'},
+    archive__scott_dolph: {2:'sea:1',4:'interiors57:0',5:'endings-sea58:0'},
+    archive__dhorse: {1:'desert:0',2:'endings-desert58:0',3:'desert:0'},
+    archive__arcade_operator: {0:'studio3'},
+    archive__holly_white: {5:'signals59:5'},
+    archive__jennifer_sr: {3:'operations58:2'},
+    completion44__msf_soldier_44: {1:'supplement57:2',2:'sea:1',3:'endings-sea58:1'},
+    completion44__praying_mantis_pmc_44: {5:'jungle:2'},
+    completion44__werewolf_pmc_44: {5:'detention1'},
+    roster50__ellen_mg1: {5:'jungle:5'},
+    roster50__jennifer_mg1: {3:'endings-sea58:3'},
+    roster50__four_horsemen_mg2: {1:'detention6',3:'endings-sea58:3'},
+    roster50__boris_mgr: {3:'detention2'},
+    roster50__courtney_mgr: {3:'studio3'},
+    roster51__volgin_delta: {5:'operations58:3'},
+    roster51__fury_delta: {2:'departures58:5',3:'resolutions58:4'},
+    npc53__paz_gz: {3:'interiors57_end:1',5:'interiors57_end:2'},
+    npc53__mammal_pod_pw: {4:'signals59:3'},
+    npc53__malak_tpp: {0:'snow:1',5:'endings-extra58:5'},
     core__cunningham: {3:'resolutions58:4'},
     core__vamp_mgs4: ['bassin1','bassin2','bassin3','bassin4','bassin5','bassin6'],
     core__campbell_mpo: {3:'endings-jungle58:2'},
@@ -96,7 +123,7 @@
     roster50__emma_mgs2: {0:'sea:2',2:'sea:1',4:'interiors57:0',5:'endings-sea58:1'},
     roster50__johnson_mgs2: {3:'endings-sea58:3',4:'supplement57:4'},
     roster50__sunny_mgs4: {4:'endings-war58:5'},
-    roster50__naomi_mgs4: {0:'detention4',1:'interiors57:2'},
+    roster50__naomi_mgs4: {0:'detention4',1:'interiors57:2',5:'interiors57_end:3'},
     roster50__meiling_mgs4: {4:'interiors57:0',5:'endings-sea58:0'},
     roster50__codetalker_mgsv: {1:'detention4'},
     roster51__meryl_tts: {5:'interiors57_end:4'},
@@ -135,6 +162,21 @@
   // Each painting tells one particular moment in the story. Never assign these
   // to another character based on place names shared between campaigns.
   const paintedStories = {
+    archive__virgil_at9: {key:'virgil', files:[
+      'assets/chroniques-virgil/01.png', 'assets/chroniques-virgil/02.png',
+      'assets/chroniques-virgil/03.png', 'assets/chroniques-virgil/04.png',
+      'assets/chroniques-virgil/05.png', 'assets/chroniques-virgil/06.png'
+    ]},
+    archive__snake_nes: {key:'sentier', files:[
+      'assets/chroniques-sentier/01.png', 'assets/chroniques-sentier/02.png',
+      'assets/chroniques-sentier/03.png', 'assets/chroniques-sentier/04.png',
+      'assets/chroniques-sentier/05.png', 'assets/chroniques-sentier/06.png'
+    ]},
+    completion44__xof_trooper_44: {key:'quai', files:[
+      'assets/chroniques-quai/01.png', 'assets/chroniques-quai/02.png',
+      'assets/chroniques-quai/03.png', 'assets/chroniques-quai/04.png',
+      'assets/chroniques-quai/05.png', 'assets/chroniques-quai/06.png'
+    ]},
     core__amanda_pw: {key:'amanda', files:[
       'assets/chroniques-amanda/01.png', 'assets/chroniques-amanda/02.png',
       'assets/chroniques-amanda/03.png', 'assets/chroniques-amanda/04.png',

@@ -17,14 +17,22 @@ const initial=cells();
 const originalSets=new Set(Object.keys(plates));
 load('scene-links');
 let remapped=0,art=0,compositions=0,premieres=0;
-const amanda='core__amanda_pw';
+const series={
+  core__amanda_pw:'amanda',
+  completion44__xof_trooper_44:'quai',
+  archive__snake_nes:'sentier',
+  archive__virgil_at9:'virgil'
+};
+const seriesCounts=Object.fromEntries(Object.values(series).map(name=>[name,0]));
 const newPaintings=new Set(), complete=new Set();
 const newSets=new Set(),changedStories=new Set();
 const final=cells();
 for (const story of Object.values(data.stories)) {
   const prior=before[story.uid];
+  const folder=series[story.uid];
   const plain=JSON.parse(JSON.stringify(story));
   for (const phase of ['intro','outro']) {
+    if(folder)assert.equal(plain[phase].length,3,story.uid+' '+phase);
     for (const [i,card] of plain[phase].entries()){
       const previous=prior[phase][i].visual;
       const {set,tile}=card.visual;
@@ -35,17 +43,21 @@ for (const story of Object.values(data.stories)) {
         assert.deepEqual(card.visual,previous);
         art++;
         complete.add(story.uid);
-      }else if(story.uid===amanda){
+      }else if(folder){
         const index=i+(phase==='intro'?1:4);
-        assert.equal(set,'amanda'+index);
+        assert.equal(set,folder+index);
         assert.equal(tile,0);
         assert.equal(card.visual.fullScene,true);
         assert.equal(plate.fullScene,true);
+        assert.equal(plate.cells[tile],card.title);
+        assert.equal(card.visual.environment,card.title);
         assert.equal(plate.cols*plate.rows,1);
-        assert.equal(plate.file,'assets/chroniques-amanda/0'+index+'.png');
+        assert.equal(plate.file,'assets/chroniques-'+folder+'/0'+index+'.png');
+        seriesCounts[folder]++;
         const bytes=readFileSync(new URL(plate.file,root));
         assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-        assert.ok(bytes.readUInt32BE(16)>bytes.readUInt32BE(20),'landscape format');
+        const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
+        assert.ok(width>=1672 && Math.abs(width*9/16-height)<=1,plate.file+' expected 16:9 landscape painting');
         newPaintings.add(createHash('sha256').update(bytes).digest('hex'));
         complete.add(story.uid);
       }else{
@@ -69,21 +81,33 @@ for (const story of Object.values(data.stories)) {
 }
 assert.equal(data.counts.stories,354);
 assert.equal(art,486);
-assert.equal(newPaintings.size,6,'six distinct illustrations for Amanda');
-assert.equal(complete.size,82);
+for(const [uid,folder] of Object.entries(series)){
+  assert.equal(seriesCounts[folder],6,uid+' expected six scenes');
+}
+assert.equal(newPaintings.size,24,'no duplicate PNG across the four stories');
+assert.equal(complete.size,85);
 const totalArt=art+newPaintings.size;
 assert.equal(data.counts.fullScenePaintings,totalArt);
 assert.equal(data.counts.fullSceneUses,totalArt);
 assert.equal(data.counts.fullyPaintedStories,complete.size);
 assert.equal(data.counts.partiallyPaintedStories,0);
-assert.equal(compositions,1632);
+assert.equal(compositions,1614);
 assert.equal(data.counts.composedScenes,compositions);
 assert.equal(totalArt+compositions,2124);
 assert.equal(data.counts.usedArtCells,final.size);
 assert.equal(data.counts.paintedEnvironments,148);
+assert.equal(data.counts.availableArtCells,658);
 assert.equal(newSets.size,18);
-assert.ok(remapped>=312);
-assert.equal(final.size,637);
+assert.equal(remapped,357);
+assert.equal(changedStories.size,147);
+assert.equal(premieres,164);
+assert.equal(final.size,654);
+const galleryOnly=Object.entries(plates).flatMap(([set,plate])=>plate.cells.map((_,tile)=>set+':'+tile))
+  .filter(cell=>!final.has(cell)).sort();
+assert.deepEqual(galleryOnly,['endings-desert58:3','endings-sea58:4','endings-war58:3','sea:4']);
+const pod=data.stories.npc53__mammal_pod_pw.outro[1];
+assert.equal(pod.place,'Archive des enregistrements du pod');
+assert.equal(pod.visual.set+':'+pod.visual.tile,'signals59:3');
 const tower=data.stories.core__cunningham.outro[0];
 assert.equal(tower.place,'Tour de transmission');
 assert.equal(tower.visual.set+':'+tower.visual.tile,'resolutions58:4');
@@ -92,5 +116,5 @@ assert.ok(reused.length>=15);
 assert.deepEqual([...data.stories.core__vamp_mgs4.intro,...data.stories.core__vamp_mgs4.outro].map(c=>c.visual.set),
   ['bassin1','bassin2','bassin3','bassin4','bassin5','bassin6']);
 console.log(JSON.stringify({authoredStories:data.counts.stories,art:totalArt,historicalPaintings:art,
-  amandaPaintings:newPaintings.size,fullyPainted:complete.size,compositions,remapped,storiesRevised:changedStories.size,
-  newEnvironments:newSets.size,panelsWithNewEnvironments:premieres,reusedExistingCells:reused.length,usedCells:final.size}));
+  seriesCounts,fullyPainted:complete.size,compositions,remapped,storiesRevised:changedStories.size,
+  newEnvironments:newSets.size,panelsWithNewEnvironments:premieres,reusedExistingCells:reused.length,usedCells:final.size,galleryOnly}));
