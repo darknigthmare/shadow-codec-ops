@@ -520,8 +520,9 @@
     if (!envelope) {
       const variants = [['original', entries.get(entry.uid)],
         ...(costumeEntries.get(entry.uid)?.entries() || [])].filter(([, value]) => value);
-      const archive = root.CQC_ZOMBIE_ARCHIVE?.optionFor(entry.uid,'zombie-archive');
-      if (archive) variants.push([archive.id, archive.sprite]);
+      for (const archive of root.CQC_ZOMBIE_ARCHIVE?.optionsFor(entry.uid)||[]) {
+        variants.push([archive.id, archive.sprite]);
+      }
       // The selection screen displays the first native idle, not later leaning poses.
       // Static variants load before the first portrait; lazy variants contribute their
       // compiled metadata above. Later registration never changes this shared frame.

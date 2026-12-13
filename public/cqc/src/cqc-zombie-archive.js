@@ -11,11 +11,13 @@
     if (record.options?.some(zombie)) existing.add(uid);
   }
 
-  function valid(row, pairUID) {
+  function valid(row, pairUID, dite = false) {
     if (!row) return false;
     if (pairUID) {
       if (!/^assets\/combat-costumes-pass4[78]\/core__[a-z0-9_]+\/zombie\/[a-zA-Z0-9_-]+\.png$/.test(row.file) ||
           row.file.split('/')[2] !== pairUID) return false;
+    } else if (dite) {
+      if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
     } else if (!/^assets\/zombie-archive\/[a-zA-Z0-9_-]+\.png$/.test(row.file)) return false;
     const {x, y, w, h, pivot} = row;
     return [x, y, w, h].every(Number.isInteger) && x >= 0 && y >= 0 && w > 0 && h > 0 &&
@@ -59,7 +61,7 @@
     if (row.previewStatureBounds) frame.previewStatureBounds = {...row.previewStatureBounds};
     return frame;
   }
-  function build(row) {
+  function build(row, choice = id) {
     const {uid} = row;
     const base = root.CQC_COMBAT_SPRITES?.getEntry(uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid];
     const record = root.CQC_PASS19_COSTUME_REQUEST_DATA?.entries?.[uid];
@@ -79,14 +81,32 @@
       sprite.oppositeActions = idle(left);
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
-    return freeze({id, family: 'zombie', label: 'Zombie', sprite,
+    const survival = choice === 'dite-archive';
+    return freeze({id:choice, family:survival?'survive':'zombie', label:survival?'Dité':'Zombie', sprite,
       provenance: {kind: 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
         originalDesign: true, canonicalAppearanceAttested: false, mirrored: !left}});
   }
+  // Keep static poses independent from the original multi-action wardrobe.
+  const survivalPages = new Map(), survivalOptions = new Map();
+  const isSurvival = item => item.family === 'survive' || item.id === 'survive' || item.id === 'dite-archive';
+  const equipped = new Set((root.CQC_NATIVE_WARDROBE_INDEX?.entries || []).filter(isSurvival).map(r=>r.uid));
+  for (const row of root.CQC_OC_PAGES || []) {
+    if (!/^core__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,true) || row.left ||
+        equipped.has(row.uid) || survivalPages.has(row.uid) ||
+        root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[row.uid]?.options?.some(isSurvival)) continue;
+    survivalPages.set(row.uid,row);
+  }
+  function optionsFor(uid) {
+    return [optionFor(uid,id),optionFor(uid,'dite-archive')].filter(Boolean);
+  }
   function optionFor(uid, choice) {
+    if (choice==='dite-archive' && survivalPages.has(uid)) {
+      if (!survivalOptions.has(uid)) survivalOptions.set(uid,build(survivalPages.get(uid),choice));
+      return survivalOptions.get(uid);
+    }
     if (choice !== id || !pages.has(uid)) return null;
     if (!options.has(uid)) options.set(uid, build(pages.get(uid)));
     return options.get(uid);
   }
-  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), optionFor});
+  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), optionsFor, optionFor});
 })(globalThis);

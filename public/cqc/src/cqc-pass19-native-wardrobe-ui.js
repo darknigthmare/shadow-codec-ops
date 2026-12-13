@@ -30,8 +30,7 @@
   function availableFor(uid){
    const options=new Map(library.availableFor(uid).map(option=>[option.id,option]));
    const candidates=[...(host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options||[])];
-   const archive=host.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,'zombie-archive');
-   if(archive)candidates.push(archive);
+   candidates.push(...(host.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid)||[]));
    for(const candidate of candidates){
     if(options.has(candidate.id))continue;const option=directOption(uid,candidate.id);if(!option)continue;
     options.set(option.id,{uid,id:option.id,label:option.label,family:option.family,provenance:copy(option.provenance),preview:copy(option.sprite.actions.idle.frames[0]),ready:renderer.status(uid,{costume:option.id})?.ready===true});

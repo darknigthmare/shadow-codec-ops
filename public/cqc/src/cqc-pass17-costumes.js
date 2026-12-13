@@ -10,8 +10,7 @@
   const record=uid=>root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid];
   function optionsFor(uid){
     const options=(record(uid)?.options||[{id:'original',label:'Original'}]).filter(option=>root.CQC_PASS19_COSTUMES?.appearanceAllowed(uid,option)!==false);
-    const archive=root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,'zombie-archive');
-    if(archive)options.push(archive);
+    options.push(...(root.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid)||[]));
     return options.map(({id,label})=>({id,label}));
   }
   function normalize(uid,id){return optionsFor(uid).some(option=>option.id===id)?id:'original';}
@@ -26,7 +25,7 @@
   }catch{}
   function snapshot(){return {schema:'cqc.slot-costumes/1',slots:slots.map(slot=>Object.fromEntries(Object.entries(slot).map(([uid,id])=>[uid,normalize(uid,id)])))};}
   function select(slot,uid,id){
-    if(![0,1].includes(slot)||(!record(uid)&&!root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,'zombie-archive'))||normalize(uid,id)!==id)return false;
+    if(![0,1].includes(slot)||(!record(uid)&&!root.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid).length)||normalize(uid,id)!==id)return false;
     slots[slot][uid]=id;
     try{root.localStorage?.setItem(KEY,JSON.stringify(snapshot()));}catch{}
     return true;
