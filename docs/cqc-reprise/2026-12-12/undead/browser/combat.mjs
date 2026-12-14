@@ -8,6 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
+  'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
 async function trace(){
@@ -92,16 +93,21 @@ try{
       for(const [side,p] of [state.a,state.b].entries()){
         const uid=pair[side],row=archive.find(v=>v.uid===uid),face=side?-1:1;
         if(p.f.uid!==uid||p.f.costume!=='zombie-archive'||p.face!==face)throw Error('Wrong actor '+uid+' '+p.f.uid+' '+p.f.costume);
-        // Sundowner now enters low. Require the exact new tile on frame
-        // zero in both directions. A flash of the old portrait must fail.
+        // Match the actual first beat on both sides. A decoded rest portrait
+        // cannot substitute for the opening step or crouch during loading.
         let file=row.file,rect=[row.x,row.y,row.w,row.h].join();
-        if(uid==='core__sundowner'){
+        const first={
+          core__sundowner:['crouch','043','1041,83,447,406'],
+          core__ocelot_mgs1:['walk','090','47,25,406,459'],
+          core__pain:['walk','098','88,9,348,484']
+        }[uid];
+        if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);
-          if(state.phase!=='intro'||state.frame!==0||!cue?.crouch||
-             !CQC_COMBAT_SPRITES.status(uid,p.f).ready)throw Error('Sundowner intro '+side);
-          if(calls.some(c=>c.file===file&&c.face===face&&c.rect===rect))throw Error('Sundowner idle flash '+side);
-          file='assets/wardrobe-archive/releve-actions-043.png';
-          rect='1041,83,447,406';
+          if(state.phase!=='intro'||state.frame!==0||!cue?.[first[0]]||
+             !CQC_COMBAT_SPRITES.status(uid,p.f).ready)throw Error(uid+' intro '+side);
+          if(calls.some(c=>c.file===file&&c.face===face&&c.rect===rect))throw Error(uid+' idle flash '+side);
+          file='assets/wardrobe-archive/releve-actions-'+first[1]+'.png';
+          rect=first[2];
         }
         const exact=calls.find(c=>c.file===file&&c.face===face&&c.rect===rect);
         if(!exact)missing.push({uid,side,files:[...new Set(calls.map(c=>c.file))].slice(-8)});

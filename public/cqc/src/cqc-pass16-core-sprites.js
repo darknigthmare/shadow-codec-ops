@@ -44,9 +44,7 @@
     ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
     ['core__mistral:oc-tuxedo-archive',{etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'}],
     ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
-    ['core__raiden_mgs2:oc-survive-archive',{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'}],
     ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
-    ['core__wolf:oc-survive-collection',{snipe:'attack',reload:'guard'}],
     ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
     ['core__laughing_octopus:mgs4-nextgen',{lg_laughing_octopus_D:'attack',lg_laughing_octopus_Down:'crouch',lg_laughing_octopus_Back:'guard'}],
     ['core__raging_raven:mgs4-nextgen',{lg_raging_raven_D:'attack',lg_raging_raven_Down:'attack',lg_raging_raven_Back:'guard'}],
@@ -83,6 +81,20 @@
   ],{fissure:'crouch',nanoHarden:'guard',nanoRepair:'crouch'});
   bindOutfits('core__vamp',['oc-survive-archive','cyborg','oc-furry-archive','oc-metalgear-archive'],
     {knifeVolley:'attack',vampVault:'attack'});
+  bindOutfits('core__raiden_mgs2',[
+    'oc-survive-archive','official--deguisement-bdu','oc-furry-archive','oc-metalgear-archive',
+    'official--ninja-substance','official--ninja-substance-archives'
+  ],{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'});
+  bindOutfits('core__olga_mgs2',['zombie','survive','furry','official--uniforme-plant'],
+    {lg_olga_mgs2_D:'attack',lg_olga_mgs2_Down:'attack',lg_olga_mgs2_Back:'guard'});
+  bindOutfits('core__mantis',['metalgear','survive','zombie','furry'],
+    {psychic:'attack',teleport:'walk'});
+  bindOutfits('core__ocelot_mgs1',['dite-archive','oc-furry-archive','official--sans-manteau','zombie-archive'],
+    {bankShot:'attack',cylinder:'guard'});
+  bindOutfits('core__wolf',['oc-survive-collection','metalgear','survive','zombie','furry'],
+    {snipe:'attack',reload:'guard'});
+  bindOutfits('core__pain',['oc-survive-archive','oc-metalgear-archive','oc-metalgear-collection','zombie-archive'],
+    {hornets:'attack',hornetGuard:'guard'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

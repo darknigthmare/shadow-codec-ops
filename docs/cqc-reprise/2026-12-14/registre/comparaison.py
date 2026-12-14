@@ -16,14 +16,16 @@ from poses import DOG, RAIDEN, RESTORED, UTILITY
 RELIEF_REF='935082f369b76e7ac04828d1543a58122a1c179c'
 SOMMET_REF='de58a90de0f820facf51db2a7336430f114d200f'
 CIMES_REF='d9a49547c1c29de4ca8944ef60431b8b697d5e4f'
+ASCENSION_REF='738f070a003c4711198ab40b27c03ad05ba7f922'
 DIGESTS={RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
          SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d',
-         CIMES_REF:'d049dece668aed5a112c24a297dc0055d3dc84c79eb0fa8c6ecd68add95cae35'}
+         CIMES_REF:'d049dece668aed5a112c24a297dc0055d3dc84c79eb0fa8c6ecd68add95cae35',
+         ASCENSION_REF:'88dc9dd505d786fa632a30f25eebd8d04738f27aeebc1fe95931cd1fc102fc85'}
 BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=CIMES_REF):
+def read_before(path,revision=ASCENSION_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -147,18 +149,24 @@ def compare_sommet(old,new,verify_sources):
     print('Comparaison terminée, 318 choix à la demande inchangés et 4 variantes de Raiden corrigées')
 
 
-def compare(old,new,verify_sources,revision=CIMES_REF):
+def compare(old,new,verify_sources,revision=ASCENSION_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
         previous,added={},cimes.FIRST
         expected=cimes.CIMES
-    else:
-        assert revision==CIMES_REF
+    elif revision==CIMES_REF:
         assert set(new.sheetnames)==(set(old.sheetnames)-{'Lot précédent'})|{'Lot Sommet','Lot Cimes'}
         retained={'Lot Relief':'Lot Relief','Lot Sommet':'Lot précédent','Lot Cimes':'Dernier lot'}
-        previous,added=cimes.FIRST,cimes.NEW
+        previous,added=cimes.FIRST,cimes.ASCENDED
         expected=cimes.ASCENSION
+    else:
+        assert revision==ASCENSION_REF
+        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Ascension'}
+        retained={sheet:sheet for sheet in ('Lot Relief','Lot Sommet','Lot Cimes')}
+        retained['Lot Ascension']='Dernier lot'
+        previous,added=cimes.PRIOR,cimes.NEW
+        expected=cimes.CRETE
     for sheet in ('Lot Signal','Hors sélection','Intentions','Pièces','Utilitaires','Poses complétées'):
         assert rows(old,sheet)==rows(new,sheet),sheet
     for current,prior in retained.items():
@@ -178,6 +186,12 @@ def compare(old,new,verify_sources,revision=CIMES_REF):
         modified={k for k,v in after.items() if before.get(k)!=v}
         assert modified==batch.keys(),(sheet,modified^batch.keys())
         print(sheet,len(modified),'lignes mises à jour')
+    if revision==ASCENSION_REF:
+        # The Pain's four archived costumes used to play guard twice on selection.
+        # Confirm that the two instructions still produce distinct postures.
+        rituals=index(new,'Rituels')
+        pain=[r[4] for k,r in rituals.items() if k[0]=='core__pain' and k in expected]
+        assert pain==['Accroupi → Garde · 2']*4,pain
     assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
     # Only requests with a playable mapping contribute to the P50 figures.
     catalogue=load_workbook(ARCHIVE,read_only=True,data_only=True)
@@ -190,6 +204,9 @@ def compare(old,new,verify_sources,revision=CIMES_REF):
         assert after[i][5]-before[i][5]==before[i][6]-after[i][6]==added_count
     if revision==CIMES_REF:
         assert expected-requested.keys()=={('core__snake','mgs3-officer-unmasked'),('core__snake','mgs3-camo-olive-drab')}
+    if revision==ASCENSION_REF:
+        assert expected-requested.keys()=={('core__pain','oc-metalgear-collection'),
+                                           ('core__raiden_mgs2','official--ninja-substance')}
     for key,r in batch.items():
         a,b=old_slots[key],new_slots[key]
         assert a[:3]==b[:3]==r[:3]
@@ -231,8 +248,9 @@ def compare(old,new,verify_sources,revision=CIMES_REF):
 
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
-    history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF)}
-    revision,target=history.get(reference,(CIMES_REF,None))
+    history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
+             '--ascension':(CIMES_REF,ASCENSION_REF)}
+    revision,target=history.get(reference,(ASCENSION_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

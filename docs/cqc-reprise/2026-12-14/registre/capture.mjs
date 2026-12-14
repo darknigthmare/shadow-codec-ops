@@ -163,7 +163,8 @@ try{
     }
     const batch=limit?pending.slice(offset,offset+limit):pending;
     const sheets=mode==='direct'||mode==='archives'
-      ?{cimes:globalThis.CQC_CIMES_ACTIONS,ascension:globalThis.CQC_ASCENSION_ACTIONS}:{};
+      ?{cimes:globalThis.CQC_CIMES_ACTIONS,ascension:globalThis.CQC_ASCENSION_ACTIONS,
+        crete:globalThis.CQC_CRETE_ACTIONS}:{};
     for(const [name,entries] of Object.entries(sheets)){
       if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
     }

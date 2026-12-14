@@ -10,10 +10,12 @@ const sandbox={window:{}};
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const cimes=structuredClone(sandbox.window.CQC_CIMES_ACTIONS);
 const ascension=structuredClone(sandbox.window.CQC_ASCENSION_ACTIONS);
-const rows=[...cimes,...ascension];
+const crete=structuredClone(sandbox.window.CQC_CRETE_ACTIONS);
+const groups=[cimes,ascension,crete];
+const rows=groups.flat();
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const play=(first=cimes,second=ascension)=>{
-  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second};
+const play=(first=cimes,second=ascension,third=crete)=>{
+  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third};
   runInNewContext(runtime,ctx);
   return ctx.CQC_ZOMBIE_ARCHIVE.supplement;
 };
@@ -25,10 +27,12 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes and Ascension has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension and Crête has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
+  assert.equal(crete.length,25);
+  assert.equal(crete.filter(r=>r.oppositeSource).length,11);
   assert.equal(cimes.filter(r=>r.oppositeSource).length,3);
   assert.equal(ascension.filter(r=>r.oppositeSource).length,21);
   for(const [index,r] of rows.entries()){
@@ -59,13 +63,17 @@ test('Each outfit in Cimes and Ascension has six separate poses and keeps its ow
     const map=actual.actionMap;
     assert.equal(Object.keys(map).length,10);
     for(const name of Object.values(map))assert.ok(sheet.cells[name]);
-    assert.equal(map.specialForward,({core__ocelot_mgs2:'walk',core__armstrong:'crouch'})[r.uid]||'attack');
+    assert.equal(map.utility,r.uid==='core__pain'?'crouch':'guard');
+    assert.equal(map.specialForward,({core__ocelot_mgs2:'walk',core__armstrong:'crouch',
+      core__wolf:'guard',core__mantis:'walk',core__ocelot_mgs1:'walk'})[r.uid]||'attack');
     assert.equal(map.specialBack,({core__snake_mgs2:'crouch',core__sundowner:'guard',
-      core__snake:'guard',core__ocelot_mgs2:'guard',core__armstrong:'guard',core__vamp:'crouch'})[r.uid]||'walk');
-    assert.equal(map.specialDown,['core__sundowner','core__armstrong'].includes(r.uid)?'guard':'crouch');
+      core__snake:'guard',core__ocelot_mgs2:'guard',core__armstrong:'guard',core__vamp:'crouch',
+      core__mantis:'guard',core__ocelot_mgs1:'guard'})[r.uid]||'walk');
+    assert.equal(map.specialDown,({core__wolf:'walk',core__sundowner:'guard',
+      core__armstrong:'guard',core__pain:'guard'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,43);
-  assert.equal(rests.size,67);
+  assert.equal(digests.size,68);
+  assert.equal(rests.size,103);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -96,18 +104,19 @@ test('Incomplete, duplicated and crossed action records retain the static entry'
     links=>delete links[0].sheet.cells.hit,
     links=>links[0].sheet.cells.attack.pivot[1]=1.1
   ]){
-    for(const group of [cimes,ascension]){
+    for(const group of groups){
       const links=structuredClone(group),base=rest(group[0]);
       mutate(links);
-      const supplement=group===cimes?play(links):play(cimes,links);
+      const supplement=play(...groups.map(g=>g===group?links:g));
       assert.equal(supplement(base,group[0].id),base);
     }
   }
 });
 
 test('One unavailable collection leaves all other outfits playable',()=>{
-  for(const [available,missing] of [[cimes,ascension],[ascension,cimes]]){
-    const supplement=available===cimes?play(cimes,null):play(null,ascension);
+  for(const missing of groups){
+    const available=groups.filter(g=>g!==missing).flat();
+    const supplement=play(...groups.map(g=>g===missing?null:g));
     for(const row of available)assert.equal(supplement(rest(row),row.id).coverage,'action-frames');
     for(const row of missing){
       const base=rest(row);

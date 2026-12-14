@@ -9,7 +9,38 @@ here = Path(__file__).resolve().parent
 root = here.parents[3] / 'public/cqc'
 script = (root / 'src/cqc-releve-actions.js').read_text(encoding='utf-8')
 report = Path(sys.argv[1]).read_text(encoding='utf-8')
-if '"reference":"d9a49547"' in report:
+if '"reference":"738f070a"' in report:
+    edition, start = 'crete', 74
+    names = ['Raiden'] * 5 + ['Olga'] * 4 + ['Psycho Mantis'] * 4 + [
+        'Revolver Ocelot'] * 4 + ['Sniper Wolf'] * 4 + ['The Pain'] * 4
+    styles = [
+        'MGS2 · BDU Shell 1',
+        'MGS2 · Furry',
+        'MGS2 · Metal Gear',
+        'MGS2 · Ninja VR, adaptation',
+        'MGS2 · Ninja VR, archives',
+        'Tanker · Cadavre du Tanker',
+        'Tanker · Expédition Dité',
+        'Tanker · Totem loup arctique',
+        'Tanker · Uniforme de Big Shell',
+        'MGS1 · Châssis psychique',
+        'MGS1 · Dité',
+        'MGS1 · Zombie',
+        'MGS1 · Totem rat',
+        'MGS1 · Dité',
+        'MGS1 · Totem ocelot',
+        'MGS1 · Sans manteau',
+        'MGS1 · Zombie',
+        'MGS1 · Châssis de précision',
+        'MGS1 · Dité',
+        'MGS1 · Décomposition',
+        'MGS1 · Totem loup arctique',
+        'MGS3 · Expédition Dité',
+        'MGS3 · Metal Gear',
+        'MGS3 · Ruche mécanisée',
+        'MGS3 · Zombie',
+    ]
+elif '"reference":"d9a49547"' in report:
     edition, start = 'ascension', 44
     names = ['Naked Snake'] * 20 + ['Ocelot'] * 3 + ['Armstrong'] * 4 + ['Vamp'] * 3
     styles = [

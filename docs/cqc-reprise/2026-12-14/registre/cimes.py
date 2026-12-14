@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes and Ascension."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension and Crête."""
 from collections import defaultdict
 import csv
 from hashlib import sha256
@@ -7,9 +7,12 @@ from sources import HERE
 
 FIRST={'core__meryl_mgs1':(8,11),'core__solid':(9,12),
        'core__snake_mgs2':(8,12),'core__sundowner':(6,9)}
-NEW={'core__snake':(44,64),'core__ocelot_mgs2':(5,8),
+ASCENDED={'core__snake':(44,64),'core__ocelot_mgs2':(5,8),
      'core__armstrong':(6,10),'core__vamp':(5,8)}
-PROFILES={uid:(total,total) for uid,(_,total) in FIRST.items()} | NEW
+PRIOR=FIRST | ASCENDED
+NEW={'core__raiden_mgs2':(7,12),'core__olga_mgs2':(5,9),'core__mantis':(5,9),
+     'core__ocelot_mgs1':(5,9),'core__wolf':(5,9),'core__pain':(5,9)}
+PROFILES={uid:(total,total) for uid,(_,total) in PRIOR.items()} | NEW
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -31,11 +34,13 @@ def reference(filename,expected,profiles,views):
 
 
 HISTORY=reference('repos-de58a90d.csv','b9c1d58d9c6ca7f7b05c4efed9730b686f2a0c213792883a17c4902c1a358e04',FIRST,16)
-CURRENT=reference('repos-d9a49547.csv','088b6ae75fe9e0e6f3ae5db6668cbf84ae8957fc6b41d6fe3319ab2eb3a35a8f',NEW,51)
-IDLES=HISTORY | CURRENT
-assert len(IDLES)==len(HISTORY)+len(CURRENT)
+SECOND=reference('repos-d9a49547.csv','088b6ae75fe9e0e6f3ae5db6668cbf84ae8957fc6b41d6fe3319ab2eb3a35a8f',ASCENDED,51)
+CURRENT=reference('repos-738f070a.csv','92f9fee29c4792d80e023f3399bc3917ed7d6e48c9e6ded88bccbe62e888b955',NEW,36)
+IDLES=HISTORY | SECOND | CURRENT
+assert len(IDLES)==len(HISTORY)+len(SECOND)+len(CURRENT)
 CIMES=set(HISTORY)
-ASCENSION=set(CURRENT)
+ASCENSION=set(SECOND)
+CRETE=set(CURRENT)
 PAIRED={k for k,v in IDLES.items() if len(v)==2}
 PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(IDLES,31)}
 
@@ -75,18 +80,18 @@ def add(table,options,events):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==FIRST.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==PRIOR.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
             assert o['body'] and o['coverage']==6 and o['used']==10
-            assert o['was']==(o['key'] not in ASCENSION)
+            assert o['was']==(o['key'] not in CRETE)
             counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          o['total'],o['coverage'],o['used'],o['groups'],*counts,o['uid'],o['id']])
-    table('Profils complets','Chaque tenue a dix gestes du corps. Évolution compare avec d9a49547. Les gestes indiquent le minimum de dessins distincts selon le sens, repos compris.',
+    table('Profils complets','Évolution compare avec 738f070a. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -97,9 +102,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==134
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==191
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ASCENSION
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==CRETE
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

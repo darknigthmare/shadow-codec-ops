@@ -200,6 +200,31 @@
     ['core__vamp:cyborg',{index:71,paired:true}],
     ['core__vamp:oc-furry-archive',{index:72,paired:false}],
     ['core__vamp:oc-metalgear-archive',{index:73,paired:false}],
+    ['core__raiden_mgs2:official--deguisement-bdu',{index:74,paired:false}],
+    ['core__raiden_mgs2:oc-furry-archive',{index:75,paired:false}],
+    ['core__raiden_mgs2:oc-metalgear-archive',{index:76,paired:false}],
+    ['core__raiden_mgs2:official--ninja-substance',{index:77,paired:false}],
+    ['core__raiden_mgs2:official--ninja-substance-archives',{index:78,paired:false}],
+    ['core__olga_mgs2:zombie',{index:79,paired:true}],
+    ['core__olga_mgs2:survive',{index:80,paired:true}],
+    ['core__olga_mgs2:furry',{index:81,paired:true}],
+    ['core__olga_mgs2:official--uniforme-plant',{index:82,paired:false}],
+    ['core__mantis:metalgear',{index:83,paired:true}],
+    ['core__mantis:survive',{index:84,paired:true}],
+    ['core__mantis:zombie',{index:85,paired:true}],
+    ['core__mantis:furry',{index:86,paired:true}],
+    ['core__ocelot_mgs1:dite-archive',{index:87,paired:false}],
+    ['core__ocelot_mgs1:oc-furry-archive',{index:88,paired:false}],
+    ['core__ocelot_mgs1:official--sans-manteau',{index:89,paired:false}],
+    ['core__ocelot_mgs1:zombie-archive',{index:90,paired:false}],
+    ['core__wolf:metalgear',{index:91,paired:true}],
+    ['core__wolf:survive',{index:92,paired:true}],
+    ['core__wolf:zombie',{index:93,paired:true}],
+    ['core__wolf:furry',{index:94,paired:true}],
+    ['core__pain:oc-survive-archive',{index:95,paired:false}],
+    ['core__pain:oc-metalgear-archive',{index:96,paired:false}],
+    ['core__pain:oc-metalgear-collection',{index:97,paired:false}],
+    ['core__pain:zombie-archive',{index:98,paired:false}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -294,7 +319,8 @@
     const outfit=outfits.get(entry.uid+':'+id);
     const target=outfit || additions.get(entry.uid);
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
-      outfit.index<44 ? root.CQC_CIMES_ACTIONS : root.CQC_ASCENSION_ACTIONS;
+      outfit.index<44 ? root.CQC_CIMES_ACTIONS :
+      outfit.index<74 ? root.CQC_ASCENSION_ACTIONS : root.CQC_CRETE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-0'+target.index+'.png';
     const cached=extras.get(entry);
@@ -318,6 +344,13 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__raiden_mgs2:{specialForward:'attack'},
+      core__olga_mgs2:{specialForward:'attack'},
+      core__mantis:{specialBack:'guard'},
+      core__ocelot_mgs1:{specialBack:'guard'},
+      core__wolf:{specialDown:'walk',specialForward:'guard'},
+      // His selection starts with the swarm recall, then raises the guard.
+      core__pain:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
       core__snake:{specialForward:'attack',specialBack:'guard'},
       core__ocelot_mgs2:{specialBack:'guard'},
       core__armstrong:{specialDown:'guard',specialForward:'crouch',specialBack:'guard'},

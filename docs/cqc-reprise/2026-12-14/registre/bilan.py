@@ -28,7 +28,7 @@ def attach(options,families,before):
         typ={'original':'Origine','canonical':'OF'}.get(family,'OC')
         if oc is not None:
             assert (typ=='OC')==oc,o['key']
-        # All 26 pure assemblies receive movement signals at d9a49547.
+        # All 26 pure assemblies receive movement signals at 738f070a.
         old=before[o['key']]
         was=old[4]=='Oui' or old[0]=='Pièces'
         body=o['eligible'] and all(v and min(v)>=2 for v in o['counts'].values())
@@ -37,7 +37,7 @@ def attach(options,families,before):
         assert not was or moving,o['key']
         o.update(family=FAMILIES[family],typ=typ,menu=CONTROLS[menu,dialog],access=ACCESS[o['kind']],
                  was=was,moving=moving,body=body)
-    assert sum(o['was'] for o in options)==775
+    assert sum(o['was'] for o in options)==805
 
 
 def summarize(items):
@@ -60,6 +60,11 @@ def split(items,key):
     return groups
 
 
+def priority(profile):
+    # Compare actual ratios, not the rounded percentage shown in Excel.
+    return (profile[7]==0,-profile[4]/profile[5],profile[7],profile[0].casefold(),profile[1],profile[-1])
+
+
 def add(table,options,families,before):
     attach(options,families,before)
     rows=[['Ensemble','Tous les choix']+summarize(options)]
@@ -67,7 +72,7 @@ def add(table,options,families,before):
                      ('Direction','directions'),('Support','medium'),('Épisode','ep')]:
         for label,items in sorted(split(options,key).items()):
             rows.append([axis,label]+summarize(items))
-    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis d9a49547. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
+    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 738f070a. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
           PROGRESS,[19,44,14,13,14,14,15,14,16,16,15,15,17,23,17,14,14,16],rows)
     profiles=[]
     for uid,items in split(options,'uid').items():
@@ -76,7 +81,9 @@ def add(table,options,families,before):
             pool=by_family.get(family,[])
             return f"{sum(o['moving'] for o in pool)} / {len(pool)}" if pool else '—'
         profiles.append([items[0]['name'],items[0]['ep']]+summarize(items)[:6]+[count(f) for f in FAMILIES.values()]+[uid])
-    table('Par profil','Chaque famille indique les apparences avec gestes sur les options équipables. Un tiret signifie qu’aucune option de la famille ne figure au menu. Il ne présume pas qu’elle soit prévue.',
+    profiles.sort(key=priority)
+    order={r[-1]:i for i,r in enumerate(profiles)}
+    table('Par profil','Profils incomplets par taux décroissant, puis par reste croissant. Les profils complets figurent à la fin. Cliquer sur un nom pour ouvrir les tenues. Un tiret indique une famille absente du menu.',
           ['Personnage','Épisode']+PROGRESS[2:8]+list(FAMILIES.values())+['UID'],
           [35,28,14,14,14,14,15,14]+[19]*len(FAMILIES)+[50],profiles)
     targets=[]
@@ -91,7 +98,8 @@ def add(table,options,families,before):
             task='Vérifier les sources de cette planche'
         targets.append([o['name'],o['ep'],o['label'],o['typ'],o['family'],o['medium'],task,o['directions'],
                         o['access'],o['menu'],o['other'],o['coverage'],o['used'],o['uid'],o['id']])
-    table('À animer','Uniquement les apparences sélectionnables sans série de gestes du corps ni consignes articulées. Les commandes et les états sont comptés hors repos. Les pièces seules restent à part.',
+    targets.sort(key=lambda r:order[r[-2]])
+    table('À animer','Tenues sans gestes, dans le même ordre que Par profil. Cliquer sur un nom pour revenir à sa progression. Les commandes et états sont comptés hors repos.',
           ['Personnage','Épisode','Tenue','Type','Famille','Support','Travail restant','Directions','Accès','Menu',
            'Hors repos','États sur 6','Commandes sur 10','UID','Identifiant de tenue'],
           [34,27,43,13,24,23,38,25,18,23,14,14,17,50,50],targets)
@@ -143,7 +151,7 @@ def dossier_tables(table,options):
 def verify(tables,options_count):
     summary=tables['Avancement'][3]
     total=summary[0]
-    assert total[2]==775 and total[5]==options_count
+    assert total[2]==805 and total[5]==options_count
     for r in summary:
         assert r[2]+r[3]==r[4]==r[5]-r[7]==r[12]+r[13]
         assert sum(r[8:12])==r[5] and min(r[8:12])>=0
@@ -154,7 +162,10 @@ def verify(tables,options_count):
             assert sum(r[i] for r in group)==total[i],(axis,i)
     profiles=tables['Par profil'][3]
     assert len(profiles)==382 and sum(r[7] for r in profiles)==total[7]
-    missing={tuple(r[-2:]) for r in tables['À animer'][3]}
+    assert profiles==sorted(profiles,key=priority)
+    pending=tables['À animer'][3]
+    assert [r[-2] for r in pending]==[p[-1] for p in profiles for _ in range(p[7])]
+    missing={tuple(r[-2:]) for r in pending}
     all_keys={tuple(r[-2:]) for r in tables['Tenues'][3]}
     body={tuple(r[-2:]) for r in tables['Rituels'][3]}
     moving={tuple(r[-2:]) for r in tables['Pièces'][3] if r[4]=='Oui'}

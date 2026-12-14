@@ -47,16 +47,16 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from d9a49547, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 738f070a, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'d9a49547','date':'2026-12-14','axes':stats,
+data = {'reference':'738f070a','date':'2026-12-14','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
         'dessins':sum(r[5] for r in new), 'profilsComplets':full}
-(here.parent/'ascension/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(here.parent/'crete/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
