@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from PIL import Image
 
 import cimes
-from bilan import ARCHIVE
+from bilan import ADDITIONS, ARCHIVE, ARSENAL, REPLIES
 from registre import FENRIR, NEW_ART, OUT, RECONNECTED, SOMMET, YES
 from poses import DOG, RAIDEN, RESTORED, UTILITY
 
@@ -17,7 +17,9 @@ RELIEF_REF='935082f369b76e7ac04828d1543a58122a1c179c'
 SOMMET_REF='de58a90de0f820facf51db2a7336430f114d200f'
 CIMES_REF='d9a49547c1c29de4ca8944ef60431b8b697d5e4f'
 ASCENSION_REF='738f070a003c4711198ab40b27c03ad05ba7f922'
-DIGESTS={RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
+CRETE_REF='29b9474f60758fd3708f4e183e2737d5827e2c8c'
+DIGESTS={CRETE_REF:'2fc4115c1a81d561c6eb1ea7b303e79dbd111f7cdb26a950ebefae169fc237ce',
+         RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
          SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d',
          CIMES_REF:'d049dece668aed5a112c24a297dc0055d3dc84c79eb0fa8c6ecd68add95cae35',
          ASCENSION_REF:'88dc9dd505d786fa632a30f25eebd8d04738f27aeebc1fe95931cd1fc102fc85'}
@@ -246,15 +248,59 @@ def compare(old,new,verify_sources,revision=ASCENSION_REF):
           f'{len(covered)} apparences des profils complets')
 
 
+def compare_idle(old,new):
+    """Only the three unresolved requests can add choices to this release."""
+    assert set(new.sheetnames)==(set(old.sheetnames)-{'Hors sélection'})|{'Catalogue P50'}
+    for sheet in ('Dernier lot','Lot Ascension','Lot Cimes','Lot Sommet','Lot Relief','Lot Signal',
+                  'Poses complétées','Utilitaires','Profils complets','Intentions','Rituels','Pièces','Réemplois'):
+        assert rows(old,sheet)==rows(new,sheet),sheet
+    for sheet in ('Tenues','Poses','Commandes','À animer','Évolution'):
+        previous=index(old,sheet)
+        current=index(new,sheet)
+        assert current.keys()==previous.keys()|ADDITIONS,sheet
+        for key,row in previous.items():
+            assert row==current[key],(sheet,key)
+        for key in ADDITIONS:
+            if sheet=='Tenues':
+                assert current[key][3:13]==('Repos seul','Droite + reflet',1,1,0,0,0,0,'Non','Archive')
+            if sheet=='Commandes':
+                assert current[key][3:16]==(0,0,10)+('R',)*10
+    previous=rows(old,'Demandes P50')
+    current=rows(new,'Demandes P50')
+    assert current[0][1:7]==(2987,2986,1,0,424,2562)
+    assert previous[1]==current[1][:8]
+    assert previous[2][1:7]==(384,380,1,3,97,283)
+    assert current[2][1:7]==(384,383,1,0,97,286)
+    outside={r[-2:]:r[3] for r in rows(old,'Hors sélection')}
+    assert outside=={**dict.fromkeys(REPLIES,'Sans pose'),ARSENAL:'Arsenal'}
+    catalogue=load_workbook(ARCHIVE,read_only=True,data_only=True)
+    reference={r[8:10]:r for r in rows(catalogue,'Catalogue') if r[8]}
+    catalogue.close()
+    ledger=rows(new,'Catalogue P50')
+    assert len(ledger)==len(reference)==2987
+    assert {r[9:11] for r in ledger}==reference.keys()
+    for line in ledger:
+        request=line[9:11]
+        r=reference[request]
+        assert line[:4]==(r[2],r[3],r[1],r[0])
+        if request in REPLIES:
+            assert line[-2:]==(request[0],REPLIES[request]) and line[4]=='Adaptation'
+        else:
+            assert line[-2:]==r[5:7] and line[4:6]==(r[0],r[4])
+    print('Comparaison avec 29b9474f terminée, 3 437 choix inchangés et trois nouveaux dessins de repos')
+
+
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
-             '--ascension':(CIMES_REF,ASCENSION_REF)}
-    revision,target=history.get(reference,(ASCENSION_REF,None))
+             '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF)}
+    revision,target=history.get(reference,(CRETE_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        if reference=='--sommet':
+        if revision==CRETE_REF:
+            compare_idle(before,after)
+        elif reference=='--sommet':
             compare_sommet(before,after,True)
         else:
             compare(before,after,verify_sources=bool(target) or not reference,revision=revision)

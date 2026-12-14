@@ -15,21 +15,21 @@ const rows=structuredClone(data.CQC_TERRAIN_PAGES);
 const programs=['sprite-renderer','pass17-costumes','zombie-archive'].map(script);
 const names=['walk','guard','crouch','attack','hit','ko'];
 
-function game(list,failSheet=false) {
+function game(list,failSheet=false,adaptations=[]) {
   const requests=[];
   class Image {
     set src(url){
       if(!url)return;
       this.file=new URL(url).pathname.slice(1);
       requests.push(this.file);
-      const page=list.find(r=>r.file===this.file);
+      const page=list.find(r=>r.file===this.file) || adaptations.find(r=>r.file===this.file);
       const sheet=list.find(r=>r.sheet?.file===this.file)?.sheet;
       this.naturalWidth=page?.w??sheet?.width;
       this.naturalHeight=page?.h??sheet?.height;
       queueMicrotask(()=>sheet&&failSheet?this.onerror():this.onload());
     }
   }
-  const ctx=createContext({URL,Image,CQC_TERRAIN_PAGES:list,
+  const ctx=createContext({URL,Image,CQC_TERRAIN_PAGES:list,CQC_ADAPTATIONS_PAGES:adaptations,
     CQC_COMBAT_SPRITE_CATALOG:{schema:'cqc.combat-sprites/1',entries:{}}});
   for(const program of programs)program.runInContext(ctx);
   return {archive:ctx.CQC_ZOMBIE_ARCHIVE,renderer:ctx.CQC_COMBAT_SPRITES,requests,choices:ctx.CQC_COSTUMES_PASS17};
@@ -135,4 +135,55 @@ test('An invalid sheet leaves the original single pose intact and cannot borrow 
   const {renderer}=game([rows[0]],true);
   assert.equal(await renderer.whenReady(uid,{costume:id}),false);
   assert.equal(renderer.status(uid,{costume:id,action:'idle'}).ready,true);
+});
+
+script('adaptations-pages').runInContext(data);
+const adaptations=structuredClone(data.CQC_ADAPTATIONS_PAGES);
+
+test('Each P50 interpretation uses one independent standing drawing on both sides',async()=>{
+  assert.equal(adaptations.length,3);
+  assert.equal(new Set([...adaptations,...rows].map(row=>row.sha256)).size,6);
+  const {renderer,archive,requests,choices}=game(structuredClone(rows),false,adaptations);
+  for(const [i,row] of adaptations.entries()){
+    const {uid,id,file,w,h,sha256,previewStatureBounds:box}=row;
+    const original=rows[i];
+    assert.equal(uid,original.uid);
+    const bytes=read(file);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256);
+    assert.equal(bytes.readUInt32BE(16),w);
+    assert.equal(bytes.readUInt32BE(20),h);
+    assert.equal(bytes[25],6); // RGBA
+    assert.ok(box.top>0 && box.bottom<h && box.left>0 && box.right<w);
+    assert.ok(Math.abs(row.pivot[1]*h-box.bottom)<.01);
+    const sprite=renderer.getEntry(uid,{costume:id});
+    assert.equal(sprite.coverage,'static-pose');
+    assert.equal(sprite.baseFrameHeight,box.bottom-box.top);
+    assert.equal(sprite.mirror,true);
+    assert.equal(sprite.facing,1);
+    assert.deepEqual(Object.keys(sprite.actions),['idle']);
+    assert.equal(sprite.actions.idle.frames.length,1);
+    assert.equal(archive.optionFor(uid,id).provenance.canonicalAppearanceAttested,false);
+    assert.equal(archive.optionFor(uid,original.id).sprite.coverage,'action-frames');
+    assert.equal(choices.select(0,uid,id),true);
+    assert.equal(choices.select(1,uid,original.id),true);
+    assert.equal(choices.chosen(0,uid),id);
+    for(const face of [-1,1]){
+      assert.ok(await renderer.whenReady(uid,{costume:id,face}));
+      for(const action of ['idle',...names]){
+        assert.equal(renderer.selectFrame(sprite,{[action]:true}).frame.file,file);
+        assert.equal(archive.frameForAction(uid,id,action,face).file,file);
+      }
+    }
+  }
+  assert.deepEqual(requests,adaptations.map(r=>r.file));
+});
+
+test('Reject crossed P50 bindings, historical IDs and borrowed animation sheets',()=>{
+  for(const bad of [{uid:'archive__raiden_vr'},{file:adaptations[1].file},{id:'official--swimsuit'},
+    {sheet:rows[0].sheet},{facing:-1},{x:1},{left:adaptations[1]},{origin:'invented'},{sha256:''}]){
+    const row={...adaptations[0],...bad};
+    const {archive}=game(structuredClone(rows),false,[row]);
+    assert.equal(archive.optionFor(row.uid,row.id),null);
+    assert.ok(archive.optionFor(rows[0].uid,rows[0].id));
+  }
 });

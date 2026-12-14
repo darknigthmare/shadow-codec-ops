@@ -1,6 +1,6 @@
 # CQC • Du choix du combattant au résultat
 
-[Quatorze profils complets et vingt-cinq nouvelles planches](crete/README.md) · [Huit profils complets et trente nouvelles planches](ascension/README.md) · [Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
+[Trois poses du vestiaire et les 26 machines assemblées](poses/README.md) · [Quatorze profils complets et vingt-cinq nouvelles planches](crete/README.md) · [Huit profils complets et trente nouvelles planches](ascension/README.md) · [Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
 
 [Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
 
@@ -28,16 +28,20 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **830 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 738f070a. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **830 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 738f070a. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
 | Poses du corps, Cunningham inclus | 358 | 446 | 804 |
 | Pièces articulées seules | 24 | 2 | 26 |
-| Repos seul | 0 | 2 607 | 2 607 |
+| Repos seul | 0 | 2 610 | 2 610 |
 | Dessins ou pièces sans séquence raccordée | 0 | 0 | 0 |
 
 Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot précédent](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
+
+## Les poses de repos
+
+Chaque choix du Versus dispose d’une apparence au repos. Les 3 414 choix avec corps utilisent un dessin. Les 26 autres reposent entièrement sur leurs pièces articulées. Le [relevé des poses](poses/README.md) distingue les dessins partagés entre plusieurs personnages des apparences qui manquaient dans le catalogue. Le vestiaire propose désormais trois adaptations supplémentaires pour Paz et Raiden VR. Leurs poses sont fixes.
 
 ## Tenues et appuis
 

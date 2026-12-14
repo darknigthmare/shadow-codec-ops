@@ -9,6 +9,15 @@ FAMILIES={'original':'Origine','canonical':'Officielle ou adaptée','retro':'Ré
 ACCESS={'direct':'Local','archives':'Archive','differe':'À la demande'}
 CONTROLS={(True,True):'Les deux menus',(True,False):'Sélecteur seul',(False,True):'Vestiaire seul'}
 ARCHIVE=HERE/'../../2026-12-13/dossiers/tracking/CQC-Vestiaire-dossiers-20261213.xlsx'
+# Keep the requested IDs as historical references. The actual covered outfits
+# have distinct IDs so a recovered source can still coexist with each drawing.
+REPLIES={
+    ('archive__paz','official--swimsuit'):'official--nage-pacifique-adaptation',
+    ('archive__paz','official--zeke-pilot'):'official--pilote-zeke-adaptation',
+    ('archive__raiden_vr','official--x-raiden-substance'):'official--x-raiden-vr-adaptation',
+}
+ADDITIONS={(uid,variant) for (uid,_),variant in REPLIES.items()}
+ARSENAL=('core__raiden','mgr_r00_standard')
 PROGRESS=['Axe','Groupe','Avant','Ajout','Actuel','Total','Taux','Reste','Poses 6/6','Poses partielles',
           'Repos seul','Pièces seules','Gestes du corps','Mouvements de pièces seuls','Commandes 10/10',
           'Reflets','Profils','Séries dédiées']
@@ -16,7 +25,8 @@ PROGRESS=['Axe','Groupe','Avant','Ajout','Actuel','Total','Taux','Reste','Poses 
 
 def attach(options,families,before):
     mapping={(uid,id_):(family,kind,oc,menu,dialog) for uid,id_,family,kind,oc,menu,dialog in families}
-    assert len(mapping)==len(options)==len(families) and mapping.keys()==before.keys()
+    assert len(mapping)==len(options)==len(families)
+    assert mapping.keys()==before.keys()|ADDITIONS and before.keys().isdisjoint(ADDITIONS)
     for o in options:
         family,kind,oc,menu,dialog=mapping[o['key']]
         if o['id']=='original':
@@ -29,8 +39,8 @@ def attach(options,families,before):
         if oc is not None:
             assert (typ=='OC')==oc,o['key']
         # All 26 pure assemblies receive movement signals at 738f070a.
-        old=before[o['key']]
-        was=old[4]=='Oui' or old[0]=='Pièces'
+        old=before.get(o['key'])
+        was=old is not None and (old[4]=='Oui' or old[0]=='Pièces')
         body=o['eligible'] and all(v and min(v)>=2 for v in o['counts'].values())
         assert body==o['eligible'],o['key']
         moving=body or o['articulated']
@@ -91,7 +101,7 @@ def add(table,options,families,before):
         if o['moving']:
             continue
         if o['medium']=='Repos seul':
-            task='Dessiner les poses de cette tenue'
+            task='Dessiner les six poses hors repos' if o['key'] in ADDITIONS else 'Dessiner les poses de cette tenue'
         elif o['medium']=='Pièces':
             task='Étudier les gestes articulés'
         else:
@@ -112,24 +122,37 @@ def dossier_tables(table,options):
     rows=list(book['Catalogue'].iter_rows(min_row=4,values_only=True))
     book.close()
     assert len(rows)==2994
-    p50=[r for r in rows if r[8]]
+    p50=[list(r) for r in rows if r[8]]
     extras=[r for r in rows if not r[8]]
-    assert len(p50)==len({r[8:10] for r in p50})==2987 and len(extras)==7
-    assert len({r[5:7] for r in rows if r[6]})==sum(bool(r[6]) for r in rows)
-    outside=[]
-    for r in rows:
-        if r[5:7] in lookup:
-            continue
-        assert r[0]=='Non résolu' or r[4]=='Arsenal'
-        outside.append([r[2],r[3],r[1],r[4] if r[4]=='Arsenal' else 'Sans pose',r[8],r[9]])
+    assert len(p50)==len({tuple(r[8:10]) for r in p50})==2987 and len(extras)==7
+    assert {tuple(r[8:10]) for r in p50 if r[0]=='Non résolu'}==REPLIES.keys()
+    details=[]
+    for r in p50:
+        request=tuple(r[8:10])
+        original=r[0]
+        if request in REPLIES:
+            assert r[5]==request[0] and r[6] is None
+            r[0],r[4],r[6]='Adaptation','Versus',REPLIES[request]
+        key=tuple(r[5:7])
+        if request==ARSENAL:
+            assert key==ARSENAL and key not in lookup and r[4]=='Arsenal'
+            name,support,gestures='Corps standard · R-00','Arsenal · RAY','—'
+        else:
+            assert r[4] in ('Versus','Versus et Core')
+            choice=lookup[key]
+            name,support=choice['label'],choice['medium']
+            gestures='Oui' if choice['moving'] else 'Non'
+        details.append([r[2],r[3],r[1],original,r[0],r[4],name,support,gestures,*request,*key])
+    assert len({tuple(r[5:7]) for r in p50+extras})==len(rows)
+    details.sort(key=lambda r:0 if r[3]=='Non résolu' else 1 if r[5]=='Arsenal' else 2)
     def summarize_requests(group,items):
-        equipped=[lookup[r[5:7]] for r in items if r[5:7] in lookup]
+        equipped=[lookup[tuple(r[5:7])] for r in items if tuple(r[5:7]) in lookup]
         unresolved=sum(r[0]=='Non résolu' for r in items)
         arsenal=sum(r[4]=='Arsenal' for r in items)
         assert len(equipped)+unresolved+arsenal==len(items)
         moving=sum(o['moving'] for o in equipped)
         return [group,len(items),len(equipped),arsenal,unresolved,moving,len(equipped)-moving,
-                round(moving/len(equipped),10) if equipped else None]
+                round(moving/len(equipped),10) if equipped else None,round((len(equipped)+arsenal)/len(items),10)]
     oc=[r for r in p50 if r[1]=='OC']
     of=[r for r in p50 if r[1]=='OF']
     assert (len(oc),len(of))==(2603,384)
@@ -140,12 +163,13 @@ def dossier_tables(table,options):
         grouped.append(summarize_requests('OC · '+name,[r for r in oc if r[9]==fam]))
     for status in sorted({r[0] for r in of}):
         grouped.append(summarize_requests('OF · '+status,[r for r in of if r[0]==status]))
-    table('Demandes P50','Une ligne de commande est comptée via le choix associé dans le catalogue Dossiers. Un original ou une adaptation peut couvrir une demande. Le taux de gestes porte sur les choix de Versus.',
-          ['Périmètre','Demandes','Dans Versus','Arsenal seul','Sans pose','Avec gestes','Sans gestes','Taux de gestes'],
-          [36,16,17,17,17,17,17,19],grouped,1)
-    table('Hors sélection','Demandes non associées à une option du Versus dans le catalogue Dossiers. Une option propre à Arsenal est distinguée des dossiers sans pose.',
-          ['Personnage','Tenue demandée','Type','Situation','UID du dossier','ID de la demande'],
-          [36,48,14,20,46,49],outside)
+    table('Demandes P50','La couverture inclut Arsenal, les adaptations et les tenues d’origine. Le taux de gestes porte sur les seuls choix de Versus. Le détail figure dans Catalogue P50.',
+          ['Périmètre','Demandes','Dans Versus','Arsenal seul','Sans pose','Avec gestes','Sans gestes','Taux de gestes','Couverture'],
+          [36,16,17,17,17,17,17,19,18],grouped,1)
+    table('Catalogue P50','Les trois nouvelles adaptations apparaissent en tête, suivies du corps R-00 propre à Arsenal. Cliquer sur un personnage de Versus pour ouvrir la tenue associée. La colonne D reprend le suivi du 13 décembre.',
+          ['Personnage','Demande du catalogue','Type','État du 13/12','État actuel','Mode','Tenue associée','Support','Gestes Versus',
+           'UID P50','ID P50','UID en jeu','ID en jeu'],
+          [35,46,12,23,23,24,48,25,15,49,49,49,49],details)
 
 
 def verify(tables,options_count):
@@ -170,4 +194,18 @@ def verify(tables,options_count):
     body={tuple(r[-2:]) for r in tables['Rituels'][3]}
     moving={tuple(r[-2:]) for r in tables['Pièces'][3] if r[4]=='Oui'}
     assert missing==all_keys-(body|moving) and len(missing)==total[7]
-    assert len(tables['Hors sélection'][3])==4
+    requests=tables['Catalogue P50'][3]
+    assert len(requests)==len({tuple(r[9:11]) for r in requests})==len({tuple(r[-2:]) for r in requests})==2987
+    assert {tuple(r[9:11]):r[-1] for r in requests if r[3]!=r[4]}==REPLIES
+    assert all(r[3:6]==['Non résolu','Adaptation','Versus'] and r[7:9]==['Repos seul','Non'] for r in requests[:3])
+    assert {tuple(r[-2:]) for r in requests[:3]}==ADDITIONS<=missing
+    assert tuple(requests[3][-2:])==ARSENAL and requests[3][5]=='Arsenal'
+    totals=tables['Demandes P50'][3]
+    for row in totals:
+        _,asked,versus,arsenal,unresolved,animated,static,rate,covered=row
+        assert asked==versus+arsenal and unresolved==0 and covered==1
+        assert animated+static==versus and rate==round(animated/versus,10)
+    for row,kind in zip(totals,(None,'OC','OF')):
+        subset=[r for r in requests if kind is None or r[2]==kind]
+        counts=Counter(r[8] for r in subset)
+        assert row[1:7]==[len(subset),len(subset)-counts['—'],counts['—'],0,counts['Oui'],counts['Non']]

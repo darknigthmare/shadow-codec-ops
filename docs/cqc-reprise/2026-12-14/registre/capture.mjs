@@ -1,5 +1,6 @@
 /* Read only the real Versus roster. No game hooks or catalogue replacements. */
 import assert from 'node:assert/strict';
+import {arsenal} from './arsenal.mjs';
 import { open, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, server } from '../../2026-12-12/scale/archive/local-browser.mjs';
@@ -30,6 +31,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     headless:true,args:['--disable-gpu','--disk-cache-size=1000000']});
+  if(mode==='pieces')await arsenal(browser,base);
   const page=await browser.newPage(),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   page.on('console',e=>{if(e.text().startsWith('audit '))console.log(e.text())});

@@ -34,6 +34,13 @@ complete = records('Profils complets')
 pending = records('À animer')
 profiles = records('Par profil')
 new = records('Dernier lot')
+catalogue = records('Catalogue P50')
+asked,versus,arsenal,unresolved,moving = records('Demandes P50')[0][1:6]
+arrivals = [r for r in catalogue if r[3]=='Non résolu']
+assert len(arrivals)==3 and all(r[4]=='Adaptation' and r[7]=='Repos seul' for r in arrivals)
+assert len(catalogue)==asked==versus+arsenal==2987 and unresolved==0 and arsenal==1
+assert Counter(r[8] for r in catalogue)=={'Oui':moving,'Non':versus-moving,'—':arsenal}
+assert {r[-2:] for r in arrivals}<={r[-2:] for r in pending}
 uids = {p[-1] for p in profiles}
 assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
@@ -55,9 +62,12 @@ for name, before, now, total in [
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
 data = {'reference':'738f070a','date':'2026-12-14','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
+        'p50':{'reference':'29b9474f','demandes':asked,'versus':versus,'arsenal':arsenal,
+               'sansPose':unresolved,'gestesVersus':moving,'nouveauxRepos':len(arrivals)},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full}
 (here.parent/'crete/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
+    catalogue=[list(r) for r in catalogue],
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
     ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27]] for r in new],

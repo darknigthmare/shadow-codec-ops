@@ -11,6 +11,13 @@
     if (record.options?.some(zombie)) existing.add(uid);
   }
 
+  // Single standing drawings. The three historical requests retain their
+  // separate IDs. Loading a sheet must never grant it to another incarnation.
+  const adaptations = new Map([
+    ['nage-pacifique','archive__paz'],
+    ['pilote-zeke','archive__paz'],
+    ['x-raiden-vr','archive__raiden_vr']
+  ]);
   function valid(row, pairUID, dite = false, wardrobe = false) {
     if (!row) return false;
     if (pairUID) {
@@ -22,8 +29,13 @@
         (row.facing === 1 || row.facing === -1) && /^assets\/p(60|61|64|67|69)\/[a-z0-9-]+\.png$/.test(row.file);
       const field = root.CQC_TERRAIN_PAGES?.includes(row) && row.x === 0 && row.y === 0 &&
         /^assets\/wardrobe-archive\/terrain-00[123]\.png$/.test(row.file);
-      if ((!packed && !source && !field) ||
-          !/^[0-9a-f]{64}$/.test(row.sha256)) return false;
+      if (root.CQC_ADAPTATIONS_PAGES?.includes(row)) {
+        const slug = /^official--([a-z0-9-]+)-adaptation$/.exec(row.id)?.[1];
+        if (adaptations.get(slug) !== row.uid || row.origin !== 'official' || row.family !== 'canonical' ||
+            row.file !== 'assets/wardrobe-archive/'+slug+'.png' || row.facing !== 1 ||
+            row.x !== 0 || row.y !== 0 || row.sheet) return false;
+      } else if (!packed && !source && !field) return false;
+      if (!/^[0-9a-f]{64}$/.test(row.sha256)) return false;
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
     } else if (!/^assets\/zombie-archive\/[a-zA-Z0-9_-]+\.png$/.test(row.file)) return false;
@@ -463,7 +475,8 @@
   const families = new Set(['cyborg','furry','metalgear','retro','survive','tuxedo']);
   for (const row of [...(root.CQC_WARDROBE_PAGES || []), ...(root.CQC_COMPLEMENT_PAGES || []), ...(root.CQC_RESTAURATION_PAGES || []),
                      ...(root.CQC_PORTRAITS_PAGES || []), ...(root.CQC_DOSSIERS_PAGES || []),
-                     ...(root.CQC_COLLECTION_PAGES || []), ...(root.CQC_TERRAIN_PAGES || [])]) {
+                     ...(root.CQC_COLLECTION_PAGES || []), ...(root.CQC_TERRAIN_PAGES || []),
+                     ...(root.CQC_ADAPTATIONS_PAGES || [])]) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !valid(row,null,false,true) ||
         !row.label || row.left || (row.scale !== undefined && !(row.scale>0 && row.scale<=1))) continue;
     const {uid,id:choice,family,origin} = row;

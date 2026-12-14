@@ -15,8 +15,9 @@ try {
       expected.toLocaleString('fr-FR')+(expected===1?' résultat':' résultats'));
     const tab=async name=>p.getByRole('button',{name,exact:true}).click();
     await fit();
-    assert.equal(await p.locator('#cards article').count(),3);
-    assert.match(await p.locator('#cards article').first().textContent(),/24,15/);
+    assert.equal(await p.locator('#cards article').count(),4);
+    assert.match(await p.locator('#cards article').first().textContent(),/100 %/);
+    assert.match(await p.locator('#cards article').nth(1).textContent(),/24,13/);
     assert.match(await p.locator('#complete').textContent(),/191 tenues/);
     assert.equal(await p.locator('#full button').count(),14);
     await p.locator('#completed summary').click();
@@ -26,8 +27,8 @@ try {
       await results(size);
       await fit();
     }
-    assert.equal(await p.locator('#shortlist button').count(),12);
-    assert.match(await p.locator('#target').textContent(),/54 tenues/);
+    assert.equal(await p.locator('#shortlist button').count(),11);
+    assert.match(await p.locator('#target').textContent(),/49 tenues/);
     await p.locator('#priority summary').click();
     assert.equal(await p.locator('#full').isVisible(),false);
     for(const button of await p.locator('#shortlist button').all()){
@@ -61,7 +62,7 @@ try {
     assert.equal(await p.locator('#group').inputValue(),'Plus proches de 100 %');
     assert.ok(await p.locator('#rows tr button').first().evaluate(b=>document.activeElement===b));
     await tab('À animer');
-    await results(2607);
+    await results(2610);
     await tab('Suivant');
     assert.match(await p.locator('#page').innerText(),/^2 /);
     await p.selectOption('#group',{label:'OC'});
@@ -83,6 +84,30 @@ try {
     await results(191);
     await p.fill('#search','nouveaux gestes');
     await results(25);
+    await fit();
+    await tab('Voir les 3 ajouts');
+    await results(3);
+    await fit();
+    await tab('Catalogue P50');
+    await results(2987);
+    await fit();
+    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',424],['Adaptations',7],['Arsenal',1]]){
+      await p.selectOption('#group',{label});
+      await results(expected);
+      await fit();
+    }
+    assert.match(await p.locator('#rows').innerText(),/R-00/);
+    await p.selectOption('#group',{label:'Nouvelles poses'});
+    await results(3);
+    await p.fill('#search','paz');
+    await results(2);
+    await p.fill('#search','official--x-raiden-substance');
+    await results(1);
+    assert.match(await p.locator('#rows').innerText(),/Évasion VR/);
+    await p.fill('#search','official--pilote-zeke-adaptation');
+    await results(1);
+    await tab('Effacer');
+    await results(2987);
     await fit();
     assert.deepEqual(errors,[]);
     console.log(width,'OK');
