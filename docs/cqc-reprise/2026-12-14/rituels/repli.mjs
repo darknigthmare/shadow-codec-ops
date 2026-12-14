@@ -17,6 +17,16 @@ for(const uid of uids)for(const dir of ['left','right']){
   assert.equal(sha,audit.files[file].sha256,file);
   sources[file]=sha;
 }
+// D-Dog belongs to the separate Pass 18 archive. These paired hashes
+// cover the two files verified against the supplied Pass 38 index.
+const dogSheets=[
+  {face:1,file:'assets/combat-sprites-pass18/archive__ddog/right-v1.png',
+    sha256:'d15d8f4ac096c83e4d5643e52dd3bf89d385a3818d607c59d3acd118e277de47',rect:[329,66,311,246]},
+  {face:-1,file:'assets/combat-sprites-pass18/archive__ddog/left-v1.png',
+    sha256:'a490b433f1fef0894f38d4e7f6c952eff9de7debfa629be221fe558494d2d104',rect:[405,575,290,243]}
+];
+for(const {file,sha256} of dogSheets)
+  assert.equal(createHash('sha256').update(readFileSync(new URL(file,root))).digest('hex'),sha256,file);
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
@@ -28,7 +38,7 @@ try{
     {waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.__CQC055Versus?.fighters&&window.CQC_RITUELS_MATCH&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
-  const report=await page.evaluate(async({uids,sources,catalogue})=>{
+  const report=await page.evaluate(async({uids,sources,catalogue,dogSheets})=>{
     const S=window.CQC_COMBAT_SPRITES,V=window.__CQC055Versus,R=window.CQC_RITUELS_MATCH;
     const events=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
     const cv=document.createElement('canvas');cv.width=600;cv.height=480;
@@ -67,8 +77,11 @@ try{
     for(const uid of uids){
       const base=V.fighters.find(f=>f.uid===uid),f=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(base,0,'nextgen');
       if(f?.uid!==uid||f.costume!=='nextgen')throw Error('Sélection '+uid);
-      const entry=S.getEntry(uid,f);
-      if(!entry||entry.uid!==uid||entry===S.getEntry(uid)||entry.mirror||!entry.oppositeActions)throw Error('Catalogue '+uid);
+      const raw=S.getEntry(uid,f),entry=catalogue?raw:S.getPlayableEntry(uid,f);
+      if(!raw||raw.uid!==uid||raw===S.getEntry(uid)||raw.mirror||!raw.oppositeActions)throw Error('Catalogue '+uid);
+      if([raw.actions,raw.oppositeActions].some(a=>a.hit||a.ko))throw Error('Catalogue P17 modifié '+uid);
+      if(!catalogue&&(!entry||entry.uid!==uid||entry===raw||entry.mirror||!entry.oppositeActions))
+        throw Error('Complément P17 absent '+uid);
       if(!await S.whenReady(uid,f))throw Error('Décodage '+uid);
       for(const face of [1,-1]){
         const dir=face===1?'right':'left',name=uid+' '+dir;
@@ -91,6 +104,22 @@ try{
           names.set(hash,action);
         }
         if(catalogue)continue;
+        // The two unused cells are in row four, columns two and three.
+        // Verify the original pixels, not merely the assigned action names.
+        for(const [key,column] of [['hit',1],['ko',2]]){
+          const {frame,action}=sample({[key]:true});
+          const [x,y,w,h]=frame.rect,atlas=pictures.get(file);
+          const centerX=(x+w/2)/atlas.naturalWidth,centerY=(y+h/2)/atlas.naturalHeight;
+          if(action!==key||Math.floor(4*centerX)!==column||Math.floor(4*centerY)!==3||
+             x<0||y<0||x+w>atlas.naturalWidth||y+h>atlas.naturalHeight||
+             (key==='ko'?w<2*h:w>h)||frame.pivot?.length!==2||!frame.pivot.every(value=>value>=0&&value<=1)||
+             Math.abs(frame.pivot[1]-(h-5)/h)>1e-6)throw Error('Cellule P17 '+name+' '+key);
+          expected=file+'#'+frame.rect;seen=0;
+          if(!S.draw(c,f,300,420,face,1,{[key]:true})||seen!==1)throw Error('Dessin P17 '+name+' '+key);
+          const hash=await fingerprint(frame);
+          if(names.has(hash))throw Error('Pose empruntée '+name+' '+key);
+          names.set(hash,key);
+        }
         if(!row.eligible){rejected.push(name+' non relié');continue}
         for(const event of events){
           const changes=[],normal=new Set(),still=new Set();
@@ -113,20 +142,41 @@ try{
           if(event==='ko'){
             row.ko=changes.map(x=>x.age+' '+x.action);
             const end=sample(R.pose(f,face,'auSol',0));
-            const low=new Set();
-            for(const action of ['crouch','recover'])for(const tile of directional.actions[action].frames)
-              low.add(await fingerprint(tile));
-            const last=changes.at(-1).tile;
-            if(!low.has(last)||!still.has(last)||await fingerprint(end.frame)!==last)
-              rejected.push({name,event,issue:'La dernière posture basse doit tenir au résultat et en mouvement réduit',ko:row.ko});
+            const first=changes[0],last=changes.at(-1);
+            if(first.action!=='hit'||last.action!=='ko'||end.action!=='ko'||
+               !still.has(last.tile)||await fingerprint(end.frame)!==last.tile)
+              rejected.push({name,event,issue:'Impact puis chute, maintenue au résultat et en mouvement réduit',ko:row.ko});
           }
         }
       }
     }
-    return {results,rejected,frames,drawnSources:pictures.size};
-  },{uids,sources,catalogue});
+    let guards=0;
+    if(!catalogue){
+      const uid='archive__ddog',f=V.fighters.find(x=>x.uid===uid);
+      const raw=S.getEntry(uid,f),entry=S.getPlayableEntry(uid,f);
+      if(!f||raw===entry||entry.uid!==uid||!await S.whenReady(uid,f))throw Error('Catalogue D-Dog');
+      const original=raw.oppositeActions;
+      if(String(original.idle.frames[0].rect)!==String(original.guard.frames[0].rect))
+        throw Error('Garde P18 historique modifiée');
+      const beat=R.beats(f,'nul').find(b=>b.code==='g');
+      if(!beat)throw Error('Garde absente du score D-Dog');
+      for(const {face,file,rect,sha256} of dogSheets){
+        const directional=face===entry.facing?entry:{...entry,actions:entry.oppositeActions};
+        const {action,frame}=S.selectFrame(directional,R.pose(f,face,'nul',beat.start));
+        if(action!=='guard'||frame.file!==file||frame.sha256!==sha256||String(frame.rect)!==String(rect)||
+           (face===-1&&(frame.pivot[0]!==0.5||Math.abs(frame.pivot[1]-238/243)>1e-6)))
+          throw Error('Patte de D-Dog '+face);
+        expected=file+'#'+rect;seen=0;
+        if(!R.drawActor(c,{f,face,slot:face===1?0:1},300,420,1,'nul',beat.start)||seen!==1)
+          throw Error('Dessin de D-Dog '+face);
+        await fingerprint(frame);guards++;
+      }
+    }
+    return {results,rejected,frames,guards,drawnSources:pictures.size};
+  },{uids,sources,catalogue,dogSheets});
   for(const row of report.results)console.log(row.uid,row.dir,'eligible',row.eligible,
     'cells',Object.entries(row.counts).map(([k,n])=>k+'='+n).join(' '),'KO',row.ko.join(', '),'duplicates',JSON.stringify(row.duplicates));
-  console.log(JSON.stringify({frames:report.frames,drawnSources:report.drawnSources,errors,failures:report.rejected}));
-  assert.equal(report.drawnSources,12);assert.deepEqual(errors,[]);assert.deepEqual(report.rejected,[]);
+  console.log(JSON.stringify({frames:report.frames,guards:report.guards,drawnSources:report.drawnSources,errors,failures:report.rejected}));
+  assert.equal(report.guards,catalogue?0:2);
+  assert.equal(report.drawnSources,catalogue?12:14);assert.deepEqual(errors,[]);assert.deepEqual(report.rejected,[]);
 }finally{await browser?.close();server.close()}

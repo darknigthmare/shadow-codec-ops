@@ -49,6 +49,28 @@ for(const row of sources){
   }
   for(const files of row.views)assert.ok(files.length&&files.every(file=>row.pngs.includes(file)),row.uid);
 }
+// The archive correctly excludes Fenrir from the 24 P38 originals.
+// Check its later reviewed rig separately, then run the same canvas probes.
+const fenrir=JSON.parse(readFileSync(new URL('../../2026-12-12/kinetics/archive/fenrir-runtime.json',import.meta.url)));
+assert.equal(fenrir.uid,'pass19__fenrir_mgr');
+assert.ok(fenrir.approved&&fenrir.ready&&fenrir.sourcePixelsChanged===false);
+const excluded=proof.appearances.find(row=>row.uid===fenrir.uid&&row.id==='original');
+assert.equal(excluded.decision,'later-machine-exclude');
+assert.equal(fenrir.views.length,2);
+const views=[-1,1].map(face=>{
+  const camera=fenrir.views.find(view=>view.face===face);
+  assert.equal(camera.id,fenrir.uid+(face===1?':right':':left'));
+  assert.equal(camera.parts,18);
+  return camera.sources.map(({file,sha256})=>{
+    assert.equal(proof.files[file].inP38,false,file);
+    assert.equal(proof.files[file].sha256,sha256,file);
+    assert.equal(createHash('sha256').update(readFileSync(new URL(file,root))).digest('hex'),sha256,file);
+    hashes[file]=sha256;
+    return file;
+  });
+});
+assert.deepEqual([...new Set(views.flat())].sort(),[...excluded.pngs].sort());
+sources.push({uid:fenrir.uid,id:'original',views});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/';
 let browser;
@@ -283,11 +305,11 @@ try{
     return report;
   },{sources,hashes});
   console.log(JSON.stringify(result));
-  assert.equal(result.gestures,520);
-  assert.equal(result.originals,24);
+  assert.equal(result.gestures,540);
+  assert.equal(result.originals,25);
   assert.equal(result.retros,2);
-  assert.equal(result.fitted,104);
-  assert.equal(result.pans,52);
+  assert.equal(result.fitted,108);
+  assert.equal(result.pans,54);
   assert.ok(result.pilot>0&&result.ankles>0);
   assert.deepEqual(result.static,[]);
   assert.deepEqual(errors,[]);

@@ -28,6 +28,9 @@ console.log(JSON.stringify([...a.machineUIDs,...a.fighterUIDs]));
 """)
 story = run_node(here.parent.parent / '2026-12-13/story/audit.mjs')
 stats = [list(r[:8]) for r in records('Avancement') if r[0] in ('Type','Ensemble','Famille','Accès')]
+overall = records('Avancement')[0]
+assert overall[8] + overall[11] == overall[4] and overall[9] == 0
+restored = records('Poses complétées')
 pending = records('À animer')
 profiles = records('Par profil')
 new = records('Dernier lot')
@@ -41,18 +44,21 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from 7cb8debf, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 935082f3, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
-        ('IA de duel dédiée', 24, len(cpu), len(profiles)),
-        ('Chroniques illustrées intégralement', 95, story['fullyPainted'], story['authoredStories']),
-        ('Tableaux de récit dédiés', 570, story['art'], story['art'] + story['compositions'])]:
+        ('IA de duel dédiée', 85, len(cpu), len(profiles)),
+        ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
+        ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'7cb8debf','date':'2026-12-14','axes':stats}
-(here/'progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+data = {'reference':'935082f3','date':'2026-12-14','axes':stats,
+        'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
+        'dessins':sum(r[5] for r in new), 'retrouves':sum(r[8] for r in restored)}
+(here.parent/'sommet/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
-    ajouts=[[r[0],r[1],r[2],r[5],r[-2]] for r in new]
+    ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27]] for r in new],
+    reprises=[[r[0],r[1],r[2],r[3],r[8]] for r in restored]
 )
 html = (here/'modele.html').read_text(encoding='utf-8')
 payload = json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')

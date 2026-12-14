@@ -14,8 +14,30 @@
   // wardrobe record may authorize its own drawings, in either direction.
   const extended=new Set(['archive__captain','core__mantis','core__raiden','core__raiden_mgs2',
     'core__sam','core__snake','core__snake_pw','core__solid','core__sundowner','core__venom']);
+  // Later additions pair approved clips from different source revisions.
+  // Keep the file and digest together. Two directions may share a digest.
+  const originals=new Map([
+    ['pass19__raptor_mgr',new Map([
+      ['assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/right-v1.png','27a6fb173e18154d0fac2e4af5309b6c9f7f09ceae41a63a46356a9ac09e81c2'],
+      ['assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/left-v1.png','f09832d1c0f06194eae519e5874dee27b6feb622530efdc3aeebf0f8661ba015']
+    ])],
+    ['pass40__raiden_r00',new Map([
+      ['assets/combat-sprites-pass40/raiden-r00/right-locomotion-v1.png','56e87cb4de2ec1ab254bffc4f1081a8bd8c33cab4b00e36d96ef9cb09a7ed141'],
+      ['assets/combat-sprites-pass31/raiden-r00/right-v1.png','739356e91391e97d73964684fdafcb86d46d2f178ffd37e47868641c8c6476d0'],
+      ['assets/combat-sprites-pass40/raiden-r00/right-supplement-v1.png','be9e095b8790e7c84e7cd77855878cd4d4434252781fca910ea048f789c2135e'],
+      ['assets/combat-sprites-pass40/raiden-r00/left-held-katana-complete-v1.png','5846b060faed8541dd050f89abef9a134b729f249993e0c1b9377de5dc09e046'],
+      ['assets/combat-sprites-pass31/raiden-r00/left-v1.png','d9b487d666e89913cbfa20d0033be33fc6ae7965b55d45edb92c62f93e7d5342'],
+      ['assets/combat-sprites-pass40/raiden-r00/left-walkb-locomotion-v1.png','56e87cb4de2ec1ab254bffc4f1081a8bd8c33cab4b00e36d96ef9cb09a7ed141'],
+      ['assets/combat-sprites-pass40/raiden-r00/left-supplement-v1.png','d011fb783c48893d2ed0b148cf5f6ad97ae3551209be24ba1f5a59f12bebb4f8']
+    ])]
+  ]);
+  function playable(f){
+    const sprites=root.CQC_COMBAT_SPRITES;
+    return sprites?.getPlayableEntry?.(f.uid,f) || sprites?.getEntry(f.uid,f);
+  }
   function wardrobePins(uid,costume){
-    if(!extended.has(uid)||!costume||costume==='original')return null;
+    if(!costume||costume==='original')return originals.get(uid);
+    if(!extended.has(uid))return null;
     const option=root.CQC_NATIVE_WARDROBE_INDEX?.entries?.find(e=>e.uid===uid&&e.id===costume);
     if(option?.review?.status!=='approved'||option.provenance?.sourceUID!==uid||
        option.provenance?.sourceSpriteUID!==uid||!option.provenance?.canonicalAppearanceAttested)return null;
@@ -27,9 +49,8 @@
       .map(a=>[a.file,a.sha256]));
   }
 
-  // The P17 outfits have no impact or prone art. Their last stand is
-  // deliberately a retreat: brace or brake, then take a knee. Only Snake's
-  // utility is not a recovery on the ground, so his low pose holds instead.
+  // Older builds may have only the initial P17 action tables. Keep their
+  // retreat when the impact and prone cells cannot be verified.
   const retreats=new Map([
     ['core__jungle_evil','g'],['core__ninja_mg2','g'],['core__snake','g'],
     ['core__redblaster_mg2','w'],['core__runner_mg2','w'],['core__viper','w']
@@ -67,7 +88,7 @@
       return clips;
     }
     if(!clips.ko.frames.some(distinct))return null;
-    // D-Dog holds the same tile for idle and guard when facing left.
+    // A static guard in an earlier table can still use the low stance.
     clips.lowStance=!clips.guard.frames.some(distinct);
     // Venom and one side of Venus share the impact and downed drawing.
     // Use their real kneeling transition before settling on the KO tile.
@@ -79,7 +100,7 @@
   function sheet(fighter,face){
     if(!fighter || (face!==1 && face!==-1) ||
        (fighter.uid!=='core__cunningham' && root.CQC_PASS18_MACHINES?.hasComposite(fighter)))return null;
-    const entry=root.CQC_COMBAT_SPRITES?.getEntry(fighter.uid,fighter);
+    const entry=playable(fighter);
     if(!entry || entry.uid!==fighter.uid)return null;
     if(!directions.has(entry))directions.set(entry,new Map());
     const cache=directions.get(entry);
@@ -170,6 +191,7 @@
   // support points. Each score modulates a continuous clock. A hold slows the
   // mechanism instead of rewinding its limbs at every change of instruction.
   const rigs=new Map([
+    ['pass19__fenrir_mgr',1.18],
     ['archive__dwalker',.92],['archive__walker_gear',1.12],['archive__virgil_at9',.75],
     ['completion__mk2_mgs4',1.28],['completion__mk3_mgs4',1.06],
     ['completion__dwarf_gekko_mgs4',1.36],['completion__gekko_mgs4',.82],
@@ -210,6 +232,17 @@
       if(!instruction)return null;
     }else if(code==='u')instruction={action:'deploy'};
     else instruction=flags[code];
+    if(f.uid==='pass19__fenrir_mgr'){
+      // The quadruped controller accepts body states and seconds elapsed in
+      // that state. Keep the feet at the same world position during a cue.
+      const low=code==='c'||code==='g'||code==='u';
+      const down=code==='k';
+      const seconds=(Math.max(0,t-beat.start)+1)/60;
+      instruction={guard:low,hit:code==='h',ko:down,attack:code==='a',
+        moveKind:code==='a'?'melee':undefined,
+        attackTime:down ? .8*phaseProgress : seconds};
+      if(type==='auSol')instruction.attackTime=.8;
+    }
     const index=track.indexOf(beat),from=index?pressure[track[index-1].code]:0;
     const ease=phaseProgress*phaseProgress*(3-2*phaseProgress);
     const cueLevel=reduced?0:from+(pressure[code]-from)*ease;
@@ -335,7 +368,7 @@
         if(info(p.f))parts.push({p,face,frame:null,type});
         continue;
       }
-      const sprites=root.CQC_COMBAT_SPRITES,action=sprites.actionName(frame,sprites.getEntry(p.f.uid,p.f));
+      const sprites=root.CQC_COMBAT_SPRITES,action=sprites.actionName(frame,playable(p.f));
       if(!sprites.status(p.f.uid,{costume:p.f.costume,action,face}).ready)continue;
       parts.push({p,face,frame,type});
     }

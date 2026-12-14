@@ -29,9 +29,9 @@ try{
   await load('');
   const audit=()=>page.evaluate(()=>{
     const R=window.CQC_RITUELS_MATCH,S=window.CQC_COMBAT_SPRITES,V=window.__CQC055Versus;
-    const report={total:V.fighters.length,both:0,machines:0,other:[],issues:[],terrain:[]};
+    const report={total:V.fighters.length,both:0,machines:0,other:[],issues:[],terrain:[],summit:[]};
     const check=(f,face)=>{
-      const outfit=f.costume||'original',e=S.getEntry(f.uid,f);
+      const outfit=f.costume||'original',e=S.getPlayableEntry(f.uid,f);
       if(!R.eligible(f,face)){
         if(R.pose(f,face,'intro',10))throw Error('Unexpected pose '+f.uid);
         return false;
@@ -63,19 +63,45 @@ try{
       const f={...V.fighters.find(x=>x.uid===uid),costume};
       if(S.getEntry(uid,f)?.archiveActionFrame&&check(f,1)&&check(f,-1))report.terrain.push(costume);
     }
+    // Some new actions augment a retained native resting sprite. Exercise
+    // the same entry as the renderer for all ten gestures in both directions.
+    for(const {uid,id,sheet} of CQC_SOMMET_ACTIONS){
+      const base=V.fighters.find(f=>f.uid===uid);
+      if(!base&&uid==='oc__parallaxe')continue;
+      if(!base)throw Error('Missing fighter '+uid);
+      const f={...base,costume:id},entry=S.getPlayableEntry(uid,f);
+      if(entry?.coverage!=='action-frames'||entry.actions.ko.frames[0].file!==sheet.file||
+          !check(f,1)||!check(f,-1))throw Error('Missing gesture sheet '+uid+'/'+id);
+      report.summit.push(sheet.file);
+    }
     return report;
   });
   const first=await audit();
   console.log('Versus',JSON.stringify(first));
   assert.equal(first.total,381);
   assert.deepEqual(first.issues.slice(0,5),[]);
-  assert.equal(first.both,354);
+  const sheets=Array.from({length:12},(_,i)=>'assets/wardrobe-archive/releve-actions-'+String(i+19).padStart(3,'0')+'.png');
+  assert.equal(first.both,357);
   assert.equal(first.machines,24);
+  assert.deepEqual(first.other,[]);
+  assert.deepEqual(first.summit.sort(),sheets.filter(file=>!file.endsWith('-027.png')));
 
   const transmission=await page.evaluate(()=>{
-    const roster=window.__CQC055Versus.fighters;
-    const a={slot:0,f:roster.find(f=>f.uid==='archive__xof_hospital_1984'),life:1};
-    const b={slot:1,f:roster.find(f=>f.uid==='pass19__fenrir_mgr'),life:0};
+    // A real pose-only selection must retain its own call sign even if
+    // the original now has a complete sheet (XOF) or a moving rig (Fenrir).
+    const roster=window.__CQC055Versus.fighters,R=CQC_RITUELS_MATCH;
+    const resting=(uid,costume,slot)=>{
+      const f=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(roster.find(f=>f.uid===uid),slot,costume);
+      const entry=CQC_COMBAT_SPRITES.getPlayableEntry(uid,f);
+      if(f?.uid!==uid||f.costume!==costume||entry?.coverage!=='static-pose'||
+         entry!==CQC_ZOMBIE_ARCHIVE.optionFor(uid,costume)?.sprite)throw Error('Missing static selection '+uid);
+      for(const face of [1,-1]){
+        if(R.eligible(f,face)||R.machinePose(f,face,'intro',0))throw Error('Borrowed base movement '+uid);
+      }
+      return f;
+    };
+    const a={slot:0,f:resting('archive__xof_hospital_1984','oc-zombie-atelier',0),life:1};
+    const b={slot:1,f:resting('pass19__fenrir_mgr','zombie-archive',1),life:0};
     const card=document.createElement('canvas');card.width=960;card.height=290;
     const ctx=card.getContext('2d'),printed=[],text=ctx.fillText.bind(ctx);
     ctx.fillText=(line,...args)=>{printed.push(line);text(line,...args)};
@@ -197,7 +223,10 @@ try{
   console.log('Parallaxe',JSON.stringify(extra).slice(0,800));
   assert.equal(extra.total,382);assert.deepEqual(extra.issues.slice(0,5),[]);
   assert.deepEqual(errors,[]);
-  assert.equal(extra.both,355);
+  assert.equal(extra.both,358);
+  assert.equal(extra.machines,24);
+  assert.deepEqual(extra.other,[]);
+  assert.deepEqual(extra.summit.sort(),sheets);
   console.log({terrainDraws,errors});
 } finally {
   await browser?.close();

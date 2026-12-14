@@ -116,12 +116,10 @@
     if (source===row.file && sourceSHA256===row.sha256 &&
         sheet?.file==='assets/wardrobe-archive/releve-actions-'+pair[1]+'.png') return sheet;
   }
-  function addActionSheet(sprite, row, choice) {
-    if (row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
-    const sheet = actionSheetFor(row,choice);
+  function attachCells(sprite,sheet,source,sourceSHA) {
     if (!sheet) return;
     const {file,sha256,width,height,standingHeight,cells} = sheet;
-    if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === row.sha256 ||
+    if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === sourceSHA ||
         ![width,height].every(n=>Number.isSafeInteger(n) && n>0) ||
         !Number.isFinite(standingHeight) || standingHeight<=0 || standingHeight>height ||
         !cells || Object.keys(cells).length !== sheetActions.length) return;
@@ -139,8 +137,156 @@
     // Commit only a complete sheet. Broken metadata keeps the approved rest pose.
     Object.assign(sprite.actions,actions);
     sprite.coverage = 'action-frames';
-    sprite.sourceFrameHeights = {[row.file]:sprite.baseFrameHeight, [file]:standingHeight};
+    sprite.sourceFrameHeights = {[source]:sprite.baseFrameHeight, ...sprite.sourceFrameHeights, [file]:standingHeight};
     sprite.archiveActionFrame = actions.attack.frames[0];
+    return true;
+  }
+  // The signed native options must remain identical to the objects admitted
+  // by the wardrobe. Derive the playable clips without mutating those options.
+  const extras = new WeakMap();
+  const ids = [
+    ['archive__crying_beauty','mgs4-nextgen'], ['archive__laughing_beauty','mgs4-nextgen'],
+    ['archive__raging_beauty','mgs4-nextgen'], ['archive__screaming_beauty','mgs4-nextgen'],
+    ['core__crying_wolf','mgs4-nextgen'], ['core__laughing_octopus','mgs4-nextgen'],
+    ['core__raging_raven','mgs4-nextgen'], ['core__screaming_mantis','mgs4-nextgen'],
+    ['oc__parallaxe','nextgen'], ['core__venus','oc-nextgen-collection'],
+    ['completion44__diamond_dogs_scout_44','oc-alternate-collection'],
+    ['archive__xof_hospital_1984','original']
+  ];
+  const additions = new Map(ids.map(([uid,id],index)=>[uid,{id,index:index+19}]));
+  // A few signed atlases contain poses that were absent from their first action
+  // tables. Only use the measured cells in those exact revisions and views.
+  const nativeCells=new Map([
+    ['archive__ddog:original',{
+      oppositeActions:{
+        file:'assets/combat-sprites-pass18/archive__ddog/left-v1.png',
+        sha256:'a490b433f1fef0894f38d4e7f6c952eff9de7debfa629be221fe558494d2d104',
+        guard:[405,575,290,243,.5]
+      }
+    }],
+    ['core__snake:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__snake/right-v1.png',
+        sha256:'7f3979cf45b9d4be0025716fa79af1a65f8cd18d4a44b11085679291b07536ed',
+        hit:[329, 935, 259, 283, 0.738271],ko:[622, 1102, 322, 107, 0.537891]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__snake/left-v1.png',
+        sha256:'dcb21c427453ae58cbad855b18096713cb7dba0f382c65377df2db1196757474',
+        hit:[355, 923, 223, 319, 0.532474],ko:[623, 1123, 376, 106, 0.467127]}
+    }],
+    ['core__viper:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__viper/right-v1.png',
+        sha256:'5315167cb729d1b83bd9c752b7d0fb5938dc2055e68a4e95dd65fb487b874458',
+        hit:[339, 961, 268, 281, 0.444628],ko:[623, 1158, 381, 73, 0.519132]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__viper/left-v1.png',
+        sha256:'3a8da21c1ddf8a7478cf912f396230191fba5bc2001414748bd601a2730f0fe9',
+        hit:[344, 910, 235, 314, 0.823377],ko:[606, 1089, 372, 99, 0.448125]}
+    }],
+    ['core__runner_mg2:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__runner_mg2/right-v1.png',
+        sha256:'16fe48e3a1e9a503dbcb59cc3754f12007de1d91917acff59bea9e0bbfcc0b80',
+        hit:[346, 969, 229, 266, 0.471279],ko:[599, 1140, 340, 83, 0.551347]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__runner_mg2/left-v1.png',
+        sha256:'779dcc73493336fd14c59adead3c5ab8a424a67863222893441866181ba5983b',
+        hit:[349, 956, 224, 284, 0.656821],ko:[610, 1114, 332, 97, 0.449424]}
+    }],
+    ['core__jungle_evil:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__jungle_evil/right-v1.png',
+        sha256:'8550160fd7038086e974233481143f8a799b360d181bf7539b251c77f5ce1047',
+        hit:[385, 924, 196, 285, 0.495],ko:[614, 1096, 362, 101, 0.5]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__jungle_evil/left-v1.png',
+        sha256:'837de3882d289ba86fa8d176254b88b6451c67b203c53b8963d9a98ad302113d',
+        hit:[344, 930, 239, 277, 0.46],ko:[623, 1097, 319, 89, 0.5]}
+    }],
+    ['core__redblaster_mg2:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__redblaster_mg2/right-v1.png',
+        sha256:'a2293a46db82121eeba71bd3225f06e86314a7c4bb33336b497a15d48830c894',
+        hit:[364, 940, 232, 283, 0.5],ko:[604, 1114, 346, 97, 0.5]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__redblaster_mg2/left-v1.png',
+        sha256:'d9b7d69b10ac34490fed18d61b899012405381ee74c94bc0968a2baa89f4cb2f',
+        hit:[367, 962, 207, 273, 0.507],ko:[637, 1134, 361, 91, 0.5]}
+    }],
+    ['core__ninja_mg2:nextgen',{
+      actions:{file:'assets/combat-costumes-pass17/core__ninja_mg2/right-v1.png',
+        sha256:'87b5cccdca149f8586822fc651a319db37e7b303770e2d557fc643a7c190232d',
+        hit:[337, 942, 218, 298, 0.46],ko:[577, 1141, 385, 88, 0.5]},
+      oppositeActions:{file:'assets/combat-costumes-pass17/core__ninja_mg2/left-v1.png',
+        sha256:'ca54056d0ea634c89e46401905e5076f1d525afebe5610e2348402081275c490',
+        hit:[354, 957, 220, 268, 0.5],ko:[605, 1138, 369, 85, 0.5]}
+    }]
+  ]);
+  function restoreCells(entry,id) {
+    const specs=nativeCells.get(entry.uid+':'+id);
+    if (!specs || entry.facing!==1 || entry.mirror || entry.review?.status!=='approved') return entry;
+    if (extras.has(entry)) return extras.get(entry);
+    const out={...entry};
+    for (const [key,spec] of Object.entries(specs)) {
+      const {file,sha256,...cells}=spec;
+      const base=entry[key],rest=base?.idle?.frames?.[0];
+      if (!rest || rest.file!==file || rest.sha256!==sha256) return entry;
+      out[key]={...base};
+      for (const [action,[x,y,w,h,px]] of Object.entries(cells)) {
+        // The old left guard aliases idle. Never override a later, distinct clip.
+        const old=base[action]?.frames;
+        if (old && (action!=='guard' || old.length!==1 || old[0].file!==file ||
+            old[0].rect.some((n,i)=>n!==rest.rect[i]))) return entry;
+        const frame={file,sha256,rect:[x,y,w,h],pivot:[px,(h-5)/h]};
+        out[key][action]={fps:0,loop:false,frames:[frame]};
+      }
+    }
+    extras.set(entry,out);
+    return out;
+  }
+  function supplement(entry,id) {
+    if (!entry || entry.facing!==1) return entry;
+    if (entry.coverage!=='static-pose') return restoreCells(entry,id);
+    const target=additions.get(entry.uid);
+    if (!target || target.id!==id || !Array.isArray(root.CQC_SOMMET_ACTIONS)) return entry;
+    if (extras.has(entry)) return extras.get(entry);
+    const rows=root.CQC_SOMMET_ACTIONS.filter(r=>r?.uid===entry.uid && r.id===id);
+    if (rows.length!==1) return entry;
+    const {source,sourceSHA256,oppositeSource,oppositeSHA256,sheet}=rows[0];
+    const match=(clip,path,sha)=>clip?.frames?.length===1 && clip.frames[0].file===path &&
+      /^[a-f0-9]{64}$/.test(sha) && clip.frames[0].sha256===sha;
+    const paired=target.index<=27;
+    if (sheet?.file!=='assets/wardrobe-archive/releve-actions-0'+target.index+'.png' ||
+        sheet.width!==1536 || sheet.height!==1024 || !match(entry.actions?.idle,source,sourceSHA256) ||
+        (paired ? entry.mirror===true || !match(entry.oppositeActions?.idle,oppositeSource,oppositeSHA256) :
+          !entry.mirror || entry.oppositeActions || oppositeSource || oppositeSHA256)) return entry;
+    const copy={...entry,actions:{...entry.actions},review:{...entry.review}};
+    if (!attachCells(copy,sheet,source,sourceSHA256)) return entry;
+    // A quick step, retreat and preparation should not look like the attack.
+    copy.actionMap={
+      light:'attack',heavy:'attack',low:'crouch',throw:'attack',
+      special:'attack',specialDown:'crouch',specialForward:'walk',specialBack:'walk',
+      super:'attack',utility:'guard'
+    };
+    const special={
+      archive__crying_beauty:{specialForward:'crouch',utility:'crouch'},
+      core__crying_wolf:{specialDown:'attack',specialForward:'guard',utility:'crouch'},
+      core__laughing_octopus:{specialForward:'crouch',specialBack:'guard'},
+      core__raging_raven:{specialDown:'attack'},
+      core__screaming_mantis:{special:'guard',specialDown:'guard',specialBack:'guard'},
+      oc__parallaxe:{special:'crouch',specialForward:'attack'},
+      core__venus:{specialDown:'attack',specialForward:'guard',utility:'crouch'},
+      completion44__diamond_dogs_scout_44:{specialDown:'walk',specialForward:'guard',utility:'crouch'},
+      archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
+    };
+    Object.assign(copy.actionMap,special[entry.uid]);
+    if (paired) {
+      copy.oppositeActions={...entry.oppositeActions};
+      for (const name of sheetActions) {
+        const clip=copy.actions[name];
+        copy.oppositeActions[name]={...clip,frames:[{...clip.frames[0],reflected:true}]};
+      }
+    }
+    copy.review.limits=[paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
+      'Un repos et six poses à droite avec reflet à gauche.'];
+    extras.set(entry,copy);
+    return copy;
+  }
+  function addActionSheet(sprite, row, choice) {
+    if (row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
+    const sheet = actionSheetFor(row,choice);
+    if (!attachCells(sprite,sheet,row.file,row.sha256)) return;
     // In Versus the two Ocelots counter on back. Only the major steps
     // forward, while Liquid Ocelot sweeps low. Paz's specials do no damage.
     const paz = row.uid === 'archive__paz', major = row.uid === 'core__ocelot';
@@ -177,7 +323,7 @@
     const frame = frameFor(row), left = row.left && frameFor(row.left);
     const height = f => f.previewStatureBounds ? f.previewStatureBounds.bottom - f.previewStatureBounds.top : f.rect[3];
     const idle = f => ({idle: {fps: 0, loop: true, frames: [f]}});
-    const sprite = {
+    let sprite = {
       uid, name: base?.name || record?.name || row.name || uid,
       game: base?.game || record?.game || row.game || '',
       incarnation: base?.incarnation || row.incarnation || record?.game || uid,
@@ -191,6 +337,7 @@
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
     addActionSheet(sprite,row,choice);
+    if (row.origin==='invented') sprite=supplement(sprite,choice);
     if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
     if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';
@@ -262,5 +409,5 @@
     const key = Object.hasOwn(sprite.actionMap,action) ? sprite.actionMap[action] : action;
     return (Object.hasOwn(poses,key) ? poses[key] : poses.idle).frames[0];
   }
-  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), optionsFor, optionFor, frameForAction});
+  root.CQC_ZOMBIE_ARCHIVE = Object.freeze({id, uids: Object.freeze([...pages.keys()]), coreOnly: Object.freeze(coreOnly), supplement, optionsFor, optionFor, frameForAction});
 })(globalThis);

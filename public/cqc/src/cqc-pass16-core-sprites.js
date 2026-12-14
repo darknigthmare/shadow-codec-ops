@@ -50,15 +50,32 @@
     ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
     ['core__raiden_mgs2:oc-survive-archive',{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'}],
     ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
-    ['core__wolf:oc-survive-collection',{snipe:'attack',reload:'guard'}]
+    ['core__wolf:oc-survive-collection',{snipe:'attack',reload:'guard'}],
+    ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
+    ['core__laughing_octopus:mgs4-nextgen',{lg_laughing_octopus_D:'attack',lg_laughing_octopus_Down:'crouch',lg_laughing_octopus_Back:'guard'}],
+    ['core__raging_raven:mgs4-nextgen',{lg_raging_raven_D:'attack',lg_raging_raven_Down:'attack',lg_raging_raven_Back:'guard'}],
+    ['core__screaming_mantis:mgs4-nextgen',{lg_screaming_mantis_D:'attack',lg_screaming_mantis_Down:'attack',lg_screaming_mantis_Back:'guard'}],
+    ['core__venus:oc-nextgen-collection',{
+      acCycle:'guard',acReplan:'guard',
+      acPlay:{shuriken2:'attack',blade:'attack',precision:'attack',roll:'crouch',guard:'guard',decoy:'guard'}
+    }]
   ]);
-  function coreOutfitSlot(actor,slot){
+  function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
     if(!actions||!Object.hasOwn(actions,actor.attack.name))return slot;
-    const sprite=root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,actor.costume)?.sprite;
-    const action=actions[actor.attack.name];
-    if(!sprite?.archiveActionFrame||!sprite.actions[action]||sprite.actionMap[slot]===action)return slot;
+    // The four Beast costumes are local, with independent left and right idles.
+    const sprite=actor.costume==='mgs4-nextgen'?(loader()?.getPlayableEntry?.(uid,actor)||loader()?.getEntry?.(uid,actor)):
+      root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,actor.costume)?.sprite;
+    if(!sprite?.archiveActionFrame)return slot;
+    let action=actions[actor.attack.name];
+    if(actor.attack.name==='acPlay'){
+      // Resolve the committed card even after the hand advances.
+      const card=actor.attack.cardKey||move?.acidCard;
+      if(!Object.hasOwn(action,card))return slot;
+      action=action[card];
+    }
+    if(!sprite.actions[action]||sprite.actionMap[slot]===action)return slot;
     return matchingSlot(sprite,action)||slot;
   }
   function attackPhase(t,move){
@@ -99,7 +116,7 @@
       else if(/puppet/i.test(move?.projectile?.kind||''))action='deploy';
       else if(!pose.moveSlot&&move?.projectile)action=/grenade|mine/i.test(move.projectile.kind||'')?'deploy':'shoot';
       if(action)pose.moveSlot=matchingSlot(entry,action)||pose.moveSlot;
-      pose.moveSlot=coreOutfitSlot(f,pose.moveSlot);
+      pose.moveSlot=coreOutfitSlot(f,pose.moveSlot,move);
     }
     return pose;
   }

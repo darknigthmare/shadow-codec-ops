@@ -117,7 +117,7 @@
     const c=overlay.getContext('2d');
     const still=outgoing?canvas.cloneNode(false):null;
     if(still)still.getContext('2d').drawImage(overlay,0,0);
-    const entry=api.getEntry(f.uid,f);
+    const entry=api.getPlayableEntry?.(f.uid,f) || api.getEntry(f.uid,f);
     const box={x:0,y:0,width,height,padding:Math.min(width,height)*.055};
     const geometry=entry&&api.previewGeometry(f,box,face);
     const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
@@ -132,7 +132,7 @@
       const {action,frame}=api.selectFrame(direction,pose);
       if(!frame||frame.file===rest.file&&frame.rect.join()===rest.rect.join())return false;
       if(!api.status(f.uid,{action,face,costume:f.costume}).ready)return false;
-      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored?1-x:x;
+      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored||frame.reflected?1-x:x;
       const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
       return geometry.x-px*w*scale>=0&&geometry.x+(1-px)*w*scale<=width&&
         geometry.y-py*h*scale>=0&&geometry.y+(1-py)*h*scale<=height;

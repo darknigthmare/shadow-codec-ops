@@ -120,6 +120,15 @@
     const costume = typeof options.costume === 'string' ? options.costume : 'original';
     return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,costume)?.sprite || null : entries.get(uid);
   }
+  function getPlayableEntry(uid, options = {}) {
+    const entry=entryFor(uid,options);
+    const playable=root.CQC_ZOMBIE_ARCHIVE?.supplement?.(entry,options.costume || 'original') || entry;
+    // P17 restores cells from the registered sheets. Keep their two source
+    // files for preloading instead of falling back to the base fighter.
+    if (playable!==entry && !playable.archiveActionFrame && costumeFiles.has(entry))
+      costumeFiles.set(playable,costumeFiles.get(entry));
+    return playable;
+  }
   function configureCostumes(catalog) {
     costumeEntries.clear(); previewMeasurements = new WeakMap(); previewDatumMeasurements = new WeakMap();
     if (!catalog || catalog.schema !== 'cqc.combat-costumes/1' || !catalog.entries) return { accepted: 0, rejected: [] };
@@ -166,7 +175,7 @@
     retainedFiles.clear();
     for (const fighter of fighters || []) {
       const value = typeof fighter === 'string' ? {uid:fighter} : fighter;
-      const entry = entryFor(value?.uid, value || {});
+      const entry = getPlayableEntry(value?.uid, value || {});
       if (entry) for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
     }
     trimImages();
@@ -298,12 +307,43 @@
       &&Object.keys(source.actions||{}).every(action=>entry.actions?.[action]?.frames?.length>0);
   }
 
+  // Nine utility clips alias the rest pose. Resolve them only after the actual
+  // sheet is registered, so the signed lazy options keep their original maps.
+  const kneelingReserves=new Set(['archive__skowronski_mpo','archive__fox_plus',
+    'completion44__fox_trooper_mpo_44','npc53__old_snake_mpo_plus','npc53__zero_cipher_tpp']);
+  const raidenReserves=new Set(['white-armor','commando-armor','inferno-armor','cyborg-ninja']);
+  function reservePose(entry,kind) {
+    const {uid,actions}=entry,raiden=uid==='core__raiden';
+    if (raiden ? kind && kind!=='recover' : kind!=='reload' || !kneelingReserves.has(uid)) return;
+    const idle=actions?.idle?.frames?.[0];
+    if (!idle || entry.review?.status!=='approved') return;
+    const id=raiden && idle.file.split('/')[3];
+    if (raiden && (!raidenReserves.has(id) || entry.pass39Revision!=='native-canonical-mgr-dlc-v1' ||
+        entry.pass39PoseRevision!=='canister-free-hf-staging-v2')) return;
+    const owner=raiden ? costumeEntries.get(uid)?.get(id) : entries.get(uid);
+    if (!owner || owner.actionMap!==entry.actionMap) return;
+    const side=actions===owner.actions ? 'right' : actions===owner.oppositeActions ? 'left' : null;
+    const source=raiden ? 'assets/combat-costumes-pass39/'+uid+'/'+id : 'assets/combat-sprites-pass18/'+uid;
+    if (!side || idle.file!==source+'/'+side+'-v1.png') return;
+    const old=actions[raiden?'recover':'reload']?.frames;
+    const next=raiden?'reload':'recover',frames=actions[next]?.frames;
+    if (old?.length!==1 || frames?.length!==1) return;
+    const sameSheet=f=>f.file===idle.file && f.sha256===idle.sha256;
+    const atRest=f=>f.rect.every((v,i)=>v===idle.rect[i]);
+    if (!sameSheet(old[0]) || !atRest(old[0]) || !sameSheet(frames[0]) || atRest(frames[0])) return;
+    if (raiden && (old[0].physicalPoseIndex!==0 || frames[0].physicalPoseIndex!==12)) return;
+    return next;
+  }
   function actionName(pose = {}, entry = null) {
     if (pose.ko) return 'ko';
     if (pose.hit) return 'hit';
     if (pose.getup && entry?.actions?.roll && (hasNativeActionSemantics(entry) || hasReviewedPass40Roll(entry))) return 'roll';
     if (pose.moveSlot && (pose.animationActive || pose.attack) && entry?.actionMap?.[pose.moveSlot]) {
       const mapped=entry.actionMap[pose.moveSlot];
+      if (pose.moveSlot==='utility' && mapped==='recover') {
+        const reserve=reservePose(entry,pose.moveKind);
+        if (reserve) return reserve;
+      }
       // New native sheets expose physical action groups. Match the actual VS
       // move type instead of treating every special as a firearm animation.
       const native=hasNativeActionSemantics(entry);
@@ -344,6 +384,9 @@
   }
   function has(uid, options = {}) { return !!entryFor(uid, options); }
   function framesFor(entry, options = {}) {
+    if (entry.archiveActionFrame && entry.review?.status!=='archive' && !options.action) {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),entry.archiveActionFrame];
+    }
     // Archive poses are outside the verified native catalogue. Preload and
     // retain their own page even for requests referring to another action.
     if (entry.review?.status === 'archive') {
@@ -371,17 +414,17 @@
     return [...records];
   }
   function preload(uid, options = {}) {
-    const entry = entryFor(uid, options); if (!entry) return false;
+    const entry = getPlayableEntry(uid, options); if (!entry) return false;
     return recordsFor(entry, options).length > 0;
   }
   function whenReady(uid, options = {}) {
-    const entry = entryFor(uid, options);
+    const entry = getPlayableEntry(uid, options);
     if (!entry) return Promise.resolve(false);
     const records = recordsFor(entry, options);
     return Promise.all(records.map(record => record.promise)).then(results => results.length > 0 && results.every(Boolean));
   }
   function status(uid, options = {}) {
-    const entry = entryFor(uid, options);
+    const entry = getPlayableEntry(uid, options);
     if (!entry) return { uid, renderer: 'procedural-canvas', coverage: 'pending-art-review', ready: false };
     const states = [...new Set(framesFor(entry, options).map(f => images.get(f.file)?.state || 'not-requested'))];
     return { uid, renderer: 'png', coverage: entry.coverage, actions: Object.keys(entry.actions), oppositeActions: Object.keys(entry.oppositeActions || {}), states, ready: states.length === 1 && states[0] === 'ready', limits: entry.review.limits };
@@ -585,7 +628,7 @@
       boxMotion: {...motion, worldTravelX: actual.travelX, source: actual.source}};
   }
   function draw(c, fighter, x, y, face = 1, scale = 1, pose = {}) {
-    const entry = entryFor(fighter && fighter.uid, fighter || {});
+    const entry = getPlayableEntry(fighter && fighter.uid, fighter || {});
     if (!entry || !c || ![x, y, scale].every(finite) || scale <= 0 || ![1, -1].includes(face)) return false;
     const opposite = face !== entry.facing && entry.oppositeActions;
     if (face !== entry.facing && !opposite && entry.mirror !== true) return false;
@@ -611,7 +654,9 @@
     const factor = entry.displayHeight / (entry.sourceFrameHeights?.[frame.file] || entry.baseFrameHeight || sh), w = sw * factor, h = sh * factor;
     c.save();
     try {
-      c.translate(x, y); c.scale(scale * (face === entry.facing || opposite ? 1 : -1), scale);
+      c.translate(x, y);
+      const reflect=face!==entry.facing && (!opposite || frame.reflected===true);
+      c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
@@ -629,5 +674,5 @@
     } finally { c.restore(); }
     return true;
   }
-  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, draw, drawFitted, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

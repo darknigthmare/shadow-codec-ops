@@ -4,8 +4,11 @@ import { open, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, server } from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-const [cache,mode]=process.argv.slice(2);
+const [cache,mode,first='0',length='0']=process.argv.slice(2);
 assert.ok(['direct','differe','archives','pieces'].includes(mode));
+const offset=Number(first),limit=Number(length);
+assert.ok([offset,limit].every(x=>Number.isSafeInteger(x)&&x>=0));
+assert.ok((offset===0 && limit===0) || (mode==='differe' && limit>0));
 const composites=[];
 if(mode==='pieces'){
   // Include options that switch their rendering path after deferred loading.
@@ -41,7 +44,7 @@ try{
   await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:240000});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:240000});
-  const result=await page.evaluateHandle(async ({mode,composites})=>{
+  const result=await page.evaluateHandle(async ({mode,composites,offset,limit})=>{
     const fighters=window.__CQC055Versus.fighters,choices=CQC_COSTUMES_PASS17;
     const ui=CQC_NATIVE_WARDROBE_UI.createSource(),lib=CQC_NATIVE_WARDROBE,S=CQC_COMBAT_SPRITES;
     const machine=CQC_PASS18_MACHINES,ritual=CQC_RITUELS_MATCH;
@@ -85,10 +88,17 @@ try{
       const e=opposite?{...entry,actions:opposite}:entry;
       const unique=list=>[...new Set(list)];
       const actions=Object.fromEntries(Object.entries(e.actions).map(([key,clip])=>[key,unique(clip.frames.map(frameID))]));
-      const groups={},moves={},cues={},sampled={};
+      const groups={},moves={},cues={},sampled={},utilityTracks=new Set();
+      let utilitySource;
       const choose=pose=>{
         if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
-        return frameID(S.selectFrame(e,pose).frame);
+        const selected=S.selectFrame(e,pose);
+        if(pose.moveSlot==='utility'){
+          utilityTracks.add(selected.action);
+          const {file,sha256,rect,physicalPoseIndex}=selected.frame;
+          utilitySource??=[file,sha256,rect,physicalPoseIndex??null];
+        }
+        return frameID(selected.frame);
       };
       for(const [name,def] of Object.entries(f.combat.moves)){
         const tiles=new Set();
@@ -122,7 +132,8 @@ try{
           cues[type]=[...tiles];
         }
       }
-      return {actions,moves,cues,groups,eligible,sampled};
+      return {actions,moves,cues,groups,eligible,sampled,utilityTracks:[...utilityTracks],utilitySource,
+        nominalUtility:e.actionMap?.utility||null};
     }
     // Freeze the list before lazy publication changes the private controls.
     const pending=[],families=[];
@@ -150,12 +161,13 @@ try{
           pending.push({actor,o,type});
       }
     }
-    for(const {actor:f,o,type} of pending){
+    const batch=limit?pending.slice(offset,offset+limit):pending;
+    for(const {actor:f,o,type} of batch){
       const {uid,ep,name}=f,{id,label}=o;
       const record={uid,id,name,ep,label,type};
       try{
         if(type==='differe')await lib.ensure(uid,id,{publish:true});
-        const entry=S.getEntry(uid,{costume:id});
+        const entry=S.getPlayableEntry?.(uid,{costume:id})||S.getEntry(uid,{costume:id});
         record.composite=machine.hasComposite(f);
         if(mode==='pieces'){
           if(!record.composite || !await machine.whenReadyComposite(uid))
@@ -169,6 +181,23 @@ try{
           record.archive=entry.review?.status==='archive';
           record.source=entry.facing;
           record.mirror=entry.mirror===true&&!entry.oppositeActions;
+          if(type==='direct'&&entry.archiveActionFrame){
+            const native=S.getEntry(uid,{costume:id});
+            const idle=e=>[e.actions,e.oppositeActions].map(a=>a?.idle?.frames.map(frame=>
+              [frame.file,frame.sha256,frame.rect,frame.clipPolygon]));
+            if(!native||native.uid!==uid||native.facing!==entry.facing||
+               JSON.stringify(idle(native))!==JSON.stringify(idle(entry)))
+              throw Error('Le repos jouable diffère du repos natif');
+            record.nativeIdle=true;
+            if(entry.oppositeActions){
+              const reflected=Object.entries(entry.oppositeActions)
+                .filter(([name])=>name!=='idle')
+                .every(([,track])=>track.frames.every(frame=>frame.reflected===true));
+              if(!reflected||entry.oppositeActions.idle.frames.some(frame=>frame.reflected===true))
+                throw Error('Les reflets des gestes et les repos sont incohérents');
+              record.mirroredActions=true;
+            }
+          }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
           record.dirs=[1,-1].map(face=>sample(entry,f,face));
@@ -178,16 +207,16 @@ try{
         }else throw Error('Sans entrée de rendu');
       }catch(e){errors.push({uid,id,message:e.message});}
       rows.push(record);
-      if(mode==='differe'&&rows.length%20===0)console.log('audit '+rows.length+'/'+pending.length+' erreurs '+errors.length);
+      if(mode==='differe'&&rows.length%20===0)console.log('audit '+(offset+rows.length)+'/'+pending.length+' erreurs '+errors.length);
     }
     return {all,rows,scores,durations,...(mode==='pieces'?{families}:{}),frames,errors};
-  },{mode,composites});
+  },{mode,composites,offset,limit});
   // A single transfer of all polygon points can exhaust the browser or the
   // debugging protocol. Keep the same file format, streaming bounded slices.
   const data=await result.evaluate(({frames,errors,...meta})=>({
     header:JSON.stringify(meta).slice(0,-1),rows:meta.rows.length,frames:frames.length,errors
   }));
-  const target=path.join(cache,mode+'.json');
+  const target=path.join(cache,mode+(limit?'.'+offset:'')+'.json');
   const out=await open(target+'.tmp','w');
   try{
     await out.writeFile(data.header+',"frames":[');
