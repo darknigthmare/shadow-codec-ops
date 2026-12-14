@@ -17,9 +17,9 @@ try {
     await fit();
     assert.equal(await p.locator('#cards article').count(),4);
     assert.match(await p.locator('#cards article').first().textContent(),/100 %/);
-    assert.match(await p.locator('#cards article').nth(1).textContent(),/24,13/);
-    assert.match(await p.locator('#complete').textContent(),/191 tenues/);
-    assert.equal(await p.locator('#full button').count(),14);
+    assert.match(await p.locator('#cards article').nth(1).textContent(),/25,55/);
+    assert.match(await p.locator('#complete').textContent(),/289 tenues/);
+    assert.equal(await p.locator('#full button').count(),25);
     await p.locator('#completed summary').click();
     for(const b of await p.locator('#full button').all()){
       const size=Number((await b.textContent()).split('/').pop());
@@ -27,8 +27,8 @@ try {
       await results(size);
       await fit();
     }
-    assert.equal(await p.locator('#shortlist button').count(),11);
-    assert.match(await p.locator('#target').textContent(),/49 tenues/);
+    assert.equal(await p.locator('#shortlist button').count(),6);
+    assert.match(await p.locator('#target').textContent(),/31 tenues/);
     await p.locator('#priority summary').click();
     assert.equal(await p.locator('#full').isVisible(),false);
     for(const button of await p.locator('#shortlist button').all()){
@@ -47,28 +47,28 @@ try {
     await p.selectOption('#group',{label:'IA dédiée'});
     await results(85);
     await p.selectOption('#group',{label:'Gains de la passe'});
-    await results(6);
+    await results(11);
     await fit();
     await p.selectOption('#group',{label:'Plus proches de 100 %'});
-    assert.match(await p.locator('#rows tr').first().textContent(),/BLACK ARTS VIPER.*50 %/);
+    assert.match(await p.locator('#rows tr').first().textContent(),/JETSTREAM SAM.*45,45 %/);
     await p.locator('#rows tr button').first().click();
-    await results(4);
-    assert.match(await p.locator('#who').innerText(),/GHOST BABEL/);
+    await results(6);
+    assert.match(await p.locator('#who').innerText(),/REVENGEANCE/);
     await p.fill('#search','aucune');
     await results(0);
     await tab('Effacer');
-    await results(4);
+    await results(6);
     await tab('Retour à la liste');
     assert.equal(await p.locator('#group').inputValue(),'Plus proches de 100 %');
     assert.ok(await p.locator('#rows tr button').first().evaluate(b=>document.activeElement===b));
     await tab('À animer');
-    await results(2610);
+    await results(2561);
     await tab('Suivant');
     assert.match(await p.locator('#page').innerText(),/^2 /);
     await p.selectOption('#group',{label:'OC'});
-    await results(2294);
+    await results(2252);
     await p.selectOption('#family',{label:'Zombie'});
-    await results(355);
+    await results(347);
     await p.fill('#search','aucun-sprite-ici');
     await results(0);
     assert.equal(await p.locator('#empty').isVisible(),true);
@@ -77,27 +77,32 @@ try {
     assert.ok(await p.locator('#rows tr').count()>0);
     await fit();
     await tab('Nouvelles séquences');
-    await results(25);
-    await p.fill('#search','rAIDen');
+    await results(49);
+    assert.match(await p.locator('#title').innerText(),/294 dessins/);
+    await p.fill('#search','tEliKo');
     await results(5);
     await tab('Profils complets');
-    await results(191);
+    await results(289);
     await p.fill('#search','nouveaux gestes');
-    await results(25);
+    await results(49);
     await fit();
-    await tab('Voir les 3 ajouts');
+    await tab('Voir les 48 gains de gestes');
+    await results(48);
+    assert.match(await p.locator('#rows tr').first().textContent(),/Nouveaux/);
+    await fit();
+    await tab('Voir les 3 adaptations de 2c1d2022');
     await results(3);
     await fit();
     await tab('Catalogue P50');
     await results(2987);
     await fit();
-    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',424],['Adaptations',7],['Arsenal',1]]){
+    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',472],['Adaptations',7],['Arsenal',1]]){
       await p.selectOption('#group',{label});
       await results(expected);
       await fit();
     }
     assert.match(await p.locator('#rows').innerText(),/R-00/);
-    await p.selectOption('#group',{label:'Nouvelles poses'});
+    await p.selectOption('#group',{label:'Adaptations de 2c1d2022'});
     await results(3);
     await p.fill('#search','paz');
     await results(2);

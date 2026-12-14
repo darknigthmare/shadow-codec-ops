@@ -18,7 +18,9 @@ SOMMET_REF='de58a90de0f820facf51db2a7336430f114d200f'
 CIMES_REF='d9a49547c1c29de4ca8944ef60431b8b697d5e4f'
 ASCENSION_REF='738f070a003c4711198ab40b27c03ad05ba7f922'
 CRETE_REF='29b9474f60758fd3708f4e183e2737d5827e2c8c'
-DIGESTS={CRETE_REF:'2fc4115c1a81d561c6eb1ea7b303e79dbd111f7cdb26a950ebefae169fc237ce',
+POSES_REF='2c1d20224744869d415baed48bbffb53a034b3b6'
+DIGESTS={POSES_REF:'b043d3cf766e1ece2f8a51ce40921c374c0f1243060a72cf52c2c799ecf5e36f',
+         CRETE_REF:'2fc4115c1a81d561c6eb1ea7b303e79dbd111f7cdb26a950ebefae169fc237ce',
          RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
          SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d',
          CIMES_REF:'d049dece668aed5a112c24a297dc0055d3dc84c79eb0fa8c6ecd68add95cae35',
@@ -27,7 +29,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=ASCENSION_REF):
+def read_before(path,revision=POSES_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -151,7 +153,7 @@ def compare_sommet(old,new,verify_sources):
     print('Comparaison terminée, 318 choix à la demande inchangés et 4 variantes de Raiden corrigées')
 
 
-def compare(old,new,verify_sources,revision=ASCENSION_REF):
+def compare(old,new,verify_sources,revision=POSES_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -162,6 +164,12 @@ def compare(old,new,verify_sources,revision=ASCENSION_REF):
         retained={'Lot Relief':'Lot Relief','Lot Sommet':'Lot précédent','Lot Cimes':'Dernier lot'}
         previous,added=cimes.FIRST,cimes.ASCENDED
         expected=cimes.ASCENSION
+    elif revision==POSES_REF:
+        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Crête'}
+        retained={sheet:sheet for sheet in ('Lot Relief','Lot Sommet','Lot Cimes','Lot Ascension')}
+        retained['Lot Crête']='Dernier lot'
+        previous,added=cimes.PREVIOUS,cimes.LATEST
+        expected=cimes.FRONT
     else:
         assert revision==ASCENSION_REF
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Ascension'}
@@ -169,7 +177,9 @@ def compare(old,new,verify_sources,revision=ASCENSION_REF):
         retained['Lot Ascension']='Dernier lot'
         previous,added=cimes.PRIOR,cimes.NEW
         expected=cimes.CRETE
-    for sheet in ('Lot Signal','Hors sélection','Intentions','Pièces','Utilitaires','Poses complétées'):
+    if revision!=POSES_REF:
+        retained['Hors sélection']='Hors sélection'
+    for sheet in ('Lot Signal','Intentions','Pièces','Utilitaires','Poses complétées'):
         assert rows(old,sheet)==rows(new,sheet),sheet
     for current,prior in retained.items():
         assert rows(new,current)==rows(old,prior),current
@@ -177,7 +187,7 @@ def compare(old,new,verify_sources,revision=ASCENSION_REF):
     assert batch.keys()==expected
     old_slots=index(old,'Tenues')
     new_slots=index(new,'Tenues')
-    assert old_slots.keys()==new_slots.keys() and len(old_slots)==3437
+    assert old_slots.keys()==new_slots.keys() and len(old_slots)==(3440 if revision==POSES_REF else 3437)
     deferred={k for k,v in old_slots.items() if v[12]=='À la demande'}
     assert len(deferred)==322 and not deferred.intersection(batch)
     for sheet in ('Tenues','Poses','Commandes','Rituels','Évolution'):
@@ -196,9 +206,22 @@ def compare(old,new,verify_sources,revision=ASCENSION_REF):
         assert pain==['Accroupi → Garde · 2']*4,pain
     assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
     # Only requests with a playable mapping contribute to the P50 figures.
-    catalogue=load_workbook(ARCHIVE,read_only=True,data_only=True)
-    requested={r[5:7]:r[1] for r in rows(catalogue,'Catalogue') if r[8] and r[6]}
-    catalogue.close()
+    if revision==POSES_REF:
+        ledger=index(old,'Catalogue P50')
+        current=index(new,'Catalogue P50')
+        assert len(ledger)==len(current)==2987 and ledger.keys()==current.keys()
+        requested={k:r[2] for k,r in ledger.items()}
+        assert expected-requested.keys()=={('core__teliko','official--original-archives')}
+        for k,r in ledger.items():
+            if k in expected:
+                assert r[7:9]==('Repos seul','Non')
+                assert current[k]==r[:7]+('Poses multiples','Oui')+r[9:]
+            else:
+                assert current[k]==r
+    else:
+        catalogue=load_workbook(ARCHIVE,read_only=True,data_only=True)
+        requested={r[5:7]:r[1] for r in rows(catalogue,'Catalogue') if r[8] and r[6]}
+        catalogue.close()
     before,after=rows(old,'Demandes P50'),rows(new,'Demandes P50')
     assert [r[:5] for r in before]==[r[:5] for r in after]
     for i,kind in enumerate((None,'OC','OF')):
@@ -293,8 +316,9 @@ def compare_idle(old,new):
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
-             '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF)}
-    revision,target=history.get(reference,(CRETE_REF,None))
+             '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF),
+             '--poses':(CRETE_REF,POSES_REF)}
+    revision,target=history.get(reference,(POSES_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

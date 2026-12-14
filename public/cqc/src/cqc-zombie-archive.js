@@ -237,6 +237,55 @@
     ['core__pain:oc-metalgear-archive',{index:96,paired:false}],
     ['core__pain:oc-metalgear-collection',{index:97,paired:false}],
     ['core__pain:zombie-archive',{index:98,paired:false}],
+    ['core__viper:cyborg',{index:99,paired:true}],
+    ['core__viper:oc-furry-archive',{index:100,paired:false}],
+    ['core__viper:oc-metalgear-archive',{index:101,paired:false}],
+    ['core__viper:zombie-archive',{index:102,paired:false}],
+    ['core__mistral:official--two-arm-configuration',{index:103,paired:false}],
+    ['core__mistral:oc-survive-archive',{index:104,paired:false}],
+    ['core__mistral:oc-furry-archive',{index:105,paired:false}],
+    ['core__mistral:zombie-archive',{index:106,paired:false}],
+    ['core__ocelot:oc-furry-archive',{index:107,paired:false}],
+    ['core__ocelot:oc-metalgear-archive',{index:108,paired:false}],
+    ['core__ocelot:oc-retro-archive',{index:109,paired:false}],
+    ['core__ocelot:zombie-archive',{index:110,paired:false}],
+    ['core__ocelot_mgsv:zombie',{index:111,paired:true}],
+    ['core__ocelot_mgsv:retro',{index:112,paired:true}],
+    ['core__ocelot_mgsv:furry',{index:113,paired:true}],
+    ['core__ocelot_mgsv:metalgear',{index:114,paired:true}],
+    ['core__end:cyborg',{index:115,paired:true}],
+    ['core__end:oc-survive-archive',{index:116,paired:false}],
+    ['core__end:oc-furry-archive',{index:117,paired:false}],
+    ['core__end:oc-metalgear-archive',{index:118,paired:false}],
+    ['core__volgin:cyborg',{index:119,paired:true}],
+    ['core__volgin:oc-survive-archive',{index:120,paired:false}],
+    ['core__volgin:oc-furry-archive',{index:121,paired:false}],
+    ['core__volgin:oc-metalgear-archive',{index:122,paired:false}],
+    ['core__kaz_pw:dite-archive',{index:123,paired:false}],
+    ['core__kaz_pw:oc-furry-archive',{index:124,paired:false}],
+    ['core__kaz_pw:official--swimsuit',{index:125,paired:false}],
+    ['core__kaz_pw:oc-metalgear-archive',{index:126,paired:false}],
+    ['core__kaz_pw:zombie-archive',{index:127,paired:false}],
+    ['core__liquid:metalgear',{index:128,paired:true}],
+    ['core__liquid:survive',{index:129,paired:true}],
+    ['core__liquid:zombie',{index:130,paired:true}],
+    ['core__liquid:official--manteau-ouvert',{index:131,paired:false}],
+    ['core__liquid:furry',{index:132,paired:true}],
+    ['core__meryl_mgs4:survive',{index:133,paired:true}],
+    ['core__meryl_mgs4:official--wedding-dress',{index:134,paired:false}],
+    ['core__meryl_mgs4:retro',{index:135,paired:true}],
+    ['core__meryl_mgs4:furry',{index:136,paired:true}],
+    ['core__meryl_mgs4:metalgear',{index:137,paired:true}],
+    ['core__teliko:official--link-battle-red-camo',{index:138,paired:false}],
+    ['core__teliko:oc-furry-archive',{index:139,paired:false}],
+    ['core__teliko:oc-metalgear-archive',{index:140,paired:false}],
+    ['core__teliko:official--original-archives',{index:141,paired:false}],
+    ['core__teliko:zombie-archive',{index:142,paired:false}],
+    ['core__boss:cyborg',{index:143,paired:true}],
+    ['core__boss:zombie',{index:144,paired:true}],
+    ['core__boss:survive',{index:145,paired:true}],
+    ['core__boss:mgs3-boss-poncho-rokovoj',{index:146,paired:true}],
+    ['core__boss:furry',{index:147,paired:true}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -332,9 +381,10 @@
     const target=outfit || additions.get(entry.uid);
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
       outfit.index<44 ? root.CQC_CIMES_ACTIONS :
-      outfit.index<74 ? root.CQC_ASCENSION_ACTIONS : root.CQC_CRETE_ACTIONS;
+      outfit.index<74 ? root.CQC_ASCENSION_ACTIONS :
+      outfit.index<99 ? root.CQC_CRETE_ACTIONS : root.CQC_FRONT_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
-    const file='assets/wardrobe-archive/releve-actions-0'+target.index+'.png';
+    const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
     if (cached) return cached.archiveActionFrame?.file===file ? cached : entry;
     const rows=catalog.filter(r=>r?.uid===entry.uid && r.id===id);
@@ -356,6 +406,19 @@
       super:'attack',utility:'guard'
     };
     const special={
+      // A low placement is not the same gesture as a forward tripwire.
+      core__viper:{specialForward:'attack',utility:'crouch',super:'crouch'},
+      core__mistral:{specialForward:'crouch',specialBack:'guard'},
+      core__ocelot:{specialBack:'guard'},
+      core__ocelot_mgsv:{specialBack:'guard'},
+      // Observe from guard, then settle low to hide or recover.
+      core__end:{specialDown:'guard',specialForward:'crouch',specialBack:'crouch'},
+      core__volgin:{specialDown:'guard',specialForward:'attack',specialBack:'guard'},
+      core__kaz_pw:{specialForward:'attack'},
+      core__liquid:{specialForward:'attack',specialBack:'guard'},
+      core__meryl_mgs4:{specialForward:'attack'},
+      core__teliko:{specialForward:'attack'},
+      core__boss:{specialDown:'attack',specialForward:'attack',specialBack:'guard'},
       core__raiden_mgs2:{specialForward:'attack'},
       core__olga_mgs2:{specialForward:'attack'},
       core__mantis:{specialBack:'guard'},

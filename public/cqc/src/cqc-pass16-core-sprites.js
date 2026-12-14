@@ -36,13 +36,9 @@
   // Core uses named moves. Its specials can differ from the corresponding
   // Versus slot even on the same outfit (notably Viper's two supers).
   const coreOutfitActions=new Map([
-    ['core__boss:oc-tuxedo-collection',{counter:'guard',cqcLock:'attack'}],
     ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
-    ['core__viper:oc-survive-archive',{gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'}],
     ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
-    ['core__kaz_pw:oc-cyborg-collection',{x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'}],
     ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
-    ['core__mistral:oc-tuxedo-archive',{etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'}],
     ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
     ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
     ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
@@ -95,6 +91,49 @@
     {snipe:'attack',reload:'guard'});
   bindOutfits('core__pain',['oc-survive-archive','oc-metalgear-archive','oc-metalgear-collection','zombie-archive'],
     {hornets:'attack',hornetGuard:'guard'});
+  bindOutfits('core__viper',[
+    'oc-survive-archive','cyborg','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],
+    {gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'});
+  bindOutfits('core__mistral',[
+    'oc-tuxedo-archive','official--two-arm-configuration','oc-survive-archive',
+    'oc-furry-archive','zombie-archive'
+  ],
+    {etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'});
+  bindOutfits('core__ocelot',[
+    'oc-furry-archive','oc-metalgear-archive','oc-retro-archive',
+    'zombie-archive'
+  ],
+    {revolver:'attack',reload:'guard'});
+  bindOutfits('core__ocelot_mgsv',['zombie','retro','furry','metalgear'],
+    {lg_ocelot_mgsv_D:'attack',lg_ocelot_mgsv_Down:'guard',lg_ocelot_mgsv_Back:'guard'});
+  bindOutfits('core__end',['cyborg','oc-survive-archive','oc-furry-archive','oc-metalgear-archive'],
+    {tranqSnipe:'attack',photosynthesis:'crouch'});
+  bindOutfits('core__volgin',['cyborg','oc-survive-archive','oc-furry-archive','oc-metalgear-archive'],
+    {electric:'attack',charge:'guard'});
+  bindOutfits('core__kaz_pw',[
+    'oc-cyborg-collection','dite-archive','oc-furry-archive',
+    'official--swimsuit','oc-metalgear-archive','zombie-archive'
+  ],
+    {x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'});
+  bindOutfits('core__liquid',['metalgear','survive','zombie','official--manteau-ouvert','furry'],
+    {liquidRush:'attack',liquidGrab:'attack'});
+  bindOutfits('core__meryl_mgs4',['survive','official--wedding-dress','retro','furry','metalgear'],
+    {lg_meryl_mgs4_D:'attack',lg_meryl_mgs4_Down:'attack',lg_meryl_mgs4_Back:'guard'});
+  bindOutfits('core__teliko',[
+    'official--link-battle-red-camo','oc-furry-archive','oc-metalgear-archive',
+    'official--original-archives','zombie-archive'
+  ],
+    {
+      acCycle:'guard',acReplan:'guard',
+      acPlay:{precision:'attack',burst:'attack',blade:'attack',roll:'crouch',guard:'guard',ration:'guard'}
+    });
+  bindOutfits('core__boss',[
+    'oc-tuxedo-collection','cyborg','zombie',
+    'survive','mgs3-boss-poncho-rokovoj','furry'
+  ],
+    {counter:'guard',cqcLock:'attack'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

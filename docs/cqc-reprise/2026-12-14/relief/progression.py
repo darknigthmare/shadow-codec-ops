@@ -45,6 +45,13 @@ uids = {p[-1] for p in profiles}
 assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
+assert all(r[5] == 6 and r[12] == 10 for r in new)
+assert Counter(r[-2] for r in new) == Counter({p[-1]:p[3] for p in profiles if p[3]})
+gained = {r[-2:] for r in new}
+assert gained == {r[-2:] for r in complete if r[4]=='Nouveaux gestes'}
+linked_new = [r for r in catalogue if r[-2:] in gained]
+assert len(linked_new) == 48 and all(r[8]=='Oui' for r in linked_new)
+assert moving-len(linked_new)==424
 full = {p[-1]:p[5] for p in profiles if not p[7]}
 assert Counter(r[-2] for r in complete) == Counter(full)
 assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete)
@@ -54,20 +61,21 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from 738f070a, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 2c1d2022, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'738f070a','date':'2026-12-14','axes':stats,
+data = {'reference':'2c1d2022','date':'2026-12-14','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'p50':{'reference':'29b9474f','demandes':asked,'versus':versus,'arsenal':arsenal,
-               'sansPose':unresolved,'gestesVersus':moving,'nouveauxRepos':len(arrivals)},
+        'p50':{'reference':'2c1d2022','demandes':asked,'versus':versus,'arsenal':arsenal,
+               'sansPose':unresolved,'gestesVersus':moving,'adaptationsLotPrecedent':len(arrivals),
+               'gainsGestes':len(linked_new)},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full}
-(here.parent/'crete/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(here.parent/'front/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
-    catalogue=[list(r) for r in catalogue],
+    catalogue=[[*r,int(r[-2:] in gained)] for r in catalogue],
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
     ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27]] for r in new],

@@ -16,7 +16,7 @@ h2{font-size:23px;letter-spacing:-.03em;margin:0}
 p{color:var(--dim);max-width:83ch;margin:8px 0 22px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:34px}
 article,section{border:1px solid var(--edge);background:#112126;border-radius:9px;padding:20px}
-article button.more{margin-top:12px;align-self:start}article{position:relative;display:flex;flex-direction:column}
+article button.more{margin-top:12px;align-self:start;white-space:normal}article{position:relative;display:flex;flex-direction:column}
 article div em{margin-left:10px;font-weight:600}article:first-child{background:linear-gradient(130deg,#183d36,#11282a);border-color:#386a5c}
 strong{color:var(--ink)}
 big{font:600 clamp(32px,4.2vw,52px)/1.15 system-ui;letter-spacing:-.045em}
@@ -65,9 +65,9 @@ td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16p
 <main>
 <header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>14 décembre 2026</span></header>
 <h1>État du jeu</h1>
-<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. L’animation des tenues de Versus, Parallaxe inclus, est suivie depuis <strong id="baseline"></strong>.</p>
+<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, chaque tenue du dernier lot gagne six poses de combat. Elles servent aux commandes et aux séquences du match. Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
 <div class="cards" id="cards"></div>
-<details id="completed" name="raccourcis"><summary>Profils entièrement animés<span id="complete"></span></summary>
+<details id="completed" name="raccourcis"><summary>Profils couverts par six poses<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
 </details>
 <details name="raccourcis" id="priority" hidden>
@@ -89,7 +89,7 @@ td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16p
 <div class="pages" id="pager"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div>
 </section>
 <footer>
-<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Un choix est animé si la tenue a des gestes du corps ou des commandes de pièces pour les dix temps du match. <span id="details"></span> Six poses ne valent pas six animations complètes. La couleur <em>ambre</em> distingue les gains de gestes et les trois adaptations P50 avec un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
+<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Ces six états par tenue ne constituent pas une animation complète. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
 <p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. La colonne « Groupes de poses » indique combien de jeux de dessins se partagent les dix commandes d’une tenue. Les 322 tenues à la demande ont été rechargées en six groupes. Le fichier de suivi distingue les poses des commandes et les séquences de présentation.</p>
 </footer>
 </main>
@@ -116,23 +116,27 @@ $('baseline').textContent=data.reference;
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
  ' personnages ont les six poses, les dix commandes et les dix séquences du match.';
 $('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
-const {demandes,versus,arsenal,sansPose,nouveauxRepos}=data.p50;
+const {demandes,versus,arsenal,sansPose,adaptationsLotPrecedent,gestesVersus,gainsGestes}=data.p50;
 const linked=demandes-sansPose;
 const p50=el('article'),ratio=el('div');
-ratio.append(el('big',pct(linked/demandes)),el('em','  +'+nouveauxRepos));
-p50.append(el('span','Demandes P50 reliées','eyebrow'),ratio,meter(linked,demandes,nouveauxRepos),
- el('small',num(versus)+' en Versus et '+num(arsenal)+' dans Arsenal'));
-const linkedButton=el('button','Voir les '+nouveauxRepos+' ajouts','more');
-linkedButton.onclick=()=>{
- switchTo(5);
- $('group').value='Nouvelles poses';
- render();
- $('group').focus({preventScroll:true});
- $('title').scrollIntoView({block:'start'});
-};
-p50.append(linkedButton);
+ratio.append(el('big',pct(linked/demandes)));
+p50.append(el('span','Demandes P50 reliées','eyebrow'),ratio,meter(linked,demandes,0),
+ el('small',num(versus)+' en Versus et '+num(arsenal)+' dans Arsenal. '+num(gestesVersus)+' choix avec gestes.'));
+function openCatalogue(label,filter) {
+ const button=el('button',label,'more');
+ button.onclick=()=>{
+   switchTo(5);
+   $('group').value=filter;
+   render();
+   $('group').focus({preventScroll:true});
+   $('title').scrollIntoView({block:'start'});
+ };
+ p50.append(button);
+}
+openCatalogue('Voir les '+gainsGestes+' gains de gestes','Gains de la passe');
+openCatalogue('Voir les '+adaptationsLotPrecedent+' adaptations de 2c1d2022','Adaptations de 2c1d2022');
 $('cards').append(p50);
-for(const [label,i] of [['Apparences animées',0],['IA de duel dédiées',-3],['Récits entièrement peints',-2]]){
+for(const [label,i] of [['Tenues avec gestes',0],['IA de duel dédiées',-3],['Récits entièrement peints',-2]]){
  const [,name,prev,gain,now,total,rate,left]=data.axes.at(i);
  const card=el('article'),stat=el('div');
  stat.append(el('big',pct(rate)));
@@ -143,7 +147,7 @@ for(const [label,i] of [['Apparences animées',0],['IA de duel dédiées',-3],['
 const views=['Bilan','Personnages','À animer','Nouvelles séquences','Profils complets','Catalogue P50'];
 const labels=[
  ['Groupe','Avant','Gain','Actuel','Cible','Progression','Reste'],
- ['Personnage','Animés','Gain','Total','Progression','Reste','IA de duel'],
+ ['Personnage','Avec gestes','Gain','Total','Progression','Reste','IA de duel'],
  ['Personnage','Tenue','Famille','Accès','Travail restant'],
  ['Personnage','Tenue','Apport','Dessins ajoutés','IA de duel'],
  ['Personnage','Tenue','Famille','Évolution','Dessins','Groupes de poses'],
@@ -199,10 +203,10 @@ function switchTo(index,profile=null){
  $('picked').hidden=!profile;
  tab=index;page=0;$('search').value='';
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
- $('title').textContent=['Progression par groupe','Animations et IA','Apparences sans séquence','Tenues mises en mouvement · '+num(data.dessins)+' dessins','Tenues des profils complets','Demandes P50 et tenues en jeu'][tab];
+ $('title').textContent=['Progression par groupe','Gestes et IA','Apparences sans séquence','Six poses par tenue · '+num(data.dessins)+' dessins','Tenues des profils complets','Demandes P50 et tenues en jeu'][tab];
  $('filters').hidden=!tab;
  $('group').hidden=tab===3;
- if(tab===5)selectOptions('group',['Toutes les demandes','Nouvelles poses','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul']);
+ if(tab===5)selectOptions('group',['Toutes les demandes','Adaptations de 2c1d2022','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul','Gains de la passe']);
  if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
  $('family').hidden=tab!==2;
  if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);
@@ -218,7 +222,7 @@ function render(){
  if(tab)rows=rows.filter(r=>{
    if(tab===1 && ![true,!r[6],!!r[6],r[4]>0,r[2]<r[3],r[2]===r[3]][$('group').selectedIndex])return false;
    if(tab===5 && ![true,r[3]==='Non résolu',r[2]==='OC',r[2]==='OF',r[4]==='Adaptation',
-      r[5]==='Arsenal',r[8]==='Oui',r[7]==='Repos seul'][$('group').selectedIndex])return false;
+      r[5]==='Arsenal',r[8]==='Oui',r[7]==='Repos seul',r[13]][$('group').selectedIndex])return false;
    if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
    if(tab===2 && selected && r[6]!==selected[5])return false;
    if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
@@ -239,7 +243,7 @@ function render(){
    if(tab===2)values=[titled(r[0],r[1]),r[2],r[3],r[5],r[4]];
    if(tab===3)values=[titled(r[0],r[1]),r[2],r[5],gains(r[3]),ai(r[4])];
    if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],r[4]==='Nouveaux gestes'?el('em',r[4]):r[4],num(r[5]),num(r[6])];
-   if(tab===5)values=[titled(r[0],r[5]),r[1],r[3]==='Non résolu'?el('em',r[6]):r[6],r[2]+' · '+r[4],r[8]];
+   if(tab===5)values=[titled(r[0],r[5]),r[1],r[3]==='Non résolu'?el('em',r[6]):r[6],r[2]+' · '+r[4],r[13]?el('em','Nouveaux'):r[8]];
    const tr=el('tr');
    values.forEach((value,i)=>{
      const td=el('td');

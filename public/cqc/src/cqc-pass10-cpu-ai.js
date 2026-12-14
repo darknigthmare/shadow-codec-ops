@@ -252,6 +252,7 @@
   // The steady passive is earned in the engine by remaining still. Waiting
   // here is conditional on a real ranged opportunity, never an endless pose.
   const settle=kit.passive.steady&&moves[approach]?.kind==='projectile'&&
+   ['precision','rail'].includes(moves[approach].tag)&&
    approach!==p.lastStarted&&gap>145&&distance<=moves[approach].reach&&!low&&
    !(o.crouch&&moves[approach].level==='high')&&
    available(engine,s,p,o,approach);

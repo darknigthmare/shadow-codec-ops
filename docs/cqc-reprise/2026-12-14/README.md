@@ -1,6 +1,6 @@
 # CQC • Du choix du combattant au résultat
 
-[Trois poses du vestiaire et les 26 machines assemblées](poses/README.md) · [Quatorze profils complets et vingt-cinq nouvelles planches](crete/README.md) · [Huit profils complets et trente nouvelles planches](ascension/README.md) · [Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
+[Onze profils terminés et 49 nouvelles planches](front/README.md) · [Trois poses du vestiaire et les 26 machines assemblées](poses/README.md) · [Quatorze profils complets et vingt-cinq nouvelles planches](crete/README.md) · [Huit profils complets et trente nouvelles planches](ascension/README.md) · [Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
 
 [Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
 

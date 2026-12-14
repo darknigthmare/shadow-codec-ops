@@ -26,7 +26,7 @@ PROGRESS=['Axe','Groupe','Avant','Ajout','Actuel','Total','Taux','Reste','Poses 
 def attach(options,families,before):
     mapping={(uid,id_):(family,kind,oc,menu,dialog) for uid,id_,family,kind,oc,menu,dialog in families}
     assert len(mapping)==len(options)==len(families)
-    assert mapping.keys()==before.keys()|ADDITIONS and before.keys().isdisjoint(ADDITIONS)
+    assert mapping.keys()==before.keys()
     for o in options:
         family,kind,oc,menu,dialog=mapping[o['key']]
         if o['id']=='original':
@@ -38,16 +38,16 @@ def attach(options,families,before):
         typ={'original':'Origine','canonical':'OF'}.get(family,'OC')
         if oc is not None:
             assert (typ=='OC')==oc,o['key']
-        # All 26 pure assemblies receive movement signals at 738f070a.
-        old=before.get(o['key'])
-        was=old is not None and (old[4]=='Oui' or old[0]=='Pièces')
+        # All 26 pure assemblies receive movement signals at 2c1d2022.
+        old=before[o['key']]
+        was=old[4]=='Oui' or old[0]=='Pièces'
         body=o['eligible'] and all(v and min(v)>=2 for v in o['counts'].values())
         assert body==o['eligible'],o['key']
         moving=body or o['articulated']
         assert not was or moving,o['key']
         o.update(family=FAMILIES[family],typ=typ,menu=CONTROLS[menu,dialog],access=ACCESS[o['kind']],
                  was=was,moving=moving,body=body)
-    assert sum(o['was'] for o in options)==805
+    assert sum(o['was'] for o in options)==830
 
 
 def summarize(items):
@@ -82,7 +82,7 @@ def add(table,options,families,before):
                      ('Direction','directions'),('Support','medium'),('Épisode','ep')]:
         for label,items in sorted(split(options,key).items()):
             rows.append([axis,label]+summarize(items))
-    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 738f070a. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
+    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 2c1d2022. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
           PROGRESS,[19,44,14,13,14,14,15,14,16,16,15,15,17,23,17,14,14,16],rows)
     profiles=[]
     for uid,items in split(options,'uid').items():
@@ -166,7 +166,7 @@ def dossier_tables(table,options):
     table('Demandes P50','La couverture inclut Arsenal, les adaptations et les tenues d’origine. Le taux de gestes porte sur les seuls choix de Versus. Le détail figure dans Catalogue P50.',
           ['Périmètre','Demandes','Dans Versus','Arsenal seul','Sans pose','Avec gestes','Sans gestes','Taux de gestes','Couverture'],
           [36,16,17,17,17,17,17,19,18],grouped,1)
-    table('Catalogue P50','Les trois nouvelles adaptations apparaissent en tête, suivies du corps R-00 propre à Arsenal. Cliquer sur un personnage de Versus pour ouvrir la tenue associée. La colonne D reprend le suivi du 13 décembre.',
+    table('Catalogue P50','Les trois adaptations de la révision 2c1d2022 apparaissent en tête, suivies du corps R-00 propre à Arsenal. Cliquer sur un personnage de Versus pour ouvrir la tenue associée. La colonne D reprend le suivi du 13 décembre.',
           ['Personnage','Demande du catalogue','Type','État du 13/12','État actuel','Mode','Tenue associée','Support','Gestes Versus',
            'UID P50','ID P50','UID en jeu','ID en jeu'],
           [35,46,12,23,23,24,48,25,15,49,49,49,49],details)
@@ -175,7 +175,7 @@ def dossier_tables(table,options):
 def verify(tables,options_count):
     summary=tables['Avancement'][3]
     total=summary[0]
-    assert total[2]==805 and total[5]==options_count
+    assert total[2]==830 and total[5]==options_count
     for r in summary:
         assert r[2]+r[3]==r[4]==r[5]-r[7]==r[12]+r[13]
         assert sum(r[8:12])==r[5] and min(r[8:12])>=0
