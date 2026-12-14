@@ -18,6 +18,7 @@ from openpyxl import load_workbook
 
 from sources import HERE
 import bilan
+import cimes
 import poses as completed
 
 OUT=HERE/'CQC-Animations-20261214.xlsx'
@@ -43,6 +44,7 @@ NEW_ART=BEASTS|{('oc__parallaxe','nextgen'),('core__venus','oc-nextgen-collectio
                 ('archive__xof_hospital_1984','original')}
 DUAL_IDLE=BEASTS|{('oc__parallaxe','nextgen')}
 SOMMET=NEW_ART|RECONNECTED|{FENRIR}
+CIMES=cimes.TARGETS
 POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='Attaque',hit='Impact',ko='K.-O.',
            jump='Saut',roll='Roulade',punch='Poing',heavy='Fort',low='Bas',throw='Saisie',charge='Charge',
            parry='Parade',recover='Reprise',deploy='Déploiement',shoot='Tir',reload='Recharge',
@@ -125,6 +127,19 @@ def relief():
     return data
 
 
+def sommet():
+    data=relief()
+    changes=projection(HERE/'ecarts-de58a90d.csv','b628ac7b9ae442a7eaad3d68371ee1f2238a06ab18a4886eb9a50686f32af43d')
+    assert changes.keys()==(SOMMET-{FENRIR})|completed.RESTORED
+    assert all(r[3:5]==(6,YES) for r in changes.values())
+    data.update(changes)
+    assert sum(r[4]==YES for r in data.values())==736
+    assert sum(r[0]==PARTS for r in data.values())==26
+    for k in CIMES:
+        assert data[k]==(BASE,len(cimes.IDLES[k]),0,0,NO,'Local' if k in cimes.PAIRED else 'Archive')
+    return data
+
+
 def check_previous(filename):
     """Compare the tracked projection directly with the preceding workbook."""
     data=Path(filename).read_bytes()
@@ -133,6 +148,7 @@ def check_previous(filename):
         '449c2783ba47096908524c3b8839e0cd792eeedb395444dbebd91000371cc4af':checkpoint,
         '452bfb9922e1c1997143ec0200201860aba80367a53c892be4207b991d5d5a74':signal,
         '083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc':relief,
+        '592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d':sommet,
     }
     ref=inputs[sha256(data).hexdigest()]()
     book=load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -142,10 +158,11 @@ def check_previous(filename):
     assert fields(next(rows))==PROJECTION
     for (key,record),row in zip(ref.items(),rows,strict=True):
         assert fields(row)==[*key,*record]
-    if inputs[sha256(data).hexdigest()] in (signal,relief):
+    stage=inputs[sha256(data).hexdigest()]
+    if stage in (signal,relief,sommet):
         assert {r[-2:] for r in book['Pièces'].iter_rows(min_row=4,values_only=True)
                 if r[4]==YES and r[3]==NO}=={k for k,v in ref.items()
-                if v[0]==PARTS and k[0]!='pass19__fenrir_mgr'}
+                if v[0]==PARTS and (stage is sommet or k!=FENRIR)}
     book.close()
     print(len(ref),'apparences de référence vérifiées')
 
@@ -191,12 +208,16 @@ def recent(wardrobe,options,sheets,before,scope):
         counts=[pair(o['counts'][cue]) if o['counts'][cue] else EM for cue in EVENTS]
         multi=sum(bool(v) and min(v)>=2 for v in o['counts'].values())
         status=[]
+        proof=sheets[o['key']]
         if scope==SOMMET:
             method=('Consignes articulées' if o['key']==FENRIR else
                     'Planche déjà présente' if o['key'] in RECONNECTED else 'Nouveaux dessins')
             status=[method,YES if o['articulated'] else NO]
+        elif scope==CIMES:
+            status=['Nouveaux dessins',NO,proof[4]]
+            proof=proof[:4]
         changes.append(row[:3]+[old[1],o['total'],o['other']-old[2],o['directions'],
-                        old[4],row[11],o['coverage'],o['used'],o['groups'],multi]+counts+sheets[o['key']]+status+row[-2:])
+                        old[4],row[11],o['coverage'],o['used'],o['groups'],multi]+counts+proof+status+row[-2:])
     return changes
 
 
@@ -354,6 +375,7 @@ def build(cache):
     resources,controls,all_rgba=set(),None,set()
     options=[]
     sheets={}
+    manifest=None
     scores=durations=None
     for kind in COUNTED:
         # Polygon coordinates have already been checked by pixels.py. Skip the
@@ -379,6 +401,11 @@ def build(cache):
             assert set(durations)==set(CUES)
         assert data['scores']==scores and data['durations']==durations
         assert controls==set(tuple(v) for v in data['all'])
+        if kind in ('direct','archives'):
+            current={(x['uid'],x['id']):x for x in data['cimes']}
+            assert len(data['cimes'])==len(current) and current.keys()==CIMES
+            assert manifest is None or current==manifest
+            manifest=current
         for record in data['rows']:
             assert record['type']==kind
             key=record['uid'],record['id']
@@ -398,7 +425,7 @@ def build(cache):
                 if record['mirror']:
                     directions=MIRROR_D if record['source']==1 else MIRROR_G
                 elif record.get('mirroredActions'):
-                    assert key in DUAL_IDLE and len(neutral)==2 and len(other)==6,key
+                    assert key in DUAL_IDLE|cimes.PAIRED and len(neutral)==2 and len(other)==6,key
                     assert distinct[0]['base'].isdisjoint(distinct[1]['base'])
                     for state in list(POSES)[1:7]:
                         assert distinct[0]['states'][state]==distinct[1]['states'][state],(key,state)
@@ -429,6 +456,13 @@ def build(cache):
                 if key in NEW_ART and kind=='direct':
                     assert record.get('nativeIdle') and bool(record.get('mirroredActions'))==(key in DUAL_IDLE),key
                 sheets[key]=evidence(key,dirs,frames,resources)
+            if key in CIMES:
+                assert record.get('nativeIdle'),key
+                if key in cimes.PAIRED:
+                    assert kind=='direct' and record.get('mirroredActions'),key
+                else:
+                    assert kind=='archives' and record['mirror'] and record['source']==1,key
+                sheets[key]=cimes.evidence(key,dirs,frames,manifest,durations,resources)
             if key in completed.RESTORED:
                 assert kind=='direct'
                 sheets[key]=completed.collect(key,dirs,frames,resources)
@@ -455,7 +489,7 @@ def build(cache):
                                 images=frozenset(all_images)))
     assert len(options)==len(controls)==len({o['key'] for o in options})
     assert controls=={(o['uid'],o['id'],o['kind']) for o in options}
-    assert TERRAIN|RELEVE|SIGNAL|RELIEF|SOMMET<={o['key'] for o in options}
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF|SOMMET|CIMES<={o['key'] for o in options}
     options.sort(key=lambda o:(o['name'].casefold(),o['ep'],o['uid'],o['id']!='original',o['label'].casefold(),o['id']))
     by_uid=defaultdict(list)
     for o in options:
@@ -501,7 +535,8 @@ def build(cache):
         o['articulated']=any(side[event] for side in signals for event in EVENTS)
         assemblies.append([o['name'],o['ep'],o['label'],YES if o['eligible'] else NO,
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
-    bilan.add(table,options,machine['families'],relief())
+    bilan.add(table,options,machine['families'],sommet())
+    cimes.add(table,options,EVENTS)
     completed.add(table,options,relief(),sheets)
     profiles=[]
     for uid,items in by_uid.items():
@@ -535,8 +570,9 @@ def build(cache):
     table('Tenues','Les dessins incluent le repos. Les reflets exacts comptent une seule fois par tenue. Rituels décrit les gestes du corps. Les consignes articulées sont détaillées dans Pièces.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
-    for tab,ref,base,scope in [('Dernier lot','935082f3',relief(),SOMMET),
-                               ('Lot précédent','7cb8debf',signal(),RELIEF),
+    for tab,ref,base,scope in [('Dernier lot','de58a90d',sommet(),CIMES),
+                               ('Lot précédent','935082f3',relief(),SOMMET),
+                               ('Lot Relief','7cb8debf',signal(),RELIEF),
                                ('Lot Signal','3cb5eeb0',checkpoint(),SIGNAL)]:
         note=(f'Changements depuis {ref}. Les gestes donnent les dessins distincts par séquence, repos compris. '
               +('Les mouvements articulés de Fenrir sont détaillés dans Pièces.' if scope==SOMMET else
@@ -545,9 +581,10 @@ def build(cache):
           cols+['Images avant','Images après','Ajouts hors repos','Directions','Corps avant','Corps après',
                 'États sur 6','Commandes sur 10','Jeux de poses','Séquences du corps sur 10']+list(EVENTS.values())+
                 ['Fichier de repos','SHA-256 du repos','Planche des gestes','SHA-256 de la planche']+
-                (['Apport','Gestes des pièces'] if scope==SOMMET else [])+tail,
+                (['Apport','Gestes des pièces'] if scope in (SOMMET,CIMES) else [])+
+                (['Rectangles de repos D puis G'] if scope==CIMES else [])+tail,
           widths+[15,15,17,27,16,16,15,16,15,23]+[21]*len(EVENTS)+[62,75,62,75]+
-          ([30,18] if scope==SOMMET else [])+end,
+          ([30,18] if scope in (SOMMET,CIMES) else [])+([34] if scope==CIMES else [])+end,
           recent(wardrobe,options,sheets,base,scope))
     table('Poses','Cases du catalogue par direction. Le tiret indique une action sans piste, R une piste qui reprend le repos, P un assemblage de pièces. Deux nombres donnent droite puis gauche.',
           cols+list(POSES.values())+tail,widths+[16]*len(POSES)+end,states)
@@ -615,12 +652,12 @@ def make_book(tables,stats,count,coverage):
     badge=fmt(bg_color='#E3EFF9',bold=True,font_color='#254F70')
     percent=[fmt(bg_color=c,align='center',indent=0,num_format='0.0%') for c in (white,'#F0F5F7')]
     names=['Avancement','Synthèse',*(k for k in tables if k!='Avancement')]
-    assert len(tables)<=19
+    assert len(tables)<=21
     sheets={name:book.add_worksheet(name) for name in names}
     for n,ws in sheets.items():
         ws.hide_gridlines(2)
         ws.set_tab_color({'Synthèse':navy,'Poses':'#517F93','Commandes':'#38638B','Rituels':'#BE8B3B',
-                          'Dernier lot':'#824B70'}.get(n,green))
+                          'Dernier lot':'#824B70','Profils complets':'#58669B'}.get(n,green))
         ws.set_landscape()
         ws.fit_to_pages(1,0)
         ws.set_paper(9)
@@ -632,13 +669,13 @@ def make_book(tables,stats,count,coverage):
     ws=sheets['Synthèse']
     ws.set_portrait()
     ws.fit_to_pages(1,1)
-    ws.merge_range('A1:E1','CQC     /     Gestes du Versus     •     14 décembre 2026',title)
-    jump(ws,0,5,'Utilitaires')
-    jump(ws,0,6,'À animer')
-    jump(ws,0,7,'Avancement')
+    ws.merge_range('A1:C1','CQC     /     Gestes du Versus',title)
+    top=['Profils complets','Dernier lot','À animer','Par profil','Avancement']
+    for col,target in enumerate(top,3):
+        jump(ws,0,col,target)
     ws.set_row(0,39)
     ws.set_row(1,28)
-    for i,target in enumerate(k for k in tables if k not in ('Avancement','À animer','Utilitaires')):
+    for i,target in enumerate(k for k in tables if k not in top):
         jump(ws,1+i//8,i%8,target)
     ws.set_row(2,26)
     for j,w in enumerate([24,16,18,16,16,17,17,19]):
@@ -662,18 +699,18 @@ def make_book(tables,stats,count,coverage):
     gained=stats[-1][6]-632
     changes=tables['Dernier lot'][3]
     additions=sum(r[5] for r in changes)
-    equipped=sum(r[7]==NO and r[8]==YES for r in changes)
     restored=sum(r[8] for r in tables['Poses complétées'][3])
     guide=[
-        ('Périmètre',f'Le Versus comprend 382 incarnations avec Parallaxe. Les intentions sont écrites par profil. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
-        ('Dernier lot',f'Depuis 935082f3, {len(changes)} apparences ont gagné des gestes, dont {equipped} via le corps. Le lot ajoute {additions} dessins hors repos. Le total avec gestes du corps passe de 722 à {stats[-1][6]}.'),
-        ('Poses complétées',f'Sept apparences déjà animées couvrent désormais les six états. Les planches déjà présentes fournissent {restored} dessins supplémentaires, sans nouveau fichier. Ces apparences restent hors du décompte des {len(changes)} gains de gestes.'),
+        ('Périmètre',f'Le 14 décembre 2026, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
+        ('Dernier lot',f'Depuis de58a90d, {len(changes)} tenues ont gagné des gestes grâce à {additions} dessins hors repos. Le total avec gestes du corps passe de 736 à {stats[-1][6]}.'),
+        ('Profils complets','Meryl dans MGS1, Solid Snake dans MGS1 et MGS2, et Sundowner disposent de dix gestes pour chacune de leurs 44 apparences. Les variantes restent rattachées à leur incarnation.'),
+        ('Poses complétées',f'La révision précédente avait complété les pistes de sept apparences déjà animées en récupérant {restored} dessins dans les planches existantes. Le dernier lot les conserve.'),
         ('Utilitaires','Cinq tenues d’origine et quatre variantes de Raiden reprenaient le repos pour la dixième commande. Les deux directions mobilisent maintenant une case différente, déjà comptabilisée parmi les dessins accessibles.'),
         ('Évolution',f'Par rapport à la révision 531993f6, {gained} apparences supplémentaires disposent de gestes du corps. Le tableau Évolution permet de distinguer les dessins ajoutés des poses déjà disponibles.'),
         ('Pièces',f'{joint} assemblages sur {len(parts)} reçoivent des consignes de mouvement. Avec {both} cas commun aux gestes du corps, {combined} apparences ont une séquence du corps ou des pièces. Une consigne ne garantit pas un mouvement visible.'),
         ('Dessins distincts',f'Les {count} sources PNG distinctes des sprites ont été contrôlées par empreinte. Le total élimine les doublons de pixels visibles et les reflets horizontaux exacts, y compris entre les options. Les pièces seules sont hors décompte.'),
         ('Avec action','Au moins un dessin diffère du repos. Ce critère ne garantit ni animation complète, ni geste inédit. Les colonnes Avec reflet et Avec rituels peuvent recouper les autres colonnes.'),
-        ('Directions','D désigne la droite et G la gauche. Une barre sépare la droite et la gauche si les comptes diffèrent. Les neuf mentions « Deux repos, actions en reflet » conservent les deux dessins de repos et comptent les gestes une seule fois.'),
+        ('Directions','D désigne la droite et G la gauche. Une barre sépare la droite et la gauche si les comptes diffèrent. La mention « Deux repos, actions en reflet » conserve les deux dessins de repos et compte les gestes une seule fois.'),
         ('Poses','Les pistes sont comptées hors repos, sauf la colonne Repos. Le tiret indique une piste absente. R seul signale la reprise du repos, + R un partage partiel avec le repos. P désigne des pièces articulées.'),
         ('Six états','Marche, garde, position accroupie, attaque, impact et K.-O. sont comptés lorsque la piste propose au moins un dessin hors repos pour chaque côté source. Les effets et déplacements du corps entier ne créent aucun dessin supplémentaire.'),
         ('Commandes','La simulation des dix commandes échantillonne le sélecteur des images sans interruption. Pour chaque tenue, chaque lettre désigne un ensemble de dessins hors repos. Les changements de durée et d’ordre ne créent pas un nouvel ensemble.'),
@@ -774,7 +811,7 @@ def check(binary,tables,stats,coverage):
     assert all(row[-3]==0 for row in tables['Rituels'][3])
     expected={tuple(row[-2:]) for row in tables['Tenues'][3] if row[11]==YES}
     assert expected=={tuple(row[-2:]) for row in tables['Rituels'][3]}
-    assert TERRAIN|RELEVE|SIGNAL|RELIEF<=expected
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF|CIMES<=expected
     before=previous()
     after={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     assert {key for key,record in before.items() if record[4]==YES}<=expected
@@ -790,15 +827,15 @@ def check(binary,tables,stats,coverage):
             assert tuple(row[4:16:2])==before[key]
         assert row[5:16:2]==[after[key][i] for i in (3,5,7,8,11,12)]
         assert (row[16]==0 if key not in expected else 0<=row[16]<=10)
-    reference=relief()
+    reference=sommet()
     assert reference.keys()==after.keys()
     changed={key for key,record in after.items() if
              tuple(record[i] for i in (3,5,7,8,11,12))!=reference[key]}
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
-    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==SOMMET
-    target=(SOMMET-{FENRIR})|completed.RESTORED
-    assert changed==target,changed^target
-    assert {tuple(r[-2:]) for r in tables['Lot précédent'][3]}==RELIEF
+    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==CIMES
+    assert changed==CIMES,changed^CIMES
+    assert {tuple(r[-2:]) for r in tables['Lot précédent'][3]}==SOMMET
+    assert {tuple(r[-2:]) for r in tables['Lot Relief'][3]}==RELIEF
     assert {tuple(r[-2:]) for r in tables['Lot Signal'][3]}==SIGNAL
     assert {key for key,record in reference.items() if record[4]==YES}<=expected
     sequence={tuple(r[-2:]):r for r in tables['Rituels'][3]}
@@ -808,38 +845,32 @@ def check(binary,tables,stats,coverage):
         assert row[:3]==current[:3]
         assert row[3:12]==[old[1],current[5],current[7]-old[2],current[4],old[4],current[11],
                            current[8],current[9],current[10]]
-        if key==FENRIR:
-            assert row[12]==0 and row[23:27]==[EM]*4 and row[28]==YES
-            assert row[5]==0 and key not in sequence
-        else:
-            assert row[12]==report[key][16]==len(EVENTS)
-            assert row[28]==NO and key in sequence
+        assert row[12]==report[key][16]==len(EVENTS)
+        assert row[27:29]==['Nouveaux dessins',NO] and key in sequence
+        assert row[25]==cimes.PAGES[key]
+        idle=[[file,sha,list(map(int,bounds.split(' · ')))] for file,sha,bounds in zip(
+            row[23].splitlines(),row[24].splitlines(),row[29].splitlines(),strict=True)]
+        assert idle==cimes.IDLES[key]
         # Count drawings again from the tracks exported to Rituels, including
         # right/left asymmetry. Never add directions or mirrored cells.
         counts=[]
-        if key in sequence:
-            for event in sequence[key][4:14]:
-                sides=[int(s.rsplit(' · ',1)[1]) if s!=EM else 0 for s in event.split(' / ')]
-                counts.append(pair(sides))
-        else:
-            counts=[EM]*len(EVENTS)
+        for event in sequence[key][4:14]:
+            sides=[int(s.rsplit(' · ',1)[1]) if s!=EM else 0 for s in event.split(' / ')]
+            counts.append(pair(sides))
         assert row[13:23]==counts
-        if key in RECONNECTED:
-            assert current[5:10]==[32,2,30,6,10] and row[5]==0,key
-        elif key in NEW_ART:
-            assert old[0]==BASE and current[6]==old[1],key
-            assert current[4]==(MIRROR_ACTIONS if key in DUAL_IDLE else MIRROR_D),key
-            assert current[7:10]==[6,6,10],key
-    assert stats[-1][6]==722+len(batch)-1
-    completed.verify(tables,reference)
-    restored=sum(r[8] for r in tables['Poses complétées'][3])
-    assert stats[-1][-1]-27175==sum(r[5] for r in batch.values())+restored
-    assert len({batch[k][26] for k in NEW_ART})==len(NEW_ART)
+        assert old[0]==BASE and current[6]==old[1],key
+        assert current[4]==(MIRROR_ACTIONS if key in cimes.PAIRED else MIRROR_D),key
+        assert current[7:10]==[6,6,10],key
+    assert stats[-1][6]==736+len(batch)
+    completed.verify(tables,relief())
+    cimes.verify(tables)
+    assert stats[-1][-1]-27272==sum(r[5] for r in batch.values())
+    assert len({batch[k][26] for k in CIMES})==len(CIMES)
     bilan.verify(tables,stats[-1][1])
     pieces=tables['Pièces'][3]
     assert {tuple(row[-2:]) for row in pieces if row[4]==YES}=={tuple(row[-2:]) for row in pieces}
     assert {tuple(row[-2:]) for row in pieces if row[3]==YES}=={('core__cunningham','original')}
-    assert tables['Avancement'][3][0][2:6]==[747,len(batch),747+len(batch),len(after)]
+    assert tables['Avancement'][3][0][2:6]==[762,len(batch),762+len(batch),len(after)]
     assert tables['Avancement'][3][0][8:10]==[stats[-1][6],0]
     assert tables['Avancement'][3][0][14]==stats[-1][6]
     assert len(pieces)==sum(row[3] in (PARTS,MIXED) for row in tables['Tenues'][3])
@@ -867,9 +898,9 @@ def main():
     print(stats,count,'PNG',len(data),'octets',flush=True)
     print(len(tables['Évolution'][3]),'comparaisons du corps,',
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
-    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 935082f3,',
-          len(tables['Poses complétées'][3]),'autres apparences passées à six états,',
-          stats[-1][-1]-27175,'dessins distincts supplémentaires')
+    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis de58a90d,',
+          len(tables['Profils complets'][3]),'apparences des quatre incarnations intégralement couvertes,',
+          stats[-1][-1]-27272,'dessins distincts supplémentaires')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:

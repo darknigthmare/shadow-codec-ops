@@ -8,22 +8,26 @@ import sys
 from openpyxl import load_workbook
 from PIL import Image
 
+import cimes
 from registre import FENRIR, NEW_ART, OUT, RECONNECTED, SOMMET, YES
 from poses import DOG, RAIDEN, RESTORED, UTILITY
 
-REVISION='935082f369b76e7ac04828d1543a58122a1c179c'
+RELIEF_REF='935082f369b76e7ac04828d1543a58122a1c179c'
+SOMMET_REF='de58a90de0f820facf51db2a7336430f114d200f'
+DIGESTS={RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
+         SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d'}
 BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path):
-    data=Path(path).read_bytes() if path else git_file(BOOK)
-    assert sha256(data).hexdigest()=='083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc'
+def read_before(path,revision=SOMMET_REF):
+    data=Path(path).read_bytes() if path else git_file(BOOK,revision)
+    assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
 
 
-def git_file(path):
-    return check_output(['git','--no-lazy-fetch','show',REVISION+':'+path],cwd=ROOT)
+def git_file(path,revision=RELIEF_REF):
+    return check_output(['git','--no-lazy-fetch','show',revision+':'+path],cwd=ROOT)
 
 
 def rows(book,name):
@@ -37,7 +41,7 @@ def index(book,name):
     return keyed
 
 
-def compare(old,new,verify_sources):
+def compare_sommet(old,new,verify_sources):
     assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Signal','Poses complétées','Utilitaires'}
     assert rows(new,'Lot Signal')==rows(old,'Lot précédent')
     assert rows(new,'Lot précédent')==rows(old,'Dernier lot')
@@ -140,12 +144,71 @@ def compare(old,new,verify_sources):
     print('Comparaison terminée, 318 choix à la demande inchangés et 4 variantes de Raiden corrigées')
 
 
+def compare(old,new,verify_sources):
+    assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
+    for sheet in ('Lot Signal','Hors sélection','Intentions','Pièces','Utilitaires','Poses complétées'):
+        assert rows(old,sheet)==rows(new,sheet),sheet
+    assert rows(new,'Lot Relief')==rows(old,'Lot précédent')
+    assert rows(new,'Lot précédent')==rows(old,'Dernier lot')
+    batch=index(new,'Dernier lot')
+    assert batch.keys()==cimes.TARGETS
+    old_slots=index(old,'Tenues')
+    new_slots=index(new,'Tenues')
+    assert old_slots.keys()==new_slots.keys() and len(old_slots)==3437
+    deferred={k for k,v in old_slots.items() if v[12]=='À la demande'}
+    assert len(deferred)==322 and not deferred.intersection(batch)
+    for sheet in ('Tenues','Poses','Commandes','Rituels','Évolution'):
+        before=old_slots if sheet=='Tenues' else index(old,sheet)
+        after=new_slots if sheet=='Tenues' else index(new,sheet)
+        assert before.keys()<=after.keys(),sheet
+        assert all(before.get(k)==after.get(k) for k in deferred),sheet
+        modified={k for k,v in after.items() if before.get(k)!=v}
+        assert modified==batch.keys(),(sheet,modified^batch.keys())
+        print(sheet,len(modified),'lignes mises à jour')
+    assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
+    for key,r in batch.items():
+        a,b=old_slots[key],new_slots[key]
+        assert a[:3]==b[:3]==r[:3]
+        assert a[6]==b[6] and a[12]==b[12]
+        assert a[5]==a[6] and a[7:10]==(0,0,0)
+        assert b[7:10]==(6,6,10) and b[11]==YES
+        assert r[3:6]==(a[5],b[5],6) and r[12]==10
+        assert r[25]==cimes.PAGES[key]
+        pairs=zip(r[23].splitlines(),r[24].splitlines(),r[29].splitlines(),strict=True)
+        assert [[file,digest,list(map(int,rect.split(' · ')))] for file,digest,rect in pairs]==cimes.IDLES[key]
+        for column in (23,25):
+            for file,digest in zip(r[column].splitlines(),r[column+1].splitlines(),strict=True):
+                path=(ROOT/'public/cqc'/file).resolve()
+                assert (ROOT/'public/cqc').resolve() in path.parents
+                assert sha256(path.read_bytes()).hexdigest()==digest
+                if verify_sources and column==23:
+                    assert sha256(git_file('public/cqc/'+file,SOMMET_REF)).hexdigest()==digest
+    covered=index(new,'Profils complets')
+    assert covered.keys()=={k for k in new_slots if k[0] in cimes.PROFILES}
+    assert not any(r[7]==0 for r in rows(old,'Par profil'))
+    assert {r[-1] for r in rows(new,'Par profil') if r[7]==0}==cimes.PROFILES.keys()
+    for sheet in ('Avancement','Par profil'):
+        def groups(source):
+            return {r[:2] if sheet=='Avancement' else r[-1]:r for r in rows(source,sheet)}
+        earlier,later=groups(old),groups(new)
+        for key in earlier.keys()&later.keys():
+            if sheet=='Avancement' and key[0] in ('Direction','Support'):
+                continue
+            assert earlier[key][4:6]==(later[key][2],later[key][5]),(sheet,key)
+    assert all(row[3]==0 for row in rows(new,'Par profil') if row[-1] not in cimes.PROFILES)
+    print('Comparaison avec de58a90d terminée, 322 choix à la demande inchangés et 44 apparences couvertes')
+
+
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
-    before=read_before(reference)
-    after=load_workbook(OUT,read_only=True,data_only=True)
+    history=reference=='--sommet'
+    before=read_before(None,RELIEF_REF) if history else read_before(reference)
+    after=read_before(None) if history else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        compare(before,after,verify_sources=not reference)
+        if history:
+            compare_sommet(before,after,True)
+        else:
+            compare(before,after,verify_sources=not reference)
     finally:
         before.close()
         after.close()

@@ -1,6 +1,6 @@
 # CQC • Du choix du combattant au résultat
 
-[Les trois familles terminées et les douze nouvelles planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
+[Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
 
 [Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
 
@@ -28,16 +28,16 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **762 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 935082f3. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **775 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision de58a90d. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
-| Poses du corps, Cunningham inclus | 358 | 378 | 736 |
+| Poses du corps, Cunningham inclus | 358 | 391 | 749 |
 | Pièces articulées seules | 24 | 2 | 26 |
-| Repos seul | 0 | 2 675 | 2 675 |
+| Repos seul | 0 | 2 662 | 2 662 |
 | Dessins ou pièces sans séquence raccordée | 0 | 0 | 0 |
 
-Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du dernier lot](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
+Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot précédent](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
 
 ## Tenues et appuis
 
@@ -47,9 +47,9 @@ Le moteur conserve le portrait au repos pendant le décodage de la feuille d’a
 
 Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
 
-## Vingt-trois tenues de terrain et de collection
+## Trente-trois tenues de terrain et de collection
 
-Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake. Les [neuf planches du dojo](relief/README.md#neuf-tenues-en-mouvement) portent ce nombre à vingt et un. [Venus et le Scout Diamond Dogs](sommet/README.md) complètent le groupe des vingt-trois tenues animées des archives.
+Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake. Les [neuf planches du dojo](relief/README.md#neuf-tenues-en-mouvement) portent ce nombre à vingt et un. [Venus et le Scout Diamond Dogs](sommet/README.md) portent le total à vingt-trois. [Dix tenues des archives et trois tenues locales](cimes/README.md) ont ensuite reçu des planches pour les quatre premières incarnations dont toutes les tenues ont des séquences.
 
 Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrait de repos et ajoute six dessins sur une planche transparente de 1 536 × 1 024 pixels. Ils représentent la marche, la garde, la posture accroupie, l’action, l’impact et le K.-O. L’autre orientation est réfléchie. Plusieurs commandes peuvent utiliser la même pose.
 

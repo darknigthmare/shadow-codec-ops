@@ -71,7 +71,7 @@ async function show(i){
  index=(i+rows.length)%rows.length;
  const r=rows[index];img=null;refresh();
  $('pose').textContent='Chargement…';$('who').textContent=r.name;$('what').textContent=r.style;
- $('list').selectedIndex=index;$('which').textContent='Planche '+String(index+19).padStart(3,'0')+'  /  '+(index+1)+' sur '+rows.length;
+ $('list').selectedIndex=index;$('which').textContent='Planche '+String(r.number).padStart(3,'0')+'  /  '+(index+1)+' sur '+rows.length;
  $('sheet').href=r.file;
  const next=new Image();next.src=r.file;
  try{await next.decode()}catch{if(ticket===version)$('pose').textContent='Extraire le ZIP entier avant d’ouvrir la galerie.';return}

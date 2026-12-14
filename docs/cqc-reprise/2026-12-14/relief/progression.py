@@ -30,7 +30,7 @@ story = run_node(here.parent.parent / '2026-12-13/story/audit.mjs')
 stats = [list(r[:8]) for r in records('Avancement') if r[0] in ('Type','Ensemble','Famille','Accès')]
 overall = records('Avancement')[0]
 assert overall[8] + overall[11] == overall[4] and overall[9] == 0
-restored = records('Poses complétées')
+complete = records('Profils complets')
 pending = records('À animer')
 profiles = records('Par profil')
 new = records('Dernier lot')
@@ -38,27 +38,30 @@ uids = {p[-1] for p in profiles}
 assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
+full = {p[-1]:p[5] for p in profiles if not p[7]}
+assert Counter(r[-2] for r in complete) == Counter(full)
+assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete)
 assert sum(p[4] for p in profiles) == stats[0][4]
 assert sum(p[5] for p in profiles) == stats[0][5]
 assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles if p[7]})
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from 935082f3, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from de58a90d, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'935082f3','date':'2026-12-14','axes':stats,
+data = {'reference':'de58a90d','date':'2026-12-14','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'dessins':sum(r[5] for r in new), 'retrouves':sum(r[8] for r in restored)}
-(here.parent/'sommet/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        'dessins':sum(r[5] for r in new), 'profilsComplets':full}
+(here.parent/'cimes/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
     ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27]] for r in new],
-    reprises=[[r[0],r[1],r[2],r[3],r[8]] for r in restored]
+    complets=[[r[0],r[1],r[2],r[3],r[4],r[5],r[8],r[-2]] for r in complete]
 )
 html = (here/'modele.html').read_text(encoding='utf-8')
 payload = json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')

@@ -25,6 +25,7 @@ small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8
 .meter{height:6px;background:#314349;border-radius:4px;width:100%;display:flex;overflow:hidden}
 .meter i{background:var(--green)}.meter em{background:var(--amber)}
 em{font-style:normal;color:var(--amber);font-size:14px}
+#full button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
 nav{justify-content:flex-start;margin-bottom:12px}
 button,input,select{min-width:0;color:var(--ink);background:#0c1a1f;border:1px solid #3d555b;border-radius:6px;padding:10px 14px;font:inherit;max-width:100%}
 button,select{cursor:pointer}
@@ -55,8 +56,9 @@ td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16p
 <h1>État du jeu</h1>
 <p>Progression depuis <strong id="baseline"></strong>. Les apparences, les comportements de duel et les récits sont comptés séparément. Parallaxe est inclus.</p>
 <div class="cards" id="cards"></div>
-<h2>Objectifs atteints</h2>
+<h2>Toutes les tenues animées</h2>
 <p id="complete"></p>
+<nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
 <nav aria-label="Afficher les résultats" id="tabs"></nav>
 <section>
 <div class="head"><h2 id="title"></h2><small id="count" aria-live="polite"></small></div>
@@ -73,7 +75,7 @@ td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16p
 </section>
 <footer>
 <p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Un choix est animé si la tenue a des gestes du corps ou des commandes de pièces pour les dix temps du match. <span id="details"></span> Six poses ne valent pas six animations complètes. La couleur <em>ambre</em> marque les gains de cette passe.</p>
-<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Les 322 tenues à la demande ont été rechargées en six groupes. Le fichier de suivi distingue les poses des commandes et les séquences de présentation.</p>
+<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. La colonne « Groupes de poses » indique combien de jeux de dessins se partagent les dix commandes d’une tenue. Les 322 tenues à la demande ont été rechargées en six groupes. Le fichier de suivi distingue les poses des commandes et les séquences de présentation.</p>
 </footer>
 </main>
 <script>
@@ -96,9 +98,8 @@ function meter(now,total,gain){
  return bar;
 }
 $('baseline').textContent=data.reference;
-$('complete').textContent=data.axes.filter(r=>r[0]==='Famille'&&r[3]>0&&r[7]===0)
-  .map(r=>r[1]+' ('+num(r[4])+'/'+num(r[5])+')').join('   •   ')+
-  '. Les dix séquences de présentation et de match sont raccordées pour ces trois familles.';
+$('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
+ ' personnages ont les six poses, les dix commandes et les dix séquences du match. Sélectionnez une incarnation pour voir ses tenues.';
 $('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
 for(const [label,i] of [['Apparences animées',0],['IA de duel dédiées',-3],['Récits entièrement peints',-2]]){
  const [,name,prev,gain,now,total,rate,left]=data.axes.at(i);
@@ -108,13 +109,13 @@ for(const [label,i] of [['Apparences animées',0],['IA de duel dédiées',-3],['
  card.append(el('span',label,'eyebrow'),stat,meter(now,total,gain),el('small',num(now)+' sur '+num(total)+'   •   '+num(left)+' à faire'));
  $('cards').append(card);
 }
-const views=['Bilan','Personnages','À animer','Nouvelles séquences','Poses retrouvées'];
+const views=['Bilan','Personnages','À animer','Nouvelles séquences','Profils complets'];
 const labels=[
  ['Groupe','Avant','Gain','Actuel','Cible','Progression','Reste'],
  ['Personnage','Animés','Gain','Total','Progression','Reste','IA de duel'],
  ['Personnage','Tenue','Famille','Accès','Travail restant'],
  ['Personnage','Tenue','Apport','Dessins ajoutés','IA de duel'],
- ['Personnage','Tenue','Geste retrouvé','Dessins reliés']
+ ['Personnage','Tenue','Famille','Évolution','Dessins','Groupes de poses']
 ];
 let tab=0,page=0,limit=24;
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -163,9 +164,10 @@ function switchTo(index,profile=null){
  $('picked').hidden=!profile;
  tab=index;page=0;$('search').value='';
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
- $('title').textContent=['Progression par groupe','Animations et IA','Apparences sans séquence','Tenues mises en mouvement · '+num(data.dessins)+' dessins','Poses retrouvées · '+num(data.retrouves)+' dessins'][tab];
+ $('title').textContent=['Progression par groupe','Animations et IA','Apparences sans séquence','Tenues mises en mouvement · '+num(data.dessins)+' dessins','Tenues des profils complets'][tab];
  $('filters').hidden=!tab;
- $('group').hidden=tab>=3;
+ $('group').hidden=tab===3;
+ if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
  $('family').hidden=tab!==2;
  if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);
  if(tab===2){
@@ -176,9 +178,10 @@ function switchTo(index,profile=null){
 }
 function render(){
  const tokens=norm($('search').value).split(/\s+/);
- let rows=[data.axes,data.profils,data.restes,data.ajouts,data.reprises][tab];
+ let rows=[data.axes,data.profils,data.restes,data.ajouts,data.complets][tab];
  if(tab)rows=rows.filter(r=>{
    if(tab===1 && ![true,!r[6],!!r[6],r[4]>0,r[2]<r[3],r[2]===r[3]][$('group').selectedIndex])return false;
+   if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
    if(tab===2 && selected && r[6]!==selected[5])return false;
    if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
    const text=norm(r.join(' '));
@@ -197,7 +200,7 @@ function render(){
    if(tab===1)values=[titled(r[0],r[1]),num(r[2]),gains(r[4]),num(r[3]),rate(r[2],r[3],r[4]),remaining(r),ai(r[5])];
    if(tab===2)values=[titled(r[0],r[1]),r[2],r[3],r[5],r[4]];
    if(tab===3)values=[titled(r[0],r[1]),r[2],r[5],gains(r[3]),ai(r[4])];
-   if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],gains(r[4])];
+   if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],r[4]==='Nouveaux gestes'?el('em',r[4]):r[4],num(r[5]),num(r[6])];
    const tr=el('tr');
    values.forEach((value,i)=>{
      const td=el('td');
@@ -213,6 +216,19 @@ function render(){
  $('next').disabled=(page+1)*limit>=rows.length;
  $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/limit);
 }
+const finished=data.profils.filter(p=>Object.hasOwn(data.profilsComplets,p[5]));
+function label(r){return r[0].split(' — ')[0]+' · '+r[1].split(' / ')[0]}
+finished.forEach((row,i)=>{
+ const b=el('button',label(row)+'   '+row[2]+'/'+row[3],'more');
+ b.onclick=()=>{
+   switchTo(4);
+   $('group').selectedIndex=i+1;
+   render();
+   $('group').focus();
+   $('title').scrollIntoView({block:'start'});
+ };
+ $('full').append(b);
+});
 views.forEach((v,i)=>{
  const b=el('button',v);
  b.addEventListener('click',()=>switchTo(i));

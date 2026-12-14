@@ -41,7 +41,6 @@
     ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
     ['core__vamp:oc-survive-archive',{knifeVolley:'attack',vampVault:'attack'}],
     ['core__viper:oc-survive-archive',{gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'}],
-    ['core__solid:oc-metalgear-collection',{socom:'attack',reload:'guard'}],
     ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
     ['core__kaz_pw:oc-cyborg-collection',{x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'}],
     ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
@@ -60,12 +59,27 @@
       acPlay:{shuriken2:'attack',blade:'attack',precision:'attack',roll:'crouch',guard:'guard',decoy:'guard'}
     }]
   ]);
+  // Share a command only across the listed costumes of the same incarnation.
+  // For example, Core's Snake MGS2 rolls on Down and reloads on Back.
+  function bindOutfits(uid,ids,commands){
+    for(const id of ids)coreOutfitActions.set(uid+':'+id,commands);
+  }
+  bindOutfits('core__meryl_mgs1',['official--deguisement-genome','official--sneaking-suit-integral','official--veste-fin'],
+    {lg_meryl_mgs1_D:'attack',lg_meryl_mgs1_Down:'attack',lg_meryl_mgs1_Back:'guard'});
+  bindOutfits('core__solid',['oc-metalgear-collection','zombie','official--smoking','furry'],
+    {socom:'attack',reload:'guard'});
+  bindOutfits('core__snake_mgs2',['official--lunettes-bonus','official--poncho-intro','retro','official--smoking-substance'],
+    {lg_snake_mgs2_D:'attack',lg_snake_mgs2_Down:'crouch',lg_snake_mgs2_Back:'guard'});
+  bindOutfits('core__sundowner',['oc-furry-archive','oc-metalgear-archive','zombie-archive'],
+    {bloodlust:'attack',reactiveShield:'guard'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
     if(!actions||!Object.hasOwn(actions,actor.attack.name))return slot;
-    // The four Beast costumes are local, with independent left and right idles.
-    const sprite=actor.costume==='mgs4-nextgen'?(loader()?.getPlayableEntry?.(uid,actor)||loader()?.getEntry?.(uid,actor)):
+    // Resolve the equipped option first. The local zombie and the archive
+    // variants can have different sources and independently drawn left idles.
+    const renderer=loader();
+    const sprite=renderer?.getPlayableEntry?.(uid,actor)||renderer?.getEntry?.(uid,actor)||
       root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,actor.costume)?.sprite;
     if(!sprite?.archiveActionFrame)return slot;
     let action=actions[actor.attack.name];

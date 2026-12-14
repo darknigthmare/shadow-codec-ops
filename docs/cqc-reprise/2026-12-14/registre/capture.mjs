@@ -181,11 +181,12 @@ try{
           record.archive=entry.review?.status==='archive';
           record.source=entry.facing;
           record.mirror=entry.mirror===true&&!entry.oppositeActions;
-          if(type==='direct'&&entry.archiveActionFrame){
+          const cimes=type==='archives'&&globalThis.CQC_CIMES_ACTIONS?.some(row=>row.uid===uid&&row.id===id);
+          if((type==='direct'||cimes)&&entry.archiveActionFrame){
             const native=S.getEntry(uid,{costume:id});
             const idle=e=>[e.actions,e.oppositeActions].map(a=>a?.idle?.frames.map(frame=>
               [frame.file,frame.sha256,frame.rect,frame.clipPolygon]));
-            if(!native||native.uid!==uid||native.facing!==entry.facing||
+            if(!native||native.uid!==uid||native.facing!==entry.facing||native.coverage!=='static-pose'||
                JSON.stringify(idle(native))!==JSON.stringify(idle(entry)))
               throw Error('Le repos jouable diffère du repos natif');
             record.nativeIdle=true;
@@ -209,7 +210,8 @@ try{
       rows.push(record);
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+(offset+rows.length)+'/'+pending.length+' erreurs '+errors.length);
     }
-    return {all,rows,scores,durations,...(mode==='pieces'?{families}:{}),frames,errors};
+    const extra=mode==='pieces'?{families}:mode==='differe'?{}:{cimes:globalThis.CQC_CIMES_ACTIONS};
+    return {all,rows,scores,durations,...extra,frames,errors};
   },{mode,composites,offset,limit});
   // A single transfer of all polygon points can exhaust the browser or the
   // debugging protocol. Keep the same file format, streaming bounded slices.

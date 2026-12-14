@@ -154,6 +154,29 @@
     ['archive__xof_hospital_1984','original']
   ];
   const additions = new Map(ids.map(([uid,id],index)=>[uid,{id,index:index+19}]));
+  // The same incarnation can own several outfits on one atlas. Match the
+  // actual idle rectangles as well as the file digests before adding any pose.
+  const outfits = new Map([
+    ['core__meryl_mgs1:official--deguisement-genome',{index:31,paired:false}],
+    ['core__meryl_mgs1:official--sneaking-suit-integral',{index:32,paired:false}],
+    ['core__meryl_mgs1:official--veste-fin',{index:33,paired:false}],
+    ['core__solid:zombie',{index:34,paired:true}],
+    ['core__solid:official--smoking',{index:35,paired:false}],
+    ['core__solid:furry',{index:36,paired:true}],
+    ['core__snake_mgs2:official--lunettes-bonus',{index:37,paired:false}],
+    ['core__snake_mgs2:official--poncho-intro',{index:38,paired:false}],
+    ['core__snake_mgs2:retro',{index:39,paired:true}],
+    ['core__snake_mgs2:official--smoking-substance',{index:40,paired:false}],
+    ['core__sundowner:oc-furry-archive',{index:41,paired:false}],
+    ['core__sundowner:oc-metalgear-archive',{index:42,paired:false}],
+    ['core__sundowner:zombie-archive',{index:43,paired:false}],
+  ]);
+  function idleMatches(clip,path,sha,rect,checkRect) {
+    if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
+    const frame=clip.frames[0];
+    return frame?.file===path && frame.sha256===sha && (!checkRect ||
+      (Array.isArray(rect) && rect.length===4 && rect.every((v,i)=>frame.rect?.[i]===v)));
+  }
   // A few signed atlases contain poses that were absent from their first action
   // tables. Only use the measured cells in those exact revisions and views.
   const nativeCells=new Map([
@@ -238,19 +261,23 @@
   function supplement(entry,id) {
     if (!entry || entry.facing!==1) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
-    const target=additions.get(entry.uid);
-    if (!target || target.id!==id || !Array.isArray(root.CQC_SOMMET_ACTIONS)) return entry;
-    if (extras.has(entry)) return extras.get(entry);
-    const rows=root.CQC_SOMMET_ACTIONS.filter(r=>r?.uid===entry.uid && r.id===id);
+    const outfit=outfits.get(entry.uid+':'+id);
+    const target=outfit || additions.get(entry.uid);
+    const catalog=outfit ? root.CQC_CIMES_ACTIONS : root.CQC_SOMMET_ACTIONS;
+    if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
+    const file='assets/wardrobe-archive/releve-actions-0'+target.index+'.png';
+    const cached=extras.get(entry);
+    if (cached) return cached.archiveActionFrame?.file===file ? cached : entry;
+    const rows=catalog.filter(r=>r?.uid===entry.uid && r.id===id);
     if (rows.length!==1) return entry;
-    const {source,sourceSHA256,oppositeSource,oppositeSHA256,sheet}=rows[0];
-    const match=(clip,path,sha)=>clip?.frames?.length===1 && clip.frames[0].file===path &&
-      /^[a-f0-9]{64}$/.test(sha) && clip.frames[0].sha256===sha;
-    const paired=target.index<=27;
-    if (sheet?.file!=='assets/wardrobe-archive/releve-actions-0'+target.index+'.png' ||
-        sheet.width!==1536 || sheet.height!==1024 || !match(entry.actions?.idle,source,sourceSHA256) ||
-        (paired ? entry.mirror===true || !match(entry.oppositeActions?.idle,oppositeSource,oppositeSHA256) :
-          !entry.mirror || entry.oppositeActions || oppositeSource || oppositeSHA256)) return entry;
+    const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet}=rows[0];
+    const paired=outfit ? outfit.paired : target.index<=27;
+    if (sheet?.file!==file ||
+        sheet.width!==1536 || sheet.height!==1024 ||
+        !idleMatches(entry.actions?.idle,source,sourceSHA256,sourceRect,outfit) ||
+        (paired ? entry.mirror===true ||
+          !idleMatches(entry.oppositeActions?.idle,oppositeSource,oppositeSHA256,oppositeSourceRect,outfit) :
+          !entry.mirror || entry.oppositeActions || oppositeSource || oppositeSHA256 || oppositeSourceRect)) return entry;
     const copy={...entry,actions:{...entry.actions},review:{...entry.review}};
     if (!attachCells(copy,sheet,source,sourceSHA256)) return entry;
     // A quick step, retreat and preparation should not look like the attack.
@@ -260,6 +287,10 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__meryl_mgs1:{specialForward:'attack'},
+      core__solid:{specialForward:'attack'},
+      core__snake_mgs2:{specialForward:'attack',specialBack:'crouch'},
+      core__sundowner:{specialForward:'attack',specialBack:'guard',specialDown:'guard'},
       archive__crying_beauty:{specialForward:'crouch',utility:'crouch'},
       core__crying_wolf:{specialDown:'attack',specialForward:'guard',utility:'crouch'},
       core__laughing_octopus:{specialForward:'crouch',specialBack:'guard'},
@@ -337,7 +368,9 @@
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
     addActionSheet(sprite,row,choice);
-    if (row.origin==='invented') sprite=supplement(sprite,choice);
+    // Keep Cimes' original signed entries and their provenance visible to
+    // the wardrobe. The renderer augments only the selected incarnation.
+    if (row.origin==='invented' && additions.get(uid)?.id===choice) sprite=supplement(sprite,choice);
     if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
     if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';
@@ -403,7 +436,9 @@
   }
   // A reader can ask for a Versus move slot or a pose without loading images.
   function frameForAction(uid,choice,action='idle',face=1) {
-    const sprite = optionFor(uid,choice)?.sprite;
+    const registered = optionFor(uid,choice)?.sprite ||
+      (outfits.has(uid+':'+choice) && root.CQC_COMBAT_SPRITES?.getEntry?.(uid,{costume:choice}));
+    const sprite = supplement(registered,choice);
     if (!sprite || typeof action !== 'string' || (face!==1 && face!==-1)) return null;
     const poses = face!==sprite.facing && sprite.oppositeActions || sprite.actions;
     const key = Object.hasOwn(sprite.actionMap,action) ? sprite.actionMap[action] : action;

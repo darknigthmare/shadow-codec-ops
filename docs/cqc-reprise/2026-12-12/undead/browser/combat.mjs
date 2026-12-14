@@ -7,7 +7,8 @@ const local=path=>new URL(path,import.meta.url);
 const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
-const sources=['src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
+const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
+  'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
 async function trace(){
   const rows={};
@@ -91,7 +92,18 @@ try{
       for(const [side,p] of [state.a,state.b].entries()){
         const uid=pair[side],row=archive.find(v=>v.uid===uid),face=side?-1:1;
         if(p.f.uid!==uid||p.f.costume!=='zombie-archive'||p.face!==face)throw Error('Wrong actor '+uid+' '+p.f.uid+' '+p.f.costume);
-        const exact=calls.find(c=>c.file===row.file&&c.face===face&&c.rect===[row.x,row.y,row.w,row.h].join());
+        // Sundowner now enters low. Require the exact new tile on frame
+        // zero in both directions. A flash of the old portrait must fail.
+        let file=row.file,rect=[row.x,row.y,row.w,row.h].join();
+        if(uid==='core__sundowner'){
+          const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);
+          if(state.phase!=='intro'||state.frame!==0||!cue?.crouch||
+             !CQC_COMBAT_SPRITES.status(uid,p.f).ready)throw Error('Sundowner intro '+side);
+          if(calls.some(c=>c.file===file&&c.face===face&&c.rect===rect))throw Error('Sundowner idle flash '+side);
+          file='assets/wardrobe-archive/releve-actions-043.png';
+          rect='1041,83,447,406';
+        }
+        const exact=calls.find(c=>c.file===file&&c.face===face&&c.rect===rect);
         if(!exact)missing.push({uid,side,files:[...new Set(calls.map(c=>c.file))].slice(-8)});
         else bounds.push(exact.bounds);
       }
