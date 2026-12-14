@@ -123,7 +123,8 @@
     const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
     const direction=entry?.facing!==face&&entry?.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
     const rest=direction?.actions?.idle?.frames?.[0];
-    const duration=R.durations[type],started=performance.now();
+    const duration=R.durations[type];
+    let started;
     const colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
     colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
     function fits(pose){
@@ -138,7 +139,15 @@
     }
     function draw(){
       if(!s.nodes.has(overlay)||sides.get(s.side)!==s)return;
-      if(!enabled()||!canvas.offsetWidth||canvas.width!==width||canvas.height!==height){stop(s);return}
+      if(!enabled()||!canvas.offsetWidth){stop(s);return}
+      // A new loadout can resize a portrait after the old canvas was copied.
+      // Retire only the stale surface. Cancelling the whole side here would
+      // also cancel the incoming fighter before its idle page finishes.
+      if(canvas.width!==width||canvas.height!==height){
+        remove(s,overlay);
+        if(s.previous===overlay)s.previous=null;
+        return;
+      }
       const age=Math.floor((performance.now()-started)*.06);
       if(age>=duration){
         if(outgoing){c.clearRect(0,0,width,height);c.drawImage(still,0,0)}
@@ -146,9 +155,16 @@
         return;
       }
       c.clearRect(0,0,width,height);
-      const pose=R.pose(f,face,type,age);
+      const assembly=R.machinePose(f,face,type,age);
+      const pose=assembly||R.pose(f,face,type,age);
       let drawn=false;
-      if(fits(pose)){
+      if(assembly){
+        // Same inset as the bridge's normal portrait, including the platform.
+        const padding=f.costume==='retro-msx'?box.padding:7;
+        c.fillStyle=colors;c.fillRect(0,0,width,height);
+        drawn=R.drawMachineFitted(c,f,{...box,padding},face,assembly);
+        if(!drawn)c.clearRect(0,0,width,height);
+      }else if(fits(pose)){
         c.fillStyle=colors;c.fillRect(0,0,width,height);
         drawn=api.drawFitted(c,f,box,face,{...pose,entityKey:type+'-'+s.side});
         if(!drawn)c.clearRect(0,0,width,height);
@@ -157,7 +173,33 @@
       R.accent(c,f,face,type,age,width/2,geometry?.floor??height*.94,geometry?.standingHeight??height*.8,false);
       requestAnimationFrame(draw);
     }
-    draw();
+    function enter(){
+      if(started!==undefined || !s.nodes.has(overlay))return;
+      started=performance.now();
+      draw();
+    }
+    // A loaded portrait only guarantees the idle page. Ask for the few
+    // additional pages used on this side, never the entire combat catalogue.
+    // The resting canvas stays visible while decoding. Stale promises cannot
+    // restart a cancelled layer or paint over a more recent selection.
+    if(!outgoing&&entry&&R.eligible(f,face)){
+      const needed=new Set();
+      for(const cue of ['selection','retrait'])for(const beat of R.beats(f,cue)){
+        const image=R.pose(f,face,cue,beat.start);
+        if(image)needed.add(api.actionName(image,direction));
+      }
+      const pending=[];
+      for(const action of needed){
+        const ask={action,face,costume:f.costume};
+        if(!api.status(f.uid,ask).ready)pending.push(api.whenReady(f.uid,ask));
+      }
+      if(pending.length){
+        later(s,1000,enter);
+        Promise.allSettled(pending).then(enter);
+        return;
+      }
+    }
+    enter();
   }
   function after(canvas,f,status){
     const s=sides.get(player(canvas));

@@ -20,15 +20,32 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 | --- | --- |
 | Sélection et retrait | Le portrait sortant termine son geste dans son cadre. L’entrée suivante attend le décodage du bon costume. Les deux côtés gardent leur échelle et leur zoom. Les poses susceptibles de dépasser du cadre sont ignorées. |
 | Introduction et provocation | Les changements de posture suivent le rythme de l’incarnation. La provocation s’interrompt à la première action du joueur ou au premier impact. |
-| Victoire de manche, défaite au temps, nul et K.-O. | Les quatre réactions ont leurs propres gestes. Seul le K.-O. s’achève au sol. Les positions, collisions et résultats du moteur restent inchangés. |
+| Victoire de manche, défaite au temps, nul et K.-O. | Les quatre réactions ont leurs propres gestes. Le K.-O. appelle la chute ou, pour les tenues P17 concernées, une position basse de repli. Les positions, collisions et résultats du moteur restent inchangés. |
 | Résultat du match | Après la scène de fin, la carte montre la sortie du vainqueur. Une transmission avec indicatif et réplique représente les apparences incompatibles. |
 | Conclusion du finisher | La préparation et le retour en position du vainqueur se personnalisent. Les contacts, les poses spéciales existantes, les accessoires et la réaction de l’adversaire restent prioritaires. |
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-En combat, les séquences corporelles concernent 353 des 381 apparences de base du Versus habituel, 354 sur 382 avec Parallaxe, et 278 des 3 055 tenues alternatives. Les 25 assemblages et trois autres apparences de base conservent leur rendu actuel. Les tenues à pose fixe peuvent recevoir le motif et la réplique sans changer de silhouette. Ces enchaînements réutilisent les planches du projet. Le registre mesure les dessins disponibles à chaque étape, indépendamment des effets, des chargements et des limites du cadre.
+Avec Parallaxe, **732 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
-## Trois tenues de terrain
+| Support du geste | Apparences de base | Tenues supplémentaires | Total |
+| --- | ---: | ---: | ---: |
+| Poses du corps, Cunningham inclus | 355 | 352 | 707 |
+| Pièces articulées seules | 23 | 2 | 25 |
+| Repos seul | 1 | 2 701 | 2 702 |
+| Dessins ou pièces sans séquence raccordée | 3 | 0 | 3 |
+
+Le Versus standard propose 354 corps et 23 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Les sources fournies ne couvrent pas le Raptor, Fenrir ou la totalité du Raiden R-00 jouable. Leurs gestes du corps ou des pièces restent à raccorder.
+
+## Tenues et appuis
+
+Les 65 tenues supplémentaires chargées à la demande reprennent la séquence de leur propre incarnation. Le vestiaire vérifie les ressources de la tenue choisie. Les six tenues Next Gen de la série P17 disposent de la garde, de pas et de positions basses. Pour terminer un K.-O., Running Man freine sur un appui et se replie. Naked Snake reste accroupi. Ces six tenues attendent toujours leurs dessins d’impact et de chute.
+
+Le moteur conserve le portrait au repos pendant le décodage de la feuille d’action. Un redimensionnement retire la couche devenue trop petite sans annuler l’entrée suivante. En combat, les machines interprètent les mêmes dix événements dans leur propre système de pièces. Les pas sur place conservent leurs points d’appui horizontaux. Les modules de Peace Walker font varier la hauteur de leur capot. Les projections des Patriots et l’optique de Virgil modulent leur intensité. Ces commandes peuvent tenir une position pendant plusieurs images.
+
+Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
+
+## Six tenues de terrain
 
 Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrait de repos et ajoute six dessins sur une planche transparente de 1 536 × 1 024 pixels. Ils représentent la marche, la garde, la posture accroupie, l’action, l’impact et le K.-O. L’autre orientation est réfléchie. Plusieurs commandes peuvent utiliser la même pose.
 
@@ -37,6 +54,11 @@ Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrai
 | Paz, Peace Walker | Sauvetage en mer | [001](../../../public/cqc/assets/wardrobe-archive/terrain-actions-001.png) | 205, 205 et 204 px |
 | Paz, Peace Walker | Pilote d’essai | [002](../../../public/cqc/assets/wardrobe-archive/terrain-actions-002.png) | 205, 205 et 205 px |
 | Raiden VR | Évasion virtuelle | [003](../../../public/cqc/assets/wardrobe-archive/terrain-actions-003.png) | 204, 205 et 202 px |
+| Meryl, MGS4 | Commandement en zone contaminée | [001](../../../public/cqc/assets/wardrobe-archive/releve-actions-001.png) | 230, 230 et 227 px |
+| Ocelot, MGS3 | Expédition Dité | [002](../../../public/cqc/assets/wardrobe-archive/releve-actions-002.png) | 230, 230 et 218 px |
+| Liquid Ocelot, MGS4 | Châssis cybernétique | [003](../../../public/cqc/assets/wardrobe-archive/releve-actions-003.png) | 230, 230 et 222 px |
+
+Les [trois nouvelles planches](../../../public/cqc/src/cqc-releve-actions.js) complètent les tenues inventées déjà présentes dans Core et Versus. Chaque planche est reliée au fichier et à l’empreinte de sa tenue. Le vestiaire garde la cellule de repos existante. Les six autres dessins sont de nouvelles interprétations des costumes du projet, avec une pose par action. Les variations de détails entre dessins restent possibles.
 
 Les [tenues de départ](../2026-12-13/techniques/terrain.json) reprennent les personnages des planches du projet fournies dans la passe 38. Les dessins d’action et les douze tableaux de *La chanson inachevée* et *L’exercice qui attend* sont des interprétations originales. Leurs silhouettes et accessoires peuvent varier. Le soldat à la guitare est une création pour la chronique de Paz.
 
@@ -51,6 +73,8 @@ R=docs/cqc-reprise/2026-12-14/rituels
 npm run cqc:systems:check
 node "$R/selection.mjs"
 node "$R/match.mjs"
+node "$R/repli.mjs"
+node "$R/assemblages.mjs"
 node "$R/provocation.mjs"
 node "$R/finisher.mjs"
 CQC_TERRAIN_SHEET=/tmp/terrain.png node "$R/terrain.mjs"

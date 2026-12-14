@@ -11,4 +11,5 @@ do
     node capture.mjs "$scratch" "$mode"
     python3 -B pixels.py "$scratch" "$mode"
 done
+node capture.mjs "$scratch" pieces
 python3 -B registre.py "$scratch" "$@"

@@ -71,26 +71,47 @@
   }
   // All six drawings use one native right-facing sheet per costume. The
   // standing scale is shared, so a crouch or knockdown cannot grow to idle height.
-  const terrainActions = ['walk','guard','crouch','attack','hit','ko'];
+  const sheetActions = ['walk','guard','crouch','attack','hit','ko'];
   const terrainFiles = new Map([
     ['archive__paz:oc-alternate-sauvetage','001'],
     ['archive__paz:oc-alternate-pilote','002'],
     ['archive__raiden_vr:oc-alternate-simulation','003']
   ]);
-  function addTerrainActions(sprite, row, choice) {
-    const sheet = row.sheet;
-    if (!sheet || !root.CQC_TERRAIN_PAGES?.includes(row) || row.family !== 'alternate' ||
-        row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
-    const number = terrainFiles.get(row.uid+':'+choice);
+  // These idle pages are shared atlases. Both the exact costume and the
+  // original atlas must match before a separate action sheet can be attached.
+  const releveFiles = new Map([
+    ['core__meryl_mgs4:oc-survive-collection',['collection-007','001']],
+    ['core__ocelot:oc-survive-archive',['oc-070','002']],
+    ['core__liquid_ocelot:oc-cyborg-archive',['oc-052','003']]
+  ]);
+  function actionSheetFor(row,choice) {
+    const key = row.uid+':'+choice, number = terrainFiles.get(key);
+    if (number) {
+      if (row.family === 'alternate' && root.CQC_TERRAIN_PAGES?.includes(row) &&
+          row.file === 'assets/wardrobe-archive/terrain-'+number+'.png' &&
+          row.sheet?.file === 'assets/wardrobe-archive/terrain-actions-'+number+'.png') return row.sheet;
+      return;
+    }
+    const pair = releveFiles.get(key);
+    if (!pair || !Array.isArray(root.CQC_RELEVE_ACTIONS) ||
+        row.file !== 'assets/wardrobe-archive/'+pair[0]+'.png') return;
+    const links = root.CQC_RELEVE_ACTIONS.filter(r=>r?.uid===row.uid && r.id===choice);
+    if (links.length !== 1) return;
+    const {source,sourceSHA256,sheet} = links[0];
+    if (source===row.file && sourceSHA256===row.sha256 &&
+        sheet?.file==='assets/wardrobe-archive/releve-actions-'+pair[1]+'.png') return sheet;
+  }
+  function addActionSheet(sprite, row, choice) {
+    if (row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
+    const sheet = actionSheetFor(row,choice);
+    if (!sheet) return;
     const {file,sha256,width,height,standingHeight,cells} = sheet;
-    if (!number || row.file !== 'assets/wardrobe-archive/terrain-'+number+'.png' ||
-        file !== 'assets/wardrobe-archive/terrain-actions-'+number+'.png' ||
-        typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === row.sha256 ||
+    if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === row.sha256 ||
         ![width,height].every(n=>Number.isSafeInteger(n) && n>0) ||
         !Number.isFinite(standingHeight) || standingHeight<=0 || standingHeight>height ||
-        !cells || Object.keys(cells).length !== terrainActions.length) return;
+        !cells || Object.keys(cells).length !== sheetActions.length) return;
     const actions = {}, bounds = [];
-    for (const action of terrainActions) {
+    for (const action of sheetActions) {
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
       const {x,y,w,h,pivot} = cells[action];
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
@@ -105,12 +126,14 @@
     sprite.coverage = 'action-frames';
     sprite.sourceFrameHeights = {[row.file]:sprite.baseFrameHeight, [file]:standingHeight};
     sprite.archiveActionFrame = actions.attack.frames[0];
-    // Paz's specials recover, observe or move. None of them deals damage.
-    const paz = row.uid === 'archive__paz';
+    // In Versus the two Ocelots counter on back. Only the major steps
+    // forward, while Liquid Ocelot sweeps low. Paz's specials do no damage.
+    const paz = row.uid === 'archive__paz', major = row.uid === 'core__ocelot';
+    const duel = row.uid === 'core__liquid_ocelot';
     sprite.actionMap = {
       light:'attack', heavy:'attack', low:'crouch', throw:'attack',
-      special:paz?'guard':'attack', specialDown:paz?'crouch':'attack',
-      specialForward:paz?'walk':'attack', specialBack:'walk',
+      special:paz?'guard':'attack', specialDown:paz||duel?'crouch':'attack',
+      specialForward:paz||major?'walk':'attack', specialBack:major||duel?'guard':'walk',
       super:paz?'guard':'attack', utility:'guard'
     };
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
@@ -135,7 +158,7 @@
       sprite.oppositeActions = idle(left);
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
-    addTerrainActions(sprite,row,choice);
+    addActionSheet(sprite,row,choice);
     if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
     if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';

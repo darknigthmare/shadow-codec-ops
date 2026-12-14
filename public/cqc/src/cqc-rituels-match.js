@@ -10,7 +10,31 @@
   const directions=new WeakMap(), cards=new WeakMap();
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 
-  function nativeSheet(entry,face){
+  // P39–43 extend these supplied incarnations. Only the selected, published
+  // wardrobe record may authorize its own drawings, in either direction.
+  const extended=new Set(['archive__captain','core__mantis','core__raiden','core__raiden_mgs2',
+    'core__sam','core__snake','core__snake_pw','core__solid','core__sundowner','core__venom']);
+  function wardrobePins(uid,costume){
+    if(!extended.has(uid)||!costume||costume==='original')return null;
+    const option=root.CQC_NATIVE_WARDROBE_INDEX?.entries?.find(e=>e.uid===uid&&e.id===costume);
+    if(option?.review?.status!=='approved'||option.provenance?.sourceUID!==uid||
+       option.provenance?.sourceSpriteUID!==uid||!option.provenance?.canonicalAppearanceAttested)return null;
+    const path=option.metadata?.path;
+    if(!/^assets\/combat-costumes-pass(?:39|4[0-3])\//.test(path))return null;
+    const prefix=path.slice(0,path.lastIndexOf('/')+1);
+    if(!prefix.endsWith('/'+uid+'/'+costume+'/'))return null;
+    return new Map(option.assets.filter(a=>a.file.startsWith(prefix)&&/^[a-f0-9]{64}$/.test(a.sha256))
+      .map(a=>[a.file,a.sha256]));
+  }
+
+  // The P17 outfits have no impact or prone art. Their last stand is
+  // deliberately a retreat: brace or brake, then take a knee. Only Snake's
+  // utility is not a recovery on the ground, so his low pose holds instead.
+  const retreats=new Map([
+    ['core__jungle_evil','g'],['core__ninja_mg2','g'],['core__snake','g'],
+    ['core__redblaster_mg2','w'],['core__runner_mg2','w'],['core__viper','w']
+  ]);
+  function nativeSheet(entry,face,costume){
     const actions=face===entry.facing?entry.actions:entry.oppositeActions || (entry.mirror && entry.actions);
     const idle=actions?.idle?.frames[0];
     if(!idle)return null;
@@ -19,15 +43,30 @@
       (entry.costumeConcept?.originalDesign===true && entry.costumeConcept.sourceUID===entry.uid);
     if(!terrain && entry.review?.status!=='approved')return null;
     const clips={};
-    const permitted=frame=>terrain || original || (sheets.test(frame.file) && !later.test(frame.file));
-    for(const key of ['idle','guard','crouch','hit','ko']){
+    const pins=wardrobePins(entry.uid,costume);
+    const permitted=pins?frame=>pins.has(frame.file)&&pins.get(frame.file)===frame.sha256:
+      frame=>terrain || original || (sheets.test(frame.file) && !later.test(frame.file));
+    const retreat=costume==='nextgen'&&retreats.get(entry.uid)&&!actions.hit&&!actions.ko&&
+      idle.file.startsWith('assets/combat-costumes-pass17/'+entry.uid+'/');
+    const required=retreat?['idle','guard','crouch','walk']:['idle','guard','crouch','hit','ko'];
+    for(const key of required){
       const clip=actions[key];
       if(!clip?.frames?.length || !clip.frames.every(permitted))return null;
       clips[key]=clip;
     }
     // A duplicated neutral tile (or a pose-only archive) is not a gesture.
     const distinct=frame=>frame.file!==idle.file || frame.rect.some((n,i)=>n!==idle.rect[i]);
-    if(!clips.crouch.frames.some(distinct) || !clips.ko.frames.some(distinct))return null;
+    if(!clips.crouch.frames.some(distinct))return null;
+    if(retreat){
+      const choice=buildChoices(entry,actions,permitted,clips);
+      const stop=choice[retreats.get(entry.uid)];
+      if(!stop||!choice.c||(entry.uid!=='core__snake'&&choice.u?.action!=='recover'))return null;
+      choice.h=stop.action==='walk'?{...stop,brake:true}:stop;
+      choice.k=entry.uid==='core__snake'?choice.c:choice.u;
+      clips.choices=choice;
+      return clips;
+    }
+    if(!clips.ko.frames.some(distinct))return null;
     // D-Dog holds the same tile for idle and guard when facing left.
     clips.lowStance=!clips.guard.frames.some(distinct);
     // Venom and one side of Venus share the impact and downed drawing.
@@ -38,12 +77,13 @@
     return clips;
   }
   function sheet(fighter,face){
-    if(!fighter || (face!==1 && face!==-1) || root.CQC_PASS18_MACHINES?.hasComposite(fighter))return null;
+    if(!fighter || (face!==1 && face!==-1) ||
+       (fighter.uid!=='core__cunningham' && root.CQC_PASS18_MACHINES?.hasComposite(fighter)))return null;
     const entry=root.CQC_COMBAT_SPRITES?.getEntry(fighter.uid,fighter);
     if(!entry || entry.uid!==fighter.uid)return null;
     if(!directions.has(entry))directions.set(entry,new Map());
     const cache=directions.get(entry);
-    if(!cache.has(face))cache.set(face,nativeSheet(entry,face));
+    if(!cache.has(face))cache.set(face,nativeSheet(entry,face,fighter.costume));
     return cache.get(face);
   }
 
@@ -121,11 +161,69 @@
     const elapsed=Math.min(end-start-1,age-start);
     // Keep a walking cycle at its native rate. For a short single gesture
     // show the full authored range before handing off to the next pose.
-    const index=stop?(action==='idle'?0:last):clip.loop?
+    const index=selected.brake?Math.min(1,last):stop?(action==='idle'?0:last):clip.loop?
       Math.floor(elapsed*clip.fps/60)%(last+1):
       Math.min(last,Math.floor(elapsed*Math.max(clip.fps/60,(last+1)/(end-start))));
     return {...selected.pose,time:0,motion:false,frame:0,actionTime:clip.fps?(index+.25)/clip.fps:0};
   }
+  // Use the articulated bridge, including its paired cameras, textures and
+  // support points. Each score modulates a continuous clock. A hold slows the
+  // mechanism instead of rewinding its limbs at every change of instruction.
+  const rigs=new Map([
+    ['archive__dwalker',.92],['archive__walker_gear',1.12],['archive__virgil_at9',.75],
+    ['completion__mk2_mgs4',1.28],['completion__mk3_mgs4',1.06],
+    ['completion__dwarf_gekko_mgs4',1.36],['completion__gekko_mgs4',.82],
+    ['pass19__dwarf_gekko_humanoid_mgr',1.08],['pass19__dwarf_gekko_trenchcoat_mgs4',.84],
+    ['pass19__gekko_mgr',1.12],['pass19__gekko_missile_mgs4',.94],
+    ['pass19__gekko_suicide_mgs4',1.18],['pass19__hammerhead_mgr',1],
+    ['core__khamsin',.76],['core__cunningham',.88],
+    ['npc53__arthropod_pod_pw',.74],['npc53__avian_pod_pw',1.15],
+    ['npc53__mammal_pod_pw',.83],['npc53__reptile_pod_pw',1.04],
+    ['npc53__al_ai_mgs4',1.16],['npc53__gw_ai_mgs4',.86],['npc53__jd_ai_mgs4',.98],
+    ['npc53__tj_ai_mgs4',1.24],['npc53__tr_ai_mgs4',.72]
+  ]);
+  const tempo={i:.65,g:.4,w:1.35,c:.75,u:1.55,a:1.15,h:.9,k:1};
+  // Each beat settles smoothly into the next one. Electronic projections
+  // use this signal for their light, pods for their lids, walkers for flexion.
+  const pressure={i:.12,g:.38,w:.57,c:.93,u:.78,a:.68,h:1,k:0};
+  function machinePose(f,face,type,age,reduced=false){
+    if(!rigs.has(f?.uid)||(face!==1&&face!==-1)||!root.CQC_PASS18_MACHINES?.hasComposite(f))return null;
+    if(f.costume && f.costume!=='original' && !(f.costume==='retro-msx'&&
+        ['completion__mk2_mgs4','completion__dwarf_gekko_mgs4'].includes(f.uid)))return null;
+    const current=beatAt(f,type,age);
+    if(!current)return null;
+    const track=beats(f,type),beat=reduced?track.at(-1):current;
+    const t=reduced?durations[type]-1:Math.min(age,durations[type]-1);
+    let tick=0;
+    for(const b of track){
+      if(t<=b.start)break;
+      tick+=Math.min(t-b.start,b.end-b.start)*tempo[b.code];
+    }
+    const phaseProgress=(t-beat.start)/Math.max(1,beat.end-beat.start-1);
+    const frame=tick*rigs.get(f.uid);
+    const code=beat.code;
+    // Keep both parts of the pilot together. His own sprite time remains
+    // independent of the platform's continuous hover time.
+    let instruction;
+    if(f.uid==='core__cunningham'){
+      instruction=pose(f,face,type,age,reduced);
+      if(!instruction)return null;
+    }else if(code==='u')instruction={action:'deploy'};
+    else instruction=flags[code];
+    const index=track.indexOf(beat),from=index?pressure[track[index-1].code]:0;
+    const ease=phaseProgress*phaseProgress*(3-2*phaseProgress);
+    const cueLevel=reduced?0:from+(pressure[code]-from)*ease;
+    return {...instruction,frame,time:frame/60,phaseProgress,defeated:code==='k',reducedMotion:reduced,
+      cueLevel,stepSide:track.slice(0,index).filter(b=>b.code==='w').length%2};
+  }
+  function drawMachineFitted(c,f,box,face,frame){
+    const machines=root.CQC_PASS18_MACHINES;
+    if(!machines?.ready(f,{face}))return false;
+    // Original fitted rendering receives an ID. The retro adapter resolves
+    // the entire fighter so each part retains its selected texture.
+    return machines.drawFitted(c,f.costume==='retro-msx'?f:f.uid,box,face,frame);
+  }
+
   function accent(c,f,face,type,age,x,y,height,reduced){
     if(reduced)return;
     const beat=beatAt(f,type,age);
@@ -134,11 +232,18 @@
       (age-beat.start)/(beat.end-beat.start),x,y,height,face);
   }
   function drawActor(c,actor,x,y,scale,type,age,reduced=false){
-    const f=actor.f,face=actor.face,frame=pose(f,face,type,age,reduced);
+    const f=actor.f,face=actor.face,assembly=machinePose(f,face,type,age,reduced);
+    const frame=assembly||pose(f,face,type,age,reduced);
     const height=root.CQC_COMBAT_SPRITES?.getEntry(f.uid,f)?.displayHeight||200;
     accent(c,f,face,type,age,x,y,scale*height,reduced);
     if(!frame)return false;
     frame.entityKey='rituel-'+(actor.actorId??actor.slot);
+    if(assembly){
+      const machines=root.CQC_PASS18_MACHINES;
+      if(!machines.ready(f,{face}))return false;
+      frame.machineMotion=machines.motionContext(actor,1.12);
+      return machines.drawPlayable(c,f,x,y,face,scale,frame);
+    }
     return root.CQC_COMBAT_SPRITES.draw(c,f,x,y,face,scale,frame);
   }
   function stageCue(s,p){
@@ -157,7 +262,7 @@
     accent(c,f,face,'final',age,x,y,height*1.23,false);
     if(t>=.24&&t<.80 || current.moveSlot || current.attackPhase ||
        /^(grapple|crosscut|volley|shot|trigger|arc|barrage|chain|pounce|fracture|confirm|crush|takedown)$/.test(phase))return current;
-    return pose(f,face,'final',age)||current;
+    return machinePose(f,face,'final',age)||pose(f,face,'final',age)||current;
   }
   function actor(c,s,p,x,y,zoom,toY,reduced){
     const cue=stageCue(s,p);
@@ -218,7 +323,12 @@
     for(const p of actors){
       const face=p.slot?-1:1;
       const type=s.winner<0?'nul':s.winner===p.slot?'resultat':p.life<=0?'auSol':'repos';
-      const frame=pose(p.f,face,type,age,reduced);
+      const assembly=machinePose(p.f,face,type,age,reduced);
+      if(assembly&&root.CQC_PASS18_MACHINES.ready(p.f,{face})){
+        parts.push({p,face,frame:assembly,type,articulated:true});
+        continue;
+      }
+      const frame=assembly?null:pose(p.f,face,type,age,reduced);
       if(!frame){
         // Keep a machine or an unsupported outfit in its own channel. A
         // signed transmission never substitutes a different body or skin.
@@ -237,7 +347,7 @@
     c.fillStyle=glow;c.fillRect(0,0,w,h);
     const span=w/parts.length;
     let shown=false;
-    for(const [i,{p,face,frame,type}] of parts.entries()){
+    for(const [i,{p,face,frame,type,articulated}] of parts.entries()){
       const x=span*i,win=p.slot===s.winner;
       c.save();c.beginPath();c.rect(x,0,span,h);c.clip();
       c.fillStyle=win?'#dcc786':'#93b4a8';
@@ -258,12 +368,13 @@
       c.fillStyle='#01100cb3';c.beginPath();c.ellipse(x+span/2,h-26,136,11,0,0,Math.PI*2);c.fill();
       const box={x:x+10,y:4,width:span-20,height:h-18,padding:6};
       if(win)accent(c,p.f,face,type,age,x+span/2,h-26,h-42,reduced);
-      const drawn=root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,entityKey:'resultat-'+p.slot});
+      const drawn=articulated?drawMachineFitted(c,p.f,box,face,frame):
+        root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,entityKey:'resultat-'+p.slot});
       shown=drawn||shown;
       c.restore();
     }
     canvas.hidden=!shown;
   }
   root.CQC_RITUELS_MATCH=Object.freeze({eligible:(fighter,face)=>!!sheet(fighter,face),
-    tauntFrames,durations,beats,beatAt,pose,accent,drawActor,stageCue,actor,banner,result,finish});
+    tauntFrames,durations,beats,beatAt,pose,machinePose,drawMachineFitted,accent,drawActor,stageCue,actor,banner,result,finish});
 })(globalThis);

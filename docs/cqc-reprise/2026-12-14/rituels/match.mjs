@@ -69,13 +69,13 @@ try{
   console.log('Versus',JSON.stringify(first));
   assert.equal(first.total,381);
   assert.deepEqual(first.issues.slice(0,5),[]);
-  assert.equal(first.both,353);
-  assert.equal(first.machines,25);
+  assert.equal(first.both,354);
+  assert.equal(first.machines,24);
 
   const transmission=await page.evaluate(()=>{
     const roster=window.__CQC055Versus.fighters;
     const a={slot:0,f:roster.find(f=>f.uid==='archive__xof_hospital_1984'),life:1};
-    const b={slot:1,f:roster.find(f=>CQC_PASS18_MACHINES.hasComposite(f)),life:0};
+    const b={slot:1,f:roster.find(f=>f.uid==='pass19__fenrir_mgr'),life:0};
     const card=document.createElement('canvas');card.width=960;card.height=290;
     const ctx=card.getContext('2d'),printed=[],text=ctx.fillText.bind(ctx);
     ctx.fillText=(line,...args)=>{printed.push(line);text(line,...args)};
@@ -197,7 +197,7 @@ try{
   console.log('Parallaxe',JSON.stringify(extra).slice(0,800));
   assert.equal(extra.total,382);assert.deepEqual(extra.issues.slice(0,5),[]);
   assert.deepEqual(errors,[]);
-  assert.equal(extra.both,354);
+  assert.equal(extra.both,355);
   console.log({terrainDraws,errors});
 } finally {
   await browser?.close();

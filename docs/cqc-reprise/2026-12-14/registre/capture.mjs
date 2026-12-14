@@ -5,7 +5,19 @@ import path from 'node:path';
 import { chromium, server } from '../../2026-12-12/scale/archive/local-browser.mjs';
 
 const [cache,mode]=process.argv.slice(2);
-assert.ok(['direct','differe','archives'].includes(mode));
+assert.ok(['direct','differe','archives','pieces'].includes(mode));
+const composites=[];
+if(mode==='pieces'){
+  // Include options that switch their rendering path after deferred loading.
+  for(const group of ['direct','differe','archives']){
+    const data=await readFile(path.join(cache,group+'.json'));
+    const stop=data.indexOf(',"frames":[');
+    assert.ok(stop>0);
+    const {rows}=JSON.parse(data.toString('utf8',0,stop)+'}');
+    for(const row of rows)if(row.composite)composites.push([row.uid,row.id]);
+  }
+  assert.ok(composites.length);
+}
 const remote='https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/';
 const pins=JSON.parse(await readFile(new URL('../../2026-12-12/field/archive/sources.json',import.meta.url)));
 const files=new Map(pins.filter(([engine])=>engine==='versus').map(([,,,url,sha])=>[remote+url,sha]));
@@ -26,10 +38,10 @@ try{
       headers:{'Access-Control-Allow-Origin':'*'},
       contentType:url.endsWith('.png')?'image/png':'application/json'});
   });
-  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:90000});
+  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:240000});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
-    window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:90000});
-  const result=await page.evaluate(async mode=>{
+    window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:240000});
+  const result=await page.evaluate(async ({mode,composites})=>{
     const fighters=window.__CQC055Versus.fighters,choices=CQC_COSTUMES_PASS17;
     const ui=CQC_NATIVE_WARDROBE_UI.createSource(),lib=CQC_NATIVE_WARDROBE,S=CQC_COMBAT_SPRITES;
     const machine=CQC_PASS18_MACHINES,ritual=CQC_RITUELS_MATCH;
@@ -37,6 +49,21 @@ try{
     const cues=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
     const durations=Object.fromEntries([...cues,'repos','auSol'].map(k=>[k,ritual.durations[k]]));
     if(Object.values(durations).some(n=>!Number.isInteger(n)||n<1))throw Error('Durées absentes');
+    function samples(fighter,face){
+      const counts={};
+      for(const [event,duration] of Object.entries(durations)){
+        let ticks=0;
+        for(let age=0;age<duration;age++){
+          const instruction=ritual.machinePose(fighter,face,event,age,false);
+          if(instruction===null)continue;
+          if(!instruction || typeof instruction!=='object' || !Object.keys(instruction).length)
+            throw Error('Instruction machine illisible '+fighter.uid+' '+event+' '+age);
+          ticks++;
+        }
+        counts[event]=ticks;
+      }
+      return counts;
+    }
     const scores=Object.fromEntries(fighters.map(f=>[f.uid,{
       sheet:globalThis.CQC_GESTES[f.uid],
       steps:cues.map(k=>ritual.beats(f,k).map(({start,end,code})=>[start,end,code]))
@@ -109,7 +136,8 @@ try{
         if((actor.costume||'original')!==id||actor.uid!==uid)throw Error('Contrôle incohérent '+uid+' '+id);
         const type=lib.known(uid,id)?'differe':CQC_ZOMBIE_ARCHIVE.optionFor(uid,id)?'archives':'direct';
         all.push([uid,id,type]);
-        if(mode===type)pending.push({actor,o,type});
+        if(mode===type || (mode==='pieces' && composites.some(([u,i])=>u===uid && i===id)))
+          pending.push({actor,o,type});
       }
     }
     for(const {actor:f,o,type} of pending){
@@ -119,6 +147,13 @@ try{
         if(type==='differe')await lib.ensure(uid,id,{publish:true});
         const entry=S.getEntry(uid,{costume:id});
         record.composite=machine.hasComposite(f);
+        if(mode==='pieces'){
+          if(!record.composite || !await machine.whenReadyComposite(uid))
+            throw Error('Assemblage indisponible');
+          record.signals=[1,-1].map(face=>samples(f,face));
+          rows.push(record);
+          continue;
+        }
         if(entry){
           if(entry.uid!==uid)throw Error('Incorrect UID');
           record.archive=entry.review?.status==='archive';
@@ -136,7 +171,7 @@ try{
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+rows.length+'/'+pending.length+' erreurs '+errors.length);
     }
     return JSON.stringify({all,rows,scores,durations,frames,errors});
-  },mode);
+  },{mode,composites});
   const data=JSON.parse(result);
   assert.deepEqual(errors,[]);
   const target=path.join(cache,mode+'.json');
@@ -144,6 +179,7 @@ try{
   await rename(target+'.tmp',target);
   console.log(mode,data.rows.length,'options',data.frames.length,'cellules',data.errors.slice(0,8));
   assert.equal(data.errors.length,0);
+  if(mode==='pieces')assert.equal(data.rows.length,composites.length);
 }finally{
   await browser?.close();
   server.close();

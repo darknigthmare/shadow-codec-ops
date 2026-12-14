@@ -26,7 +26,7 @@ const sources = [
   'src/cqc-pass17-costumes.js', 'src/cqc-pass17-core-costumes.js',
   'src/cqc-complement-pages.js', 'src/cqc-xof-1984.js', 'src/cqc-restauration-pages.js',
   'src/cqc-portraits-pages.js', 'src/cqc-dossiers-pages.js', 'src/cqc-collection-pages.js',
-  ...(batch==='terrain'?['src/cqc-terrain-pages.js']:[]),
+  ...(batch==='terrain'?['src/cqc-terrain-pages.js', 'src/cqc-releve-actions.js']:[]),
   'src/cqc-dossier-search.js', 'src/cqc-dossier-search.css',
   'src/cqc-pass18-machine-bridge.js', 'src/cqc-pass40-fenrir-native-v1.js',
   'src/cqc-pass19-native-wardrobe-ui.js', 'src/cqc-sprite-renderer.js',

@@ -1,0 +1,4527 @@
+{
+  "source": {
+    "archiveRoot": "CQC_Versus_Legacy_Pass38/public/cqc/",
+    "indexSHA256": "13e036a412fb2cc0a9ee9f140e7366798125bcbb88d15598f810d8c6d728cdeb",
+    "scope": "Les 100 apparences de 531993f6 qui ont plusieurs dessins ou des pièces et aucune séquence de poses. Les chemins sont relatifs à public/cqc.",
+    "method": "Routage du Versus réel dans Chromium. Contrôle du chemin, de la longueur et du CRC32 face au répertoire central de P38. SHA-256 calculé séparément sur les fichiers locaux. Références des fiches et des index intégrés, sans téléchargement externe."
+  },
+  "summary": {
+    "p38-machine": 23,
+    "same-uid-later-outfit": 65,
+    "p38-nextgen-no-hit-ko": 6,
+    "p38-body-and-platform": 1,
+    "p38-variant-parts": 2,
+    "later-machine-exclude": 1,
+    "mixed-r00-exclude": 1,
+    "later-raptor-exclude": 1
+  },
+  "notes": {
+    "same-uid-later-outfit": "Les feuilles de base du même UID sont fournies. Le costume lui-même est postérieur et documenté par son index et ses références propres. Ne pas confondre les deux provenances.",
+    "p38-nextgen-no-hit-ko": "Les deux directions P17 sont fournies. Les groupes hit et ko sont absents, ne pas emprunter les poses à la tenue originale.",
+    "p38-body-and-platform": "Cunningham requiert le corps P16 et la plateforme P18 ensemble. Utiliser CQC_PASS18_MACHINES.drawPlayable ou drawFitted qui appelle drawCunningham, puis le rendu du corps. Un rendu sprite seul omet la plateforme.",
+    "p38-variant-parts": "Les deux variantes rétro ont leurs propres pièces P21 dans le dossier retro-parts. Le manifeste assemblé actuel est v2, celui de P38 v1. Les identifiants de machines de base ne désignent pas les PNG rétro.",
+    "mixed-r00-exclude": "P38 fournit la tenue R-00 via core__raiden (pass31), pas toutes les poses du combattant pass40__raiden_r00. Les groupes indiqués ont été relevés dans cqc-pass40-r00-sprite-catalog.js, deux orientations.",
+    "later-raptor-exclude": "Les deux planches du Raptor sont postérieures à P38, version P39.",
+    "later-machine-exclude": "Le châssis Fenrir actif est propre à P40. Les pièces des autres quadrupèdes ne sont pas ses sources.",
+    "rigFacings": "rigs contient les identifiants de source gauche puis droite renvoyés par physical. Un seul identifiant accessoire pour Cunningham. Une valeur répétée correspond à une source commune."
+  },
+  "byUid": {
+    "core__snake_pw": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites/core__snake_pw/a-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/b-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/c-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/a-left-v1.png",
+        "assets/combat-sprites/core__snake_pw/b-left-v1.png",
+        "assets/combat-sprites/core__snake_pw/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__snake_pw/a-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/b-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/c-right-v1.png",
+        "assets/combat-sprites/core__snake_pw/a-left-v1.png",
+        "assets/combat-sprites/core__snake_pw/b-left-v1.png",
+        "assets/combat-sprites/core__snake_pw/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__viper": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites/core__viper/a-right-v1.png",
+        "assets/combat-sprites/core__viper/b-right-v1.png",
+        "assets/combat-sprites/core__viper/c-right-v1.png",
+        "assets/combat-sprites/core__viper/a-left-v1.png",
+        "assets/combat-sprites/core__viper/b-left-v1.png",
+        "assets/combat-sprites/core__viper/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__viper/a-right-v1.png",
+        "assets/combat-sprites/core__viper/b-right-v1.png",
+        "assets/combat-sprites/core__viper/c-right-v1.png",
+        "assets/combat-sprites/core__viper/a-left-v1.png",
+        "assets/combat-sprites/core__viper/b-left-v1.png",
+        "assets/combat-sprites/core__viper/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__ninja_mg2": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites/core__ninja_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__ninja_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__ninja_mg2/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "archive__captain": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites-pass18/archive__captain/right-v1.png",
+        "assets/combat-sprites-pass18/archive__captain/left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass18/archive__captain/right-v1.png",
+        "assets/combat-sprites-pass18/archive__captain/left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__cunningham": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites-pass16/core__cunningham/right-v1.png",
+        "assets/combat-sprites-pass16/core__cunningham/left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass16/core__cunningham/right-v1.png",
+        "assets/combat-sprites-pass16/core__cunningham/left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__sam": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites-pass18/core__sam/right-v1.png",
+        "assets/combat-sprites-pass18/core__sam/left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass18/core__sam/right-v1.png",
+        "assets/combat-sprites-pass18/core__sam/left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__jungle_evil": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites/core__jungle_evil/a-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/b-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/c-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/a-left-v1.png",
+        "assets/combat-sprites/core__jungle_evil/b-left-v1.png",
+        "assets/combat-sprites/core__jungle_evil/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__jungle_evil/a-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/b-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/c-right-v1.png",
+        "assets/combat-sprites/core__jungle_evil/a-left-v1.png",
+        "assets/combat-sprites/core__jungle_evil/b-left-v1.png",
+        "assets/combat-sprites/core__jungle_evil/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__snake": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites/core__snake/a-right-v1.png",
+        "assets/combat-sprites/core__snake/b-right-v1.png",
+        "assets/combat-sprites/core__snake/c-right-v1.png",
+        "assets/combat-sprites/core__snake/a-left-v1.png",
+        "assets/combat-sprites/core__snake/b-left-v1.png",
+        "assets/combat-sprites/core__snake/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__snake/a-right-v1.png",
+        "assets/combat-sprites/core__snake/b-right-v1.png",
+        "assets/combat-sprites/core__snake/c-right-v1.png",
+        "assets/combat-sprites/core__snake/a-left-v1.png",
+        "assets/combat-sprites/core__snake/b-left-v1.png",
+        "assets/combat-sprites/core__snake/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__mantis": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites/core__mantis/a-right-v1.png",
+        "assets/combat-sprites/core__mantis/b-right-v1.png",
+        "assets/combat-sprites/core__mantis/c-right-v1.png",
+        "assets/combat-sprites/core__mantis/a-left-v1.png",
+        "assets/combat-sprites/core__mantis/b-left-v1.png",
+        "assets/combat-sprites/core__mantis/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__mantis/a-right-v1.png",
+        "assets/combat-sprites/core__mantis/b-right-v1.png",
+        "assets/combat-sprites/core__mantis/c-right-v1.png",
+        "assets/combat-sprites/core__mantis/a-left-v1.png",
+        "assets/combat-sprites/core__mantis/b-left-v1.png",
+        "assets/combat-sprites/core__mantis/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__raiden": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites-pass18/core__raiden/right-v1.png",
+        "assets/combat-sprites-pass18/core__raiden/left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass18/core__raiden/right-v1.png",
+        "assets/combat-sprites-pass18/core__raiden/left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "pass40__raiden_r00": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites-pass40/raiden-r00/right-locomotion-v1.png",
+        "assets/combat-sprites-pass31/raiden-r00/right-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/right-supplement-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-held-katana-complete-v1.png",
+        "assets/combat-sprites-pass31/raiden-r00/left-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-walkb-locomotion-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-supplement-v1.png"
+      ],
+      "p38BaseVerified": false,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass31/raiden-r00/right-v1.png",
+        "assets/combat-sprites-pass31/raiden-r00/left-v1.png"
+      ],
+      "otherBaseFiles": [
+        "assets/combat-sprites-pass40/raiden-r00/right-locomotion-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/right-supplement-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-held-katana-complete-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-walkb-locomotion-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-supplement-v1.png"
+      ]
+    },
+    "core__raiden_mgs2": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites/core__raiden_mgs2/a-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/b-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/c-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/a-left-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/b-left-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__raiden_mgs2/a-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/b-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/c-right-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/a-left-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/b-left-v1.png",
+        "assets/combat-sprites/core__raiden_mgs2/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "pass19__raptor_mgr": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/right-v1.png",
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/left-v1.png"
+      ],
+      "p38BaseVerified": false,
+      "p38BaseFiles": [],
+      "otherBaseFiles": [
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/right-v1.png",
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/left-v1.png"
+      ]
+    },
+    "core__redblaster_mg2": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites/core__redblaster_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__redblaster_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__redblaster_mg2/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__runner_mg2": {
+      "origin": "original-game-capture",
+      "body": [
+        "assets/combat-sprites/core__runner_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__runner_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__runner_mg2/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__runner_mg2/a-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/b-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/c-right-v1.png",
+        "assets/combat-sprites/core__runner_mg2/a-left-v1.png",
+        "assets/combat-sprites/core__runner_mg2/b-left-v1.png",
+        "assets/combat-sprites/core__runner_mg2/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__solid": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites/core__solid/a-right-v1.png",
+        "assets/combat-sprites/core__solid/b-right-v1.png",
+        "assets/combat-sprites/core__solid/c-right-v1.png",
+        "assets/combat-sprites/core__solid/a-left-v1.png",
+        "assets/combat-sprites/core__solid/b-left-v1.png",
+        "assets/combat-sprites/core__solid/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__solid/a-right-v1.png",
+        "assets/combat-sprites/core__solid/b-right-v1.png",
+        "assets/combat-sprites/core__solid/c-right-v1.png",
+        "assets/combat-sprites/core__solid/a-left-v1.png",
+        "assets/combat-sprites/core__solid/b-left-v1.png",
+        "assets/combat-sprites/core__solid/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__sundowner": {
+      "origin": "official-art-reference",
+      "body": [
+        "assets/combat-sprites-pass18/core__sundowner/right-v1.png",
+        "assets/combat-sprites-pass18/core__sundowner/left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites-pass18/core__sundowner/right-v1.png",
+        "assets/combat-sprites-pass18/core__sundowner/left-v1.png"
+      ],
+      "otherBaseFiles": []
+    },
+    "core__venom": {
+      "origin": "official-game-reference",
+      "body": [
+        "assets/combat-sprites/core__venom/a-right-v1.png",
+        "assets/combat-sprites/core__venom/b-right-v1.png",
+        "assets/combat-sprites/core__venom/c-right-v1.png",
+        "assets/combat-sprites/core__venom/a-left-v1.png",
+        "assets/combat-sprites/core__venom/b-left-v1.png",
+        "assets/combat-sprites/core__venom/c-left-v1.png"
+      ],
+      "p38BaseVerified": true,
+      "p38BaseFiles": [
+        "assets/combat-sprites/core__venom/a-right-v1.png",
+        "assets/combat-sprites/core__venom/b-right-v1.png",
+        "assets/combat-sprites/core__venom/c-right-v1.png",
+        "assets/combat-sprites/core__venom/a-left-v1.png",
+        "assets/combat-sprites/core__venom/b-left-v1.png",
+        "assets/combat-sprites/core__venom/c-left-v1.png"
+      ],
+      "otherBaseFiles": []
+    }
+  },
+  "rigFiles": {
+    "patriot_al_authored_vr": [
+      "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+    ],
+    "arthropod_pod_pw2010": [
+      "assets/machine-parts-pass16/cocoon_pw_psp2010/parts-v1.png"
+    ],
+    "avian_pod_pw2010": [
+      "assets/machine-parts-pass16/chrysalis_pw_psp2010/parts-v1.png"
+    ],
+    "cunningham_hover_platform_mpo2006": [
+      "assets/machines-pass18/cunningham-hover-platform-parts-v1.png"
+    ],
+    "dwalker_mgsv2015": [
+      "assets/machines-pass18/dwalker-mgsv-parts-v1.png"
+    ],
+    "dwalker_mgsv_right": [
+      "assets/machines-pass18/dwalker-mgsv-right-parts-v1.png"
+    ],
+    "pass19__dwarf_gekko_humanoid_mgr": [
+      "assets/machines-pass19/double-tripod-mgr-left-parts-v1.png"
+    ],
+    "pass19__dwarf_gekko_humanoid_mgr_right": [
+      "assets/machines-pass19/double-tripod-mgr-right-parts-v1.png"
+    ],
+    "dwarf_gekko_mgs4_ps3_2008": [
+      "assets/machines-pass18/dwarf-gekko-mgs4-parts-v1.png"
+    ],
+    "pass19__gekko_mgr": [
+      "assets/machines-pass19/gekko-mgr-left-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png"
+    ],
+    "pass19__gekko_mgr_right": [
+      "assets/machines-pass19/gekko-mgr-right-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png"
+    ],
+    "pass19__gekko_missile_mgs4": [
+      "assets/machines-pass19/gekko-missile-mgs4-left-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png"
+    ],
+    "pass19__gekko_missile_mgs4_right": [
+      "assets/machines-pass19/gekko-missile-mgs4-right-detached-hull-v2.png",
+      "assets/machines-pass19/gekko-missile-mgs4-right-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png"
+    ],
+    "gekko_mgs4_ps3_2008": [
+      "assets/machines-pass18/gekko-mgs4-parts-v1.png"
+    ],
+    "gekko_mgs4_right": [
+      "assets/machines-pass18/gekko-mgs4-right-parts-reject-v1.png",
+      "assets/machines-pass18/gekko-mgs4-right-parts-reject-v2.png"
+    ],
+    "pass19__gekko_suicide_mgs4": [
+      "assets/machines-pass19/gekko-suicide-mgs4-left-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png"
+    ],
+    "pass19__gekko_suicide_mgs4_right": [
+      "assets/machines-pass19/gekko-suicide-mgs4-right-parts-v1.png",
+      "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png"
+    ],
+    "patriot_gw_authored_vr": [
+      "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+    ],
+    "pass19__hammerhead_mgr": [
+      "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-left-parts-v2.png"
+    ],
+    "pass19__hammerhead_mgr_right": [
+      "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-right-parts-v1.png"
+    ],
+    "patriot_jd_authored_vr": [
+      "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+    ],
+    "khamsin_mgr2013_left": [
+      "assets/machines-pass18/khamsin-mgr-left-parts-v1.png"
+    ],
+    "khamsin_mgr2013_right": [
+      "assets/machines-pass18/khamsin-mgr-right-parts-v1.png",
+      "assets/machines-pass18/khamsin-mgr-right-feet-v2.png"
+    ],
+    "mammal_pod_pw2010": [
+      "assets/machine-parts-pass16/peacewalker_pw_psp2010/parts-v1.png"
+    ],
+    "mk2_mgs4_ps3_2008": [
+      "assets/machines-pass18/mk2-mgs4-parts-v1.png"
+    ],
+    "mk2_mgs4_right": [
+      "assets/machines-pass18/mk2-mgs4-right-parts-v1.png"
+    ],
+    "mk3_mgs4_ps3_2008": [
+      "assets/machines-pass18/mk3-mgs4-parts-v1.png"
+    ],
+    "mk3_mgs4_right": [
+      "assets/machines-pass18/mk3-mgs4-right-parts-v2.png"
+    ],
+    "reptile_pod_pw2010": [
+      "assets/machine-parts-pass16/pupa_pw_psp2010/parts-v2.png"
+    ],
+    "patriot_tj_authored_vr": [
+      "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+    ],
+    "patriot_tr_authored_vr": [
+      "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+    ],
+    "pass19__dwarf_gekko_trenchcoat_mgs4": [
+      "assets/machines-pass19/trenchcoat-mgs4-left-parts-v2.png",
+      "assets/machines-pass19/trenchcoat-garment-capped-shoulders-v3.png"
+    ],
+    "pass19__dwarf_gekko_trenchcoat_mgs4_right": [
+      "assets/machines-pass19/trenchcoat-mgs4-right-parts-v1.png"
+    ],
+    "virgil_at9_survive2018": [
+      "assets/machines-pass18/virgil-survive-parts-v1.png"
+    ],
+    "walker_gear_mgsv2015": [
+      "assets/machines-pass18/walker-gear-mgsv-parts-v1.png"
+    ],
+    "walker_gear_mgsv_right": [
+      "assets/machines-pass18/walker-gear-mgsv-right-parts-v1.png"
+    ]
+  },
+  "files": {
+    "assets/combat-sprites/core__snake_pw/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2117390,
+      "crc32": "fd20208e",
+      "sha256": "f6015028d458990c975c9a93a264dc45a775694b87f24b599d7fcf6ae0687ca1",
+      "zipOffset": 1909288185,
+      "zipBytes": 2117390,
+      "zipCRC32": "fd20208e",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake_pw/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2291645,
+      "crc32": "6ac840c5",
+      "sha256": "5662f0a3ba94e4c3621079bc48f9019985573647f8d4080b35a95416cf791e5a",
+      "zipOffset": 1913667703,
+      "zipBytes": 2291645,
+      "zipCRC32": "6ac840c5",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake_pw/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2304909,
+      "crc32": "63192409",
+      "sha256": "acf6c0e862fef38433b9622522f13cd51044e9163c36d2cb33b38f987345c932",
+      "zipOffset": 1918295140,
+      "zipBytes": 2304909,
+      "zipCRC32": "63192409",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake_pw/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2145902,
+      "crc32": "36b94dea",
+      "sha256": "6d6a66cd1daf83a1fc563e22fa9a0f664ad619a7124bfa26f432606a997a88f1",
+      "zipOffset": 1907154917,
+      "zipBytes": 2145902,
+      "zipCRC32": "36b94dea",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake_pw/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2286462,
+      "crc32": "960c8059",
+      "sha256": "b5fac2235fc08ef26fc58f9c17bec44a30f066544334748c68933bc847d1c794",
+      "zipOffset": 1911393838,
+      "zipBytes": 2286462,
+      "zipCRC32": "960c8059",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake_pw/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2360099,
+      "crc32": "4904de9a",
+      "sha256": "7ca6449490fabe2a7052cd9b34266fddab3dc0136e2289678b7d2fc2b66cb53a",
+      "zipOffset": 1915947643,
+      "zipBytes": 2360099,
+      "zipCRC32": "4904de9a",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1565282,
+      "crc32": "9d680c80",
+      "sha256": "3ed28a93a41a6248144f75f850a6b33878dd8131a6bdee0f4055d254da7498bf",
+      "zipOffset": 1978677523,
+      "zipBytes": 1565282,
+      "zipCRC32": "9d680c80",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1358515,
+      "crc32": "c77b9ed8",
+      "sha256": "55a9a9a16987db89c09f1a16a722bae807afc03be8fe2e87ee08b6812866f0e9",
+      "zipOffset": 1981620931,
+      "zipBytes": 1358515,
+      "zipCRC32": "c77b9ed8",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1676038,
+      "crc32": "812eefd3",
+      "sha256": "519bfd5032f08d8d572d2612170a027bb973779835af6a1ddcd77571be130c1c",
+      "zipOffset": 1984445905,
+      "zipBytes": 1676038,
+      "zipCRC32": "812eefd3",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1690675,
+      "crc32": "c19f1aec",
+      "sha256": "bb70b198c76739928d4b87be3530852b3aadf00720e2fa32f350f450e89f580f",
+      "zipOffset": 1976999446,
+      "zipBytes": 1690675,
+      "zipCRC32": "c19f1aec",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1407219,
+      "crc32": "1c66ed88",
+      "sha256": "2b4e8730ad50873592d28ab844b6a522b0b8649ab7525e374524d7645fd3bf7e",
+      "zipOffset": 1980229360,
+      "zipBytes": 1407219,
+      "zipCRC32": "1c66ed88",
+      "verified": true
+    },
+    "assets/combat-sprites/core__viper/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1497049,
+      "crc32": "b506fc76",
+      "sha256": "189a10b2891a576b72654df5fd029945453e6fad909791a21945dde85cf49e3a",
+      "zipOffset": 1982963352,
+      "zipBytes": 1497049,
+      "zipCRC32": "b506fc76",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1412277,
+      "crc32": "06af2d60",
+      "sha256": "c4a30d0a5e05401dbb3be31700c537d8dfa0b9c5fbc643ff8f7e77c291e310b7",
+      "zipOffset": 1745754652,
+      "zipBytes": 1412277,
+      "zipCRC32": "06af2d60",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1456700,
+      "crc32": "bd915f6d",
+      "sha256": "02ee5d2281c02495c58a8b98db153ca26157f5e18db3255a75e333f0892f4485",
+      "zipOffset": 1748627035,
+      "zipBytes": 1456700,
+      "zipCRC32": "bd915f6d",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1499714,
+      "crc32": "c608e23c",
+      "sha256": "a45a16fe70c977324ca79bfe43623711d5ac0e3776e9edd55f58ef4fb22a17ea",
+      "zipOffset": 1751514576,
+      "zipBytes": 1499714,
+      "zipCRC32": "c608e23c",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1437755,
+      "crc32": "18db5b94",
+      "sha256": "bc2ca67d76226d3c1d7891e7a4ca3c8e8f95ac7164bcd0b8d87622a6dc11e530",
+      "zipOffset": 1744328840,
+      "zipBytes": 1437755,
+      "zipCRC32": "18db5b94",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1484838,
+      "crc32": "16106087",
+      "sha256": "ebaf196b04a35d9acb382813c8d79923b3523e45386dd41642d5b7a294adc6fd",
+      "zipOffset": 1747154120,
+      "zipBytes": 1484838,
+      "zipCRC32": "16106087",
+      "verified": true
+    },
+    "assets/combat-sprites/core__ninja_mg2/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1455563,
+      "crc32": "7f393e45",
+      "sha256": "7bb1553543a8a6383381c11d9557b7c919be1d52c26d4c12b68da8a424e7f80a",
+      "zipOffset": 1750070941,
+      "zipBytes": 1455563,
+      "zipCRC32": "7f393e45",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/archive__captain/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1396832,
+      "crc32": "e1e50aac",
+      "sha256": "c0e8c769837f36e3b13639b13c639bb9a07c3aa5c8dd981930b13a87714b02a7",
+      "zipOffset": 706446304,
+      "zipBytes": 1396832,
+      "zipCRC32": "e1e50aac",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/archive__captain/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1333925,
+      "crc32": "1bda0a87",
+      "sha256": "f306e1766959155f8f3e90775a857dc7d4c66a2f629f971155bef4ebb319b8f6",
+      "zipOffset": 705164114,
+      "zipBytes": 1333925,
+      "zipCRC32": "1bda0a87",
+      "verified": true
+    },
+    "assets/combat-sprites-pass16/core__cunningham/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1101157,
+      "crc32": "6d7a9303",
+      "sha256": "a24d2df0cc58dc83d948221a7d98be7782fa59e1846206f6c0afcb246ef1d980",
+      "zipOffset": 657103246,
+      "zipBytes": 1101157,
+      "zipCRC32": "6d7a9303",
+      "verified": true
+    },
+    "assets/combat-sprites-pass16/core__cunningham/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1225712,
+      "crc32": "f9dcb0b3",
+      "sha256": "8ac03c3436d04b6c15a5fc54f3575d220a08e231d03564f757c9828e5e0146b7",
+      "zipOffset": 655893140,
+      "zipBytes": 1225712,
+      "zipCRC32": "f9dcb0b3",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__sam/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1542901,
+      "crc32": "54294804",
+      "sha256": "a01302debaed6f61fd893ec3df138e58b820041b02bdabc0e96bc85f841043d2",
+      "zipOffset": 1003768872,
+      "zipBytes": 1542901,
+      "zipCRC32": "54294804",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__sam/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1507208,
+      "crc32": "eed2fc56",
+      "sha256": "a6c4092160240876c2c8d1d4b329179f506cd5b8ffad75b3f8f25d2303d028d8",
+      "zipOffset": 1002332039,
+      "zipBytes": 1507208,
+      "zipCRC32": "eed2fc56",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1274363,
+      "crc32": "266e9424",
+      "sha256": "d8bc6ce064038110ffdea8a6ef7861f3ed937060950a5a945e2d118d9b3c6ba6",
+      "zipOffset": 1700395585,
+      "zipBytes": 1274363,
+      "zipCRC32": "266e9424",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1336283,
+      "crc32": "8a5e496e",
+      "sha256": "80c1d753fc1db5542fea272dcd112653aa14b981e3556eb5126cb225b2f6fa7c",
+      "zipOffset": 1702970638,
+      "zipBytes": 1336283,
+      "zipCRC32": "8a5e496e",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1370734,
+      "crc32": "5941df73",
+      "sha256": "dcaca97173815757aba70aeaab3af2da95867a59a27ff500db0ac8721937511b",
+      "zipOffset": 1705575192,
+      "zipBytes": 1370734,
+      "zipCRC32": "5941df73",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1277810,
+      "crc32": "ed7209ae",
+      "sha256": "bbd4fcd106e2953c14c4086d7ede00425acda9c1f5c73e8b8e10bbaf62dd9b1e",
+      "zipOffset": 1699129754,
+      "zipBytes": 1277810,
+      "zipCRC32": "ed7209ae",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1324644,
+      "crc32": "11c82a95",
+      "sha256": "c10fbd98c91722f05647733b85a148c443f9914b8d3907915feac30c7f6f3279",
+      "zipOffset": 1701657967,
+      "zipBytes": 1324644,
+      "zipCRC32": "11c82a95",
+      "verified": true
+    },
+    "assets/combat-sprites/core__jungle_evil/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1293952,
+      "crc32": "34cb8a9f",
+      "sha256": "8158c7b2da3409a6810d32ec5987bd88440437766c5dd55ef1465ab883d538c9",
+      "zipOffset": 1704294088,
+      "zipBytes": 1293952,
+      "zipCRC32": "34cb8a9f",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1415437,
+      "crc32": "326fab67",
+      "sha256": "7133eeefeac5d28aa53b69d5d2dc09e166e5ad60f5ba61b9881e79e7c711f28a",
+      "zipOffset": 1886655778,
+      "zipBytes": 1415437,
+      "zipCRC32": "326fab67",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1344293,
+      "crc32": "0c897702",
+      "sha256": "eaead8874a839ab3673de1fbc0d63eab90bd811267928dbf6096aea8dfbc3527",
+      "zipOffset": 1889522148,
+      "zipBytes": 1344293,
+      "zipCRC32": "0c897702",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1545665,
+      "crc32": "140615e5",
+      "sha256": "398abdf88e7bdabb8ed6b451c2558d35a3fe4feb3e82c5d12d0cabb759ea9411",
+      "zipOffset": 1892464074,
+      "zipBytes": 1545665,
+      "zipCRC32": "140615e5",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1513582,
+      "crc32": "a3bced02",
+      "sha256": "257e1a19bb505528681192ffc090dec8056b24bfcfd79e857016492eaad5c2c8",
+      "zipOffset": 1885156730,
+      "zipBytes": 1513582,
+      "zipCRC32": "a3bced02",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1478883,
+      "crc32": "8802785d",
+      "sha256": "f00fdadddf0cd8afb533278085de76fb83ee825c5b5f1f1efb5c3a547d872219",
+      "zipOffset": 1888056640,
+      "zipBytes": 1478883,
+      "zipCRC32": "8802785d",
+      "verified": true
+    },
+    "assets/combat-sprites/core__snake/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1627253,
+      "crc32": "aaf0fe3d",
+      "sha256": "15d078b67cd3b102d832fd98051ea6bf939e60c904171664158692970c692af0",
+      "zipOffset": 1890850755,
+      "zipBytes": 1627253,
+      "zipCRC32": "aaf0fe3d",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1047374,
+      "crc32": "b3ad1cf2",
+      "sha256": "a5f284ee8def6e4e94348a60554f643dd5b4cb022e29bd55d7061a03575db875",
+      "zipOffset": 1731048093,
+      "zipBytes": 1047374,
+      "zipCRC32": "b3ad1cf2",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1291852,
+      "crc32": "0de447a3",
+      "sha256": "a5dbc61c93929c77a15c181a0fe9f32787028fb128f40b88b31c05011c799cfd",
+      "zipOffset": 1733343125,
+      "zipBytes": 1291852,
+      "zipCRC32": "0de447a3",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1085528,
+      "crc32": "ad1ec579",
+      "sha256": "bfc3160a52738f9c93b4cbfef057bb211a060f75dfbdd30eca6fc817c3889c25",
+      "zipOffset": 1735740852,
+      "zipBytes": 1085528,
+      "zipCRC32": "ad1ec579",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1248817,
+      "crc32": "91913d18",
+      "sha256": "356f203f380d37500cb92c9bec4bfc94fd0ddebc0310b2ff1c41cde1597380ba",
+      "zipOffset": 1729815339,
+      "zipBytes": 1248817,
+      "zipCRC32": "91913d18",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1281054,
+      "crc32": "c12729f8",
+      "sha256": "ea803bf4f44934c2d6110f8dfa8c51d2766206a61ee26b571d8928a49d2a7354",
+      "zipOffset": 1732077641,
+      "zipBytes": 1281054,
+      "zipCRC32": "c12729f8",
+      "verified": true
+    },
+    "assets/combat-sprites/core__mantis/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1139727,
+      "crc32": "706c137a",
+      "sha256": "6c4a4ecf1e8d982fd9c64137f217e539e9c821c2044870f3adc5062e5ea78ea5",
+      "zipOffset": 1734616522,
+      "zipBytes": 1139727,
+      "zipCRC32": "706c137a",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__raiden/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1703538,
+      "crc32": "34e61e44",
+      "sha256": "495483cf948dfd97f658f968b23bad0de0091618f4cb8eba65f7f962d8fbd8af",
+      "zipOffset": 998416747,
+      "zipBytes": 1703538,
+      "zipCRC32": "34e61e44",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__raiden/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1645477,
+      "crc32": "91690e4d",
+      "sha256": "f02babd81ff9d68da03f2d3e7c281b44360237cc9c29015964ecefb25232d3d3",
+      "zipOffset": 996883545,
+      "zipBytes": 1645477,
+      "zipCRC32": "91690e4d",
+      "verified": true
+    },
+    "assets/combat-sprites-pass40/raiden-r00/right-locomotion-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1467158,
+      "crc32": "924e508c",
+      "sha256": "56e87cb4de2ec1ab254bffc4f1081a8bd8c33cab4b00e36d96ef9cb09a7ed141",
+      "verified": false
+    },
+    "assets/combat-sprites-pass31/raiden-r00/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2242691,
+      "crc32": "4dfb1056",
+      "sha256": "739356e91391e97d73964684fdafcb86d46d2f178ffd37e47868641c8c6476d0",
+      "zipOffset": 1496193997,
+      "zipBytes": 2242691,
+      "zipCRC32": "4dfb1056",
+      "verified": true
+    },
+    "assets/combat-sprites-pass40/raiden-r00/right-supplement-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1495893,
+      "crc32": "ee9f3eee",
+      "sha256": "be9e095b8790e7c84e7cd77855878cd4d4434252781fca910ea048f789c2135e",
+      "verified": false
+    },
+    "assets/combat-sprites-pass40/raiden-r00/left-held-katana-complete-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1070742,
+      "crc32": "3322c238",
+      "sha256": "5846b060faed8541dd050f89abef9a134b729f249993e0c1b9377de5dc09e046",
+      "verified": false
+    },
+    "assets/combat-sprites-pass31/raiden-r00/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2263570,
+      "crc32": "0c855e8f",
+      "sha256": "d9b487d666e89913cbfa20d0033be33fc6ae7965b55d45edb92c62f93e7d5342",
+      "zipOffset": 1493943002,
+      "zipBytes": 2263570,
+      "zipCRC32": "0c855e8f",
+      "verified": true
+    },
+    "assets/combat-sprites-pass40/raiden-r00/left-walkb-locomotion-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1467158,
+      "crc32": "924e508c",
+      "sha256": "56e87cb4de2ec1ab254bffc4f1081a8bd8c33cab4b00e36d96ef9cb09a7ed141",
+      "verified": false
+    },
+    "assets/combat-sprites-pass40/raiden-r00/left-supplement-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1653557,
+      "crc32": "41fd17dd",
+      "sha256": "d011fb783c48893d2ed0b148cf5f6ad97ae3551209be24ba1f5a59f12bebb4f8",
+      "verified": false
+    },
+    "assets/combat-sprites/core__raiden_mgs2/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1192174,
+      "crc32": "638aa2cc",
+      "sha256": "96ef82a78009cf1f0dce872be45efa4d5471996d858fc0f12c45fa62ed31e88b",
+      "zipOffset": 1803843323,
+      "zipBytes": 1192174,
+      "zipCRC32": "638aa2cc",
+      "verified": true
+    },
+    "assets/combat-sprites/core__raiden_mgs2/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1216776,
+      "crc32": "30865275",
+      "sha256": "8ce72666d94f82af4b44f01abb698790667a79aa46c6d6b1d9549b664c541bad",
+      "zipOffset": 1806264541,
+      "zipBytes": 1216776,
+      "zipCRC32": "30865275",
+      "verified": true
+    },
+    "assets/combat-sprites/core__raiden_mgs2/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1362507,
+      "crc32": "c0012ea9",
+      "sha256": "909fc948a09bdc87df97f44baec970c016e5b8c2cf0a68cd944c023552996bfc",
+      "zipOffset": 1808843333,
+      "zipBytes": 1362507,
+      "zipCRC32": "c0012ea9",
+      "verified": true
+    },
+    "assets/combat-sprites/core__raiden_mgs2/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1305103,
+      "crc32": "a90be17b",
+      "sha256": "502a3b7a5329d4aa42429d40801b7ad2004209abf536622d092419af6a907af5",
+      "zipOffset": 1802552902,
+      "zipBytes": 1305103,
+      "zipCRC32": "a90be17b",
+      "verified": true
+    },
+    "assets/combat-sprites/core__raiden_mgs2/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1258201,
+      "crc32": "e070a470",
+      "sha256": "b56ea932935820ffa21d3abcc5ee9399156bcacc307b44ce907e5aa767cbb124",
+      "zipOffset": 1805021633,
+      "zipBytes": 1258201,
+      "zipCRC32": "e070a470",
+      "verified": true
+    },
+    "assets/combat-sprites/core__raiden_mgs2/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1391281,
+      "crc32": "af5af86c",
+      "sha256": "701695c2c80ad89e909f8f020391838162b48fc936d528b12a6c984c8bb181fc",
+      "zipOffset": 1807466222,
+      "zipBytes": 1391281,
+      "zipCRC32": "af5af86c",
+      "verified": true
+    },
+    "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/right-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 1989121,
+      "crc32": "a339f451",
+      "sha256": "27a6fb173e18154d0fac2e4af5309b6c9f7f09ceae41a63a46356a9ac09e81c2",
+      "verified": false
+    },
+    "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/left-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 2008400,
+      "crc32": "45a57d32",
+      "sha256": "f09832d1c0f06194eae519e5874dee27b6feb622530efdc3aeebf0f8661ba015",
+      "verified": false
+    },
+    "assets/combat-sprites/core__redblaster_mg2/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1236032,
+      "crc32": "b3aa135c",
+      "sha256": "837295c3ecfd142c93d5a66082c0fb7f0e902c392fa919617f2de358a46323bd",
+      "zipOffset": 1831372087,
+      "zipBytes": 1236032,
+      "zipCRC32": "b3aa135c",
+      "verified": true
+    },
+    "assets/combat-sprites/core__redblaster_mg2/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1297760,
+      "crc32": "cb94bbc2",
+      "sha256": "415e7a382edc53b3ba564aa0924823d033f01b6b727d2ae8c1f44450bcb8b13d",
+      "zipOffset": 1833889778,
+      "zipBytes": 1297760,
+      "zipCRC32": "cb94bbc2",
+      "verified": true
+    },
+    "assets/combat-sprites/core__redblaster_mg2/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1345463,
+      "crc32": "8a3cb0cf",
+      "sha256": "6a34400c3a7f6466f24e53cbb52a6009afca66bf3df99466840ba78973775a89",
+      "zipOffset": 1836458650,
+      "zipBytes": 1345463,
+      "zipCRC32": "8a3cb0cf",
+      "verified": true
+    },
+    "assets/combat-sprites/core__redblaster_mg2/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1363444,
+      "crc32": "f1393dc3",
+      "sha256": "ac6b37ff0f9da894052c3aa1106acf0d75d54d7bc0aa7748a92d75ef6ff3d36e",
+      "zipOffset": 1830021471,
+      "zipBytes": 1363444,
+      "zipCRC32": "f1393dc3",
+      "verified": true
+    },
+    "assets/combat-sprites/core__redblaster_mg2/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1305628,
+      "crc32": "42e8c982",
+      "sha256": "893047efff70fa708fd8e1a59f36bc634dbad88a7c53c9657b0356c3c85675a6",
+      "zipOffset": 1832596126,
+      "zipBytes": 1305628,
+      "zipCRC32": "42e8c982",
+      "verified": true
+    },
+    "assets/combat-sprites/core__redblaster_mg2/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1295959,
+      "crc32": "d9dd8d45",
+      "sha256": "06996aa1f4bc0aa04b10bf568cb043b58528221ad7f918fbd1ad604bd35b2d4c",
+      "zipOffset": 1835175550,
+      "zipBytes": 1295959,
+      "zipCRC32": "d9dd8d45",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1399400,
+      "crc32": "fb6b01e5",
+      "sha256": "aa899275d276a1db319833c68c118c14b7ada6ed30b02cfed687bb6f342ec69a",
+      "zipOffset": 1839182760,
+      "zipBytes": 1399400,
+      "zipCRC32": "fb6b01e5",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1478318,
+      "crc32": "0fe47c98",
+      "sha256": "d0c83de1887028178105746a4c058d75697e34bf6f10c681b53343d57409e805",
+      "zipOffset": 1841981561,
+      "zipBytes": 1478318,
+      "zipCRC32": "0fe47c98",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1472444,
+      "crc32": "d3f2e6f9",
+      "sha256": "cb32a4c5f0b7299a806eb0fcd945a4880209746db8b4139d1275a798d10cb772",
+      "zipOffset": 1844888424,
+      "zipBytes": 1472444,
+      "zipCRC32": "d3f2e6f9",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1402565,
+      "crc32": "ac460c04",
+      "sha256": "ecf6c49b1ce459543fbc45609d3feefccff48897ffd491c0ee9a1b30405ab333",
+      "zipOffset": 1837792149,
+      "zipBytes": 1402565,
+      "zipCRC32": "ac460c04",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1425040,
+      "crc32": "66ba8849",
+      "sha256": "bfbb9daeab080e41392ceeb5ca01f82bef30be60427077001b280b789a1379f2",
+      "zipOffset": 1840569344,
+      "zipBytes": 1425040,
+      "zipCRC32": "66ba8849",
+      "verified": true
+    },
+    "assets/combat-sprites/core__runner_mg2/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1454177,
+      "crc32": "fc76bfd6",
+      "sha256": "2b8ca4d8c46c262d7548ad7195332efd77ef46b353167c83e98bcbd34b2f36e8",
+      "zipOffset": 1843447070,
+      "zipBytes": 1454177,
+      "zipCRC32": "fc76bfd6",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1226820,
+      "crc32": "d3ad782e",
+      "sha256": "beeb232d8bad76e633cc8d33fed3caf7c8ffbe58db50c61ece3fdbe14e82bcc3",
+      "zipOffset": 1921872317,
+      "zipBytes": 1226820,
+      "zipCRC32": "d3ad782e",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1135375,
+      "crc32": "e977178f",
+      "sha256": "11c107731baecb00a1ad092af54296f2864abb6e6b65f72b532150559cb46865",
+      "zipOffset": 1924199932,
+      "zipBytes": 1135375,
+      "zipCRC32": "e977178f",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1293465,
+      "crc32": "1639818d",
+      "sha256": "120fde3bd5b4f78dee319e06bafe690950e689c2546bac1d0c245993b1b31565",
+      "zipOffset": 1926672392,
+      "zipBytes": 1293465,
+      "zipCRC32": "1639818d",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1299209,
+      "crc32": "53827273",
+      "sha256": "cfb2007cae2553db706262e8c6fcd7ac4146592d51ca49c387bf1dad04653df1",
+      "zipOffset": 1920588346,
+      "zipBytes": 1299209,
+      "zipCRC32": "53827273",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1131888,
+      "crc32": "253a2ce4",
+      "sha256": "67cc09ae4f99ce5a2c1132fbb0aa9932f87b48dce6472cf2746baba6b8ed5abb",
+      "zipOffset": 1923083874,
+      "zipBytes": 1131888,
+      "zipCRC32": "253a2ce4",
+      "verified": true
+    },
+    "assets/combat-sprites/core__solid/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1367016,
+      "crc32": "e358ca8b",
+      "sha256": "ca5d3ac4773a81abf6761c69f0f29a998e7731befccb561098a16cf1ba78e5dd",
+      "zipOffset": 1925320208,
+      "zipBytes": 1367016,
+      "zipCRC32": "e358ca8b",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__sundowner/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1666321,
+      "crc32": "ecab56d2",
+      "sha256": "2f272b65ec4e979f53600df7777c734bd35ee5abd5940a47c8208d862ccb22ff",
+      "zipOffset": 1023307516,
+      "zipBytes": 1666321,
+      "zipCRC32": "ecab56d2",
+      "verified": true
+    },
+    "assets/combat-sprites-pass18/core__sundowner/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1772079,
+      "crc32": "b70b637c",
+      "sha256": "8ce04a44e5e38eb3cb911a72a41e2f20f92817d9d584348916fd912f08d305c9",
+      "zipOffset": 1021606594,
+      "zipBytes": 1772079,
+      "zipCRC32": "b70b637c",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/a-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2311528,
+      "crc32": "97987fc6",
+      "sha256": "a89faf67fe47f8fb1d20b457f78a1084086f3fc258d343b1cdb08784ee43b36f",
+      "zipOffset": 1953841073,
+      "zipBytes": 2311528,
+      "zipCRC32": "97987fc6",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/b-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2448287,
+      "crc32": "1d09fdf9",
+      "sha256": "d93b25e22c01088447ca8eb7ec96e0df793b216621926721322f8069b2eaeb17",
+      "zipOffset": 1958546073,
+      "zipBytes": 2448287,
+      "zipCRC32": "1d09fdf9",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/c-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2316794,
+      "crc32": "e2092bc4",
+      "sha256": "1aa4f07c98b66802fae98f4e21040a30e7def3b7ce1c5c584d814b3200928475",
+      "zipOffset": 1962606332,
+      "zipBytes": 2316794,
+      "zipCRC32": "e2092bc4",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/a-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2268509,
+      "crc32": "7f913f40",
+      "sha256": "c0984e12ed10669c3cfe4cafd8c5f3c161f4040dea5078f7a3779abb34ef88b6",
+      "zipOffset": 1951585177,
+      "zipBytes": 2268509,
+      "zipCRC32": "7f913f40",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/b-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2418577,
+      "crc32": "0b767f2a",
+      "sha256": "23c6f590389f37c8db59a2c3781c6c0aa7310a9b6e2e8fe1b286b27597c46ac3",
+      "zipOffset": 1956140032,
+      "zipBytes": 2418577,
+      "zipCRC32": "0b767f2a",
+      "verified": true
+    },
+    "assets/combat-sprites/core__venom/c-left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1637375,
+      "crc32": "eabe9880",
+      "sha256": "9eb0e86c43192363182d7fba537e8702e55f86c21ab8fa3fb863ce3ef5da22c4",
+      "zipOffset": 1960982710,
+      "zipBytes": 1637375,
+      "zipCRC32": "eabe9880",
+      "verified": true
+    },
+    "assets/machines-pass18/patriots-authored-vr-emblems-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1893540,
+      "crc32": "290d0349",
+      "sha256": "13677a98d3e4d97d97b9ae624048b5eb8c12565736f045f1a4c49c1922f78447",
+      "zipOffset": 2444865527,
+      "zipBytes": 1893540,
+      "zipCRC32": "290d0349",
+      "verified": true
+    },
+    "assets/machine-parts-pass16/cocoon_pw_psp2010/parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1973453,
+      "crc32": "4129f80b",
+      "sha256": "b2fc10fec43842e4c30906ead8d6ae0b5d5531d27fda4fa37f9268cd5759b900",
+      "zipOffset": 2344495407,
+      "zipBytes": 1973453,
+      "zipCRC32": "4129f80b",
+      "verified": true
+    },
+    "assets/machine-parts-pass16/chrysalis_pw_psp2010/parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2470836,
+      "crc32": "13ff8920",
+      "sha256": "5875c7ba775390cbb7518e5e532ee85caf8dbba40682f92366dfcbfdb6912f03",
+      "zipOffset": 2342037941,
+      "zipBytes": 2470836,
+      "zipCRC32": "13ff8920",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__viper/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1541242,
+      "crc32": "fa440a3e",
+      "sha256": "5315167cb729d1b83bd9c752b7d0fb5938dc2055e68a4e95dd65fb487b874458",
+      "zipOffset": 42555137,
+      "zipBytes": 1541242,
+      "zipCRC32": "fa440a3e",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__viper/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1493830,
+      "crc32": "4d67e835",
+      "sha256": "3a8da21c1ddf8a7478cf912f396230191fba5bc2001414748bd601a2730f0fe9",
+      "zipOffset": 41074081,
+      "zipBytes": 1493830,
+      "zipCRC32": "4d67e835",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__ninja_mg2/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1243583,
+      "crc32": "f34d662f",
+      "sha256": "87b5cccdca149f8586822fc651a319db37e7b303770e2d557fc643a7c190232d",
+      "zipOffset": 32298341,
+      "zipBytes": 1243583,
+      "zipCRC32": "f34d662f",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__ninja_mg2/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1222009,
+      "crc32": "d27c0f91",
+      "sha256": "ca54056d0ea634c89e46401905e5076f1d525afebe5610e2348402081275c490",
+      "zipOffset": 31090474,
+      "zipBytes": 1222009,
+      "zipCRC32": "d27c0f91",
+      "verified": true
+    },
+    "assets/machines-pass18/cunningham-hover-platform-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1712643,
+      "crc32": "c9100f72",
+      "sha256": "a52a2c55685aadcaf42e3569373b46b46bb921359c9b426c72c039f7837073d0",
+      "zipOffset": 2408814657,
+      "zipBytes": 1712643,
+      "zipCRC32": "c9100f72",
+      "verified": true
+    },
+    "assets/machines-pass18/dwalker-mgsv-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1834562,
+      "crc32": "5ffd6579",
+      "sha256": "a40b8b08b678d1d6db90c52162e1bbeabbcb0aa5fde74833739704db5548c4d2",
+      "zipOffset": 2410514604,
+      "zipBytes": 1834562,
+      "zipCRC32": "5ffd6579",
+      "verified": true
+    },
+    "assets/machines-pass18/dwalker-mgsv-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1730149,
+      "crc32": "2e8e7804",
+      "sha256": "30ddd711e0190d6562af84577bcac08a6f803268ffe92d79879a1ee14e451f18",
+      "zipOffset": 2412290871,
+      "zipBytes": 1730149,
+      "zipCRC32": "2e8e7804",
+      "verified": true
+    },
+    "assets/machines-pass19/double-tripod-mgr-left-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1564999,
+      "crc32": "600babf2",
+      "sha256": "af8b9533c4c148cb6b89b3fc79242e25025325445f964d2ec6fb1660c9571589",
+      "zipOffset": 2452258969,
+      "zipBytes": 1564999,
+      "zipCRC32": "600babf2",
+      "verified": true
+    },
+    "assets/machines-pass19/double-tripod-mgr-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1630223,
+      "crc32": "5a9e7548",
+      "sha256": "1761b1e9c3d4aef3eafdd8d7657546e60ff83c29dea8878f9faa459d4d655477",
+      "zipOffset": 2453759825,
+      "zipBytes": 1630223,
+      "zipCRC32": "5a9e7548",
+      "verified": true
+    },
+    "assets/machines-pass18/dwarf-gekko-mgs4-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1460819,
+      "crc32": "48f4ab62",
+      "sha256": "af7e36093608aa500e0c0e64e0a44a1b02f454603633c5ad573831916ccbed45",
+      "zipOffset": 2413972643,
+      "zipBytes": 1460819,
+      "zipCRC32": "48f4ab62",
+      "verified": true
+    },
+    "assets/combat-costumes-pass21/completion__dwarf_gekko_mgs4/retro-parts/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 694671,
+      "crc32": "4c53ffcf",
+      "sha256": "babd69ce8a83a2606cbe698840be32c33b24efd126f34c9be37dedfd860930c6",
+      "zipOffset": 249358795,
+      "zipBytes": 694671,
+      "zipCRC32": "4c53ffcf",
+      "verified": true
+    },
+    "assets/combat-costumes-pass21/completion__dwarf_gekko_mgs4/retro-parts/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 629981,
+      "crc32": "365e749e",
+      "sha256": "d540e77866f8209fdc1cae88ee11faa8b2a56b83ce819e2c16ffac23cd671d24",
+      "zipOffset": 249994618,
+      "zipBytes": 629981,
+      "zipCRC32": "365e749e",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 850959,
+      "crc32": "3102032f",
+      "sha256": "fb2859085bfaacdba99ed6ee0e7cb57d9732f6f8540999461eec7296f9bb3056",
+      "zipOffset": 2455335143,
+      "zipBytes": 850959,
+      "zipCRC32": "3102032f",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 912856,
+      "crc32": "02d8da38",
+      "sha256": "edf2e760580dbe61330705a2a8334573181e56edadc83b1c15bf30475f51f444",
+      "zipOffset": 2456115260,
+      "zipBytes": 912856,
+      "zipCRC32": "02d8da38",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-mgr-left-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1816402,
+      "crc32": "5f8a765a",
+      "sha256": "383c4f19b2d92cd11a2892fec3aa0617eb3efa7a3e4fceb2b9f9a70b8b4f89fa",
+      "zipOffset": 2456958696,
+      "zipBytes": 1816402,
+      "zipCRC32": "5f8a765a",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-mgr-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1684767,
+      "crc32": "9cddfae4",
+      "sha256": "b117ea2a650c380f54f906ec82b01046d16cc4179f1a00e6e9269f84783c8ba6",
+      "zipOffset": 2458708552,
+      "zipBytes": 1684767,
+      "zipCRC32": "9cddfae4",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-missile-mgs4-left-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1733494,
+      "crc32": "86a6647d",
+      "sha256": "4c079444be5a7957a55ed9126cd424f154cda65a66cefc707eea6fe0e961f7e2",
+      "zipOffset": 2460324280,
+      "zipBytes": 1733494,
+      "zipCRC32": "86a6647d",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-missile-mgs4-right-detached-hull-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1532715,
+      "crc32": "70481d1c",
+      "sha256": "7acf8fc0ebe1bd41f00f910f1cf56cab6ae9cb18ece3a48084a930b7cb1584b8",
+      "zipOffset": 2461985965,
+      "zipBytes": 1532715,
+      "zipCRC32": "70481d1c",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-missile-mgs4-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1786571,
+      "crc32": "ed826cb4",
+      "sha256": "6cc46f88245e134cde48b1c0186bc5c0e1d2718017af6dacd85bce4e04f0f2a8",
+      "zipOffset": 2463432078,
+      "zipBytes": 1786571,
+      "zipCRC32": "ed826cb4",
+      "verified": true
+    },
+    "assets/machines-pass18/gekko-mgs4-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1501716,
+      "crc32": "925a0e80",
+      "sha256": "9555ff8a1dff9d04c1e475837648732efd6f56df50588a802ce8d022b7d8b3b7",
+      "zipOffset": 2416723605,
+      "zipBytes": 1501716,
+      "zipCRC32": "925a0e80",
+      "verified": true
+    },
+    "assets/machines-pass18/gekko-mgs4-right-parts-reject-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1644215,
+      "crc32": "f9bd361d",
+      "sha256": "92dbc1e7031ddfad32d0a9e3cf0120f896957309388eb0dcd71f0ff7c629fb3e",
+      "zipOffset": 2418165276,
+      "zipBytes": 1644215,
+      "zipCRC32": "f9bd361d",
+      "verified": true
+    },
+    "assets/machines-pass18/gekko-mgs4-right-parts-reject-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2068413,
+      "crc32": "0a1610a4",
+      "sha256": "784b50cea842781cc6f5395a7b5316cbe1d755e2419b5ee5a2ecc869196495aa",
+      "zipOffset": 2419740445,
+      "zipBytes": 2068413,
+      "zipCRC32": "0a1610a4",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-suicide-mgs4-left-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2345654,
+      "crc32": "2b533fbf",
+      "sha256": "e5a265da2620969a16d3feab86adc9e6c57393986c9f4eb150857a2aacc184d5",
+      "zipOffset": 2465149307,
+      "zipBytes": 2345654,
+      "zipCRC32": "2b533fbf",
+      "verified": true
+    },
+    "assets/machines-pass19/gekko-suicide-mgs4-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2387126,
+      "crc32": "490c7769",
+      "sha256": "54fd4ea95aacd6764288d5e82dc386c86b6afd21fc178ebf375c32f295b47b01",
+      "zipOffset": 2467482341,
+      "zipBytes": 2387126,
+      "zipCRC32": "490c7769",
+      "verified": true
+    },
+    "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-left-parts-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1870461,
+      "crc32": "f6c18fa3",
+      "sha256": "df8e8c1a68b401747a78f51ee39dcc33aab553ba2575dad22dd59bb5f88cb5d2",
+      "zipOffset": 2475502925,
+      "zipBytes": 1870461,
+      "zipCRC32": "f6c18fa3",
+      "verified": true
+    },
+    "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1763996,
+      "crc32": "3ae4091c",
+      "sha256": "f88425e57f55cc134209ba7152e7091eebb1b5bca9764fb0a976b0710d608b0e",
+      "zipOffset": 2477360679,
+      "zipBytes": 1763996,
+      "zipCRC32": "3ae4091c",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__jungle_evil/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1224054,
+      "crc32": "f08d1db1",
+      "sha256": "8550160fd7038086e974233481143f8a799b360d181bf7539b251c77f5ce1047",
+      "zipOffset": 29881304,
+      "zipBytes": 1224054,
+      "zipCRC32": "f08d1db1",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__jungle_evil/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1249005,
+      "crc32": "86b38d99",
+      "sha256": "837de3882d289ba86fa8d176254b88b6451c67b203c53b8963d9a98ad302113d",
+      "zipOffset": 28647179,
+      "zipBytes": 1249005,
+      "zipCRC32": "86b38d99",
+      "verified": true
+    },
+    "assets/machines-pass18/khamsin-mgr-left-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2486365,
+      "crc32": "d66401a8",
+      "sha256": "c24fc82e38c54b5549bf82b36ee6b6cfbddd7d9972dab899ba630257d500a1cb",
+      "zipOffset": 2428561247,
+      "zipBytes": 2486365,
+      "zipCRC32": "d66401a8",
+      "verified": true
+    },
+    "assets/machines-pass18/khamsin-mgr-right-feet-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1046631,
+      "crc32": "72ed2a5b",
+      "sha256": "35c3d3af553977ba4c792225923e39cdfc05b860d973d6c50ea7cd31aeb3ad18",
+      "zipOffset": 2431035974,
+      "zipBytes": 1046631,
+      "zipCRC32": "72ed2a5b",
+      "verified": true
+    },
+    "assets/machines-pass18/khamsin-mgr-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2484192,
+      "crc32": "711e87df",
+      "sha256": "47b37d91d1722481386158738fc4cd64cd8928ea0ae0e389406121020ce32ca2",
+      "zipOffset": 2432035948,
+      "zipBytes": 2484192,
+      "zipCRC32": "711e87df",
+      "verified": true
+    },
+    "assets/machines-pass40-fenrir/left-body-parts-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 2320392,
+      "crc32": "a19d3c3f",
+      "sha256": "fa781a20404a59843f54e6bf3ed5013029224ece7c43da2ea318096c2ffff447",
+      "verified": false
+    },
+    "assets/machines-pass40-fenrir/native-leg-pieces-both-facings-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 2272774,
+      "crc32": "b7856a06",
+      "sha256": "9831e86a857bbf564d5d7bfafa9a59acbc3e74b4e70249e441b4ecc7412c9e22",
+      "verified": false
+    },
+    "assets/machines-pass40-fenrir/right-parts-v1.png": {
+      "inP38": false,
+      "available": true,
+      "bytes": 2143289,
+      "crc32": "b862beb2",
+      "sha256": "b8cd4cc0f155e2fe9cd9e3872a5a603d68c6138083f834770cb2b82c4ea9c42c",
+      "verified": false
+    },
+    "assets/machine-parts-pass16/peacewalker_pw_psp2010/parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2394540,
+      "crc32": "3dc58aa6",
+      "sha256": "f1446c63c58778c495b97b5ebe2503c188812180ea7789fedef00bbe42ee9c53",
+      "zipOffset": 2350650845,
+      "zipBytes": 2394540,
+      "zipCRC32": "3dc58aa6",
+      "verified": true
+    },
+    "assets/machines-pass18/mk2-mgs4-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1202301,
+      "crc32": "8e1bf6b0",
+      "sha256": "def5b9514f442fe9e8efdd70733234a6fa07c7290f9019c84f7df50b1fc8deeb",
+      "zipOffset": 2435946156,
+      "zipBytes": 1202301,
+      "zipCRC32": "8e1bf6b0",
+      "verified": true
+    },
+    "assets/machines-pass18/mk2-mgs4-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1913738,
+      "crc32": "b4bf812f",
+      "sha256": "c047155338df338d763a4f1d61e34340c965f033147c7b033898468ad086ec2b",
+      "zipOffset": 2437089831,
+      "zipBytes": 1913738,
+      "zipCRC32": "b4bf812f",
+      "verified": true
+    },
+    "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 961247,
+      "crc32": "b05b376b",
+      "sha256": "3f242947bebb778c1cdbcf582d2127473a6489fb71e25d6e2954f3828cacb4d6",
+      "zipOffset": 252745843,
+      "zipBytes": 961247,
+      "zipCRC32": "b05b376b",
+      "verified": true
+    },
+    "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/right-optic-v3.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1001330,
+      "crc32": "45bd27d7",
+      "sha256": "3681833ecebe7471f77f6536832ce3b8c69dc2d1b3295999cf17710ff2e8cde0",
+      "zipOffset": 253630167,
+      "zipBytes": 1001330,
+      "zipCRC32": "45bd27d7",
+      "verified": true
+    },
+    "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 925507,
+      "crc32": "995b5bd5",
+      "sha256": "b2800d27f88338383c9e08e2a644397658d83c7f85d910353014520f190e2031",
+      "zipOffset": 254619466,
+      "zipBytes": 925507,
+      "zipCRC32": "995b5bd5",
+      "verified": true
+    },
+    "assets/machines-pass18/mk3-mgs4-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1268466,
+      "crc32": "21ab4a5c",
+      "sha256": "6e811bef4247f830307c6aa820b8292fa0f8585135d51ae6da7c0b5c42502bc7",
+      "zipOffset": 2438991773,
+      "zipBytes": 1268466,
+      "zipCRC32": "21ab4a5c",
+      "verified": true
+    },
+    "assets/machines-pass18/mk3-mgs4-right-parts-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2060090,
+      "crc32": "369f0c39",
+      "sha256": "b7a51c8cccc7ecd280aef41e7362042ab9f8b411a64340c68714961eb0ab3fa4",
+      "zipOffset": 2440218472,
+      "zipBytes": 2060090,
+      "zipCRC32": "369f0c39",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__snake/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1327743,
+      "crc32": "14b986d3",
+      "sha256": "7f3979cf45b9d4be0025716fa79af1a65f8cd18d4a44b11085679291b07536ed",
+      "zipOffset": 39760002,
+      "zipBytes": 1327743,
+      "zipCRC32": "14b986d3",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__snake/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1449432,
+      "crc32": "ef0a8cc4",
+      "sha256": "dcb21c427453ae58cbad855b18096713cb7dba0f382c65377df2db1196757474",
+      "zipOffset": 38324388,
+      "zipBytes": 1449432,
+      "zipCRC32": "ef0a8cc4",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__redblaster_mg2/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1195033,
+      "crc32": "b0bbf7ac",
+      "sha256": "a2293a46db82121eeba71bd3225f06e86314a7c4bb33336b497a15d48830c894",
+      "zipOffset": 34774091,
+      "zipBytes": 1195033,
+      "zipCRC32": "b0bbf7ac",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__redblaster_mg2/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1259641,
+      "crc32": "c2c91287",
+      "sha256": "d9b7d69b10ac34490fed18d61b899012405381ee74c94bc0968a2baa89f4cb2f",
+      "zipOffset": 33528251,
+      "zipBytes": 1259641,
+      "zipCRC32": "c2c91287",
+      "verified": true
+    },
+    "assets/machine-parts-pass16/pupa_pw_psp2010/parts-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2449394,
+      "crc32": "f65750ac",
+      "sha256": "79969b0b4dce279731ec93e96fb09b29b0ff1148759c63456a89e3c47075a93e",
+      "zipOffset": 2353033541,
+      "zipBytes": 2449394,
+      "zipCRC32": "f65750ac",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__runner_mg2/right-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1105612,
+      "crc32": "a43eef96",
+      "sha256": "16fe48e3a1e9a503dbcb59cc3754f12007de1d91917acff59bea9e0bbfcc0b80",
+      "zipOffset": 37232252,
+      "zipBytes": 1105612,
+      "zipCRC32": "a43eef96",
+      "verified": true
+    },
+    "assets/combat-costumes-pass17/core__runner_mg2/left-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1292002,
+      "crc32": "212b53ce",
+      "sha256": "779dcc73493336fd14c59adead3c5ab8a424a67863222893441866181ba5983b",
+      "zipOffset": 35954407,
+      "zipBytes": 1292002,
+      "zipCRC32": "212b53ce",
+      "verified": true
+    },
+    "assets/machines-pass19/trenchcoat-garment-capped-shoulders-v3.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 2273075,
+      "crc32": "4bcb0baf",
+      "sha256": "60be3085a13c68afc75976e4193996d4a11ef1c7af977a5ba25a7e5f87647d0d",
+      "zipOffset": 2469856845,
+      "zipBytes": 2273075,
+      "zipCRC32": "4bcb0baf",
+      "verified": true
+    },
+    "assets/machines-pass19/trenchcoat-mgs4-left-parts-v2.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1720321,
+      "crc32": "84a83a1c",
+      "sha256": "8084164b2ca0ac98eb00d4c15abeba010bce83eef2ce8962935210391934544f",
+      "zipOffset": 2472117686,
+      "zipBytes": 1720321,
+      "zipCRC32": "84a83a1c",
+      "verified": true
+    },
+    "assets/machines-pass19/trenchcoat-mgs4-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1809000,
+      "crc32": "c6c9ca1a",
+      "sha256": "b1fbaeef6a9786aed5005a45b482f2cd1bba3b6f5b34cd55a831d3056e31846e",
+      "zipOffset": 2473765565,
+      "zipBytes": 1809000,
+      "zipCRC32": "c6c9ca1a",
+      "verified": true
+    },
+    "assets/machines-pass18/virgil-survive-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 728840,
+      "crc32": "56a84ade",
+      "sha256": "72ae00219cad71ed290b574c52cf2e8e50c0817d8d251887a91b07ec6f7cdf80",
+      "zipOffset": 2448472416,
+      "zipBytes": 728840,
+      "zipCRC32": "56a84ade",
+      "verified": true
+    },
+    "assets/machines-pass18/walker-gear-mgsv-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1687503,
+      "crc32": "61e9f9b0",
+      "sha256": "2efa02f15466a5d348b6d898d1e82b6fd07ffc003d971cf679bfefc4adf3a9ba",
+      "zipOffset": 2449144074,
+      "zipBytes": 1687503,
+      "zipCRC32": "61e9f9b0",
+      "verified": true
+    },
+    "assets/machines-pass18/walker-gear-mgsv-right-parts-v1.png": {
+      "inP38": true,
+      "available": true,
+      "bytes": 1603525,
+      "crc32": "cf415f18",
+      "sha256": "baeb1a4df2940182236602940858f73edc0d0bb2ac6ab6ae7a4ca4a1ae7b74d7",
+      "zipOffset": 2450741045,
+      "zipBytes": 1603525,
+      "zipCRC32": "cf415f18",
+      "verified": true
+    }
+  },
+  "appearances": [
+    {
+      "uid": "npc53__al_ai_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "patriot_al_authored_vr",
+        "patriot_al_authored_vr"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__arthropod_pod_pw",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "arthropod_pod_pw2010",
+        "arthropod_pod_pw2010"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machine-parts-pass16/cocoon_pw_psp2010/parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__avian_pod_pw",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "avian_pod_pw2010",
+        "avian_pod_pw2010"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machine-parts-pass16/chrysalis_pw_psp2010/parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__snake_pw",
+      "id": "pw-battle-dress-helmet",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake_pw/pw-battle-dress-helmet/metadata-v2.json",
+        "bytes": 3999492,
+        "sha256": "5ab23050ded182d5968fad7a2255f1a42ad47478b7ea8943ef6da6bc7da9605a"
+      },
+      "sourceUID": "core__snake_pw",
+      "sourceSpriteUID": "core__snake_pw",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake_pw/pw-battle-dress-helmet/right-main-0cec8334-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-battle-dress-helmet/right-actions-79ec586e-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-battle-dress-helmet/left-main-e3f9dd5f-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-battle-dress-helmet/left-actions-a43df069-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake_pw",
+      "id": "pw-jungle-fatigues-pink",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake_pw/pw-jungle-fatigues-pink/metadata-v2.json",
+        "bytes": 3889614,
+        "sha256": "a227313f75a96e8cec4aac84f9124aeaad444169e8bfb10def505547521e64ed"
+      },
+      "sourceUID": "core__snake_pw",
+      "sourceSpriteUID": "core__snake_pw",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake_pw/pw-jungle-fatigues-pink/right-main-4d0ef40d-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-jungle-fatigues-pink/right-actions-dadb6dfb-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-jungle-fatigues-pink/left-main-65b39b2e-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-jungle-fatigues-pink/left-actions-ee47c05f-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake_pw",
+      "id": "pw-ut-n425g-white",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake_pw/pw-ut-n425g-white/metadata-v2.json",
+        "bytes": 4153109,
+        "sha256": "d6ea4616fed3c94f82304d8e47017c0dddc6eb116f20022acc0e6c4bf5ba665d"
+      },
+      "sourceUID": "core__snake_pw",
+      "sourceSpriteUID": "core__snake_pw",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake_pw/pw-ut-n425g-white/right-main-3b82375d-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-ut-n425g-white/right-actions-a7a37f81-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-ut-n425g-white/left-main-598d5816-v1.png",
+        "assets/combat-costumes-pass43/core__snake_pw/pw-ut-n425g-white/left-actions-77e40277-v2.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__viper",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__viper/right-v1.png",
+        "assets/combat-costumes-pass17/core__viper/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__ninja_mg2",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__ninja_mg2/right-v1.png",
+        "assets/combat-costumes-pass17/core__ninja_mg2/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "archive__captain",
+      "id": "survive-naked-snake-fatigues",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/metadata-v2.json",
+        "bytes": 3003375,
+        "sha256": "a0d2497e33c046bc5f3f5121cfa0d1f4d0ff24319711272031c0a642594baf56"
+      },
+      "sourceUID": "archive__captain",
+      "sourceSpriteUID": "archive__captain",
+      "pngs": [
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/right-main-90ba6325-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/right-actions-3521f727-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/left-main-b026d69e-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/left-actions-371ff25c-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/left-wrist-repair-280fc925-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-fatigues/right-knee-aligned-fdbebd5c-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "archive__captain",
+      "id": "survive-haven-trooper",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/archive__captain/survive-haven-trooper/metadata-v2.json",
+        "bytes": 3119303,
+        "sha256": "f699cf5a1975183d010b5ffb9fe0a960d516a50ee94510106697afa57be75b4f"
+      },
+      "sourceUID": "archive__captain",
+      "sourceSpriteUID": "archive__captain",
+      "pngs": [
+        "assets/combat-costumes-pass43/archive__captain/survive-haven-trooper/right-main-9c87e5bd-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-haven-trooper/right-actions-20e21fc7-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-haven-trooper/left-main-398eea1c-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-haven-trooper/left-actions-8ee663c0-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "archive__captain",
+      "id": "survive-eva-jumpsuit-closed",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/archive__captain/survive-eva-jumpsuit-closed/metadata-v2.json",
+        "bytes": 3116024,
+        "sha256": "f1dc0180cd21ca22bc6444b6b46d1921700ed07007b62c8bfc1363edd5e46746"
+      },
+      "sourceUID": "archive__captain",
+      "sourceSpriteUID": "archive__captain",
+      "pngs": [
+        "assets/combat-costumes-pass43/archive__captain/survive-eva-jumpsuit-closed/right-main-3973d526-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-eva-jumpsuit-closed/right-actions-5e51564e-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-eva-jumpsuit-closed/left-main-6d15c4ff-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-eva-jumpsuit-closed/left-actions-4eb78f9e-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "archive__captain",
+      "id": "survive-naked-snake-sneaking-suit",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-sneaking-suit/metadata-v2.json",
+        "bytes": 2860882,
+        "sha256": "788e5330a7b9cf6c3cb50deb881a2fe0225af580489731cf1a1136f2a4f23400"
+      },
+      "sourceUID": "archive__captain",
+      "sourceSpriteUID": "archive__captain",
+      "pngs": [
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-sneaking-suit/right-main-d5d09b0a-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-sneaking-suit/right-actions-200b0de3-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-sneaking-suit/left-main-8a7b27f1-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-naked-snake-sneaking-suit/left-actions-6e2309cf-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "archive__captain",
+      "id": "survive-the-boss-sneaking-suit-closed",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/metadata-v2.json",
+        "bytes": 3280126,
+        "sha256": "0b30f295ea479c86b0fc0c70a809ae0fad70a03219aa7305aa65a13fc6902355"
+      },
+      "sourceUID": "archive__captain",
+      "sourceSpriteUID": "archive__captain",
+      "pngs": [
+        "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/right-main-03fa42c1-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/right-actions-1dbc4021-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/left-main-019d00ba-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/left-actions-97c617a9-p43.png",
+        "assets/combat-costumes-pass43/archive__captain/survive-the-boss-sneaking-suit-closed/left-wrist-repair-7a856473-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__cunningham",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "body": [
+        "assets/combat-sprites-pass16/core__cunningham/right-v1.png",
+        "assets/combat-sprites-pass16/core__cunningham/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "attack",
+          "punch",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "hit",
+          "ko",
+          "roll",
+          "jump",
+          "optic",
+          "recover",
+          "parry"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "attack",
+          "punch",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "hit",
+          "ko",
+          "roll",
+          "jump",
+          "optic",
+          "recover",
+          "parry"
+        ]
+      ],
+      "rigs": [
+        "cunningham_hover_platform_mpo2006"
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-body-and-platform",
+      "pngs": [
+        "assets/machines-pass18/cunningham-hover-platform-parts-v1.png",
+        "assets/combat-sprites-pass16/core__cunningham/right-v1.png",
+        "assets/combat-sprites-pass16/core__cunningham/left-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "archive__dwalker",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "dwalker_mgsv2015",
+        "dwalker_mgsv_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/dwalker-mgsv-parts-v1.png",
+        "assets/machines-pass18/dwalker-mgsv-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__dwarf_gekko_humanoid_mgr",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__dwarf_gekko_humanoid_mgr",
+        "pass19__dwarf_gekko_humanoid_mgr_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass19/double-tripod-mgr-left-parts-v1.png",
+        "assets/machines-pass19/double-tripod-mgr-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__dwarf_gekko_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "dwarf_gekko_mgs4_ps3_2008",
+        "dwarf_gekko_mgs4_ps3_2008"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/dwarf-gekko-mgs4-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__dwarf_gekko_mgs4",
+      "id": "retro-msx",
+      "remote": true,
+      "composite": true,
+      "rigs": [
+        "dwarf_gekko_mgs4_ps3_2008",
+        "dwarf_gekko_mgs4_ps3_2008"
+      ],
+      "currentMetadata": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v2.json",
+      "p38Metadata": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json",
+      "decision": "p38-variant-parts",
+      "pngs": [
+        "assets/combat-costumes-pass21/completion__dwarf_gekko_mgs4/retro-parts/left-v1.png",
+        "assets/combat-costumes-pass21/completion__dwarf_gekko_mgs4/retro-parts/right-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__gekko_mgr",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__gekko_mgr",
+        "pass19__gekko_mgr_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png",
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png",
+        "assets/machines-pass19/gekko-mgr-left-parts-v1.png",
+        "assets/machines-pass19/gekko-mgr-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__gekko_missile_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__gekko_missile_mgs4",
+        "pass19__gekko_missile_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png",
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png",
+        "assets/machines-pass19/gekko-missile-mgs4-left-parts-v1.png",
+        "assets/machines-pass19/gekko-missile-mgs4-right-detached-hull-v2.png",
+        "assets/machines-pass19/gekko-missile-mgs4-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__gekko_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "gekko_mgs4_ps3_2008",
+        "gekko_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/gekko-mgs4-parts-v1.png",
+        "assets/machines-pass18/gekko-mgs4-right-parts-reject-v1.png",
+        "assets/machines-pass18/gekko-mgs4-right-parts-reject-v2.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__gekko_suicide_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__gekko_suicide_mgs4",
+        "pass19__gekko_suicide_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-right-v1.png",
+        "assets/machines-pass19/gekko-common-original-organic-calves-hooves-v1.png",
+        "assets/machines-pass19/gekko-suicide-mgs4-left-parts-v1.png",
+        "assets/machines-pass19/gekko-suicide-mgs4-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__gw_ai_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "patriot_gw_authored_vr",
+        "patriot_gw_authored_vr"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__hammerhead_mgr",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__hammerhead_mgr",
+        "pass19__hammerhead_mgr_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-left-parts-v2.png",
+        "assets/machines-pass28/hammerhead-mgr/hammerhead-mgr-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__jd_ai_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "patriot_jd_authored_vr",
+        "patriot_jd_authored_vr"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__sam",
+      "id": "mgr-breathing-mask-closed",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/metadata-v2.json",
+        "bytes": 5938716,
+        "sha256": "b0c1f9897b5a5f58d494c83aa0cf879a5bb3cb7d8e940c745b95810ebe4eed31"
+      },
+      "sourceUID": "core__sam",
+      "sourceSpriteUID": "core__sam",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/right-main-4feb5852-p43.png",
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/right-actions-39b56188-p43.png",
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/left-main-7e712d89-p43.png",
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/left-actions-99744f98-p43.png",
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/right-ko-visual-39b56188-p43.png",
+        "assets/combat-costumes-pass43/core__sam/mgr-breathing-mask-closed/left-ko-visual-99744f98-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__jungle_evil",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__jungle_evil/right-v1.png",
+        "assets/combat-costumes-pass17/core__jungle_evil/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__khamsin",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "khamsin_mgr2013_left",
+        "khamsin_mgr2013_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/khamsin-mgr-left-parts-v1.png",
+        "assets/machines-pass18/khamsin-mgr-right-feet-v2.png",
+        "assets/machines-pass18/khamsin-mgr-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__fenrir_mgr",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__fenrir_mgr:left",
+        "pass19__fenrir_mgr:right"
+      ],
+      "decision": "later-machine-exclude",
+      "pngs": [
+        "assets/machines-pass40-fenrir/left-body-parts-v1.png",
+        "assets/machines-pass40-fenrir/native-leg-pieces-both-facings-v1.png",
+        "assets/machines-pass40-fenrir/right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "npc53__mammal_pod_pw",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "mammal_pod_pw2010",
+        "mammal_pod_pw2010"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machine-parts-pass16/peacewalker_pw_psp2010/parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__mk2_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "mk2_mgs4_ps3_2008",
+        "mk2_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/mk2-mgs4-parts-v1.png",
+        "assets/machines-pass18/mk2-mgs4-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__mk2_mgs4",
+      "id": "retro-msx",
+      "remote": true,
+      "composite": true,
+      "rigs": [
+        "mk2_mgs4_ps3_2008",
+        "mk2_mgs4_right"
+      ],
+      "currentMetadata": "data/pass21-machine-costumes/mkii-retro-parts-v2.json",
+      "p38Metadata": "data/pass21-machine-costumes/mkii-retro-parts-v1.json",
+      "decision": "p38-variant-parts",
+      "pngs": [
+        "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/left-v1.png",
+        "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/right-optic-v3.png",
+        "assets/combat-costumes-pass21/completion__mk2_mgs4/retro-parts/right-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "completion__mk3_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "mk3_mgs4_ps3_2008",
+        "mk3_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/mk3-mgs4-parts-v1.png",
+        "assets/machines-pass18/mk3-mgs4-right-parts-v2.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-animals",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-animals/metadata-v2.json",
+        "bytes": 2516419,
+        "sha256": "0942a906aabcaceb7473306780d0e643ad2029aa6be3a263a85be2301d2d68e8"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-animals/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-animals/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-anubis",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-anubis/metadata-v2.json",
+        "bytes": 2498717,
+        "sha256": "806030a173f32173ce1884bd353ca258830c688e1a48eea76fbba0a49d0c34f8"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-anubis/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-anubis/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-auscam",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/metadata-v2.json",
+        "bytes": 3823282,
+        "sha256": "06913619c7fe4170246a537d0339e1fd48dfe70242558c2ef28ca4369567fa88"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/right-main-949a70a8-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/right-actions-d476a221-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/left-main-cffadc9c-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/left-actions-8a494475-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/right-ko-visual-d476a221-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-auscam/left-ko-visual-8a494475-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-banana",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-banana/metadata-v2.json",
+        "bytes": 2587871,
+        "sha256": "501b9497cf4919c0ab5cc1234db59723d8838f30a4744d13f47133585f919293"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-banana/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-banana/page1-left-v2.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-black",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-black/metadata-v2.json",
+        "bytes": 3958083,
+        "sha256": "0b33da465687e623f50a227f106c4da6680141a272f23b5c37dc36f83fcba4fb"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-black/page0-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-black/page1-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-black/page2-left-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-black/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-chameleon",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/metadata-v2.json",
+        "bytes": 3441885,
+        "sha256": "506d700b5837c73dab42d55a15f97e920fa58ee6cfc1baa6e2f2a74710193df5",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/e1c7149666f291f3dab5d315c8143054b0ae09b9/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/page1-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-chameleon/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-chocolate-chip",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-chocolate-chip/metadata-v2.json",
+        "bytes": 3561848,
+        "sha256": "d2a3cb49b17829fe013ee1c871368583520b6adcd074da7a27a79a4e9772e0a7"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-chocolate-chip/right-main-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-chocolate-chip/right-actions-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-chocolate-chip/left-main-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-chocolate-chip/left-actions-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-cold-war",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/metadata-v2.json",
+        "bytes": 3733127,
+        "sha256": "2329d23b3b168a310f5cee16004e80f6d0a006de04cbb9f33d4ed3ae297bd2ec"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/right-main-e0133471-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/right-actions-dd1af71f-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/left-main-51ddebf7-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/left-actions-3e04996e-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/right-ko-visual-dd1af71f-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-cold-war/left-ko-visual-3e04996e-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-desert-tiger",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-desert-tiger/metadata-v2.json",
+        "bytes": 3574490,
+        "sha256": "bb26c6599013fc856f9dc2cbe716e9faa11dc9fa13a120eda1e42d11223ae639"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-desert-tiger/right-main-41fa0526-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-desert-tiger/right-actions-70781472-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-desert-tiger/left-main-be734991-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-desert-tiger/left-actions-79d7ef7f-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-dododo",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-dododo/metadata-v2.json",
+        "bytes": 2424425,
+        "sha256": "0d2606a4934618e4a4ed1df66e6613a1958394f07e13c32dc209c6ee886aa477"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-dododo/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-dododo/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-dpm",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-dpm/metadata-v2.json",
+        "bytes": 2498837,
+        "sha256": "040649478091c460bddf20ccf802bbc0922b58d74e01725927f0e7d6c4fc7ec9"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-dpm/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-dpm/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-festival",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-festival/metadata-v2.json",
+        "bytes": 2402882,
+        "sha256": "90e758b961c3426d99d9f0534f4f9f29292ae07be7e4c6a7d0395fa25880295c"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-festival/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-festival/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-fire",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-fire/metadata-v2.json",
+        "bytes": 3628771,
+        "sha256": "7a4d74394b314831a64c9cfb10deaed3dd743930b557d210bf7abf00a2a0624b"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-fire/right-main-8ddcec34-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-fire/right-actions-91b29860-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-fire/left-main-060d47ff-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-fire/left-actions-9eb77de5-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-flecktarn",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/metadata-v2.json",
+        "bytes": 3798351,
+        "sha256": "8e5b06098dcea45b4d9027436c61150439e5faf1ce0a34f3c199e3f4a936202b"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/right-main-e599785a-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/right-actions-5afd008b-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/left-main-01eee758-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/left-actions-9f05ee9d-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/right-ko-visual-5afd008b-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-flecktarn/left-ko-visual-9f05ee9d-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-flower",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/metadata-v2.json",
+        "bytes": 3032829,
+        "sha256": "b57cbf9048d42e29e7339a739852bfa679be9707ba58d538c7c29c475bde3234",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/58fc345bc89478daefbd891403aa8ef909d35648/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page3-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page4-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-flower/page5-right-v1-ko-density-h610-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-fly",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-fly/metadata-v2.json",
+        "bytes": 2612747,
+        "sha256": "518fba0cd67cb682233aaeeaec1b676cb7261722133d1c8c25c2371ac090a654"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-fly/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-fly/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-former-east-germany",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/metadata-v2.json",
+        "bytes": 3377570,
+        "sha256": "87edc1a236c73e328dbbf746f7fdc0bc4180ffadcceae9de9fe89e66ba7034f5",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/e1c7149666f291f3dab5d315c8143054b0ae09b9/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-east-germany/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-former-west-germany",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/metadata-v2.json",
+        "bytes": 3391406,
+        "sha256": "d794843cb1d4d3805f0c373f950af490d9ccf2caae7758b9be2587d20ad21154",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/e1c7149666f291f3dab5d315c8143054b0ae09b9/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/page1-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-former-west-germany/page4-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-grenade",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/metadata-v2.json",
+        "bytes": 3094229,
+        "sha256": "32c085e3e31fdf2624be3ce36c012510d06c0dbc93ff3fa54990bd7727fdebdc",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/58fc345bc89478daefbd891403aa8ef909d35648/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-grenade/page2-right-v1-ko-density-h610-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-hornet-stripe",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-hornet-stripe/metadata-v2.json",
+        "bytes": 3929714,
+        "sha256": "8a65ff3b9bf76eefbb361c8eafe110b4efa773de461ae9867f3eaeb62164a727"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-hornet-stripe/right-main-da833eaf-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-hornet-stripe/right-actions-b74e0556-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-hornet-stripe/left-main-8cdce647-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-hornet-stripe/left-actions-b6847337-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-klmk",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/metadata-v2.json",
+        "bytes": 3503652,
+        "sha256": "9905aac711ef188f6c19ed7b71ef68bfb1da4727e6be62d200268aaeead1fa78",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/8d8f9d72849a507731522ea4f81f50d104848a95/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/page1-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-klmk/page4-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-leaf",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-leaf/metadata-v2.json",
+        "bytes": 3798226,
+        "sha256": "f965d131845191c88158f373c48530ea44e83d71e7047035e5e072730419e2cb"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-leaf/page0-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-leaf/page1-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-leaf/page2-left-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-leaf/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-mummy",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/metadata-v2.json",
+        "bytes": 2840373,
+        "sha256": "aa75cbc7afc37eb5fb4c2d9b153161f2d0c83daf0db81b100e0cb071dedb7628",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/58fc345bc89478daefbd891403aa8ef909d35648/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/page3-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-mummy/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-moss",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-moss/metadata-v2.json",
+        "bytes": 3856749,
+        "sha256": "ded1f7aa9634d4d1d7d98479576a84d24dcd0ce57fd1dd20d5199a63f9b87282"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-moss/right-main-6d37105d-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-moss/right-actions-64a8dedc-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-moss/left-main-10fc84db-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-moss/left-actions-f0c63a76-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__snake/right-v1.png",
+        "assets/combat-costumes-pass17/core__snake/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-night-desert",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/metadata-v2.json",
+        "bytes": 3344969,
+        "sha256": "76598832be62064b6c0b8afa0d5be1fb290909cd829a30037253a70361e6039b",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/e1c7149666f291f3dab5d315c8143054b0ae09b9/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/page1-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-night-desert/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-rainbow",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-rainbow/metadata-v2.json",
+        "bytes": 2396945,
+        "sha256": "f4a7bbec2ce76f42d24bf8ec50a0d6f94a6bc48970ff1f6167149610ba908fd3"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-rainbow/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-rainbow/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-raindrop",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-raindrop/metadata-v2.json",
+        "bytes": 3600391,
+        "sha256": "13449f87a430ac59738f6b8b2b39b2751a63ea744c72f2004c24f7010adb315d"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-raindrop/right-main-27cb0842-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-raindrop/right-actions-5373fe25-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-raindrop/left-main-b72397d5-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-raindrop/left-actions-9481fe87-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-rock",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/metadata-v2.json",
+        "bytes": 3050525,
+        "sha256": "741d5750651de2a07a259c895f533b37a4c5663801f3f9bb45df7f1dc6547871",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/58fc345bc89478daefbd891403aa8ef909d35648/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-rock/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-santa-claus",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/metadata-v2.json",
+        "bytes": 2885072,
+        "sha256": "bce258bb02288cd893156073f2901474fb893f8f319cfa4961944b76db90cf6a",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/58fc345bc89478daefbd891403aa8ef909d35648/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-santa-claus/page4-right-v1-ko-density-h610-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-snake",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/metadata-v2.json",
+        "bytes": 3703740,
+        "sha256": "e818f3542f4a4bd25f9ad6dc15a64250fb344217c4e11bb03ff943da1d9693ba"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/right-main-c187ea17-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/right-actions-f490777d-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/left-main-bdd54155-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/left-actions-61041a2e-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/right-ko-visual-f490777d-p43.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-snake/left-ko-visual-61041a2e-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-spider",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-spider/metadata-v2.json",
+        "bytes": 3771038,
+        "sha256": "e0407436c5f3d5c4afa3978a28fbf344721a4893eb0bde900870cfeccf336128"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spider/right-main-837f7c92-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spider/right-actions-1811bb5b-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spider/left-main-00605d54-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spider/left-actions-09905cdf-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-spirit",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__snake/mgs3-camo-spirit/metadata-v2.json",
+        "bytes": 3806068,
+        "sha256": "cce6f80759890cd1bf205f515440cedd07446760dba36b097ee311af8bd071da"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spirit/right-main-a9c1876f-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spirit/right-actions-3c4d3ea4-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spirit/left-main-3b29f622-v1.png",
+        "assets/combat-costumes-pass43/core__snake/mgs3-camo-spirit/left-actions-8035a75c-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-splitter",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-splitter/metadata-v2.json",
+        "bytes": 3698141,
+        "sha256": "1c18c01dea60dfcb8692995ea3dadb666740ae873ed62243037ff310f675e16d"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-splitter/page0-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-splitter/page1-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-splitter/page2-left-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-splitter/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-squares",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-squares/metadata-v2.json",
+        "bytes": 3480407,
+        "sha256": "3ace83f23bb6ed4df285d1a48a5154461cf7242facbc323d8ee2c3f85685133e"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-squares/page0-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-squares/page1-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-squares/page2-left-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-squares/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-st-valentine",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-st-valentine/metadata-v2.json",
+        "bytes": 2515877,
+        "sha256": "eda8372ad90025e152be41651f041954b77557459d7d0eb42ff7d383f5544834"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-st-valentine/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-st-valentine/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-swamp",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass41-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass41/core__snake/mgs3-camo-swamp/metadata-v2.json",
+        "bytes": 2494180,
+        "sha256": "b04e84842df1b589768d8c2cd59a8d3cc54586697331b8c4e593f2b0b359b454"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-swamp/page0-right-v1.png",
+        "assets/combat-costumes-pass41/core__snake/mgs3-camo-swamp/page1-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-tree-bark",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-tree-bark/metadata-v2.json",
+        "bytes": 3883853,
+        "sha256": "183e8c2b193cb762f4be2d57ff7a66ef8fe734aeb7da2bd13c38be4914afd72a"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-tree-bark/page0-right-v3.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-tree-bark/page1-right-v3.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-tree-bark/page2-left-v3.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-tree-bark/page3-left-v3.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-urban-tiger",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/metadata-v2.json",
+        "bytes": 3670613,
+        "sha256": "4e3eeead0c139393b594aac6aa8ca18e5b14322f776874eed435212bac1d3821",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/8d8f9d72849a507731522ea4f81f50d104848a95/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page1-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page2-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page4-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page4-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page5-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-urban-tiger/page6-right-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-water",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass42-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass42/core__snake/mgs3-camo-water/metadata-v2.json",
+        "bytes": 3718803,
+        "sha256": "a680b6a6eff12af25899f6b72f81d53ab38b0a2a12acc2658a08806697c3e799"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-water/page0-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-water/page1-right-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-water/page2-left-v1.png",
+        "assets/combat-costumes-pass42/core__snake/mgs3-camo-water/page3-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__snake",
+      "id": "mgs3-camo-watersnake",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass40-native-batch-index-v2.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/metadata-v2.json",
+        "bytes": 3420448,
+        "sha256": "8966e062ef4e51eb2fe46884b8671c36ffdf0fd16f891518b866085595e7865b",
+        "url": "https://raw.githubusercontent.com/darknigthmare/shadow-codec-ops/475b8c0d1edeb00b728529c9c7c421d19277a157/rootassets/assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/metadata-v2.json"
+      },
+      "sourceUID": "core__snake",
+      "sourceSpriteUID": "core__snake",
+      "pngs": [
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page0-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page1-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page2-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page3-left-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page4-right-v1.png",
+        "assets/combat-costumes-pass40/core__snake/mgs3-camo-watersnake/page4-left-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__mantis",
+      "id": "mgs1-unmasked",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__mantis/mgs1-unmasked/metadata-v2.json",
+        "bytes": 2760086,
+        "sha256": "6142e2c4052ff9cd22f019f2d56e5a4365e05571a5f23469d42b0478ee2b96be"
+      },
+      "sourceUID": "core__mantis",
+      "sourceSpriteUID": "core__mantis",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__mantis/mgs1-unmasked/right-main-402b8d19-p43.png",
+        "assets/combat-costumes-pass43/core__mantis/mgs1-unmasked/right-actions-68df7b22-p43.png",
+        "assets/combat-costumes-pass43/core__mantis/mgs1-unmasked/left-main-67a405b0-p43.png",
+        "assets/combat-costumes-pass43/core__mantis/mgs1-unmasked/left-actions-7d474ed2-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "white-armor",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass39-raiden-dlc-index.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass39/core__raiden/white-armor/metadata-v1.json",
+        "bytes": 2370841,
+        "sha256": "f1f97013fecad3b5d2c4c7785b323b4ebe6d302a2522525f88b845f272347439"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass39/core__raiden/white-armor/right-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/white-armor/left-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/white-armor/left-low-repair-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "commando-armor",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass39-raiden-dlc-index.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass39/core__raiden/commando-armor/metadata-v1.json",
+        "bytes": 2446866,
+        "sha256": "60135c2ccdcd5784b83357f16e694675c1d8fcbf842436817bb934d440cadce4"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass39/core__raiden/commando-armor/right-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/commando-armor/left-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/commando-armor/left-low-repair-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "inferno-armor",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass39-raiden-dlc-index.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass39/core__raiden/inferno-armor/metadata-v1.json",
+        "bytes": 2372511,
+        "sha256": "1d00ff1d8871dd5b9133844aca40ed2d6c02a2eb773a26231365425774013292"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass39/core__raiden/inferno-armor/right-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/inferno-armor/left-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/inferno-armor/left-low-repair-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-custom-body-yellow",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/metadata-v2.json",
+        "bytes": 5922790,
+        "sha256": "2437431490bb350e5e30faad91bbc1dc4f91450e5dcb57a104cfa0480b44f79b"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/right-main-1c006a93-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/right-actions-c3a2a580-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/left-main-b607cf87-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/left-actions-ff6e037a-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/right-ko-visual-c3a2a580-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-custom-body-yellow/left-ko-visual-ff6e037a-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "cyborg-ninja",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass39-raiden-dlc-index.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass39/core__raiden/cyborg-ninja/metadata-v1.json",
+        "bytes": 2390719,
+        "sha256": "f3d3b776979c729d95e7238e7122080317b0e201f84a0f283f911e85fe4c1a1e"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass39/core__raiden/cyborg-ninja/right-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/cyborg-ninja/left-v1.png",
+        "assets/combat-costumes-pass39/core__raiden/cyborg-ninja/left-corrective-a-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden",
+      "id": "mgr-combat-visor-closed",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/metadata-v2.json",
+        "bytes": 6176803,
+        "sha256": "aa639a5267b19460a91d4162a65e369b70e7a642ac8cbe9e78b41c126b463c04"
+      },
+      "sourceUID": "core__raiden",
+      "sourceSpriteUID": "core__raiden",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/right-main-b7a1bd07-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/right-actions-ab78ef12-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/left-main-5cb0977a-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/left-actions-1cf59609-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/right-ko-visual-ab78ef12-p43.png",
+        "assets/combat-costumes-pass43/core__raiden/mgr-combat-visor-closed/left-ko-visual-1cf59609-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "pass40__raiden_r00",
+      "id": "original",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-sprites-pass40/raiden-r00/right-locomotion-v1.png",
+        "assets/combat-sprites-pass31/raiden-r00/right-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/right-supplement-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-held-katana-complete-v1.png",
+        "assets/combat-sprites-pass31/raiden-r00/left-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-walkb-locomotion-v1.png",
+        "assets/combat-sprites-pass40/raiden-r00/left-supplement-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "parry",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "blade",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "hit",
+          "recover",
+          "ko",
+          "roll"
+        ],
+        [
+          "idle",
+          "guard",
+          "parry",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "blade",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "hit",
+          "recover",
+          "ko",
+          "roll"
+        ]
+      ],
+      "p38BaseVerified": false,
+      "decision": "mixed-r00-exclude",
+      "p38PoseGroups": [
+        "guard",
+        "parry",
+        "crouch",
+        "heavy",
+        "ko"
+      ],
+      "laterPoseGroups": [
+        "idle",
+        "walk",
+        "jump",
+        "hit",
+        "recover",
+        "roll"
+      ],
+      "mixedPoseGroups": [
+        "attack",
+        "blade",
+        "punch",
+        "low",
+        "throw"
+      ],
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__raiden_mgs2",
+      "id": "mgs2-sunglasses-bonus",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__raiden_mgs2/mgs2-sunglasses-bonus/metadata-v2.json",
+        "bytes": 3117737,
+        "sha256": "aec6f317470dbc92a95b80cc0d2e97a8585f918b74e175cb4c319eb6592d1d79"
+      },
+      "sourceUID": "core__raiden_mgs2",
+      "sourceSpriteUID": "core__raiden_mgs2",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__raiden_mgs2/mgs2-sunglasses-bonus/right-main-97f7f9f8-v2.png",
+        "assets/combat-costumes-pass43/core__raiden_mgs2/mgs2-sunglasses-bonus/right-actions-c7fba0b1-v1.png",
+        "assets/combat-costumes-pass43/core__raiden_mgs2/mgs2-sunglasses-bonus/left-main-f86c28b3-v2.png",
+        "assets/combat-costumes-pass43/core__raiden_mgs2/mgs2-sunglasses-bonus/left-actions-6f465b6f-v1.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "pass19__raptor_mgr",
+      "id": "original",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/right-v1.png",
+        "assets/combat-sprites-pass39-raptor/pass19__raptor_mgr/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "recover",
+          "roll",
+          "hit",
+          "ko",
+          "charge",
+          "parry",
+          "reload",
+          "optic",
+          "blade"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "recover",
+          "roll",
+          "hit",
+          "ko",
+          "charge",
+          "parry",
+          "reload",
+          "optic",
+          "blade"
+        ]
+      ],
+      "p38BaseVerified": false,
+      "decision": "later-raptor-exclude",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__redblaster_mg2",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__redblaster_mg2/right-v1.png",
+        "assets/combat-costumes-pass17/core__redblaster_mg2/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__reptile_pod_pw",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "reptile_pod_pw2010",
+        "reptile_pod_pw2010"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machine-parts-pass16/pupa_pw_psp2010/parts-v2.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__runner_mg2",
+      "id": "nextgen",
+      "remote": false,
+      "composite": false,
+      "body": [
+        "assets/combat-costumes-pass17/core__runner_mg2/right-v1.png",
+        "assets/combat-costumes-pass17/core__runner_mg2/left-v1.png"
+      ],
+      "states": [
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ],
+        [
+          "idle",
+          "guard",
+          "walk",
+          "crouch",
+          "jump",
+          "attack",
+          "punch",
+          "heavy",
+          "low",
+          "throw",
+          "deploy",
+          "shoot",
+          "reload",
+          "optic",
+          "recover",
+          "blade",
+          "roll",
+          "charge"
+        ]
+      ],
+      "p38BaseVerified": true,
+      "decision": "p38-nextgen-no-hit-ko",
+      "missing": [
+        "hit",
+        "ko"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__solid",
+      "id": "mgs1-shirtless",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__solid/mgs1-shirtless/metadata-v2.json",
+        "bytes": 4158919,
+        "sha256": "ec8051d0af159d640766d87f9877526d461ce15e02f3a8b2eaf868f71a49c7a8"
+      },
+      "sourceUID": "core__solid",
+      "sourceSpriteUID": "core__solid",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__solid/mgs1-shirtless/right-main-9db70e5a-p43.png",
+        "assets/combat-costumes-pass43/core__solid/mgs1-shirtless/right-actions-3f5b2ae1-p43.png",
+        "assets/combat-costumes-pass43/core__solid/mgs1-shirtless/left-main-1e8fed39-p43.png",
+        "assets/combat-costumes-pass43/core__solid/mgs1-shirtless/left-actions-1349049e-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__sundowner",
+      "id": "mgr-six-reactive-shields",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/metadata-v2.json",
+        "bytes": 6471521,
+        "sha256": "c80a2d15e52d15660390a98adc94f46332826ed0ec3ff3b6996561b9293cced6"
+      },
+      "sourceUID": "core__sundowner",
+      "sourceSpriteUID": "core__sundowner",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/right-main-e1f80bc3-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/right-actions-8b9b3ada-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/left-main-d63afd6c-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/left-actions-5134732e-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/right-supplement-b48722eb-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/right-ko-visual-8b9b3ada-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-six-reactive-shields/left-ko-visual-5134732e-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__sundowner",
+      "id": "mgr-phase2-closed-visor",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/metadata-v2.json",
+        "bytes": 5361907,
+        "sha256": "a59774c503c3e673811bd5e80f6e78ef0630293c38c7b7c4ed17c32c7151787d"
+      },
+      "sourceUID": "core__sundowner",
+      "sourceSpriteUID": "core__sundowner",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/right-main-408e7936-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/right-actions-f6f059ea-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/left-main-5271b469-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/left-actions-ae9bdde4-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/right-ko-visual-f6f059ea-p43.png",
+        "assets/combat-costumes-pass43/core__sundowner/mgr-phase2-closed-visor/left-ko-visual-ae9bdde4-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "npc53__tj_ai_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "patriot_tj_authored_vr",
+        "patriot_tj_authored_vr"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "npc53__tr_ai_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "patriot_tr_authored_vr",
+        "patriot_tr_authored_vr"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/patriots-authored-vr-emblems-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "pass19__dwarf_gekko_trenchcoat_mgs4",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "pass19__dwarf_gekko_trenchcoat_mgs4",
+        "pass19__dwarf_gekko_trenchcoat_mgs4_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass19/trenchcoat-garment-capped-shoulders-v3.png",
+        "assets/machines-pass19/trenchcoat-mgs4-left-parts-v2.png",
+        "assets/machines-pass19/trenchcoat-mgs4-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "core__venom",
+      "id": "mgsv-naked-gold-arm",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__venom/mgsv-naked-gold-arm/metadata-v2.json",
+        "bytes": 3119444,
+        "sha256": "93d2a85d95c2259c8950a2b64834b3a429afc0de62c12b9442e7f09436ff2660"
+      },
+      "sourceUID": "core__venom",
+      "sourceSpriteUID": "core__venom",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-gold-arm/right-main-781c62b7-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-gold-arm/right-actions-10d13ae0-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-gold-arm/left-main-bae32527-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-gold-arm/left-actions-235c7c0c-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__venom",
+      "id": "mgsv-cyborg-ninja",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__venom/mgsv-cyborg-ninja/metadata-v2.json",
+        "bytes": 3203407,
+        "sha256": "537ea96ea89f9d03d9a8079e89b3b4e56d8e34f109294916582a9a4b5b8801b9"
+      },
+      "sourceUID": "core__venom",
+      "sourceSpriteUID": "core__venom",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__venom/mgsv-cyborg-ninja/right-main-e5ce6870-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-cyborg-ninja/right-actions-99672504-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-cyborg-ninja/left-main-71867711-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-cyborg-ninja/left-actions-b3673e15-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__venom",
+      "id": "mgsv-naked-fatigues",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/metadata-v2.json",
+        "bytes": 3374282,
+        "sha256": "c853be6a7ca40ac60862d0d519e5e892629d3a9d9d0e6b152a177342774cba61"
+      },
+      "sourceUID": "core__venom",
+      "sourceSpriteUID": "core__venom",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/right-main-13083cc4-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/right-actions-fb5fcfb8-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/left-main-e1f778b4-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/left-actions-a0226183-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-naked-fatigues/left-punch6-supplement-8bfb176c-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__venom",
+      "id": "mgsv-raiden",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__venom/mgsv-raiden/metadata-v2.json",
+        "bytes": 4224646,
+        "sha256": "96f1e32b7101c93ad9eeff28aff3df5de432faeca425965576fb1b40222f4902"
+      },
+      "sourceUID": "core__venom",
+      "sourceSpriteUID": "core__venom",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__venom/mgsv-raiden/right-main-19d352ff-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-raiden/right-actions-a4a3a651-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-raiden/left-main-8cfb001e-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-raiden/left-actions-79a815b9-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "core__venom",
+      "id": "mgsv-solid-snake-1998",
+      "remote": true,
+      "composite": false,
+      "p38BaseVerified": true,
+      "index": "src/cqc-pass43-native-batch-index-v1.js",
+      "metadata": {
+        "path": "assets/combat-costumes-pass43/core__venom/mgsv-solid-snake-1998/metadata-v2.json",
+        "bytes": 3684721,
+        "sha256": "c8b42374073b6882c7bc22c3c0ba7e7f07e4ee1a8158134c7694306135d062ca"
+      },
+      "sourceUID": "core__venom",
+      "sourceSpriteUID": "core__venom",
+      "pngs": [
+        "assets/combat-costumes-pass43/core__venom/mgsv-solid-snake-1998/right-main-576d5c9b-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-solid-snake-1998/right-actions-987830ea-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-solid-snake-1998/left-main-6a0e5920-p43.png",
+        "assets/combat-costumes-pass43/core__venom/mgsv-solid-snake-1998/left-actions-4255ccb6-p43.png"
+      ],
+      "decision": "same-uid-later-outfit",
+      "currentArtFullyInP38": false
+    },
+    {
+      "uid": "archive__virgil_at9",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "virgil_at9_survive2018",
+        "virgil_at9_survive2018"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/virgil-survive-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    },
+    {
+      "uid": "archive__walker_gear",
+      "id": "original",
+      "remote": false,
+      "composite": true,
+      "rigs": [
+        "walker_gear_mgsv2015",
+        "walker_gear_mgsv_right"
+      ],
+      "decision": "p38-machine",
+      "pngs": [
+        "assets/machines-pass18/walker-gear-mgsv-parts-v1.png",
+        "assets/machines-pass18/walker-gear-mgsv-right-parts-v1.png"
+      ],
+      "currentArtFullyInP38": true
+    }
+  ]
+}

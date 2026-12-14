@@ -118,6 +118,30 @@ try{
   assert(dressed.cues.some(([side,kind])=>side==='1'&&kind==='costume'));
   assert.deepEqual(dressed.poses,[]);
 
+  // The first request for an OC is a portrait only. A second sheet supplies
+  // all six actions. Verify a real transition while that download is pending.
+  const major='core__ocelot',survival='oc-survive-archive';
+  // Restore a saved preference through the slot controller. Equipping
+  // directly in the wardrobe would already have decoded the combat sheet.
+  assert(await page.evaluate(({major,survival})=>CQC_COSTUMES_PASS17.select(0,major,survival),{major,survival}));
+  await reset();
+  let releaseSheet;
+  const hold=new Promise(r=>{releaseSheet=r});
+  await page.route('**/releve-actions-002.png',async route=>{await hold;await route.continue()});
+  try{
+    const request=page.waitForRequest('**/releve-actions-002.png',{timeout:15000});
+    await show(major,meryl);
+    await request;
+    await page.waitForFunction(()=>document.getElementById('p1Portrait').dataset.artState==='ready');
+    assert.deepEqual((await inspect()).last.p1Portrait,[major,1,survival]);
+    assert.equal((await inspect()).poses.length,0);
+  }finally{releaseSheet()}
+  await settle();
+  const linked=await inspect();
+  assert(linked.poses.some(p=>p.id===major&&p.side==='1'&&p.independent&&p.stable&&p.eligible));
+  assert.equal(await page.evaluate(({major,survival})=>CQC_COMBAT_SPRITES.status(major,
+    {costume:survival,face:1,action:'walk'}).ready,{major,survival}),true);
+
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.deepEqual(await show(meryl,olga),[]);
   await settle();
