@@ -286,6 +286,13 @@
     ['core__boss:survive',{index:145,paired:true}],
     ['core__boss:mgs3-boss-poncho-rokovoj',{index:146,paired:true}],
     ['core__boss:furry',{index:147,paired:true}],
+    ['core__raiden:mgr-custom-body-blue',{index:148,paired:true,directional:true}],
+    ['core__raiden:mgr-custom-body-red',{index:149,paired:true,directional:true}],
+    ['core__raiden:mgr-custom-body-desperado',{index:150,paired:true,directional:true}],
+    ['core__raiden:mgr-mariachi-uniform',{index:151,paired:true,directional:true}],
+    ['core__raiden:official--business-suit',{index:152,paired:false,directional:true}],
+    ['core__raiden:official--epilogue-suit',{index:153,paired:false,directional:true}],
+    ['core__sam:official--dlc-original-right-arm',{index:154,paired:false,directional:true}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -382,14 +389,15 @@
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
       outfit.index<44 ? root.CQC_CIMES_ACTIONS :
       outfit.index<74 ? root.CQC_ASCENSION_ACTIONS :
-      outfit.index<99 ? root.CQC_CRETE_ACTIONS : root.CQC_FRONT_ACTIONS;
+      outfit.index<99 ? root.CQC_CRETE_ACTIONS :
+      outfit.index<148 ? root.CQC_FRONT_ACTIONS : root.CQC_VESTIAIRE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
     if (cached) return cached.archiveActionFrame?.file===file ? cached : entry;
     const rows=catalog.filter(r=>r?.uid===entry.uid && r.id===id);
     if (rows.length!==1) return entry;
-    const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet}=rows[0];
+    const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet,oppositeSheet}=rows[0];
     const paired=outfit ? outfit.paired : target.index<=27;
     if (sheet?.file!==file ||
         sheet.width!==1536 || sheet.height!==1024 ||
@@ -399,6 +407,17 @@
           !entry.mirror || entry.oppositeActions || oppositeSource || oppositeSHA256 || oppositeSourceRect)) return entry;
     const copy={...entry,actions:{...entry.actions},review:{...entry.review}};
     if (!attachCells(copy,sheet,source,sourceSHA256)) return entry;
+    // This batch has independently drawn left-hand poses. Require the complete
+    // second sheet before using either side, retaining the historical idle.
+    let opposite;
+    if (outfit?.directional) {
+      if (oppositeSheet?.file!==file.replace(/\.png$/,'-left.png') ||
+          oppositeSheet.sha256===sheet.sha256 ||
+          oppositeSheet.width!==1536 || oppositeSheet.height!==1024) return entry;
+      opposite={actions:{},baseFrameHeight:entry.baseFrameHeight,sourceFrameHeights:copy.sourceFrameHeights};
+      if (!attachCells(opposite,oppositeSheet,source,sourceSHA256)) return entry;
+      copy.sourceFrameHeights=opposite.sourceFrameHeights;
+    }
     // A quick step, retreat and preparation should not look like the attack.
     copy.actionMap={
       light:'attack',heavy:'attack',low:'crouch',throw:'attack',
@@ -445,15 +464,34 @@
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
     Object.assign(copy.actionMap,special[entry.uid]);
-    if (paired) {
+    if (opposite) {
+      Object.assign(copy.actionMap,entry.uid==='core__raiden' ?
+        {specialDown:'attack',specialBack:'guard',super:'guard'} :
+        {specialDown:'attack',specialForward:'guard',specialBack:'guard'});
+      // Three older costumes have only one rest drawing. Its existing left
+      // reflection stays exact; none of the twelve new action drawings reflect.
+      const idle=entry.oppositeActions?.idle || {...entry.actions.idle,
+        frames:entry.actions.idle.frames.map(frame=>({...frame,reflected:true}))};
+      copy.oppositeActions={idle,...opposite.actions};
+      copy.archiveOppositeActionFrame=opposite.archiveActionFrame;
+      copy.mirror=false;
+      if (typeof rows[0].incarnation==='string' && rows[0].incarnation.trim())
+        copy.incarnation=rows[0].incarnation;
+      copy.anatomy={...rows[0].anatomy};
+      copy.directionalReview={...rows[0].directionalReview};
+    } else if (paired) {
       copy.oppositeActions={...entry.oppositeActions};
       for (const name of sheetActions) {
         const clip=copy.actions[name];
         copy.oppositeActions[name]={...clip,frames:[{...clip.frames[0],reflected:true}]};
       }
     }
-    copy.review.limits=[paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
-      'Un repos et six poses à droite avec reflet à gauche.'];
+    copy.review.limits=opposite ? [paired ?
+      'Deux repos natifs conservés. Six poses distinctes par direction, sans reflet des actions.' :
+      'Repos historique et son reflet conservés. Six poses distinctes par direction, sans reflet des actions.',
+      'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
+      [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
+        'Un repos et six poses à droite avec reflet à gauche.'];
     extras.set(entry,copy);
     return copy;
   }

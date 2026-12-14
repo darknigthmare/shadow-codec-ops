@@ -384,6 +384,12 @@
   }
   function has(uid, options = {}) { return !!entryFor(uid, options); }
   function framesFor(entry, options = {}) {
+    // Both authored action directions must be ready before a match starts.
+    // Portrait-only requests still load just their historical idle view.
+    if (entry.archiveActionFrame && entry.archiveOppositeActionFrame && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
+        entry.archiveActionFrame,entry.archiveOppositeActionFrame];
+    }
     if (entry.archiveActionFrame && entry.review?.status!=='archive' && !options.action) {
       return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),entry.archiveActionFrame];
     }

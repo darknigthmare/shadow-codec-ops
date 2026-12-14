@@ -81,6 +81,11 @@
     'oc-survive-archive','official--deguisement-bdu','oc-furry-archive','oc-metalgear-archive',
     'official--ninja-substance','official--ninja-substance-archives'
   ],{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'});
+  bindOutfits('core__raiden',[
+    'mgr-custom-body-blue','mgr-custom-body-red','mgr-custom-body-desperado',
+    'mgr-mariachi-uniform','official--business-suit','official--epilogue-suit'
+  ],{bladeRush:'attack',ripper:'guard',bladeParry:'guard'});
+  bindOutfits('core__sam',['official--dlc-original-right-arm'],{iai:'attack',taunt:'guard'});
   bindOutfits('core__olga_mgs2',['zombie','survive','furry','official--uniforme-plant'],
     {lg_olga_mgs2_D:'attack',lg_olga_mgs2_Down:'attack',lg_olga_mgs2_Back:'guard'});
   bindOutfits('core__mantis',['metalgear','survive','zombie','furry'],

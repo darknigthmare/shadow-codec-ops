@@ -1500,3 +1500,1176 @@ window.CQC_FRONT_ACTIONS = [
   {"uid":"core__boss","id":"mgs3-boss-poncho-rokovoj","source":"assets/missing-20261203/official-a/boss-poncho-rokovoj.png","sourceSHA256":"2f227f6cceb5e7461706d0449fda831a2f3b22c55d6cc87f9d4eebdf63522e71","sourceRect":[238,15,495,857],"oppositeSource":"assets/missing-20261203/official-a/boss-poncho-rokovoj-left.png","oppositeSHA256":"2f227f6cceb5e7461706d0449fda831a2f3b22c55d6cc87f9d4eebdf63522e71","oppositeSourceRect":[1041,15,502,858],"sheet":{"file":"assets/wardrobe-archive/releve-actions-146.png","sha256":"9c2ec49926bff7602a815e7f05296ef77d7d5ce42cb5b0d438e50c7e612a923a","width":1536,"height":1024,"standingHeight":465,"cells":{"walk":{"x":98,"y":5,"w":321,"h":476,"pivot":[0.48909657320872274,0.9894957983193278]},"guard":{"x":609,"y":13,"w":326,"h":465,"pivot":[0.4570552147239264,0.989247311827957]},"crouch":{"x":1074,"y":129,"w":364,"h":354,"pivot":[0.5412087912087912,0.9858757062146892]},"attack":{"x":17,"y":577,"w":493,"h":415,"pivot":[0.4158215010141988,0.9855421686746988]},"hit":{"x":572,"y":526,"w":363,"h":467,"pivot":[0.5674931129476584,0.9892933618843683]},"ko":{"x":1006,"y":881,"w":524,"h":108,"pivot":[0.5019083969465649,0.9537037037037037]}}}},
   {"uid":"core__boss","id":"furry","source":"assets/lot4-20261203/original-b/core__boss--furry.png","sourceSHA256":"2c6206f4f5df93d3e96bfa213c3723af88dcecc3a3c2ef7cc2889269465f6afc","sourceRect":[19,13,689,993],"oppositeSource":"assets/lot4-20261203/original-b/core__boss--furry-left.png","oppositeSHA256":"2c6206f4f5df93d3e96bfa213c3723af88dcecc3a3c2ef7cc2889269465f6afc","oppositeSourceRect":[825,16,695,988],"sheet":{"file":"assets/wardrobe-archive/releve-actions-147.png","sha256":"3895335595f49e400c71f16391ea6c447fff1de3b62685f7527a17fa9c19283e","width":1536,"height":1024,"standingHeight":475,"cells":{"walk":{"x":50,"y":0,"w":364,"h":496,"pivot":[0.5659340659340659,0.9899193548387096]},"guard":{"x":545,"y":4,"w":394,"h":490,"pivot":[0.5355329949238579,0.9897959183673469]},"crouch":{"x":1060,"y":143,"w":381,"h":348,"pivot":[0.5800524934383202,0.985632183908046]},"attack":{"x":4,"y":584,"w":513,"h":400,"pivot":[0.43664717348927873,0.9875]},"hit":{"x":565,"y":526,"w":387,"h":457,"pivot":[0.5426356589147286,0.9890590809628009]},"ko":{"x":987,"y":851,"w":546,"h":129,"pivot":[0.5,0.9612403100775194]}}}}
 ];
+
+/* Rising official costumes: both action directions are independently drawn. */
+window.CQC_VESTIAIRE_ACTIONS = [
+  {
+    "uid": "core__raiden",
+    "id": "mgr-custom-body-blue",
+    "source": "assets/lot4-20261203/official/raiden-blue.png",
+    "sourceSHA256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+    "sourceRect": [
+      237,
+      4,
+      403,
+      994
+    ],
+    "oppositeSource": "assets/lot4-20261203/official/raiden-blue-left.png",
+    "oppositeSHA256": "e71c812913c20878c3e537d37320b28bb84f808302dcb316271e0404df8f0b4b",
+    "oppositeSourceRect": [
+      887,
+      5,
+      394,
+      991
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden R-01 Custom Cyborg Body — Blue, official colour variant after the prologue injury, left ocular covering and original equipment layout.",
+    "anatomy": {
+      "leftEye": "post-prologue-injury",
+      "rightArm": "cybernetic"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-148.png",
+      "sha256": "7f6f0b416857a0d1ac067a451c2f552a924e4d18e5db0419a91caebaa1ba28ba",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 492,
+      "cells": {
+        "walk": {
+          "x": 118,
+          "y": 7,
+          "w": 317,
+          "h": 496,
+          "pivot": [
+            0.485804,
+            0.995968
+          ]
+        },
+        "guard": {
+          "x": 597,
+          "y": 29,
+          "w": 333,
+          "h": 469,
+          "pivot": [
+            0.5,
+            0.995736
+          ]
+        },
+        "crouch": {
+          "x": 1091,
+          "y": 158,
+          "w": 361,
+          "h": 340,
+          "pivot": [
+            0.5,
+            0.994118
+          ]
+        },
+        "attack": {
+          "x": 33,
+          "y": 553,
+          "w": 460,
+          "h": 447,
+          "pivot": [
+            0.5,
+            0.995526
+          ]
+        },
+        "hit": {
+          "x": 585,
+          "y": 527,
+          "w": 357,
+          "h": 467,
+          "pivot": [
+            0.492997,
+            0.995717
+          ]
+        },
+        "ko": {
+          "x": 1025,
+          "y": 812,
+          "w": 491,
+          "h": 159,
+          "pivot": [
+            0.5,
+            0.987421
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-148-left.png",
+      "sha256": "4aa71b813ddef84a283e493659823042a371879347f7a51087cf0e008d9605f3",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 472,
+      "cells": {
+        "walk": {
+          "x": 120,
+          "y": 17,
+          "w": 296,
+          "h": 476,
+          "pivot": [
+            0.474662,
+            0.995798
+          ]
+        },
+        "guard": {
+          "x": 605,
+          "y": 36,
+          "w": 263,
+          "h": 461,
+          "pivot": [
+            0.560837,
+            0.995662
+          ]
+        },
+        "crouch": {
+          "x": 1126,
+          "y": 131,
+          "w": 252,
+          "h": 366,
+          "pivot": [
+            0.511905,
+            0.994536
+          ]
+        },
+        "attack": {
+          "x": 44,
+          "y": 536,
+          "w": 460,
+          "h": 474,
+          "pivot": [
+            0.55,
+            0.995781
+          ]
+        },
+        "hit": {
+          "x": 619,
+          "y": 534,
+          "w": 292,
+          "h": 476,
+          "pivot": [
+            0.450342,
+            0.995798
+          ]
+        },
+        "ko": {
+          "x": 1012,
+          "y": 847,
+          "w": 501,
+          "h": 134,
+          "pivot": [
+            0.5,
+            0.985075
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__raiden",
+    "id": "mgr-custom-body-red",
+    "source": "assets/lot4-20261203/official/raiden-red.png",
+    "sourceSHA256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+    "sourceRect": [
+      243,
+      5,
+      393,
+      991
+    ],
+    "oppositeSource": "assets/lot4-20261203/official/raiden-red-left.png",
+    "oppositeSHA256": "7d39c85b6bad42cd5e96fd40b877e1880f974fe0543e2211a97c7dc4c5dafa0f",
+    "oppositeSourceRect": [
+      895,
+      5,
+      383,
+      987
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden R-01 Custom Cyborg Body — Red, official colour variant after the prologue injury, left ocular covering and original equipment layout.",
+    "anatomy": {
+      "leftEye": "post-prologue-injury",
+      "rightArm": "cybernetic"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-149.png",
+      "sha256": "160724d90eeb88c229a906d9c745b01f54768d81d891908ad352c58b8638d00b",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 484,
+      "cells": {
+        "walk": {
+          "x": 120,
+          "y": 14,
+          "w": 295,
+          "h": 488,
+          "pivot": [
+            0.50339,
+            0.995902
+          ]
+        },
+        "guard": {
+          "x": 605,
+          "y": 47,
+          "w": 299,
+          "h": 455,
+          "pivot": [
+            0.5,
+            0.995604
+          ]
+        },
+        "crouch": {
+          "x": 1118,
+          "y": 144,
+          "w": 272,
+          "h": 357,
+          "pivot": [
+            0.498162,
+            0.994398
+          ]
+        },
+        "attack": {
+          "x": 38,
+          "y": 536,
+          "w": 448,
+          "h": 476,
+          "pivot": [
+            0.448661,
+            0.995798
+          ]
+        },
+        "hit": {
+          "x": 561,
+          "y": 558,
+          "w": 330,
+          "h": 454,
+          "pivot": [
+            0.551515,
+            0.995595
+          ]
+        },
+        "ko": {
+          "x": 1007,
+          "y": 839,
+          "w": 503,
+          "h": 162,
+          "pivot": [
+            0.5,
+            0.987654
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-149-left.png",
+      "sha256": "9eb9733e62817efea40f2d95f5bad212a25db410f5068e5f76fdb7a1e4129b36",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 476,
+      "cells": {
+        "walk": {
+          "x": 110,
+          "y": 12,
+          "w": 317,
+          "h": 480,
+          "pivot": [
+            0.474763,
+            0.995833
+          ]
+        },
+        "guard": {
+          "x": 602,
+          "y": 18,
+          "w": 269,
+          "h": 479,
+          "pivot": [
+            0.583643,
+            0.995825
+          ]
+        },
+        "crouch": {
+          "x": 1131,
+          "y": 136,
+          "w": 271,
+          "h": 361,
+          "pivot": [
+            0.501845,
+            0.99446
+          ]
+        },
+        "attack": {
+          "x": 35,
+          "y": 535,
+          "w": 462,
+          "h": 471,
+          "pivot": [
+            0.582251,
+            0.995754
+          ]
+        },
+        "hit": {
+          "x": 638,
+          "y": 525,
+          "w": 269,
+          "h": 481,
+          "pivot": [
+            0.304833,
+            0.995842
+          ]
+        },
+        "ko": {
+          "x": 1004,
+          "y": 852,
+          "w": 507,
+          "h": 129,
+          "pivot": [
+            0.5,
+            0.984496
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__raiden",
+    "id": "mgr-custom-body-desperado",
+    "source": "assets/lot4-20261203/official/raiden-desperado.png",
+    "sourceSHA256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+    "sourceRect": [
+      237,
+      2,
+      390,
+      999
+    ],
+    "oppositeSource": "assets/lot4-20261203/official/raiden-desperado-left.png",
+    "oppositeSHA256": "d27f98a54e88fab5942c3eef7187374ddb5d9b14ca5d14eaff366d8c5773f406",
+    "oppositeSourceRect": [
+      924,
+      4,
+      387,
+      991
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden R-01 Custom Cyborg Body — Desperado, official black and red colour variant after the prologue injury, left ocular covering and original equipment layout.",
+    "anatomy": {
+      "leftEye": "post-prologue-injury",
+      "rightArm": "cybernetic"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-150.png",
+      "sha256": "2b305c5e8bf105d4985505ce46ac2c136d4b93f0c62cf769dea909c6d3c8af67",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 488,
+      "cells": {
+        "walk": {
+          "x": 122,
+          "y": 11,
+          "w": 292,
+          "h": 492,
+          "pivot": [
+            0.501712,
+            0.995935
+          ]
+        },
+        "guard": {
+          "x": 615,
+          "y": 9,
+          "w": 298,
+          "h": 496,
+          "pivot": [
+            0.5,
+            0.995968
+          ]
+        },
+        "crouch": {
+          "x": 1095,
+          "y": 194,
+          "w": 336,
+          "h": 309,
+          "pivot": [
+            0.498512,
+            0.993528
+          ]
+        },
+        "attack": {
+          "x": 50,
+          "y": 572,
+          "w": 404,
+          "h": 425,
+          "pivot": [
+            0.5,
+            0.995294
+          ]
+        },
+        "hit": {
+          "x": 598,
+          "y": 546,
+          "w": 315,
+          "h": 449,
+          "pivot": [
+            0.525397,
+            0.995546
+          ]
+        },
+        "ko": {
+          "x": 1044,
+          "y": 819,
+          "w": 475,
+          "h": 160,
+          "pivot": [
+            0.5,
+            0.9875
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-150-left.png",
+      "sha256": "d3a7e330d245dcfb37f250f551974e7943fb8eef43bd0c745c4461edf5a56145",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 495,
+      "cells": {
+        "walk": {
+          "x": 79,
+          "y": 5,
+          "w": 335,
+          "h": 499,
+          "pivot": [
+            0.49403,
+            0.995992
+          ]
+        },
+        "guard": {
+          "x": 600,
+          "y": 6,
+          "w": 345,
+          "h": 497,
+          "pivot": [
+            0.5,
+            0.995976
+          ]
+        },
+        "crouch": {
+          "x": 1089,
+          "y": 171,
+          "w": 353,
+          "h": 322,
+          "pivot": [
+            0.548159,
+            0.993789
+          ]
+        },
+        "attack": {
+          "x": 12,
+          "y": 558,
+          "w": 504,
+          "h": 428,
+          "pivot": [
+            0.545635,
+            0.995327
+          ]
+        },
+        "hit": {
+          "x": 601,
+          "y": 525,
+          "w": 346,
+          "h": 457,
+          "pivot": [
+            0.382948,
+            0.995624
+          ]
+        },
+        "ko": {
+          "x": 1019,
+          "y": 817,
+          "w": 496,
+          "h": 159,
+          "pivot": [
+            0.5,
+            0.987421
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__raiden",
+    "id": "mgr-mariachi-uniform",
+    "source": "assets/lot4-20261203/official/raiden-mariachi.png",
+    "sourceSHA256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+    "sourceRect": [
+      243,
+      5,
+      399,
+      991
+    ],
+    "oppositeSource": "assets/lot4-20261203/official/raiden-mariachi-left.png",
+    "oppositeSHA256": "7d5ce20057d970cc1c28ae6b762923c073656b692a6b4296f581c0d1c7aa052a",
+    "oppositeSourceRect": [
+      882,
+      7,
+      413,
+      990
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden in the official Mariachi Uniform, sombrero and patterned poncho over his post-prologue cyborg body; original anatomical sides retained.",
+    "anatomy": {
+      "leftEye": "post-prologue-injury",
+      "rightArm": "cybernetic"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-151.png",
+      "sha256": "4cfc320795516d5682a3044c27e16e9ceb1e39280cbc847b703d563bc774ec47",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 482,
+      "cells": {
+        "walk": {
+          "x": 112,
+          "y": 8,
+          "w": 345,
+          "h": 486,
+          "pivot": [
+            0.484058,
+            0.995885
+          ]
+        },
+        "guard": {
+          "x": 628,
+          "y": 31,
+          "w": 264,
+          "h": 463,
+          "pivot": [
+            0.448864,
+            0.99568
+          ]
+        },
+        "crouch": {
+          "x": 1109,
+          "y": 118,
+          "w": 307,
+          "h": 370,
+          "pivot": [
+            0.526059,
+            0.994595
+          ]
+        },
+        "attack": {
+          "x": 48,
+          "y": 539,
+          "w": 451,
+          "h": 466,
+          "pivot": [
+            0.478936,
+            0.995708
+          ]
+        },
+        "hit": {
+          "x": 599,
+          "y": 522,
+          "w": 341,
+          "h": 482,
+          "pivot": [
+            0.599707,
+            0.995851
+          ]
+        },
+        "ko": {
+          "x": 994,
+          "y": 822,
+          "w": 528,
+          "h": 159,
+          "pivot": [
+            0.5,
+            0.987421
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-151-left.png",
+      "sha256": "f708d8205fad3a9be23a5240ba5269f6c30aab3797ed8e4e8c45ada4f29253ce",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 485,
+      "cells": {
+        "walk": {
+          "x": 115,
+          "y": 14,
+          "w": 352,
+          "h": 489,
+          "pivot": [
+            0.517045,
+            0.99591
+          ]
+        },
+        "guard": {
+          "x": 619,
+          "y": 19,
+          "w": 268,
+          "h": 484,
+          "pivot": [
+            0.494403,
+            0.995868
+          ]
+        },
+        "crouch": {
+          "x": 1135,
+          "y": 114,
+          "w": 282,
+          "h": 390,
+          "pivot": [
+            0.480496,
+            0.994872
+          ]
+        },
+        "attack": {
+          "x": 12,
+          "y": 543,
+          "w": 516,
+          "h": 444,
+          "pivot": [
+            0.596899,
+            0.995495
+          ]
+        },
+        "hit": {
+          "x": 612,
+          "y": 531,
+          "w": 341,
+          "h": 459,
+          "pivot": [
+            0.325513,
+            0.995643
+          ]
+        },
+        "ko": {
+          "x": 953,
+          "y": 784,
+          "w": 571,
+          "h": 154,
+          "pivot": [
+            0.5,
+            0.987013
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__raiden",
+    "id": "official--business-suit",
+    "source": "assets/wardrobe-archive/of-001.png",
+    "sourceSHA256": "2ddc1db82dea06d8e99b331a817eb45fbc33c0133f73bab7ce01f1f7e3a659dc",
+    "sourceRect": [
+      4,
+      4,
+      1024,
+      1536
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden R-00 prologue bodyguard suit before the eye injury, black business suit, yellow tie, intact left eye and earlier cyborg jaw.",
+    "anatomy": {
+      "leftEye": "intact",
+      "body": "r00-before-eye-injury"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-152.png",
+      "sha256": "58017c82e556eafe1a6f6fd9b8007632a9617b3e6c832a2266c9fab1d37bbaeb",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 455,
+      "cells": {
+        "walk": {
+          "x": 121,
+          "y": 21,
+          "w": 307,
+          "h": 459,
+          "pivot": [
+            0.516287,
+            0.995643
+          ]
+        },
+        "guard": {
+          "x": 645,
+          "y": 36,
+          "w": 230,
+          "h": 448,
+          "pivot": [
+            0.493478,
+            0.995536
+          ]
+        },
+        "crouch": {
+          "x": 1100,
+          "y": 153,
+          "w": 268,
+          "h": 330,
+          "pivot": [
+            0.5,
+            0.993939
+          ]
+        },
+        "attack": {
+          "x": 71,
+          "y": 548,
+          "w": 379,
+          "h": 463,
+          "pivot": [
+            0.5,
+            0.99568
+          ]
+        },
+        "hit": {
+          "x": 590,
+          "y": 531,
+          "w": 289,
+          "h": 480,
+          "pivot": [
+            0.723183,
+            0.995833
+          ]
+        },
+        "ko": {
+          "x": 1008,
+          "y": 844,
+          "w": 484,
+          "h": 127,
+          "pivot": [
+            0.5,
+            0.984252
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-152-left.png",
+      "sha256": "73cf6cda7e1fb56cd1e6fb665aecaf6c9639d33b0f2f3d2dcfb528a8313ec3e6",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 490,
+      "cells": {
+        "walk": {
+          "x": 117,
+          "y": 7,
+          "w": 317,
+          "h": 494,
+          "pivot": [
+            0.490536,
+            0.995951
+          ]
+        },
+        "guard": {
+          "x": 625,
+          "y": 23,
+          "w": 263,
+          "h": 477,
+          "pivot": [
+            0.530418,
+            0.995807
+          ]
+        },
+        "crouch": {
+          "x": 1141,
+          "y": 147,
+          "w": 284,
+          "h": 351,
+          "pivot": [
+            0.389085,
+            0.994302
+          ]
+        },
+        "attack": {
+          "x": 69,
+          "y": 522,
+          "w": 399,
+          "h": 490,
+          "pivot": [
+            0.535088,
+            0.995918
+          ]
+        },
+        "hit": {
+          "x": 602,
+          "y": 518,
+          "w": 292,
+          "h": 498,
+          "pivot": [
+            0.42637,
+            0.995984
+          ]
+        },
+        "ko": {
+          "x": 1006,
+          "y": 848,
+          "w": 512,
+          "h": 133,
+          "pivot": [
+            0.5,
+            0.984962
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__raiden",
+    "id": "official--epilogue-suit",
+    "source": "assets/wardrobe-archive/of-010.png",
+    "sourceSHA256": "03b42797892d58c9f421bd3d68887f67d3722725d5d867afc9dd82a4d6e78fa3",
+    "sourceRect": [
+      498,
+      4,
+      521,
+      1476
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance (2013), Raiden epilogue black suit and grey tie, skin-covered face, uncovered red left eye, black gloves, no jaw armour and no eye patch.",
+    "anatomy": {
+      "leftEye": "red-uncovered",
+      "face": "skin-covered",
+      "jawArmour": false,
+      "eyePatch": false
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-153.png",
+      "sha256": "d6a9f943de1aaddb6c158fcd9495a1ea24432aa709ba837085cae03343cbc99f",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 495,
+      "cells": {
+        "walk": {
+          "x": 97,
+          "y": 10,
+          "w": 318,
+          "h": 499,
+          "pivot": [
+            0.518868,
+            0.995992
+          ]
+        },
+        "guard": {
+          "x": 638,
+          "y": 26,
+          "w": 253,
+          "h": 483,
+          "pivot": [
+            0.474308,
+            0.995859
+          ]
+        },
+        "crouch": {
+          "x": 1129,
+          "y": 159,
+          "w": 266,
+          "h": 347,
+          "pivot": [
+            0.432331,
+            0.994236
+          ]
+        },
+        "attack": {
+          "x": 27,
+          "y": 539,
+          "w": 404,
+          "h": 471,
+          "pivot": [
+            0.5,
+            0.995754
+          ]
+        },
+        "hit": {
+          "x": 619,
+          "y": 532,
+          "w": 274,
+          "h": 478,
+          "pivot": [
+            0.649635,
+            0.995816
+          ]
+        },
+        "ko": {
+          "x": 979,
+          "y": 791,
+          "w": 541,
+          "h": 144,
+          "pivot": [
+            0.5,
+            0.986111
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-153-left.png",
+      "sha256": "d7553ae05b2fc39f66c8083f49d490058e7fba6161a0256cd0c2b6e917dbf6e4",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 480,
+      "cells": {
+        "walk": {
+          "x": 114,
+          "y": 17,
+          "w": 315,
+          "h": 484,
+          "pivot": [
+            0.465079,
+            0.995868
+          ]
+        },
+        "guard": {
+          "x": 631,
+          "y": 26,
+          "w": 243,
+          "h": 475,
+          "pivot": [
+            0.518519,
+            0.995789
+          ]
+        },
+        "crouch": {
+          "x": 1146,
+          "y": 159,
+          "w": 252,
+          "h": 340,
+          "pivot": [
+            0.515873,
+            0.994118
+          ]
+        },
+        "attack": {
+          "x": 67,
+          "y": 536,
+          "w": 404,
+          "h": 465,
+          "pivot": [
+            0.5,
+            0.995699
+          ]
+        },
+        "hit": {
+          "x": 636,
+          "y": 547,
+          "w": 281,
+          "h": 455,
+          "pivot": [
+            0.302491,
+            0.995604
+          ]
+        },
+        "ko": {
+          "x": 1010,
+          "y": 841,
+          "w": 510,
+          "h": 128,
+          "pivot": [
+            0.5,
+            0.984375
+          ]
+        }
+      }
+    }
+  },
+  {
+    "uid": "core__sam",
+    "id": "official--dlc-original-right-arm",
+    "source": "assets/wardrobe-archive/of-009.png",
+    "sourceSHA256": "3d8ed111916b90667ee2324d8d2c7c27dca1fa579a3b79bbf4076cdc723699fb",
+    "sourceRect": [
+      540,
+      4,
+      771,
+      1484
+    ],
+    "incarnation": "Metal Gear Rising: Revengeance — Jetstream Sam DLC (2013), Samuel Rodrigues before the right-arm injury, organic right arm under the cream reinforced exosuit, red Murasama and left trigger-scabbard.",
+    "anatomy": {
+      "rightArm": "organic",
+      "swordHand": "right",
+      "scabbardSide": "left"
+    },
+    "directionalReview": {
+      "nativeFacing": "right",
+      "oppositeFacing": "left",
+      "mirroredActions": false,
+      "absolute1to1Certified": false,
+      "notes": "Six independently drawn poses per direction. Anatomical sides compared visually; lateral choreography and hidden surfaces remain a 2D adaptation."
+    },
+    "sheet": {
+      "file": "assets/wardrobe-archive/releve-actions-154.png",
+      "sha256": "d565f1552d1d3e71dde47600f0a0e69efa61fb27fb786eb9da1d7e474e637a24",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 477,
+      "cells": {
+        "walk": {
+          "x": 108,
+          "y": 8,
+          "w": 328,
+          "h": 481,
+          "pivot": [
+            0.493902,
+            0.995842
+          ]
+        },
+        "guard": {
+          "x": 611,
+          "y": 18,
+          "w": 279,
+          "h": 472,
+          "pivot": [
+            0.462366,
+            0.995763
+          ]
+        },
+        "crouch": {
+          "x": 1118,
+          "y": 134,
+          "w": 263,
+          "h": 358,
+          "pivot": [
+            0.507605,
+            0.994413
+          ]
+        },
+        "attack": {
+          "x": 26,
+          "y": 559,
+          "w": 526,
+          "h": 444,
+          "pivot": [
+            0.36597,
+            0.995495
+          ]
+        },
+        "hit": {
+          "x": 574,
+          "y": 536,
+          "w": 344,
+          "h": 458,
+          "pivot": [
+            0.597384,
+            0.995633
+          ]
+        },
+        "ko": {
+          "x": 974,
+          "y": 809,
+          "w": 537,
+          "h": 125,
+          "pivot": [
+            0.5,
+            0.984
+          ]
+        }
+      }
+    },
+    "oppositeSheet": {
+      "file": "assets/wardrobe-archive/releve-actions-154-left.png",
+      "sha256": "2de14f541f7d9b066d68a4806a574233540678172b9e432987e7603f8e92da52",
+      "width": 1536,
+      "height": 1024,
+      "standingHeight": 473,
+      "cells": {
+        "walk": {
+          "x": 105,
+          "y": 14,
+          "w": 303,
+          "h": 477,
+          "pivot": [
+            0.523102,
+            0.995807
+          ]
+        },
+        "guard": {
+          "x": 605,
+          "y": 31,
+          "w": 327,
+          "h": 460,
+          "pivot": [
+            0.5,
+            0.995652
+          ]
+        },
+        "crouch": {
+          "x": 1139,
+          "y": 122,
+          "w": 308,
+          "h": 372,
+          "pivot": [
+            0.456169,
+            0.994624
+          ]
+        },
+        "attack": {
+          "x": 15,
+          "y": 544,
+          "w": 488,
+          "h": 451,
+          "pivot": [
+            0.598361,
+            0.995565
+          ]
+        },
+        "hit": {
+          "x": 655,
+          "y": 536,
+          "w": 296,
+          "h": 463,
+          "pivot": [
+            0.356419,
+            0.99568
+          ]
+        },
+        "ko": {
+          "x": 986,
+          "y": 820,
+          "w": 540,
+          "h": 150,
+          "pivot": [
+            0.5,
+            0.986667
+          ]
+        }
+      }
+    }
+  }
+];
