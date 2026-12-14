@@ -24,7 +24,7 @@ nav{margin:14px 0}footer{color:#9cb6ae;font-size:14px;margin-top:18px}
 <div class="row"><div><h1 id="who"></h1><p id="what"></p></div><small id="which"></small></div>
 <div class="board"><aside aria-live="polite" id="pose"></aside><canvas id="hero" width="920" height="590"></canvas></div>
 <div id="poses"></div>
-<div class="row"><button id="mirror" aria-pressed="false">Inverser la direction</button><a id="sheet">Ouvrir le PNG</a><a href="Progression.html">Voir l’avancement</a></div>
+<div class="row"><button id="cycle" aria-pressed="false">Faire défiler les poses</button><button id="mirror" aria-pressed="false">Inverser la direction</button><a id="sheet">Ouvrir le PNG</a><a href="Progression.html">Voir l’avancement</a></div>
 <footer>Les silhouettes sont présentées sur une même ligne d’appui à l’échelle de chaque planche. La vue gauche utilise le reflet du dessin. Les flèches du clavier permettent de comparer les six poses. Les tailles en combat dépendent aussi du personnage.</footer>
 </main>
 <script>
@@ -37,7 +37,7 @@ for(const r of rows)$('list').add(new Option(r.name+' · '+r.style));
 const thumbs=keys.map((key,i)=>{
  const b=document.createElement('button'),c=document.createElement('canvas');
  c.width=260;c.height=144;
- b.append(c,actions[key]);b.onclick=()=>pick(i);
+ b.append(c,actions[key]);b.onclick=()=>{cycle(false);pick(i)};
  $('poses').append(b);return b;
 });
 function paint(c,i,grid){
@@ -66,10 +66,20 @@ function pick(i){
 function refresh(){
  thumbs.forEach((b,n)=>paint(b.firstChild,n,false));pick(action);
 }
+let timer;
+function cycle(enable){
+ clearInterval(timer);
+ timer=null;
+ if(enable)timer=setInterval(()=>{if(img)pick(action+1)},700);
+ $('cycle').textContent=enable?'Suspendre le défilement':'Faire défiler les poses';
+ $('cycle').setAttribute('aria-pressed',String(enable));
+}
+$('cycle').onclick=()=>cycle(!timer);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cycle(false)});
 async function show(i){
  const ticket=++version;
  index=(i+rows.length)%rows.length;
- const r=rows[index];img=null;refresh();
+ const r=rows[index];img=null;refresh();paint($('hero'),action,true);
  $('pose').textContent='Chargement…';$('who').textContent=r.name;$('what').textContent=r.style;
  $('list').selectedIndex=index;$('which').textContent='Planche '+String(r.number).padStart(3,'0')+'  /  '+(index+1)+' sur '+rows.length;
  $('sheet').href=r.file;
@@ -83,7 +93,7 @@ $('list').onchange=e=>show(e.target.selectedIndex);
 $('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
 document.onkeydown=e=>{
  if(e.target.tagName==='SELECT'||e.altKey||e.metaKey||e.ctrlKey)return;
- if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pick(action+(e.key==='ArrowRight'?1:-1))}
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cycle(false);pick(action+(e.key==='ArrowRight'?1:-1))}
 };
 show(0);
 </script>

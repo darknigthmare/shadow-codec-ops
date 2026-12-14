@@ -37,14 +37,11 @@
   // Versus slot even on the same outfit (notably Viper's two supers).
   const coreOutfitActions=new Map([
     ['core__boss:oc-tuxedo-collection',{counter:'guard',cqcLock:'attack'}],
-    ['core__snake:oc-tuxedo-archive',{rush:'attack',grenade:'attack'}],
     ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
-    ['core__vamp:oc-survive-archive',{knifeVolley:'attack',vampVault:'attack'}],
     ['core__viper:oc-survive-archive',{gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'}],
     ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
     ['core__kaz_pw:oc-cyborg-collection',{x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'}],
     ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
-    ['core__armstrong:oc-survive-archive',{fissure:'crouch',nanoHarden:'guard',nanoRepair:'crouch'}],
     ['core__mistral:oc-tuxedo-archive',{etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'}],
     ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
     ['core__raiden_mgs2:oc-survive-archive',{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'}],
@@ -72,6 +69,20 @@
     {lg_snake_mgs2_D:'attack',lg_snake_mgs2_Down:'crouch',lg_snake_mgs2_Back:'guard'});
   bindOutfits('core__sundowner',['oc-furry-archive','oc-metalgear-archive','zombie-archive'],
     {bloodlust:'attack',reactiveShield:'guard'});
+  bindOutfits('core__snake',[
+    'oc-tuxedo-archive','mgs3-camo-barracuda','cyborg','mgs3-crocodile-cap','mgs3-us-ceremony-uniform',
+    'zombie','mgs3-camo-ga-ko','mgs3-maintenance-uniform','official--naked-tiger-stripe',
+    'mgs3-officer-raikov-mask','mgs3-officer-unmasked','mgs3-camo-olive-drab','official--prisoner-bandaged',
+    'mgs3-scientist-uniform','mgs3-sneaking-suit-post-injury','mgs3-camo-snow','mgs3-camo-soviet-woodland',
+    'furry','mgs3-tuxedo','metalgear','official--halo-equipment'
+  ],{rush:'attack',grenade:'attack'});
+  bindOutfits('core__ocelot_mgs2',['survive','furry','metalgear'],
+    {lg_ocelot_mgs2_D:'attack',lg_ocelot_mgs2_Down:'walk',lg_ocelot_mgs2_Back:'guard'});
+  bindOutfits('core__armstrong',[
+    'oc-survive-archive','official--shirtless-nanomachines','official--senator-suit','oc-furry-archive','oc-metalgear-archive'
+  ],{fissure:'crouch',nanoHarden:'guard',nanoRepair:'crouch'});
+  bindOutfits('core__vamp',['oc-survive-archive','cyborg','oc-furry-archive','oc-metalgear-archive'],
+    {knifeVolley:'attack',vampVault:'attack'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

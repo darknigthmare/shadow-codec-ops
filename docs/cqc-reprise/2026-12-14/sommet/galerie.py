@@ -9,7 +9,42 @@ here = Path(__file__).resolve().parent
 root = here.parents[3] / 'public/cqc'
 script = (root / 'src/cqc-releve-actions.js').read_text(encoding='utf-8')
 report = Path(sys.argv[1]).read_text(encoding='utf-8')
-if '"reference":"de58a90d"' in report:
+if '"reference":"d9a49547"' in report:
+    edition, start = 'ascension', 44
+    names = ['Naked Snake'] * 20 + ['Ocelot'] * 3 + ['Armstrong'] * 4 + ['Vamp'] * 3
+    styles = [
+        'MGS3 · Barracuda',
+        'MGS3 · Châssis cybernétique',
+        'MGS3 · Coiffe de crocodile',
+        'MGS3 · Uniforme de cérémonie',
+        'MGS3 · Zombie',
+        'MGS3 · GA-KO',
+        'MGS3 · Maintenance',
+        'MGS3 · Tiger Stripe',
+        'MGS3 · Officier avec masque de Raikov',
+        'MGS3 · Officier sans masque',
+        'MGS3 · Olive Drab',
+        'MGS3 · Prisonnier bandé',
+        'MGS3 · Scientifique',
+        'MGS3 · Infiltration après blessure',
+        'MGS3 · Neige',
+        'MGS3 · Forêt soviétique',
+        'MGS3 · Totem',
+        'MGS3 · Smoking',
+        'MGS3 · Metal Gear',
+        'MGS3 · Équipement HALO',
+        'MGS2 · Dité',
+        'MGS2 · Totem',
+        'MGS2 · Metal Gear',
+        'Revengeance · Nanomachines',
+        'Revengeance · Costume de sénateur',
+        'Revengeance · Rhinocéros',
+        'Revengeance · Metal Gear',
+        'Châssis cybernétique',
+        'Chauve-souris',
+        'Metal Gear',
+    ]
+elif '"reference":"de58a90d"' in report:
     edition, start = 'cimes', 31
     names = ['Meryl'] * 3 + ['Solid Snake'] * 7 + ['Sundowner'] * 3
     styles = ['MGS1 · Déguisement Genome', 'MGS1 · Sneaking Suit bonus', 'MGS1 · Veste de la fin',

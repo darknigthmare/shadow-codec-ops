@@ -170,6 +170,36 @@
     ['core__sundowner:oc-furry-archive',{index:41,paired:false}],
     ['core__sundowner:oc-metalgear-archive',{index:42,paired:false}],
     ['core__sundowner:zombie-archive',{index:43,paired:false}],
+    ['core__snake:mgs3-camo-barracuda',{index:44,paired:true}],
+    ['core__snake:cyborg',{index:45,paired:true}],
+    ['core__snake:mgs3-crocodile-cap',{index:46,paired:true}],
+    ['core__snake:mgs3-us-ceremony-uniform',{index:47,paired:true}],
+    ['core__snake:zombie',{index:48,paired:true}],
+    ['core__snake:mgs3-camo-ga-ko',{index:49,paired:true}],
+    ['core__snake:mgs3-maintenance-uniform',{index:50,paired:true}],
+    ['core__snake:official--naked-tiger-stripe',{index:51,paired:false}],
+    ['core__snake:mgs3-officer-raikov-mask',{index:52,paired:true}],
+    ['core__snake:mgs3-officer-unmasked',{index:53,paired:true}],
+    ['core__snake:mgs3-camo-olive-drab',{index:54,paired:true}],
+    ['core__snake:official--prisoner-bandaged',{index:55,paired:false}],
+    ['core__snake:mgs3-scientist-uniform',{index:56,paired:true}],
+    ['core__snake:mgs3-sneaking-suit-post-injury',{index:57,paired:true}],
+    ['core__snake:mgs3-camo-snow',{index:58,paired:true}],
+    ['core__snake:mgs3-camo-soviet-woodland',{index:59,paired:true}],
+    ['core__snake:furry',{index:60,paired:true}],
+    ['core__snake:mgs3-tuxedo',{index:61,paired:true}],
+    ['core__snake:metalgear',{index:62,paired:true}],
+    ['core__snake:official--halo-equipment',{index:63,paired:false}],
+    ['core__ocelot_mgs2:survive',{index:64,paired:true}],
+    ['core__ocelot_mgs2:furry',{index:65,paired:true}],
+    ['core__ocelot_mgs2:metalgear',{index:66,paired:true}],
+    ['core__armstrong:official--shirtless-nanomachines',{index:67,paired:false}],
+    ['core__armstrong:official--senator-suit',{index:68,paired:false}],
+    ['core__armstrong:oc-furry-archive',{index:69,paired:false}],
+    ['core__armstrong:oc-metalgear-archive',{index:70,paired:false}],
+    ['core__vamp:cyborg',{index:71,paired:true}],
+    ['core__vamp:oc-furry-archive',{index:72,paired:false}],
+    ['core__vamp:oc-metalgear-archive',{index:73,paired:false}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -263,7 +293,8 @@
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
     const outfit=outfits.get(entry.uid+':'+id);
     const target=outfit || additions.get(entry.uid);
-    const catalog=outfit ? root.CQC_CIMES_ACTIONS : root.CQC_SOMMET_ACTIONS;
+    const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
+      outfit.index<44 ? root.CQC_CIMES_ACTIONS : root.CQC_ASCENSION_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-0'+target.index+'.png';
     const cached=extras.get(entry);
@@ -287,6 +318,10 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__snake:{specialForward:'attack',specialBack:'guard'},
+      core__ocelot_mgs2:{specialBack:'guard'},
+      core__armstrong:{specialDown:'guard',specialForward:'crouch',specialBack:'guard'},
+      core__vamp:{specialForward:'attack',specialBack:'crouch'},
       core__meryl_mgs1:{specialForward:'attack'},
       core__solid:{specialForward:'attack'},
       core__snake_mgs2:{specialForward:'attack',specialBack:'crouch'},

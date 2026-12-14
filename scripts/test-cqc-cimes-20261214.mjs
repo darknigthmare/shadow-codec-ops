@@ -8,10 +8,12 @@ const read=path=>readFileSync(new URL('../public/cqc/'+path,import.meta.url));
 const runtime=read('src/cqc-zombie-archive.js').toString();
 const sandbox={window:{}};
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
-const rows=structuredClone(sandbox.window.CQC_CIMES_ACTIONS);
+const cimes=structuredClone(sandbox.window.CQC_CIMES_ACTIONS);
+const ascension=structuredClone(sandbox.window.CQC_ASCENSION_ACTIONS);
+const rows=[...cimes,...ascension];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const play=(links=rows)=>{
-  const ctx={CQC_CIMES_ACTIONS:links};
+const play=(first=cimes,second=ascension)=>{
+  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second};
   runInNewContext(runtime,ctx);
   return ctx.CQC_ZOMBIE_ARCHIVE.supplement;
 };
@@ -23,10 +25,12 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each of the 13 Cimes outfits has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes and Ascension has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
-  assert.equal(rows.length,13);
-  assert.equal(rows.filter(r=>r.oppositeSource).length,3);
+  assert.equal(cimes.length,13);
+  assert.equal(ascension.length,30);
+  assert.equal(cimes.filter(r=>r.oppositeSource).length,3);
+  assert.equal(ascension.filter(r=>r.oppositeSource).length,21);
   for(const [index,r] of rows.entries()){
     const {sheet}=r,base=rest(r),before=structuredClone(base),actual=supplement(base,r.id);
     assert.equal(actual.coverage,'action-frames');
@@ -55,12 +59,13 @@ test('Each of the 13 Cimes outfits has six separate poses and keeps its own orig
     const map=actual.actionMap;
     assert.equal(Object.keys(map).length,10);
     for(const name of Object.values(map))assert.ok(sheet.cells[name]);
-    assert.equal(map.specialForward,'attack');
-    assert.equal(map.specialBack,({core__snake_mgs2:'crouch',core__sundowner:'guard'})[r.uid]||'walk');
-    assert.equal(map.specialDown,r.uid==='core__sundowner'?'guard':'crouch');
+    assert.equal(map.specialForward,({core__ocelot_mgs2:'walk',core__armstrong:'crouch'})[r.uid]||'attack');
+    assert.equal(map.specialBack,({core__snake_mgs2:'crouch',core__sundowner:'guard',
+      core__snake:'guard',core__ocelot_mgs2:'guard',core__armstrong:'guard',core__vamp:'crouch'})[r.uid]||'walk');
+    assert.equal(map.specialDown,['core__sundowner','core__armstrong'].includes(r.uid)?'guard':'crouch');
   }
-  assert.equal(digests.size,13);
-  assert.equal(rests.size,16);
+  assert.equal(digests.size,43);
+  assert.equal(rests.size,67);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -91,8 +96,22 @@ test('Incomplete, duplicated and crossed action records retain the static entry'
     links=>delete links[0].sheet.cells.hit,
     links=>links[0].sheet.cells.attack.pivot[1]=1.1
   ]){
-    const links=structuredClone(rows),base=rest(rows[0]);
-    mutate(links);
-    assert.equal(play(links)(base,rows[0].id),base);
+    for(const group of [cimes,ascension]){
+      const links=structuredClone(group),base=rest(group[0]);
+      mutate(links);
+      const supplement=group===cimes?play(links):play(cimes,links);
+      assert.equal(supplement(base,group[0].id),base);
+    }
+  }
+});
+
+test('One unavailable collection leaves all other outfits playable',()=>{
+  for(const [available,missing] of [[cimes,ascension],[ascension,cimes]]){
+    const supplement=available===cimes?play(cimes,null):play(null,ascension);
+    for(const row of available)assert.equal(supplement(rest(row),row.id).coverage,'action-frames');
+    for(const row of missing){
+      const base=rest(row);
+      assert.equal(supplement(base,row.id),base);
+    }
   }
 });

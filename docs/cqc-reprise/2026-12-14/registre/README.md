@@ -2,26 +2,47 @@
 
 [Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
 
-**775 apparences sur 3 437** disposent de gestes du corps ou de consignes articulées, soit **22,55 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 749 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 2 662 options encore à animer ont uniquement le repos.
+**805 apparences sur 3 437** disposent de gestes du corps ou de consignes articulées, soit **23,42 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 779 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 2 632 options encore à animer ont uniquement le repos.
 
 | Choix du Versus | Avec gestes avant | Ajout | Avec gestes après | Équipables | Reste |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Origine | 382 | 0 | 382 | 382 | 0 |
-| OC | 311 | 6 | 317 | 2 643 | 2 326 |
-| OF ou adaptation | 69 | 7 | 76 | 412 | 336 |
+| OC | 317 | 12 | 329 | 2 643 | 2 314 |
+| OF ou adaptation | 76 | 18 | 94 | 412 | 318 |
 
 **Avancement** mesure les gestes parmi les apparences équipables du Versus, avec Parallaxe activé. La ligne 4 donne l’ensemble. Chaque axe répartit ces mêmes apparences par type, famille, accès, menu, direction, support ou épisode. Additionner les lignes de plusieurs axes compterait les mêmes choix plusieurs fois.
 
-- **Avant** correspond à la [révision de58a90d](https://github.com/darknigthmare/shadow-codec-ops/commit/de58a90de0f820facf51db2a7336430f114d200f). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre.
+- **Avant** correspond à la [révision d9a49547](https://github.com/darknigthmare/shadow-codec-ops/commit/d9a49547c1c29de4ca8944ef60431b8b697d5e4f). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre. Les groupes **Direction** et **Support** suivent les choix selon leur classement actuel, y compris dans la colonne **Avant**.
 - **Poses 6/6**, **Poses partielles**, **Repos seul** et **Pièces seules** répartissent toutes les options selon leurs dessins. Un geste peut réutiliser une autre piste quand un état manque. À l’inverse, une planche complète peut servir au combat sans être raccordée aux gestes de présentation.
 - Les **OC** regroupent les créations et réinterprétations du vestiaire, dont les sept variantes Next Gen P17 et P18 identifiées par leur clé. Les **OF** regroupent les variantes classées `canonical` par le jeu, y compris les adaptations. Cette classification ne certifie pas la fidélité aux sources.
 - **Par profil** détaille les choix avec gestes sur les options équipables de chaque famille. **À animer** filtre les cas restants et indique le travail à prévoir. **Profils** décrit aussi la tenue d’origine de chaque incarnation. **Tenues** liste l’intégralité des choix des deux contrôles avant le chargement des variantes à la demande.
 
-**Demandes P50** relie les 2 987 commandes du [catalogue Dossiers](../../2026-12-13/dossiers/tracking/CQC-Vestiaire-dossiers-20261213.xlsx) à leurs identifiants en jeu. Ses dénominateurs sont différents de ceux du vestiaire. Les 2 603 OC ont tous un choix dans Versus. Sur 384 demandes OF, 380 disposent d’un rattachement, parfois à une tenue d’origine ou à une adaptation. Sur les 2 983 demandes liées à Versus, 373 ont des gestes, dont 296 OC et 77 OF. **Hors sélection** isole trois demandes sans pose et la demande R-00 gérée dans Arsenal. Les sept tenues de l’XOF de 1984 restent hors du total P50.
+**Demandes P50** relie les 2 987 commandes du [catalogue Dossiers](../../2026-12-13/dossiers/tracking/CQC-Vestiaire-dossiers-20261213.xlsx) à leurs identifiants en jeu. Ses dénominateurs sont différents de ceux du vestiaire. Les 2 603 OC ont tous un choix dans Versus. Sur 384 demandes OF, 380 disposent d’un rattachement, parfois à une tenue d’origine ou à une adaptation. Sur les 2 983 demandes liées à Versus, 401 ont des gestes, dont 308 OC et 93 OF. Les variantes *Officer sans masque* et *Olive Drab* de Naked Snake ne figurent pas dans les demandes P50. Les 30 tenues enrichies dans Versus correspondent donc à 28 demandes P50. **Hors sélection** isole trois demandes sans pose et la demande R-00 gérée dans Arsenal. Les sept tenues de l’XOF de 1984 restent hors du total P50.
 
-## Cimes et les quatre premières incarnations entièrement couvertes
+## Ascension et les huit profils complets
 
-**Profils complets** rassemble les 44 apparences de ces quatre incarnations. Toutes les tenues équipables de chacune ont les six états du corps, dix commandes qui mobilisent un dessin hors repos et dix gestes composés. Pour chaque geste, la feuille donne le plus petit nombre de dessins distincts dans les sens disponibles. Un profil complet peut toujours recevoir des animations dédiées ou de nouvelles tenues.
+**Profils complets** rassemble les 134 apparences des huit incarnations entièrement couvertes. La colonne **Évolution** distingue les 30 tenues du lot Ascension des 104 autres. Chacune des 134 apparences dispose des six états du corps, de dix commandes utilisant un dessin hors repos et de dix gestes composés. Pour chaque geste, la feuille donne le plus petit nombre de dessins distincts dans les sens disponibles. Un profil complet peut toujours recevoir des animations dédiées ou de nouvelles tenues.
+
+| Incarnation | Avant | Après | Tenues enrichies |
+| --- | ---: | ---: | --- |
+| Naked Snake · MGS3 | 44/64 | 64/64 | 16 tenues et camouflages, châssis cybernétique, Zombie, Furry et Metal Gear |
+| Ocelot · MGS2 | 5/8 | 8/8 | Dité, Furry et Metal Gear |
+| Armstrong | 6/10 | 10/10 | Combat final, costume de sénateur, Furry et Metal Gear |
+| Vamp | 5/8 | 8/8 | Châssis cybernétique, Furry et Metal Gear |
+
+**Dernier lot** suit les 30 tenues de ces quatre profils. Les planches 044 à 073 ajoutent **180 dessins hors repos**. Les dix commandes de chaque tenue se partagent trois ou quatre jeux de poses. Chaque geste mobilise deux à cinq dessins. Le relevé atteint **27 530 dessins distincts sur 2 517 sources PNG** après élimination des reflets exacts. Les consignes des pièces et les effets restent en dehors de ce total.
+
+Les 21 tenues locales conservent leurs deux dessins de repos. Les neuf archives conservent un seul dessin de repos et son reflet. Toutes utilisent six nouvelles poses à droite et leur reflet à gauche. La colonne AD contient les rectangles de repos dans l’ordre droite puis gauche, avec les coordonnées x et y, la largeur et la hauteur.
+
+Le contrôle des [51 rectangles de repos](repos-d9a49547.csv) distingue 51 dessins différents sur 44 chemins et 31 empreintes PNG. Sept paires de poses partagent le même chemin. Treize autres emploient deux chemins avec un contenu identique et des rectangles différents. Seul le châssis de Vamp utilise deux contenus PNG différents pour ses deux repos.
+
+Les contrôles des [planches](../ascension/planches.mjs), du [rendu Versus](../ascension/versus.mjs) et du [combat](../ascension/core.mjs) complètent le classeur. Les 30 tenues et les dix événements forment 300 combinaisons. Le relevé les vérifie dans les deux sens, soit 600 essais. Un dessin et son reflet comptent une seule fois.
+
+## Historique des lots
+
+### Cimes
+
+Les quatre premières incarnations entièrement couvertes conservent leurs 44 apparences animées. Le tableau compare le lot Cimes à la révision de58a90d.
 
 | Incarnation | Avant | Après | Tenues enrichies |
 | --- | ---: | ---: | --- |
@@ -30,29 +51,31 @@
 | Solid Snake · MGS2 | 8/12 | 12/12 | Lunettes de soleil, poncho, Rétro et smoking des missions VR |
 | Sundowner | 6/9 | 9/9 | Furry, Metal Gear et Zombie |
 
-**Dernier lot** suit ces 13 tenues. Les planches 031 à 043 apportent **78 dessins hors repos**. Chaque tenue utilise trois ou quatre jeux de poses pour ses dix commandes et deux à cinq dessins par geste. Le relevé atteint **27 350 dessins distincts sur 2 487 fichiers PNG**, après déduction des reflets exacts. Les mouvements articulés et les effets restent hors de ce total.
+**Lot Cimes** suit ces 13 tenues. Les planches 031 à 043 apportent **78 dessins hors repos**. Chaque tenue utilise trois ou quatre jeux de poses pour ses dix commandes et deux à cinq dessins par geste. Le relevé de d9a49547 atteignait **27 350 dessins distincts sur 2 487 fichiers PNG**, après déduction des reflets exacts. Les mouvements articulés et les effets restent hors de ce total.
 
-La version Zombie et la version Furry de Solid Snake dans MGS1, ainsi que sa version Rétro dans MGS2, gardent chacune deux repos différents. Les dix autres tenues ont un repos à droite et son reflet à gauche. Les 16 rectangles de repos de la [révision précédente](repos-de58a90d.csv) sont comparés aux cellules du catalogue et du rendu. Cette vérification distingue les trois tenues MGS2 de la page `of-051.png`, ainsi que les deux tenues de Sundowner partageant `oc-021.png`. Dans **Dernier lot**, la colonne AD donne les rectangles de repos dans l’ordre droite puis gauche, avec les coordonnées x, y, la largeur et la hauteur.
+La version Zombie et la version Furry de Solid Snake dans MGS1, ainsi que sa version Rétro dans MGS2, gardent chacune deux repos différents. Les dix autres tenues ont un repos à droite et son reflet à gauche. Les 16 rectangles de repos de la [révision de58a90d](repos-de58a90d.csv) sont comparés aux cellules du catalogue et du rendu. Cette vérification distingue les trois tenues MGS2 de la page `of-051.png`, ainsi que les deux tenues de Sundowner partageant `oc-021.png`. Dans **Lot Cimes**, la colonne AD donne les rectangles de repos dans l’ordre droite puis gauche, avec les coordonnées x, y, la largeur et la hauteur.
 
-## Historique des lots
+### Sommet
 
-**Lot précédent** conserve les quinze apparences qui ont gagné des gestes entre la [révision 935082f3](https://github.com/darknigthmare/shadow-codec-ops/commit/935082f369b76e7ac04828d1543a58122a1c179c) et de58a90d. La colonne **Apport** sépare trois cas.
+**Lot Sommet** conserve les quinze apparences qui ont gagné des gestes entre la [révision 935082f3](https://github.com/darknigthmare/shadow-codec-ops/commit/935082f369b76e7ac04828d1543a58122a1c179c) et de58a90d. La colonne **Apport** sépare trois cas.
 
 - **Nouveaux dessins**. Douze planches apportent 72 dessins hors repos. Les huit tenues Nouvelle génération des Beauty et Beast ainsi que celle de Parallaxe gardent deux dessins de repos indépendants. Les six gestes dessinés à droite apparaissent en reflet à gauche. Venus, le Scout Diamond Dogs en tenue *Quart de pluie* et le soldat XOF de 1984 ont un seul repos, réfléchi avec les gestes.
 - **Planche déjà présente**. Pour Raptor et Raiden R-00, les gestes utilisent les images de combat déjà présentes. Les fichiers n’ont pas changé. Les deux personnages gardent chacun leurs 32 dessins distincts, dont deux repos.
 - **Consignes articulées**. Fenrir rejoint les machines qui reçoivent des consignes de mouvement. Les colonnes de gestes du corps restent vides de dessins pour cet assemblage. Les durées figurent dans **Pièces**.
 
-Le relevé vérifie les repos du catalogue natif avec `getEntry`, puis mesure les dessins accessibles au rendu par `getPlayableEntry`. Les neuf doubles repos de ce lot et les trois de Cimes portent la mention **Deux repos, actions en reflet**. La colonne **Reflets** les inclut avec les apparences qui réfléchissent également leur repos. Les colonnes de fichiers et d’empreintes SHA-256 conservent le même ordre pour les poses de droite et de gauche.
+Le relevé vérifie les repos du catalogue natif avec `getEntry`, puis mesure les dessins accessibles au rendu par `getPlayableEntry`. Les neuf doubles repos de ce lot ainsi que les trois de Cimes et les 21 d’Ascension portent la mention **Deux repos, actions en reflet**. La colonne **Reflets** les inclut avec les apparences qui réfléchissent également leur repos. Les colonnes de fichiers et d’empreintes SHA-256 conservent le même ordre pour les poses de droite et de gauche.
 
 **Poses complétées** suit séparément sept apparences qui avaient déjà leurs dix gestes avant le lot Sommet. Elles n’ajoutent aucune ligne au décompte des quinze gains. Les rectangles des cases sont relevés dans le jeu et les empreintes des planches sont comparées aux fichiers de 935082f3.
 
 - Les six variantes Nouvelle génération P17 de Black Arts Viper, Black Ninja, Jungle Evil, Naked Snake, Red Blaster et Running Man disposent maintenant de l’impact et du K.-O. dans les deux sens. Sur chacune des douze planches, ces deux dessins se trouvent dans les deuxième et troisième colonnes de la quatrième rangée. Les rectangles sont indiqués dans cet ordre.
 - La garde gauche de D-Dog utilisait auparavant le repos. Le mouvement de la patte levée se trouve en deuxième colonne de la troisième rangée de la planche gauche. La garde droite reste inchangée.
 
-**Utilitaires** suit les neuf apparences dont la dixième commande reprenait le repos. Chaque correction mobilise une case déjà accessible dans la planche de la tenue. Les pistes de **Poses** restent celles du catalogue. **Commandes** indique les dessins effectivement choisis selon le type de coup. Les 749 corps animés ont dix commandes utilisant au moins un dessin hors repos dans chaque direction source. Plusieurs commandes peuvent partager le même dessin. Certaines séquences incluent aussi le repos, signalé par **+ R**.
+**Utilitaires** suit les neuf apparences dont la dixième commande reprenait le repos. Chaque correction mobilise une case déjà accessible dans la planche de la tenue. Les pistes de **Poses** restent celles du catalogue. **Commandes** indique les dessins effectivement choisis selon le type de coup. Les 779 corps animés ont dix commandes utilisant au moins un dessin hors repos dans chaque direction source. Plusieurs commandes peuvent partager le même dessin. Certaines séquences incluent aussi le repos, signalé par **+ R**.
 
 - Pour le colonel Skowronski, FOX Soldier Plus, FOX Trooper, Old Snake dans Portable Ops Plus et Zero dans MGSV, la commande choisit la piste de reprise sur un genou.
 - Les armures blanche, commando et Inferno de Raiden ainsi que sa tenue Ninja cyborg emploient le dessin d’indice 12 de la piste de recharge. Les gestes composés de ces quatre variantes reflètent aussi cette correction lorsqu’ils contiennent un temps utilitaire.
+
+### Relief
 
 **Lot Relief** conserve les neuf tenues passées du repos seul à sept dessins entre la [révision 7cb8debf](https://github.com/darknigthmare/shadow-codec-ops/commit/7cb8debff7ba0b1db0579f4241ca83f01f1b2cd3) et 935082f3. Elles concernent les tenues de soirée de Big Boss dans Peace Walker, Sam et Mistral, les châssis de Kaz dans Peace Walker et de Solidus, ainsi que les tenues de Dité d’Armstrong, Monsoon, Raiden dans MGS2 et Sniper Wolf.
 
@@ -60,9 +83,11 @@ Les neuf fichiers de repos sont inchangés. Les nouvelles planches apportent **5
 
 Une autre cellule de **Commandes** a été rectifiée. Pour Viper en tenue de Dité, la commande Super du Versus emploie la position accroupie, comme le prévoit déjà le catalogue de 7cb8debf. Cette correction n’ajoute aucun dessin ni geste.
 
+### Signal
+
 **Lot Signal** conserve les six tenues ajoutées entre la [révision 3cb5eeb0](https://github.com/darknigthmare/shadow-codec-ops/commit/3cb5eeb0616aceb29e28985b13582f33cfdec48f) et 7cb8debf. Chaque ligne donne les images disponibles avant et après la mise à jour, les dessins ajoutés hors repos et les dix gestes de la tenue. Un dessin utilisé dans plusieurs séquences figure dans chacune, mais une seule fois dans le total de la tenue.
 
-Les six tenues du lot Signal sont passées de **1 à 7 dessins** chacune. Le fichier de repos reste identique à celui de 3cb5eeb0. Une planche par tenue fournit la marche, la garde, la position accroupie, l’attaque, l’impact et le K.-O. à droite. La gauche est obtenue par réflexion. Dans les quatre onglets, les colonnes X à AA indiquent les fichiers sources et leurs empreintes SHA-256.
+Les six tenues du lot Signal sont passées de **1 à 7 dessins** chacune. Le fichier de repos reste identique à celui de 3cb5eeb0. Une planche par tenue fournit la marche, la garde, la position accroupie, l’attaque, l’impact et le K.-O. à droite. La gauche est obtenue par réflexion. Dans les cinq onglets, les colonnes X à AA indiquent les fichiers sources et leurs empreintes SHA-256.
 
 | Personnage | Tenue | Jeux de poses des dix commandes | Dessins par séquence |
 | --- | --- | ---: | ---: |
@@ -108,7 +133,7 @@ Ainsi, *Sauvetage en mer* et *Pilote d’essai* de Paz, ainsi qu’*Évasion vir
 
 ## Limites de la mesure
 
-La page Versus locale fournit les deux menus, les 633 choix locaux, les 2 482 archives et les 322 choix à la demande. Les 27 assemblages font aussi l’objet d’un relevé distinct. Une limite mémoire avait interrompu l’export des choix à la demande dans la révision 935082f3. Cette édition les a tous rechargés en six sessions Chromium par relevé. Les 322 choix à la demande concordent avec les lignes de de58a90d, y compris les quatre variantes de Raiden corrigées dans le lot Sommet. Le contrôle couvre 704 empreintes distantes et 10 681 cellules. Les deux assemblages à la demande figurent dans **Pièces**.
+La page Versus locale fournit les deux menus, les 633 choix locaux, les 2 482 archives et les 322 choix à la demande. Les 27 assemblages font aussi l’objet d’un relevé distinct. Une limite mémoire avait interrompu l’export des choix à la demande dans la révision 935082f3. Cette édition les a tous rechargés en six sessions Chromium par relevé. Les 322 choix à la demande concordent avec les lignes de d9a49547, y compris les quatre variantes de Raiden corrigées dans le lot Sommet. Le contrôle couvre 704 empreintes distantes et 10 681 cellules. Les deux assemblages à la demande figurent dans **Pièces**.
 
 Le script de reproduction relit tous les choix à la demande avec le chargeur du jeu et les octets GitHub épinglés servis depuis un dossier temporaire. Le transfert des cellules est désormais découpé en blocs de 128 pour limiter la mémoire de l’export. Les contrôles n’attestent ni la disponibilité future du réseau, ni la fidélité graphique au matériau d’origine.
 
@@ -138,7 +163,7 @@ export CQC_REGISTRE_CACHE="$(mktemp -d "$TMPDIR/cqc-registre-XXXXXXXX")"
 bash reproduire.sh --check
 ```
 
-Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si le catalogue commun `CQC_CIMES_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
+Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si le catalogue `CQC_CIMES_ACTIONS` ou `CQC_ASCENSION_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
 
 ```sh
 node capture.mjs "$CQC_REGISTRE_CACHE" archives
@@ -149,23 +174,24 @@ python3 -B registre.py "$CQC_REGISTRE_CACHE" --check
 
 Pour les six lots à la demande, `python3 -B differe.py "$CQC_REGISTRE_CACHE" --lots 2 5` remplace les deuxième et cinquième captures. Sans numéro après `--lots`, le script réassemble les relevés en vérifiant l’ordre des 322 choix, les durées et les partitions. Recalculer ensuite les empreintes par `python3 -B pixels.py "$CQC_REGISTRE_CACHE" differe` avant le contrôle des pièces et du classeur. Chaque relevé de pixels est lié à la capture par SHA-256. Une capture différente impose un nouveau calcul. Retirer `--check` à l’étape finale pour écrire un nouveau classeur.
 
-Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser le même catalogue Cimes. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
+Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser les mêmes catalogues Cimes et Ascension. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
 
 ### Contrôler les révisions précédentes
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 dernières comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. Le script contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. Enfin, [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes. Le script contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
 
-Pour confronter les 3 437 lignes de chaque référence à son classeur source, depuis ce dossier dans une copie contenant les cinq révisions, exécuter les commandes suivantes. Le dernier contrôle compare aussi les deux derniers classeurs, les nouveaux raccordements et les fichiers sources avant et après la mise à jour.
+Pour confronter les 3 437 lignes de chaque référence à son classeur source, depuis ce dossier dans une copie contenant les six révisions, exécuter les commandes suivantes. Le dernier contrôle compare aussi les deux derniers classeurs, les nouveaux raccordements et les fichiers sources avant et après la mise à jour.
 
 ```sh
 avant=$(mktemp)
-for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d
+for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547
 do
     git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
     python3 -B registre.py --verifier-avant "$avant"
 done
 rm -- "$avant"
 python3 -B comparaison.py --sommet
+python3 -B comparaison.py --cimes
 python3 -B comparaison.py
 ```
 

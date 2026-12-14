@@ -162,6 +162,12 @@ try{
       }
     }
     const batch=limit?pending.slice(offset,offset+limit):pending;
+    const sheets=mode==='direct'||mode==='archives'
+      ?{cimes:globalThis.CQC_CIMES_ACTIONS,ascension:globalThis.CQC_ASCENSION_ACTIONS}:{};
+    for(const [name,entries] of Object.entries(sheets)){
+      if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
+    }
+    const nativeSheets=Object.values(sheets).flat();
     for(const {actor:f,o,type} of batch){
       const {uid,ep,name}=f,{id,label}=o;
       const record={uid,id,name,ep,label,type};
@@ -181,8 +187,8 @@ try{
           record.archive=entry.review?.status==='archive';
           record.source=entry.facing;
           record.mirror=entry.mirror===true&&!entry.oppositeActions;
-          const cimes=type==='archives'&&globalThis.CQC_CIMES_ACTIONS?.some(row=>row.uid===uid&&row.id===id);
-          if((type==='direct'||cimes)&&entry.archiveActionFrame){
+          const separate=type==='archives'&&nativeSheets.some(row=>row.uid===uid&&row.id===id);
+          if((type==='direct'||separate)&&entry.archiveActionFrame){
             const native=S.getEntry(uid,{costume:id});
             const idle=e=>[e.actions,e.oppositeActions].map(a=>a?.idle?.frames.map(frame=>
               [frame.file,frame.sha256,frame.rect,frame.clipPolygon]));
@@ -210,7 +216,7 @@ try{
       rows.push(record);
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+(offset+rows.length)+'/'+pending.length+' erreurs '+errors.length);
     }
-    const extra=mode==='pieces'?{families}:mode==='differe'?{}:{cimes:globalThis.CQC_CIMES_ACTIONS};
+    const extra=mode==='pieces'?{families}:sheets;
     return {all,rows,scores,durations,...extra,frames,errors};
   },{mode,composites,offset,limit});
   // A single transfer of all polygon points can exhaust the browser or the

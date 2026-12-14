@@ -9,18 +9,21 @@ from openpyxl import load_workbook
 from PIL import Image
 
 import cimes
+from bilan import ARCHIVE
 from registre import FENRIR, NEW_ART, OUT, RECONNECTED, SOMMET, YES
 from poses import DOG, RAIDEN, RESTORED, UTILITY
 
 RELIEF_REF='935082f369b76e7ac04828d1543a58122a1c179c'
 SOMMET_REF='de58a90de0f820facf51db2a7336430f114d200f'
+CIMES_REF='d9a49547c1c29de4ca8944ef60431b8b697d5e4f'
 DIGESTS={RELIEF_REF:'083d3525c8cc198f929fcc4cec2faab785d4ac7ec5641594ad858f5593dd72fc',
-         SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d'}
+         SOMMET_REF:'592dcefcff8f33b0cd3a678ae2c592d7b5589ef5e269051eb097a0a33e22f13d',
+         CIMES_REF:'d049dece668aed5a112c24a297dc0055d3dc84c79eb0fa8c6ecd68add95cae35'}
 BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=SOMMET_REF):
+def read_before(path,revision=CIMES_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -144,14 +147,24 @@ def compare_sommet(old,new,verify_sources):
     print('Comparaison terminée, 318 choix à la demande inchangés et 4 variantes de Raiden corrigées')
 
 
-def compare(old,new,verify_sources):
-    assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
+def compare(old,new,verify_sources,revision=CIMES_REF):
+    if revision==SOMMET_REF:
+        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
+        retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
+        previous,added={},cimes.FIRST
+        expected=cimes.CIMES
+    else:
+        assert revision==CIMES_REF
+        assert set(new.sheetnames)==(set(old.sheetnames)-{'Lot précédent'})|{'Lot Sommet','Lot Cimes'}
+        retained={'Lot Relief':'Lot Relief','Lot Sommet':'Lot précédent','Lot Cimes':'Dernier lot'}
+        previous,added=cimes.FIRST,cimes.NEW
+        expected=cimes.ASCENSION
     for sheet in ('Lot Signal','Hors sélection','Intentions','Pièces','Utilitaires','Poses complétées'):
         assert rows(old,sheet)==rows(new,sheet),sheet
-    assert rows(new,'Lot Relief')==rows(old,'Lot précédent')
-    assert rows(new,'Lot précédent')==rows(old,'Dernier lot')
+    for current,prior in retained.items():
+        assert rows(new,current)==rows(old,prior),current
     batch=index(new,'Dernier lot')
-    assert batch.keys()==cimes.TARGETS
+    assert batch.keys()==expected
     old_slots=index(old,'Tenues')
     new_slots=index(new,'Tenues')
     assert old_slots.keys()==new_slots.keys() and len(old_slots)==3437
@@ -166,6 +179,17 @@ def compare(old,new,verify_sources):
         assert modified==batch.keys(),(sheet,modified^batch.keys())
         print(sheet,len(modified),'lignes mises à jour')
     assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
+    # Only requests with a playable mapping contribute to the P50 figures.
+    catalogue=load_workbook(ARCHIVE,read_only=True,data_only=True)
+    requested={r[5:7]:r[1] for r in rows(catalogue,'Catalogue') if r[8] and r[6]}
+    catalogue.close()
+    before,after=rows(old,'Demandes P50'),rows(new,'Demandes P50')
+    assert [r[:5] for r in before]==[r[:5] for r in after]
+    for i,kind in enumerate((None,'OC','OF')):
+        added_count=sum(1 for k in batch if k in requested and (kind is None or requested[k]==kind))
+        assert after[i][5]-before[i][5]==before[i][6]-after[i][6]==added_count
+    if revision==CIMES_REF:
+        assert expected-requested.keys()=={('core__snake','mgs3-officer-unmasked'),('core__snake','mgs3-camo-olive-drab')}
     for key,r in batch.items():
         a,b=old_slots[key],new_slots[key]
         assert a[:3]==b[:3]==r[:3]
@@ -182,11 +206,16 @@ def compare(old,new,verify_sources):
                 assert (ROOT/'public/cqc').resolve() in path.parents
                 assert sha256(path.read_bytes()).hexdigest()==digest
                 if verify_sources and column==23:
-                    assert sha256(git_file('public/cqc/'+file,SOMMET_REF)).hexdigest()==digest
+                    assert sha256(git_file('public/cqc/'+file,revision)).hexdigest()==digest
     covered=index(new,'Profils complets')
-    assert covered.keys()=={k for k in new_slots if k[0] in cimes.PROFILES}
-    assert not any(r[7]==0 for r in rows(old,'Par profil'))
-    assert {r[-1] for r in rows(new,'Par profil') if r[7]==0}==cimes.PROFILES.keys()
+    profiles=previous|added
+    assert covered.keys()=={k for k in new_slots if k[0] in profiles}
+    assert {k for k,r in covered.items() if r[4]=='Nouveaux gestes'}==expected
+    if previous:
+        for key,r in index(old,'Profils complets').items():
+            assert covered[key]==r[:4]+('Déjà animée',)+r[5:]
+    assert {r[-1] for r in rows(old,'Par profil') if r[7]==0}==previous.keys()
+    assert {r[-1] for r in rows(new,'Par profil') if r[7]==0}==profiles.keys()
     for sheet in ('Avancement','Par profil'):
         def groups(source):
             return {r[:2] if sheet=='Avancement' else r[-1]:r for r in rows(source,sheet)}
@@ -195,20 +224,22 @@ def compare(old,new,verify_sources):
             if sheet=='Avancement' and key[0] in ('Direction','Support'):
                 continue
             assert earlier[key][4:6]==(later[key][2],later[key][5]),(sheet,key)
-    assert all(row[3]==0 for row in rows(new,'Par profil') if row[-1] not in cimes.PROFILES)
-    print('Comparaison avec de58a90d terminée, 322 choix à la demande inchangés et 44 apparences couvertes')
+    assert all(row[3]==0 for row in rows(new,'Par profil') if row[-1] not in added)
+    print(f'Comparaison avec {revision[:8]} terminée, 322 choix à la demande inchangés et '
+          f'{len(covered)} apparences des profils complets')
 
 
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
-    history=reference=='--sommet'
-    before=read_before(None,RELIEF_REF) if history else read_before(reference)
-    after=read_before(None) if history else load_workbook(OUT,read_only=True,data_only=True)
+    history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF)}
+    revision,target=history.get(reference,(CIMES_REF,None))
+    before=read_before(None if target else reference,revision)
+    after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        if history:
+        if reference=='--sommet':
             compare_sommet(before,after,True)
         else:
-            compare(before,after,verify_sources=not reference)
+            compare(before,after,verify_sources=bool(target) or not reference,revision=revision)
     finally:
         before.close()
         after.close()

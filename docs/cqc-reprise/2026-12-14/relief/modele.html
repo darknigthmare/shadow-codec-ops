@@ -25,7 +25,10 @@ small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8
 .meter{height:6px;background:#314349;border-radius:4px;width:100%;display:flex;overflow:hidden}
 .meter i{background:var(--green)}.meter em{background:var(--amber)}
 em{font-style:normal;color:var(--amber);font-size:14px}
-#full button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
+#full button,#shortlist button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
+#shortlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));margin-bottom:26px}
+#shortlist button{font-size:13px;color:var(--amber);border-color:#62543c}
+#priority{margin-top:26px}
 nav{justify-content:flex-start;margin-bottom:12px}
 button,input,select{min-width:0;color:var(--ink);background:#0c1a1f;border:1px solid #3d555b;border-radius:6px;padding:10px 14px;font:inherit;max-width:100%}
 button,select{cursor:pointer}
@@ -59,6 +62,11 @@ td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16p
 <h2>Toutes les tenues animées</h2>
 <p id="complete"></p>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
+<div id="priority" hidden>
+<h2>Profils les plus proches de 100 %</h2>
+<p id="target"></p>
+<nav id="shortlist" aria-label="Tenues à terminer en priorité"></nav>
+</div>
 <nav aria-label="Afficher les résultats" id="tabs"></nav>
 <section>
 <div class="head"><h2 id="title"></h2><small id="count" aria-live="polite"></small></div>
@@ -136,6 +144,9 @@ function selectOptions(id,items){
  $(id).replaceChildren(...items.map((item,i)=>new Option(item,i?item:'')));
 }
 let selected=null;
+function nearest(a,b){
+ return b[2]/b[3]-a[2]/a[3] || (a[3]-a[2])-(b[3]-b[2]) || a[0].localeCompare(b[0],'fr');
+}
 function drilldown(row,button){
  const state={filter:$('group').selectedIndex,query:$('search').value,page};
  switchTo(2,row);
@@ -188,7 +199,7 @@ function render(){
    return tokens.every(t=>text.includes(t));
  });
  if(tab===1 && $('group').selectedIndex===4)
-   rows.sort((a,b)=>b[2]/b[3]-a[2]/a[3] || a[3]-a[2]-b[3]+b[2]);
+   rows.sort(nearest);
  $('count').textContent=num(rows.length)+(rows.length===1?' résultat':' résultats');
  const head=el('tr');
  for(const label of labels[tab])head.append(el('th',label));
@@ -229,6 +240,26 @@ finished.forEach((row,i)=>{
  };
  $('full').append(b);
 });
+const ranked=data.profils.filter(p=>p[2]<p[3]).sort(nearest);
+// Include ties at the fourth spot. Sorting by the remaining count only ranks them.
+const closest=ranked.filter((p,i)=>i<4 || p[2]*ranked[3][3]===ranked[3][2]*p[3]);
+if(closest.length){
+ $('priority').hidden=false;
+ const todo=closest.reduce((n,p)=>n+p[3]-p[2],0);
+ $('target').textContent=num(todo)+' tenues à animer pour terminer les '+num(closest.length)+
+   ' prochains profils. Sélectionnez un nom pour voir les tenues restantes.';
+ for(const row of closest){
+   const b=el('button',label(row)+'   '+row[2]+'/'+row[3]+' · '+pct(row[2]/row[3]),'more');
+   b.id='priority-'+row[5];
+   b.onclick=()=>{
+     switchTo(1);
+     $('group').selectedIndex=4;
+     drilldown(row,b);
+     $('title').scrollIntoView({block:'start'});
+   };
+   $('shortlist').append(b);
+ }
+}
 views.forEach((v,i)=>{
  const b=el('button',v);
  b.addEventListener('click',()=>switchTo(i));
