@@ -1,6 +1,6 @@
 /* Read only the real Versus roster. No game hooks or catalogue replacements. */
 import assert from 'node:assert/strict';
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { open, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, server } from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -41,7 +41,7 @@ try{
   await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:240000});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:240000});
-  const result=await page.evaluate(async ({mode,composites})=>{
+  const result=await page.evaluateHandle(async ({mode,composites})=>{
     const fighters=window.__CQC055Versus.fighters,choices=CQC_COSTUMES_PASS17;
     const ui=CQC_NATIVE_WARDROBE_UI.createSource(),lib=CQC_NATIVE_WARDROBE,S=CQC_COMBAT_SPRITES;
     const machine=CQC_PASS18_MACHINES,ritual=CQC_RITUELS_MATCH;
@@ -125,7 +125,7 @@ try{
       return {actions,moves,cues,groups,eligible,sampled};
     }
     // Freeze the list before lazy publication changes the private controls.
-    const pending=[];
+    const pending=[],families=[];
     for(const f of fighters){
       const uid=f.uid;
       const menu=choices.optionsFor(uid),dialog=ui.availableFor(uid);
@@ -136,6 +136,16 @@ try{
         if((actor.costume||'original')!==id||actor.uid!==uid)throw Error('Contrôle incohérent '+uid+' '+id);
         const type=lib.known(uid,id)?'differe':CQC_ZOMBIE_ARCHIVE.optionFor(uid,id)?'archives':'direct';
         all.push([uid,id,type]);
+        // Read the two controls before activating any deferred option. The
+        // compact selector only returns an ID and a label for most costumes.
+        if(mode==='pieces'){
+          const descriptor=CQC_ZOMBIE_ARCHIVE.optionFor(uid,id) ||
+            CQC_NATIVE_WARDROBE_INDEX.entries.find(item=>item.uid===uid && item.id===id) ||
+            globalThis.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.find(item=>item.id===id) || o;
+          const source=descriptor.provenance||{};
+          families.push([uid,id,descriptor.family||null,source.kind||null,source.originalDesign??null,
+            menu.some(item=>item.id===id),dialog.some(item=>item.id===id)]);
+        }
         if(mode===type || (mode==='pieces' && composites.some(([u,i])=>u===uid && i===id)))
           pending.push({actor,o,type});
       }
@@ -170,16 +180,32 @@ try{
       rows.push(record);
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+rows.length+'/'+pending.length+' erreurs '+errors.length);
     }
-    return JSON.stringify({all,rows,scores,durations,frames,errors});
+    return {all,rows,scores,durations,...(mode==='pieces'?{families}:{}),frames,errors};
   },{mode,composites});
-  const data=JSON.parse(result);
-  assert.deepEqual(errors,[]);
+  // A single transfer of all polygon points can exhaust the browser or the
+  // debugging protocol. Keep the same file format, streaming bounded slices.
+  const data=await result.evaluate(({frames,errors,...meta})=>({
+    header:JSON.stringify(meta).slice(0,-1),rows:meta.rows.length,frames:frames.length,errors
+  }));
   const target=path.join(cache,mode+'.json');
-  await writeFile(target+'.tmp',result);
+  const out=await open(target+'.tmp','w');
+  try{
+    await out.writeFile(data.header+',"frames":[');
+    for(let start=0;start<data.frames;start+=128){
+      const block=await result.evaluate(({frames},first)=>
+        JSON.stringify(frames.slice(first,first+128)).slice(1,-1),start);
+      await out.writeFile((start?',':'')+block);
+    }
+    await out.writeFile('],"errors":'+JSON.stringify(data.errors)+'}');
+  }finally{
+    await out.close();
+    await result.dispose();
+  }
+  assert.deepEqual(errors,[]);
   await rename(target+'.tmp',target);
-  console.log(mode,data.rows.length,'options',data.frames.length,'cellules',data.errors.slice(0,8));
+  console.log(mode,data.rows,'options',data.frames,'cellules',data.errors.slice(0,8));
   assert.equal(data.errors.length,0);
-  if(mode==='pieces')assert.equal(data.rows.length,composites.length);
+  if(mode==='pieces')assert.equal(data.rows,composites.length);
 }finally{
   await browser?.close();
   server.close();

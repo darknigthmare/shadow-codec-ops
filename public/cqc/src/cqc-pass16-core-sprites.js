@@ -41,7 +41,16 @@
     ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
     ['core__vamp:oc-survive-archive',{knifeVolley:'attack',vampVault:'attack'}],
     ['core__viper:oc-survive-archive',{gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'}],
-    ['core__solid:oc-metalgear-collection',{socom:'attack',reload:'guard'}]
+    ['core__solid:oc-metalgear-collection',{socom:'attack',reload:'guard'}],
+    ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
+    ['core__kaz_pw:oc-cyborg-collection',{x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'}],
+    ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
+    ['core__armstrong:oc-survive-archive',{fissure:'crouch',nanoHarden:'guard',nanoRepair:'crouch'}],
+    ['core__mistral:oc-tuxedo-archive',{etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'}],
+    ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
+    ['core__raiden_mgs2:oc-survive-archive',{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'}],
+    ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
+    ['core__wolf:oc-survive-collection',{snipe:'attack',reload:'guard'}]
   ]);
   function coreOutfitSlot(actor,slot){
     if(!actor.costume||actor.costume==='original')return slot;

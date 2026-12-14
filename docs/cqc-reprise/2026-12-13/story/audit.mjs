@@ -31,6 +31,7 @@ const series={
   roster51__volgin_delta:'maquette',
   archive__naked_delta:'coutures',
   archive__paz:'mesure',
+  core__campbell_mpo:'vehicule',
   archive__raiden_vr:'secondes'
 };
 const seriesCounts=Object.fromEntries(Object.values(series).map(name=>[name,0]));
@@ -96,29 +97,34 @@ for(const [uid,folder] of Object.entries(series)){
   assert.equal(seriesCounts[folder],6,uid+' expected six scenes');
 }
 assert.equal(newPaintings.size,6*Object.keys(series).length,'no duplicate PNG across the illustrated stories');
-assert.equal(complete.size,95);
-assert.equal(composed.size,259);
+assert.equal(complete.size,96);
+assert.equal(composed.size,258);
 assert.equal(complete.size+composed.size,data.counts.stories,'no partly illustrated stories');
 const totalArt=art+newPaintings.size;
-assert.equal(totalArt,570);
+assert.equal(totalArt,576);
 assert.equal(data.counts.fullScenePaintings,totalArt);
 assert.equal(data.counts.fullSceneUses,totalArt);
 assert.equal(data.counts.fullyPaintedStories,complete.size);
 assert.equal(data.counts.partiallyPaintedStories,0);
-assert.equal(compositions,1554);
+assert.equal(compositions,1548);
 assert.equal(data.counts.composedScenes,compositions);
 assert.equal(totalArt+compositions,2124);
 assert.equal(data.counts.usedArtCells,final.size);
 assert.equal(data.counts.paintedEnvironments,148);
-assert.equal(data.counts.availableArtCells,718);
+assert.equal(data.counts.availableArtCells,724);
 assert.equal(newSets.size,18);
-assert.equal(remapped,334);
-assert.equal(changedStories.size,138);
+assert.equal(remapped,333);
+assert.equal(changedStories.size,137);
 assert.equal(premieres,157);
-assert.equal(final.size,714);
+assert.equal(final.size,720);
 const galleryOnly=Object.entries(plates).flatMap(([set,plate])=>plate.cells.map((_,tile)=>set+':'+tile))
   .filter(cell=>!final.has(cell)).sort();
 assert.deepEqual(galleryOnly,['endings-desert58:3','endings-sea58:4','endings-war58:3','sea:4']);
+const campbell=data.stories.core__campbell_mpo;
+assert.equal(campbell.title,'Le premier véhicule');
+assert.deepEqual([...campbell.intro,...campbell.outro].map(c=>c.title),
+  ['La place près du volant','Les premières conditions','La route testée',
+   'Le premier arrêt','Les passagers volontaires','La clé confiée']);
 const pod=data.stories.npc53__mammal_pod_pw.outro[1];
 assert.equal(pod.place,'Archive des enregistrements du pod');
 assert.equal(pod.visual.set+':'+pod.visual.tile,'signals59:3');

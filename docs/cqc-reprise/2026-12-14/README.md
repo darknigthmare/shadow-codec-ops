@@ -1,6 +1,6 @@
 # CQC • Du choix du combattant au résultat
 
-[Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
+[Bilan, guide du dojo et neuf nouvelles planches](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
 
 [Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
 
@@ -28,13 +28,13 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **738 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **747 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 7cb8debf. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
-| Poses du corps, Cunningham inclus | 355 | 358 | 713 |
+| Poses du corps, Cunningham inclus | 355 | 367 | 722 |
 | Pièces articulées seules | 23 | 2 | 25 |
-| Repos seul | 1 | 2 695 | 2 696 |
+| Repos seul | 1 | 2 686 | 2 687 |
 | Dessins ou pièces sans séquence raccordée | 3 | 0 | 3 |
 
 Le Versus standard propose 354 corps et 23 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Les sources fournies ne couvrent pas le Raptor, Fenrir ou la totalité du Raiden R-00 jouable. Leurs gestes du corps ou des pièces restent à raccorder.
@@ -47,9 +47,9 @@ Le moteur conserve le portrait au repos pendant le décodage de la feuille d’a
 
 Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
 
-## Douze tenues de terrain et de collection
+## Vingt et une tenues de terrain et de collection
 
-Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake.
+Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake. Les [neuf dernières](relief/README.md#neuf-tenues-en-mouvement) rejoignent le total de vingt et une tenues animées des archives.
 
 Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrait de repos et ajoute six dessins sur une planche transparente de 1 536 × 1 024 pixels. Ils représentent la marche, la garde, la posture accroupie, l’action, l’impact et le K.-O. L’autre orientation est réfléchie. Plusieurs commandes peuvent utiliser la même pose.
 

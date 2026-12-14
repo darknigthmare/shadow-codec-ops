@@ -103,3 +103,11 @@ dialog.art-modal:has(#artNavigation:not([hidden])) canvas{max-height:clamp(130px
  #roster{grid-template-columns:repeat(2,minmax(0,1fr))}
  #roster .fighter{grid-template-columns:36px minmax(0,1fr);padding-inline:6px}
 }
+
+/* Keep the chapter exit accessible while the embedded game is loading. */
+#fight.preparing :is(.touch,.fight-help,#pauseBtn){display:none}
+.fightbar>div{flex-shrink:0;white-space:nowrap}
+#fight.preparing #quitBtn{color:var(--gold);border-color:var(--gold);min-height:36px}
+#wait{padding:16px;grid-template-columns:minmax(0,32rem);overflow:auto}
+#wait b{color:var(--ink);font-size:clamp(18px,4vw,26px)}
+#wait small{font-size:14px;line-height:1.5;color:#bdcdbc}

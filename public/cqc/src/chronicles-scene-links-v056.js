@@ -168,6 +168,11 @@
       'assets/chroniques-secondes/03.png', 'assets/chroniques-secondes/04.png',
       'assets/chroniques-secondes/05.png', 'assets/chroniques-secondes/06.png'
     ]},
+    core__campbell_mpo: {key:'vehicule', files:[
+      'assets/chroniques-vehicule/01.png', 'assets/chroniques-vehicule/02.png',
+      'assets/chroniques-vehicule/03.png', 'assets/chroniques-vehicule/04.png',
+      'assets/chroniques-vehicule/05.png', 'assets/chroniques-vehicule/06.png'
+    ]},
     archive__paz: {key:'mesure', files:[
       'assets/chroniques-mesure/01.png', 'assets/chroniques-mesure/02.png',
       'assets/chroniques-mesure/03.png', 'assets/chroniques-mesure/04.png',

@@ -17,6 +17,7 @@ from xlsxwriter.utility import xl_col_to_name
 from openpyxl import load_workbook
 
 from sources import HERE
+import bilan
 
 OUT=HERE/'CQC-Animations-20261214.xlsx'
 TERRAIN={('archive__paz','oc-alternate-sauvetage'),('archive__paz','oc-alternate-pilote'),
@@ -26,6 +27,11 @@ RELEVE={('core__meryl_mgs4','oc-survive-collection'),('core__ocelot','oc-survive
 SIGNAL={('core__boss','oc-tuxedo-collection'),('core__snake','oc-tuxedo-archive'),
         ('core__fortune','oc-cyborg-collection'),('core__vamp','oc-survive-archive'),
         ('core__viper','oc-survive-archive'),('core__solid','oc-metalgear-collection')}
+RELIEF={('core__snake_pw','oc-tuxedo-archive'),('core__kaz_pw','oc-cyborg-collection'),
+        ('core__sam','oc-tuxedo-collection'),('core__armstrong','oc-survive-archive'),
+        ('core__mistral','oc-tuxedo-archive'),('core__monsoon','oc-survive-archive'),
+        ('core__raiden_mgs2','oc-survive-archive'),('core__solidus','oc-cyborg-archive'),
+        ('core__wolf','oc-survive-collection')}
 POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='Attaque',hit='Impact',ko='K.-O.',
            jump='Saut',roll='Roulade',punch='Poing',heavy='Fort',low='Bas',throw='Saisie',charge='Charge',
            parry='Parade',recover='Reprise',deploy='Déploiement',shoot='Tir',reload='Recharge',
@@ -82,12 +88,24 @@ def checkpoint():
     return data
 
 
+def signal():
+    data=checkpoint()
+    changes=projection(HERE/'ecarts-7cb8debf.csv','2e1b0ce0cc80d1f7b14259dd747997af1c81731a0d9f696237613cf09945c832')
+    assert changes.keys()==SIGNAL
+    for key,r in changes.items():
+        assert data[key]==(BASE,1,0,0,NO,'Archive') and r==(MANY,7,6,6,YES,'Archive')
+    data.update(changes)
+    assert sum(r[4]==YES for r in data.values())==713
+    return data
+
+
 def check_previous(filename):
     """Compare the tracked projection directly with the preceding workbook."""
     data=Path(filename).read_bytes()
     inputs={
         'f2d55e9fffc1f60cc01b3626adb40444c0ba485312dab85136174e7048d1e642':previous,
         '449c2783ba47096908524c3b8839e0cd792eeedb395444dbebd91000371cc4af':checkpoint,
+        '452bfb9922e1c1997143ec0200201860aba80367a53c892be4207b991d5d5a74':signal,
     }
     ref=inputs[sha256(data).hexdigest()]()
     book=load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -97,6 +115,10 @@ def check_previous(filename):
     assert fields(next(rows))==PROJECTION
     for (key,record),row in zip(ref.items(),rows,strict=True):
         assert fields(row)==[*key,*record]
+    if inputs[sha256(data).hexdigest()] is signal:
+        assert {r[-2:] for r in book['Pièces'].iter_rows(min_row=4,values_only=True)
+                if r[4]==YES and r[3]==NO}=={k for k,v in ref.items()
+                if v[0]==PARTS and k[0]!='pass19__fenrir_mgr'}
     book.close()
     print(len(ref),'apparences de référence vérifiées')
 
@@ -129,12 +151,13 @@ def compare(wardrobe,options):
     return changes
 
 
-def recent(wardrobe,options,sheets):
-    """Compare the observed options with 3cb5eeb0, separately from the cumulative history."""
-    before=checkpoint()
+def recent(wardrobe,options,sheets,before,scope):
+    """Keep the per-sheet evidence for each delivery separate from the cumulative history."""
     assert before.keys()=={o['key'] for o in options}
     changes=[]
     for row,o in zip(wardrobe,options,strict=True):
+        if o['key'] not in scope:
+            continue
         old=before[o['key']]
         if old==tuple(row[i] for i in (3,5,7,8,11,12)):
             continue
@@ -321,10 +344,10 @@ def build(cache):
                     directions=PLAIN
                 medium=MIXED if record['composite'] or record.get('parts') else MANY if other else BASE
             drawn=bool(other)
-            if key in TERRAIN|RELEVE|SIGNAL:
+            if key in TERRAIN|RELEVE|SIGNAL|RELIEF:
                 assert directions==MIRROR_D and len(other)==6 and len(neutral)==1,key
                 assert set(distinct[0]['states'])=={'idle','walk','guard','crouch','attack','hit','ko'}
-            if key in SIGNAL:
+            if key in SIGNAL|RELIEF:
                 assert kind=='archives' and dirs[0]['sampled']==durations,key
                 actions=dirs[0]['actions']
                 assert all(len(cells)==1 for cells in actions.values())
@@ -354,7 +377,7 @@ def build(cache):
                                 images=frozenset(all_images)))
     assert len(options)==len(controls)==len({o['key'] for o in options})
     assert controls=={(o['uid'],o['id'],o['kind']) for o in options}
-    assert TERRAIN|RELEVE|SIGNAL<={o['key'] for o in options}
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF<={o['key'] for o in options}
     options.sort(key=lambda o:(o['name'].casefold(),o['ep'],o['uid'],o['id']!='original',o['label'].casefold(),o['id']))
     by_uid=defaultdict(list)
     for o in options:
@@ -400,6 +423,7 @@ def build(cache):
         o['articulated']=any(side[event] for side in signals for event in EVENTS)
         assemblies.append([o['name'],o['ep'],o['label'],YES if o['eligible'] else NO,
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
+    bilan.add(table,options,machine['families'],signal())
     profiles=[]
     for uid,items in by_uid.items():
         first,*costumes=items
@@ -432,12 +456,14 @@ def build(cache):
     table('Tenues','Les dessins incluent le repos. Les reflets exacts comptent une seule fois par tenue. Rituels décrit les gestes du corps. Les consignes articulées sont détaillées dans Pièces.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
-    table('Dernier lot','Changements depuis 3cb5eeb0. Les dix dernières colonnes de gestes donnent les dessins distincts par séquence, repos compris. Une séquence compte dès deux dessins par sens source.',
+    for tab,ref,base,scope in [('Dernier lot','7cb8debf',signal(),RELIEF),
+                               ('Lot précédent','3cb5eeb0',checkpoint(),SIGNAL)]:
+        table(tab,f'Changements depuis {ref} pour ce lot. Les dix colonnes de gestes donnent les dessins distincts par séquence, repos compris. Une séquence compte dès deux dessins par sens source.',
           cols+['Images avant','Images après','Ajouts hors repos','Directions','Rituels avant','Rituels après',
                 'États sur 6','Commandes sur 10','Jeux de poses','Séquences sur 10']+list(EVENTS.values())+
                 ['Fichier de repos','SHA-256 du repos','Planche des gestes','SHA-256 de la planche']+tail,
           widths+[15,15,17,23,16,16,15,16,15,17]+[21]*len(EVENTS)+[55,75,55,75]+end,
-          recent(wardrobe,options,sheets))
+          recent(wardrobe,options,sheets,base,scope))
     table('Poses','Cases du catalogue par direction. Le tiret indique une action sans piste, R une piste qui reprend le repos, P un assemblage de pièces. Deux nombres donnent droite puis gauche.',
           cols+list(POSES.values())+tail,widths+[16]*len(POSES)+end,states)
     table('Commandes','Dans une ligne, la même lettre indique les mêmes dessins hors repos. Le nombre donne les images distinctes par côté. R indique uniquement le repos et P un assemblage de pièces.',
@@ -502,7 +528,9 @@ def make_book(tables,stats,count,coverage):
     warn=fmt(bg_color='#FFF1C6',font_color='#7D5211',bold=True,align='center',indent=0)
     none=fmt(bg_color='#F7F8F8',font_color='#687A80',align='center',indent=0)
     badge=fmt(bg_color='#E3EFF9',bold=True,font_color='#254F70')
-    names=['Synthèse',*tables]
+    percent=[fmt(bg_color=c,align='center',indent=0,num_format='0.0%') for c in (white,'#F0F5F7')]
+    names=['Avancement','Synthèse',*(k for k in tables if k!='Avancement')]
+    assert len(tables)<=16
     sheets={name:book.add_worksheet(name) for name in names}
     for n,ws in sheets.items():
         ws.hide_gridlines(2)
@@ -549,7 +577,7 @@ def make_book(tables,stats,count,coverage):
     equipped=sum(r[7]==NO and r[8]==YES for r in changes)
     guide=[
         ('Périmètre',f'Le Versus comprend 382 incarnations avec Parallaxe. Les intentions sont écrites par profil. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
-        ('Dernier lot',f'Depuis 3cb5eeb0, {len(changes)} tenues ont changé. Elles gagnent {additions} dessins hors repos. Le nombre d’apparences avec gestes du corps passe de 707 à {stats[-1][6]}, soit {equipped} de plus.'),
+        ('Dernier lot',f'Depuis 7cb8debf, {len(changes)} tenues ont changé. Elles gagnent {additions} dessins hors repos. Le nombre d’apparences avec gestes du corps passe de 713 à {stats[-1][6]}, soit {equipped} de plus.'),
         ('Évolution',f'Par rapport à la révision 531993f6, {gained} apparences supplémentaires disposent de gestes du corps. Le tableau Évolution permet de distinguer les dessins ajoutés des poses déjà disponibles.'),
         ('Pièces',f'{joint} assemblages sur {len(parts)} reçoivent des consignes de mouvement. Avec {both} cas commun aux gestes du corps, {combined} apparences ont une séquence du corps ou des pièces. Une consigne ne garantit pas un mouvement visible.'),
         ('Dessins distincts',f'Les {count} sources PNG distinctes des sprites ont été contrôlées par empreinte. Le total élimine les doublons de pixels visibles et les reflets horizontaux exacts, y compris entre les options. Les pièces seules sont hors décompte.'),
@@ -561,7 +589,8 @@ def make_book(tables,stats,count,coverage):
         ('Intentions','Les dix partitions de chacun des 382 profils utilisent 24 motifs. Pour 356 profils, un trait du récit inspire les gestes. Les 26 autres sont des extrapolations libres. Le motif peut rester seul si la tenue manque de poses.'),
         ('Rituels','Le moteur assemble des poses existantes. Les durées se lisent en images à 60 images par seconde. Rituels indique les pistes obtenues et les dessins différents par côté. Aucune série de dessins dédiée à la chorégraphie n’est ajoutée.'),
         ('Aperçu et final','La sélection et le retrait dépendent aussi du cadre et des images déjà décodées. Le geste final accompagne l’entrée et la sortie du vainqueur dans la scène de finition. Les poses d’impact restent prioritaires.'),
-        ('Portée','Les poses viennent des catalogues actifs. Les variantes à la demande passent par le chargeur du jeu avec des octets vérifiés localement. Le registre ne certifie ni la disponibilité en ligne, ni la fidélité visuelle aux œuvres d’origine.'),
+        ('À la demande','Pour les 322 variantes à la demande, le registre conserve les commandes et les rituels du relevé 7cb8debf. Les identifiants, les empreintes des sources, les dessins et les deux assemblages ont été revérifiés.'),
+        ('Portée','Les poses viennent des catalogues actifs avec vérification locale des empreintes. Le registre ne certifie ni la disponibilité en ligne, ni la fidélité visuelle aux œuvres d’origine.'),
     ]
     for i,(label,body) in enumerate(guide,20):
         ws.set_row(i,45)
@@ -592,6 +621,10 @@ def make_book(tables,stats,count,coverage):
                     style=warn
                 elif v==YES:
                     style=accent
+                elif (name in ('Avancement','Par profil') and j==6) or (name=='Demandes P50' and j==7):
+                    style=percent[i%2]
+                elif name=='Avancement' and i==3:
+                    style=accent
                 elif isinstance(v,int):
                     style=figures[i%2]
                 elif (j==(3 if name=='Réemplois' else 2) and name not in ('Profils','Intentions') and row[-1]=='original') or v in (PARTS,MIXED):
@@ -610,12 +643,13 @@ def make_book(tables,stats,count,coverage):
 def check(binary,tables,stats,coverage):
     with ZipFile(BytesIO(binary)) as z:
         assert z.testzip() is None
-        for n,(_,labels,_,rows,_) in enumerate(tables.values(),2):
+        for i,(_,labels,_,rows,_) in enumerate(tables.values(),1):
+            n=i if i==1 else i+1
             root=ET.fromstring(z.read(f'xl/worksheets/sheet{n}.xml'))
             assert root.find('.//{*}pane').attrib['state']=='frozen'
             assert root.find('.//{*}autoFilter').attrib['ref']==f'A3:{xl_col_to_name(len(labels)-1)}{len(rows)+3}'
     book=load_workbook(BytesIO(binary),read_only=True,data_only=True)
-    assert book.sheetnames==['Synthèse',*tables]
+    assert book.sheetnames==['Avancement','Synthèse',*(k for k in tables if k!='Avancement')]
     rows=book['Synthèse'].iter_rows(min_row=5,max_row=7,values_only=True)
     assert list(map(list,rows))==stats
     rows=book['Synthèse'].iter_rows(min_row=10,max_row=19,values_only=True)
@@ -649,7 +683,7 @@ def check(binary,tables,stats,coverage):
     assert all(row[-3]==0 for row in tables['Rituels'][3])
     expected={tuple(row[-2:]) for row in tables['Tenues'][3] if row[11]==YES}
     assert expected=={tuple(row[-2:]) for row in tables['Rituels'][3]}
-    assert TERRAIN|RELEVE|SIGNAL<=expected
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF<=expected
     before=previous()
     after={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     assert {key for key,record in before.items() if record[4]==YES}<=expected
@@ -665,12 +699,13 @@ def check(binary,tables,stats,coverage):
             assert tuple(row[4:16:2])==before[key]
         assert row[5:16:2]==[after[key][i] for i in (3,5,7,8,11,12)]
         assert (row[16]==0 if key not in expected else 0<=row[16]<=10)
-    reference=checkpoint()
+    reference=signal()
     assert reference.keys()==after.keys()
     changed={key for key,record in after.items() if
              tuple(record[i] for i in (3,5,7,8,11,12))!=reference[key]}
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
-    assert len(batch)==len(tables['Dernier lot'][3]) and changed==batch.keys()==SIGNAL
+    assert len(batch)==len(tables['Dernier lot'][3]) and changed==batch.keys()==RELIEF
+    assert {tuple(r[-2:]) for r in tables['Lot précédent'][3]}==SIGNAL
     assert {key for key,record in reference.items() if record[4]==YES}<=expected
     sequence={tuple(r[-2:]):r for r in tables['Rituels'][3]}
     for key,row in batch.items():
@@ -692,9 +727,10 @@ def check(binary,tables,stats,coverage):
         assert row[13:23]==counts
         assert old==(BASE,1,0,0,NO,'Archive'),key
         assert current[4:10]==[MIRROR_D,7,1,6,6,10] and current[11:13]==[YES,'Archive'],key
-    assert stats[-1][6]==707+len(batch)
-    assert stats[-1][-1]-27085==sum(r[5] for r in batch.values())
-    assert len({r[26] for r in batch.values()})==len(SIGNAL)
+    assert stats[-1][6]==713+len(batch)
+    assert stats[-1][-1]-27121==sum(r[5] for r in batch.values())
+    assert len({r[26] for r in batch.values()})==len(RELIEF)
+    bilan.verify(tables,stats[-1][1])
     pieces=tables['Pièces'][3]
     assert len(pieces)==sum(row[3] in (PARTS,MIXED) for row in tables['Tenues'][3])
     for row in pieces:
@@ -721,8 +757,8 @@ def main():
     print(stats,count,'PNG',len(data),'octets',flush=True)
     print(len(tables['Évolution'][3]),'comparaisons du corps,',
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
-    print(len(tables['Dernier lot'][3]),'tenues modifiées depuis 3cb5eeb0,',
-          stats[-1][-1]-27085,'dessins distincts supplémentaires')
+    print(len(tables['Dernier lot'][3]),'tenues modifiées depuis 7cb8debf,',
+          stats[-1][-1]-27121,'dessins distincts supplémentaires')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:

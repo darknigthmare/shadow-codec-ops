@@ -88,7 +88,16 @@
     ['core__fortune:oc-cyborg-collection',['collection-004','006']],
     ['core__vamp:oc-survive-archive',['oc-058','007']],
     ['core__viper:oc-survive-archive',['oc-037','008']],
-    ['core__solid:oc-metalgear-collection',['collection-013','009']]
+    ['core__solid:oc-metalgear-collection',['collection-013','009']],
+    ['core__snake_pw:oc-tuxedo-archive',['gala-001','010']],
+    ['core__kaz_pw:oc-cyborg-collection',['collection-008','011']],
+    ['core__sam:oc-tuxedo-collection',['collection-009','012']],
+    ['core__armstrong:oc-survive-archive',['oc-021','013']],
+    ['core__mistral:oc-tuxedo-archive',['oc-034','014']],
+    ['core__monsoon:oc-survive-archive',['oc-053','015']],
+    ['core__raiden_mgs2:oc-survive-archive',['oc-020','016']],
+    ['core__solidus:oc-cyborg-archive',['oc-070','017']],
+    ['core__wolf:oc-survive-collection',['collection-005','018']]
   ]);
   function actionSheetFor(row,choice) {
     const key = row.uid+':'+choice, number = terrainFiles.get(key);
@@ -149,7 +158,14 @@
       core__snake:{specialBack:'guard'},
       core__fortune:{specialDown:'guard'},
       core__vamp:{specialBack:'crouch'},
-      core__viper:{specialDown:'crouch',utility:'crouch',super:'crouch'}
+      core__viper:{specialDown:'crouch',utility:'crouch',super:'crouch'},
+      core__snake_pw:{specialDown:'crouch',specialBack:'guard'},
+      core__sam:{specialForward:'guard',specialBack:'guard'},
+      core__armstrong:{specialDown:'guard',specialForward:'crouch',specialBack:'guard'},
+      core__mistral:{specialDown:'crouch',specialForward:'crouch',specialBack:'guard'},
+      core__monsoon:{specialForward:'walk',specialBack:'guard'},
+      core__solidus:{specialDown:'crouch',specialForward:'walk',specialBack:'guard'},
+      core__wolf:{specialDown:'walk',specialForward:'guard'}
     };
     Object.assign(sprite.actionMap,overrides[row.uid]);
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];

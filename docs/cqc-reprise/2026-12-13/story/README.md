@@ -1,10 +1,10 @@
 # Chroniques, décors et galerie
 
-Les Chroniques proposent 354 récits et 27 simulations de combat. Parmi les récits, 95 présentent trois tableaux de prologue et trois d’épilogue, soit 570 peintures. Les 259 autres utilisent 1 554 compositions associant un décor au personnage de l’incarnation concernée. Les simulations gardent les couches de terrain de leur exercice.
+Les Chroniques proposent 354 récits et 27 simulations de combat. Parmi les récits, 96 présentent trois tableaux de prologue et trois d’épilogue, soit 576 peintures. Les 258 autres utilisent 1 548 compositions associant un décor au personnage de l’incarnation concernée. Les simulations gardent les couches de terrain de leur exercice.
 
 ## Retrouver les illustrations
 
-Dans **Chroniques → Galerie**, saisir le titre du récit ou le nom du personnage. La couverture reprend le premier tableau du prologue. Les quatorze séries ci-dessous complètent les 486 peintures historiques. Elles illustrent les récits du jeu CQC.
+Dans **Chroniques → Galerie**, saisir le titre du récit ou le nom du personnage. La couverture reprend le premier tableau du prologue. Les quinze séries ci-dessous complètent les 486 peintures historiques. Elles illustrent les récits du jeu CQC.
 
 | Récit | Incarnation | Parcours |
 | --- | --- | --- |
@@ -21,13 +21,14 @@ Dans **Chroniques → Galerie**, saisir le titre du récit ou le nom du personna
 | *La ville sur la table* | Volgin, Metal Gear Solid Δ | De la maquette illuminée de la forteresse à la dernière lampe sur la table |
 | *Les coutures du retour* | Naked Snake, Metal Gear Solid Δ | De la sangle usée au bivouac au choix d’un nouveau passage en forêt |
 | *La chanson inachevée* | Paz Ortega Andrade, Peace Walker | De la répétition sur le pont de Mother Base à la partition et au relevé de transmission dans sa cabine |
+| *Le premier véhicule* | Roy Campbell, Portable Ops | De la cour des détenus au carrefour de San Hieronymo, puis à la clé confiée au camp provisoire |
 | *L’exercice qui attend* | Raiden, entraînement VR de Metal Gear Solid 2 | Du compte à rebours bloqué à trois secondes à la pluie observée depuis la fenêtre du centre |
 
 La galerie permet de relire un prologue dès le lancement du récit. L’épilogue se débloque après huit victoires. La commande **Illustration** permet de feuilleter le chapitre en cours sans avancer dans le récit. Dans une composition, **Voir le décor seul** isole le fond. Les peintures complètes et les simulations n’ont qu’une vue par plan.
 
 ## Décors
 
-Le filtre **Décors seuls** permet de rechercher un lieu parmi les 148 décors. Le module `chronicles-scene-links-v056.js` réaffecte 334 compositions dans 138 récits. Dans l’épilogue du pod Mammal, on retrouve une bibliothèque d’archives. Cunningham retrouve la tour radio dans « Tour de transmission ». Les 18 nouveaux décors du bassin, des studios et des locaux militaires apparaissent dans 157 plans. Quinze cases d’atlas auparavant inutilisées retrouvent une scène. Les récits utilisent 714 des 718 cases du catalogue. La galerie conserve aussi les deux vues de la promenade de Manhattan, l’épave en mer et celle de la vallée. Aucun récit ne reprend ces quatre vues.
+Le filtre **Décors seuls** permet de rechercher un lieu parmi les 148 décors. Le module `chronicles-scene-links-v056.js` réaffecte 333 compositions dans 137 récits. Dans l’épilogue du pod Mammal, on retrouve une bibliothèque d’archives. Cunningham retrouve la tour radio dans « Tour de transmission ». Les 18 nouveaux décors du bassin, des studios et des locaux militaires apparaissent dans 157 plans. Quinze cases d’atlas auparavant inutilisées retrouvent une scène. Les récits utilisent 720 des 724 cases du catalogue. La galerie conserve aussi les deux vues de la promenade de Manhattan, l’épave en mer et celle de la vallée. Aucun récit ne reprend ces quatre vues.
 
 ## Vérification locale
 
@@ -38,7 +39,7 @@ TMPDIR=/dev/shm node audit.mjs
 TMPDIR=/dev/shm node browser.mjs
 ```
 
-L’audit compare les 2 124 panneaux à leur version source. Il vérifie les chemins, la conservation des 486 peintures historiques et les 84 PNG distincts des quatorze séries. Il contrôle aussi la tour de Cunningham, les archives du pod Mammal et les six décors de Vamp. Seuls les champs visuels des panneaux doivent changer.
+L’audit compare les 2 124 panneaux à leur version source. Il vérifie les chemins, la conservation des 486 peintures historiques et les 90 PNG distincts des quinze séries. Il contrôle aussi l’ordre des six plans de Campbell, la tour de Cunningham, les archives du pod Mammal et les six décors de Vamp. Seuls les champs visuels des panneaux doivent changer.
 
 Le test Chromium réutilise le serveur HTTP local du 12 décembre. La variable `CHROMIUM_PATH` permet de choisir le navigateur. Il contrôle la galerie de 381 parcours, les 148 décors et la mise en page à 320, 390, 768 et 1 280 pixels de largeur. Il vérifie aussi le rendu des 54 panneaux de simulation, une composition pour chacun des 18 nouveaux décors, la tour de Cunningham, les archives du pod Mammal, les quatre lieux exclusifs à la galerie et les six tableaux du premier récit.
 

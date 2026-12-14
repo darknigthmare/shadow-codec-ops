@@ -22,6 +22,7 @@ const series={
   roster51__volgin_delta:'maquette',
   archive__naked_delta:'coutures',
   archive__paz:'mesure',
+  core__campbell_mpo:'vehicule',
   archive__raiden_vr:'secondes'
 };
 const errors=[];
@@ -37,7 +38,7 @@ try{
     const {authored,fullyPaintedStories,fullScenePaintings,composedScenes}=CQC56.data.counts;
     return {authored,fullyPaintedStories,fullScenePaintings,composedStories:authored-fullyPaintedStories,composedScenes};
   });
-  assert.deepEqual(coverage,{authored:354,fullyPaintedStories:95,fullScenePaintings:570,composedStories:259,composedScenes:1554});
+  assert.deepEqual(coverage,{authored:354,fullyPaintedStories:96,fullScenePaintings:576,composedStories:258,composedScenes:1548});
   const gallery=()=>page.click('#galleryBtn');
   const painted='canvas[data-art-state="ready"]';
   const viewer='.art-viewer '+painted;

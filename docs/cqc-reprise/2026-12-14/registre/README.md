@@ -2,15 +2,34 @@
 
 [Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
 
-**Profils** recense les incarnations jouables avec Parallaxe activé. **Tenues** liste l’original et tous les choix des deux contrôles du vestiaire. Filtrer la colonne **Support** sur *Repos seul* pour cibler les tenues sans dessin d’action. Les assemblages de pièces ont leur propre catégorie, car les mouvements de leurs articulations ne se comptent pas en images du corps entier.
+**747 apparences sur 3 437** disposent de gestes du corps ou de consignes articulées, soit **21,7 %**. Le total comprend 722 apparences avec gestes du corps et 25 couvertes seulement par leurs pièces. Parmi les 2 690 restantes, 2 687 ont uniquement le repos, deux ont des poses de combat sans rituels et un assemblage reste sans consigne. Sur l’ensemble, 717 couvrent les six états du corps, sept en couvrent une partie et 26 utilisent uniquement des pièces.
+
+| Choix du Versus | Avec gestes avant | Ajout | Avec gestes après | Équipables | Reste |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Origine | 378 | 0 | 378 | 382 | 4 |
+| OC | 291 | 9 | 300 | 2 643 | 2 343 |
+| OF ou adaptation | 69 | 0 | 69 | 412 | 343 |
+
+**Avancement** mesure les gestes parmi les apparences équipables du Versus, avec Parallaxe activé. La ligne 4 donne l’ensemble. Chaque axe répartit ces mêmes apparences par type, famille, accès, menu, direction, support ou épisode. Additionner les lignes de plusieurs axes compterait les mêmes choix plusieurs fois.
+
+- **Avant** correspond à la [révision 7cb8debf](https://github.com/darknigthmare/shadow-codec-ops/commit/7cb8debff7ba0b1db0579f4241ca83f01f1b2cd3). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre.
+- **Poses 6/6**, **Poses partielles**, **Repos seul** et **Pièces seules** répartissent toutes les options selon leurs dessins. Un geste peut réutiliser une autre piste quand un état manque. À l’inverse, une planche complète peut servir au combat sans être raccordée aux gestes de présentation.
+- Les **OC** regroupent les créations et réinterprétations du vestiaire, dont les sept variantes Next Gen P17 et P18 identifiées par leur clé. Les **OF** regroupent les variantes classées `canonical` par le jeu, y compris les adaptations. Cette classification ne certifie pas la fidélité aux sources.
+- **Par profil** détaille les choix avec gestes sur les options équipables de chaque famille. **À animer** filtre les cas restants et indique le travail à prévoir. **Profils** décrit aussi la tenue d’origine de chaque incarnation. **Tenues** liste l’intégralité des choix des deux contrôles avant le chargement des variantes à la demande.
+
+**Demandes P50** relie les 2 987 commandes du [catalogue Dossiers](../../2026-12-13/dossiers/tracking/CQC-Vestiaire-dossiers-20261213.xlsx) à leurs identifiants en jeu. Ses dénominateurs sont différents de ceux du vestiaire. Les 2 603 OC ont tous un choix dans Versus. Sur 384 demandes OF, 380 disposent d’un rattachement, parfois à une tenue d’origine ou à une adaptation. **Hors sélection** isole trois demandes sans pose et la demande R-00 gérée dans Arsenal. Les sept tenues de l’XOF de 1984 restent hors du total P50.
 
 ## Suivre les changements
 
-Sur les **3 437 apparences**, 713 disposent de gestes du corps et 25 autres reçoivent des consignes articulées, soit **738 apparences** au total. Pour les 713 premières, chacune des dix séquences utilise au moins deux dessins par sens source. Les six planches ajoutées depuis la dernière révision portent le nombre de dessins distincts de 27 085 à **27 121**.
+**Dernier lot** compare les neuf tenues passées du repos seul à sept dessins depuis 7cb8debf. Elles concernent les tenues de soirée de Big Boss dans Peace Walker, Sam et Mistral, les châssis de Kaz dans Peace Walker et de Solidus, ainsi que les tenues de Dité d’Armstrong, Monsoon, Raiden dans MGS2 et Sniper Wolf.
 
-**Dernier lot** compare le vestiaire à la [révision 3cb5eeb0](https://github.com/darknigthmare/shadow-codec-ops/commit/3cb5eeb0616aceb29e28985b13582f33cfdec48f). Chaque ligne donne les images disponibles avant et après la mise à jour, les dessins ajoutés hors repos et les dix gestes de la tenue. Un dessin utilisé dans plusieurs séquences figure dans chacune, mais une seule fois dans le total de la tenue.
+Les neuf fichiers de repos sont inchangés. Les nouvelles planches apportent **54 dessins distincts** à droite, avec reflet à gauche. Chacune des 90 séquences observées mobilise deux à cinq dessins. Les dix commandes de chaque tenue utilisent trois ou quatre jeux de poses hors repos. Le spécial bas de Big Boss en tenue de soirée emploie la position accroupie.
 
-Les six tenues du lot passent de **1 à 7 dessins** chacune. Le fichier de repos reste identique à celui de 3cb5eeb0. Une planche par tenue fournit la marche, la garde, la position accroupie, l’attaque, l’impact et le K.-O. à droite. La gauche est obtenue par réflexion. Les colonnes X à AA indiquent les deux fichiers sources et leurs empreintes SHA-256.
+Une autre cellule de **Commandes** a été rectifiée. Pour Viper en tenue de Dité, la commande Super du Versus emploie la position accroupie, comme le prévoit déjà le catalogue de 7cb8debf. Cette correction n’ajoute aucun dessin ni geste.
+
+**Lot précédent** conserve les six tenues ajoutées entre la [révision 3cb5eeb0](https://github.com/darknigthmare/shadow-codec-ops/commit/3cb5eeb0616aceb29e28985b13582f33cfdec48f) et 7cb8debf. Chaque ligne donne les images disponibles avant et après la mise à jour, les dessins ajoutés hors repos et les dix gestes de la tenue. Un dessin utilisé dans plusieurs séquences figure dans chacune, mais une seule fois dans le total de la tenue.
+
+Les six tenues du lot précédent sont passées de **1 à 7 dessins** chacune. Le fichier de repos reste identique à celui de 3cb5eeb0. Une planche par tenue fournit la marche, la garde, la position accroupie, l’attaque, l’impact et le K.-O. à droite. La gauche est obtenue par réflexion. Dans les deux onglets, les colonnes X à AA indiquent les fichiers sources et leurs empreintes SHA-256.
 
 | Personnage | Tenue | Jeux de poses des dix commandes | Dessins par séquence |
 | --- | --- | ---: | ---: |
@@ -56,7 +75,9 @@ Ainsi, *Sauvetage en mer* et *Pilote d’essai* de Paz, ainsi qu’*Évasion vir
 
 ## Limites de la mesure
 
-Le relevé suit la page Versus locale avec la sélection et le vestiaire actifs. Les tenues à la demande passent par le chargeur du jeu, avec les octets GitHub épinglés servis depuis un dossier temporaire. Les contrôles n’attestent ni la disponibilité future du réseau, ni la fidélité graphique au matériau d’origine.
+La page Versus locale a fourni les deux menus, les 633 choix locaux, les 2 482 archives et les 27 assemblages. Pour les 322 choix à la demande, l’export du navigateur a été interrompu par une limite de mémoire. Cette édition reprend leurs commandes et leurs rituels du classeur de 7cb8debf. Les identifiants, les 704 empreintes distantes, les pistes et les 10 681 cellules des 320 planches du corps ont été revérifiés séparément. Les deux assemblages à la demande sont inclus dans le nouveau relevé des pièces.
+
+Le script de reproduction relit tous les choix à la demande avec le chargeur du jeu et les octets GitHub épinglés servis depuis un dossier temporaire. Le transfert des cellules est désormais découpé en blocs de 128 pour limiter la mémoire de l’export. Les contrôles n’attestent ni la disponibilité future du réseau, ni la fidélité graphique au matériau d’origine.
 
 Les cadres sont décodés en RGBA avec Pillow, avec découpe polygonale lorsque le catalogue la demande. Les marges transparentes, la couleur des pixels entièrement transparents et les reflets horizontaux exacts sont neutralisés avant comparaison par SHA-256. Cette égalité est stricte. Un changement de couleur, de cadrage visible ou de masque peut produire une image différente sans représenter une nouvelle posture. Les PNG additionnels des pièces ne comptent pas comme des poses du corps entier.
 
@@ -74,13 +95,13 @@ TMPDIR=/dev/shm CQC_BROWSER_PATH=/usr/bin/chromium bash reproduire.sh
 
 La commande compare toutes les lignes après relecture, puis remplace le classeur par renommage atomique. Ajouter `--check` pour garder le fichier existant et vérifier sa reproduction binaire avec les mêmes versions des dépendances. Le script retire les fichiers temporaires à la sortie.
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Le fichier [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv) enregistre les 75 lignes modifiées à la révision suivante. Le script contrôle les deux empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les deux comparaisons restent reproductibles même en l’absence d’historique Git local.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv) et [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv) enregistrent les 75 puis les six lignes modifiées. Le script contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
 
-Pour confronter les 3 437 lignes de chacune des références au classeur de sa révision, depuis ce dossier dans une copie contenant ces deux révisions, exécuter les commandes suivantes.
+Pour confronter les 3 437 lignes de chaque référence à son classeur source, depuis ce dossier dans une copie contenant les trois révisions, exécuter les commandes suivantes.
 
 ```sh
 avant=$(mktemp)
-for revision in 531993f6 3cb5eeb0
+for revision in 531993f6 3cb5eeb0 7cb8debf
 do
     git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
     python3 -B registre.py --verifier-avant "$avant"

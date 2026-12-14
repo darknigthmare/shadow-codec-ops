@@ -52,12 +52,17 @@ function hitbox(p){const a=p.attack;if(!inActive(a)||a.def.kind!=='melee')return
 function isGun(m){return m.kind==='projectile'&&['ballistic','precision','tranq','rail','rocket'].includes(m.tag);}
 function costAllowed(p,d){const r=p.f.combat.resource,c=d.cost||0;return ['heat','cost'].includes(r.kind)?p.r+c<=r.max+.001:p.r>=c;}
 function denied(s,p,why){p.stats.denied++;p.feedback=why;p.feedbackT=48;event(s,'denied',p,{why});return false;}
+// Remaining legal input frames at the next simulation step. A short
+// recovery can end the current action before the usual cancel deadline.
+function linkFramesLeft(p,slot){
+ const a=p.attack;
+ if(!a||!a.confirmed||p.chainDepth>=2||a.t<a.def.startup||
+    !p.f.combat.links?.some(l=>l[0]===a.name&&l[1]===slot))return 0;
+ return Math.max(0,a.def.startup+a.def.active+Math.min(a.def.recovery,12)-a.t);
+}
 function start(s,p,slot){const d=p.f.combat.moves[slot];p.stats.attempts++;if(!d)return denied(s,p,'Technique inconnue');
  const previous=p.attack;
- if(previous){
-  const link=p.f.combat.links?.some(l=>l[0]===previous.name&&l[1]===slot);
-  if(!previous.confirmed||!link||p.chainDepth>=2||previous.t<previous.def.startup||previous.t>=previous.def.startup+previous.def.active+12)return false;
- }
+ if(previous&&!linkFramesLeft(p,slot))return false;
  if(p.hit>0||p.blockstun>0||p.cool>0||p.life<=0)return false;
  if(d.requiresStagger&&!(other(s,p).hit>0&&s.frame-other(s,p).lastHit<40))return denied(s,p,'Créer une ouverture par un impact de lame');
  if(d.level==='throw'&&!p.onGround)return denied(s,p,'Saisie au sol uniquement');
@@ -345,6 +350,6 @@ function cpu(s,p,o){const i=empty(),d=spatial()?.bodyDistance?.(p,o)??Math.abs(o
  if(!i.slot&&d>100){i.left=dir<0;i.right=dir>0;}if(rand(s)<.06)i.jump=true;return teams()?.cpu(s,p,o,i)||i;
 }
 function directionSlot(held,face){if(held.down)return'specialDown';const dir=(held.right?1:0)-(held.left?1:0);return dir===face?'specialForward':dir===-face?'specialBack':'special';}
-const api={smokeContract:'pass19-non-damaging-smoke-v1',spatialContract:'pass19-feet-spatial-v1',version:'0.48',FPS:60,FLOOR,SLOTS,slotName,create,step,start,reset,box,hitbox,overlap,empty,cpu,directionSlot,costAllowed,damage,heal,explode,onField,owner,actorKey,teamRules:teams()?.RULES};
+const api={smokeContract:'pass19-non-damaging-smoke-v1',spatialContract:'pass19-feet-spatial-v1',version:'0.48',FPS:60,FLOOR,SLOTS,slotName,create,step,start,linkFramesLeft,reset,box,hitbox,overlap,empty,cpu,directionSlot,costAllowed,damage,heal,explode,onField,owner,actorKey,teamRules:teams()?.RULES};
 root.CQCCombat048Pass8=api;spatial()?.registerEngine(api);if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
