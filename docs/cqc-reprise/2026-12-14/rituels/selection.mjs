@@ -27,7 +27,7 @@ try{
     return [...document.querySelectorAll('.cqc-transition,.cqc-selection-cue')].map(n=>[n.dataset.player,n.dataset.kind||'outgoing']);
   },[a,b]);
   const inspect=()=>page.evaluate(()=>window.selectionProbe);
-  const reset=()=>page.evaluate(()=>{window.selectionProbe={poses:[],cues:[],last:{}}});
+  const reset=()=>page.evaluate(()=>{window.selectionProbe={poses:[],departures:[],cues:[],last:{}}});
   await show(meryl,olga);
   await settle();
   await reset();
@@ -40,6 +40,9 @@ try{
       if(!drawn)return drawn;
       const layer=c.canvas;
       if(/^p[12]Portrait$/.test(layer.id))selectionProbe.last[layer.id]=[f.uid,face,f.costume||'original'];
+      if(layer.classList.contains('cqc-depart')){
+        selectionProbe.departures.push([f.uid,layer.dataset.player,face,pose.entityKey]);
+      }
       if(layer.classList.contains('cqc-entree')){
         const entry=api.getEntry(f.uid,f),actions=entry.facing===face?entry.actions:entry.oppositeActions||entry.actions;
         const frame=api.selectFrame({...entry,actions},pose).frame,rest=actions.idle.frames[0];
@@ -68,6 +71,8 @@ try{
   assert(swapped.poses.some(p=>p.side==='1'&&p.id===olga&&p.face===1));
   assert(swapped.poses.some(p=>p.side==='2'&&p.id===meryl&&p.face===-1));
   assert(swapped.poses.every(p=>p.independent&&p.eligible&&p.stable));
+  assert.ok(swapped.departures.some(([id,side,face,key])=>id===meryl&&side==='1'&&face===1&&key==='retrait-1'));
+  assert.ok(swapped.departures.some(([id,side,face,key])=>id===olga&&side==='2'&&face===-1&&key==='retrait-2'));
   assert.deepEqual(await show(olga,meryl),[],'An unchanged selection must stay still.');
 
   // One zoom must never change the other side's size or orientation.

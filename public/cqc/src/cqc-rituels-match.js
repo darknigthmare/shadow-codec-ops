@@ -34,6 +34,7 @@
     // Use their real kneeling transition before settling on the KO tile.
     const impact=clips.hit.frames[0],down=clips.ko.frames[0];
     clips.sharedImpact=impact.file===down.file && impact.rect.every((n,i)=>n===down.rect[i]);
+    clips.choices=buildChoices(entry,actions,permitted,clips);
     return clips;
   }
   function sheet(fighter,face){
@@ -46,53 +47,96 @@
     return cache.get(face);
   }
 
-  // The rhythm follows the fighter's existing signature. Cues switch to
-  // authored frames at their own FPS. Non-looping poses hold their last tile.
-  const watch={
-    intro:[[0,'idle'],[22,'guard'],[72,'idle']],
-    victoire:[[0,'guard'],[32,'idle']],
-    resultat:[[0,'idle'],[28,'guard'],[68,'idle']],
-    provocation:[[0,'idle'],[12,'guard'],[52,'idle']]
-  };
-  const low={
-    intro:[[0,'crouch'],[25,'guard'],[70,'idle']],
-    victoire:[[0,'idle'],[14,'guard'],[54,'idle']],
-    resultat:[[0,'crouch'],[26,'guard'],[66,'idle']],
-    provocation:[[0,'crouch'],[22,'guard'],[55,'idle']]
-  };
-  const advance={
-    intro:[[0,'idle'],[15,'crouch'],[35,'guard'],[76,'idle']],
-    victoire:[[0,'guard'],[20,'crouch'],[45,'idle']],
-    resultat:[[0,'guard'],[35,'idle']],
-    provocation:[[0,'guard'],[20,'idle'],[37,'guard'],[57,'idle']]
-  };
-  const endings={
-    ko:[[0,'hit'],[12,'ko']],
-    defaite:[[0,'guard'],[25,'crouch']],
-    nul:[[0,'guard'],[27,'crouch'],[54,'idle']],
-    auSol:[[0,'ko']],
-    repos:[[0,'crouch']]
-  };
+  // A score belongs to an incarnation, not its costume or its combat bonus.
+  // Capital letters are held for five units, lower case for two. Absolute
+  // boundaries avoid accumulating rounding error during replays or pauses.
+  const durations=Object.freeze({
+    selection:26,retrait:17,intro:90,provocation:tauntFrames,victoire:90,
+    defaite:90,nul:90,ko:90,resultat:100,final:64,repos:1,auSol:1
+  });
+  const scores=new Map();
+  const info=f=>root.CQC_GESTES?.[f?.uid];
+  function beats(f,type){
+    const row=info(f);
+    if(!row || !Object.hasOwn(durations,type))return null;
+    if(!scores.has(row)){
+      const words=[...row[3].split(' '),'c','k'];
+      const cues={};
+      for(const [key,span] of Object.entries(durations)){
+        const word=Array.from(words.shift());
+        const weights=word.map(code=>code===code.toUpperCase()?5:2);
+        const total=weights.reduce((a,b)=>a+b,0);
+        let time=0,end=0;
+        cues[key]=Object.freeze(word.map((letter,i)=>{
+          const start=end;
+          time+=weights[i];
+          end=Math.round(span*time/total);
+          return Object.freeze({start,end,code:letter.toLowerCase()});
+        }));
+      }
+      scores.set(row,cues);
+    }
+    return scores.get(row)[type];
+  }
+  function beatAt(f,type,age){
+    const track=beats(f,type);
+    if(!track||!Number.isFinite(age)||age<0||(type==='provocation'&&age>=tauntFrames))return null;
+    return track.findLast(b=>age>=b.start);
+  }
+
+  const flags={i:{},c:{crouch:true},g:{guard:true},w:{walk:true},
+    h:{hit:true},k:{ko:true},a:{attack:true,moveSlot:'light'},u:{animationActive:true,moveSlot:'utility'}};
+  function buildChoices(entry,actions,permitted,clips){
+    const sprites=root.CQC_COMBAT_SPRITES;
+    const direction=actions===entry.actions?entry:{...entry,actions};
+    const choice={};
+    for(const [letter,pose] of Object.entries(flags)){
+      const action=sprites.actionName(pose,direction),clip=actions[action];
+      if(!clip?.frames?.length||!clip.frames.every(permitted))continue;
+      const visible=clip.frames.some(frame=>frame.file!==clips.idle.frames[0].file||
+        frame.rect.some((n,i)=>n!==clips.idle.frames[0].rect[i]));
+      if(visible||letter==='i')choice[letter]={pose,clip,action};
+    }
+    // Some drawings really are identical in the archive. A crouch can
+    // articulate a guard or an impact without borrowing a different outfit.
+    if(clips.sharedImpact)choice.h=choice.c;
+    choice.g??=choice.c;
+    choice.w??=choice.g;
+    choice.a??=choice.g;
+    choice.u??=choice.g;
+    choice.h??=choice.c;
+    return choice;
+  }
   function pose(fighter,face,type,age,reduced=false){
-    if(!Number.isFinite(age) || age<0 || (type==='provocation' && age>=tauntFrames))return null;
+    const beat=beatAt(fighter,type,age);
+    if(!beat)return null;
     const clips=sheet(fighter,face);
     if(!clips)return null;
-    const sig=fighter.combat?.signature;
-    const rhythm=sig?.from==='low'?low:['elan','rupture','rebond','pression'].includes(sig?.bonus)?advance:watch;
-    const cues=endings[type] || rhythm[type];
-    if(!Array.isArray(cues))return null;
-    const [start,requested]=reduced?cues.at(-1):cues.findLast(([at])=>age>=at);
-    const action=clips.lowStance && requested==='guard'?(type==='defaite'?'idle':'crouch'):
-      clips.sharedImpact && requested==='hit'?'crouch':requested;
-    const clip=clips[action];
+    const {code,start,end}=reduced?beats(fighter,type).at(-1):beat;
+    const selected=clips.choices[code];
+    if(!selected)return null;
+    const {clip,action}=selected;
     const stop=reduced || type==='auSol' || type==='repos';
-    const index=stop?(action==='idle'?0:clip.frames.length-1):Math.floor((age-start)*clip.fps/60);
-    const tile=clip.loop?index%clip.frames.length:Math.min(index,clip.frames.length-1);
-    return {time:0,motion:false,frame:0,actionTime:clip.fps?(tile+.25)/clip.fps:0,
-      guard:action==='guard',hit:action==='hit',ko:action==='ko',crouch:action==='crouch'};
+    const last=clip.frames.length-1;
+    const elapsed=Math.min(end-start-1,age-start);
+    // Keep a walking cycle at its native rate. For a short single gesture
+    // show the full authored range before handing off to the next pose.
+    const index=stop?(action==='idle'?0:last):clip.loop?
+      Math.floor(elapsed*clip.fps/60)%(last+1):
+      Math.min(last,Math.floor(elapsed*Math.max(clip.fps/60,(last+1)/(end-start))));
+    return {...selected.pose,time:0,motion:false,frame:0,actionTime:clip.fps?(index+.25)/clip.fps:0};
+  }
+  function accent(c,f,face,type,age,x,y,height,reduced){
+    if(reduced)return;
+    const beat=beatAt(f,type,age);
+    if(!beat||age>=durations[type])return;
+    root.CQC_MOTIFS?.draw(c,info(f)[1],type,beat,age/durations[type],
+      (age-beat.start)/(beat.end-beat.start),x,y,height,face);
   }
   function drawActor(c,actor,x,y,scale,type,age,reduced=false){
     const f=actor.f,face=actor.face,frame=pose(f,face,type,age,reduced);
+    const height=root.CQC_COMBAT_SPRITES?.getEntry(f.uid,f)?.displayHeight||200;
+    accent(c,f,face,type,age,x,y,scale*height,reduced);
     if(!frame)return false;
     frame.entityKey='rituel-'+(actor.actorId??actor.slot);
     return root.CQC_COMBAT_SPRITES.draw(c,f,x,y,face,scale,frame);
@@ -104,19 +148,16 @@
     return {type,age:90-s.phaseT};
   }
 
-  // One short transmission, including for silhouettes without an action sheet.
-  function signal(c,x,y,size,age){
-    if(age>=36)return;
-    c.save();
-    c.translate(x,y);
-    c.strokeStyle='#ffe896';c.lineWidth=2.5;
-    for(let i=0;i<3;i++){
-      const t=(age-i*5)/25;
-      if(t<0 || t>=1)continue;
-      c.globalAlpha=.9*(1-t*t);
-      c.beginPath();c.arc(0,0,(9+t*35)*size,-2.24,-.90);c.stroke();
-    }
-    c.restore();
+  // The existing scene owns contact, victim responses, special props, damage
+  // and camera. Let the winner prepare and settle in their own stance.
+  function finish(c,f,face,x,y,t,phase,current,reduced){
+    if(reduced || !info(f))return current;
+    const age=Math.min(durations.final-1,Math.floor(t*durations.final));
+    const height=root.CQC_COMBAT_SPRITES.getEntry(f.uid,f)?.displayHeight||200;
+    accent(c,f,face,'final',age,x,y,height*1.23,false);
+    if(t>=.24&&t<.80 || current.moveSlot || current.attackPhase ||
+       /^(grapple|crosscut|volley|shot|trigger|arc|barrage|chain|pounce|fracture|confirm|crush|takedown)$/.test(phase))return current;
+    return pose(f,face,'final',age)||current;
   }
   function actor(c,s,p,x,y,zoom,toY,reduced){
     const cue=stageCue(s,p);
@@ -132,7 +173,6 @@
     if(s.phase!=='fight' || s.finished)return false;
     const age=root.CQC_PROVOCATION?.age(s,p);
     if(!Number.isFinite(age) || age<0 || age>=tauntFrames)return false;
-    if(!reduced)signal(c,x,y-6,zoom,age);
     return drawActor(c,p,x,y,1.12*zoom,'provocation',age,reduced);
   }
 
@@ -179,10 +219,15 @@
       const face=p.slot?-1:1;
       const type=s.winner<0?'nul':s.winner===p.slot?'resultat':p.life<=0?'auSol':'repos';
       const frame=pose(p.f,face,type,age,reduced);
-      if(!frame)continue;
-      const sprites=root.CQC_COMBAT_SPRITES,action=sprites.actionName(frame);
+      if(!frame){
+        // Keep a machine or an unsupported outfit in its own channel. A
+        // signed transmission never substitutes a different body or skin.
+        if(info(p.f))parts.push({p,face,frame:null,type});
+        continue;
+      }
+      const sprites=root.CQC_COMBAT_SPRITES,action=sprites.actionName(frame,sprites.getEntry(p.f.uid,p.f));
       if(!sprites.status(p.f.uid,{costume:p.f.costume,action,face}).ready)continue;
-      parts.push({p,face,frame});
+      parts.push({p,face,frame,type});
     }
     if(!parts.length || (s.winner>=0 && !parts.some(({p})=>p.slot===s.winner))){canvas.hidden=true;return;}
     const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
@@ -192,15 +237,27 @@
     c.fillStyle=glow;c.fillRect(0,0,w,h);
     const span=w/parts.length;
     let shown=false;
-    for(const [i,{p,face,frame}] of parts.entries()){
+    for(const [i,{p,face,frame,type}] of parts.entries()){
       const x=span*i,win=p.slot===s.winner;
       c.save();c.beginPath();c.rect(x,0,span,h);c.clip();
       c.fillStyle=win?'#dcc786':'#93b4a8';
       c.fillRect(x+8,h-12,span-16,3);
       c.font='bold 26px ui-monospace,monospace';c.textAlign=p.slot?'right':'left';
       c.fillText('J'+(p.slot+1),x+(p.slot?span-23:23),39);
+      if(!frame){
+        const color=root.CQC_MOTIFS.ink[info(p.f)[1]];
+        c.textAlign='center';c.fillStyle=color;c.font='bold 27px system-ui,sans-serif';
+        c.fillText(p.f.name,x+span/2,98,span-52);
+        c.fillStyle='#e6eee9';c.font='23px system-ui,sans-serif';
+        c.fillText(root.CQC_REPLIQUES[p.f.uid],x+span/2,139,span-44);
+        c.fillStyle=color;c.fillRect(x+span*.33,174,span*.34,2);
+        const cue=win?'resultat':s.winner<0?'nul':p.life<=0?'ko':'defaite';
+        accent(c,p.f,face,cue,age,x+span/2,h-26,92,reduced);
+        shown=true;c.restore();continue;
+      }
       c.fillStyle='#01100cb3';c.beginPath();c.ellipse(x+span/2,h-26,136,11,0,0,Math.PI*2);c.fill();
       const box={x:x+10,y:4,width:span-20,height:h-18,padding:6};
+      if(win)accent(c,p.f,face,type,age,x+span/2,h-26,h-42,reduced);
       const drawn=root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,entityKey:'resultat-'+p.slot});
       shown=drawn||shown;
       c.restore();
@@ -208,5 +265,5 @@
     canvas.hidden=!shown;
   }
   root.CQC_RITUELS_MATCH=Object.freeze({eligible:(fighter,face)=>!!sheet(fighter,face),
-    tauntFrames,pose,drawActor,stageCue,actor,banner,result});
+    tauntFrames,durations,beats,beatAt,pose,accent,drawActor,stageCue,actor,banner,result,finish});
 })(globalThis);

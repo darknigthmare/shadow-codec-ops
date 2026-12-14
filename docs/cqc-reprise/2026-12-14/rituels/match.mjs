@@ -43,8 +43,9 @@ try{
         if(requested!==action || !entry.actions[action].frames.includes(frame))throw Error('Substitution '+f.uid);
         return frame.file+'#'+frame.rect;
       };
-      for(const type of ['intro','victoire','defaite','nul','ko','resultat','provocation']){
-        const ages=[0,15,28,40,57,71];
+      for(const type of ['selection','retrait','intro','victoire','defaite','nul','ko','resultat','provocation','final']){
+        // Sample all boundaries, including short holds that a fixed sample grid misses.
+        const ages=R.beats(f,type).flatMap(b=>[b.start,Math.floor((b.start+b.end)/2),b.end-1]);
         const variants=new Set(ages.map(age=>tile(R.pose(f,face,type,age))));
         const reduced=new Set(ages.map(age=>tile(R.pose(f,face,type,age,true))));
         if(variants.size<2 || reduced.size!==1)report.issues.push([f.uid,outfit,face,type,variants.size,reduced.size]);
@@ -65,12 +66,25 @@ try{
     return report;
   });
   const first=await audit();
-  console.log('Versus',JSON.stringify(first).slice(0,800));
+  console.log('Versus',JSON.stringify(first));
   assert.equal(first.total,381);
   assert.deepEqual(first.issues.slice(0,5),[]);
   assert.equal(first.both,353);
   assert.equal(first.machines,25);
 
+  const transmission=await page.evaluate(()=>{
+    const roster=window.__CQC055Versus.fighters;
+    const a={slot:0,f:roster.find(f=>f.uid==='archive__xof_hospital_1984'),life:1};
+    const b={slot:1,f:roster.find(f=>CQC_PASS18_MACHINES.hasComposite(f)),life:0};
+    const card=document.createElement('canvas');card.width=960;card.height=290;
+    const ctx=card.getContext('2d'),printed=[],text=ctx.fillText.bind(ctx);
+    ctx.fillText=(line,...args)=>{printed.push(line);text(line,...args)};
+    ctx.drawImage=()=>{throw Error('The transmission substituted a different outfit')};
+    const s={finished:true,winner:0,a,b};
+    CQC_RITUELS_MATCH.result(card,s,true);
+    return !card.hidden&&[a,b].every(p=>printed.includes(p.f.name)&&printed.includes(CQC_REPLIQUES[p.f.uid]));
+  });
+  assert.ok(transmission,'Both unavailable action sheets retain their own call signs');
   assert.equal(first.terrain.length,3);
   // Each sampled command must use the outfit's own source rectangle. Loading
   // an idle pose, or silently drawing the standard uniform, is insufficient.
@@ -115,7 +129,7 @@ try{
     const draw=S.draw;
     S.draw=function(c,f,x,y,face,scale,pose){
       const ok=draw.call(this,c,f,x,y,face,scale,pose);
-      if(pose.entityKey?.startsWith('rituel-'))frames.push([s.frame,f.uid,face,S.actionName(pose),ok]);
+      if(pose.entityKey?.startsWith('rituel-'))frames.push([s.frame,f.uid,face,S.actionName(pose,S.getEntry(f.uid,f)),ok]);
       return ok;
     };
     window.inspectRitual=()=>frames.splice(0);
@@ -128,7 +142,8 @@ try{
   assert.equal(opening.phase,'intro');assert.equal(opening.rounds,1);assert(opening.frozen);
   assert(opening.frames.every(row=>row[4])&&opening.frames.length===6);
   assert.deepEqual(opening.frames.slice(0,2).map(row=>row[2]),[1,-1]);
-  assert.equal(opening.frames[2][3],'guard');
+  assert.deepEqual(opening.frames.slice(0,2).map(row=>row[3]),['walk','walk']);
+  assert.deepEqual(opening.frames.slice(2,4).map(row=>row[3]),['guard','crouch']);
   await capture('duel-intro');
   // Test fixtures shorten only the timer and health to reach both endings.
   const tie=await page.evaluate(()=>{
@@ -139,7 +154,7 @@ try{
     const before=window.frozenRitual();window.__CQC055Versus.draw();
     return {phase,winner,poses,untouched:before===window.frozenRitual()};
   });
-  assert.deepEqual(tie,{phase:'roundEnd',winner:-1,poses:['crouch','crouch'],untouched:true});
+  assert.deepEqual(tie,{phase:'roundEnd',winner:-1,poses:['walk','guard'],untouched:true});
   await capture('duel-nul');
   const win=await page.evaluate(()=>{
     const s=window.__CQC055Versus.getState();window.tickRitual(s.phaseT);
@@ -147,7 +162,7 @@ try{
     window.tickRitual(s.phaseT);s.timer=1;s.b.life-=1;window.tickRitual(1);window.tickRitual(65);
     return [s.roundWinner,...window.inspectRitual().slice(-2).map(row=>row[3])];
   });
-  assert.deepEqual(win,[0,'idle','crouch']);
+  assert.deepEqual(win,[0,'idle','guard']);
   await capture('duel-temps');
   const finish=()=>page.evaluate(()=>{
     const s=window.__CQC055Versus.getState();window.tickRitual(s.phaseT);
@@ -171,7 +186,7 @@ try{
   const ko=await page.evaluate(()=>{
     const s=window.__CQC055Versus.getState();window.tickRitual(s.phaseT);s.a.life=0;
     window.tickRitual(1);const initial=window.inspectRitual().at(-2)[3];
-    window.tickRitual(32);return [s.roundWinner,initial,window.inspectRitual().at(-2)[3]];
+    window.tickRitual(76);return [s.roundWinner,initial,window.inspectRitual().at(-2)[3]];
   });
   assert.deepEqual(ko,[1,'hit','ko']);
   await capture('duel-ko');

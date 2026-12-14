@@ -260,14 +260,14 @@ function instrument({batch,smoke,detailed,expected,retained}) {
     for (const [slot,player] of [state.a,state.b].entries()) {
       const row = pair[slot];
       if (player.f.uid!==row.uid || player.f.costume!==row.id || player.face!==(slot?-1:1)) throw Error('Actor ' + key(row));
-      // Match intros can use a guard or crouch tile from the selected
+      // Match intros can use any pose in the score of the selected
       // terrain outfit. Still require the exact frame, file and orientation.
       let cell=row;
       if(row.sheet && state.phase==='intro'){
         const ritual=window.CQC_RITUELS_MATCH, cue=ritual.stageCue(state,player);
         const pose=ritual.pose(player.f,player.face,cue.type,cue.age);
         if(!pose)throw Error('Missing terrain intro '+key(row));
-        const action=pose.crouch?'crouch':pose.guard?'guard':'idle';
+        const action=sprites.actionName(pose,sprites.getEntry(row.uid,{costume:row.id}));
         if(action!=='idle')cell={...row.sheet.cells[action],file:row.sheet.file};
       }
       const shot = stamp(field,cell,slot);

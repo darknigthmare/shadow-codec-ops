@@ -50,7 +50,10 @@
     const node=document.createElement('span');
     node.className='cqc-selection-cue';node.dataset.kind=kind;
     layer(s,host,node);
-    const release=kind==='release',time=release?260:520;
+    const release=kind==='release',time=release?300:650;
+    const uid=release?s.leaving:s.uid;
+    const color=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[uid]?.[1]];
+    if(color)node.style.setProperty('--ink',color);
     const slice=s.side===1?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
     node.animate(release?[{opacity:.85,clipPath:'inset(0)'},{opacity:0,clipPath:slice}]:
       [{opacity:0},{opacity:.9,offset:.18},{opacity:.72,offset:.55},{opacity:0}],
@@ -72,16 +75,23 @@
     const carry=old?.pending&&old.zoom===zoom&&enabled()&&canvas.offsetWidth?old.previous:null;
     if(carry)old.nodes.delete(carry);
     stop(old);
-    const s={canvas,key,uid:f.uid,side,zoom,nodes:new Set(),timers:new Set(),pending:false};
+    const s={canvas,key,uid:f.uid,fighter:{...f},side,zoom,nodes:new Set(),timers:new Set(),pending:false};
     sides.set(side,s);
     if(!old||!enabled())return;
+    s.leaving=old.uid;
     s.kind=old.uid===f.uid?'costume':'select';
     if(s.kind==='select')cue(s,thumbnail(old.uid),'release');
     cue(s,thumbnail(s.uid),s.kind);
     // The mobile layout replaces both large portraits with the loadout strip.
     const mobile=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
     if(mobile?.offsetWidth){
-      s.mobileFx=mobile.animate([{boxShadow:'inset 0 -2px '+(side===1?'#efcf82':'#80e1d9')},{boxShadow:'inset 0 -2px transparent'}],{duration:400});
+      const score=root.CQC_RITUELS_MATCH?.beats(f,'selection');
+      const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
+      const flashes=(score||[]).map(({start,code})=>({
+        boxShadow:'inset 0 -'+({i:1,g:4,c:2,u:5,w:3}[code]||2)+'px '+ink,
+        offset:start/root.CQC_RITUELS_MATCH.durations.selection
+      }));
+      if(flashes.length)s.mobileFx=mobile.animate([...flashes,{boxShadow:'inset 0 -2px transparent'}],{duration:460});
     }
     if(!canvas.offsetWidth)return;
     s.pending=true;
@@ -92,47 +102,62 @@
     }else if(['ready','legacy'].includes(canvas.dataset.artState)){
       s.previous=surface(s,'cqc-depart');
       s.previous.getContext('2d').drawImage(canvas,0,0);
+      play(s,old.fighter,'retrait');
     }
     if(s.previous)later(s,1300,()=>{remove(s,s.previous);s.previous=null});
   }
 
-  function nativeFrames(s,f){
-    const api=root.CQC_COMBAT_SPRITES,entry=api?.getEntry(f.uid,f);
-    const face=options.face(s.canvas);
-    if(!entry||!root.CQC_RITUELS_MATCH?.eligible(f,face))return;
-    const mirrored=entry.facing!==face&&!entry.oppositeActions&&entry.mirror===true;
-    const actions=entry.facing===face||mirrored?entry.actions:entry.oppositeActions;
-    const rest=actions?.idle?.frames?.[0];
-    if(!rest)return;
-    const {width,height}=s.canvas,box={x:0,y:0,width,height,padding:Math.min(width,height)*.055};
-    const geometry=api.previewGeometry(f,box,face);
-    if(!geometry)return;
-    const frameKey=frame=>frame.file+':'+frame.rect.join(',');
-    const seen=new Set([frameKey(rest)]),poses=[];
-    // Use only genuine, decoded cells for this exact outfit and facing. The
-    // common idle envelope must also accommodate the complete temporary pose.
-    for(const [action,index] of [['guard',0],['guard',1],['idle',1]]){
-      const track=actions[action],frame=track?.frames[index];
-      if(!frame||seen.has(frameKey(frame))||!api.status(f.uid,{action,face,costume:f.costume}).ready)continue;
+  // A departure plays on the outgoing canvas. The next entrance only starts
+  // once the normal portrait has decoded and confirmed the same incarnation.
+  function play(s,f,type){
+    const api=root.CQC_COMBAT_SPRITES,R=root.CQC_RITUELS_MATCH;
+    if(!R?.beats(f,type))return;
+    const canvas=s.canvas,face=options.face(canvas),{width,height}=canvas;
+    const outgoing=type==='retrait',overlay=outgoing?s.previous:surface(s,'cqc-entree');
+    const c=overlay.getContext('2d');
+    const still=outgoing?canvas.cloneNode(false):null;
+    if(still)still.getContext('2d').drawImage(overlay,0,0);
+    const entry=api.getEntry(f.uid,f);
+    const box={x:0,y:0,width,height,padding:Math.min(width,height)*.055};
+    const geometry=entry&&api.previewGeometry(f,box,face);
+    const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
+    const direction=entry?.facing!==face&&entry?.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
+    const rest=direction?.actions?.idle?.frames?.[0];
+    const duration=R.durations[type],started=performance.now();
+    const colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
+    colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
+    function fits(pose){
+      if(!geometry||!pose||!rest)return false;
+      const {action,frame}=api.selectFrame(direction,pose);
+      if(!frame||frame.file===rest.file&&frame.rect.join()===rest.rect.join())return false;
+      if(!api.status(f.uid,{action,face,costume:f.costume}).ready)return false;
       const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored?1-x:x;
       const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
-      if(geometry.x-px*w*scale<0||geometry.x+(1-px)*w*scale>width||
-         geometry.y-py*h*scale<0||geometry.y+(1-py)*h*scale>height)continue;
-      seen.add(frameKey(frame));
-      poses.push({guard:action==='guard',actionTime:index/(track.fps||1),time:0,entityKey:'selection-'+s.side});
+      return geometry.x-px*w*scale>=0&&geometry.x+(1-px)*w*scale<=width&&
+        geometry.y-py*h*scale>=0&&geometry.y+(1-py)*h*scale<=height;
     }
-    if(!poses.length)return;
-    let overlay;
-    poses.forEach((pose,index)=>later(s,115+index*100,()=>{
-      if(!s.canvas.offsetWidth||s.canvas.width!==width||s.canvas.height!==height){stop(s);return}
-      if(!overlay)overlay=surface(s,'cqc-entree');
-      const c=overlay.getContext('2d');
-      const g=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
-      g.addColorStop(0,options.tone(f.color,.15));g.addColorStop(1,'#07110d');
-      c.fillStyle=g;c.fillRect(0,0,width,height);
-      if(!api.drawFitted(c,f,box,face,pose)){remove(s,overlay);overlay=null}
-    }));
-    later(s,Math.max(320,120+poses.length*100),()=>remove(s,overlay));
+    function draw(){
+      if(!s.nodes.has(overlay)||sides.get(s.side)!==s)return;
+      if(!enabled()||!canvas.offsetWidth||canvas.width!==width||canvas.height!==height){stop(s);return}
+      const age=Math.floor((performance.now()-started)*.06);
+      if(age>=duration){
+        if(outgoing){c.clearRect(0,0,width,height);c.drawImage(still,0,0)}
+        else remove(s,overlay);
+        return;
+      }
+      c.clearRect(0,0,width,height);
+      const pose=R.pose(f,face,type,age);
+      let drawn=false;
+      if(fits(pose)){
+        c.fillStyle=colors;c.fillRect(0,0,width,height);
+        drawn=api.drawFitted(c,f,box,face,{...pose,entityKey:type+'-'+s.side});
+        if(!drawn)c.clearRect(0,0,width,height);
+      }
+      if(!drawn&&still)c.drawImage(still,0,0);
+      R.accent(c,f,face,type,age,width/2,geometry?.floor??height*.94,geometry?.standingHeight??height*.8,false);
+      requestAnimationFrame(draw);
+    }
+    draw();
   }
   function after(canvas,f,status){
     const s=sides.get(player(canvas));
@@ -141,11 +166,11 @@
     s.pending=false;
     if(s.previous){
       const end=s.side===1?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
-      s.previous.animate([{clipPath:'inset(0)'},{clipPath:end}],{duration:210,easing:'cubic-bezier(.3,.05,.24,1)',fill:'both'});
-      later(s,220,()=>{remove(s,s.previous);s.previous=null});
+      s.previous.animate([{clipPath:'inset(0)'},{clipPath:end}],{delay:130,duration:190,easing:'cubic-bezier(.3,.05,.24,1)',fill:'both'});
+      later(s,330,()=>{remove(s,s.previous);s.previous=null});
     }
     cue(s,canvas.parentElement,s.kind);
-    if(status==='ready')nativeFrames(s,f);
+    if(status==='ready')later(s,s.previous?190:0,()=>play(s,f,'selection'));
   }
   function mount(hooks){
     options=hooks;screen=document.getElementById('selectScreen');

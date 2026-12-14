@@ -25,9 +25,12 @@ POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='At
            optic='Optique',blade='Lame',brace='Appui',stomp='Pas lourd')
 MOVES=dict(light='Léger',heavy='Fort',low='Bas',throw='Saisie',special='Spécial',specialDown='Spécial bas',
            specialForward='Spécial avant',specialBack='Spécial arrière',super='Super',utility='Utilitaire')
-CUES=dict(intro='Intro',victoire='Victoire',defaite='Défaite',ko='K.-O.',nul='Nul',
-          provocation='Provocation',resultat='Sortie gagnant',repos='Sortie perdant',auSol='Sortie K.-O.')
-SYMBOLS=dict(idle='R',guard='G',crouch='A',hit='I',ko='K')
+EVENTS=dict(selection='Sélection',retrait='Retrait',intro='Entrée',provocation='Provocation',victoire='Victoire',
+            defaite='Défaite au temps',nul='Nul',ko='K.-O.',resultat='Résultat du vainqueur',final='Final du vainqueur')
+CUES=dict(EVENTS,repos='Sortie perdant',auSol='Sortie K.-O.')
+INSTRUCTIONS=dict(i='Repos',g='Garde',c='Accroupi',w='Pas',a='Contact',u='Utilitaire',h='Choc',k='Au sol')
+MOTIFS=dict(eclair='Éclair',coeur='Cœur',oeil='Œil',etincelle='Étincelle',reseau='Réseau',echo='Écho')
+BASIS={'R':'Trait du récit','E':'Extrapolation libre'}
 BASE='Repos seul'
 PARTS='Pièces'
 MIXED='Corps et pièces'
@@ -42,7 +45,7 @@ PLAIN='D et G'
 COUNTED=['direct','archives','differe']
 
 
-def views(record,keys):
+def views(record,keys,durations):
     """One observation per real face. Mirrored renders do not provide an extra drawing."""
     output=[]
     for side,d in enumerate(record.get('dirs',[])):
@@ -63,6 +66,10 @@ def views(record,keys):
         rest_states={a for a,v in raw_states.items() if a!='idle' and v&base}
         rest_moves={a for a,v in raw_moves.items() if v&base}
         cues={cue:ids(cells) for cue,cells in d['cues'].items()}
+        for cue,tiles in cues.items():
+            assert len(tiles)<=d['sampled'][cue]<=durations[cue],(record['uid'],cue)
+            assert bool(tiles)==bool(d['groups'][cue])
+            assert set(d['groups'][cue])<=set(d['actions'])
         assert all(v<=all_tiles for v in (*moves.values(),*cues.values()))
         output.append(dict(all=all_tiles,base=base,states=states,moves=moves,cues=cues,groups=d['groups'],
                            rest_states=rest_states,rest_moves=rest_moves))
@@ -111,16 +118,54 @@ def commands(faces):
 
 def ritual(faces):
     def show(cue,face):
-        if cue not in face['cues']:
+        if not face['cues'].get(cue):
             return EM
-        route=' '.join(SYMBOLS[a] for a in face['groups'][cue])
+        route=' → '.join(POSES[a] for a in face['groups'][cue])
         return route+' · '+str(len(face['cues'][cue]))
     return [pair([show(cue,f) for f in faces]) for cue in CUES]
+
+
+def merged_tracks(faces,steps):
+    """Count track changes independently of how many different tiles a track contributes."""
+    notices=[]
+    for (cue,label),beats in zip(EVENTS.items(),steps,strict=True):
+        sides=[len(f['groups'][cue])<len(beats) for f in faces]
+        if any(sides):
+            detail='' if all(sides) else (' (droite)' if sides[0] else ' (gauche)')
+            notices.append(label+detail)
+    return ' · '.join(notices) or EM
+
+
+def score(row,scores,durations):
+    uid=row['uid']
+    record=scores[uid]
+    source,motif,intention,encoded=record['sheet']
+    words=encoded.split(' ')
+    assert len(words)==len(EVENTS)==len(record['steps'])
+    assert source in BASIS and motif and 40<=len(intention)<=155,uid
+    partitions=[]
+    for key,word,beats in zip(EVENTS,words,record['steps'],strict=True):
+        assert 2<=len(word)<=6 and len(set(word.lower()))>1,(uid,key)
+        weights=[5 if token.isupper() else 2 for token in word]
+        total=sum(weights)
+        start=0
+        labels=[]
+        for i,(token,beat) in enumerate(zip(word,beats,strict=True)):
+            # Compare with the engine's positive half-up rounding, including exact ties.
+            end=(2*durations[key]*sum(weights[:i+1])+total)//(2*total)
+            assert beat==[start,end,token.lower()] and start<end,(uid,key,token,beat)
+            labels.append(f'{INSTRUCTIONS[token.lower()]} ({end-start})')
+            start=end
+        assert start==durations[key]
+        partitions.append(' → '.join(labels))
+    return [row['name'],row['ep'],BASIS[source],MOTIFS.get(motif,motif.capitalize()),intention,
+            'Corps et motif' if row['eligible'] else 'Motif seul']+partitions+[encoded,uid]
 
 
 def build(cache):
     resources,controls,all_rgba=set(),None,set()
     options=[]
+    scores=durations=None
     for kind in COUNTED:
         # Polygon coordinates have already been checked by pixels.py. Skip the
         # large frame array when reading the summary and match every cell ID.
@@ -137,12 +182,15 @@ def build(cache):
         resources.update(pixels['sources'])
         if controls is None:
             controls=set(tuple(v) for v in data['all'])
+            scores,durations=data['scores'],data['durations']
+            assert set(durations)==set(CUES)
+        assert data['scores']==scores and data['durations']==durations
         assert controls==set(tuple(v) for v in data['all'])
         for record in data['rows']:
             assert record['type']==kind
             key=record['uid'],record['id']
             dirs=record.get('dirs',[])
-            distinct=views(record,keys)
+            distinct=views(record,keys,durations)
             assert len(distinct)==(1 if record.get('mirror') else 2 if dirs else 0)
             if not dirs:
                 assert record.get('rig') and record['composite']
@@ -181,6 +229,8 @@ def build(cache):
                                 groups=groups,used=used,reused=reused,labels=labels,states=state_list,
                                 coverage=coverage if distinct else None,
                                 rituals=ritual(valid) if valid else [],eligible=bool(valid),
+                                counts={cue:tuple(len(f['cues'][cue]) for f in valid) for cue in EVENTS},
+                                merged=merged_tracks(valid,scores[record['uid']]['steps']),
                                 images=frozenset(all_images)))
     assert len(options)==len(controls)==len({o['key'] for o in options})==3437
     assert controls=={(o['uid'],o['id'],o['kind']) for o in options}
@@ -190,6 +240,12 @@ def build(cache):
     for o in options:
         by_uid[o['uid']].append(o)
     assert len(by_uid)==382 and all(rows[0]['id']=='original' for rows in by_uid.values())
+    assert set(scores)==set(by_uid)
+    assert sum(s['sheet'][0]=='R' for s in scores.values())==356
+    assert len({s['sheet'][1] for s in scores.values()})==24
+    for i,event in enumerate(EVENTS):
+        combinations={(s['sheet'][1],tuple(map(tuple,s['steps'][i]))) for s in scores.values()}
+        assert len(combinations)==len(scores),event
     originals=[rows[0] for rows in by_uid.values()]
     outfits=[o for o in options if o['id']!='original']
     cols=['Personnage','Épisode','Tenue']
@@ -212,6 +268,9 @@ def build(cache):
           ['Personnage','Épisode','Original','Images','Hors repos','Jeux de poses','Rituels','Tenues','Avec action',
            'Repos seul','Pièces seules','Avec reflet','Avec rituels','UID'],
           [35,28,24,14,16,16,14,14,16,15,14,14,14,52],profiles)
+    table('Intentions','Les dix partitions sont des créations pour CQC. Les nombres entre parenthèses indiquent la durée de chaque pose en images. Consultez Rituels pour les poses réellement accessibles à chaque tenue.',
+          ['Personnage','Épisode','Inspiration','Motif','Intention','Tenue d’origine']+list(EVENTS.values())+['Partition source','UID'],
+          [33,24,24,19,58,20]+[36]*len(EVENTS)+[59,52],[score(o,scores,durations) for o in originals])
     wardrobe=[]
     states=[]
     actions=[]
@@ -225,7 +284,7 @@ def build(cache):
         states.append(meta+o['states']+ids)
         actions.append(meta+[o['groups'],o['used'],o['reused']]+o['labels']+ids)
         if o['eligible']:
-            rituals.append(meta+[o['directions']]+o['rituals']+[0]+ids)
+            rituals.append(meta+[o['directions']]+o['rituals']+[o['merged'],0]+ids)
     table('Tenues','Les dessins de repos sont inclus dans Images. Les cellules et leurs reflets exacts comptent une seule fois par tenue. Les pièces articulées sont hors de ce décompte.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
@@ -234,8 +293,9 @@ def build(cache):
     table('Commandes','Dans une ligne, la même lettre indique les mêmes dessins hors repos. Le nombre donne les images distinctes par côté. R indique uniquement le repos et P un assemblage de pièces.',
           cols+['Jeux de poses','Hors repos','Repos seul']+list(MOVES.values())+tail,
           widths+[16]*3+[19]*10+end,actions)
-    table('Rituels','Uniquement les tenues acceptées par le moteur des rituels. Les lettres donnent les poses en ordre de passage. Le nombre indique les images sources distinctes par direction.',
-          cols+['Directions']+list(CUES.values())+['Dédiés']+tail,widths+[28]+[24]*9+[13]+end,rituals)
+    table('Rituels','Les tenues compatibles indiquent les pistes successives choisies par le moteur et le nombre de dessins distincts par direction. Une barre sépare droite et gauche si leurs relevés diffèrent.',
+          cols+['Directions']+list(CUES.values())+['Succession raccourcie','Séries dédiées']+tail,
+          widths+[28]+[35]*len(CUES)+[38,16]+end,rituals)
     shared=defaultdict(list)
     for o in options:
         if o['images']:
@@ -252,10 +312,18 @@ def build(cache):
                 sum(o['eligible'] for o in rows),len(set().union(*(o['images'] for o in rows)))]
     stats=[['Originaux']+summary(originals),['Tenues']+summary(outfits),['Ensemble']+summary(options)]
     assert stats[-1][-1]==len(all_rgba)
-    return tables,stats,len(resources)
+    coverage=[]
+    for cue,label in EVENTS.items():
+        outcomes=[o['counts'][cue] for o in options]
+        multi=sum(bool(v) and min(v)>1 for v in outcomes)
+        one=sum(bool(v) and min(v)==max(v)==1 for v in outcomes)
+        absent=sum(not any(v) for v in outcomes)
+        varied=len(outcomes)-multi-one-absent
+        coverage.append([label,durations[cue],len(scores),multi,one,varied,absent,0])
+    return tables,stats,len(resources),coverage
 
 
-def make_book(tables,stats,count):
+def make_book(tables,stats,count,coverage):
     data=BytesIO()
     book=xlsxwriter.Workbook(data,{'in_memory':True,'strings_to_urls':False,'strings_to_formulas':False})
     book.set_properties({'title':'CQC  •  Registre des animations du Versus','author':'CQC','created':datetime(2026,12,14)})
@@ -289,12 +357,13 @@ def make_book(tables,stats,count):
     def jump(ws,i,j,target):
         ws.write_url(i,j,"internal:'"+target+"'!A1",link,target)
     ws=sheets['Synthèse']
+    ws.set_portrait()
     ws.fit_to_pages(1,1)
     ws.merge_range('A1:H1','CQC     /     Archives des mouvements du Versus     •     14 décembre 2026',title)
     ws.set_row(0,39)
     ws.set_row(1,28)
-    ws.merge_range('A2:B2','Consulter les tableaux',note)
-    for i,target in enumerate(tables,2):
+    ws.write('A2','Tableaux',note)
+    for i,target in enumerate(tables,1):
         jump(ws,1,i,target)
     for j,w in enumerate([24,16,18,16,16,17,17,19]):
         ws.set_column(j,j,w)
@@ -303,20 +372,27 @@ def make_book(tables,stats,count):
     for i,row in enumerate(stats,4):
         ws.write_row(i,0,row,accent if i==6 else text[i%2])
         ws.set_row(i,25)
+    ws.write_row('A9',['Événement','Durée en images','Partitions écrites','Au moins 2 dessins','1 dessin','Variable selon le côté','Sans geste du corps','Séries dédiées'],sub)
+    ws.set_row(8,38)
+    for i,row in enumerate(coverage,9):
+        ws.write(i,0,row[0],text[i%2])
+        ws.write_row(i,1,row[1:],figures[i%2])
+        ws.set_row(i,26)
     guide=[
-        ('Périmètre','Le registre regroupe les commandes du Versus et son vestiaire, avec Parallaxe. Une incarnation compte une tenue d’origine. Les autres choix apparaissent dans Tenues, y compris ceux chargés à la demande.'),
+        ('Périmètre','Le Versus comprend 382 incarnations avec Parallaxe. Les intentions sont écrites par profil. Les colonnes D à G du bilan des gestes répartissent les 3 437 apparences selon les dessins accessibles pour chaque événement.'),
         ('Dessins distincts',f'Les {count} sources PNG distinctes des sprites ont été contrôlées par empreinte. Le total élimine les doublons de pixels visibles et les reflets horizontaux exacts, y compris entre les options. Les pièces seules sont hors décompte.'),
         ('Avec action','Au moins un dessin diffère du repos. Ce critère ne garantit ni animation complète, ni geste inédit. Les colonnes Avec reflet et Avec rituels peuvent recouper les autres colonnes.'),
         ('Directions','D désigne la droite et G la gauche. Un nombre unique donne la quantité par côté, ou le côté source d’un reflet. Deux nombres séparés par une barre donnent la droite puis la gauche.'),
         ('Poses','Les pistes sont comptées hors repos, sauf la colonne Repos. Le tiret indique une piste absente. R seul signale la reprise du repos, + R un partage partiel avec le repos. P désigne des pièces articulées.'),
         ('Six états','Marche, garde, position accroupie, attaque, impact et K.-O. sont comptés lorsque la piste propose au moins un dessin hors repos pour chaque côté source. Les effets et déplacements du corps entier ne créent aucun dessin supplémentaire.'),
         ('Commandes','La simulation des dix commandes échantillonne le sélecteur des images sans interruption. Pour chaque tenue, chaque lettre désigne un ensemble de dessins hors repos. Les changements de durée et d’ordre ne créent pas un nouvel ensemble.'),
-        ('Rituels','Aucune nouvelle séquence dédiée. Les rituels de combat assemblent les poses existantes. R désigne le repos, G la garde, A la posture accroupie, I l’impact et K le K.-O. Chaque total mesure les dessins distincts de la séquence.'),
-        ('Sélection','La sélection peut réutiliser la garde et le repos si le cadre et le chargement le permettent. La désélection efface le portrait sortant. Ces transitions, les messages de provocation et les effets de finition sont hors des comptes.'),
+        ('Intentions','Les dix partitions de chacun des 382 profils utilisent 24 motifs. Pour 356 profils, un trait du récit inspire les gestes. Les 26 autres sont des extrapolations libres. Le motif peut rester seul si la tenue manque de poses.'),
+        ('Rituels','Le moteur assemble des poses existantes. Les durées se lisent en images à 60 images par seconde. Rituels indique les pistes obtenues et les dessins différents par côté. Aucune série de dessins dédiée à la chorégraphie n’est ajoutée.'),
+        ('Aperçu et final','La sélection et le retrait dépendent aussi du cadre et des images déjà décodées. Le geste final accompagne l’entrée et la sortie du vainqueur dans la scène de finition. Les poses d’impact restent prioritaires.'),
         ('Portée','Les poses viennent des catalogues actifs. Les variantes à la demande passent par le chargeur du jeu avec des octets vérifiés localement. Le registre ne certifie ni la disponibilité en ligne, ni la fidélité visuelle aux œuvres d’origine.'),
     ]
-    for i,(label,body) in enumerate(guide,8):
-        ws.set_row(i,42)
+    for i,(label,body) in enumerate(guide,20):
+        ws.set_row(i,45)
         ws.write(i,0,label,sub)
         ws.merge_range(i,1,i,7,body,text[i%2])
     ws.freeze_panes(2,0)
@@ -346,17 +422,20 @@ def make_book(tables,stats,count):
                     style=accent
                 elif isinstance(v,int):
                     style=figures[i%2]
-                elif (j==(3 if name=='Réemplois' else 2) and name!='Profils' and row[-1]=='original') or v in (PARTS,MIXED):
+                elif (j==(3 if name=='Réemplois' else 2) and name not in ('Profils','Intentions') and row[-1]=='original') or v in (PARTS,MIXED):
                     style=badge
+                elif name=='Intentions' and j==5:
+                    style=accent if v=='Corps et motif' else warn
                 if isinstance(v,str):
                     lines=max(lines,1+len(v)//int(widths[j]*.80))
                 ws.write(i,j,v,style)
-            ws.set_row(i,lines*15+4)
+            # Long names and grouped directions need room at normal zoom.
+            ws.set_row(i,lines*15+(17 if name in ('Intentions','Rituels') else 4))
     book.close()
     return data.getvalue()
 
 
-def check(binary,tables,stats):
+def check(binary,tables,stats,coverage):
     with ZipFile(BytesIO(binary)) as z:
         assert z.testzip() is None
         for n,(_,labels,_,rows,_) in enumerate(tables.values(),2):
@@ -367,6 +446,8 @@ def check(binary,tables,stats):
     assert book.sheetnames==['Synthèse',*tables]
     rows=book['Synthèse'].iter_rows(min_row=5,max_row=7,values_only=True)
     assert list(map(list,rows))==stats
+    rows=book['Synthèse'].iter_rows(min_row=10,max_row=19,values_only=True)
+    assert list(map(list,rows))==coverage
     for name,(_,labels,_,records,_) in tables.items():
         sheet=book[name]
         assert sheet.max_row==len(records)+3 and sheet.max_column==len(labels)
@@ -377,6 +458,21 @@ def check(binary,tables,stats):
         assert row[1]==sum(row[2:5]),row
     assert stats[0][1:7]==[382,357,1,24,1,354]
     assert stats[1][1]==3055
+    assert len(tables['Intentions'][3])==382
+    assert len({row[4] for row in tables['Intentions'][3]})==382
+    for col in range(6,16):
+        assert len({(row[3],row[col]) for row in tables['Intentions'][3]})==382
+    assert {row[-1] for row in tables['Intentions'][3]}=={row[-1] for row in tables['Profils'][3]}
+    assert len(coverage)==10 and sum(row[2] for row in coverage)==3820
+    assert all(sum(row[3:7])==stats[-1][1] and row[7]==0 for row in coverage)
+    # Recount the reported numbers from the legible cells after export.
+    for column,row in enumerate(coverage,4):
+        distribution=[0,0,0,stats[-1][1]-len(tables['Rituels'][3])]
+        for line in tables['Rituels'][3]:
+            counts=[0 if txt==EM else int(txt.rsplit(' · ',1)[1]) for txt in line[column].split(' / ')]
+            index=0 if min(counts)>=2 else 1 if min(counts)==max(counts)==1 else 3 if not any(counts) else 2
+            distribution[index]+=1
+        assert distribution==row[3:7],(row[0],distribution)
     assert stats[-1][6]==len(tables['Rituels'][3])
     assert all(row[-3]==0 for row in tables['Rituels'][3])
     expected={tuple(row[-2:]) for row in tables['Tenues'][3] if row[11]==YES}
@@ -389,11 +485,13 @@ def check(binary,tables,stats):
 
 
 def main():
-    tables,stats,count=build(Path(sys.argv[1]))
-    data=make_book(tables,stats,count)
+    tables,stats,count,coverage=build(Path(sys.argv[1]))
+    data=make_book(tables,stats,count,coverage)
     assert len(data)<2_900_000
-    check(data,tables,stats)
+    check(data,tables,stats,coverage)
     print(stats,count,'PNG',len(data),'octets',flush=True)
+    for row in coverage:
+        print(*row)
     if '--check' in sys.argv:
         assert data==OUT.read_bytes()
     else:

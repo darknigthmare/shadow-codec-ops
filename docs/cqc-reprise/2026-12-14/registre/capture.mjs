@@ -33,14 +33,24 @@ try{
     const fighters=window.__CQC055Versus.fighters,choices=CQC_COSTUMES_PASS17;
     const ui=CQC_NATIVE_WARDROBE_UI.createSource(),lib=CQC_NATIVE_WARDROBE,S=CQC_COMBAT_SPRITES;
     const machine=CQC_PASS18_MACHINES,ritual=CQC_RITUELS_MATCH;
-    const rows=[],all=[],errors=[],frames=[],ids=new Map();
+    const rows=[],all=[],errors=[],frames=[],ids=new Map(),memo=new WeakMap();
+    const cues=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
+    const durations=Object.fromEntries([...cues,'repos','auSol'].map(k=>[k,ritual.durations[k]]));
+    if(Object.values(durations).some(n=>!Number.isInteger(n)||n<1))throw Error('Durées absentes');
+    const scores=Object.fromEntries(fighters.map(f=>[f.uid,{
+      sheet:globalThis.CQC_GESTES[f.uid],
+      steps:cues.map(k=>ritual.beats(f,k).map(({start,end,code})=>[start,end,code]))
+    }]));
     const frameID=f=>{
+      if(memo.has(f))return memo.get(f);
       const key=JSON.stringify([f.file,f.rect,f.clipPolygon]);
       if(!ids.has(key)){
         ids.set(key,frames.length);
         frames.push([f.file,f.sha256||null,f.rect,f.clipPolygon||null]);
       }
-      return ids.get(key);
+      const id=ids.get(key);
+      memo.set(f,id);
+      return id;
     };
     function sample(entry,f,face){
       const opposite=face!==entry.facing&&entry.oppositeActions;
@@ -48,7 +58,7 @@ try{
       const e=opposite?{...entry,actions:opposite}:entry;
       const unique=list=>[...new Set(list)];
       const actions=Object.fromEntries(Object.entries(e.actions).map(([key,clip])=>[key,unique(clip.frames.map(frameID))]));
-      const groups={},moves={},cues={};
+      const groups={},moves={},cues={},sampled={};
       const choose=pose=>{
         if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
         return frameID(S.selectFrame(e,pose).frame);
@@ -68,21 +78,24 @@ try{
       }
       const eligible=ritual.eligible(f,face);
       if(eligible){
-        for(const [type,duration] of Object.entries({intro:100,victoire:90,defaite:90,ko:90,nul:90,
-            provocation:ritual.tauntFrames,resultat:101,repos:101,auSol:101})){
+        for(const [type,duration] of Object.entries(durations)){
           const tiles=new Set(),names=[];
+          sampled[type]=0;
           for(let age=0;age<duration;age++){
             const pose=ritual.pose(f,face,type,age);
             if(!pose)continue;
-            const action=S.actionName(pose,e);
+            if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])continue;
+            const {action,frame}=S.selectFrame(e,pose);
+            if(!frame||!action)throw Error('Pose illisible '+type+' '+age);
             if(action!==names.at(-1))names.push(action);
-            tiles.add(choose(pose));
+            tiles.add(frameID(frame));
+            sampled[type]++;
           }
           groups[type]=names;
           cues[type]=[...tiles];
         }
       }
-      return {actions,moves,cues,groups,eligible};
+      return {actions,moves,cues,groups,eligible,sampled};
     }
     // Freeze the list before lazy publication changes the private controls.
     const pending=[];
@@ -122,7 +135,7 @@ try{
       rows.push(record);
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+rows.length+'/'+pending.length+' erreurs '+errors.length);
     }
-    return JSON.stringify({all,rows,frames,errors});
+    return JSON.stringify({all,rows,scores,durations,frames,errors});
   },mode);
   const data=JSON.parse(result);
   assert.deepEqual(errors,[]);
