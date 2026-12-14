@@ -10,14 +10,20 @@ const read=file=>readFileSync(new URL(file,base));
 const script=name=>new Script(read('src/cqc-'+name+'.js').toString(),{filename:name});
 const data=createContext({});
 data.window=data;
-for(const name of ['wardrobe-pages','collection-pages','releve-actions'])script(name).runInContext(data);
+for(const name of ['wardrobe-pages','collection-pages','releve-actions','canonical-combat-reprise'])script(name).runInContext(data);
 const links=structuredClone(data.CQC_RELEVE_ACTIONS);
 const rows=[...data.CQC_WARDROBE_PAGES,...data.CQC_COLLECTION_PAGES];
 const programs=['sprite-renderer','pass17-costumes','zombie-archive','pass16-core-sprites','pass17-core-costumes'].map(script);
 const outfits=[
   ['core__meryl_mgs4','oc-survive-collection','collection-007'],
   ['core__ocelot','oc-survive-archive','oc-070'],
-  ['core__liquid_ocelot','oc-cyborg-archive','oc-052']
+  ['core__liquid_ocelot','oc-cyborg-archive','oc-052'],
+  ['core__boss','oc-tuxedo-collection','collection-002'],
+  ['core__snake','oc-tuxedo-archive','gala-001'],
+  ['core__fortune','oc-cyborg-collection','collection-004'],
+  ['core__vamp','oc-survive-archive','oc-058'],
+  ['core__viper','oc-survive-archive','oc-037'],
+  ['core__solid','oc-metalgear-collection','collection-013']
 ];
 const names=['walk','guard','crouch','attack','hit','ko'];
 const belongs=(uid,id)=>r=>r.uid===uid&&r.id===id;
@@ -72,11 +78,12 @@ test('Each action sheet is linked to its exact shared atlas and loaded before th
       hashes.add(sha256);
     }
   }
-  assert.equal(hashes.size,6);
+  assert.equal(hashes.size,outfits.length*2);
 });
 
 test('Existing poses remain exact. Versus and Core draw each new cell on both sides at the shared standing scale',async()=>{
   const fighters=JSON.parse(versus.match(/const FIGHTERS=(\[.*?\]);/)[1]);
+  assert.ok(data.CQC_CANONICAL_COMBAT_REPRISE.apply(fighters));
   const initial=game();
   for(const {uid,id:costume,source,sheet} of links){
     const {archive,renderer,requests,choices,core}=game(links), fighter={uid,costume};
@@ -98,7 +105,8 @@ test('Existing poses remain exact. Versus and Core draw each new cell on both si
     const {combat:{moves}}=fighters.find(f=>f.uid===uid);
     assert.equal(Object.keys(moves).length,10);
     for(const [slot,{kind,tag}] of Object.entries(moves)){
-      const action=kind==='mobility'?'walk':['parry','recover','reload'].includes(kind)?'guard':
+      const action=kind==='mobility'?'walk':kind==='heal'||kind==='trap'&&tag!=='wire'||kind==='stationaryMine'||(uid==='core__viper'&&slot==='utility')?
+        'crouch':['parry','recover','reload','buff'].includes(kind)?'guard':
         slot==='low'||(slot==='specialDown'&&kind==='melee')?'crouch':'attack';
       const pose={moveSlot:slot,moveKind:kind,moveTag:tag,attack:true,animationActive:true};
       assert.equal(archive.frameForAction(uid,costume,slot),sprite.actions[action].frames[0],uid+' '+slot);

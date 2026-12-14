@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { flashAlert } from '../core/attentionMarker';
 import { getCampaignLoadoutBonuses } from '../../systems/campaignStorage';
 import {
   emitGameEvent,
@@ -488,7 +489,7 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
     }
 
     this.add.text(24, 18, 'MISSION 003 // OPERATION INTRUDE N313 // OUTER HEAVEN', {
-      fontFamily: 'monospace', fontSize: '18px', color: '#a9e879'
+      fontFamily: 'monospace', fontSize: '18px', color: '#a9e879', backgroundColor: '#04100bcc', padding: { x: 7, y: 3 }
     }).setScrollFactor(0).setDepth(80);
 
     const leftTruck = this.add.sprite(315, 466, this.resolveActorTexture('mg1TransportTruck')).setDepth(-4);
@@ -638,7 +639,10 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
   }
 
   private createFixedHud(): void {
-    const textStyle: Phaser.Types.GameObjects.Text.TextStyle = { fontFamily: 'monospace', fontSize: '13px', color: '#c8e9a4' };
+    const textStyle: Phaser.Types.GameObjects.Text.TextStyle = {
+      fontFamily: 'monospace', fontSize: '13px', color: '#c8e9a4',
+      backgroundColor: '#04100bcc', padding: { x: 7, y: 3 }
+    };
     this.statusText = this.add.text(24, 50, '', textStyle).setScrollFactor(0).setDepth(80);
     this.objectiveText = this.add.text(24, 74, '', { ...textStyle, color: '#f2de77' }).setScrollFactor(0).setDepth(80);
     this.alertText = this.add.text(24, 98, '', { ...textStyle, color: '#e49a6a' }).setScrollFactor(0).setDepth(80);
@@ -1165,18 +1169,18 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
         if (this.alertState === 'ALERT' && distanceX < 620) hazard.direction = direction;
         hazard.sprite.setVelocityX(hazard.direction * (this.alertState === 'ALERT' ? 112 : 70)).setFlipX(hazard.direction < 0);
         this.playActorLoop(hazard.sprite, 'move');
-        if (distanceX < 330 && Math.abs(this.player.y - hazard.sprite.y) < 90) this.triggerAlert('Outer Heaven soldier');
+        if (distanceX < 330 && Math.abs(this.player.y - hazard.sprite.y) < 90) this.triggerAlert('Outer Heaven soldier', hazard);
       } else if (definition.behavior === 'air_trooper') {
         if (hazard.sprite.x <= definition.patrolMin) hazard.direction = 1;
         if (hazard.sprite.x >= definition.patrolMax) hazard.direction = -1;
         hazard.sprite.setVelocityX(hazard.direction * 76).setFlipX(hazard.direction < 0);
         hazard.sprite.y = hazard.baseY + Math.sin(this.time.now / 330) * 28;
         this.playActorLoop(hazard.sprite, 'move');
-        if (distanceX < 520) this.triggerAlert('Air Trooper');
+        if (distanceX < 520) this.triggerAlert('Air Trooper', hazard);
       } else if (definition.behavior === 'attack_dog') {
         if (distanceX < 470) {
           hazard.direction = direction;
-          this.triggerAlert('attack dog');
+          this.triggerAlert('attack dog', hazard);
         } else {
           if (hazard.sprite.x <= definition.patrolMin) hazard.direction = 1;
           if (hazard.sprite.x >= definition.patrolMax) hazard.direction = -1;
@@ -1194,7 +1198,7 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
         hazard.sprite.setVelocityX(hazard.direction * 52).setVelocityY(0).setFlipX(hazard.direction < 0);
         hazard.sprite.y = hazard.baseY + Math.sin((this.time.now + definition.x) / 260) * 5;
         this.playActorLoop(hazard.sprite, 'idle');
-        if (distanceX < 520 && !this.isChaffActive()) this.triggerAlert('gun camera');
+        if (distanceX < 520 && !this.isChaffActive()) this.triggerAlert('gun camera', hazard);
       }
 
       const electronicJammed = this.isChaffActive() && (definition.behavior === 'gun_camera' || definition.behavior === 'air_trooper');
@@ -1321,10 +1325,11 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
     if (this.health <= 0) this.failMission(source);
   }
 
-  private triggerAlert(source: string): void {
+  private triggerAlert(source: string, observer?: Mg1HazardUnit): void {
     this.alertState = 'ALERT';
     this.lastAlertSource = source;
     if (this.time.now < this.nextAlertAllowedAt) return;
+    if (observer) flashAlert(this, observer, this.inputController.profile.reducedMotion);
     this.nextAlertAllowedAt = this.time.now + 5000;
     this.alertCount += 1;
     if (!this.firstAlertCodecEmitted && !source.endsWith(' encounter')) {
@@ -1387,7 +1392,7 @@ export class Mg1OuterHeavenScene extends Phaser.Scene {
     this.objectiveText.setText(`OBJECTIVE: ${getMg1ObjectiveLabel(this.flow, this.hasAccessCard)}`);
     this.alertText.setText(`ALERTS ${this.alertCount} | SOURCE ${this.lastAlertSource.toUpperCase()}${this.selfDestructStarted ? ' | SELF-DESTRUCT ACTIVE' : ''}`);
     this.hudText.setText(`HP ${this.health}/${this.maxHealth} | AMMO ${this.ammo}/${this.maxAmmo} | RATION ${this.rations} | J FIRE | SPACE ACTION/CQC | C CODEC`);
-    this.bossText.setText(encounter ? `BOSS ${encounter.name.toUpperCase()} | ${bossHealth}/${bossMax}${encounter.id === 'tx55_metal_gear' ? ` | C4 ${this.flow.tx55ChargeIndex}/16` : ''}` : '');
+    this.bossText.setVisible(Boolean(encounter)).setText(encounter ? `BOSS ${encounter.name.toUpperCase()} | ${bossHealth}/${bossMax}${encounter.id === 'tx55_metal_gear' ? ` | C4 ${this.flow.tx55ChargeIndex}/16` : ''}` : '');
   }
 
   private emitHudUpdate(): void {

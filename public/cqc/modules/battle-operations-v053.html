@@ -10,15 +10,32 @@
 <section id="summaryScreen" class="screen"><div class="panel"><div class="resultbox"><div class="kicker" id="summaryKicker">RÉSULTAT</div><h2 id="summaryTitle"></h2><p id="summaryText"></p><div id="summaryMetrics" class="summary"></div><div class="actions"><button id="summaryHome">COMMAND</button><button id="summaryReplay">REJOUER LE FORMAT</button></div></div></div></section>
 <section id="fight" class="screen fight-screen"><iframe id="fightFrame" title="Unified Versus Battle" src="unified-versus-v055.html?embed=battle"></iframe><div class="fight-head"><button id="fightAbort">ABANDONNER</button><span id="fightProgress">INITIALISATION</span></div><div id="fightWaiting" class="waiting">LIAISON AVEC UNIFIED VERSUS…</div></section>
 </div><script src="../src/cqc-sprite-catalog.js"></script>
+<script src="../src/cqc-xof-1984.js"></script>
 <script src="../src/cqc-pass19-survive-sprite-catalog-v6.js"></script>
 <script src="../src/cqc-pass19-creature-bindings.js"></script>
 <script src="../src/cqc-pass19-pw-box-sprite-catalog.js"></script>
 <script src="../src/cqc-pass20-pw-box-corrections.js"></script>
 <script src="../src/cqc-pass35-rescue-box-sprite-catalog.js"></script>
 <script src="../src/cqc-pass20-roster-sprite-catalog.js"></script>
+<script src="../src/cqc-pass39-raptor-sprite-catalog.js"></script>
+<script src="../src/cqc-pass40-r00-sprite-catalog.js"></script>
 <script src="../src/cqc-pass19-gekko-catalog.js"></script>
 <script src="../src/cqc-pass19-roster-additions-v2.js"></script>
 <script src="../src/cqc-pass19-combat-additions.js"></script>
+<script src="../src/cqc-pass39-raptor-native.js"></script>
+<script src="../src/cqc-pass40-r00-native.js"></script>
+<script src="../src/cqc-machine-parts-renderer-v1.js"></script>
+<script src="../src/cqc-pass28-missing-machine.js"></script>
+<script id="native-hammerhead">
+// The parent admits this existing native rig; the embedded Versus owns previews and combat.
+window.CQC_MACHINE_PARTS_CATALOG=window.CQC_PASS28_MISSING_MACHINE.catalog;
+window.CQC_PASS18_MACHINE_DATA={playable:window.CQC_PASS28_MISSING_MACHINE.playableMappings,states:window.CQC_PASS28_MISSING_MACHINE.stateMappings};
+</script>
+<script src="../src/cqc-pass18-machine-bridge.js"></script>
+<script src="../src/cqc-pass40-fenrir-admission-v1.js"></script>
+<script src="../src/cqc-pass40-fenrir-controller-v1.js"></script>
+<script src="../src/cqc-pass40-fenrir-data-v1.js"></script>
+<script src="../src/cqc-pass40-fenrir-native-v1.js"></script>
 <script src="../src/cqc-pass20-roster-native.js"></script>
 <script src="../src/cqc-pass26-mode-roster-links.js"></script>
 <script>

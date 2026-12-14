@@ -156,6 +156,7 @@
   };
   // Real stage layers are used for simulations. These are matching stills while they load.
   const simulations = {
+    afghan_ruins:['desert:0','endings-desert58:0'],
     dite:['virtual:2','endings-virtual58:2'], middle_east:['war:0','endings-war58:0'],
     world_marshal:['war:2','endings-war58:2'], mother_base:['desert:1','endings-desert58:1']
   };

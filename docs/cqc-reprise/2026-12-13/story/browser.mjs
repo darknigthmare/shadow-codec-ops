@@ -44,7 +44,7 @@ try{
   const closeArt=()=>page.click('#modalActions button');
   await gallery();
   const size=await page.locator('.gallery-card').count();
-  assert.equal(size,380);
+  assert.equal(size,381);
   await page.waitForSelector('.gallery-cover img:not([hidden])');
   const loaded=await page.locator('.gallery-cover img').count();
   assert.ok(loaded>0 && loaded<size);
@@ -233,7 +233,7 @@ try{
     return {exercises,panels,paintings,files,towers,archives,failed};
   },series);
   assert.deepEqual(results.failed,[]);
-  assert.equal(results.exercises,52);
+  assert.equal(results.exercises,54);
   assert.equal(results.paintings,6);
   for(const folder of Object.values(series)){
     assert.deepEqual(results.files[folder],[1,2,3,4,5,6].map(i=>'/assets/chroniques-'+folder+'/0'+i+'.png'));

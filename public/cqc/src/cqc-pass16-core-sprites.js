@@ -33,6 +33,25 @@
     return null;
   }
   function matchingSlot(entry,action){return Object.keys(entry?.actionMap||{}).find(key=>entry.actionMap[key]===action)||null;}
+  // Core uses named moves. Its specials can differ from the corresponding
+  // Versus slot even on the same outfit (notably Viper's two supers).
+  const coreOutfitActions=new Map([
+    ['core__boss:oc-tuxedo-collection',{counter:'guard',cqcLock:'attack'}],
+    ['core__snake:oc-tuxedo-archive',{rush:'attack',grenade:'attack'}],
+    ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
+    ['core__vamp:oc-survive-archive',{knifeVolley:'attack',vampVault:'attack'}],
+    ['core__viper:oc-survive-archive',{gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'}],
+    ['core__solid:oc-metalgear-collection',{socom:'attack',reload:'guard'}]
+  ]);
+  function coreOutfitSlot(actor,slot){
+    if(!actor.costume||actor.costume==='original')return slot;
+    const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
+    if(!actions||!Object.hasOwn(actions,actor.attack.name))return slot;
+    const sprite=root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,actor.costume)?.sprite;
+    const action=actions[actor.attack.name];
+    if(!sprite?.archiveActionFrame||!sprite.actions[action]||sprite.actionMap[slot]===action)return slot;
+    return matchingSlot(sprite,action)||slot;
+  }
   function attackPhase(t,move){
     const startup=Math.max(0,finite(move?.startup)),active=Math.max(0,finite(move?.active)),recovery=Math.max(0,finite(move?.recovery));
     if(t<startup)return {attackPhase:'startup',phaseProgress:clamp(t/Math.max(1,startup))};
@@ -71,6 +90,7 @@
       else if(/puppet/i.test(move?.projectile?.kind||''))action='deploy';
       else if(!pose.moveSlot&&move?.projectile)action=/grenade|mine/i.test(move.projectile.kind||'')?'deploy':'shoot';
       if(action)pose.moveSlot=matchingSlot(entry,action)||pose.moveSlot;
+      pose.moveSlot=coreOutfitSlot(f,pose.moveSlot);
     }
     return pose;
   }

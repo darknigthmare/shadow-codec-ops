@@ -82,7 +82,13 @@
   const releveFiles = new Map([
     ['core__meryl_mgs4:oc-survive-collection',['collection-007','001']],
     ['core__ocelot:oc-survive-archive',['oc-070','002']],
-    ['core__liquid_ocelot:oc-cyborg-archive',['oc-052','003']]
+    ['core__liquid_ocelot:oc-cyborg-archive',['oc-052','003']],
+    ['core__boss:oc-tuxedo-collection',['collection-002','004']],
+    ['core__snake:oc-tuxedo-archive',['gala-001','005']],
+    ['core__fortune:oc-cyborg-collection',['collection-004','006']],
+    ['core__vamp:oc-survive-archive',['oc-058','007']],
+    ['core__viper:oc-survive-archive',['oc-037','008']],
+    ['core__solid:oc-metalgear-collection',['collection-013','009']]
   ]);
   function actionSheetFor(row,choice) {
     const key = row.uid+':'+choice, number = terrainFiles.get(key);
@@ -136,6 +142,16 @@
       specialForward:paz||major?'walk':'attack', specialBack:major||duel?'guard':'walk',
       super:paz?'guard':'attack', utility:'guard'
     };
+    // The stock of devices is retrieved low. Viper can put weight on
+    // the floor without losing his guard during the selection beat.
+    const overrides={
+      core__boss:{specialBack:'guard'},
+      core__snake:{specialBack:'guard'},
+      core__fortune:{specialDown:'guard'},
+      core__vamp:{specialBack:'crouch'},
+      core__viper:{specialDown:'crouch',utility:'crouch',super:'crouch'}
+    };
+    Object.assign(sprite.actionMap,overrides[row.uid]);
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
   }
   function build(row, choice = id) {

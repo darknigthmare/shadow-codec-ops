@@ -28,14 +28,14 @@ async function academy(withNativeRig) {
   throw Error('Actual Academy roster initialization not found');
 }
 
-test('real Academy script order admits existing native Hammerhead and preserves the other 379 mastery profiles', async () => {
+test('real Academy script order admits existing native Hammerhead and preserves the other 380 mastery profiles', async () => {
   const missing = await academy(false), complete = await academy(true);
-  assert.equal(missing.data.fighters.length, 379, 'reproduces the missing parent admission');
+  assert.equal(missing.data.fighters.length, 380, 'reproduces the missing parent admission');
   assert.equal(missing.data.fighters.some(fighter => fighter.uid === uid), false);
-  assert.equal(complete.data.fighters.length, 380);
-  assert.equal(complete.data.fighterCount, 380);
-  assert.equal(complete.data.masteryProfileCount, 380);
-  assert.equal(complete.data.masteryTrialCount, 3040);
+  assert.equal(complete.data.fighters.length, 381);
+  assert.equal(complete.data.fighterCount, 381);
+  assert.equal(complete.data.masteryProfileCount, 381);
+  assert.equal(complete.data.masteryTrialCount, 3048);
   assert.equal(complete.root.CQC_PASS18_MACHINES.has(uid), true);
   const provider = complete.root.CQC_PASS28_MISSING_MACHINE;
   const normalized = complete.root.CQC_MACHINE_PARTS.normalizeCatalog(provider.catalog);
@@ -56,6 +56,14 @@ test('real Academy script order admits existing native Hammerhead and preserves 
     assert.equal(trial.startup, fighter.combat.moves[trial.slot].startup);
   }
   assert.ok(complete.data.episodeSchools.find(school => school.id === 'mgr').fighters.includes(uid));
+  const xof = 'archive__xof_hospital_1984';
+  const unit = complete.data.fighters.find(f => f.uid === xof);
+  assert.ok(complete.data.episodeSchools.find(school => school.id === 'tpp').fighters.includes(xof));
+  assert.equal(complete.data.mastery[xof].trials.length, 8);
+  for (const trial of complete.data.mastery[xof].trials) {
+    assert.equal(trial.name, unit.combat.moves[trial.slot].name);
+    assert.equal(unit.combat.moves[trial.slot].id, xof + '::' + trial.slot);
+  }
   const before = JSON.stringify(complete.data);
   complete.root.CQC_MODE_ROSTER_LINKS.academy(complete.data);
   assert.equal(JSON.stringify(complete.data), before, 'repeated linking cannot duplicate profiles or trials');

@@ -6,12 +6,31 @@
 
 ## Suivre les changements
 
-Sur les **3 437 apparences**, 707 proposent des gestes du corps et 25 autres reçoivent des consignes articulées, soit **732 apparences** au total. Les 707 premières disposent d’au moins deux dessins par sens source pour chacun des dix événements. Les 75 gains par rapport au relevé précédent comprennent 72 raccordements de dessins existants et trois tenues enrichies de nouvelles poses.
+Sur les **3 437 apparences**, 713 disposent de gestes du corps et 25 autres reçoivent des consignes articulées, soit **738 apparences** au total. Pour les 713 premières, chacune des dix séquences utilise au moins deux dessins par sens source. Les six planches ajoutées depuis la dernière révision portent le nombre de dessins distincts de 27 085 à **27 121**.
 
-**Évolution** compare les gestes du corps à la [révision 531993f6](https://github.com/darknigthmare/shadow-codec-ops/commit/531993f67b1751acd51a0ebb70c2d550f0655992). Elle conserve les 74 apparences qui possédaient déjà des dessins d’action sans geste du corps, y compris les cas encore en attente. On y trouve aussi les tenues dont le support, le nombre de dessins, les états couverts, l’accès ou la prise en charge des gestes ont changé.
+**Dernier lot** compare le vestiaire à la [révision 3cb5eeb0](https://github.com/darknigthmare/shadow-codec-ops/commit/3cb5eeb0616aceb29e28985b13582f33cfdec48f). Chaque ligne donne les images disponibles avant et après la mise à jour, les dessins ajoutés hors repos et les dix gestes de la tenue. Un dessin utilisé dans plusieurs séquences figure dans chacune, mais une seule fois dans le total de la tenue.
+
+Les six tenues du lot passent de **1 à 7 dessins** chacune. Le fichier de repos reste identique à celui de 3cb5eeb0. Une planche par tenue fournit la marche, la garde, la position accroupie, l’attaque, l’impact et le K.-O. à droite. La gauche est obtenue par réflexion. Les colonnes X à AA indiquent les deux fichiers sources et leurs empreintes SHA-256.
+
+| Personnage | Tenue | Jeux de poses des dix commandes | Dessins par séquence |
+| --- | --- | ---: | ---: |
+| The Boss | Gala de commandement | 3 | 2 à 4 |
+| Naked Snake | Tenue de soirée | 3 | 2 à 4 |
+| Fortune | Conductrice blindée | 4 | 2 à 3 |
+| Vamp | Expédition Dité | 3 | 3 à 5 |
+| Black Arts Viper | Expédition Dité | 3 | 2 à 5 |
+| Solid Snake | Carapace segmentée | 4 | 3 à 5 |
+
+Par exemple, la sélection de Viper enchaîne une garde et une récupération en position basse. Les deux dessins restent distincts même si la garde et la commande utilitaire se suivent dans la partition.
+
+### Historique du vestiaire
+
+**Évolution** conserve la comparaison cumulée avec la [révision 531993f6](https://github.com/darknigthmare/shadow-codec-ops/commit/531993f67b1751acd51a0ebb70c2d550f0655992). Les 74 apparences qui possédaient déjà des dessins d’action sans geste du corps restent visibles, y compris les cas encore en attente. On y trouve aussi les tenues dont le support, le nombre de dessins, les états couverts, l’accès ou la prise en charge des gestes ont changé.
+
+Entre 531993f6 et 3cb5eeb0, le nombre d’apparences avec gestes du corps est passé de 632 à 707. Ces 75 gains comprennent 72 raccordements de dessins existants et trois tenues enrichies de nouvelles poses.
 
 - Les six tenues Next Gen de la série P17 utilisent leurs mouvements de repli pour les chocs et les défaites. Les pistes d’impact et de K.-O. restent absentes dans **Poses**. **Rituels** indique la piste réellement utilisée.
-- Trois tenues passent du repos seul à sept dessins chacune. Il s’agit de *Commandement en zone contaminée* pour Meryl MGS4, *Expédition Dité* pour le jeune Ocelot et *Châssis cybernétique* pour Liquid Ocelot. Six nouvelles poses par tenue sont dessinées à droite et réfléchies à gauche. Les dix commandes de Liquid Ocelot se partagent trois jeux de poses hors repos. Celles des deux autres en utilisent quatre.
+- Trois tenues sont passées du repos seul à sept dessins chacune. Il s’agit de *Commandement en zone contaminée* pour Meryl MGS4, *Expédition Dité* pour le jeune Ocelot et *Châssis cybernétique* pour Liquid Ocelot. Six poses par tenue sont dessinées à droite et réfléchies à gauche. Les dix commandes de Liquid Ocelot se partagent trois jeux de poses hors repos. Celles des deux autres en utilisent quatre.
 - Les tenues d’origine de Raptor et de Raiden R-00 disposent de dessins de combat mais demeurent sans geste du corps pendant ces événements.
 
 **Pièces** suit séparément les 27 assemblages. Pour chaque événement, le relevé compte les instants où `CQC_RITUELS_MATCH.machinePose` fournit une consigne au rendu articulé. Une barre sépare les deux sens si leurs relevés diffèrent. Les dix événements principaux et les deux poses de sortie sont contrôlés dans les deux sens. Les poses de sortie ne comptent pas dans la colonne **Séquences complètes sur 10**. Une consigne peut maintenir la posture en cours. Le relevé ne mesure pas le déplacement visible d’une articulation.
@@ -55,12 +74,17 @@ TMPDIR=/dev/shm CQC_BROWSER_PATH=/usr/bin/chromium bash reproduire.sh
 
 La commande compare toutes les lignes après relecture, puis remplace le classeur par renommage atomique. Ajouter `--check` pour garder le fichier existant et vérifier sa reproduction binaire avec les mêmes versions des dépendances. Le script retire les fichiers temporaires à la sortie.
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M du précédent onglet **Tenues**. Elle permet de reproduire la comparaison même en l’absence d’historique Git local. Le script vérifie systématiquement son empreinte. Pour contrôler chaque cellule avec le classeur de départ, depuis ce dossier dans une copie contenant la révision correspondante, exécuter les commandes suivantes.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Le fichier [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv) enregistre les 75 lignes modifiées à la révision suivante. Le script contrôle les deux empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les deux comparaisons restent reproductibles même en l’absence d’historique Git local.
+
+Pour confronter les 3 437 lignes de chacune des références au classeur de sa révision, depuis ce dossier dans une copie contenant ces deux révisions, exécuter les commandes suivantes.
 
 ```sh
 avant=$(mktemp)
-git show 531993f6:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx > "$avant"
-python3 -B registre.py --verifier-avant "$avant"
+for revision in 531993f6 3cb5eeb0
+do
+    git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
+    python3 -B registre.py --verifier-avant "$avant"
+done
 rm -- "$avant"
 ```
 

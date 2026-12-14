@@ -2,6 +2,8 @@
 
 [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
 
+[Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
+
 ## Provoquer en Versus
 
 À l’arrêt, relâchez la garde et appuyez sur **1** pour J1 ou **2** pour J2. Sur manette, utilisez **Select** (bouton 8 en configuration standard). Sur petit écran, touchez **Provoquer** pour J1. Les touches du clavier sont indiquées dans le répertoire **Techniques** et suivent vos réglages.
@@ -26,13 +28,13 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **732 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **738 apparences sur 3 437** disposent de séquences de poses ou de commandes d’articulation. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
-| Poses du corps, Cunningham inclus | 355 | 352 | 707 |
+| Poses du corps, Cunningham inclus | 355 | 358 | 713 |
 | Pièces articulées seules | 23 | 2 | 25 |
-| Repos seul | 1 | 2 701 | 2 702 |
+| Repos seul | 1 | 2 695 | 2 696 |
 | Dessins ou pièces sans séquence raccordée | 3 | 0 | 3 |
 
 Le Versus standard propose 354 corps et 23 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Les sources fournies ne couvrent pas le Raptor, Fenrir ou la totalité du Raiden R-00 jouable. Leurs gestes du corps ou des pièces restent à raccorder.
@@ -45,7 +47,9 @@ Le moteur conserve le portrait au repos pendant le décodage de la feuille d’a
 
 Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
 
-## Six tenues de terrain
+## Douze tenues de terrain et de collection
+
+Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake.
 
 Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrait de repos et ajoute six dessins sur une planche transparente de 1 536 × 1 024 pixels. Ils représentent la marche, la garde, la posture accroupie, l’action, l’impact et le K.-O. L’autre orientation est réfléchie. Plusieurs commandes peuvent utiliser la même pose.
 
@@ -58,7 +62,7 @@ Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrai
 | Ocelot, MGS3 | Expédition Dité | [002](../../../public/cqc/assets/wardrobe-archive/releve-actions-002.png) | 230, 230 et 218 px |
 | Liquid Ocelot, MGS4 | Châssis cybernétique | [003](../../../public/cqc/assets/wardrobe-archive/releve-actions-003.png) | 230, 230 et 222 px |
 
-Les [trois nouvelles planches](../../../public/cqc/src/cqc-releve-actions.js) complètent les tenues inventées déjà présentes dans Core et Versus. Chaque planche est reliée au fichier et à l’empreinte de sa tenue. Le vestiaire garde la cellule de repos existante. Les six autres dessins sont de nouvelles interprétations des costumes du projet, avec une pose par action. Les variations de détails entre dessins restent possibles.
+Les [planches de la relève](../../../public/cqc/src/cqc-releve-actions.js) complètent les tenues inventées déjà présentes dans Core et Versus. Chaque planche est reliée au fichier et à l’empreinte de sa tenue. Le vestiaire garde la cellule de repos existante. Les six autres dessins sont de nouvelles interprétations des costumes du projet, avec une pose par action. Les variations de détails entre dessins restent possibles.
 
 Les [tenues de départ](../2026-12-13/techniques/terrain.json) reprennent les personnages des planches du projet fournies dans la passe 38. Les dessins d’action et les douze tableaux de *La chanson inachevée* et *L’exercice qui attend* sont des interprétations originales. Leurs silhouettes et accessoires peuvent varier. Le soldat à la guitare est une création pour la chronique de Paz.
 

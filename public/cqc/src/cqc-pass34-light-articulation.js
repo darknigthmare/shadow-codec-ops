@@ -9,22 +9,15 @@
  const limits=Object.freeze([
   'Native source cameras and independent opposite-view art are preserved. Source-led 2D rigging is not extracted original-game animation or certified absolute 1:1.',
   'An explicit machineMotion.travelX in native rig units locks stance to actual root displacement. Callers without displacement receive an engine-frame analytic treadmill presentation, not certified world-ground contact.',
-  'Visible mechanical hip bearings are separated by complementary native source clips for D-Walker and Walker Gear. Concealed backing surfaces, actuator interiors and the missing Gekko camera are not invented.',
+  'D-Walker and Walker Gear use the visible hub as a fixed bearing over the rotating thigh. The supplied plates overlap at the joint.',
   'D-Walker left formerly sampled its pilot seat as its gun. The corrected actual gatling comes from the existing unchanged atlas; the seat source remains admitted in that atlas.',
   'Gekko organic muscles and toes remain rigid source regions; no fake mechanical knee cap, independent toe surface or humanoid arm is invented.',
-  'Existing native neutral framing and source transforms are preserved except corrected D-Walker left weapon identity and Battle Gear false-foot identity. Existing target flags, HP, destruction clocks and uniform scales stay intact.',
+  'Presentation corrects the Walker knee and ankle sockets, the Gekko cuff seams and the Battle Gear sole. Existing target flags, HP, destruction clocks and uniform body scales stay intact.',
   'Battle Gear upper and lower joints previously used generic crop percentages: source-native hip bearings and distal fork axes now register the lower trunnions without stretching textures. The rear-near trunnion is partly occluded, so its projected axis remains a source-led 2D registration, not an extracted 3D certificate. Locomotion lowers the hull before IK to keep the admitted links and sole contacts reachable.',
   'Battle Gear historical feet sampled a turret ring, armor panels and exposed chassis. Each admitted lower already contains its real sole: complementary native source partitions now share one rigid lower-leg transform. No ankle joint or hidden surface is invented. Terminal IK uses the visible native sole contact; sole debris inherits its lower-leg damage group, clock, trajectory and fade.',
   'Independent missile-pod legacy aim/recoil channels are preserved; their native sockets remain distinct from the newly articulated gun. Weapon angular limits, reaction and strides are authored presentation limits. The suicide Gekko gains no fabricated muzzle; the Battle Gear rail only articulates its admitted barrel.',
   'Reduced motion suppresses idle and analytic decorative gait. Real-displacement locomotion, aiming, recoil and signalled stomp/kick remain readable; pause reads the frozen engine frame and displacement without any wall-clock update.'
  ]);
- const pivots=Object.freeze({
-  dwalker_mgsv2015:{near_upper:[263,374],near_lower:[589,368],near_foot:[836,440],far_upper:[263,684],far_lower:[468,685],far_foot:[842,798]},
-  dwalker_mgsv_right:{near_upper:[132,440],near_lower:[474,456],near_foot:[885,569],far_upper:[130,793],far_lower:[509,783],far_foot:[914,900]},
-  walker_gear_mgsv2015:{near_upper:[218,364],near_lower:[489,348],near_foot:[831,475],far_upper:[225,660],far_lower:[499,643],far_foot:[831,807]},
-  walker_gear_mgsv_right:{near_upper:[284,420],near_lower:[553,425],near_foot:[1006,602],far_upper:[284,765],far_lower:[563,760],far_foot:[1005,926]}
- });
- const cuts=Object.freeze({dwalker_mgsv2015:{near:400,far:715},dwalker_mgsv_right:{near:473,far:824},walker_gear_mgsv2015:{near:386,far:683},walker_gear_mgsv_right:{near:447,far:791}});
  const axis=(part,jointPart,baseNativeXY,tipNativeXY,minDegrees=-28,maxDegrees=32)=>Object.freeze({part,jointPart,baseNativeXY,tipNativeXY,minDegrees,maxDegrees,channel:'pass34LightAim',qualification:'visible native 2D bore, not extracted original 3D socket'});
  const nativeAxes=Object.freeze({
   gekko_mgs4_ps3_2008:axis('gun','gun',[1072,129],[953,99]),gekko_mgs4_right:axis('gun','gun',[1095,133],[1222,104]),
@@ -55,7 +48,74 @@
  }
  function halfPlane(poly,cut,axisIndex,above){const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=above?a[axisIndex]<=cut:a[axisIndex]>=cut,ib=above?b[axisIndex]<=cut:b[axisIndex]>=cut;if(ia)r.push(a.slice());if(ia!==ib){const t=(cut-a[axisIndex])/(b[axisIndex]-a[axisIndex]);r.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}if(r.length<3||r.length>64)throw Error('Invalid complementary native light clip');return r;}
  function polygon(p){const[x,y,w,h]=p.rect;return p.sourceClipPolygonNativeXY||[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];}
- function splitHip(m,side,cut,edits){const p=get(m,side+'_upper'),whole=clone(p),poly=polygon(p),cap={...whole,id:side+'_hip_bearing_pass34',z:p.z+.001,channels:{},sourceClipPolygonNativeXY:halfPlane(poly,cut,1,true)};p.sourceClipPolygonNativeXY=halfPlane(poly,cut,1,false);m.parts.push(cap);edits.push({parts:[p.id,cap.id],kind:'fixed-bearing-mobile-thigh',cutNativeY:cut,sourceRegionPartition:true,sourcePixelsChanged:false});}
+ // The circular bearing on each supplied limb is the coupling point. Each
+ // leg uses its own two drawings; the camera changes their handedness.
+ // Hip, distal knee, proximal knee, distal ankle, foot pin (atlas px),
+ // followed by hip X, depth below hull and knee bend (local units).
+ const walkerLinks={
+  dwalker_mgsv2015:{
+   near:[[250,404],[243,593],[594,372],[451,606],[855,430],-57,75,29],
+   far:[[220,740],[259,933],[446,685],[592,928],[803,776],55,72,26]
+  },
+  dwalker_mgsv_right:{
+   near:[[119,483],[129,693],[470,457],[657,703],[870,556],-56,75,-29],
+   far:[[217,855],[143,1053],[508,789],[709,1049],[993,890],57,72,-26]
+  },
+  walker_gear_mgsv2015:{
+   near:[[224,357],[182,572],[469,354],[545,579],[837,476],-42,36,-32],
+   far:[[230,661],[203,879],[455,640],[548,884],[848,812],51,42,-32]
+  },
+  walker_gear_mgsv_right:{
+   near:[[303,424],[262,673],[560,433],[675,668],[981,599],-51,45,-34],
+   far:[[318,758],[268,1000],[601,769],[721,999],[976,919],51,42,-34]
+  }
+ };
+ const pivots=Object.fromEntries(Object.entries(walkerLinks).map(([id,legs])=>{
+  const points={};
+  for(const [side,[hip,,socket,,heel]] of Object.entries(legs)){
+   points[side+'_upper']=hip;points[side+'_lower']=socket;points[side+'_foot']=heel;
+  }
+  return [id,points];
+ }));
+ function registerWalker(m,edits){
+  if(!walkerLinks[m.id])return;
+  const hull=get(m,'hull');
+  function span(p,start,end,x,y){
+   const a=end[0]-start[0],b=end[1]-start[1];
+   p.textureRotation=wrap((Math.atan2(y,x)-Math.atan2(b,a))/DEG);
+   p.imageScale=Math.hypot(x,y)/Math.hypot(a,b);
+  }
+  for(const [side,[hip,knee,socket,ankle,heel,x,y,bend]] of Object.entries(walkerLinks[m.id])){
+   const upper=get(m,side+'_upper'),lower=get(m,side+'_lower'),foot=get(m,side+'_foot');
+   // Both plates touch the same floor. A small depth allowance places the
+   // rear tread just inside its projected contact line.
+   const rear=side==='far',sole=foot.rect[1]+foot.rect[3],reach=hull.offset[1]-y-(sole-heel[1])*foot.imageScale-(rear?4:0);
+   const thigh=reach*(m.id.startsWith('walker_gear_') ? .45 : .49),calf=reach-thigh;
+   upper.offset=[x-hull.offset[0],-y];lower.offset=[bend,-thigh];foot.offset=[-bend,-calf];
+   span(upper,hip,knee,bend,thigh);
+   span(lower,socket,ankle,-bend,calf);
+   // D-Walker's isolated lower links still carry part of a second sole.
+   // Clip that corner in the atlas plane while retaining the axle.
+   if(m.id.startsWith('dwalker_')){
+    const right=m.id.endsWith('_right'),slope=!rear&&!right?1:-1;
+    const edge=right?(rear?407:108):(rear?377:1093);
+    const tilted=polygon(lower).map(([u,v])=>[u,v+slope*u]);
+    lower.sourceClipPolygonNativeXY=halfPlane(tilted,edge,1,true).map(([u,v])=>[u,v-slope*u]);
+   }
+   edits.push({parts:[upper.id,lower.id,foot.id],kind:'walker-joint-registration',hip,knee,socket,ankle,heel});
+  }
+ }
+ // Keep a small fixed socket over the rotating cheek. A straight, horizontal
+ // slice across the entire thigh used to leave a triangular gap in a step.
+ function splitHip(m,side,edits){
+  const p=get(m,side+'_upper'),[x,y]=walkerLinks[m.id][side][0];
+  const gear=m.id.startsWith('walker_gear_'),rx=gear?40:30,ry=gear?10:30;
+  const cover=Array.from({length:20},(_,i)=>[x+rx*Math.cos(Math.PI*i/10),y+ry*Math.sin(Math.PI*i/10)]);
+  const cap={...clone(p),id:side+'_hip_bearing_pass34',z:p.z+.001,channels:{},sourceClipPolygonNativeXY:cover};
+  m.parts.push(cap);
+  edits.push({parts:[p.id,cap.id],kind:'fixed-bearing-mobile-thigh',centerNative:[x,y],sourcePixelsChanged:false});
+ }
+
  function splitBarrel(m,id,cut,keepLeft,edits){const p=get(m,id),whole=clone(p),poly=polygon(p),barrel={...whole,id:id+'_barrel_pass34',parent:id,offset:[0,0],rotation:0,z:p.z+.001,channels:{},sourceClipPolygonNativeXY:halfPlane(poly,cut,0,keepLeft)};delete barrel.detachment;p.sourceClipPolygonNativeXY=halfPlane(poly,cut,0,!keepLeft);m.parts.push(barrel);edits.push({parts:[p.id,barrel.id],kind:'complementary-native-receiver-barrel',cutNativeX:cut,sourceRegionPartition:true,newDamageGroup:false});}
  // Contact lies on the lowest admitted alpha>=16 sole boundary in each unchanged lower source.
  // This is a rigid source partition, not an invented independently rotating ankle.
@@ -82,16 +142,50 @@
    edits.push({part:foot.id,parent:lower.id,kind:'correct-native-sole-not-turret-or-chassis',before,after:clone(foot),cutNativeY:sole.cutY,contactNativeXY:clone(point),complementaryOriginalLowerPolygon:clone(whole),rigidLowerTransform:true,independentAnkleInvented:false,damageGroupInherited:clone(lower.detachment||null),sourcePNGBytesChanged:false});
   }m.pass35BattleGearSoles=true;
  }
- // The right camera uses two different atlases. The ankle cuffs overlap
- // the shin crops at different heights. Rotate the texture around the knee,
- // not its child joint. Both contact points and the leg solver stay fixed.
+ // The three later Gekko bodies share one set of organic legs per view.
+ // Match the width of the foot cuff to the calf, about the sole so its
+ // contact line and the parent link's length are both preserved.
+ function seatOrganicCuffs(m,edits){
+  const right=m.id.endsWith('_right');
+  for(const side of ['near','far']){
+   const shin=get(m,side+'_lower'),foot=get(m,side+'_foot');
+   const scale=1.25,height=foot.rect[3];
+   foot.imageScale*=scale;
+   foot.pivot[1]=height-(height-foot.pivot[1])/scale;
+   if(right)foot.pivot[0]-=(side==='near'?7:9)/foot.imageScale;
+   shin.sourceClipPolygonNativeXY=halfPlane(polygon(shin),right?663:668,1,true);
+   edits.push({kind:'organic-ankle-registration',parts:[shin.id,foot.id],scale,sourcePixelsChanged:false});
+  }
+ }
+ // The MGS4 ankle cuffs overlap the shin crops at different heights.
+ // Rotate the artwork around the knee independently of the ankle.
  function seatGekkoAnkles(m,edits){
-  if(m.id!=='gekko_mgs4_right')return;
+  if(m.id.startsWith('pass19__gekko_'))return seatOrganicCuffs(m,edits);
+  if(!['gekko_mgs4_ps3_2008','gekko_mgs4_right'].includes(m.id))return;
   // Align the overhanging sprite with the top contour in this camera.
-  const top=get(m,'gun');
-  top.offset=[top.offset[0]-58,top.offset[1]+6];
-  edits.push({kind:'upper-silhouette-alignment',part:top.id,sourcePixelsChanged:false});
-  for(const [side,footID,angle,shinEdge,footEdge] of [
+  if(m.id==='gekko_mgs4_right'){
+   const top=get(m,'gun');
+   top.offset=[top.offset[0]-58,top.offset[1]+6];
+   edits.push({kind:'upper-silhouette-alignment',part:top.id,sourcePixelsChanged:false});
+  }else{
+   // At the historical 75px width the foreshortened foreground toes
+   // stopped above the hind foot. Recover its scale about the ankle.
+   get(m,'near_foot').imageScale=.375;
+   // The rear thigh pulled free in mid-step. Seat both upper ends deeper
+   // in this camera and compensate the span up to the same neutral knee.
+   for(const side of ['near','far']){
+    const thigh=get(m,side+'_upper'),shin=get(m,side+'_lower');
+    const length=-shin.offset[1],rise=10;
+    thigh.offset[1]+=rise;
+    shin.offset[1]-=rise;
+    thigh.imageScale*=(length+rise)/length;
+    edits.push({kind:'hip-seat',part:thigh.id,rise,sourcePixelsChanged:false});
+   }
+  }
+  for(const [side,footID,angle,shinEdge,footEdge] of m.id==='gekko_mgs4_ps3_2008'?[
+   ['far','far_foot',-7.8,915,713],
+   ['near','near_foot',-11.9,594,389]
+  ]:[
    ['far','far_foot',18.2,949,754],
    ['near','near_foot_other',-2.3,616,738]
   ]){
@@ -106,7 +200,8 @@
  function apply(catalog){if(catalog?.schema!=='cqc.machine-parts/1'||!Array.isArray(catalog.machines)||!root.CQC_MACHINE_PARTS?.pose)throw Error('Light articulation source catalog unavailable');const next=clone(catalog),changes=[];for(const m of next.machines){if(!ids.includes(m.id))continue;if(m.pass34LightArticulation){remember(m);continue;}const sources=JSON.stringify(m.sources),edits=[];
    if(m.id==='dwalker_mgsv2015'){const gun=get(m,'gun');Object.assign(gun,{rect:[20,989,395,239],pivot:[284,98],imageScale:140/395});delete gun.sourceClipPolygonNativeXY;edits.push({part:'gun',kind:'correct-actual-gatling-not-pilot-seat',nativeRect:gun.rect,sourcePixelsChanged:false});}
    const a=nativeAxes[m.id];rebase(m,{...(pivots[m.id]||{}),...(a?{[a.jointPart]:weaponPivots[m.id]}:{})},edits);alignBattleSockets(m,edits);splitBattleSoles(m,edits);seatGekkoAnkles(m,edits);
-   if(cuts[m.id])for(const [side,cut]of Object.entries(cuts[m.id]))splitHip(m,side,cut,edits);
+   registerWalker(m,edits);
+   if(walkerLinks[m.id])for(const side of ['near','far'])splitHip(m,side,edits);
    if(m.id.startsWith('dwalker_'))splitBarrel(m,'gun',m.id.endsWith('right')?995:176,!m.id.endsWith('right'),edits);
    if(m.id.startsWith('walker_gear_'))splitBarrel(m,'gun',m.id.endsWith('right')?1290:176,!m.id.endsWith('right'),edits);
    if(m.id==='battle_gear_mgsv2015')splitBarrel(m,'railgun',1012,true,edits);

@@ -40,7 +40,7 @@ try {
     return {trials:ids.size,certifications,fail:fail.slice(0,10),original:api.data.mastery.core__meryl_mgs1.trials[0].name};
   });
   assert.deepEqual(result.fail,[]);
-  assert.equal(result.trials,3040);
+  assert.equal(result.trials,3048);
   assert.equal(result.certifications,290);
   assert.match(result.original,/Jab/);
   const search=q=>page.fill('#masterSearch',q);

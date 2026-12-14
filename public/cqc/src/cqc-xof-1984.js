@@ -37,28 +37,31 @@
   // Share the game's standard soldier timings. Identity, visual metadata,
   // effect IDs, finishers and saved slots always belong to the new UID.
   const templateId='npc53__mosquito_tpp';
-  function profile(base){
+  const commands={light:'Contact bref',heavy:'Choc de garde',low:'Balayage',throw:'Saisie',
+    special:'Interception',specialDown:'Rupture de ligne',specialForward:'Percée du couloir',
+    specialBack:'Décrochage',super:'Bouclage du pavillon',utility:'Reprise'};
+  function presentation(base){
     const color='#45494a',accent='#d49a49';
-    const model=base.combat;
     const visual={...clone(base.visual),primary:color,secondary:'#323736',accent,
       headgear:'helmet',hair:'none',outfit:'armor',signatureLabel:name,variant:uid};
     delete visual.npcPass;
+    return {uid,id:'xof_hospital_1984',name,source:'ARCHIVE',ep:episode,titleId,
+      role:'UNITÉ XOF · CHYPRE',color,accent,archetype:base.archetype,
+      power:base.power,speed:base.speed,reach:base.reach,visual,combat:{key:base.combat?.key||'soldier'},bonus:true,
+      playableAdaptation:true,pass19Reference:{episode,appearanceKind:'human',kit:'soldier'}};
+  }
+  function profile(base){
+    const model=base.combat;
     const moves=clone(model.moves);
-    const labels={light:'Contact bref',heavy:'Choc de garde',low:'Balayage',throw:'Saisie',
-      special:'Interception',specialDown:'Rupture de ligne',specialForward:'Percée du couloir',
-      specialBack:'Décrochage',super:'Bouclage du pavillon',utility:'Reprise'};
     for(const [slot,move] of Object.entries(moves)){
-      Object.assign(move,{id:uid+'::'+slot,slot,name:labels[slot],lore:'adaptation'});
+      Object.assign(move,{id:uid+'::'+slot,slot,name:commands[slot],lore:'adaptation'});
     }
     const combat={uid,fighterName:name,incarnation:episode,key:model.key,role:'Intervention XOF',
       resource:clone(model.resource),passive:clone(model.passive),moves,weapon:'xof-cyprus',
       links:clone(model.links),counterplay:clone(model.counterplay),evidence:'adaptation',
       basis,sources:sources.slice(),limitations:limits.slice(),
       scope:'Profil de duel CQC inspiré de la séquence de Chypre.'};
-    return {uid,id:'xof_hospital_1984',name,source:'ARCHIVE',ep:episode,titleId,
-      role:'UNITÉ XOF · CHYPRE',color,accent,archetype:base.archetype,
-      power:base.power,speed:base.speed,reach:base.reach,visual,combat,bonus:true,
-      playableAdaptation:true,pass19Reference:{episode,appearanceKind:'human',kit:'soldier'}};
+    return {...presentation(base),combat};
   }
   function install(fighters){
     if (fighters.some(f=>f.uid===uid) || root.CQC_COMBAT_SPRITES?.getEntry(uid)!==entry) return false;
@@ -87,6 +90,15 @@
     }
     return true;
   }
+  // Parent menus can carry a compact profile without a local duel engine.
+  // The embedded Versus still requires install() and the exact approved PNG.
+  function modeFighter(fighters){
+    if (fighters.some(f=>f.uid===uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid]!==entry ||
+        (root.CQC_COMBAT_SPRITES && root.CQC_COMBAT_SPRITES.getEntry(uid)!==entry)) return null;
+    const base=fighters.find(f=>f.uid===templateId);
+    if (!base?.visual) return null;
+    return base.combat?.moves ? profile(base) : presentation(base);
+  }
   function dossier(audit,fighters){
     const title=audit.titles.find(t=>t.id===titleId);
     if (!title || !install(fighters))return false;
@@ -104,7 +116,7 @@
     const finishers=model.finishers.map((m,i)=>({
       ...clone(m),id:uid+'::finisher'+(i+1),name:labels[i],loreBasis:basis,
       description:'Conclusion de duel créée pour la simulation de Chypre.',
-      sourceMoves:[fighter.combat.moves[['super','specialDown','specialForward','throw'][i]].name],
+      sourceMoves:[commands[['super','specialDown','specialForward','throw'][i]]],
       canonical:false,evidence:'adaptation'
     }));
     catalog.profiles[uid]={uid,fighterName:name,source:fighter.source,episode,visual:fighter.visual,
@@ -112,5 +124,5 @@
       power:fighter.power,speed:fighter.speed,reach:fighter.reach,finishers};
     root.CQC_PASS19_ROSTER_NATIVE.recountFinishers(catalog);
   }
-  root.CQC_XOF_1984=Object.freeze({uid,install,dossier,finishers});
+  root.CQC_XOF_1984=Object.freeze({uid,install,dossier,finishers,modeFighter});
 })(globalThis);

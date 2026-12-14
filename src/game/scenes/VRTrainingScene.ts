@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { flashAlert } from '../core/attentionMarker';
 import vrMissionsJson from '../../data/vrMissions.json';
 import type {
   Mgs1VrMissionProfile,
@@ -394,6 +395,7 @@ export class VRTrainingScene extends Phaser.Scene {
       color: '#caffbd'
     }).setScrollFactor(0).setDepth(60);
     this.objectiveText = this.add.text(24, 76, '', {
+      wordWrap: { width: 622, useAdvancedWrap: true },
       fontFamily: 'monospace',
       fontSize: '14px',
       color: '#f8f49a'
@@ -403,12 +405,13 @@ export class VRTrainingScene extends Phaser.Scene {
       fontSize: '14px',
       color: '#d8ffd4'
     }).setScrollFactor(0).setDepth(60);
-    this.requirementText = this.add.text(660, 52, '', {
+    this.requirementText = this.add.text(this.scale.width - 24, 52, '', {
+      wordWrap: { width: 255, useAdvancedWrap: true },
       fontFamily: 'monospace',
       fontSize: '12px',
       color: '#9fd4ff',
       align: 'right'
-    }).setScrollFactor(0).setDepth(60).setOrigin(0, 0);
+    }).setScrollFactor(0).setDepth(60).setOrigin(1, 0);
 
     const weapon = this.missionProfile?.weapon;
     if (weapon && this.textures.exists(MGS1_VR_WEAPON_TEXTURES[weapon])) {
@@ -1146,12 +1149,12 @@ export class VRTrainingScene extends Phaser.Scene {
     const nearGuard = this.actors.find((actor) => !actor.disabled && actor.type !== 'target' && actor.type !== 'boss' && Math.abs(actor.sprite.x - this.player.x) < 175 && Math.abs(actor.sprite.y - this.player.y) < 80);
 
     if (nearGuard && !crouched && this.time.now > this.lastAlertAt + 1600) {
-      this.registerAlert('guard sightline');
+      this.registerAlert('guard sightline', nearGuard);
     }
 
     this.cameraProbes.forEach((probe) => {
       if (probe.disabled || chaff) return;
-      if (this.isPlayerInCameraCone(probe) && this.time.now > this.lastAlertAt + 1600) this.registerAlert('camera cone');
+      if (this.isPlayerInCameraCone(probe) && this.time.now > this.lastAlertAt + 1600) this.registerAlert('camera cone', probe);
     });
 
     if (this.mission.category === 'boss_challenge' && this.actors.some((actor) => actor.type === 'boss' && !actor.disabled) && this.time.now > this.lastDamageAt + 1700) {
@@ -1278,7 +1281,8 @@ export class VRTrainingScene extends Phaser.Scene {
     if (source.includes('SOCOM')) this.stats.hits += 1;
   }
 
-  private registerAlert(source: string): void {
+  private registerAlert(source: string, observer?: VrActor | VrCameraProbe): void {
+    if (observer) flashAlert(this, observer, this.inputController.profile.reducedMotion);
     this.lastAlertAt = this.time.now;
     this.stats.alerts += 1;
     this.damagePlayer(5, source);

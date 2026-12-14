@@ -1,6 +1,6 @@
 # Chroniques, décors et galerie
 
-Les Chroniques proposent 354 récits et 26 simulations de combat. Parmi les récits, 95 présentent trois tableaux de prologue et trois d’épilogue, soit 570 peintures. Les 259 autres utilisent 1 554 compositions associant un décor au personnage de l’incarnation concernée. Les simulations gardent les couches de terrain de leur exercice.
+Les Chroniques proposent 354 récits et 27 simulations de combat. Parmi les récits, 95 présentent trois tableaux de prologue et trois d’épilogue, soit 570 peintures. Les 259 autres utilisent 1 554 compositions associant un décor au personnage de l’incarnation concernée. Les simulations gardent les couches de terrain de leur exercice.
 
 ## Retrouver les illustrations
 
@@ -40,7 +40,7 @@ TMPDIR=/dev/shm node browser.mjs
 
 L’audit compare les 2 124 panneaux à leur version source. Il vérifie les chemins, la conservation des 486 peintures historiques et les 84 PNG distincts des quatorze séries. Il contrôle aussi la tour de Cunningham, les archives du pod Mammal et les six décors de Vamp. Seuls les champs visuels des panneaux doivent changer.
 
-Le test Chromium réutilise le serveur HTTP local du 12 décembre. La variable `CHROMIUM_PATH` permet de choisir le navigateur. Il contrôle la galerie de 380 parcours, les 148 décors et la mise en page à 320, 390, 768 et 1 280 pixels de largeur. Il vérifie aussi le rendu des 52 panneaux de simulation, une composition pour chacun des 18 nouveaux décors, la tour de Cunningham, les archives du pod Mammal, les quatre lieux exclusifs à la galerie et les six tableaux du premier récit.
+Le test Chromium réutilise le serveur HTTP local du 12 décembre. La variable `CHROMIUM_PATH` permet de choisir le navigateur. Il contrôle la galerie de 381 parcours, les 148 décors et la mise en page à 320, 390, 768 et 1 280 pixels de largeur. Il vérifie aussi le rendu des 54 panneaux de simulation, une composition pour chacun des 18 nouveaux décors, la tour de Cunningham, les archives du pod Mammal, les quatre lieux exclusifs à la galerie et les six tableaux du premier récit.
 
 Pour chaque série du tableau, le test ouvre la couverture et les six plans, vérifie le feuilletage et le retour à la page initiale, puis relève les fichiers effectivement dessinés à l’écran. Il simule les résultats de huit combats dans une sauvegarde locale temporaire pour ouvrir l’épilogue. Ce test ne remplace pas une inspection visuelle individuelle des 2 124 panneaux.
 

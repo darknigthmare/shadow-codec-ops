@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { flashAlert } from '../core/attentionMarker';
 import { getCampaignLoadoutBonuses } from '../../systems/campaignStorage';
 import {
   emitGameEvent,
@@ -1107,7 +1108,7 @@ export class Mgs1ShadowMosesScene extends Phaser.Scene {
     this.time.delayedCall(1800, () => {
       if (projectile.active) this.expireEnemyProjectile(projectile, false);
     });
-    this.triggerAlert(definition.id);
+    this.triggerAlert(definition.id, unit);
   }
 
   private hitHazard(unit: Mgs1HazardUnit, projectile: Phaser.Physics.Arcade.Sprite): void {
@@ -1218,8 +1219,9 @@ export class Mgs1ShadowMosesScene extends Phaser.Scene {
     if (this.health <= 0) this.failMission(source);
   }
 
-  private triggerAlert(source: string): void {
+  private triggerAlert(source: string, observer?: Mgs1HazardUnit): void {
     if (this.missionCompleted) return;
+    if (observer) flashAlert(this, observer, this.inputController.profile.reducedMotion);
     this.alertState = 'ALERT';
     this.alertUntil = this.time.now + 4200;
     this.lastAlertSource = source;
