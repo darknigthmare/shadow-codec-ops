@@ -137,7 +137,7 @@ body.story55 #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:6px;left:auto
   #fightScreen #teamHudP74 button { min-height:36px;padding:2px }
 }
 
-/* Manual, frame-accurate comparison. The striped tail represents rest. */
+/* Striped intervals show waiting and rest, outside the three move phases. */
 #pause43 .is-comparing>:not(.pass17-pause-actions),
 #pause43 .is-comparing .pass17-pause-actions>button:not(#resume43,#comparePass17),
 #pause43 #comparePass17[hidden],#pause43 .pass17-compare [hidden]{display:none!important}
@@ -155,6 +155,9 @@ body.story55 #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:6px;left:auto
 #pause43 .pass17-compare input{width:100%;margin:0;height:36px;min-width:0;accent-color:#f7d084;cursor:ew-resize}
 #pause43 .pass17-jumps button{min-width:0;padding:5px;min-height:44px;border:1px solid #859e82;background:#142f24;color:#ffe4a3;font:inherit;white-space:normal}
 #pause43 .pass17-jumps button:hover{background:#284333}
+#pause43 .pass17-playback button{background:#213c32;color:#e3f3da}
+#pause43 .pass17-playback button[aria-pressed=true]{background:#dfce9d;color:#102017}
+#pause43 .pass17-compare button:focus-visible{outline:2px solid #fff0b2;outline-offset:1px}
 #pause43 .pass17-compare :is(input,select):focus-visible{outline:2px solid #fff0b2;outline-offset:2px}
 .pass17-compare small{font:400 11px/1.5 ui-monospace,monospace;color:#b8cbb9}
 @media(max-height:745px){.pass17-pause-center.is-comparing{position:static}}

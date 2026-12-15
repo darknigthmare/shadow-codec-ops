@@ -25,6 +25,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const techniques=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)techniques.unshift('light','heavy');
+      if(series==='PRISME')techniques.unshift('light','heavy','low','throw','utility');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
       const actors=[],scenes=[],durations=kinds.map(k=>ritual.durations[k]);
       for(const [name,episode,place,stage,,costumes] of groups){

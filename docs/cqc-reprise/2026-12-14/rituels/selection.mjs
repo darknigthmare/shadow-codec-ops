@@ -49,7 +49,7 @@ try{
         const geometry=api.previewGeometry(f,box,face);
         const main=document.getElementById('p'+layer.dataset.player+'Portrait');
         const {width,height}=main;
-        const original=api.previewGeometry(f,{x:0,y:0,width,height,padding:Math.min(width,height)*.055},face);
+        const original=api.previewGeometry(f,{x:0,y:0,width,height,padding:Math.min(width,height)*.055,selection:true},face);
         selectionProbe.poses.push({id:f.uid,side:layer.dataset.player,face,
           independent:frame.file!==rest.file||frame.rect.join()!==rest.rect.join(),
           eligible:CQC_RITUELS_MATCH.eligible(f,face),
@@ -68,9 +68,10 @@ try{
   for(const side of ['1','2'])for(const kind of ['release','select','outgoing'])assert(swap.some(([id,k])=>id===side&&k===kind),side+' · '+kind);
   await settle();
   const swapped=await inspect();
-  assert(swapped.poses.some(p=>p.side==='1'&&p.id===olga&&p.face===1));
-  assert(swapped.poses.some(p=>p.side==='2'&&p.id===meryl&&p.face===-1));
-  assert(swapped.poses.every(p=>p.independent&&p.eligible&&p.stable));
+  assert(swapped.poses.some(p=>p.side==='1'&&p.id===olga&&p.face===1&&p.independent));
+  assert(swapped.poses.some(p=>p.side==='2'&&p.id===meryl&&p.face===-1&&p.independent));
+  assert(swapped.poses.every(p=>p.eligible&&p.stable));
+  for(const side of ['1','2'])assert.equal(swapped.poses.filter(p=>p.side===side).at(-1).independent,false);
   assert.ok(swapped.departures.some(([id,side,face,key])=>id===meryl&&side==='1'&&face===1&&key==='retrait-1'));
   assert.ok(swapped.departures.some(([id,side,face,key])=>id===olga&&side==='2'&&face===-1&&key==='retrait-2'));
   assert.deepEqual(await show(olga,meryl),[],'An unchanged selection must stay still.');
@@ -79,11 +80,13 @@ try{
   await page.click('.portraitZoom[aria-controls="p1Portrait"]');
   await reset();
   const change=await show(meryl,meryl);
-  assert(change.length&&change.every(([side])=>side==='1'));
+  assert.deepEqual(change,[],'No transition over a magnified portrait.');
   await settle();
   assert.equal(await page.getAttribute('#p1Portrait','data-zoom'),'true');
   assert.notEqual(await page.getAttribute('#p2Portrait','data-zoom'),'true');
-  assert((await inspect()).poses.every(p=>p.stable&&p.side==='1'&&p.face===1));
+  const zoomed=await inspect();
+  assert.deepEqual(zoomed.poses,[]);
+  assert.deepEqual(zoomed.last.p1Portrait,[meryl,1,'original']);
   await page.click('.portraitZoom[aria-controls="p1Portrait"]');
 
   // Hold a real, previously unrequested sheet and switch away before decode.
@@ -116,7 +119,8 @@ try{
   const dressed=await inspect();
   assert.deepEqual(dressed.last.p1Portrait,[delta,1,costume]);
   assert(dressed.cues.some(([side,kind])=>side==='1'&&kind==='costume'));
-  assert.deepEqual(dressed.poses,[]);
+  assert.ok(dressed.poses.length);
+  assert.ok(dressed.poses.every(p=>p.id===delta&&p.side==='1'&&p.stable&&!p.independent));
 
   // The first request for an OC is a portrait only. A second sheet supplies
   // all six actions. Verify a real transition while that download is pending.
@@ -134,7 +138,7 @@ try{
     await request;
     await page.waitForFunction(()=>document.getElementById('p1Portrait').dataset.artState==='ready');
     assert.deepEqual((await inspect()).last.p1Portrait,[major,1,survival]);
-    assert.equal((await inspect()).poses.length,0);
+    assert.ok((await inspect()).poses.every(p=>!p.independent));
   }finally{releaseSheet()}
   await settle();
   const linked=await inspect();
@@ -156,6 +160,25 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.click('#mobileP2');
   await reset();
+  await page.evaluate(()=>{
+    // Read the effects from the live canvas nodes. A cue by itself can
+    // still be painted if the roster is rebuilt and drops the animation.
+    window.cardMotion=()=>document.getAnimations().flatMap(({effect})=>{
+      const node=effect?.target;
+      const card=node?.matches('#roster canvas')&&node.closest('.fighter-card');
+      if(!card)return [];
+      const frames=effect.getKeyframes();
+      return [{uid:card.dataset.uid,duration:effect.getTiming().duration,
+        moved:frames.some(k=>k.transform!==frames.at(-1).transform),
+        first:Number(frames[0].opacity),last:Number(frames.at(-1).opacity)}];
+    });
+    const observer=new MutationObserver(()=>{
+      if(!document.querySelector('#roster .cqc-selection-cue'))return;
+      selectionProbe.cards=cardMotion();
+      observer.disconnect();
+    });
+    observer.observe(document.getElementById('roster'),{childList:true,subtree:true});
+  });
   await page.click('#roster [data-uid="'+meryl+'"]');
   await settle();
   const mobile=await inspect();
@@ -163,6 +186,15 @@ try{
   assert(mobile.cues.some(([side,kind])=>side==='2'&&kind==='select'));
   assert(!mobile.cues.some(([side])=>side==='1'));
   assert.deepEqual(mobile.poses,[]);
+  const incoming=mobile.cards.find(a=>a.uid===meryl),outgoing=mobile.cards.find(a=>a.uid===olga);
+  assert(incoming?.moved&&incoming.duration>=1450&&incoming.duration<=1950&&
+    incoming.first===0&&incoming.last===1,JSON.stringify(mobile.cards));
+  assert(outgoing?.moved&&outgoing.duration>=650&&outgoing.duration<=850&&
+    outgoing.first===1&&outgoing.last===1,JSON.stringify(mobile.cards));
+  await page.waitForFunction(()=>!cardMotion().length,{},{timeout:10000});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await show(meryl,olga);
+  assert.deepEqual(await page.evaluate(()=>cardMotion()),[]);
   assert.deepEqual(errors,[]);
   console.log('Versus · deux orientations, poses natives, désélection, zoom, chargement tardif, tenue fixe, mouvements réduits et mobile validés.');
 }finally{

@@ -33,8 +33,13 @@
  function drawSharedPreview(context,value,box,face=-1,pose={}){
   const geometry=sharedPreview(value,box,face),measure=geometry&&previewMeasure(value,face);
   if(!geometry||!measure)return null;
-  const ratio=geometry.standingHeight/measure.height;
-  const fitted={x:(geometry.bodyX??geometry.x)-measure.bodyDatumX*ratio,y:geometry.floor-measure.bottom*ratio,width:previewSampleSize*ratio,height:previewSampleSize*ratio,padding:previewSamplePadding*ratio};
+  // The selection camera has already fitted this chassis. Applying the
+  // clothing envelope again here would shrink its uncovered counterpart.
+  const selected=box.selection&&box.alignBottom;
+  const ratio=(selected?box.height:geometry.standingHeight)/measure.height;
+  const axis=selected?box.x+box.width/2:(geometry.bodyX??geometry.x);
+  const floor=selected?box.y+box.height:geometry.floor;
+  const fitted={x:axis-measure.bodyDatumX*ratio,y:floor-measure.bottom*ratio,width:previewSampleSize*ratio,height:previewSampleSize*ratio,padding:previewSamplePadding*ratio};
   return rawFitted(context,fighter(value).uid,fitted,face,pose);
  }
  function install(){

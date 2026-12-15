@@ -483,10 +483,10 @@
     const frame = directional?.idle?.frames?.[0];
     if (!frame) return null;
     const reviewed = frame.previewStatureBounds;
-    if (reviewed) return { frame, height: reviewed.bottom - reviewed.top, bottom: reviewed.bottom, top: reviewed.top, measurement: 'reviewed-native-stature-bounds' };
+    const bounds = reviewed && { frame, height: reviewed.bottom - reviewed.top, bottom: reviewed.bottom, top: reviewed.top, measurement: 'reviewed-native-stature-bounds' };
     const stored = previewMeasurements.get(entry)?.get(face);
     if (stored) return stored;
-    const fallback = { frame, height: sourceStandingHeight(entry, frame),
+    const fallback = bounds || { frame, height: sourceStandingHeight(entry, frame),
       bottom: frame.rect[3] * frame.pivot[1], measurement: 'source-standing-height' };
     const loaded = images.get(frame.file);
     if (loaded?.state !== 'ready' || !root.document?.createElement) return fallback;
@@ -506,16 +506,17 @@
       }
       context.drawImage(loaded.image, sx, sy, sw, sh, 0, 0, sw, sh);
       const data = context.getImageData(0, 0, sw, sh).data;
-      let top = sh, bottom = -1;
+      let top = sh, bottom = -1, left = sw, right = -1;
       for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
         if (data[(y * sw + x) * 4 + 3] < 16) continue;
         top = Math.min(top, y); bottom = Math.max(bottom, y);
+        left = Math.min(left, x); right = Math.max(right, x);
       }
       if (bottom >= top) measured = { frame, height: bottom + 1 - top, bottom: bottom + 1,
-        top, measurement: 'native-alpha-idle' };
+        top, measurement: 'native-alpha-idle', ...bounds, left, right: right + 1, inkTop: top, inkBottom: bottom + 1 };
     } catch (_) { /* Restricted canvas readback retains explicit standing-height metadata. */ }
     finally { canvas.width = canvas.height = 1; }
-    if (measured.measurement === 'native-alpha-idle') {
+    if (measured !== fallback) {
       let directions = previewMeasurements.get(entry);
       if (!directions) { directions = new Map(); previewMeasurements.set(entry, directions); }
       directions.set(face, measured);
@@ -584,6 +585,152 @@
     if (!directions) { directions = new Map(); previewDatumMeasurements.set(entry, directions); }
     directions.set(face, measured); return measured;
   }
+  // The two large Versus portraits share a camera. A 220-unit fighter (1.82 m)
+  // occupies up to 76% of the panel. Very narrow panels constrain both sides.
+  // Never let an unused costume set the magnification for the whole wardrobe.
+  function selectionFrame(box, pixels, aspect, posture = 1, above = 1, below = 0) {
+    const { x, y, width, height } = box;
+    const inset = Math.min(width, height) * .025;
+    const floor = y + height * .944;
+    const unit = Math.min(height * .76, width * 1.035) / 220;
+    const target = pixels * unit;
+    const limit = Math.min((width - 2 * inset) / aspect, (floor - y - inset) / above,
+      below > 0 ? (y + height - inset - floor) / below : Infinity);
+    const standingHeight = Math.min(target, limit / posture);
+    return { floor, inset, unit, target, standingHeight, height: standingHeight * posture };
+  }
+  // Maximum of both native idle ink spans (width / height), for original
+  // silhouettes wider than the common camera. The other facing can be on
+  // a separate, unloaded page. These values avoid a zoom after it decodes.
+  const pairedIdleSpans = {
+    core__raging_raven: 1.12085,
+    core__crying_wolf: 1.54425,
+    core__screaming_mantis: 1.22986,
+    core__fury: 1.03881,
+    core__solidus: 1.01802,
+    core__raiden: 0.95334,
+    core__raven: 0.98102,
+    core__bigboss_sr: 0.65124,
+    archive__harab: 0.8127,
+    archive__captain: 0.9547,
+    archive__dhorse: 1.15854,
+    npc53__boss_horse_mgs3: 1.30865,
+    pass19__crawler_survive: 2.6356,
+    pass19__big_mouth_survive: 1.8702,
+    pass19__frostbite_survive: 2.07767,
+    pass19__raptor_mgr: 1.0584,
+    pass19__mastiff_mgr: 0.91576,
+    pass19__slider_mgr: 4.71429,
+  };
+  // Independent left/right drawings with a span wide enough to affect
+  // magnification. Scope each measurement to that exact garment.
+  const pairedCostumeSpans = {
+    archive__captain: {
+      'survive-eva-jumpsuit-closed': 1.1579,
+      'survive-naked-snake-fatigues': 1.18618,
+      'survive-naked-snake-sneaking-suit': 1.14779,
+      'survive-the-boss-sneaking-suit-closed': 1.15803,
+      'survive-haven-trooper': 1.05926
+    },
+    archive__golab: {
+      'retro-msx': 0.94937
+    },
+    core__crying_wolf: {
+      retro: 1.66384,
+      cyborg: 1.6262,
+      survive: 1.61084,
+      metalgear: 1.64354,
+      tuxedo: 1.35509,
+      zombie: 1.51267,
+      furry: 1.55607,
+      'mgs4-nextgen': 1.54098
+    },
+    core__fury: {
+      metalgear: 1.23044
+    },
+    core__leone: {
+      tuxedo: 0.88966
+    },
+    core__mistral: {
+      metalgear: 0.98796
+    },
+    core__ocelot_mgs1: {
+      metalgear: 1.21225
+    },
+    core__olga_mgs2: {
+      metalgear: 0.8866
+    },
+    core__pyro: {
+      cyborg: 0.91592,
+      tuxedo: 0.90667
+    },
+    core__raging_raven: {
+      'mgs4-nextgen': 0.83751,
+      tuxedo: 0.9547
+    },
+    core__raiden: {
+      metalgear: 0.9372,
+      'white-armor': 0.9604,
+      'inferno-armor': 0.9604,
+      'commando-armor': 0.94737
+    },
+    core__raven: {
+      cyborg: 0.88955,
+      furry: 0.93428,
+      survive: 0.90547,
+      metalgear: 1.29116,
+      retro: 0.94419,
+      tuxedo: 0.87623
+    },
+    core__screaming_mantis: {
+      'mgs4-nextgen': 0.92017,
+      tuxedo: 1.04373
+    },
+    core__snake_mgs2: {
+      metalgear: 0.88236
+    },
+    core__solid: {
+      metalgear: 1.39407
+    },
+    core__solidus: {
+      'retro-msx': 1.02621,
+      tuxedo: 0.91799
+    },
+    core__sundowner: {
+      'mgr-six-reactive-shields': 1.0924,
+      'mgr-phase2-closed-visor': 1,
+      survive: 0.92721
+    },
+  };
+  function selectionGeometry(fighter, box, face, entry, stature, body) {
+    const frame = body.frame, datum = previewDatum(fighter, face);
+    const left = body.left ?? 0, right = body.right ?? frame.rect[2];
+    // Dalton's mechanical shell has a faint shadow to row 340, but the
+    // feet end on row 325 (inclusive). Scope the reviewed foot line to
+    // this exact cell, keeping the rest of the atlas and battle pivots intact.
+    const sole = frame.sha256 === 'a9c87cb05fb5fc8d365d4a909077b372ab280ab7e298b2c1c940a77255cce524' &&
+      frame.rect.join() === '1036,349,512,341' ? 326 : body.bottom;
+    const above = Math.max(1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
+    const below = Math.max(0, ((body.inkBottom ?? body.bottom) - sole) / body.height);
+    const paired = !fighter.costume || fighter.costume === 'original' ? pairedIdleSpans[entry.uid]
+      : pairedCostumeSpans[entry.uid]?.[fighter.costume];
+    const aspect = Math.max((right - left) / body.height, paired || 0);
+    const fit = selectionFrame(box, stature.pixels, aspect, entry.archivePosture || 1, above, below);
+    const ratio = fit.height / body.height;
+    const sign = face !== entry.facing && !entry.oppositeActions ? -1 : 1;
+    const offset = (datum.sourceX - datum.pivotX) * ratio * sign;
+    // Keep the pelvis on the same axis. Shift only by the minimum needed to
+    // retain a long accessory or an asymmetric stance at the common scale.
+    const min = box.x + fit.inset + (sign > 0 ? datum.sourceX - left : right - datum.sourceX) * ratio;
+    const max = box.x + box.width - fit.inset - (sign > 0 ? right - datum.sourceX : datum.sourceX - left) * ratio;
+    const bodyX = Math.max(min, Math.min(max, box.x + box.width / 2));
+    return { uid: entry.uid, costume: fighter?.costume || 'original', face, statureUID: stature.statureUID,
+      staturePixels: stature.pixels, statureEvidence: stature.evidence, measurement: body.measurement,
+      x: bodyX - offset, bodyX, datum, y: fit.floor - (sole - frame.rect[3] * frame.pivot[1]) * ratio,
+      floor: fit.floor, standingHeight: fit.standingHeight, targetHeight: fit.target,
+      scale: ratio * sourceStandingHeight(entry, frame) / entry.displayHeight,
+      envelope: { radius: aspect / 2, above, below }, previewOnly: true };
+  }
   function previewGeometry(fighter, box, face = -1) {
     const directEntry = entryFor(fighter?.uid, fighter || {});
     // Only this reviewed machine has a native cloth counterpart of the same stature.
@@ -598,6 +745,7 @@
     if (innerWidth <= 0 || innerHeight <= 0) return null;
     const stature = previewStature(fighter, entry), body = previewBody(entry, face);
     if (!body) return null;
+    if (box.selection && !machineDatum) return selectionGeometry(fighter, box, face, entry, stature, body);
     const envelopeKey = stature.statureUID + ":" + stature.pixels;
     let envelope = previewEnvelopes.get(envelopeKey);
     if (!envelope) {
@@ -712,5 +860,5 @@
     } finally { c.restore(); }
     return true;
   }
-  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

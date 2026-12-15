@@ -15,7 +15,7 @@ button,a,select{font:inherit;background:#182a2f;color:#eef6f7;border:1px solid #
 a{display:inline-block;text-decoration:none}
 button:hover,a:hover,select:hover{border-color:#a6e2d0}
 :focus-visible{outline:3px solid #efcc7f;outline-offset:2px}
-select{min-width:0;flex:1}
+select{min-width:0;flex:1}#filter{width:100%;margin-bottom:10px}
 button[aria-pressed=true]{color:#102022;background:#a6e2d0}
 #poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
 #poses button{display:flex;flex-direction:column;align-items:center;font-size:15px;padding:0;overflow:hidden}
@@ -32,6 +32,7 @@ dialog canvas{display:block;max-width:82vw;max-height:70vh;margin:12px auto}
 </style>
 <header><b>CQC &nbsp; / &nbsp; GALERIE</b><output id="count"></output></header>
 <h1 id="title"></h1><p id="subtitle"></p>
+<select id="filter" aria-label="Famille de tenues" hidden></select>
 <div class="row">
 <button id="prev" aria-label="Planche précédente">←</button>
 <select aria-label="Tenue" id="look"></select>
@@ -44,18 +45,34 @@ dialog canvas{display:block;max-width:82vw;max-height:70vh;margin:12px auto}
 <dialog id="detail"><div class="row"><strong id="name"></strong><button id="close">Fermer</button></div><canvas></canvas></dialog>
 <script>
 'use strict';
-const {names,pages}=/* GALLERY */null;
+const {names,pages,initial}=/* GALLERY */null;
 const el=id=>document.getElementById(id);
-let index=0;
+let index=0,visible=pages;
+const filter=el('filter');
 const look=el('look'),poses=el('poses'),plate=el('plate'),detail=el('detail');
-for(const [i,page] of pages.entries())look.add(new Option(page.series+' · '+page.actor+' / '+page.costume,i));
+function list(){
+  visible=pages.filter(page=>!filter.value||page.costume===filter.value);
+  look.replaceChildren();
+  for(const [i,page] of visible.entries())look.add(new Option(page.series+' · '+page.actor+' / '+page.costume,i));
+}
+if(pages.every(page=>page.series==='Prisme')){
+  filter.hidden=false;
+  filter.add(new Option('Toutes les tenues',''));
+  for(const costume of new Set(pages.map(page=>page.costume)))filter.add(new Option(costume,costume));
+  filter.onchange=()=>{
+    const actor=visible[index].uid;
+    list();
+    choose(Math.max(0,visible.findIndex(page=>page.uid===actor)));
+  };
+}
+list();
 function choose(i){
-  index=(i+pages.length)%pages.length;
-  const page=pages[index];
+  index=(i+visible.length)%visible.length;
+  const page=visible[index];
   look.value=index;
-  el('count').value=page.series.toUpperCase()+'   '+String(index+1).padStart(2,'0')+' / '+pages.length;
+  el('count').value=page.series.toUpperCase()+'   '+String(index+1).padStart(2,'0')+' / '+visible.length;
   el('title').textContent=page.actor+' · '+page.costume;
-  el('subtitle').textContent=page.series==='Flux'?'Déplacement, défense et réactions':'Techniques de duel · phase active';
+  el('subtitle').textContent=page.series==='Éclat'?'Techniques de duel · phase active':'Déplacement, défense et réactions';
   plate.alt=el('title').textContent;
   poses.replaceChildren();
   el('open').href=page.file;
@@ -93,10 +110,10 @@ el('full').onclick=()=>{
   el('hint').textContent=poses.hidden?'1 536 × 1 024 pixels · PNG transparent':'Choisir une pose pour l’agrandir.';
 };
 document.addEventListener('keydown',e=>{
-  if(detail.open||e.target===look||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(detail.open||e.target===filter||e.target===look||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='ArrowRight')choose(index+1);
   if(e.key==='ArrowLeft')choose(index-1);
 });
-choose(24);
+choose(initial);
 </script>
 </html>

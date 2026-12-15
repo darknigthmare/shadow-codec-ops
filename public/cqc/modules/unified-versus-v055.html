@@ -774,11 +774,13 @@ for(const button of document.querySelectorAll('.portraitZoom')){
   if(f)drawPortrait(canvas,f);
  });
 }
+const selectionPortrait=canvas=>canvas.id==='p1Portrait'||canvas.id==='p2Portrait'||
+ canvas.parentElement?.classList.contains('fighter-portrait-pass10');
 function framePortraitZoom(canvas,f){
  if(canvas.dataset?.zoom!=='true')return;
  const width=canvas.width,height=canvas.height,padding=Math.min(width,height)*.055;
  const geometry=!window.CQC_PASS18_MACHINES?.hasComposite(f)&&
-  window.CQC_COMBAT_SPRITES?.previewGeometry?.(f,{x:0,y:0,width,height,padding},portraitFacePass44(canvas));
+  window.CQC_COMBAT_SPRITES?.previewGeometry?.(f,{x:0,y:0,width,height,padding,selection:selectionPortrait(canvas)},portraitFacePass44(canvas));
  // At high zoom keep the common ground line fixed. Machines pivot around the frame centre.
  const factor=geometry?.standingHeight?Math.max(1.25,Math.min(3,height*.89/geometry.standingHeight)):1.5;
  canvas.style.setProperty('--portrait-scale',String(factor));
@@ -818,11 +820,16 @@ function refreshPortraitWhenReadyReprise(canvas,f){
 }
 function drawPortrait(canvas,f){
  window.CQC_RITUELS_SELECTION.before(canvas,f);
- registerPortraitPass10(canvas,f);framePortraitZoom(canvas,f);portraitRefreshRequestsReprise.delete(canvas);if(window.CQC_PASS18_MACHINES?.hasComposite(f)){if(window.CQC_PASS18_MACHINES.drawPortrait(canvas,f,()=>{if(canvas.isConnected&&portraitTargetsPass10.get(canvas)===f)drawPortrait(canvas,f);},{face:portraitFacePass44(canvas)})){portraitStatusPass10(canvas,f,window.CQC_PASS18_MACHINES.ready(f,{face:portraitFacePass44(canvas)})?'ready':'loading');return;}}window.CQC_PASS18_MACHINES?.cancelPortrait(canvas);refreshPortraitWhenReadyReprise(canvas,f);
+ registerPortraitPass10(canvas,f);framePortraitZoom(canvas,f);portraitRefreshRequestsReprise.delete(canvas);
+ if(window.CQC_PASS18_MACHINES?.hasComposite(f)){
+  if(selectionPortrait(canvas)&&window.CQC_RITUELS_SELECTION.machinePortrait(canvas,f)){
+   portraitStatusPass10(canvas,f,'ready');return;
+  }
+  if(window.CQC_PASS18_MACHINES.drawPortrait(canvas,f,()=>{if(canvas.isConnected&&portraitTargetsPass10.get(canvas)===f)drawPortrait(canvas,f);},{face:portraitFacePass44(canvas)})){portraitStatusPass10(canvas,f,window.CQC_PASS18_MACHINES.ready(f,{face:portraitFacePass44(canvas)})?'ready':'loading');return;}}window.CQC_PASS18_MACHINES?.cancelPortrait(canvas);refreshPortraitWhenReadyReprise(canvas,f);
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,sprites=window.CQC_COMBAT_SPRITES;
  c.clearRect(0,0,w,h);const g=c.createRadialGradient(w*.5,h*.35,0,w*.5,h*.35,Math.max(w,h)*.8);g.addColorStop(0,tone(f.color,.15));g.addColorStop(1,'#07110d');c.fillStyle=g;c.fillRect(0,0,w,h);
  if(hasNativePortraitPass10(f.uid,f.costume)){
-  const drawn=!!sprites?.drawFitted?.(c,f,{x:0,y:0,width:w,height:h,padding:Math.min(w,h)*.055},portraitFacePass44(canvas),{time:0,actionTime:0});
+  const drawn=!!sprites?.drawFitted?.(c,f,{x:0,y:0,width:w,height:h,padding:Math.min(w,h)*.055,selection:selectionPortrait(canvas)},portraitFacePass44(canvas),{time:0,actionTime:0});
   const status=sprites?.status(f.uid,{...portraitOptionsPass10(canvas),costume:f.costume}),failed=status?.ready&&!drawn||status?.states?.some(s=>s==='failed'||s==='unavailable');
   portraitStatusPass10(canvas,f,drawn?'ready':failed?'failed':'loading');return;
  }

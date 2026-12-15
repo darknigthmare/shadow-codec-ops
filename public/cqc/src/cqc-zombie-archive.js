@@ -661,6 +661,29 @@
     ['archive__raiden_rising_proto:oc-tuxedo-archive',{index:500,paired:false}],
     ['archive__raiden_rising_proto:zombie-archive',{index:501,paired:false}],
   ]);
+  // These six-slot runs are numbered independently of menu order.
+  for (const [uid,first,choices] of [
+    ['roster50__granin_mgs3',502,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__doktor_mgr',508,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__madnar_mg2',514,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__sokolov_mgs3',520,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__cecile_pw',526,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['archive__coldman',532,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__miller_mg2',538,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__strangelove_pw',544,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['archive__seth',550,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive','official--original-archives']],
+    ['archive__golab',556,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['completion__wiseman_acid2',562,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['completion__gary_murray',568,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__johnny_mgs1',574,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['roster50__campbell_mgs1',580,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__rose_mgs2',586,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__rose_mgs4',592,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['completion44__gru_heavy_44',598,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__haven_trooper',604,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['completion44__pieuvre_armement_pmc_44',610,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['completion44__xof_trooper_44',616,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+  ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
     const frame=clip.frames[0];
@@ -751,10 +774,83 @@
   // Versus supplies the timing of each technique. Keep its active pose
   // in actionMap and use two more drawings for anticipation and recovery.
   const signatureSlots=['special','specialDown','specialForward','specialBack','super'];
+  function transitions(slots,pairs) {
+    return Object.fromEntries(slots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
+  }
   function beats(...pairs) {
-    return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
+    return transitions(signatureSlots,pairs);
+  }
+  // Light, heavy, low, throw and utility can share a contact pose but have
+  // separate lead-ins and returns. This only affects Versus, never the clock.
+  function fullBeats(basics,...specials) {
+    return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    // Granin presents the model from a low stance. Doktor steps in to examine the chassis.
+    roster50__granin_mgs3:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['guard','walk'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['guard','crouch']),
+    roster50__doktor_mgr:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','crouch'],['walk','guard']],
+      ['walk','guard'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['crouch','walk']),
+    roster50__madnar_mg2:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['walk','crouch']],
+      ['crouch','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    roster50__sokolov_mgs3:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard'],['crouch','walk']],
+      ['guard','crouch'],['walk','crouch'],['guard','crouch'],['crouch','guard'],['walk','crouch']),
+    // Cécile listens on the move. Miller steps out of a low parry.
+    roster50__cecile_pw:fullBeats(
+      [['walk','guard'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['guard','walk'],['walk','crouch'],['guard','crouch'],['crouch','guard'],['walk','guard']),
+    archive__coldman:fullBeats(
+      [['guard','walk'],['crouch','guard'],['guard','walk'],['walk','guard'],['walk','crouch']],
+      ['crouch','walk'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
+    roster50__miller_mg2:fullBeats(
+      [['guard','walk'],['walk','crouch'],['walk','guard'],['crouch','guard'],['crouch','walk']],
+      ['walk','guard'],['guard','crouch'],['crouch','walk'],['crouch','walk'],['guard','walk']),
+    roster50__strangelove_pw:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['guard','crouch'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    // Seth recovers low from the lunge. Golab alternates a shield and a card.
+    archive__seth:fullBeats(
+      [['walk','guard'],['crouch','guard'],['guard','walk'],['guard','crouch'],['crouch','walk']],
+      ['crouch','walk'],['walk','crouch'],['walk','guard'],['guard','walk'],['guard','crouch']),
+    archive__golab:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','crouch'],['crouch','walk']],
+      ['walk','guard'],['guard','walk'],['crouch','walk'],['walk','crouch'],['guard','crouch']),
+    completion__wiseman_acid2:fullBeats(
+      [['walk','guard'],['crouch','guard'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['walk','crouch'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['guard','walk']),
+    completion__gary_murray:fullBeats(
+      [['walk','guard'],['guard','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['crouch','walk'],['walk','guard'],['walk','crouch'],['guard','crouch'],['guard','walk']),
+    // The two Rose incarnations have different starts and returns, even on a shared command.
+    archive__johnny_mgs1:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['walk','crouch'],['guard','walk'],['crouch','guard'],['crouch','guard'],['walk','guard']),
+    roster50__campbell_mgs1:fullBeats(
+      [['walk','guard'],['crouch','guard'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['guard','walk'],['walk','guard'],['guard','crouch'],['guard','crouch'],['crouch','walk']),
+    roster50__rose_mgs2:fullBeats(
+      [['guard','walk'],['crouch','guard'],['guard','walk'],['crouch','walk'],['walk','crouch']],
+      ['walk','guard'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['guard','walk']),
+    roster50__rose_mgs4:fullBeats(
+      [['walk','guard'],['crouch','walk'],['walk','guard'],['crouch','guard'],['crouch','walk']],
+      ['guard','crouch'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['guard','walk']),
+    // The four squads each have a distinct cadence and a separate stance for retreat.
+    completion44__gru_heavy_44:fullBeats(
+      [['walk','guard'],['crouch','guard'],['guard','walk'],['guard','crouch'],['walk','crouch']],
+      ['guard','crouch'],['crouch','walk'],['guard','walk'],['crouch','walk'],['walk','guard']),
+    archive__haven_trooper:fullBeats(
+      [['guard','walk'],['walk','crouch'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['walk','guard'],['guard','walk'],['crouch','walk'],['guard','crouch'],['walk','crouch']),
+    completion44__pieuvre_armement_pmc_44:fullBeats(
+      [['walk','guard'],['guard','crouch'],['guard','walk'],['crouch','guard'],['crouch','walk']],
+      ['crouch','walk'],['walk','guard'],['guard','walk'],['crouch','guard'],['walk','guard']),
+    completion44__xof_trooper_44:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['walk','crouch'],['crouch','walk']],
+      ['crouch','guard'],['guard','walk'],['walk','guard'],['crouch','guard'],['guard','crouch']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -889,7 +985,8 @@
       outfit.index<266 ? root.CQC_RIVE_ACTIONS :
       outfit.index<296 ? root.CQC_ARC_ACTIONS :
       outfit.index<376 ? root.CQC_DELTA_ACTIONS :
-      outfit.index<482 ? root.CQC_ONDE_ACTIONS : root.CQC_FLUX_ACTIONS;
+      outfit.index<482 ? root.CQC_ONDE_ACTIONS :
+      outfit.index<502 ? root.CQC_FLUX_ACTIONS : root.CQC_PRISME_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -924,6 +1021,27 @@
       super:'attack',utility:'guard'
     };
     const special={
+      // Doktor bends over the controls after bracing during deselection.
+      roster50__granin_mgs3:{specialDown:'guard'},
+      roster50__doktor_mgr:{specialDown:'guard',utility:'crouch'},
+      roster50__madnar_mg2:{specialDown:'guard'},
+      roster50__sokolov_mgs3:{specialDown:'guard'},
+      roster50__cecile_pw:{specialDown:'guard'},
+      archive__coldman:{specialDown:'guard'},
+      roster50__miller_mg2:{specialDown:'attack',specialForward:'attack',specialBack:'guard'},
+      roster50__strangelove_pw:{specialDown:'guard'},
+      archive__seth:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
+      archive__golab:{specialForward:'guard',specialBack:'guard'},
+      completion__wiseman_acid2:{specialDown:'guard'},
+      completion__gary_murray:{specialForward:'attack'},
+      archive__johnny_mgs1:{specialForward:'attack'},
+      roster50__campbell_mgs1:{specialForward:'attack'},
+      roster50__rose_mgs2:{specialDown:'guard'},
+      roster50__rose_mgs4:{specialDown:'guard'},
+      completion44__gru_heavy_44:{specialDown:'attack',specialForward:'crouch',specialBack:'guard'},
+      archive__haven_trooper:{specialForward:'attack'},
+      completion44__pieuvre_armement_pmc_44:{specialForward:'crouch',super:'crouch'},
+      completion44__xof_trooper_44:{specialForward:'attack'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
       completion__mk2_mgs4:{specialDown:'guard',specialForward:'crouch'},
@@ -1033,7 +1151,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=501) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=621) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

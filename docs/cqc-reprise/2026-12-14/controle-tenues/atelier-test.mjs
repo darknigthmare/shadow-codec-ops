@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {chromium} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function testWorkshop({actors,outfits,leftViews,variants,duel,expanded=false},path=process.argv[2]){
+export async function testWorkshop({actors,outfits,leftViews,variants,duel,expanded=false,complete=false},path=process.argv[2]){
   if(!path)throw Error('Indiquer le fichier autonome produit par atelier.mjs.');
   const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
@@ -17,11 +17,12 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
       const horizontal=await page.evaluate(()=>document.body.scrollWidth-innerWidth);
       assert.ok(horizontal<=0,'overflow '+width+' '+horizontal);
     }
-    await page.evaluate(async({actors,outfits,leftViews,expanded})=>{
+    await page.evaluate(async({actors,outfits,leftViews,expanded,complete})=>{
       if(data.actors.length!==actors||data.actors.reduce((n,f)=>n+f.looks.length,0)!==outfits)throw Error('Effectif');
       const commands=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)commands.unshift('light','heavy');
-      if(expanded&&data.techniques.join()!==commands.join())throw Error('Commandes');
+      if(complete)commands.unshift('light','heavy','low','throw','utility');
+      if((complete||expanded)&&data.techniques.join()!==commands.join())throw Error('Commandes');
       for(let i=0;i<actors;i++){
         players[0].selectedIndex=i;players[0].onchange();
         for(let j=0;j<actor(0).looks.length;j++){
@@ -52,7 +53,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         }
       }
       if(cache.size<outfits*7+leftViews)throw Error('incomplete');
-    },{actors,outfits,leftViews,expanded});
+    },{actors,outfits,leftViews,expanded,complete});
     for(const [index,[uid,caption]] of variants.entries()){
       const id='#p'+(index+1);
       await page.selectOption(id,uid);
@@ -60,7 +61,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
     }
     await page.selectOption('#p1',duel[0]);
     await page.selectOption('#p2',duel[1]);
-    const short=expanded?14:11;
+    const short=complete||expanded?14:11;
     await page.click('#techniques');await page.click('#moves button:nth-child('+(short+1)+')');
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:850});
@@ -82,7 +83,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
       await page.waitForFunction(key=>[0,1].every(i=>byId('a'+(i+1)).textContent===names[key]),value);
     }
     // Compare the complete J2 composite, including the floor shadow and translucent pixels.
-    await page.evaluate(async({leftViews,expanded})=>{
+    await page.evaluate(async({leftViews,expanded,complete})=>{
       let left=0;
       const canvas=document.createElement('canvas');
       canvas.width=1280;canvas.height=384;
@@ -115,7 +116,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
           if(look(1).pictures.leftIdle){
             left++;compare('idle');check('leftIdle',false);
           }
-          if(!expanded)continue;
+          if(!expanded&&!complete)continue;
           for(const [n,slot] of data.techniques.entries()){
             select(data.durations.length+n);
             const parts=look(1).tracks[choice];
@@ -126,7 +127,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         }
       }
       if(left!==leftViews)throw Error('Repos gauche '+left);
-    },{leftViews,expanded});
+    },{leftViews,expanded,complete});
     await page.click('#rituals');
     await page.click('#swap');
     await page.click('#moves button:nth-child(4)');
@@ -138,6 +139,6 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
     await page.click('#next');assert.equal(await page.inputValue('#tick'),String(Math.min(t+1,71)));
     await page.click('#prev');assert.equal(await page.inputValue('#tick'),String(Math.min(t,70)));
     assert.deepEqual(errors,[]);
-    console.log('Contrôle hors ligne réussi', {largeurs:4,tenues:outfits,gestes:10*outfits,techniques:(expanded?7:5)*outfits,poses:7,reposGauche:leftViews});
+    console.log('Contrôle hors ligne réussi', {largeurs:4,tenues:outfits,gestes:10*outfits,techniques:(complete?10:expanded?7:5)*outfits,poses:7,reposGauche:leftViews});
   }finally{await browser.close()}
 }

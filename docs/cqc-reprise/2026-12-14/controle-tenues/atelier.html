@@ -97,7 +97,7 @@ select,button{font-size:14px;padding:7px 6px}
 const data=/* CQC_WORKSHOP */null;
 const byId=id=>document.getElementById(id);
 const stage=byId('stage'),ctx=stage.getContext('2d'),tick=byId('tick'),play=byId('play');
-const commandLabels={light:'Légère',heavy:'Lourde',special:'Spéciale',specialDown:'Bas',specialForward:'Avant',specialBack:'Arrière',super:'Super'};
+const commandLabels={light:'Légère',heavy:'Lourde',low:'Basse',throw:'Saisie',utility:'Ressource',special:'Spéciale',specialDown:'Bas',specialForward:'Avant',specialBack:'Arrière',super:'Super'};
 const titles=['Sélection','Retrait','Entrée','Provocation','Victoire','Défaite','Égalité','K.-O.','Résultat','Geste final',
   ...(data?.techniques||[]).map(key=>commandLabels[key])];
 const names={idle:'Repos',walk:'Pas',guard:'Garde',crouch:'Flexion',attack:'Attaque',hit:'Impact',ko:'Chute'};

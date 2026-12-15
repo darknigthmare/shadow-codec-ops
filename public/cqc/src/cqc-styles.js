@@ -121,6 +121,15 @@
     npc53__vr_otacon_mobile:'traverse'
   };
 
+  // These machines share a combat template, but their menu descriptions
+  // belong to the individual chassis. Preserve all resource mechanics.
+  const machineRoles={
+    pass19__fenrir_mgr:'Quadrupède de poursuite',
+    pass19__raptor_mgr:'Bipède agile à pinces',
+    pass19__mastiff_mgr:'Colosse simiesque aux bras lourds',
+    pass19__slider_mgr:'Aile volante de reconnaissance',
+    pass19__hammerhead_mgr:'Appareil à décollage vertical'
+  };
   function install(fighters) {
     for (const f of fighters) {
       const c=f.combat, row=entries.get(f.uid);
@@ -164,7 +173,10 @@
           passive.desc='Le guet révèle le camouflage. Le prochain contact sur la cible marquée gagne 12 % et consomme le repère.';
         }
       }
-      f.combat={...c,resource,passive,moves,links,signature:row.signature};
+      const role=machineRoles[f.uid]||c.role;
+      if(machineRoles[f.uid]&&resource.label==='PRESSION BIO-MÉCANIQUE')
+        resource.label=/hammerhead|slider/.test(f.uid)?'CHALEUR DES TURBINES':'SURCHAUFFE';
+      f.combat={...c,role,resource,passive,moves,links,signature:row.signature};
     }
   }
 

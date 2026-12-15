@@ -38,3 +38,27 @@
  #selectScreen :is(.cqc-transition,.cqc-selection-cue){display:none!important}
  #selectScreen .cqc-selection-cue::after{animation:none}
 }
+/* The first decoded pixel of the next fighter stays behind the curtain until
+   the outgoing fighter clears the frame. The real canvas remains measurable. */
+@media(prefers-reduced-motion:no-preference){
+ #selectScreen .portrait:has(.cqc-transition) > :is(#p1Portrait,#p2Portrait){visibility:hidden}
+}
+/* A longer dossier or garment name must not resize either camera. */
+#selectScreen .side-card>.fighter-info{flex:0 1 178px;min-height:0}
+#selectScreen .side-card>.cqc-wardrobe-slot-pass19{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;
+ flex-shrink:0;gap:6px;margin:8px 10px 0;
+}
+#selectScreen .side-card .costume-choice-pass17{
+ margin:0;padding:0;min-width:0;border:none;
+}
+#selectScreen .side-card .costume-choice-pass17 span{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#selectScreen .side-card .costume-choice-pass17 select{
+ width:100%;max-width:none;min-width:0;height:37px;font-size:11px;
+}
+#selectScreen .side-card .cqc-wardrobe-button{padding:5px 9px;font-size:13px}
+#selectScreen .side-card .fighter-info{padding-block:8px}
+#selectScreen .side-card .fighter-info h2{font-size:clamp(17px,1.42vw,21px);line-height:1.04}
+#selectScreen .side-card .fighter-info p{margin-block:4px}

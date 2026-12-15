@@ -29,7 +29,9 @@ ARC_REF='18fea19fbec64f58396882485871baea5489d4fc'
 DELTA_REF='e21c711cfdd24263a8364ed6a9bee761db094454'
 ONDE_REF='5f578e697e2da8f43aa32ccdcf06d8aeec0bc2f4'
 FLUX_REF='d68d9c1162495bdbbcdfd24bf0cf1dfa6b114ed8'
-DIGESTS={FLUX_REF:'802b8c60f563ebc2d9e19b99aff187501eec3b3897fbc59b286b27721b651153',
+ECLAT_REF='4f15d2ed4590760c8bf7990093258772e2b242ee'
+DIGESTS={ECLAT_REF:'c405231d12e15480d3ca562bbd7300e9462ed61c43c7a863ba91630db26c52c7',
+         FLUX_REF:'802b8c60f563ebc2d9e19b99aff187501eec3b3897fbc59b286b27721b651153',
          ONDE_REF:'1fcc9c96ba60be00c4d145f17b29dee031cbb7f56b5b6d9e1bb2f6eb872cc65a',
          DELTA_REF:'16feca6c91bda224191bff2e3382c4284892c6ebfcf4d2e93454b3597b3ac990',
          ARC_REF:'bc3458f60dcca99c87b165cddb887c74677df042b348cee798d907dd020474bd',
@@ -47,7 +49,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=ONDE_REF):
+def read_before(path,revision=ECLAT_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -176,10 +178,11 @@ HISTORY_WITH_PHASES={
     RIVE_REF:('Rive',cimes.THROUGH_RIVE,cimes.ARC_PROFILES,cimes.ARC),
     ARC_REF:('Arc',cimes.THROUGH_ARC,cimes.DELTA_PROFILES,cimes.DELTA),
     DELTA_REF:('Delta',cimes.THROUGH_DELTA,cimes.ONDE_PROFILES,cimes.ONDE),
-    ONDE_REF:('Onde',cimes.THROUGH_ONDE,cimes.FLUX_PROFILES,cimes.FLUX)}
+    ONDE_REF:('Onde',cimes.THROUGH_ONDE,cimes.FLUX_PROFILES,cimes.FLUX),
+    ECLAT_REF:('Flux',cimes.THROUGH_FLUX,cimes.PRISME_PROFILES,cimes.PRISME)}
 
 
-def compare(old,new,verify_sources,revision=ONDE_REF):
+def compare(old,new,verify_sources,revision=ECLAT_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -202,6 +205,8 @@ def compare(old,new,verify_sources,revision=ONDE_REF):
         assert set(new.sheetnames)==set(old.sheetnames)|set(promoted)
         retained={name:name for name in old.sheetnames if name.startswith(('Lot ','Phases '))}
         retained.update(promoted)
+        if revision==ECLAT_REF:
+            retained['Éclat']='Éclat'
     elif revision==ELAN_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Élan','Phases Élan'}
         retained={sheet:sheet for sheet in ('Lot Relief','Lot Sommet','Lot Cimes','Lot Ascension','Lot Crête','Lot Front')}
@@ -221,7 +226,7 @@ def compare(old,new,verify_sources,revision=ONDE_REF):
         retained['Lot Ascension']='Dernier lot'
         previous,added=cimes.PRIOR,cimes.NEW
         expected=cimes.CRETE
-    if revision not in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF):
+    if revision not in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF,ECLAT_REF):
         retained['Hors sélection']='Hors sélection'
     for sheet in ('Lot Signal','Intentions','Pièces','Utilitaires','Poses complétées'):
         assert rows(old,sheet)==rows(new,sheet),sheet
@@ -231,7 +236,7 @@ def compare(old,new,verify_sources,revision=ONDE_REF):
     assert batch.keys()==expected
     old_slots=index(old,'Tenues')
     new_slots=index(new,'Tenues')
-    assert old_slots.keys()==new_slots.keys() and len(old_slots)==(3440 if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF) else 3437)
+    assert old_slots.keys()==new_slots.keys() and len(old_slots)==(3440 if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF,ECLAT_REF) else 3437)
     deferred={k for k,v in old_slots.items() if v[12]=='À la demande'}
     assert len(deferred)==322 and not deferred.intersection(batch)
     for sheet in ('Tenues','Poses','Commandes','Rituels','Évolution'):
@@ -255,13 +260,19 @@ def compare(old,new,verify_sources,revision=ONDE_REF):
         assert null==['Garde → Accroupi · 2']*5,null
     assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
     # Only requests with a playable mapping contribute to the P50 figures.
-    if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF):
+    if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF,ONDE_REF,ECLAT_REF):
         ledger=index(old,'Catalogue P50')
         current=index(new,'Catalogue P50')
         assert len(ledger)==len(current)==2987 and ledger.keys()==current.keys()
         requested={k:r[2] for k,r in ledger.items()}
         if revision==POSES_REF:
             assert expected-requested.keys()=={('core__teliko','official--original-archives')}
+        elif revision==ECLAT_REF:
+            assert len(expected)==120 and expected-requested.keys()=={('archive__seth','official--original-archives')}
+            assert Counter(requested[k] for k in expected & requested.keys())=={'OC':119}
+            prior={r[-1] for r in rows(old,'Par profil') if r[4:6]==(2,8)}
+            assert len(prior)==47 and {k[0] for k in expected}<=prior
+            assert expected=={r[-2:] for r in rows(old,'À animer') if r[-2] in cimes.PRISME_PROFILES}
         elif revision==ONDE_REF:
             assert len(expected)==20 and all(requested[k]=='OC' for k in expected)
             assert [r[-2:] for r in rows(old,'À animer')][:20]==list(cimes.FLUX_RESTS)
@@ -432,8 +443,9 @@ if __name__=='__main__':
              '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF),
              '--poses':(CRETE_REF,POSES_REF),'--front':(POSES_REF,FRONT_REF),'--elan':(FRONT_REF,ELAN_REF),
              '--cap':(ELAN_REF,CAP_REF),'--rive':(CAP_REF,RIVE_REF),'--arc':(RIVE_REF,ARC_REF),
-             '--delta':(ARC_REF,DELTA_REF),'--onde':(DELTA_REF,ONDE_REF),'--flux':(ONDE_REF,FLUX_REF)}
-    revision,target=history.get(reference,(FLUX_REF,None))
+             '--delta':(ARC_REF,DELTA_REF),'--onde':(DELTA_REF,ONDE_REF),'--flux':(ONDE_REF,FLUX_REF),
+             '--eclat':(FLUX_REF,ECLAT_REF)}
+    revision,target=history.get(reference,(ECLAT_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

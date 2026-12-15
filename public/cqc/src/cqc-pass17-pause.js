@@ -123,10 +123,47 @@
     };
     article.append(button,strip);
   }
-  // Two timelines with a common origin. Only the cursor changes, never the match.
+  // Delay only the faster preview when aligning active frames. The match stays paused.
+  let stopComparison=null;
   function compare(box,profiles){
     const result=element('strong'),pictures=element('div','pass17-pair');
     const slider=element('input'),position=element('output'),jumps=element('div','pass17-jumps');
+    const controls=element('div','pass17-jumps pass17-playback');
+    const align=element('button','','Aligner les actions'),play=element('button');
+    const note=element('small');
+    align.type=play.type='button';
+    align.setAttribute('aria-pressed','false');
+    controls.append(align,play);
+    let aligned=false,timer=null;
+    function stop(){
+      root.clearTimeout(timer);timer=null;
+      play.textContent='Revoir au ralenti';
+      play.setAttribute('aria-label','Revoir depuis le début au quart de la vitesse');
+    }
+    stopComparison=stop;
+    stop();
+    play.onclick=()=>{
+      if(timer!==null){stop();return;}
+      play.textContent='Arrêter';
+      play.setAttribute('aria-label','Arrêter la lecture du ralenti');
+      let tick=1;
+      // One tick per callback keeps even a one-frame technique visible on a slow device.
+      function advance(){
+        if(box.hidden||!box.isConnected||document.hidden){stop();return;}
+        seek(tick);
+        if(tick>=Number(slider.max)){stop();return;}
+        tick++;
+        timer=root.setTimeout(advance,1000/15);
+      }
+      advance();
+    };
+    align.onclick=()=>{
+      aligned=!aligned;
+      align.setAttribute('aria-pressed',String(aligned));
+      align.textContent=aligned?'✓ Actions alignées':'Aligner les actions';
+      align.title=aligned?'Revenir au départ commun':'Décaler le geste le plus rapide';
+      refresh();
+    };
     result.setAttribute('role','status');
     pictures.setAttribute('aria-hidden','true');
     slider.type='range';slider.min='1';slider.step='1';slider.id='pass17-duel-tick';
@@ -156,8 +193,9 @@
       position.textContent=text;
       const phases=tracks.map(track=>{
         const {steps,phase,rail,canvas,draw}=track;
-        const i=steps.findIndex(s=>tick<=s.last);
-        phase.textContent=i<0?'Repos':steps[i].label;
+        const local=tick-track.offset;
+        const i=local<=0?-1:steps.findIndex(s=>local<=s.last);
+        phase.textContent=local<=0?'Attente':i<0?'Repos':steps[i].label;
         rail.style.setProperty('--cursor',100*(tick-.5)/slider.max+'%');
         if(!pictures.hidden&&i!==track.shown){
           const context=canvas.getContext('2d');
@@ -170,35 +208,53 @@
       slider.setAttribute('aria-valuetext',[text,...phases].join(', '));
     }
     function refresh(){
-      const starts=tracks.map(track=>{
+      stop();
+      const starts=tracks.map(({player,select})=>player.f.combat.moves[select.value].startup);
+      const common=Math.max(...starts);
+      tracks.forEach(track=>{
         const {player,select,jump,who}=track,slot=select.value;
         const move=player.f.combat.moves[slot],steps=timing(move);
         track.steps=steps;track.shown=null;
         track.draw=preview(player,slot,move,steps,true);
-        jump.textContent=who+' · Image '+move.startup;
-        jump.setAttribute('aria-label','Activation de '+who+' à l’image '+move.startup);
-        jump.onclick=()=>seek(move.startup);
-        return move.startup;
+        track.offset=aligned?common-move.startup:0;
+        const tick=move.startup+track.offset;
+        jump.textContent=who+' · Image '+tick;
+        jump.setAttribute('aria-label','Activation de '+who+' à l’image '+tick);
+        jump.onclick=()=>{stop();seek(tick);};
       });
       pictures.hidden=!tracks.every(t=>t.draw);
-      const end=Math.max(...tracks.map(t=>t.steps[2].last));
+      const end=Math.max(...tracks.map(t=>t.offset+t.steps[2].last));
       slider.max=String(end);
-      for(const {rail,steps} of tracks){
+      for(const {rail,steps,offset} of tracks){
         rail.replaceChildren();
         for(const {first,last} of steps){
           const band=element('span');
+          if(first===1)band.style.marginLeft=100*offset/end+'%';
           band.style.width=100*(last-first+1)/end+'%';
           rail.appendChild(band);
         }
       }
       const diff=starts[1]-starts[0],gap=Math.abs(diff);
-      result.textContent=gap?(diff>0?'J1':'J2')+' s’active '+gap+' image'+(gap===1?'':'s')+' avant '+(diff>0?'J2':'J1'):'Activation simultanée';
-      seek(Math.min(...starts));
+      const faster=diff>0?'J1':'J2',slower=diff>0?'J2':'J1';
+      const delay=gap+' image'+(gap===1?'':'s');
+      result.textContent=!gap?'Activation simultanée':aligned?faster+' attend '+delay+' avant de démarrer':
+        faster+' s’active '+delay+' avant '+slower;
+      note.textContent=(aligned?'Actions alignées':'Départ commun')+
+        ' · Le jaune indique l’action. La portée et les contacts ne sont pas simulés.';
+      seek(aligned?common:Math.min(...starts));
     }
-    slider.oninput=()=>seek(slider.valueAsNumber);
+    // Home on frame one or tapping the thumb can leave the value unchanged.
+    // Stop playback on intent even if the browser emits no input event.
+    slider.onpointerdown=stop;
+    slider.onkeydown=event=>{
+      if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key)){
+        stop();event.stopPropagation();
+      }
+    };
+    slider.oninput=()=>{stop();seek(slider.valueAsNumber);};
     box.append(result,pictures);
     for(const {heading,rail} of tracks)box.append(heading,rail);
-    box.append(slider,position,jumps,element('small','','Départ commun · Le jaune indique l’action. La portée et les contacts ne sont pas simulés.'));
+    box.append(slider,position,jumps,controls,note);
     refresh();
   }
   function row(target,row,player){
@@ -240,12 +296,13 @@
     byId('finishFight46').setAttribute('aria-pressed',String(panel==='finishers'));
     const button=byId('comparePass17'),box=byId('duelPass17');
     function expand(open){
+      if(!open)stopComparison?.();
       box.hidden=!open;
       button.closest('.pass17-pause-center').classList.toggle('is-comparing',open);
       button.setAttribute('aria-expanded',String(open));
       button.textContent=open?'RETOUR AUX TECHNIQUES':'COMPARER LES RYTHMES';
     }
-    expand(false);box.replaceChildren();button.hidden=profiles.length!==2;
+    expand(false);stopComparison=null;box.replaceChildren();button.hidden=profiles.length!==2;
     button.onclick=()=>{
       if(!box.childElementCount)compare(box,profiles);
       expand(box.hidden);
@@ -260,6 +317,7 @@
     byId('pauseBtn').setAttribute('title',on?'Reprendre · Échap':'Pause · Échap');
     byId('pause43').setAttribute('aria-hidden',String(!on));
     if(!on){panel=null;render();return;}
+    if(document.hidden||document.hasFocus?.()===false)stopComparison?.();
     // Blur and visibility changes also pause the game. Keep an open
     // inspection intact while both fighters are still the same.
     const match=displayed&&root.__CQC055Versus?.getState?.();

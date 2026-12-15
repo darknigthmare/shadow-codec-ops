@@ -45,8 +45,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0)+techniques.length*6);
     assert.equal(report.techniquePoses,techniques.length*12);
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)?count*20+techniques.length*8:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70})[catalog]||0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS','CQC_PRISME_ACTIONS'].includes(catalog)?count*(catalog==='CQC_PRISME_ACTIONS'?40:20)+techniques.length*8:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -131,6 +131,7 @@ async function review({appearances,catalog,first,techniques}){
   function command({kind,level,name,tag},uid,slot){
     // In Delta the second beat of Null’s selection must lower his guard.
     if(catalog==='CQC_DELTA_ACTIONS'&&uid==='core__null_mpo'&&slot==='utility')return 'crouch';
+    if(catalog==='CQC_PRISME_ACTIONS'&&uid==='roster50__doktor_mgr'&&slot==='utility')return 'crouch';
     if(catalog==='CQC_ONDE_ACTIONS'){
       if(slot==='utility'&&['core__venus','archive__crying_beauty'].includes(uid))return 'crouch';
       if(name==='Approche basse'||tag==='snare')return 'crouch';
@@ -242,9 +243,10 @@ async function review({appearances,catalog,first,techniques}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS','CQC_PRISME_ACTIONS'].includes(catalog)){
       const slots=['special','specialDown','specialForward','specialBack','super'];
       if(extra)slots.push('light','heavy');
+      if(catalog==='CQC_PRISME_ACTIONS')slots.push('light','heavy','low','throw','utility');
       for(const slot of slots){
         const pose=commands.find(p=>p.moveSlot===slot);
         const [startup,recovery]=extra?techniqueBeats[uid][slot]:[entry.versusBeats[slot].startup,entry.versusBeats[slot].recovery];

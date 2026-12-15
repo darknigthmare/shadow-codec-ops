@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -144,7 +144,21 @@ try{
           core__bloody_brad:['walk','486','66,8,370,483'],
           completion__dwarf_gekko_mgs4:['crouch','491','1076,230,419,264'],
           completion__mk2_mgs4:['walk','496','122,11,297,467'],
-          archive__raiden_rising_proto:['walk','501','129,18,259,480']
+          archive__raiden_rising_proto:['walk','501','129,18,259,480'],
+          roster50__granin_mgs3:['walk','507','92,8,329,487'],
+          roster50__doktor_mgr:['utility','513','1149,146,274,353'],
+          roster50__sokolov_mgs3:['walk','525','83,17,339,480'],
+          roster50__miller_mg2:['walk','543','94,14,265,494'],
+          roster50__strangelove_pw:['utility','549','645,57,261,439'],
+          archive__golab:['walk','561','104,1,304,510'],
+          completion__gary_murray:['walk','573','80,6,313,504'],
+          archive__johnny_mgs1:['guard','579','643,11,263,488'],
+          roster50__campbell_mgs1:['guard','585','634,17,263,478'],
+          roster50__rose_mgs4:['walk','597','111,10,271,490'],
+          completion44__gru_heavy_44:['crouch','603','1111,136,313,353'],
+          archive__haven_trooper:['crouch','609','1113,117,313,365'],
+          completion44__pieuvre_armement_pmc_44:['walk','615','77,4,343,483'],
+          completion44__xof_trooper_44:['crouch','621','1119,107,323,359']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

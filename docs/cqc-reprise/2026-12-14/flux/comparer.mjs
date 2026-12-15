@@ -65,7 +65,7 @@ try{
               checks++;
             }
           }
-          for(const [i,jump] of [...panel.querySelectorAll('button')].entries()){
+          for(const [i,jump] of [...panel.querySelectorAll('.pass17-jumps:not(.pass17-playback) button')].entries()){
             jump.click();
             if(input.valueAsNumber!==[x,y][i].startup)throw Error('Activation');
           }
@@ -88,7 +88,7 @@ try{
     assert.equal(await independent.inputValue(),before);
     await button.tap();
     if(pair){
-      await box.locator('button').last().tap();
+      await box.locator('.pass17-jumps:not(.pass17-playback) button').last().tap();
       for(const width of (pair===flux?[1280,390]:[1280])){
         await page.setViewportSize({width,height:850});
         if(width===390)await page.emulateMedia({reducedMotion:'reduce'});

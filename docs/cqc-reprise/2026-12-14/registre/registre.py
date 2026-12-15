@@ -56,6 +56,8 @@ ARC=cimes.ARC
 DELTA=cimes.DELTA
 ONDE=cimes.ONDE
 FLUX=cimes.FLUX
+PRISME=cimes.PRISME
+PRISME_EXTRAS={('archive__seth','official--original-archives')}
 # Active poses in the order of the five special commands, then utility.
 FLUX_COMMANDS=('special','specialDown','specialForward','specialBack','super','utility')
 FLUX_ACTIVE={
@@ -68,7 +70,7 @@ ONDE_EXTRAS={('roster50__mei_mgs1','oc-survive-collection'),('core__snake_gb','o
              ('roster50__sunny_mgs4','official--original-archives'),('core__venom','golden-tiger'),
              ('core__venom','olive-drab-scarf'),('core__venom','splitter'),('core__venom','wetwork')}
 CAP_EXTRAS={('core__snake_acid','official--original-archives'),('core__quiet','official--arrival-cloak')}
-WITH_RECTANGLES=(CIMES,ASCENSION,CRETE,FRONT,ELAN,CAP,RIVE,ARC,DELTA,ONDE,FLUX)
+WITH_RECTANGLES=(CIMES,ASCENSION,CRETE,FRONT,ELAN,CAP,RIVE,ARC,DELTA,ONDE,FLUX,PRISME)
 POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='Attaque',hit='Impact',ko='K.-O.',
            jump='Saut',roll='Roulade',punch='Poing',heavy='Fort',low='Bas',throw='Saisie',charge='Charge',
            parry='Parade',recover='Reprise',deploy='Déploiement',shoot='Tir',reload='Recharge',
@@ -76,8 +78,23 @@ POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='At
 MOVES=dict(light='Léger',heavy='Fort',low='Bas',throw='Saisie',special='Spécial',specialDown='Spécial bas',
            specialForward='Spécial avant',specialBack='Spécial arrière',super='Super',utility='Utilitaire')
 SPECIALS={'special','specialDown','specialForward','specialBack','super'}
+
+
+def prisme_commands():
+    # The coverage pass changes the preparation and the return, not the active
+    # pose or the number of engine ticks. One reference per profile and slot.
+    raw=(HERE/'commandes-prisme.csv').read_bytes()
+    assert sha256(raw).hexdigest()=='410268403f097ca44c45dde2f362abde926bdba863da4410ecc98721a8f3c233'
+    rows=list(csv.reader(raw.decode().splitlines()))[1:]
+    result={(uid,slot):(track,int(prep),int(active),int(recovery))
+            for uid,slot,track,prep,active,recovery in rows}
+    assert len(rows)==len(result) and result.keys()=={(uid,slot) for uid in cimes.PRISME_PROFILES for slot in MOVES}
+    return result
+
+
+PRISME_COMMANDS=prisme_commands()
 PARRIES={'core__sam','core__raiden','core__liquid_ocelot','core__monsoon','core__raiden_mgs4','core__solidus','core__gene',
-         'core__fox_mg2','core__null_mpo','core__olga_ninja','core__snake_mpo','core__fox','archive__raiden_rising_proto'}
+         'core__fox_mg2','core__null_mpo','core__olga_ninja','core__snake_mpo','core__fox','archive__raiden_rising_proto','roster50__miller_mg2'}
 EVENTS=dict(selection='Sélection',retrait='Retrait',intro='Entrée',provocation='Provocation',victoire='Victoire',
             defaite='Défaite au temps',nul='Nul',ko='K.-O.',resultat='Résultat du vainqueur',final='Final du vainqueur')
 CUES=dict(EVENTS,repos='Sortie perdant',auSol='Sortie K.-O.')
@@ -299,6 +316,18 @@ def before_eclat():
     return data
 
 
+def before_prisme():
+    data=before_eclat()
+    for key in eclat.KEYS:
+        old=data[key]
+        assert old[2:5]==(6,6,YES)
+        data[key]=(MANY,old[1]+6,12,6,YES,old[5])
+    assert sum(r[4]==YES for r in data.values())==1207
+    for key in PRISME:
+        assert data[key]==(BASE,1,0,0,NO,'Archive')
+    return data
+
+
 def check_previous(filename):
     """Compare the tracked projection directly with the preceding workbook."""
     data=Path(filename).read_bytes()
@@ -320,6 +349,7 @@ def check_previous(filename):
         '16feca6c91bda224191bff2e3382c4284892c6ebfcf4d2e93454b3597b3ac990':before_onde,
         '1fcc9c96ba60be00c4d145f17b29dee031cbb7f56b5b6d9e1bb2f6eb872cc65a':before_flux,
         '802b8c60f563ebc2d9e19b99aff187501eec3b3897fbc59b286b27721b651153':before_eclat,
+        'c405231d12e15480d3ca562bbd7300e9462ed61c43c7a863ba91630db26c52c7':before_prisme,
     }
     ref=inputs[sha256(data).hexdigest()]()
     book=load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -328,17 +358,17 @@ def check_previous(filename):
         return [row[i] for i in (13,14,3,5,7,8,11,12)]
     assert fields(next(rows))==PROJECTION
     stage=inputs[sha256(data).hexdigest()]
-    if stage in (before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat):
+    if stage in (before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat,before_prisme):
         # The three new IDs were inserted into the sorted roster, not appended.
         checked=list(map(fields,rows))
         assert len(checked)==len(ref) and {tuple(r[:2]):tuple(r[2:]) for r in checked}==ref
     else:
         for (key,record),row in zip(ref.items(),rows,strict=True):
             assert fields(row)==[*key,*record]
-    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat):
+    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat,before_prisme):
         assert {r[-2:] for r in book['Pièces'].iter_rows(min_row=4,values_only=True)
                 if r[4]==YES and r[3]==NO}=={k for k,v in ref.items()
-                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat) or k!=FENRIR)}
+                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat,before_prisme) or k!=FENRIR)}
     book.close()
     print(len(ref),'apparences de référence vérifiées')
 
@@ -391,8 +421,8 @@ def recent(wardrobe,options,sheets,before,scope):
             status=[method,YES if o['articulated'] else NO]
         elif scope in WITH_RECTANGLES:
             source='Nouveaux dessins'
-            if scope in (CAP,RIVE,ARC,DELTA,ONDE,FLUX):
-                source='Hors P50' if o['key'] in CAP_EXTRAS|ONDE_EXTRAS else 'P50'
+            if scope in (CAP,RIVE,ARC,DELTA,ONDE,FLUX,PRISME):
+                source='Hors P50' if o['key'] in CAP_EXTRAS|ONDE_EXTRAS|PRISME_EXTRAS else 'P50'
             if scope==ELAN:
                 source='Rising' if o['key'] in cimes.RISING else 'Élan'
             status=[source,NO,proof[4]]
@@ -532,10 +562,15 @@ def phases(key,dirs):
             names[1]=f"{label} dédiée · {windows['active'][0][1]}"
         assert cells==set(face['moves'][command]),(key,command)
         poses={tracks[i] for i in cells}
-        if command in SPECIALS:
-            assert tracks[windows['active'][0][0]]==face['nominalMap'][command],(key,command,names)
+        if command in SPECIALS or key in PRISME:
             assert all(len(runs)==1 for runs in windows.values()),(key,command,names)
             assert len(poses)==3 and 'idle' not in poses,(key,command,names)
+            active=tracks[windows['active'][0][0]]
+            assert active==face['nominalMap'][command],(key,command,names)
+            if key in PRISME:
+                measured=(active,*(windows[phase][0][1] for phase in ('startup','active','recovery')))
+                assert measured==PRISME_COMMANDS[key[0],command],(key,command,measured)
+                assert poses<={'guard','crouch','walk','attack'},(key,command,names)
             if key in ONDE and key[0]=='roster50__sunny_mgs4':
                 assert poses=={'guard','walk','crouch'},(key,command,names)
             if command=='specialBack' and key[0] in PARRIES:
@@ -813,7 +848,7 @@ def build(cache):
         o['articulated']=any(side[event] for side in signals for event in EVENTS)
         assemblies.append([o['name'],o['ep'],o['label'],YES if o['eligible'] else NO,
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
-    bilan.add(table,options,machine['families'],before_flux())
+    bilan.add(table,options,machine['families'],before_prisme())
     cimes.add(table,options,EVENTS,assemblies)
     eclat.add(table,options,techniques)
     completed.add(table,options,relief(),sheets)
@@ -849,7 +884,8 @@ def build(cache):
     table('Tenues','Les dessins incluent le repos. Les reflets exacts comptent une seule fois par tenue. Rituels décrit les gestes du corps. Les consignes articulées sont détaillées dans Pièces.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
-    for tab,ref,base,scope in [('Dernier lot','5f578e69',before_flux(),FLUX),
+    for tab,ref,base,scope in [('Dernier lot','4f15d2ed',before_prisme(),PRISME),
+                               ('Lot Flux','5f578e69',before_flux(),FLUX),
                                ('Lot Onde','e21c711c',before_onde(),ONDE),
                                ('Lot Delta','18fea19f',before_delta(),DELTA),
                                ('Lot Arc','2794e5f0',before_arc(),ARC),
@@ -870,7 +906,7 @@ def build(cache):
           cols+['Images avant','Images après','Ajouts hors repos','Directions','Corps avant','Corps après',
                 'États sur 6','Commandes sur 10','Jeux de poses','Séquences du corps sur 10']+list(EVENTS.values())+
                 ['Fichier de repos','SHA-256 du repos','Planche des gestes','SHA-256 de la planche']+
-                (['Lot' if scope==ELAN else 'Périmètre' if scope in (CAP,RIVE,ARC,DELTA,ONDE,FLUX) else 'Apport','Gestes des pièces'] if scope in (SOMMET,*WITH_RECTANGLES) else [])+
+                (['Lot' if scope==ELAN else 'Périmètre' if scope in (CAP,RIVE,ARC,DELTA,ONDE,FLUX,PRISME) else 'Apport','Gestes des pièces'] if scope in (SOMMET,*WITH_RECTANGLES) else [])+
                 (['Rectangles de repos D puis G'] if scope in WITH_RECTANGLES else [])+tail,
           widths+[15,15,17,27,16,16,15,16,15,23]+[21]*len(EVENTS)+[62,75,62,75]+
           ([30,18] if scope in (SOMMET,*WITH_RECTANGLES) else [])+([34] if scope in WITH_RECTANGLES else [])+end,
@@ -880,7 +916,7 @@ def build(cache):
     table('Commandes','Dans une ligne, la même lettre indique les mêmes dessins hors repos. Le nombre donne les images distinctes par côté. R indique uniquement le repos et P un assemblage de pièces.',
           cols+['Jeux de poses','Hors repos','Repos seul']+list(MOVES.values())+tail,
           widths+[16]*3+[19]*10+end,actions)
-    for name,scope in [('Phases',FLUX),('Phases Onde',ONDE),('Phases Delta',DELTA),('Phases Arc',ARC),('Phases Rive',RIVE),('Phases Cap',CAP),('Phases Élan',ELAN)]:
+    for name,scope in [('Phases',PRISME),('Phases Flux',FLUX),('Phases Onde',ONDE),('Phases Delta',DELTA),('Phases Arc',ARC),('Phases Rive',RIVE),('Phases Cap',CAP),('Phases Élan',ELAN)]:
         table(name,'Les dix commandes de chaque tenue. Chaque nombre après une pose indique sa durée en images de simulation. Les trois temps et les durées sont identiques dans les deux sens.',
               cols+['Commande','Préparation','Phase active','Reprise','Dessins hors repos','Repos utilisé','Durée en images','ID de commande']+tail,
               widths+[22,42,42,42,16,15,16,24]+end,
@@ -1027,10 +1063,11 @@ def make_book(tables,stats,count,coverage):
     guide=[
         ('Périmètre',f'Le 15 décembre 2026, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
         ('Catalogue P50','Les deux adaptations de Paz ont gagné des gestes. X Raiden VR conserve un seul dessin de repos. Les 2 987 demandes sont reliées, dont 2 986 dans Versus et le corps R-00 dans Arsenal.'),
-        ('Éclat','Gray Fox et Raiden Prototype gagnent six dessins dédiés sur chacune de douze tenues. Sept commandes sur dix utilisent désormais trois dessins. Les gestes du match et le taux de couverture restent inchangés.'),
-        ('Dernier lot',f'Depuis 5f578e69, {len(changes)} créations du catalogue P50 ont gagné six états avec Flux, soit {additions} dessins hors repos. Dernier lot et Lot Onde conservent leurs chiffres initiaux. Les phases décrivent le jeu actuel.'),
+        ('Phases','Dans Prisme, les 600 commandes de base et les 600 spéciales utilisent trois poses distinctes hors repos. Chaque commande conserve sa pose active et les durées de préparation, de phase active et de reprise.'),
+        ('Éclat','Gray Fox et Raiden Prototype ont gagné six dessins dédiés sur chacune de douze tenues. Sept commandes sur dix utilisent trois dessins. Les gestes du match et le taux de couverture restent inchangés.'),
+        ('Dernier lot',f'Depuis 4f15d2ed, {len(changes)} tenues ont gagné six états avec Prisme, soit {additions} dessins hors repos. Les 119 créations sont dans le catalogue P50. La forme humaine MSF de Seth est hors catalogue.'),
         ('Raiden · Épilogue','La tenue de MGS4 conserve le repos alité du menu et les six poses de la planche 214. Son dessin de repos debout, réservé au combat, est exclu du décompte des images du catalogue.'),
-        ('Profils complets',f'Quatre profils de plus atteignent 100 % de couverture. Les 85 profils réunissent {len(tables["Profils complets"][3])} apparences, dont quatre avec des consignes de pièces seules pour les dix gestes.'),
+        ('Profils complets',f'Vingt profils de plus atteignent 100 % de couverture. Les 105 profils réunissent {len(tables["Profils complets"][3])} apparences, dont quatre avec des consignes de pièces seules pour les dix gestes.'),
         ('Poses complétées',f'Le lot Sommet avait complété les pistes de sept apparences déjà animées en récupérant {restored} dessins dans les planches existantes. Le dernier lot les conserve.'),
         ('Utilitaires','Cinq tenues d’origine et quatre variantes de Raiden reprenaient le repos pour la dixième commande. Les deux directions mobilisent maintenant une case différente, déjà comptabilisée parmi les dessins accessibles.'),
         ('Évolution',f'Par rapport à la révision 531993f6, {gained} apparences supplémentaires disposent de gestes du corps. Le tableau Évolution permet de distinguer les dessins ajoutés des poses déjà disponibles.'),
@@ -1200,7 +1237,7 @@ def check(binary,tables,stats,coverage):
             assert tuple(row[4:16:2])==before[key]
         assert row[5:16:2]==[after[key][i] for i in (3,5,7,8,11,12)]
         assert (row[16]==0 if key not in expected else 0<=row[16]<=10)
-    reference=before_flux()
+    reference=before_prisme()
     assert reference.keys()==after.keys()
     assert {key for key,row in report.items() if row[3]=='Nouvelle option'}==bilan.ADDITIONS
     for key in bilan.ADDITIONS-ELAN:
@@ -1208,16 +1245,19 @@ def check(binary,tables,stats,coverage):
     assert bilan.ADDITIONS & ELAN=={key for key in bilan.ADDITIONS if key[0]=='archive__paz'}
     def changes_since(base):
         return {k for k in base if tuple(after[k][i] for i in (3,5,7,8,11,12))!=base[k]}
-    assert changes_since(before_eclat())==eclat.KEYS
+    assert changes_since(before_eclat())==eclat.KEYS|PRISME
     changed=changes_since(reference)
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
-    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==FLUX
-    assert changed==FLUX|eclat.KEYS
+    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==PRISME
+    assert changed==PRISME
     catalogue={tuple(r[-2:]) for r in tables['Catalogue P50'][3]}
     assert CAP-catalogue==CAP_EXTRAS
     assert RIVE|ARC|DELTA<=catalogue
     assert ONDE-catalogue==ONDE_EXTRAS
     assert FLUX<=catalogue
+    assert PRISME-catalogue==PRISME_EXTRAS
+    flux_batch={tuple(r[-2:]):r for r in tables['Lot Flux'][3]}
+    assert flux_batch.keys()==FLUX
     onde_batch={tuple(r[-2:]):r for r in tables['Lot Onde'][3]}
     assert onde_batch.keys()==ONDE
     delta_batch={tuple(r[-2:]):r for r in tables['Lot Delta'][3]}
@@ -1243,9 +1283,8 @@ def check(binary,tables,stats,coverage):
         old=reference[key]
         current=after[key]
         assert row[:3]==current[:3]
-        extra=6 if key in eclat.KEYS else 0
-        assert row[3:12]==[old[1],current[5]-extra,current[7]-extra-old[2],current[4],old[4],current[11],
-                           current[8],current[9],7 if extra else current[10]]
+        assert row[3:12]==[old[1],current[5],current[7]-old[2],current[4],old[4],current[11],
+                           current[8],current[9],current[10]]
         assert row[12]==report[key][16]==len(EVENTS)
         assert row[27:29]==['P50' if key in catalogue else 'Hors P50',NO] and key in sequence
         assert row[25].splitlines()==cimes.paths(key)
@@ -1259,15 +1298,17 @@ def check(binary,tables,stats,coverage):
             sides=[int(s.rsplit(' · ',1)[1]) if s!=EM else 0 for s in event.split(' / ')]
             counts.append(pair(sides))
         assert row[13:23]==counts
+        if key[0]=='roster50__doktor_mgr':
+            assert sequence[key][5]=='Garde → Accroupi · 2',sequence[key][5]
         assert old[0]==BASE and current[6]==old[1],key
         assert current[4]==(MIRROR_ACTIONS if key in cimes.PAIRED else MIRROR_D),key
-        assert current[7:10]==[6+extra,6,10],key
+        assert current[7:10]==[6,6,10],key
     groups={tuple(r[-2:]):r for r in tables['Commandes'][3]}
     for sheet,scope,counters,brief,special_ticks,total_ticks in [
         ('Phases Élan',ELAN,28,93,15501,27367),('Phases Cap',CAP,12,87,10107,17232),
         ('Phases Rive',RIVE,5,80,8410,14885),('Phases Arc',ARC,5,85,7905,14380),
         ('Phases Delta',DELTA,10,185,22285,39455),('Phases Onde',ONDE,13,214,29179,51737),
-        ('Phases',FLUX,5,35,5210,9515)
+        ('Phases Flux',FLUX,5,35,5210,9515),('Phases',PRISME,6,234,32868,58452)
     ]:
         phases_table=tables[sheet][3]
         seen={(tuple(r[-2:]),r[10]) for r in phases_table}
@@ -1286,15 +1327,34 @@ def check(binary,tables,stats,coverage):
         for r in parries:
             prefix='Parade dédiée · ' if tuple(r[-2:]) in eclat.KEYS else 'Garde · '
             assert r[5].startswith(prefix) and 'Attaque' not in r[6]
+        if scope==PRISME:
+            basics=[r for r in phases_table if r[10] not in SPECIALS]
+            assert len(basics)==600 and all(r[7:9]==[3,NO] for r in basics)
+            assert sum(r[5].endswith(' · 1') for r in basics)==120
+            assert sum(r[9] for r in basics)==25584
+            patterns=defaultdict(dict)
+            for row in phases_table:
+                ordered=[segment.rsplit(' · ',1) for segment in row[4:7]]
+                assert len({name for name,_ in ordered})==3 and row[8]==NO
+                track,*ticks=PRISME_COMMANDS[row[-2],row[10]]
+                assert ordered[1][0]==POSES[track] and [int(n) for _,n in ordered]==ticks
+                patterns[tuple(row[-2:])][row[10]]=tuple(name for name,_ in ordered)
+            per_profile={}
+            for key,pattern in patterns.items():
+                # Ignore durations when checking for differences between profiles.
+                ordered=tuple(pattern[cmd] for cmd in MOVES)
+                assert per_profile.setdefault(key[0],ordered)==ordered,key
+                assert len(set(map(frozenset,ordered)))==groups[key][3]==4
+            assert len(set(per_profile.values()))==len(cimes.PRISME_PROFILES)==20
         assert len(specials)==5*len(scope) and all(r[7:9]==[3,NO] for r in specials)
         assert sum(r[5].endswith(' · 1') for r in specials)==brief
         assert sum(r[9] for r in specials)==special_ticks and sum(r[9] for r in phases_table)==total_ticks
-    assert stats[-1][6]==1187+len(batch)
+    assert stats[-1][6]==1207+len(batch)
     completed.verify(tables,relief())
     cimes.verify(tables)
-    assert stats[-1][-1]-30143==sum(r[6] for r in tables['Éclat'][3])==72
-    assert sum(r[5] for r in batch.values())==120
-    for lot,expected_files in [(previous_batch,62),(cap_batch,33),(rive_batch,30),(arc_batch,30),(delta_batch,80),(onde_batch,106),(batch,20)]:
+    assert sum(r[6] for r in tables['Éclat'][3])==72
+    assert stats[-1][-1]-30215==sum(r[5] for r in batch.values())==720
+    for lot,expected_files in [(previous_batch,62),(cap_batch,33),(rive_batch,30),(arc_batch,30),(delta_batch,80),(onde_batch,106),(flux_batch,20),(batch,120)]:
         digests=[sha for row in lot.values() for sha in row[26].splitlines()]
         assert len(set(digests))==len(digests)==expected_files
     assert sum(previous_batch[k][5] for k in ELAN-set(cimes.RISING))==288
@@ -1302,7 +1362,7 @@ def check(binary,tables,stats,coverage):
     pieces=tables['Pièces'][3]
     assert {tuple(row[-2:]) for row in pieces if row[4]==YES}=={tuple(row[-2:]) for row in pieces}
     assert {tuple(row[-2:]) for row in pieces if row[3]==YES}=={('core__cunningham','original')}
-    assert tables['Avancement'][3][0][2:6]==[1213,len(batch),1213+len(batch),len(after)]
+    assert tables['Avancement'][3][0][2:6]==[1233,len(batch),1233+len(batch),len(after)]
     assert tables['Avancement'][3][0][8:10]==[stats[-1][6],0]
     assert tables['Avancement'][3][0][14]==stats[-1][6]
     assert len(pieces)==sum(row[3] in (PARTS,MIXED) for row in tables['Tenues'][3])
@@ -1330,12 +1390,13 @@ def main():
     print(stats,count,'PNG',len(data),'octets',flush=True)
     phases_table=tables['Phases'][3]
     print(len(phases_table),'commandes mesurées pendant',sum(r[9] for r in phases_table),'images par sens,',
-          sum(r[10] in SPECIALS for r in phases_table),'spéciales à trois poses')
+          sum(r[10] in SPECIALS for r in phases_table),'spéciales et',
+          sum(r[10] not in SPECIALS for r in phases_table),'commandes de base à trois poses')
     print(len(tables['Évolution'][3]),'comparaisons du corps,',
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
-    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 5f578e69,',
-          len(tables['Profils complets'][3]),'apparences des quatre-vingt-cinq incarnations intégralement couvertes,',
-          stats[-1][-1]-30023,'dessins hors repos supplémentaires dont',stats[-1][-1]-30143,'dédiés dans Éclat')
+    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 4f15d2ed,',
+          len(tables['Profils complets'][3]),'apparences des cent cinq incarnations intégralement couvertes,',
+          stats[-1][-1]-30215,'dessins hors repos supplémentaires dans Prisme')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:
