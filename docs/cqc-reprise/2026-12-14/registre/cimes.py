@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta and Onde."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde and Flux."""
 from collections import defaultdict
 import csv
 import json
@@ -43,7 +43,12 @@ ONDE_PROFILES={
     'core__raging_raven':(3,9),'core__screaming_mantis':(3,9),'core__snake_gb':(3,9),
     'core__fear':(3,9),'core__cunningham':(3,10),'core__fox':(3,10),'roster50__sunny_mgs4':(3,10),
     'core__venom':(10,34)}
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_DELTA.items()} | ONDE_PROFILES
+THROUGH_ONDE=THROUGH_DELTA | ONDE_PROFILES
+FLUX_PROFILES=dict.fromkeys(('core__bloody_brad','completion__dwarf_gekko_mgs4',
+                             'completion__mk2_mgs4','archive__raiden_rising_proto'),(2,7))
+FLUX_RIGS={(uid,skin) for uid in ('completion__dwarf_gekko_mgs4','completion__mk2_mgs4')
+           for skin in ('original','retro-msx')}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ONDE.items()} | FLUX_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -74,8 +79,9 @@ RIVE_RESTS=reference('repos-9dd7e9b8.csv','6ed7af11c064d0235df0b6e2ad66a78c38b9b
 ARC_RESTS=reference('repos-2794e5f0.csv','bc5f1c57cf8c488d37085ee781529a04d4943e385aa5f85588a73ea11ff6eed3',ARC_PROFILES,32)
 DELTA_RESTS=reference('repos-18fea19f.csv','407423c361b5f2a799a4b7777394228a5f49c68cf1b2b7a76a03f23ccb57da41',DELTA_PROFILES,85)
 ONDE_RESTS=reference('repos-e21c711c.csv','cbc1bdccadc3fdc0295941140213550da9b89ab6156a267d81709968a561085c',ONDE_PROFILES,138)
+FLUX_RESTS=reference('repos-5f578e69.csv','4ab67211d06ac3684fa7d81905df83b5967491de0667ff5002876c49055ba421',FLUX_PROFILES,20)
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
-        'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS}
+        'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -89,7 +95,8 @@ RIVE=set(RIVE_RESTS)
 ARC=set(ARC_RESTS)
 DELTA=set(DELTA_RESTS)
 ONDE=set(ONDE_RESTS)
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE
+FLUX=set(FLUX_RESTS)
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX
 # Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -105,7 +112,7 @@ RISING=tuple(('core__raiden',key) for key in (
 ))+(('core__sam','official--dlc-original-right-arm'),)
 assert set(RISING)<=ELAN and len(PAIRED.intersection(RISING))==4
 ORDER=([k for k in IDLES if k not in PHASED]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]
-       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS))
+       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS)+list(FLUX_RESTS))
 PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(ORDER,31)}
 assert len(ORDER)==len(PAGES)==len(IDLES)
 
@@ -163,23 +170,31 @@ def evidence(key,dirs,frames,manifest,durations,resources):
         '\n'.join(' · '.join(map(str,r[2])) for r in IDLES[key])]
 
 
-def add(table,options,events):
+def add(table,options,events,assemblies):
+    parts={tuple(r[-2:]):r for r in assemblies}
     groups=defaultdict(list)
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_DELTA.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ONDE.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['body'] and o['coverage']==6 and o['used']==10
-            assert o['was']==(o['key'] not in ONDE)
-            counts=[min(o['counts'][e]) for e in events]
+            assert o['was']==(o['key'] not in FLUX)
+            if o['key'] in FLUX_RIGS:
+                assert not o['body'] and o['articulated'] and not o['total']
+                assert parts[o['key']][3:6]==['Non','Oui',len(events)]
+                summary=['—','—','—','Pièces']
+                counts=parts[o['key']][6:6+len(events)]
+            else:
+                assert o['body'] and o['coverage']==6 and o['used']==10
+                summary=[o['total'],o['coverage'],o['used'],o['groups']]
+                counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
-                         o['total'],o['coverage'],o['used'],o['groups'],*counts,o['uid'],o['id']])
-    table('Profils complets','Évolution compare avec e21c711c. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
+                         *summary,*counts,o['uid'],o['id']])
+    table('Profils complets','Depuis 5f578e69. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -190,15 +205,21 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==821
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==849
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ONDE
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==FLUX
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():
         assert complete[uid][2:8]==[old,total-old,total,total,1.0,0]
+    pieces={tuple(r[-2:]):r for r in tables['Pièces'][3]}
+    assert {k for k,r in family.items() if r[8]=='Pièces'}==FLUX_RIGS
     for k,r in family.items():
         entry=all_rows[k]
+        if k in FLUX_RIGS:
+            assert entry[3]=='Pièces' and k not in rituals and r[5:8]==['—']*3
+            assert pieces[k][3:6]==['Non','Oui',10] and r[9:19]==pieces[k][6:16]
+            continue
         assert r[5:9]==[entry[i] for i in (5,8,9,10)]
         for text,count in zip(rituals[k][4:14],r[9:19],strict=True):
             assert count==min(int(part.rsplit(' · ',1)[1]) for part in text.split(' / '))>=2

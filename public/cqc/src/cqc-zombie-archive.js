@@ -632,6 +632,26 @@
     ['core__venom:official--tuxedo',{index:479,paired:false}],
     ['core__venom:metalgear',{index:480,paired:true}],
     ['core__venom:wetwork',{index:481,paired:true}],
+    ['core__bloody_brad:oc-survive-archive',{index:482,paired:false}],
+    ['core__bloody_brad:oc-furry-archive',{index:483,paired:false}],
+    ['core__bloody_brad:oc-metalgear-archive',{index:484,paired:false}],
+    ['core__bloody_brad:oc-retro-archive',{index:485,paired:false}],
+    ['core__bloody_brad:zombie-archive',{index:486,paired:false}],
+    ['completion__dwarf_gekko_mgs4:oc-survive-archive',{index:487,paired:false}],
+    ['completion__dwarf_gekko_mgs4:oc-furry-archive',{index:488,paired:false}],
+    ['completion__dwarf_gekko_mgs4:oc-metalgear-archive',{index:489,paired:false}],
+    ['completion__dwarf_gekko_mgs4:oc-tuxedo-archive',{index:490,paired:false}],
+    ['completion__dwarf_gekko_mgs4:zombie-archive',{index:491,paired:false}],
+    ['completion__mk2_mgs4:oc-survive-archive',{index:492,paired:false}],
+    ['completion__mk2_mgs4:oc-furry-archive',{index:493,paired:false}],
+    ['completion__mk2_mgs4:oc-metalgear-archive',{index:494,paired:false}],
+    ['completion__mk2_mgs4:oc-tuxedo-archive',{index:495,paired:false}],
+    ['completion__mk2_mgs4:zombie-archive',{index:496,paired:false}],
+    ['archive__raiden_rising_proto:oc-survive-archive',{index:497,paired:false}],
+    ['archive__raiden_rising_proto:oc-furry-archive',{index:498,paired:false}],
+    ['archive__raiden_rising_proto:oc-metalgear-archive',{index:499,paired:false}],
+    ['archive__raiden_rising_proto:oc-tuxedo-archive',{index:500,paired:false}],
+    ['archive__raiden_rising_proto:zombie-archive',{index:501,paired:false}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -727,6 +747,14 @@
     return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
   }
   const versusBeats={
+    // Brad braces before contact. His low stomp ends in a planted stance.
+    core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
+    // The rolling chassis coils first on approach, then brakes low in reverse.
+    completion__dwarf_gekko_mgs4:beats(['walk','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['crouch','walk']),
+    // The Mk. II folds its mast while hidden and raises it to scan.
+    completion__mk2_mgs4:beats(['guard','walk'],['walk','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch']),
+    // The prototype steps through a cut, loads low for the rise, then pulls back after deflection.
+    archive__raiden_rising_proto:beats(['walk','guard'],['crouch','walk'],['walk','guard'],['crouch','walk'],['guard','crouch']),
     // Venom hits on Back, unlike Fox's counter. Brace after contact and step in on Forward.
     core__venom:beats(['guard','crouch'],['crouch','guard'],['walk','guard'],['crouch','walk'],['walk','crouch']),
     // Prepare a card from a step, settle low, then recover into a new hand.
@@ -834,7 +862,8 @@
       outfit.index<236 ? root.CQC_CAP_ACTIONS :
       outfit.index<266 ? root.CQC_RIVE_ACTIONS :
       outfit.index<296 ? root.CQC_ARC_ACTIONS :
-      outfit.index<376 ? root.CQC_DELTA_ACTIONS : root.CQC_ONDE_ACTIONS;
+      outfit.index<376 ? root.CQC_DELTA_ACTIONS :
+      outfit.index<482 ? root.CQC_ONDE_ACTIONS : root.CQC_FLUX_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -869,6 +898,10 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
+      completion__dwarf_gekko_mgs4:{specialDown:'guard'},
+      completion__mk2_mgs4:{specialDown:'guard',specialForward:'crouch'},
+      archive__raiden_rising_proto:{specialDown:'attack',specialForward:'crouch',specialBack:'guard'},
       core__venom:{specialDown:'attack',specialForward:'attack',specialBack:'attack'},
       core__amanda_pw:{specialForward:'attack'},
       roster50__mei_mgs1:{specialDown:'guard'},
@@ -974,7 +1007,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=481) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=501) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.
@@ -1036,18 +1069,24 @@
     Object.assign(sprite.actionMap,overrides[row.uid]);
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
   }
+  // These two actors have an articulated original and no base sprite.
+  // Never apply the adult human default when swapping to their drawn costumes.
+  const compactRigs=new Map([['completion__dwarf_gekko_mgs4',133],['completion__mk2_mgs4',155]]);
   function build(row, choice = id) {
     const {uid} = row;
     const base = root.CQC_COMBAT_SPRITES?.getEntry(uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid];
     const record = root.CQC_PASS19_COSTUME_REQUEST_DATA?.entries?.[uid];
     const frame = frameFor(row), left = row.left && frameFor(row.left);
+    const rigHeight=compactRigs.has(uid)
+      ? root.CQC_PASS19_WORLD_SCALE?.height?.(uid)?.originalPixels || compactRigs.get(uid)
+      : null;
     const height = f => f.previewStatureBounds ? f.previewStatureBounds.bottom - f.previewStatureBounds.top : f.rect[3];
     const idle = f => ({idle: {fps: 0, loop: true, frames: [f]}});
     let sprite = {
       uid, name: base?.name || record?.name || row.name || uid,
       game: base?.game || record?.game || row.game || '',
       incarnation: base?.incarnation || row.incarnation || record?.game || uid,
-      coverage: 'static-pose', displayHeight: base?.displayHeight || row.displayHeight || 230,
+      coverage: 'static-pose', displayHeight: rigHeight || base?.displayHeight || row.displayHeight || 230,
       baseFrameHeight: height(frame) / (row.scale || 1), facing: row.facing === -1 ? -1 : 1, mirror: !left, fallbackMissingActions: false, renderStyle: 'painted',
       actionMap: {}, actions: idle(frame),
       review: {status: 'archive', limits: [left ? 'Pose statique dans les deux sens.' : row.facing === -1 ? 'Pose statique à gauche et reflet à droite.' : 'Pose statique à droite et reflet à gauche.']}

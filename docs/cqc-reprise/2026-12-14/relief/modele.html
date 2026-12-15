@@ -72,7 +72,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <h1>État du jeu</h1>
 <p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
 <div class="cards" id="cards"></div>
-<details id="completed" name="raccourcis"><summary>Profils couverts par six poses<span id="complete"></span></summary>
+<details id="completed" name="raccourcis"><summary>Profils dont toutes les tenues ont des gestes<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
 </details>
 <details name="raccourcis" id="priority" hidden>
@@ -104,8 +104,8 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <div class="pages" id="pager"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div>
 </section>
 <footer>
-<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Ces six états par tenue ne constituent pas une animation complète. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
-<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Nouvelles séquences » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Les 322 tenues à la demande ont été rechargées en six groupes. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
+<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Les six états du corps ne constituent pas une animation complète. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
+<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Nouvelles séquences » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Pour les pièces seules, le détail indique la durée des consignes. Les 322 tenues à la demande ont été rechargées en six groupes. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
 </footer>
 </main>
 <script>
@@ -130,11 +130,17 @@ function meter(now,total,gain){
 $('baseline').textContent=data.reference;
 $('release').textContent=data.lot.nom;
 $('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' incarnations';
-$('scope').textContent='Parmi les '+num(data.lot.parOrigine.OC)+' créations et les '+num(data.lot.parOrigine.OF)+
- ' tenues officielles ou adaptées, '+num(data.lot.demandesP50)+' figurent dans le catalogue P50 et '+
- num(data.lot.horsP50)+' sont hors catalogue.';
+const {parOrigine,horsP50,demandesP50}=data.lot;
+const sourcesMixtes=!!(parOrigine.OC && parOrigine.OF || horsP50 && demandesP50);
+$('scope').textContent=sourcesMixtes?
+ num(parOrigine.OC||0)+' créations et '+num(parOrigine.OF||0)+' tenues officielles ou adaptées. '+
+ num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.':
+ num(data.lot.tenues)+(parOrigine.OC?' créations du projet':' tenues officielles ou adaptées')+
+ (demandesP50?' du catalogue P50.':' hors catalogue P50.');
+const {corps,piecesSeules}=data.tenuesProfilsComplets;
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
- ' incarnations ont les six poses, les dix commandes et les dix séquences du match.';
+ ' incarnations couvrent les dix séquences du match. '+num(corps)+' ont les six poses et les dix commandes. '+
+ num(piecesSeules)+' reposent sur des pièces articulées seules.';
 $('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
 const {demandes,versus,arsenal,sansPose,adaptations2c1d2022,gestesVersus,gainsGestes}=data.p50;
 const linked=demandes-sansPose;
@@ -180,11 +186,14 @@ const ai=uid=>cpu.has(uid)?'Dédiée':'Commune';
 const gains=n=>n?el('em','+'+n):'—';
 function gestureDetails(row,groupCount){
  const details=el('details');
- const toggle=el('summary',num(groupCount)+(groupCount===1?' groupe':' groupes'));
+ const rig=groupCount==='Pièces';
+ const toggle=el('summary',rig?'Pièces articulées':num(groupCount)+(groupCount===1?' groupe':' groupes'));
  toggle.setAttribute('aria-label','Détail des gestes de '+row[0]+' · '+row[2]);
  const list=el('dl');
- data.gestes.forEach((name,i)=>list.append(el('dt',name),el('dd',num(row[8][i]))));
- details.append(toggle,el('small','Dessins distincts par geste, repos inclus. Minimum des deux sens.'),list);
+ data.gestes.forEach((name,i)=>list.append(el('dt',name),el('dd',rig?row[8][i]:num(row[8][i]))));
+ details.append(toggle,el('small',rig?
+  'Images avec consigne sur la durée du geste. Une consigne ne garantit pas de mouvement visible.':
+  'Dessins distincts par geste, repos inclus. Minimum des deux sens.'),list);
  return details;
 }
 function newGestures(row){
@@ -251,7 +260,7 @@ function switchTo(index,profile=null){
  if(tab===5)selectOptions('group',['Toutes les demandes','Adaptations de 2c1d2022','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul','Gains de la passe']);
  if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
  $('family').hidden=tab!==2&&tab!==3;
- $('source').hidden=tab!==3;
+ $('source').hidden=tab!==3||!sourcesMixtes;
  $('source').selectedIndex=0;
  $('family').setAttribute('aria-label','Famille de tenue');
  $('group').setAttribute('aria-label',tab===3?'Personnage du lot':'Groupe');
@@ -295,7 +304,7 @@ function render(){
    if(tab===1)values=[titled(r[0],r[1]),num(r[2]),gains(r[4]),num(r[3]),rate(r[2],r[3],r[4]),remaining(r),ai(r[5])];
    if(tab===2)values=[titled(r[0],r[1]),r[2],r[3],r[5],r[4]];
    if(tab===3)values=[titled(r[0],r[1]),r[2],titled(r[11],r[6]+' · '+r[5]),gains(r[3]),ai(r[4]),newGestures(r)];
-   if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],r[4]==='Nouveaux gestes'?el('em',r[4]):r[4],num(r[5]),gestureDetails(r,r[6])];
+   if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],r[4]==='Nouveaux gestes'?el('em',r[4]):r[4],r[6]==='Pièces'?'—':num(r[5]),gestureDetails(r,r[6])];
    if(tab===5)values=[titled(r[0],r[5]),r[1],r[3]==='Non résolu'?el('em',r[6]):r[6],r[2]+' · '+r[4],r[13]?el('em','Nouveaux'):r[8]];
    const tr=el('tr');
    values.forEach((value,i)=>{

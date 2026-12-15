@@ -136,3 +136,25 @@ body.story55 #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:6px;left:auto
   #fightScreen #teamHudP74 .cqc-team-copy { grid-column:1/-1 }
   #fightScreen #teamHudP74 button { min-height:36px;padding:2px }
 }
+
+/* Manual, frame-accurate comparison. The striped tail represents rest. */
+#pause43 .is-comparing>:not(.pass17-pause-actions),
+#pause43 .is-comparing .pass17-pause-actions>button:not(#resume43,#comparePass17),
+#pause43 #comparePass17[hidden],#pause43 .pass17-compare [hidden]{display:none!important}
+#pause43 #comparePass17{color:#ffe5a6;border-color:#c5aa70}
+#pause43 .pass17-compare:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);padding:13px;gap:8px;background:#0c2019;border:1px solid #73866c;color:#d3e2cd;text-align:left;font:600 12px/1.4 ui-monospace,monospace}
+#pause43 .pass17-compare select{display:block;width:100%;height:42px;margin-top:4px;min-width:0;padding:4px 6px;font:inherit;background:#071510;color:#faf1ce;border:1px solid #859e82}
+.pass17-compare strong,.pass17-compare output{text-align:center;color:#f7d084}
+.pass17-compare strong{padding-top:4px;font-size:13px}
+.pass17-pair,.pass17-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#pause43 .pass17-pair canvas{display:block;position:static;width:100%;height:auto;background:linear-gradient(#20372e,#314338 93%,#708b71 93.3%,#10221b 94%)}
+.pass17-track{display:flex;justify-content:space-between}
+.pass17-compare .pass17-ticks{height:12px;position:relative;gap:0;background:repeating-linear-gradient(135deg,#16271f 0 4px,#35453c 4px 6px)}
+.pass17-compare .pass17-ticks span{min-width:0}
+.pass17-compare .pass17-ticks::after{content:"";position:absolute;inset:0 auto 0 var(--cursor);width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #0009}
+#pause43 .pass17-compare input{width:100%;margin:0;height:36px;min-width:0;accent-color:#f7d084;cursor:ew-resize}
+#pause43 .pass17-jumps button{min-width:0;padding:5px;min-height:44px;border:1px solid #859e82;background:#142f24;color:#ffe4a3;font:inherit;white-space:normal}
+#pause43 .pass17-jumps button:hover{background:#284333}
+#pause43 .pass17-compare :is(input,select):focus-visible{outline:2px solid #fff0b2;outline-offset:2px}
+.pass17-compare small{font:400 11px/1.5 ui-monospace,monospace;color:#b8cbb9}
+@media(max-height:745px){.pass17-pause-center.is-comparing{position:static}}

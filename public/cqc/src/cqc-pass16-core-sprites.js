@@ -281,6 +281,9 @@
     'furry','official--palette-rouge-bleu','metalgear',
     'official--visiere-ouverte'
   ],{deflect:'guard',ninjaRush:'attack'});
+  bindOutfits('core__bloody_brad',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive'
+  ],{lg_bloody_brad_D:'attack',lg_bloody_brad_Down:'attack',lg_bloody_brad_Back:'guard'});
   bindOutfits('core__venom',[
     'battle-dress','official--blast-arm','leather-jacket',
     'official--chicken-hat','parasite-suit','survive',

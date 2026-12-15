@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Flux · 20 tenues et comparaison de deux techniques](flux/README.md) · [Bilan des animations](flux/Progression.html)
+
 [Onde · 106 tenues et le rythme des 3 820 commandes](onde/README.md) · [Bilan des animations](onde/Progression.html)
 
 [Delta · Les trois temps des techniques et 80 tenues animées](delta/README.md) · [Bilan précédent](delta/Progression.html)

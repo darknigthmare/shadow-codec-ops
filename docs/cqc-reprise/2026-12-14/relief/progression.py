@@ -49,13 +49,13 @@ assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
 assert all(r[12] == 10 and len(r[25].splitlines())*6 == r[5] for r in new)
-assert Counter((r[27],r[5]) for r in new) == {('P50',6):97,('Hors P50',6):9}
+assert Counter((r[27],r[5]) for r in new) == {('P50',6):20}
 assert Counter(r[-2] for r in new) == Counter({p[-1]:p[3] for p in profiles if p[3]})
 gained = {r[-2:] for r in new}
 assert gained == {r[-2:] for r in complete if r[4]=='Nouveaux gestes'}
 linked_new = [r for r in catalogue if r[-2:] in gained]
-assert len(new)==106 and len(linked_new)==97 and all(r[8]=='Oui' for r in linked_new)
-assert moving-len(linked_new)==698
+assert len(new)==len(linked_new)==20 and all(r[8]=='Oui' for r in linked_new)
+assert moving-len(linked_new)==795
 assert Counter(r[-2:] for r in commands)==Counter({key:10 for key in gained})
 specials = [r for r in commands if r[10].startswith('special') or r[10]=='super']
 assert Counter(r[-2:] for r in specials)==Counter({key:5 for key in gained})
@@ -63,20 +63,25 @@ assert all(r[7:9]==(3,'Non') for r in specials)
 phase_details = {key:[r[3:7] for r in specials if r[-2:]==key] for key in gained}
 full = {p[-1]:p[5] for p in profiles if not p[7]}
 assert Counter(r[-2] for r in complete) == Counter(full)
-assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete)
+rigs={r[-2:]:r for r in complete if r[8]=='Pièces'}
+parts={r[-2:]:r for r in records('Pièces')}
+assert len(complete)==849 and len(full)==85 and len(rigs)==4
+assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete if r[-2:] not in rigs)
+for key,row in rigs.items():
+    assert row[5:8]==('—',)*3 and parts[key][3:6]==('Non','Oui',10)
+    assert row[9:19]==parts[key][6:16] and key not in gained
 cue_names = next(book['Profils complets'].iter_rows(min_row=3,max_row=3,values_only=True))[9:19]
 assert len(cue_names)==len(set(cue_names))==10
 counts = {r[-2:]:r[9:19] for r in complete}
 families_new={r[-2:]:r[3] for r in complete if r[-2:] in gained}
-assert Counter(families_new.values())=={'Dité':15,'Furry':14,'Zombie':13,'Metal Gear':15,
-    'Châssis cybernétique':12,'Rétro':4,'Tenue de soirée':2,'Officielle ou adaptée':31}
+assert Counter(families_new.values())=={'Dité':4,'Furry':4,'Zombie':4,'Metal Gear':4,'Tenue de soirée':3,'Rétro':1}
 # The wardrobe includes creations and adaptations not listed among the P50 requests.
 origin={key:('OF' if family=='Officielle ou adaptée' else 'OC') for key,family in families_new.items()}
 extras={r[-2:] for r in new if r[27]=='Hors P50'}
-assert len(extras)==9 and gained-extras=={r[-2:] for r in linked_new}
-assert Counter(origin.values())=={'OC':75,'OF':31}
+assert not extras and gained-extras=={r[-2:] for r in linked_new}
+assert Counter(origin.values())=={'OC':20}
 assert all(origin[r[-2:]]==r[2] for r in linked_new)
-assert Counter(r[2] for r in linked_new)=={'OC':71,'OF':26}
+assert Counter(r[2] for r in linked_new)=={'OC':20}
 for r in new:
     minimum = tuple(min(map(int,str(v).split(' / '))) for v in r[13:23])
     assert minimum == counts[r[-2:]]
@@ -86,32 +91,34 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 incomplete=[p for p in profiles if p[7]]
 best=incomplete[0]
 priorities=[p for p in incomplete if p[4]*best[5]==best[4]*p[5]]
-assert len(priorities)==4 and all(p[4:6]==(2,7) for p in priorities)
+assert len(priorities)==47 and all(p[4:6]==(2,8) for p in priorities)
 priority_uids={p[-1] for p in priorities}
 priority_rows=[r for r in pending if r[-2] in priority_uids]
-assert len(priority_rows)==20 and Counter(r[3] for r in priority_rows)=={'OC':20}
+assert len(priority_rows)==282 and Counter(r[3] for r in priority_rows)=={'OC':281,'OF':1}
 families=Counter(r[4] for r in priority_rows)
-assert families=={'Dité':4,'Furry':4,'Zombie':4,'Metal Gear':4,'Tenue de soirée':3,'Rétro':1}
+assert families=={'Dité':46,'Furry':47,'Zombie':47,'Metal Gear':47,'Tenue de soirée':27,'Rétro':22,
+                  'Châssis cybernétique':45,'Officielle ou adaptée':1}
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from e21c711c, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 5f578e69, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'e21c711c','date':'2026-12-15','axes':stats,
+data = {'reference':'5f578e69','date':'2026-12-15','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'p50':{'reference':'e21c711c','demandes':asked,'versus':versus,'arsenal':arsenal,
+        'p50':{'reference':'5f578e69','demandes':asked,'versus':versus,'arsenal':arsenal,
                'sansPose':unresolved,'gestesVersus':moving,'adaptations2c1d2022':len(arrivals),
                'gainsGestes':len(linked_new),'gainsParOrigine':dict(Counter(r[2] for r in linked_new))},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full,
+        'tenuesProfilsComplets':{'corps':len(complete)-len(rigs),'piecesSeules':len(rigs)},
         'prochainsProfils':{'couverture':best[6],'profils':len(priorities),'tenues':len(priority_rows),
                             'parOrigine':dict(Counter(r[3] for r in priority_rows)),
                             'parFamille':dict(families.most_common()),
                             'identifiants':[p[-1] for p in priorities]},
-        'lot':{'nom':'Onde','tenues':len(new),'profils':len({r[-2] for r in new}),
+        'lot':{'nom':'Flux','tenues':len(new),'profils':len({r[-2] for r in new}),
                'horsP50':len(extras),'demandesP50':len(linked_new),
                'parOrigine':dict(Counter(origin.values())),
                'parFamille':dict(Counter(families_new.values())),
@@ -120,7 +127,7 @@ data = {'reference':'e21c711c','date':'2026-12-15','axes':stats,
                'imagesParSens':sum(r[9] for r in commands),'imagesSpecialesParSens':sum(r[9] for r in specials),
                'posesParTenue':6,'gestesParTenue':10,
                'mesure':'Les six poses d’état se partagent les commandes et les gestes. La couverture ne mesure pas une animation complète.'}}
-(here.parent/'onde/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(here.parent/'flux/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     gestes=cue_names,
     catalogue=[[*r,int(r[-2:] in gained)] for r in catalogue],

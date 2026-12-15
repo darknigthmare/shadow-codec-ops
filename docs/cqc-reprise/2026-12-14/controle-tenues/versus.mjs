@@ -43,8 +43,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.restCells,cells);
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS'].includes(catalog)?count*20:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428})[catalog]||0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -160,6 +160,15 @@ async function review({appearances,catalog,first}){
     }
     check(base!==entry&&base.coverage==='static-pose'&&Object.keys(base.actions).length===1,'native record overwritten');
     check(base.displayHeight===stature&&entry.displayHeight===stature,'changed size');
+    if(catalog==='CQC_FLUX_ACTIONS'&&uid.startsWith('completion__')){
+      const world=CQC_PASS19_WORLD_SCALE,machines=CQC_PASS18_MACHINES;
+      for(const costume of ['original','retro-msx',id]){
+        const view={...fighter,costume};
+        check(machines.hasComposite(view)===(costume!==id),'wrong machine renderer '+costume);
+        check(world.height(view).pixels===stature,'changed rig scale '+costume);
+        check(world.simulationRatio(view)===1,'costume changed simulation scale '+costume);
+      }
+    }
     if(!left)check(base===CQC_ZOMBIE_ARCHIVE.optionFor(uid,id)?.sprite,'detached archive');
     check(!renderer.status(uid,{costume:id}).ready,'sheet decoded before first portrait');
     // A shifted cell on an otherwise matching PNG must keep its static pose.
@@ -211,7 +220,7 @@ async function review({appearances,catalog,first}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS'].includes(catalog)){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)){
       for(const slot of ['special','specialDown','specialForward','specialBack','super']){
         const pose=commands.find(p=>p.moveSlot===slot);
         const beats=entry.versusBeats[slot];
