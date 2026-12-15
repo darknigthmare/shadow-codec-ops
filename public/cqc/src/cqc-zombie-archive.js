@@ -79,6 +79,10 @@
     }
     if (Number.isFinite(row.previewDatumX)) frame.previewDatumX = row.previewDatumX;
     if (row.previewStatureBounds) frame.previewStatureBounds = {...row.previewStatureBounds};
+    // This atlas cell has 28px of masked padding below Paz's boots.
+    // Ground the rest frame at the silhouette, like all six action poses.
+    if (row.uid==='archive__paz' && row.id==='oc-survive-archive' && frame.clipPolygon && frame.previewStatureBounds)
+      frame.pivot[1]=frame.previewStatureBounds.bottom/h;
     return frame;
   }
   // All six drawings use one native right-facing sheet per costume. The
@@ -293,6 +297,54 @@
     ['core__raiden:official--business-suit',{index:152,paired:false,directional:true}],
     ['core__raiden:official--epilogue-suit',{index:153,paired:false,directional:true}],
     ['core__sam:official--dlc-original-right-arm',{index:154,paired:false,directional:true}],
+    ['core__sam:cyborg',{index:155,paired:true}],
+    ['core__sam:metalgear',{index:156,paired:true}],
+    ['core__sam:zombie',{index:157,paired:true}],
+    ['core__sam:survive',{index:158,paired:true}],
+    ['core__sam:furry',{index:159,paired:true}],
+    ['core__eva_mgs3:cyborg',{index:160,paired:true}],
+    ['core__eva_mgs3:zombie',{index:161,paired:true}],
+    ['core__eva_mgs3:metalgear',{index:162,paired:true}],
+    ['core__eva_mgs3:furry',{index:163,paired:true}],
+    ['core__eva_mgs3:survive',{index:164,paired:true}],
+    ['core__fortune:survive',{index:165,paired:true}],
+    ['core__fortune:zombie',{index:166,paired:true}],
+    ['core__fortune:retro',{index:167,paired:true}],
+    ['core__fortune:furry',{index:168,paired:true}],
+    ['core__fortune:metalgear',{index:169,paired:true}],
+    ['core__liquid_ocelot:official--final-duel',{index:170,paired:false}],
+    ['core__liquid_ocelot:oc-survive-archive',{index:171,paired:false}],
+    ['core__liquid_ocelot:oc-furry-archive',{index:172,paired:false}],
+    ['core__liquid_ocelot:oc-retro-archive',{index:173,paired:false}],
+    ['core__liquid_ocelot:zombie-archive',{index:174,paired:false}],
+    ['roster50__otacon_mgs4:oc-cyborg-archive',{index:175,paired:false}],
+    ['roster50__otacon_mgs4:oc-furry-archive',{index:176,paired:false}],
+    ['roster50__otacon_mgs4:oc-metalgear-archive',{index:177,paired:false}],
+    ['roster50__otacon_mgs4:official--nomad-casual',{index:178,paired:false}],
+    ['roster50__otacon_mgs4:zombie-archive',{index:179,paired:false}],
+    ['core__vamp_mgs4:official--long-coat',{index:180,paired:false}],
+    ['core__vamp_mgs4:survive',{index:181,paired:true}],
+    ['core__vamp_mgs4:retro',{index:182,paired:true}],
+    ['core__vamp_mgs4:furry',{index:183,paired:true}],
+    ['core__vamp_mgs4:metalgear',{index:184,paired:true}],
+    ['core__monsoon:oc-furry-archive',{index:185,paired:false}],
+    ['core__monsoon:oc-metalgear-archive',{index:186,paired:false}],
+    ['core__monsoon:oc-tuxedo-archive',{index:187,paired:false}],
+    ['core__monsoon:zombie-archive',{index:188,paired:false}],
+    ['archive__paz:oc-cyborg-archive',{index:189,paired:false}],
+    ['archive__paz:official--nage-pacifique-adaptation',{index:190,paired:false}],
+    ['archive__paz:oc-survive-archive',{index:191,paired:false}],
+    ['archive__paz:oc-furry-archive',{index:192,paired:false}],
+    ['archive__paz:oc-metalgear-archive',{index:193,paired:false}],
+    ['archive__paz:official--pilote-zeke-adaptation',{index:194,paired:false}],
+    ['archive__paz:zombie-archive',{index:195,paired:false}],
+    ['core__raiden:zombie',{index:196,paired:true}],
+    ['core__raiden:survive',{index:197,paired:true}],
+    ['core__raiden:official--infinite-wig-a',{index:198,paired:false}],
+    ['core__raiden:official--infinite-wig-b',{index:199,paired:false}],
+    ['core__raiden:official--blade-mode-wig',{index:200,paired:false}],
+    ['core__raiden:furry',{index:201,paired:true}],
+    ['core__raiden:metalgear',{index:202,paired:true}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -381,6 +433,27 @@
     extras.set(entry,out);
     return out;
   }
+  // Versus supplies the timing of each technique. Keep its active pose
+  // in actionMap and use two more drawings for anticipation and recovery.
+  const signatureSlots=['special','specialDown','specialForward','specialBack','super'];
+  function beats(...pairs) {
+    return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
+  }
+  const versusBeats={
+    // Sam stops to challenge his opponent. Raiden builds momentum on the move.
+    core__sam:beats(['guard','walk'],['crouch','guard'],['walk','crouch'],['crouch','walk'],['guard','crouch']),
+    core__raiden:beats(['walk','guard'],['crouch','walk'],['walk','crouch'],['walk','crouch'],['crouch','walk']),
+    core__eva_mgs3:beats(['guard','crouch'],['walk','guard'],['walk','guard'],['guard','crouch'],['crouch','walk']),
+    // Fortune holds her ground. Liquid Ocelot closes the distance, then boxes.
+    core__fortune:beats(['guard','crouch'],['crouch','walk'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
+    core__liquid_ocelot:beats(['guard','walk'],['walk','guard'],['walk','guard'],['crouch','walk'],['crouch','guard']),
+    // Otacon returns to his controls, Vamp rises from a low coiled stance.
+    roster50__otacon_mgs4:beats(['crouch','guard'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    core__vamp_mgs4:beats(['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','guard'],['crouch','guard']),
+    core__monsoon:beats(['walk','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch'],['crouch','walk']),
+    // A defensive simulation. No offensive pose for Paz's five signatures.
+    archive__paz:beats(['walk','crouch'],['guard','walk'],['crouch','guard'],['guard','crouch'],['crouch','walk'])
+  };
   function supplement(entry,id) {
     if (!entry || entry.facing!==1) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
@@ -390,7 +463,8 @@
       outfit.index<44 ? root.CQC_CIMES_ACTIONS :
       outfit.index<74 ? root.CQC_ASCENSION_ACTIONS :
       outfit.index<99 ? root.CQC_CRETE_ACTIONS :
-      outfit.index<148 ? root.CQC_FRONT_ACTIONS : root.CQC_VESTIAIRE_ACTIONS;
+      outfit.index<148 ? root.CQC_FRONT_ACTIONS :
+      outfit.directional ? root.CQC_VESTIAIRE_ACTIONS : root.CQC_ELAN_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -425,6 +499,18 @@
       super:'attack',utility:'guard'
     };
     const special={
+      // Sam pauses to invite a challenge. Raiden advances, then engages
+      // his mode from guard. Keep those different timings on every outfit.
+      core__sam:{specialDown:'attack',specialForward:'guard',specialBack:'guard'},
+      core__raiden:{specialDown:'attack',specialForward:'attack',specialBack:'guard',super:'guard'},
+      core__eva_mgs3:{specialForward:'attack'},
+      core__fortune:{specialDown:'guard',specialForward:'guard'},
+      core__liquid_ocelot:{specialForward:'attack',specialBack:'guard'},
+      roster50__otacon_mgs4:{specialDown:'guard'},
+      core__vamp_mgs4:{specialForward:'attack',specialBack:'crouch'},
+      core__monsoon:{specialDown:'attack',specialBack:'guard'},
+      // In the Peace Walker simulation Paz watches, retreats and recovers.
+      archive__paz:{special:'guard',super:'guard'},
       // A low placement is not the same gesture as a forward tripwire.
       core__viper:{specialForward:'attack',utility:'crouch',super:'crouch'},
       core__mistral:{specialForward:'crouch',specialBack:'guard'},
@@ -464,10 +550,8 @@
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
     Object.assign(copy.actionMap,special[entry.uid]);
+    if (outfit?.index>=148 && outfit.index<=202) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
-      Object.assign(copy.actionMap,entry.uid==='core__raiden' ?
-        {specialDown:'attack',specialBack:'guard',super:'guard'} :
-        {specialDown:'attack',specialForward:'guard',specialBack:'guard'});
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.
       const idle=entry.oppositeActions?.idle || {...entry.actions.idle,

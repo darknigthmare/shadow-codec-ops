@@ -340,6 +340,11 @@
     if (pose.getup && entry?.actions?.roll && (hasNativeActionSemantics(entry) || hasReviewedPass40Roll(entry))) return 'roll';
     if (pose.moveSlot && (pose.animationActive || pose.attack) && entry?.actionMap?.[pose.moveSlot]) {
       const mapped=entry.actionMap[pose.moveSlot];
+      // Core has its own command timings and does not send a Versus move kind.
+      if (typeof pose.moveKind==='string' && (pose.attackPhase==='startup'||pose.attackPhase==='recovery')) {
+        const beat=entry.versusBeats?.[pose.moveSlot]?.[pose.attackPhase];
+        if (beat && entry.actions[beat]?.frames?.length) return beat;
+      }
       if (pose.moveSlot==='utility' && mapped==='recover') {
         const reserve=reservePose(entry,pose.moveKind);
         if (reserve) return reserve;

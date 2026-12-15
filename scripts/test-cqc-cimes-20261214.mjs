@@ -6,17 +6,20 @@ import {runInNewContext} from 'node:vm';
 
 const read=path=>readFileSync(new URL('../public/cqc/'+path,import.meta.url));
 const runtime=read('src/cqc-zombie-archive.js').toString();
-const sandbox={window:{}};
+const sandbox={};
+sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const cimes=structuredClone(sandbox.window.CQC_CIMES_ACTIONS);
 const ascension=structuredClone(sandbox.window.CQC_ASCENSION_ACTIONS);
 const crete=structuredClone(sandbox.window.CQC_CRETE_ACTIONS);
 const front=structuredClone(sandbox.window.CQC_FRONT_ACTIONS);
-const groups=[cimes,ascension,crete,front];
+const elan=structuredClone(sandbox.window.CQC_ELAN_ACTIONS);
+const rising=structuredClone(sandbox.CQC_VESTIAIRE_ACTIONS);
+const groups=[cimes,ascension,crete,front,rising,elan];
 const rows=groups.flat();
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const play=(first=cimes,second=ascension,third=crete,fourth=front)=>{
-  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third,CQC_FRONT_ACTIONS:fourth};
+const play=(first=cimes,second=ascension,third=crete,fourth=front,fifth=rising,sixth=elan)=>{
+  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third,CQC_FRONT_ACTIONS:fourth,CQC_VESTIAIRE_ACTIONS:fifth,CQC_ELAN_ACTIONS:sixth};
   runInNewContext(runtime,ctx);
   return ctx.CQC_ZOMBIE_ARCHIVE.supplement;
 };
@@ -28,18 +31,21 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête and Front has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising and Élan has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
   assert.equal(crete.length,25);
   assert.equal(front.length,49);
+  assert.equal(rising.length,7);
+  assert.equal(elan.length,48);
+  assert.equal(elan.filter(r=>r.oppositeSource).length,23);
   assert.equal(front.filter(r=>r.oppositeSource).length,20);
   assert.equal(crete.filter(r=>r.oppositeSource).length,11);
   assert.equal(cimes.filter(r=>r.oppositeSource).length,3);
   assert.equal(ascension.filter(r=>r.oppositeSource).length,21);
   for(const [index,r] of rows.entries()){
-    const {sheet}=r,base=rest(r),before=structuredClone(base),actual=supplement(base,r.id);
+    const {sheet,oppositeSheet}=r,base=rest(r),before=structuredClone(base),actual=supplement(base,r.id);
     assert.equal(actual.coverage,'action-frames');
     assert.equal(supplement(base,r.id),actual);
     assert.equal(supplement(base,'original'),base);
@@ -49,36 +55,47 @@ test('Each outfit in Cimes, Ascension, Crête and Front has six separate poses a
     assert.equal(hash(png),sheet.sha256);
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[1536,1024,6]);
     digests.add(sheet.sha256);
+    if(oppositeSheet){
+      assert.equal(hash(read(oppositeSheet.file)),oppositeSheet.sha256);
+      digests.add(oppositeSheet.sha256);
+    }
     for(const side of ['actions','oppositeActions']){
       if(!base[side])continue;
       assert.equal(actual[side].idle,base[side].idle);
       const first=base[side].idle.frames[0];
       rests.add(first.file+':'+first.rect);
       assert.equal(hash(read(first.file)),first.sha256);
-      for(const [name,cell] of Object.entries(sheet.cells)){
+      const page=side==='oppositeActions'&&oppositeSheet||sheet;
+      for(const [name,cell] of Object.entries(page.cells)){
         const f=actual[side][name].frames[0];
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
-        assert.equal(f.file,sheet.file);
-        assert.equal(!!f.reflected,side==='oppositeActions');
+        assert.equal(f.file,page.file);
+        assert.equal(!!f.reflected,side==='oppositeActions'&&!oppositeSheet);
       }
     }
     const map=actual.actionMap;
     assert.equal(Object.keys(map).length,10);
     for(const name of Object.values(map))assert.ok(sheet.cells[name]);
     assert.equal(map.utility,['core__pain','core__viper'].includes(r.uid)?'crouch':'guard');
-    assert.equal(map.specialForward,({core__ocelot_mgs2:'walk',core__armstrong:'crouch',
+    assert.equal(map.special,r.uid==='archive__paz'?'guard':'attack');
+    assert.equal(map.super,r.uid==='core__viper'?'crouch':
+      ['archive__paz','core__raiden'].includes(r.uid)?'guard':'attack');
+    assert.equal(map.specialForward,({core__sam:'guard',core__fortune:'guard',core__monsoon:'walk',
+      archive__paz:'walk',roster50__otacon_mgs4:'walk',core__ocelot_mgs2:'walk',core__armstrong:'crouch',
       core__ocelot:'walk',core__ocelot_mgsv:'walk',core__mistral:'crouch',core__end:'crouch',
       core__wolf:'guard',core__mantis:'walk',core__ocelot_mgs1:'walk'})[r.uid]||'attack');
     assert.equal(map.specialBack,({core__snake_mgs2:'crouch',core__sundowner:'guard',
       core__snake:'guard',core__ocelot_mgs2:'guard',core__armstrong:'guard',core__vamp:'crouch',
       core__mantis:'guard',core__ocelot_mgs1:'guard',core__ocelot:'guard',core__ocelot_mgsv:'guard',
-      core__end:'crouch',core__volgin:'guard',core__mistral:'guard',core__liquid:'guard',core__boss:'guard'})[r.uid]||'walk');
-    assert.equal(map.specialDown,({core__wolf:'walk',core__sundowner:'guard',
+      core__sam:'guard',core__raiden:'guard',core__monsoon:'guard',core__liquid_ocelot:'guard',
+      core__vamp_mgs4:'crouch',core__end:'crouch',core__volgin:'guard',core__mistral:'guard',core__liquid:'guard',core__boss:'guard'})[r.uid]||'walk');
+    assert.equal(map.specialDown,({core__sam:'attack',core__raiden:'attack',core__monsoon:'attack',
+      core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,117);
-  assert.equal(rests.size,172);
+  assert.equal(digests.size,179);
+  assert.equal(rests.size,254);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -126,6 +143,35 @@ test('One unavailable collection leaves all other outfits playable',()=>{
     for(const row of missing){
       const base=rest(row);
       assert.equal(supplement(base,row.id),base);
+    }
+  }
+});
+
+test('Élan separates anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+  const ctx={},supplement=play();
+  runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
+  const {actionName}=ctx.CQC_COMBAT_SPRITES;
+  for(const row of rows){
+    const entry=supplement(rest(row),row.id);
+    if(!elan.includes(row)&&!rising.includes(row)){
+      assert.equal(entry.versusBeats,undefined);
+      continue;
+    }
+    for(const moveSlot of ['special','specialDown','specialForward','specialBack','super']){
+      const active=entry.actionMap[moveSlot],poses=new Set();
+      for(const attackPhase of ['startup','active','recovery']){
+        const pose={moveSlot,attackPhase,animationActive:true};
+        assert.equal(actionName(pose,entry),active);
+        const versus={...pose,moveKind:moveSlot==='specialBack'?'parry':'melee'};
+        const action=actionName(versus,entry);
+        assert.ok(entry.actions[action]?.frames.length);
+        if(attackPhase==='active')assert.equal(action,active);
+        if(moveSlot==='specialBack'||row.uid==='archive__paz')assert.notEqual(action,'attack');
+        assert.equal(actionName({...versus,hit:true},entry),'hit');
+        assert.equal(actionName({...versus,ko:true,hit:true},entry),'ko');
+        poses.add(action);
+      }
+      assert.equal(poses.size,3,row.uid+' '+moveSlot);
     }
   }
 });

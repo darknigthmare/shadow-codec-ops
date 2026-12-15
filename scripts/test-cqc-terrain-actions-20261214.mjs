@@ -15,7 +15,7 @@ const rows=structuredClone(data.CQC_TERRAIN_PAGES);
 const programs=['sprite-renderer','pass17-costumes','zombie-archive'].map(script);
 const names=['walk','guard','crouch','attack','hit','ko'];
 
-function game(list,failSheet=false,adaptations=[]) {
+function game(list,failSheet=false,adaptations=[],actions=[]) {
   const requests=[];
   class Image {
     set src(url){
@@ -23,13 +23,13 @@ function game(list,failSheet=false,adaptations=[]) {
       this.file=new URL(url).pathname.slice(1);
       requests.push(this.file);
       const page=list.find(r=>r.file===this.file) || adaptations.find(r=>r.file===this.file);
-      const sheet=list.find(r=>r.sheet?.file===this.file)?.sheet;
+      const sheet=[...list,...actions].find(r=>r.sheet?.file===this.file)?.sheet;
       this.naturalWidth=page?.w??sheet?.width;
       this.naturalHeight=page?.h??sheet?.height;
       queueMicrotask(()=>sheet&&failSheet?this.onerror():this.onload());
     }
   }
-  const ctx=createContext({URL,Image,CQC_TERRAIN_PAGES:list,CQC_ADAPTATIONS_PAGES:adaptations,
+  const ctx=createContext({URL,Image,CQC_TERRAIN_PAGES:list,CQC_ADAPTATIONS_PAGES:adaptations,CQC_ELAN_ACTIONS:actions,
     CQC_COMBAT_SPRITE_CATALOG:{schema:'cqc.combat-sprites/1',entries:{}}});
   for(const program of programs)program.runInContext(ctx);
   return {archive:ctx.CQC_ZOMBIE_ARCHIVE,renderer:ctx.CQC_COMBAT_SPRITES,requests,choices:ctx.CQC_COSTUMES_PASS17};
@@ -140,7 +140,7 @@ test('An invalid sheet leaves the original single pose intact and cannot borrow 
 script('adaptations-pages').runInContext(data);
 const adaptations=structuredClone(data.CQC_ADAPTATIONS_PAGES);
 
-test('Each P50 interpretation uses one independent standing drawing on both sides',async()=>{
+test('Without an action catalog each P50 interpretation uses one independent standing drawing on both sides',async()=>{
   assert.equal(adaptations.length,3);
   assert.equal(new Set([...adaptations,...rows].map(row=>row.sha256)).size,6);
   const {renderer,archive,requests,choices}=game(structuredClone(rows),false,adaptations);
@@ -186,4 +186,38 @@ test('Reject crossed P50 bindings, historical IDs and borrowed animation sheets'
     assert.equal(archive.optionFor(row.uid,row.id),null);
     assert.ok(archive.optionFor(rows[0].uid,rows[0].id));
   }
+});
+
+test('Paz keeps the two approved adaptations separate from their OC counterparts and from Raiden VR',async()=>{
+  script('releve-actions').runInContext(data);
+  const links=structuredClone(data.CQC_ELAN_ACTIONS);
+  const {archive,renderer,requests}=game(structuredClone(rows),false,adaptations,links);
+  const files=['190','194'].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png');
+  for(const [index,{uid,id:costume,file}] of adaptations.entries()){
+    const f={uid,costume};
+    const base=renderer.getEntry(uid,f),playable=renderer.getPlayableEntry(uid,f);
+    assert.equal(base.coverage,'static-pose');
+    assert.equal(playable.actions.idle,base.actions.idle);
+    assert.equal(archive.optionFor(uid,costume).provenance.canonicalAppearanceAttested,false);
+    if(uid==='archive__raiden_vr'){
+      assert.equal(playable,base);
+      continue;
+    }
+    assert.equal(playable.coverage,'action-frames');
+    assert.ok(await renderer.whenReady(uid,{...f,action:'idle'}));
+    assert.equal(requests.at(-1),file);
+    assert.equal(renderer.status(uid,f).ready,false);
+    assert.ok(await renderer.whenReady(uid,f));
+    assert.equal(requests.at(-1),files[index]);
+    const oc=archive.optionFor(uid,rows[index].id).sprite;
+    for(const face of [-1,1]){
+      for(const name of names){
+        const frame=archive.frameForAction(uid,costume,name,face);
+        assert.equal(frame.file,files[index]);
+        assert.notEqual(frame.file,oc.actions[name].frames[0].file);
+      }
+    }
+    assert.deepEqual({...playable.actionMap},{...oc.actionMap});
+  }
+  assert.equal(requests.length,4);
 });

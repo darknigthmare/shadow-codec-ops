@@ -84,13 +84,14 @@ try{
       memo.set(f,id);
       return id;
     };
-    function sample(entry,f,face){
+    function sample(entry,f,face,trackPhases){
       const opposite=face!==entry.facing&&entry.oppositeActions;
       if(!opposite&&face!==entry.facing&&!entry.mirror)return null;
       const e=opposite?{...entry,actions:opposite}:entry;
       const unique=list=>[...new Set(list)];
       const actions=Object.fromEntries(Object.entries(e.actions).map(([key,clip])=>[key,unique(clip.frames.map(frameID))]));
       const groups={},moves={},cues={},sampled={},utilityTracks=new Set();
+      const phases=trackPhases?{}:undefined;
       let utilitySource;
       const choose=pose=>{
         if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
@@ -104,6 +105,7 @@ try{
       };
       for(const [name,def] of Object.entries(f.combat.moves)){
         const tiles=new Set();
+        if(trackPhases)phases[name]={startup:[],active:[],recovery:[]};
         // A stationary, uninterrupted attack. t=0 and the terminal tick never render.
         for(let t=1;t<def.startup+def.active+def.recovery;t++){
           const active=t>=def.startup&&t<def.startup+def.active,windup=t<def.startup;
@@ -111,7 +113,22 @@ try{
             attack:active||(windup&&t>def.startup*.6),walk:def.kind==='mobility',crouch:!!def.lowProfile,
             guard:def.kind==='parry',attackPhase:windup?'startup':active?'active':'recovery',
             phaseProgress:windup?t/def.startup:active?(t-def.startup)/def.active:(t-def.startup-def.active)/def.recovery};
-          tiles.add(choose(pose));
+          const tile=choose(pose);
+          tiles.add(tile);
+          if(trackPhases){
+            const runs=phases[name][pose.attackPhase];
+            if(runs.at(-1)?.[0]===tile)runs.at(-1)[1]++;
+            else runs.push([tile,1]);
+          }
+        }
+        if(trackPhases){
+          const startup=Math.max(0,def.startup-1);
+          const contact=Math.max(0,def.startup+def.active-1);
+          const expected=[startup,contact-startup,def.recovery];
+          Object.values(phases[name]).forEach((runs,i)=>{
+            const duration=runs.reduce((n,[,ticks])=>n+ticks,0);
+            if(duration!==expected[i])throw Error('Durée de commande incohérente '+name);
+          });
         }
         moves[name]=[...tiles];
       }
@@ -134,8 +151,8 @@ try{
           cues[type]=[...tiles];
         }
       }
-      return {actions,moves,cues,groups,eligible,sampled,utilityTracks:[...utilityTracks],utilitySource,
-        nominalUtility:e.actionMap?.utility||null};
+      return {actions,moves,cues,groups,eligible,sampled,phases,utilityTracks:[...utilityTracks],utilitySource,
+        nominalMap:trackPhases?e.actionMap:undefined,nominalUtility:e.actionMap?.utility||null};
     }
     // Freeze the list before lazy publication changes the private controls.
     const pending=[],families=[];
@@ -166,7 +183,8 @@ try{
     const batch=limit?pending.slice(offset,offset+limit):pending;
     const sheets=mode==='direct'||mode==='archives'
       ?{cimes:globalThis.CQC_CIMES_ACTIONS,ascension:globalThis.CQC_ASCENSION_ACTIONS,
-        crete:globalThis.CQC_CRETE_ACTIONS,front:globalThis.CQC_FRONT_ACTIONS}:{};
+        crete:globalThis.CQC_CRETE_ACTIONS,front:globalThis.CQC_FRONT_ACTIONS,
+        elan:[...globalThis.CQC_VESTIAIRE_ACTIONS,...globalThis.CQC_ELAN_ACTIONS]}:{};
     for(const [name,entries] of Object.entries(sheets)){
       if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
     }
@@ -195,22 +213,30 @@ try{
             const native=S.getEntry(uid,{costume:id});
             const idle=e=>[e.actions,e.oppositeActions].map(a=>a?.idle?.frames.map(frame=>
               [frame.file,frame.sha256,frame.rect,frame.clipPolygon]));
-            if(!native||native.uid!==uid||native.facing!==entry.facing||native.coverage!=='static-pose'||
-               JSON.stringify(idle(native))!==JSON.stringify(idle(entry)))
+            const independent=globalThis.CQC_VESTIAIRE_ACTIONS.some(row=>row.uid===uid&&row.id===id);
+            if(!native||native.uid!==uid||native.facing!==entry.facing||native.coverage!=='static-pose')
+              throw Error('Source de repos introuvable');
+            const expected=idle(native);
+            const mirroredRest=independent&&!native.oppositeActions;
+            if(mirroredRest)expected[1]=expected[0];
+            if(JSON.stringify(expected)!==JSON.stringify(idle(entry)))
               throw Error('Le repos jouable diffère du repos natif');
             record.nativeIdle=true;
+            if(independent&&!entry.oppositeActions)throw Error('Planche gauche absente');
             if(entry.oppositeActions){
-              const reflected=Object.entries(entry.oppositeActions)
-                .filter(([name])=>name!=='idle')
-                .every(([,track])=>track.frames.every(frame=>frame.reflected===true));
-              if(!reflected||entry.oppositeActions.idle.frames.some(frame=>frame.reflected===true))
+              const tracks=Object.entries(entry.oppositeActions).filter(([name])=>name!=='idle');
+              const actionsMatch=tracks.every(([,track])=>track.frames.every(frame=>!!frame.reflected===!independent));
+              const restMatches=entry.oppositeActions.idle.frames.every(frame=>!!frame.reflected===mirroredRest);
+              if(!actionsMatch||!restMatches)
                 throw Error('Les reflets des gestes et les repos sont incohérents');
-              record.mirroredActions=true;
+              if(independent)record.independentActions=true;
+              else record.mirroredActions=true;
             }
           }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
-          record.dirs=[1,-1].map(face=>sample(entry,f,face));
+          const trackPhases=sheets.elan?.some(row=>row.uid===uid&&row.id===id);
+          record.dirs=[1,-1].map(face=>sample(entry,f,face,trackPhases));
         }else if(record.composite){
           record.rig=await machine.whenReadyComposite(uid);
           if(!record.rig)throw Error('Machine indisponible');

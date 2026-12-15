@@ -36,10 +36,7 @@
   // Core uses named moves. Its specials can differ from the corresponding
   // Versus slot even on the same outfit (notably Viper's two supers).
   const coreOutfitActions=new Map([
-    ['core__fortune:oc-cyborg-collection',{railgun:'attack',magneticField:'guard'}],
     ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
-    ['core__sam:oc-tuxedo-collection',{iai:'attack',taunt:'guard'}],
-    ['core__monsoon:oc-survive-archive',{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'}],
     ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
     ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
     ['core__laughing_octopus:mgs4-nextgen',{lg_laughing_octopus_D:'attack',lg_laughing_octopus_Down:'crouch',lg_laughing_octopus_Back:'guard'}],
@@ -81,11 +78,6 @@
     'oc-survive-archive','official--deguisement-bdu','oc-furry-archive','oc-metalgear-archive',
     'official--ninja-substance','official--ninja-substance-archives'
   ],{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'});
-  bindOutfits('core__raiden',[
-    'mgr-custom-body-blue','mgr-custom-body-red','mgr-custom-body-desperado',
-    'mgr-mariachi-uniform','official--business-suit','official--epilogue-suit'
-  ],{bladeRush:'attack',ripper:'guard',bladeParry:'guard'});
-  bindOutfits('core__sam',['official--dlc-original-right-arm'],{iai:'attack',taunt:'guard'});
   bindOutfits('core__olga_mgs2',['zombie','survive','furry','official--uniforme-plant'],
     {lg_olga_mgs2_D:'attack',lg_olga_mgs2_Down:'attack',lg_olga_mgs2_Back:'guard'});
   bindOutfits('core__mantis',['metalgear','survive','zombie','furry'],
@@ -139,6 +131,38 @@
     'survive','mgs3-boss-poncho-rokovoj','furry'
   ],
     {counter:'guard',cqcLock:'attack'});
+  bindOutfits('core__sam',[
+    'oc-tuxedo-collection','cyborg','metalgear',
+    'zombie','survive','official--dlc-original-right-arm',
+    'furry'
+  ],{iai:'attack',taunt:'guard'});
+  bindOutfits('core__eva_mgs3',[
+    'cyborg','zombie','metalgear',
+    'furry','survive'
+  ],{lg_eva_mgs3_D:'attack',lg_eva_mgs3_Down:'crouch',lg_eva_mgs3_Back:'guard'});
+  bindOutfits('core__fortune',[
+    'oc-cyborg-collection','survive','zombie',
+    'retro','furry','metalgear'
+  ],{railgun:'attack',magneticField:'guard'});
+  bindOutfits('core__liquid_ocelot',[
+    'official--final-duel','oc-survive-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{patriotHook:'attack',patriotHold:'attack',ocelotCatch:'guard'});
+  bindOutfits('core__vamp_mgs4',[
+    'official--long-coat','survive','retro',
+    'furry','metalgear'
+  ],{lg_vamp_mgs4_D:'attack',lg_vamp_mgs4_Down:'attack',lg_vamp_mgs4_Back:'crouch'});
+  bindOutfits('core__monsoon',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-tuxedo-archive','zombie-archive'
+  ],{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'});
+  bindOutfits('core__raiden',[
+    'official--business-suit','mgr-custom-body-blue','mgr-custom-body-desperado',
+    'mgr-custom-body-red','zombie','survive',
+    'official--infinite-wig-a','official--infinite-wig-b','mgr-mariachi-uniform',
+    'official--blade-mode-wig','furry','metalgear',
+    'official--epilogue-suit'
+  ],{bladeRush:'attack',ripper:'guard',bladeParry:'guard',super:'attack'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
