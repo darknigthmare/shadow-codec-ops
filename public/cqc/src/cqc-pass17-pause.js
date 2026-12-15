@@ -21,9 +21,10 @@
     const fighter=player.f,sprites=root.CQC_COMBAT_SPRITES;
     if(!sprites)return;
     const entry=sprites.getPlayableEntry(fighter.uid,fighter);
-    if(!entry?.versusBeats?.[slot]||!sprites.status(fighter.uid,fighter).ready)return;
+    if(!(entry?.versusBeats?.[slot]||entry?.techniqueFrames?.[slot])||!sprites.status(fighter.uid,fighter).ready)return;
     const face=player.face;
     const actions=(face!==entry.facing&&entry.oppositeActions)||entry.actions;
+    const directional=actions===entry.actions?entry:{...entry,actions};
     const drawings=[];
     let scale=1;
     for(const {phase} of withRest?[...steps,{}]:steps){
@@ -31,8 +32,7 @@
         attackPhase:phase,phaseProgress:0,attack:phase==='active',guard:move.kind==='parry',
         walk:move.kind==='mobility',crouch:!!move.lowProfile,actionTime:0,entityKey:'pause-'+player.slot}
         :{inMatch:true,actionTime:0,entityKey:'pause-'+player.slot};
-      const action=sprites.selectFrame(entry,pose).action;
-      const frame=(!phase&&entry.combatRest)||actions[action]?.frames[0];
+      const {action,frame}=sprites.selectFrame(directional,pose);
       if(!frame)return;
       const {rect:[,,w,h],pivot:[x,y]}=frame;
       const factor=entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);

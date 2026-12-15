@@ -140,15 +140,15 @@
     if (source===row.file && sourceSHA256===row.sha256 &&
         sheet?.file==='assets/wardrobe-archive/releve-actions-'+pair[1]+'.png') return sheet;
   }
-  function attachCells(sprite,sheet,source,sourceSHA) {
+  function readCells(sheet,sourceSHA,slots) {
     if (!sheet) return;
     const {file,sha256,width,height,standingHeight,cells} = sheet;
     if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || sha256 === sourceSHA ||
         ![width,height].every(n=>Number.isSafeInteger(n) && n>0) ||
         !Number.isFinite(standingHeight) || standingHeight<=0 || standingHeight>height ||
-        !cells || Object.keys(cells).length !== sheetActions.length) return;
-    const actions = {}, bounds = [];
-    for (const action of sheetActions) {
+        !cells || Object.keys(cells).length !== slots.length) return;
+    const frames = {}, bounds = [];
+    for (const action of slots) {
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
       const {x,y,w,h,pivot} = cells[action];
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
@@ -156,8 +156,16 @@
           ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
           bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
       bounds.push({left:x,top:y,right:x+w,bottom:y+h});
-      actions[action] = {fps:0,loop:false,frames:[frameFor({file,sha256,x,y,w,h,pivot})]};
+      frames[action] = frameFor({file,sha256,x,y,w,h,pivot});
     }
+    return frames;
+  }
+  function attachCells(sprite,sheet,source,sourceSHA) {
+    const frames=readCells(sheet,sourceSHA,sheetActions);
+    if (!frames) return;
+    const {file,standingHeight}=sheet;
+    const actions={};
+    for (const name of sheetActions) actions[name]={fps:0,loop:false,frames:[frames[name]]};
     // Commit only a complete sheet. Broken metadata keeps the approved rest pose.
     Object.assign(sprite.actions,actions);
     sprite.coverage = 'action-frames';
@@ -847,6 +855,24 @@
     // A defensive simulation. No offensive pose for Paz's five signatures.
     archive__paz:beats(['walk','crouch'],['guard','walk'],['crouch','guard'],['guard','crouch'],['crouch','walk'])
   };
+  // An optional second sheet belongs to one exact revision of the base drawings.
+  // Leave the entire base set usable if this extension is incomplete or stale.
+  const techniqueSlots=['light','heavy','special','specialDown','super','specialBack'];
+  function attachTechniques(sprite,id,index,baseSHA) {
+    if (!(index>=444 && index<=450 || index>=497 && index<=501)) return;
+    if (!Array.isArray(root.CQC_ECLAT_ACTIONS)) return;
+    const matches=root.CQC_ECLAT_ACTIONS.filter(r=>r?.uid===sprite.uid && r.id===id);
+    if (matches.length!==1 || matches[0].sourceSHA256!==baseSHA) return;
+    const {sheet}=matches[0];
+    if (sheet?.file!=='assets/wardrobe-archive/techniques-'+index+'.png' ||
+        sheet.width!==1536 || sheet.height!==1024) return;
+    const frames=readCells(sheet,baseSHA,techniqueSlots);
+    if (!frames) return;
+    if (sprite.oppositeActions) for (const frame of Object.values(frames)) frame.reflected=true;
+    sprite.techniqueFrames=frames;
+    sprite.sourceFrameHeights[sheet.file]=sheet.standingHeight;
+    sprite.review.limits.push('Six gestes de duel supplémentaires, réfléchis à gauche.');
+  }
   function supplement(entry,id) {
     if (!entry || entry.facing!==1) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
@@ -1033,6 +1059,7 @@
       'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
       [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
         'Un repos et six poses à droite avec reflet à gauche.'];
+    attachTechniques(copy,id,outfit?.index,sheet.sha256);
     extras.set(entry,copy);
     return copy;
   }
@@ -1169,6 +1196,7 @@
       (outfits.has(uid+':'+choice) && root.CQC_COMBAT_SPRITES?.getEntry?.(uid,{costume:choice}));
     const sprite = supplement(registered,choice);
     if (!sprite || typeof action !== 'string' || (face!==1 && face!==-1)) return null;
+    if (sprite.techniqueFrames && Object.hasOwn(sprite.techniqueFrames,action)) return sprite.techniqueFrames[action];
     const poses = face!==sprite.facing && sprite.oppositeActions || sprite.actions;
     const key = Object.hasOwn(sprite.actionMap,action) ? sprite.actionMap[action] : action;
     return (Object.hasOwn(poses,key) ? poses[key] : poses.idle).frames[0];

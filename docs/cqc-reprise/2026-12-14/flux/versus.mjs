@@ -24,4 +24,5 @@ const appearances=[
   ["archive__raiden_rising_proto","zombie-archive",226,"assets/zombie-archive/p07.png",[396,1004,277,494]]
 ];
 
-await auditVersus({appearances,groups,catalog:'CQC_FLUX_ACTIONS',first:482,files:33,cells:20,output:process.env.CQC_FLUX_SHEET});
+await auditVersus({appearances,groups,catalog:'CQC_FLUX_ACTIONS',first:482,files:38,cells:20,
+  techniques:[497,498,499,500,501],output:process.env.CQC_FLUX_SHEET});

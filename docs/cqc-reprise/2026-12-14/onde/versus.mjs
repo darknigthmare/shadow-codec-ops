@@ -110,4 +110,5 @@ const appearances=[
   ["core__venom","wetwork",230,"assets/lot3-20261203/retries/wetwork.png",[195,8,514,870],"assets/lot3-20261203/retries/wetwork-left.png",[1028,13,552,863]]
 ];
 
-await auditVersus({appearances,groups,catalog:'CQC_ONDE_ACTIONS',first:376,files:206,cells:138,output:process.env.CQC_ONDE_SHEET});
+await auditVersus({appearances,groups,catalog:'CQC_ONDE_ACTIONS',first:376,files:213,cells:138,
+  techniques:[444,445,446,447,448,449,450],output:process.env.CQC_ONDE_SHEET});

@@ -10,6 +10,7 @@ from openpyxl import load_workbook
 from PIL import Image
 
 import cimes
+import eclat
 from bilan import ADDITIONS, ARCHIVE, ARSENAL, REPLIES
 from registre import FENRIR, NEW_ART, ONDE_EXTRAS, OUT, RECONNECTED, SOMMET, YES
 from poses import DOG, RAIDEN, RESTORED, UTILITY
@@ -27,7 +28,9 @@ RIVE_REF='2794e5f06f1194800a2bc3da3564d6b4c0a9659b'
 ARC_REF='18fea19fbec64f58396882485871baea5489d4fc'
 DELTA_REF='e21c711cfdd24263a8364ed6a9bee761db094454'
 ONDE_REF='5f578e697e2da8f43aa32ccdcf06d8aeec0bc2f4'
-DIGESTS={ONDE_REF:'1fcc9c96ba60be00c4d145f17b29dee031cbb7f56b5b6d9e1bb2f6eb872cc65a',
+FLUX_REF='d68d9c1162495bdbbcdfd24bf0cf1dfa6b114ed8'
+DIGESTS={FLUX_REF:'802b8c60f563ebc2d9e19b99aff187501eec3b3897fbc59b286b27721b651153',
+         ONDE_REF:'1fcc9c96ba60be00c4d145f17b29dee031cbb7f56b5b6d9e1bb2f6eb872cc65a',
          DELTA_REF:'16feca6c91bda224191bff2e3382c4284892c6ebfcf4d2e93454b3597b3ac990',
          ARC_REF:'bc3458f60dcca99c87b165cddb887c74677df042b348cee798d907dd020474bd',
          RIVE_REF:'cd62aa46b5ced2a13061f896f418f826bc927401a37c9493ee03b972f181546d',
@@ -377,18 +380,66 @@ def compare_idle(old,new):
     print('Comparaison avec 29b9474f terminée, 3 437 choix inchangés et trois nouveaux dessins de repos')
 
 
+def compare_eclat(old,new):
+    assert set(new.sheetnames)==set(old.sheetnames)|{'Éclat','Phases Éclat'}
+    summary=index(new,'Éclat')
+    details={r[-3:]:r for r in rows(new,'Phases Éclat')}
+    assert summary.keys()==eclat.KEYS and len(details)==72
+    changed={'Tenues','Commandes','Évolution','Profils complets'}
+    for name in old.sheetnames:
+        if name not in changed|{'Synthèse','Phases','Phases Onde'}:
+            assert rows(old,name)==rows(new,name),name
+    for name in changed:
+        before,after=index(old,name),index(new,name)
+        assert before.keys()==after.keys()
+        assert {k for k in before if before[k]!=after[k]}==eclat.KEYS,name
+        for key,record in summary.items():
+            a,b=before[key],after[key]
+            if name=='Tenues':
+                assert a[5:8]==(record[4],record[3],6) and b[5:8]==(record[5],record[3],12)
+                assert b==a[:5]+(a[5]+6,a[6],12,6,10,10)+a[11:]
+                assert sha256((ROOT/'public/cqc'/record[13]).read_bytes()).hexdigest()==record[14]
+            elif name=='Commandes':
+                assert a[3:6]==(7,10,0) and b[3:6]==(10,10,0)
+                assert sum(v.endswith(' · 3') for v in a[6:16])==5
+                assert sum(v.endswith(' · 3') for v in b[6:16])==7
+            elif name=='Évolution':
+                assert b==a[:7]+(a[7]+6,a[8],a[9]+6)+a[10:]
+            else:
+                assert b==a[:5]+(a[5]+6,6,10,10)+a[9:]
+    expected=set()
+    for sheet in ('Phases','Phases Onde'):
+        for a,b in zip(rows(old,sheet),rows(new,sheet),strict=True):
+            cmd,uid,skin=a[-3:]
+            if (uid,skin) not in summary:
+                assert a==b
+                continue
+            assert a[4:10]==tuple(eclat.BEFORE[uid,cmd])
+            if cmd not in eclat.SLOTS:
+                assert a==b
+                continue
+            expected.add(a[-3:])
+            r=details[a[-3:]]
+            assert r[:4]==a[:4]==b[:4] and r[4:7]==a[4:7] and r[7:10]==b[4:7]
+            assert r[10:12]==(a[7],b[7]) and r[12]==a[9]==b[9]
+    assert expected==details.keys()
+    print('Comparaison avec d68d9c11 terminée, 12 tenues enrichies et 72 commandes, durées et couverture inchangées')
+
+
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
              '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF),
              '--poses':(CRETE_REF,POSES_REF),'--front':(POSES_REF,FRONT_REF),'--elan':(FRONT_REF,ELAN_REF),
              '--cap':(ELAN_REF,CAP_REF),'--rive':(CAP_REF,RIVE_REF),'--arc':(RIVE_REF,ARC_REF),
-             '--delta':(ARC_REF,DELTA_REF),'--onde':(DELTA_REF,ONDE_REF)}
-    revision,target=history.get(reference,(ONDE_REF,None))
+             '--delta':(ARC_REF,DELTA_REF),'--onde':(DELTA_REF,ONDE_REF),'--flux':(ONDE_REF,FLUX_REF)}
+    revision,target=history.get(reference,(FLUX_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        if revision==CRETE_REF:
+        if revision==FLUX_REF:
+            compare_eclat(before,after)
+        elif revision==CRETE_REF:
             compare_idle(before,after)
         elif reference=='--sommet':
             compare_sommet(before,after,True)

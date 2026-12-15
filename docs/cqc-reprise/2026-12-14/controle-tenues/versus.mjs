@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditVersus({appearances,groups,catalog,first,files,cells,output}){
+export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -16,6 +16,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const errors=[],received=new Map();
     const wanted=new Set(appearances.flatMap((r,n)=>[r[3],r[5],
       'assets/wardrobe-archive/releve-actions-'+String(n+first).padStart(3,'0')+'.png'].filter(Boolean)));
+    for(const n of techniques)wanted.add('assets/wardrobe-archive/techniques-'+n+'.png');
     if(catalog==='CQC_CAP_ACTIONS')wanted.add('assets/wardrobe-archive/epilogue-standing.png');
     if(catalog==='CQC_ELAN_ACTIONS'){
       for(let i=148;i<=154;i++)wanted.add('assets/wardrobe-archive/releve-actions-'+i+'-left.png');
@@ -31,7 +32,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-    const report=await page.evaluate(review,{appearances,catalog,first});
+    const report=await page.evaluate(review,{appearances,catalog,first,techniques});
     for(const [file,hash] of Object.entries(report.assets)){
       const response=received.get(file);
       assert.ok(response,'Image non chargée '+file);
@@ -41,9 +42,10 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const mismatches=appearances.reduce((sum,[uid])=>sum+appearances.filter(([other])=>uid===other).length-1,0);
     assert.equal(Object.keys(report.assets).length,files);
     assert.equal(report.restCells,cells);
-    assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
+    assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0)+techniques.length*6);
+    assert.equal(report.techniquePoses,techniques.length*12);
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)?count*20+techniques.length*8:0);
     assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
@@ -65,7 +67,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
   }
 }
 
-async function review({appearances,catalog,first}){
+async function review({appearances,catalog,first,techniques}){
   const sheets=catalog==='CQC_ELAN_ACTIONS'?[...CQC_VESTIAIRE_ACTIONS,...window[catalog]]:window[catalog];
   // Keep the order of costumes on screen even when an older dual-view
   // release occupies the first seven numbers of the series.
@@ -96,6 +98,14 @@ async function review({appearances,catalog,first}){
   }
   const renderer=CQC_COMBAT_SPRITES,wardrobe=CQC_NATIVE_WARDROBE_UI.createSource();
   const actions=['idle','walk','guard','crouch','attack','hit','ko'];
+  const techniqueSlots=['light','heavy','special','specialDown','super','specialBack'];
+  // Pin the existing signature rhythms as well as the two new transitions.
+  const sharedBeats={light:['guard','walk'],heavy:['crouch','guard'],specialForward:['walk','guard'],specialBack:['crouch','walk']};
+  const techniqueBeats={
+    core__fox:{...sharedBeats,special:['crouch','walk'],specialDown:['guard','crouch'],super:['walk','guard']},
+    archive__raiden_rising_proto:{...sharedBeats,special:['walk','guard'],specialDown:['crouch','walk'],super:['guard','crouch']}
+  };
+  let techniquePoses=0;
   const canvas=document.createElement('canvas');
   canvas.width=960;canvas.height=576;
   const floor=500,x=canvas.width/2,ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -153,6 +163,18 @@ async function review({appearances,catalog,first}){
     check(fighter&&wardrobe.availableFor(uid).filter(o=>o.id===id).length===1,'selectable');
     const base=renderer.getEntry(uid,{costume:id}),entry=renderer.getPlayableEntry(uid,{costume:id});
     check(entry?.coverage==='action-frames'&&entry.facing===1,'right-facing sheet');
+    const enhanced=techniques.includes(first+n);
+    check(!!entry.techniqueFrames===enhanced,'unexpected technique coverage');
+    let extra;
+    if(enhanced){
+      const rows=window.CQC_ECLAT_ACTIONS.filter(r=>r.uid===uid&&r.id===id);
+      check(rows.length===1&&rows[0].sourceSHA256===sheet.sha256,'technique source mismatch');
+      extra=rows[0].sheet;
+      check(extra.file==='assets/wardrobe-archive/techniques-'+(first+n)+'.png','technique sheet number');
+      check(Object.keys(entry.techniqueFrames).length===6&&techniqueSlots.every(k=>
+        entry.techniqueFrames[k]?.file===extra.file&&entry.techniqueFrames[k].sha256===extra.sha256),'technique frames');
+      assets[extra.file]=extra.sha256;
+    }
     if((uid==='archive__paz'&&id==='oc-survive-archive')||(uid==='core__solidus'&&id==='oc-metalgear-archive')){
       const mask=base.actions.idle.frames[0].clipPolygon;
       check(mask?.length===8&&entry.actions.idle.frames[0].clipPolygon===mask,'lost idle mask');
@@ -188,7 +210,7 @@ async function review({appearances,catalog,first}){
     }
     check(!!entry.combatRest===(uid==='core__raiden_mgs4'&&id==='official--epilogue-human-shell'),'combat rest');
     if(entry.combatRest)assets[entry.combatRest.file]=entry.combatRest.sha256;
-    const sources=new Set([right,left,sheet.file,oppositeSheet?.file,entry.combatRest?.file].filter(Boolean));
+    const sources=new Set([right,left,sheet.file,oppositeSheet?.file,entry.combatRest?.file,extra?.file].filter(Boolean));
     check(renderer.retainFighters([{uid,costume:id}])===sources.size,'retained files');
     const rest=entry.actions.idle.frames[0],reverse=entry.oppositeActions?.idle?.frames[0];
     check(rest.file===right&&rest.sha256===sourceSHA256&&rest.rect.join()===rightRect.join(),'J1 rest');
@@ -221,9 +243,12 @@ async function review({appearances,catalog,first}){
     check(commands.length===10,'command count');
     const phases=[];
     if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS'].includes(catalog)){
-      for(const slot of ['special','specialDown','specialForward','specialBack','super']){
+      const slots=['special','specialDown','specialForward','specialBack','super'];
+      if(extra)slots.push('light','heavy');
+      for(const slot of slots){
         const pose=commands.find(p=>p.moveSlot===slot);
-        const beats=entry.versusBeats[slot];
+        const [startup,recovery]=extra?techniqueBeats[uid][slot]:[entry.versusBeats[slot].startup,entry.versusBeats[slot].recovery];
+        const beats={startup,recovery};
         check(new Set([beats.startup,pose.expected,beats.recovery]).size===3,'repeated pose '+slot);
         for(const attackPhase of ['startup','recovery']){
           const expected=beats[attackPhase];
@@ -319,13 +344,28 @@ async function review({appearances,catalog,first}){
       for(const pose of [...actions.map(key=>({[key]:true})),...commands,...phases]){
         const key=pose.moveSlot||Object.keys(pose)[0],label='J'+(slot+1)+' '+key;
         const action=pose.expected||key,idle=action==='idle',independent=slot===1&&(idle?!!left:!!oppositeSheet);
-        const cell=idle?(entry.combatRest||(independent?reverse:rest)):page.cells[action];
-        const file=idle?cell.file:page.file;
+        const technique=extra&&pose.attackPhase==='active'&&techniqueSlots.includes(key);
+        const atlas=technique?extra:page;
+        const cell=idle?(entry.combatRest||(independent?reverse:rest)):atlas.cells[technique?key:action];
+        const file=idle?cell.file:atlas.file;
         const rect=idle?cell.rect:[cell.x,cell.y,cell.w,cell.h];
         const transition=pose.moveSlot&&pose.attackPhase!=='active';
         const frame=CQC_ZOMBIE_ARCHIVE.frameForAction(uid,id,transition?action:key,face);
         if(idle&&entry.combatRest)check(frame?.file===rest.file&&frame.rect.join()===rest.rect.join(),'archive portrait');
         else check(frame?.file===file&&frame.rect.join()===rect.join(),'frameForAction '+label);
+        if(extra){
+          const direction=slot&&entry.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
+          const selected=renderer.selectFrame(direction,pose);
+          check(selected.action===action&&selected.technique===(technique?key:undefined),'technique phase '+label);
+          if(technique){
+            check(selected.frame===entry.techniqueFrames[key]&&selected.frame===frame,'technique lookup '+label);
+            check(action===(key==='specialBack'?'guard':'attack'),'technique action '+label);
+            for(const blocked of [{hit:true},{ko:true},{getup:true},{animationActive:false},{moveTag:'strike'},{moveKind:'buff'}]){
+              const skipped=renderer.selectFrame(direction,{...pose,...blocked});
+              check(!skipped.technique&&skipped.frame.file!==extra.file,'interrupted technique '+label);
+            }
+          }
+        }
         stamps=[];
         ctx.clearRect(0,0,canvas.width,canvas.height);
         check(renderer.draw(ctx,actor,x,floor,face,1,idle?{...pose,nativeSpriteMotion:{worldX:x,velocityX:0,nativeWorldScale:1}}:pose),'draw '+label);
@@ -334,18 +374,22 @@ async function review({appearances,catalog,first}){
         check(s.smooth===(entry.renderStyle!=='pixel'),'texture smoothing '+label);
         check(rect[0]>=0&&rect[1]>=0&&rect[0]+rect[2]<=s.width&&rect[1]+rect[3]<=s.height,'out of image '+label);
         if(!idle){
-          check(s.width===page.width&&s.height===page.height,'sheet dimensions '+label);
-          const posed=(slot&&(left||oppositeSheet)?entry.oppositeActions:entry.actions)[action].frames[0];
-          check(!!posed.reflected===!!(slot&&left&&!oppositeSheet),'reflection flag '+label);
+          check(s.width===atlas.width&&s.height===atlas.height,'sheet dimensions '+label);
+          const posed=technique?frame:(slot&&(left||oppositeSheet)?entry.oppositeActions:entry.actions)[action].frames[0];
+          check(!!posed.reflected===!!((technique||slot)&&left&&!oppositeSheet),'reflection flag '+label);
         }
         const {a,b,c,d,e,f}=s.matrix;
         const anchorX=e+a*(s.dx+s.dw*cell.pivot[0]),anchorY=f+d*(s.dy+s.dh*cell.pivot[1]);
         check(Math.sign(a)===(independent?1:face)&&d>0&&Math.abs(Math.abs(a)-d)<1e-5&&b===0&&c===0,'direction '+label);
         check(Math.abs(anchorX-x)<.01&&Math.abs(anchorY-floor)<.01,'pivot '+label);
-        const reference=idle?(entry.sourceFrameHeights?.[file]||entry.baseFrameHeight):page.standingHeight;
+        const reference=idle?(entry.sourceFrameHeights?.[file]||entry.baseFrameHeight):atlas.standingHeight;
         check(Math.abs(s.dh*reference/rect[3]-entry.displayHeight)<.01&&
           Math.abs(s.dw*rect[3]-s.dh*rect[2])<.01,'proportions '+label);
-        if(pose.moveSlot){if(transition)transitions++;else bindings++;continue;}
+        if(pose.moveSlot){
+          if(transition)transitions++;else bindings++;
+          if(!technique)continue;
+          techniquePoses++;
+        }
         const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
         const v=bounds[key]=measure(pixels);
         check(v.area>100&&v.l+x>0&&v.r+x<canvas.width-1&&v.t+floor>0&&v.b+floor<canvas.height-1,'clipping '+label);
@@ -367,7 +411,7 @@ async function review({appearances,catalog,first}){
     if(appearances[n+1]?.[0]!==uid){
       for(const slot of [0,1])check(CQC_COSTUMES_PASS17.select(slot,uid,'original'),'restore');
     }
-    for(const key of actions){
+    for(const key of extra?[...actions,...techniqueSlots]:actions){
       if(key==='idle'?left:oppositeSheet)continue;
       const a=pair[0][key],b=pair[1][key];
       check(Math.abs(a.l+b.r+1)<=2&&Math.abs(a.r+b.l+1)<=2&&
@@ -375,7 +419,7 @@ async function review({appearances,catalog,first}){
     }
     sizes.push(pair);
   }
-  return {assets,restCells:rests.size,distinct:hashes.size,bindings,transitions,shortMoves,sides,previews,rejected,coldFrames,cacheMismatches,actions,sizes};
+  return {assets,restCells:rests.size,distinct:hashes.size,bindings,transitions,techniquePoses,shortMoves,sides,previews,rejected,coldFrames,cacheMismatches,actions,sizes};
 }
 
 

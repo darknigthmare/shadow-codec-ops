@@ -2,7 +2,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function buildWorkshop({groups,series,initial,expected},target=process.argv[2]){
+export async function buildWorkshop({groups,series,initial,expected,expanded=false},target=process.argv[2]){
   if(!target)throw Error('Indiquer un fichier HTML de sortie.');
   const template=await readFile(new URL('atelier.html',import.meta.url),'utf8');
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -17,12 +17,14 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
-    const data=await page.evaluate(async({groups,series,initial,expected})=>{
+    const data=await page.evaluate(async({groups,series,initial,expected,expanded})=>{
       const rows=window['CQC_'+series+'_ACTIONS'];
       if(rows.length!==expected)throw Error('Catalogue '+series);
       let cursor=0;
       const sprites=CQC_COMBAT_SPRITES,ritual=CQC_RITUELS_MATCH,stages=CQC_STAGE_LAYERS;
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
+      const techniques=['special','specialDown','specialForward','specialBack','super'];
+      if(expanded)techniques.unshift('light','heavy');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
       const actors=[],scenes=[],durations=kinds.map(k=>ritual.durations[k]);
       for(const [name,episode,place,stage,,costumes] of groups){
@@ -41,10 +43,11 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
           const actor={...__CQC055Versus.fighters.find(f=>f.uid===row.uid),costume:row.id};
           sprites.retainFighters([actor]);
           if(!await sprites.whenReady(actor.uid,actor))throw Error(row.id);
+          const entry=sprites.getPlayableEntry(actor.uid,actor);
           const pictures={};
-          for(const key of ['idle','walk','guard','crouch','attack','hit','ko',...(row.oppositeSource?['leftIdle']:[])]){
+          function capture(key,pose,face=1){
             ctx.clearRect(0,0,640,384);
-            if(!sprites.draw(ctx,actor,320,345,key==='leftIdle'?-1:1,1.27,{[key==='leftIdle'?'idle':key]:true,inMatch:true}))throw Error(row.id+' '+key);
+            if(!sprites.draw(ctx,actor,320,345,face,1.27,{...pose,inMatch:true}))throw Error(row.id+' '+key);
             const pixels=ctx.getImageData(0,0,640,384).data;
             let count=0;
             for(let i=3;i<pixels.length;i+=4){
@@ -56,7 +59,8 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
             if(count<900)throw Error('Silhouette '+row.id);
             pictures[key]=canvas.toDataURL('image/webp',.87);
           }
-          const entry=sprites.getPlayableEntry(actor.uid,actor);
+          for(const key of ['idle','walk','guard','crouch','attack','hit','ko'])capture(key,{[key]:true});
+          if(entry.oppositeActions?.idle)capture('leftIdle',{idle:true},-1);
           const tracks=kinds.map(kind=>ritual.beats(actor,kind).map(({start,end})=>{
             const pose=ritual.pose(actor,1,kind,start);
             const action=sprites.selectFrame(entry,pose).action;
@@ -65,7 +69,6 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
           }));
           // Use the fighter's actual command durations and the same frame resolver as Versus.
           // The two tracks may end on different ticks. Do not stretch the faster command.
-          const techniques=['special','specialDown','specialForward','specialBack','super'];
           const commands=techniques.map(moveSlot=>{
             const def=actor.combat.moves[moveSlot];
             let start=0;
@@ -76,9 +79,13 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
               const pose={moveSlot,moveKind:def.kind,moveTag:def.tag,attackPhase,phaseProgress:0,
                 attack:attackPhase==='active',animationActive:true,
                 guard:def.kind==='parry',walk:def.kind==='mobility',crouch:!!def.lowProfile};
-              const action=sprites.selectFrame(entry,pose).action;
+              const {action,technique}=sprites.selectFrame(entry,pose);
+              // A dedicated drawing shares its parent action and only replaces it on active ticks.
+              const dedicated=attackPhase==='active'&&!!entry.techniqueFrames?.[moveSlot];
+              if((dedicated?moveSlot:undefined)!==technique)throw Error('Technique '+row.uid+' '+moveSlot+' '+attackPhase);
+              if(technique)capture(technique,pose);
               if(!pictures[action])throw Error('Dessin manquant '+moveSlot);
-              const part={start,end,action,attackPhase};
+              const part={start,end,action,attackPhase,technique};
               start=end;
               return part;
             });
@@ -101,11 +108,11 @@ export async function buildWorkshop({groups,series,initial,expected},target=proc
           a.displayName+=' · '+(a.name==='CAMPBELL'?short[a.episode]:a.episode);
         }
       }
-      return {durations,actors,scenes,initial};
-    },{groups,series,initial,expected});
+      return {durations,actors,scenes,initial,techniques};
+    },{groups,series,initial,expected,expanded});
     if(errors.length)throw Error(errors.join(' '));
     const value=JSON.stringify(data).replaceAll('<','\\u003c');
-    const html=template.replace('{{series}}',series).replace('/* CQC_WORKSHOP */null',()=>value);
+    const html=template.replace('{{series}}',series==='ECLAT'?'ÉCLAT':series).replace('/* CQC_WORKSHOP */null',()=>value);
     if(!html.includes(value))throw Error('Modèle incomplet');
     await writeFile(target,html);
     console.log(data.actors.length,'profils',Buffer.byteLength(html),'octets');

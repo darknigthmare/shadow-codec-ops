@@ -110,7 +110,27 @@ try {
     await p.fill('#search','roster50__granin_mgs3');
     assert.ok(await p.locator('#rows tr').count()>0);
     await fit();
-    await tab('Nouvelles séquences');
+    await tab('Comparer les techniques');
+    await results(12);
+    assert.match(await p.locator('#title').textContent(),/Éclat.*72 dessins/);
+    await p.selectOption('#group',{index:1});
+    await results(7);
+    await p.selectOption('#group',{index:2});
+    await results(5);
+    await tab('Effacer');
+    await results(12);
+    for(const row of await p.locator('#rows tr').all()){
+      assert.equal(await row.locator('td').nth(3).textContent(),'5 → 7');
+      await row.locator('summary').click();
+      const lines=await row.locator('details p').allTextContents();
+      assert.equal(lines.length,6);
+      assert.ok(lines.every(text=>text.includes('dédiée') && text.includes('Avant · ')));
+      assert.match(lines[0],/Léger.*Garde · 6.*Attaque dédiée · 3.*Marche · 12/);
+      assert.match(lines[1],/Fort.*Accroupi · 17.*Attaque dédiée · 5.*Garde · 24/);
+      await fit();
+      await row.locator('summary').click();
+    }
+    await tab('Séquences Flux');
     await results(20);
     assert.match(await p.locator('#title').innerText(),/120 dessins/);
     await checkGestures();

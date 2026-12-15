@@ -48,13 +48,15 @@ try{
     console.log(header);
     assert.deepEqual(header.actors.map(([uid,id])=>[uid,id]),expectedActors);
     assert.doesNotMatch(await page.locator('#pause43').textContent(),/CONTENU 0\.22/);
-    assert.deepEqual(header.sides,[5,5]);
+    // The two Gray Fox outfits in the Onde fixtures also have light and heavy poses.
+    const counts=expectedActors.map(([uid])=>uid==='core__fox'?7:5);
+    assert.deepEqual(header.sides,counts);
     assert.equal(await page.locator('.pass17-sequence canvas').count(),0);
     for(const button of await page.locator('.pass17-sequence-button').all())await button.click();
     await page.evaluate(()=>{
       const buttons=[...document.querySelectorAll('.pass17-sequence-button')];
       const labels=new Set(buttons.map(b=>b.getAttribute('aria-label')));
-      if(labels.size!==10||labels.has(null))throw Error('Nom accessible');
+      if(labels.size!==buttons.length||labels.has(null))throw Error('Nom accessible');
       buttons[0].focus();
       window.dispatchEvent(new Event('blur'));
       if(!buttons[0].isConnected||document.activeElement!==buttons[0]||
@@ -84,12 +86,14 @@ try{
             visible++;
           }
           if(visible<200)throw Error('Silhouette '+move);
-          const expected=phase==='active'?entry.actionMap[move]:entry.versusBeats[move][phase];
+          const cut={light:{startup:'guard',recovery:'walk'},heavy:{startup:'crouch',recovery:'guard'}};
+          const expected=phase==='active'?entry.actionMap[move]:(cut[move]||entry.versusBeats[move])[phase];
           sources.add(expected);
           const drawn=pauseFrames.get(canvas);
           const opposite=p.face!==entry.facing&&entry.oppositeActions;
-          const source=(opposite||entry.actions)[expected].frames[0];
-          const sign=p.face!==entry.facing&&(!opposite||source.reflected)?-1:1;
+          const technique=phase==='active'&&f.uid==='core__fox'&&move!=='specialForward';
+          const source=technique?entry.techniqueFrames[move]:(opposite||entry.actions)[expected].frames[0];
+          const sign=technique?p.face:p.face!==entry.facing&&(!opposite||source.reflected)?-1:1;
           if(!drawn||source.file!==drawn.file||source.rect.join()!==drawn.rect||drawn.sign!==sign)
             throw Error('Dessin '+f.uid+' '+move+' '+phase);
           total++;
@@ -99,7 +103,7 @@ try{
       return {frame:state.frame,total};
     });
     assert.equal(stats.frame,header.frame);
-    assert.equal(stats.total,30);
+    assert.equal(stats.total,3*(counts[0]+counts[1]));
     for(const [width,height] of [[1280,850],[844,390],[390,844],[320,698]]){
       await page.setViewportSize({width,height});
       const overflow=await page.evaluate(()=>[...document.querySelectorAll('.pass17-pause-side, #pause43')].map(n=>n.scrollWidth-n.clientWidth));

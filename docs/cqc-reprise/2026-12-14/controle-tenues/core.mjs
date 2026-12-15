@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditCore({cases,catalog,restFiles,commands,directional=0}){
+export async function auditCore({cases,catalog,restFiles,commands,directional=0,techniques=[]}){
   const before=process.argv.includes('--before');
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
@@ -24,7 +24,7 @@ export async function auditCore({cases,catalog,restFiles,commands,directional=0}
     });
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base+'modules/core-v032.html',{waitUntil:'domcontentloaded',timeout:150000});
-    const report=await page.evaluate(checkCore,{cases,before,catalog});
+    const report=await page.evaluate(checkCore,{cases,before,catalog,techniques});
     for(const [file,digest] of Object.entries(report.assets)){
       assert.equal(await responses.get(file),digest,file);
     }
@@ -34,7 +34,8 @@ export async function auditCore({cases,catalog,restFiles,commands,directional=0}
     const count=cases.reduce((sum,[,ids])=>sum+ids.length,0);
     const mismatches=cases.reduce((sum,[,ids])=>sum+ids.length*(ids.length-1),0);
     assert.equal(report.rest,count*2);
-    assert.equal(files,restFiles+(before?0:count+directional+(catalog==='CQC_CAP_ACTIONS'?1:0)));
+    assert.equal(files,restFiles+(before?0:count+directional+techniques.length+(catalog==='CQC_CAP_ACTIONS'?1:0)));
+    assert.equal(report.techniqueSheets,before?0:techniques.length);
     if(!before){
       assert.equal(report.actions,count*12);
       assert.equal(report.nativeLeft,directional*6);
@@ -51,7 +52,7 @@ export async function auditCore({cases,catalog,restFiles,commands,directional=0}
   }
 }
 
-async function checkCore({cases,before,catalog}){
+async function checkCore({cases,before,catalog,techniques}){
   const catalogs=Array.isArray(catalog)?catalog:[catalog];
   const sheets=before?[]:catalogs.flatMap(name=>window[name]);
   const roster=CQC.roster,renderer=CQC_COMBAT_SPRITES,choices=CQC_NATIVE_WARDROBE_UI.createSource();
@@ -59,7 +60,7 @@ async function checkCore({cases,before,catalog}){
   const check=(ok,msg)=>{if(!ok)throw Error(msg);};
   const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)))
     .map(v=>v.toString(16).padStart(2,'0')).join('');
-  const report={roster:Object.keys(roster).length,rest:0,actions:0,nativeLeft:0,commands:0,phases:0,mirrors:0,cacheChecks:0,maxStatureDelta:0,maxFloorDelta:0,assets:{},sizes:{}};
+  const report={roster:Object.keys(roster).length,rest:0,actions:0,nativeLeft:0,commands:0,phases:0,mirrors:0,cacheChecks:0,techniqueSheets:0,maxStatureDelta:0,maxFloorDelta:0,assets:{},sizes:{}};
   const pixels=new Set(),outliers=[];
   // Observe getMove from the actual renderer to use the actual command definitions.
   let hooks;
@@ -220,6 +221,20 @@ async function checkCore({cases,before,catalog}){
     check(oppositeSource===back?.file&&oppositeSHA256===back?.sha256&&
       oppositeSourceRect?.join()===back?.rect.join(),'wrong native left '+label);
     const retained=new Set([source,back?.file,frontSheet.file,oppositeSheet?.file,activeEntry.combatRest?.file].filter(Boolean));
+    // Selection prepares the whole outfit. Core still paints its own
+    // command phases from the base sheet, including light and heavy.
+    const number=techniques.find(n=>frontSheet.file==='assets/wardrobe-archive/releve-actions-'+n+'.png');
+    check(!!activeEntry.techniqueFrames===!!number,'unexpected technique coverage '+label);
+    if(number){
+      const rows=window.CQC_ECLAT_ACTIONS.filter(r=>r.uid===uid&&r.id===id);
+      check(rows.length===1&&rows[0].sourceSHA256===frontSheet.sha256,'technique source mismatch '+label);
+      const {file,sha256}=rows[0].sheet;
+      check(file==='assets/wardrobe-archive/techniques-'+number+'.png'&&
+        activeEntry.techniqueFrames.light?.file===file,'wrong technique sheet '+label);
+      retained.add(file);
+      report.assets[file]=sha256;
+      if(!slot)report.techniqueSheets++;
+    }
     check(renderer.retainFighters([{uid,costume:id}])===retained.size,'retained files '+label);
     const worldHeight=CQC_PASS19_WORLD_SCALE.displayHeightFor(uid,id,'core',entry);
     const side={};

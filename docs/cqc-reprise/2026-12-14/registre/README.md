@@ -1,6 +1,24 @@
 # Registre des animations du Versus
 
-[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../flux/Progression.html) · [Chiffres de Flux](../flux/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
+[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../eclat/Progression.html) · [Chiffres d’Éclat](../eclat/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
+
+## Éclat et les techniques de duel
+
+Les sept tenues de Gray Fox (444 à 450) et les cinq de Raiden Rising Prototype (497 à 501) gagnent **72 dessins dédiés**. Chaque tenue conserve les six poses précédentes et reçoit une seconde planche de six poses actives. Les quatre tenues de Gray Fox qui ont deux dessins de repos conservent ces deux dessins. Les techniques sont réfléchies pour l’autre sens.
+
+**Sept commandes sur dix utilisent trois dessins**, contre cinq sur dix dans le [bilan Flux](../flux/Progression.html). La frappe légère passe de la garde à son dessin dédié puis à la marche. La frappe forte part de la position basse et revient en garde. Le spécial, le spécial bas, la parade arrière et le super gardent leur préparation et leur reprise. Chacun de ces quatre gestes a désormais un dessin propre pendant sa phase active.
+
+| Mesure sur les 12 tenues | Flux · d68d9c11 | Éclat |
+| --- | ---: | ---: |
+| Dessins hors repos | 72 | 144 |
+| Commandes à trois poses sur 120 | 60 | 84 |
+| Jeux de poses par tenue | 7 | 10 |
+| Images de simulation par sens pour les six techniques de chaque tenue | 3 408 | 3 408 |
+| Images de simulation par sens pour les dix commandes de chaque tenue | 5 748 | 5 748 |
+
+Dans **Techniques Éclat**, choisir un profil puis ouvrir **6 techniques** pour comparer les temps avant et après. Dans le classeur, **Éclat** regroupe les 12 tenues, leurs fichiers et leurs empreintes. **Phases Éclat** détaille chaque changement avec le rectangle du dessin dédié. Les valeurs précédentes proviennent des [mesures Flux](phases-d68d9c11.csv), communes aux tenues de chaque profil et vérifiées contre la révision d68d9c11. **Phases** et **Phases Onde** présentent les commandes actuelles. **Dernier lot** et **Lot Onde** conservent les mesures lors du premier raccordement des poses.
+
+Le relevé atteint **30 215 dessins distincts sur 2 967 sources PNG**. Les douze tenues avaient déjà des gestes du corps. La couverture, les repos, les rituels et les durées sont inchangés par rapport à Flux. Le comparatif de couverture garde donc 5f578e69 comme point de départ. Les [chiffres de Flux](../flux/progression.json) permettent de consulter le bilan avant ces ajouts.
 
 ## Catalogue P50 et adaptations de la révision 2c1d2022
 
@@ -355,7 +373,7 @@ Les 27 assemblages qui reçoivent ces consignes comprennent la plate-forme de Cu
 2. Dans **Rituels**, chercher la tenue précise. La piste utilitaire ou le mouvement de contact peuvent renvoyer à une autre pose suivant les dessins disponibles. Si la tenue est absente, consulter **Pièces** avant de conclure qu’elle est limitée au motif.
 3. Dans **Synthèse**, comparer la couverture des dix événements. Les partitions sont comptées par incarnation, les dessins disponibles par apparence. Une seule image indique une pose fixe. Les cas où une seule direction atteint deux dessins sont classés à part. Les sorties du perdant restent des poses de maintien.
 
-Les liens de **Synthèse** donnent accès aux 38 autres feuilles. La ligne 8 regroupe les huit lots précédant Flux. Sous le guide, **Archives des lots et des phases** permet de retrouver les phases d’Onde, de Delta, d’Arc, de Rive, de Cap et d’Élan.
+Les liens de **Synthèse** donnent accès aux 40 autres feuilles. La ligne 8 regroupe les huit lots précédant Flux. Sous le guide, **Archives des lots et des phases** permet de retrouver les lots Relief et Signal ainsi que les phases d’Onde, de Delta, d’Arc, de Rive, de Cap et d’Élan.
 
 La colonne **Succession raccourcie** de **Rituels** indique les événements qui emploient moins de pistes successives que de temps écrits. Une même piste peut fournir plusieurs images. Par exemple, la défaite au temps de Venom dans sa tenue d’origine passe de la marche à la posture accroupie. Cette posture couvre deux temps consécutifs. La séquence montre six dessins distincts dans chaque sens.
 
@@ -393,8 +411,8 @@ La commande compare toutes les lignes après relecture, puis remplace le classeu
 Pour mettre à jour le bilan interactif et ses statistiques depuis le classeur vérifié, lancer ensuite les deux commandes suivantes. Le second contrôle vérifie les filtres et les liens à quatre largeurs de fenêtre, sans réseau.
 
 ```sh
-python3 -B ../relief/progression.py ../flux/Progression.html
-node ../relief/progression.mjs ../flux/Progression.html
+python3 -B ../relief/progression.py ../eclat/Progression.html
+node ../relief/progression.mjs ../eclat/Progression.html
 ```
 
 ### Réutiliser les mesures dans une même session
@@ -407,7 +425,7 @@ export CQC_REGISTRE_CACHE="$(mktemp -d "$TMPDIR/cqc-registre-XXXXXXXX")"
 bash reproduire.sh --check
 ```
 
-Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS`, `CQC_VESTIAIRE_ACTIONS`, `CQC_ELAN_ACTIONS`, `CQC_CAP_ACTIONS`, `CQC_RIVE_ACTIONS`, `CQC_ARC_ACTIONS`, `CQC_DELTA_ACTIONS`, `CQC_ONDE_ACTIONS` et `CQC_FLUX_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
+Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS`, `CQC_VESTIAIRE_ACTIONS`, `CQC_ELAN_ACTIONS`, `CQC_CAP_ACTIONS`, `CQC_RIVE_ACTIONS`, `CQC_ARC_ACTIONS`, `CQC_DELTA_ACTIONS`, `CQC_ONDE_ACTIONS`, `CQC_FLUX_ACTIONS` et `CQC_ECLAT_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
 
 ```sh
 node capture.mjs "$CQC_REGISTRE_CACHE" archives
@@ -418,17 +436,17 @@ python3 -B registre.py "$CQC_REGISTRE_CACHE" --check
 
 Pour les six lots à la demande, `python3 -B differe.py "$CQC_REGISTRE_CACHE" --lots 2 5` remplace les deuxième et cinquième captures. Sans numéro après `--lots`, le script réassemble les relevés en vérifiant l’ordre des 322 choix, les durées et les partitions. Recalculer ensuite les empreintes par `python3 -B pixels.py "$CQC_REGISTRE_CACHE" differe` avant le contrôle des pièces et du classeur. Chaque relevé de pixels est lié à la capture par SHA-256. Une capture différente impose un nouveau calcul. Retirer `--check` à l’étape finale pour écrire un nouveau classeur.
 
-Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser les mêmes catalogues Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde et Flux. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
+Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser les mêmes catalogues Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux et Éclat. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
 
 ### Contrôler les révisions précédentes
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Pour c4d54c62, il reprend les sept tenues à deux orientations de Rising et les 48 tenues en reflet d’Élan. Pour 9dd7e9b8, il ajoute les 33 tenues en reflet de Cap. Pour 2794e5f0, il ajoute les 30 tenues en reflet de Rive. Pour 18fea19f, il ajoute les 30 tenues en reflet d’Arc. Pour e21c711c, il ajoute les 80 tenues en reflet de Delta. Pour 5f578e69, il ajoute les 106 tenues en reflet d’Onde. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Pour c4d54c62, il reprend les sept tenues à deux orientations de Rising et les 48 tenues en reflet d’Élan. Pour 9dd7e9b8, il ajoute les 33 tenues en reflet de Cap. Pour 2794e5f0, il ajoute les 30 tenues en reflet de Rive. Pour 18fea19f, il ajoute les 30 tenues en reflet d’Arc. Pour e21c711c, il ajoute les 80 tenues en reflet de Delta. Pour 5f578e69, il ajoute les 106 tenues en reflet d’Onde. Pour d68d9c11, il ajoute les 20 tenues en reflet de Flux. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
 
-Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022, c4f24c4b, c4d54c62, 9dd7e9b8, 2794e5f0, 18fea19f, e21c711c et 5f578e69 aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le contrôle `--elan` vérifie les 55 gains de Rising et d’Élan. Le contrôle `--cap` vérifie les 33 gains de Cap. Le contrôle `--rive` vérifie les 30 gains de Rive. Le contrôle `--arc` vérifie les 30 gains d’Arc. Le contrôle `--delta` vérifie les 80 gains de Delta. Le contrôle `--onde` vérifie les 106 gains d’Onde. Le dernier contrôle vérifie que seules les 20 tenues prioritaires de Flux ont gagné des poses et des commandes depuis 5f578e69. Il compare aussi chacune des 2 987 correspondances P50.
+Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022, c4f24c4b, c4d54c62, 9dd7e9b8, 2794e5f0, 18fea19f, e21c711c, 5f578e69 et d68d9c11 aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le contrôle `--elan` vérifie les 55 gains de Rising et d’Élan. Le contrôle `--cap` vérifie les 33 gains de Cap. Le contrôle `--rive` vérifie les 30 gains de Rive. Le contrôle `--arc` vérifie les 30 gains d’Arc. Le contrôle `--delta` vérifie les 80 gains de Delta. Le contrôle `--onde` vérifie les 106 gains d’Onde. Le contrôle `--flux` vérifie que seules les 20 tenues prioritaires de Flux ont gagné des poses et des commandes depuis 5f578e69. Il compare aussi chacune des 2 987 correspondances P50. Le dernier contrôle vérifie les 72 changements de phases depuis d68d9c11 et la stabilité des autres commandes, des gestes et des taux de couverture.
 
 ```sh
 avant=$(mktemp)
-for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b c4d54c62 9dd7e9b8 2794e5f0 18fea19f e21c711c 5f578e69
+for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b c4d54c62 9dd7e9b8 2794e5f0 18fea19f e21c711c 5f578e69 d68d9c11
 do
     git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
     python3 -B registre.py --verifier-avant "$avant"
@@ -446,6 +464,7 @@ python3 -B comparaison.py --rive
 python3 -B comparaison.py --arc
 python3 -B comparaison.py --delta
 python3 -B comparaison.py --onde
+python3 -B comparaison.py --flux
 python3 -B comparaison.py
 ```
 

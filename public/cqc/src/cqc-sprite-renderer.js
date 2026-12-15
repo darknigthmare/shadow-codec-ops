@@ -334,6 +334,17 @@
     if (raiden && (old[0].physicalPoseIndex!==0 || frames[0].physicalPoseIndex!==12)) return;
     return next;
   }
+  const cutBeats={
+    light:{startup:'guard',recovery:'walk'},
+    heavy:{startup:'crouch',recovery:'guard'}
+  };
+  function techniqueFor(entry,pose) {
+    const slot=pose.moveSlot;
+    if (!entry?.techniqueFrames || !Object.hasOwn(entry.techniqueFrames,slot)) return;
+    const matches=slot==='specialBack' ? pose.moveKind==='parry' && pose.moveTag==='counter'
+      : pose.moveKind==='melee' && pose.moveTag==='blade';
+    if (matches && pose.animationActive && !pose.hit && !pose.ko && !pose.getup) return entry.techniqueFrames[slot];
+  }
   function actionName(pose = {}, entry = null) {
     if (pose.ko) return 'ko';
     if (pose.hit) return 'hit';
@@ -342,6 +353,8 @@
       const mapped=entry.actionMap[pose.moveSlot];
       // Core has its own command timings and does not send a Versus move kind.
       if (typeof pose.moveKind==='string' && (pose.attackPhase==='startup'||pose.attackPhase==='recovery')) {
+        const cut=cutBeats[pose.moveSlot];
+        if (cut && techniqueFor(entry,pose)) return cut[pose.attackPhase];
         const beat=entry.versusBeats?.[pose.moveSlot]?.[pose.attackPhase];
         if (beat && entry.actions[beat]?.frames?.length) return beat;
       }
@@ -376,6 +389,10 @@
   function selectFrame(entry, pose = {}) {
     const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);if(reviewedBurst)return reviewedBurst;
     const requested = actionName(pose, entry), action = entry.actions[requested] || entry.actions.idle;
+    if (pose.attackPhase==='active' && (requested==='attack'||requested==='guard')) {
+      const frame=techniqueFor(entry,pose);
+      if (frame) return {frame,requested,action:requested,technique:pose.moveSlot,index:0,phase:'active'};
+    }
     if (requested==='idle' && entry.combatRest && (pose.inMatch || pose.nativeSpriteMotion)) {
       return {frame:entry.combatRest,requested,action:'idle',index:0};
     }
@@ -394,6 +411,10 @@
   function framesFor(entry, options = {}) {
     // Both authored action directions must be ready before a match starts.
     // Portrait-only requests still load just their historical idle view.
+    if (entry.techniqueFrames && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
+        entry.archiveActionFrame,entry.techniqueFrames.light];
+    }
     if (entry.combatRest && options.action !== 'idle') {
       return [...entry.actions.idle.frames,entry.archiveActionFrame,entry.combatRest];
     }

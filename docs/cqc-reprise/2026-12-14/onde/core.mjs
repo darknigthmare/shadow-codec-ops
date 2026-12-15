@@ -53,4 +53,5 @@ const cases=[
   ],'3a888bac5460bbcd18ffc0291576d2b4657e917485160519ddba44a03de6e1a0'],
 ];
 
-await auditCore({cases,catalog:'CQC_ONDE_ACTIONS',restFiles:85,commands:1988});
+await auditCore({cases,catalog:'CQC_ONDE_ACTIONS',restFiles:85,commands:1988,
+  techniques:[444,445,446,447,448,449,450]});

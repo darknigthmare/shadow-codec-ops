@@ -19,6 +19,7 @@ from openpyxl import load_workbook
 from sources import HERE
 import bilan
 import cimes
+import eclat
 import poses as completed
 
 OUT=HERE/'CQC-Animations-20261214.xlsx'
@@ -289,6 +290,15 @@ def before_flux():
     return data
 
 
+def before_eclat():
+    data=before_flux()
+    for key in FLUX:
+        old=data[key]
+        data[key]=(MANY,old[1]+6,6,6,YES,old[5])
+    assert sum(r[4]==YES for r in data.values())==1207
+    return data
+
+
 def check_previous(filename):
     """Compare the tracked projection directly with the preceding workbook."""
     data=Path(filename).read_bytes()
@@ -309,6 +319,7 @@ def check_previous(filename):
         'bc3458f60dcca99c87b165cddb887c74677df042b348cee798d907dd020474bd':before_delta,
         '16feca6c91bda224191bff2e3382c4284892c6ebfcf4d2e93454b3597b3ac990':before_onde,
         '1fcc9c96ba60be00c4d145f17b29dee031cbb7f56b5b6d9e1bb2f6eb872cc65a':before_flux,
+        '802b8c60f563ebc2d9e19b99aff187501eec3b3897fbc59b286b27721b651153':before_eclat,
     }
     ref=inputs[sha256(data).hexdigest()]()
     book=load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -317,17 +328,17 @@ def check_previous(filename):
         return [row[i] for i in (13,14,3,5,7,8,11,12)]
     assert fields(next(rows))==PROJECTION
     stage=inputs[sha256(data).hexdigest()]
-    if stage in (before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux):
+    if stage in (before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat):
         # The three new IDs were inserted into the sorted roster, not appended.
         checked=list(map(fields,rows))
         assert len(checked)==len(ref) and {tuple(r[:2]):tuple(r[2:]) for r in checked}==ref
     else:
         for (key,record),row in zip(ref.items(),rows,strict=True):
             assert fields(row)==[*key,*record]
-    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux):
+    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat):
         assert {r[-2:] for r in book['Pièces'].iter_rows(min_row=4,values_only=True)
                 if r[4]==YES and r[3]==NO}=={k for k,v in ref.items()
-                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux) or k!=FENRIR)}
+                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc,before_delta,before_onde,before_flux,before_eclat) or k!=FENRIR)}
     book.close()
     print(len(ref),'apparences de référence vérifiées')
 
@@ -386,8 +397,11 @@ def recent(wardrobe,options,sheets,before,scope):
                 source='Rising' if o['key'] in cimes.RISING else 'Élan'
             status=[source,NO,proof[4]]
             proof=proof[:4]
-        changes.append(row[:3]+[old[1],o['total'],o['other']-old[2],o['directions'],
-                        old[4],row[11],o['coverage'],o['used'],o['groups'],multi]+counts+proof+status+row[-2:])
+        # The coverage delivery predates the six dedicated frames in Éclat.
+        extra=6 if o['key'] in eclat.KEYS else 0
+        groups=7 if extra else o['groups']
+        changes.append(row[:3]+[old[1],o['total']-extra,o['other']-old[2]-extra,o['directions'],
+                        old[4],row[11],o['coverage'],o['used'],groups,multi]+counts+proof+status+row[-2:])
     return changes
 
 
@@ -431,7 +445,11 @@ def views(record,keys,durations):
         assert set(d['moves'])==set(MOVES)
         assert set(d['cues'])==(set(CUES) if d['eligible'] else set())
         base=ids(d['actions']['idle'])
-        all_tiles=frozenset().union(*(ids(cells) for cells in d['actions'].values()))
+        common=frozenset().union(*(ids(cells) for cells in d['actions'].values()))
+        techniques=ids(d.get('techniques',{}).values())
+        assert common.isdisjoint(techniques)
+        assert len(techniques)==(6 if (record['uid'],record['id']) in eclat.KEYS else 0)
+        all_tiles=common | techniques
         raw_states={a:ids(cells) for a,cells in d['actions'].items()}
         raw_moves={a:ids(cells) for a,cells in d['moves'].items()}
         states={a:cells-(base if a!='idle' else set()) for a,cells in raw_states.items()}
@@ -495,6 +513,9 @@ def phases(key,dirs):
         tracks={i:track for track in ('idle',*cimes.TRACKS) for i in face['actions'][track]}
         assert len(tracks)==7 and set(face['phases'])==set(MOVES),key
         windows=face['phases'][command]
+        dedicated=key in eclat.KEYS and command in eclat.SLOTS
+        if dedicated:
+            eclat.validate(key,command,face,tracks,windows)
         names=[]
         cells=set()
         duration=0
@@ -506,6 +527,9 @@ def phases(key,dirs):
             cells.update(i for i,_ in runs)
             duration+=sum(ticks for _,ticks in runs)
             names.append(' → '.join(f'{POSES[tracks[i]]} · {ticks}' for i,ticks in runs) or EM)
+        if dedicated:
+            label='Parade' if command=='specialBack' else 'Attaque'
+            names[1]=f"{label} dédiée · {windows['active'][0][1]}"
         assert cells==set(face['moves'][command]),(key,command)
         poses={tracks[i] for i in cells}
         if command in SPECIALS:
@@ -590,7 +614,7 @@ def build(cache):
     neutral_groups={name:set() for name in cimes.SERIES}
     options=[]
     sheets={}
-    manifest=None
+    manifest=techniques=None
     scores=durations=None
     for kind in COUNTED:
         # Polygon coordinates have already been checked by pixels.py. Skip the
@@ -608,6 +632,8 @@ def build(cache):
         keys=pixels['keys']
         seen={i for row in data['rows'] for face in row.get('dirs',[]) if face
               for cells in face['actions'].values() for i in cells}
+        seen.update(i for row in data['rows'] for face in row.get('dirs',[]) if face
+                    for i in face.get('techniques',{}).values())
         assert seen==set(range(len(keys)))
         resources.update(pixels['sources'])
         if controls is None:
@@ -624,6 +650,11 @@ def build(cache):
                 current.update(rows)
             assert manifest is None or current==manifest
             manifest=current
+            pages={(x['uid'],x['id']):x['sheet'] for x in data['eclat']}
+            assert len(data['eclat'])==len(pages) and pages.keys()==eclat.KEYS
+            assert all(x['sourceSHA256']==manifest[x['uid'],x['id']]['sheet']['sha256'] for x in data['eclat'])
+            assert techniques is None or techniques==pages
+            techniques=pages
         for record in data['rows']:
             assert record['type']==kind
             key=record['uid'],record['id']
@@ -648,7 +679,8 @@ def build(cache):
                 elif record['mirror']:
                     directions=MIRROR_D if record['source']==1 else MIRROR_G
                 elif record.get('mirroredActions'):
-                    assert key in DUAL_IDLE|cimes.PAIRED and len(neutral)==2 and len(other)==6,key
+                    assert key in DUAL_IDLE|cimes.PAIRED and len(neutral)==2,key
+                    assert len(other)==(12 if key in eclat.KEYS else 6),key
                     assert distinct[0]['base'].isdisjoint(distinct[1]['base'])
                     for state in list(POSES)[1:7]:
                         assert distinct[0]['states'][state]==distinct[1]['states'][state],(key,state)
@@ -690,6 +722,9 @@ def build(cache):
                 else:
                     assert kind=='archives' and record['mirror'] and record['source']==1,key
                 sheets[key]=cimes.evidence(key,dirs,frames,manifest,durations,resources)
+            if key in eclat.KEYS:
+                assert len(other)==12,key
+                eclat.evidence(key,dirs,frames,techniques,resources)
             if key in completed.RESTORED:
                 assert kind=='direct'
                 sheets[key]=completed.collect(key,dirs,frames,resources)
@@ -780,6 +815,7 @@ def build(cache):
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
     bilan.add(table,options,machine['families'],before_flux())
     cimes.add(table,options,EVENTS,assemblies)
+    eclat.add(table,options,techniques)
     completed.add(table,options,relief(),sheets)
     profiles=[]
     for uid,items in by_uid.items():
@@ -946,7 +982,7 @@ def make_book(tables,stats,count,coverage):
     ws=sheets['Synthèse']
     ws.set_portrait()
     ws.fit_to_pages(1,1)
-    top=['Avancement','Dernier lot','Profils complets','Par profil','À animer','Phases','Catalogue P50','Demandes P50']
+    top=['Avancement','Éclat','Phases Éclat','Par profil','À animer','Dernier lot','Phases','Profils complets']
     # Keep the eight most recent lots and all working sheets above the figures.
     # Older lot and phase links can continue below the guide as the register grows.
     history=[k for k in tables if k.startswith('Lot ')][:8]
@@ -991,7 +1027,8 @@ def make_book(tables,stats,count,coverage):
     guide=[
         ('Périmètre',f'Le 15 décembre 2026, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
         ('Catalogue P50','Les deux adaptations de Paz ont gagné des gestes. X Raiden VR conserve un seul dessin de repos. Les 2 987 demandes sont reliées, dont 2 986 dans Versus et le corps R-00 dans Arsenal.'),
-        ('Dernier lot',f'Depuis 5f578e69, {len(changes)} créations du catalogue P50 ont gagné six états, soit {additions} dessins hors repos. Les feuilles Lot Onde et Phases Onde gardent le relevé précédent.'),
+        ('Éclat','Gray Fox et Raiden Prototype gagnent six dessins dédiés sur chacune de douze tenues. Sept commandes sur dix utilisent désormais trois dessins. Les gestes du match et le taux de couverture restent inchangés.'),
+        ('Dernier lot',f'Depuis 5f578e69, {len(changes)} créations du catalogue P50 ont gagné six états avec Flux, soit {additions} dessins hors repos. Dernier lot et Lot Onde conservent leurs chiffres initiaux. Les phases décrivent le jeu actuel.'),
         ('Raiden · Épilogue','La tenue de MGS4 conserve le repos alité du menu et les six poses de la planche 214. Son dessin de repos debout, réservé au combat, est exclu du décompte des images du catalogue.'),
         ('Profils complets',f'Quatre profils de plus atteignent 100 % de couverture. Les 85 profils réunissent {len(tables["Profils complets"][3])} apparences, dont quatre avec des consignes de pièces seules pour les dix gestes.'),
         ('Poses complétées',f'Le lot Sommet avait complété les pistes de sept apparences déjà animées en récupérant {restored} dessins dans les planches existantes. Le dernier lot les conserve.'),
@@ -1169,10 +1206,13 @@ def check(binary,tables,stats,coverage):
     for key in bilan.ADDITIONS-ELAN:
         assert after[key][3:13]==[BASE,MIRROR_D,1,1,0,0,0,0,NO,'Archive']
     assert bilan.ADDITIONS & ELAN=={key for key in bilan.ADDITIONS if key[0]=='archive__paz'}
-    changed={key for key in reference if tuple(after[key][i] for i in (3,5,7,8,11,12))!=reference[key]}
+    def changes_since(base):
+        return {k for k in base if tuple(after[k][i] for i in (3,5,7,8,11,12))!=base[k]}
+    assert changes_since(before_eclat())==eclat.KEYS
+    changed=changes_since(reference)
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
     assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==FLUX
-    assert changed==FLUX,changed^FLUX
+    assert changed==FLUX|eclat.KEYS
     catalogue={tuple(r[-2:]) for r in tables['Catalogue P50'][3]}
     assert CAP-catalogue==CAP_EXTRAS
     assert RIVE|ARC|DELTA<=catalogue
@@ -1203,8 +1243,9 @@ def check(binary,tables,stats,coverage):
         old=reference[key]
         current=after[key]
         assert row[:3]==current[:3]
-        assert row[3:12]==[old[1],current[5],current[7]-old[2],current[4],old[4],current[11],
-                           current[8],current[9],current[10]]
+        extra=6 if key in eclat.KEYS else 0
+        assert row[3:12]==[old[1],current[5]-extra,current[7]-extra-old[2],current[4],old[4],current[11],
+                           current[8],current[9],7 if extra else current[10]]
         assert row[12]==report[key][16]==len(EVENTS)
         assert row[27:29]==['P50' if key in catalogue else 'Hors P50',NO] and key in sequence
         assert row[25].splitlines()==cimes.paths(key)
@@ -1220,7 +1261,7 @@ def check(binary,tables,stats,coverage):
         assert row[13:23]==counts
         assert old[0]==BASE and current[6]==old[1],key
         assert current[4]==(MIRROR_ACTIONS if key in cimes.PAIRED else MIRROR_D),key
-        assert current[7:10]==[6,6,10],key
+        assert current[7:10]==[6+extra,6,10],key
     groups={tuple(r[-2:]):r for r in tables['Commandes'][3]}
     for sheet,scope,counters,brief,special_ticks,total_ticks in [
         ('Phases Élan',ELAN,28,93,15501,27367),('Phases Cap',CAP,12,87,10107,17232),
@@ -1241,14 +1282,18 @@ def check(binary,tables,stats,coverage):
                        for run in segment.split(' → '))==r[9]
         specials=[r for r in phases_table if r[10] in SPECIALS]
         parries=[r for r in specials if r[10]=='specialBack' and r[-2] in PARRIES]
-        assert len(parries)==counters and all(r[5].startswith('Garde · ') and 'Attaque' not in r[6] for r in parries)
+        assert len(parries)==counters
+        for r in parries:
+            prefix='Parade dédiée · ' if tuple(r[-2:]) in eclat.KEYS else 'Garde · '
+            assert r[5].startswith(prefix) and 'Attaque' not in r[6]
         assert len(specials)==5*len(scope) and all(r[7:9]==[3,NO] for r in specials)
         assert sum(r[5].endswith(' · 1') for r in specials)==brief
         assert sum(r[9] for r in specials)==special_ticks and sum(r[9] for r in phases_table)==total_ticks
     assert stats[-1][6]==1187+len(batch)
     completed.verify(tables,relief())
     cimes.verify(tables)
-    assert stats[-1][-1]-30023==sum(r[5] for r in batch.values())==120
+    assert stats[-1][-1]-30143==sum(r[6] for r in tables['Éclat'][3])==72
+    assert sum(r[5] for r in batch.values())==120
     for lot,expected_files in [(previous_batch,62),(cap_batch,33),(rive_batch,30),(arc_batch,30),(delta_batch,80),(onde_batch,106),(batch,20)]:
         digests=[sha for row in lot.values() for sha in row[26].splitlines()]
         assert len(set(digests))==len(digests)==expected_files
@@ -1290,7 +1335,7 @@ def main():
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
     print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 5f578e69,',
           len(tables['Profils complets'][3]),'apparences des quatre-vingt-cinq incarnations intégralement couvertes,',
-          stats[-1][-1]-30023,'dessins hors repos distincts supplémentaires')
+          stats[-1][-1]-30023,'dessins hors repos supplémentaires dont',stats[-1][-1]-30143,'dédiés dans Éclat')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:

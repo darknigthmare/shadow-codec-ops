@@ -107,7 +107,26 @@ for name, before, now, total in [
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
+techniques=records('Éclat')
+revised=records('Phases Éclat')
+assert Counter(row[-2] for row in techniques)=={'core__fox':7,'archive__raiden_rising_proto':5}
+assert Counter(row[-2:] for row in revised)=={r[-2:]:6 for r in techniques}
+assert all(r[7:11]==(7,10,5,7) for r in techniques)
+assert all(r[11]==3 for r in revised)
+assert sum(r[12] for r in revised)==sum(r[12] for r in techniques)==3408
+assert len(techniques)==12 and sum(r[6] for r in techniques)==len(revised)==72
+summary=list(book['Synthèse'].iter_rows(min_row=7,max_row=7,values_only=True))[0]
+assert summary[0]=='Ensemble' and summary[7]==30215
+current_groups={r[-2:]:r[8] for r in complete}
 data = {'reference':'5f578e69','date':'2026-12-15','axes':stats,
+        'dessinsDistincts':summary[7],
+        'eclat':{'reference':'d68d9c11','tenues':len(techniques),'planches':len({r[13] for r in techniques}),
+                 'dessins':sum(r[6] for r in techniques),'commandesDediees':len(revised),
+                 'commandesTroisPosesAvant':sum(r[9] for r in techniques),
+                 'commandesTroisPosesApres':sum(r[10] for r in techniques),
+                 'imagesParSens':sum(r[11] for r in techniques),
+                 'imagesCommandesDedieesParSens':sum(r[12] for r in techniques),
+                 'nouvellesTenuesAvecGestes':0},
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
         'p50':{'reference':'5f578e69','demandes':asked,'versus':versus,'arsenal':arsenal,
                'sansPose':unresolved,'gestesVersus':moving,'adaptations2c1d2022':len(arrivals),
@@ -127,13 +146,15 @@ data = {'reference':'5f578e69','date':'2026-12-15','axes':stats,
                'imagesParSens':sum(r[9] for r in commands),'imagesSpecialesParSens':sum(r[9] for r in specials),
                'posesParTenue':6,'gestesParTenue':10,
                'mesure':'Les six poses d’état se partagent les commandes et les gestes. La couverture ne mesure pas une animation complète.'}}
-(here.parent/'flux/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(here.parent/'eclat/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     gestes=cue_names,
+    duels=[[*row[:3],row[4],row[5],row[9],row[10],*row[-2:],
+            [[r[3],r[4:7],r[7:10],r[12]] for r in revised if r[-2:]==row[-2:]]] for row in techniques],
     catalogue=[[*r,int(r[-2:] in gained)] for r in catalogue],
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
-    ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27],origin[r[-2:]],r[11],counts[r[-2:]],r[-1],phase_details[r[-2:]],families_new[r[-2:]]] for r in new],
+    ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27],origin[r[-2:]],current_groups[r[-2:]],counts[r[-2:]],r[-1],phase_details[r[-2:]],families_new[r[-2:]]] for r in new],
     complets=[[r[0],r[1],r[2],r[3],r[4],r[5],r[8],r[-2],r[9:19],r[-1]] for r in complete]
 )
 book.close()

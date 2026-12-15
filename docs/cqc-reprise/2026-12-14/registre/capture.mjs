@@ -91,11 +91,25 @@ try{
       const unique=list=>[...new Set(list)];
       const actions=Object.fromEntries(Object.entries(e.actions).map(([key,clip])=>[key,unique(clip.frames.map(frameID))]));
       const groups={},moves={},cues={},sampled={},utilityTracks=new Set();
+      if(e.techniqueFrames&&Object.values(e.techniqueFrames).some(frame=>!!frame.reflected!==!!entry.oppositeActions))
+        throw Error('Reflet de technique incohérent');
+      const techniques=e.techniqueFrames&&Object.fromEntries(Object.entries(e.techniqueFrames).map(([slot,frame])=>
+        [slot,frameID(frame)]));
       const phases=trackPhases?{}:undefined;
       let utilitySource;
       const choose=pose=>{
         if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
         const selected=S.selectFrame(e,pose);
+        if(techniques){
+          const slot=pose.moveSlot,active=pose.attackPhase==='active'&&Object.hasOwn(techniques,slot);
+          if(active){
+            const expected=slot==='specialBack'?'guard':'attack';
+            if(selected.technique!==slot||selected.action!==expected||frameID(selected.frame)!==techniques[slot])
+              throw Error('Dessin actif incorrect '+slot);
+          }else if(selected.technique||Object.values(techniques).includes(frameID(selected.frame))){
+            throw Error('Dessin dédié hors phase active '+slot);
+          }
+        }
         if(pose.moveSlot==='utility'){
           utilityTracks.add(selected.action);
           const {file,sha256,rect,physicalPoseIndex}=selected.frame;
@@ -151,7 +165,7 @@ try{
           cues[type]=[...tiles];
         }
       }
-      return {actions,moves,cues,groups,eligible,sampled,phases,utilityTracks:[...utilityTracks],utilitySource,
+      return {actions,techniques,moves,cues,groups,eligible,sampled,phases,utilityTracks:[...utilityTracks],utilitySource,
         nominalMap:trackPhases?e.actionMap:undefined,nominalUtility:e.actionMap?.utility||null};
     }
     // Freeze the list before lazy publication changes the private controls.
@@ -187,7 +201,7 @@ try{
         elan:[...globalThis.CQC_VESTIAIRE_ACTIONS,...globalThis.CQC_ELAN_ACTIONS],cap:globalThis.CQC_CAP_ACTIONS,
         rive:globalThis.CQC_RIVE_ACTIONS,
         arc:globalThis.CQC_ARC_ACTIONS,delta:globalThis.CQC_DELTA_ACTIONS,
-        onde:globalThis.CQC_ONDE_ACTIONS,flux:globalThis.CQC_FLUX_ACTIONS}:{};
+        onde:globalThis.CQC_ONDE_ACTIONS,flux:globalThis.CQC_FLUX_ACTIONS,eclat:globalThis.CQC_ECLAT_ACTIONS}:{};
     for(const [name,entries] of Object.entries(sheets)){
       if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
     }

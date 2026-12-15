@@ -38,6 +38,7 @@ canvas{width:100%;display:block}
 #details .timing{color:#b5c7c2;font-size:12px}
 #details button[data-active=true]{background:#1c3f37;border-color:currentColor}
 #moves{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 16px}
+@media(min-width:681px){#moves.expanded{grid-template-columns:repeat(7,minmax(0,1fr))}#moves.expanded button{padding-inline:4px}}
 button[aria-pressed=true],#play{color:#071914;background:var(--green);border-color:var(--green)}
 #poses{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;align-items:center}
 #poses span{font:700 12px ui-monospace,monospace;letter-spacing:.06em;margin-right:8px;color:#bdd1cb}
@@ -96,7 +97,9 @@ select,button{font-size:14px;padding:7px 6px}
 const data=/* CQC_WORKSHOP */null;
 const byId=id=>document.getElementById(id);
 const stage=byId('stage'),ctx=stage.getContext('2d'),tick=byId('tick'),play=byId('play');
-const titles=['Sélection','Retrait','Entrée','Provocation','Victoire','Défaite','Égalité','K.-O.','Résultat','Geste final','Spéciale','Bas','Avant','Arrière','Super'];
+const commandLabels={light:'Légère',heavy:'Lourde',special:'Spéciale',specialDown:'Bas',specialForward:'Avant',specialBack:'Arrière',super:'Super'};
+const titles=['Sélection','Retrait','Entrée','Provocation','Victoire','Défaite','Égalité','K.-O.','Résultat','Geste final',
+  ...(data?.techniques||[]).map(key=>commandLabels[key])];
 const names={idle:'Repos',walk:'Pas',guard:'Garde',crouch:'Flexion',attack:'Attaque',hit:'Impact',ko:'Chute'};
 const players=[byId('p1'),byId('p2')],costumes=[byId('c1'),byId('c2')];
 let fixed=null,choice=2,running=false,lastTime=0,frame=0,generation=0,request=0;
@@ -121,7 +124,11 @@ function render(){
   const current=pair.map(item=>item.tracks[choice].find(s=>s.end>Math.floor(frame)));
   const actions=current.map(part=>fixed||part?.action||'idle');
   const leftIdle=actions[1]==='idle'&&pair[1].pictures.leftIdle;
-  const images=[prepare(data.scenes[look(0).scene]),...pair.map((item,i)=>prepare(i&&leftIdle?leftIdle:item.pictures[actions[i]]))];
+  // The only authored left view is the rest image. All techniques face right in the atlas.
+  const images=[prepare(data.scenes[look(0).scene]),...pair.map((item,i)=>{
+    const key=fixed||current[i]?.technique||actions[i];
+    return prepare(i&&leftIdle?leftIdle:item.pictures[key]);
+  })];
   const paint=()=>{
     if(stamp!==generation)return;
     ctx.clearRect(0,0,1280,384);ctx.drawImage(images[0],0,0);
@@ -174,9 +181,11 @@ function seek(n){
 function select(n){
   compare(null);
   choice=n;frame=0;
+  if(special()&&!running&&data.techniques.includes('light'))frame=look(0).tracks[n][1].start;
   byId('rituals').setAttribute('aria-pressed',String(!special()));
   byId('techniques').setAttribute('aria-pressed',String(special()));
   byId('details').hidden=!special();
+  byId('moves').classList.toggle('expanded',special()&&data.techniques.length===7);
   [...byId('moves').children].forEach((b,i)=>{
     b.hidden=(i>=data.durations.length)!==special();
     b.setAttribute('aria-pressed',String(i===n));
@@ -221,7 +230,7 @@ function init(){
     compare(null);play.textContent='Pause';running=true;lastTime=performance.now();request=requestAnimationFrame(advance);
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  select(2);
+  select(data.techniques.includes('light')?data.durations.length:2);
 }
 if(data)init();else document.querySelector('main').textContent='Pour ouvrir la visionneuse, générer le fichier autonome avec atelier.mjs.';
 </script>
