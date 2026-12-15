@@ -99,7 +99,11 @@ try{
     const outgoing=await show(pending,meryl);
     assert(outgoing.some(([side,kind])=>side==='1'&&kind==='outgoing'));
     assert.equal(await page.getAttribute('#p1Portrait','data-art-state'),'loading');
-    assert(await page.locator('.cqc-depart[data-player="1"]').isVisible());
+    const held=page.locator('.cqc-depart[data-player="1"][data-hold]');
+    assert(await held.isVisible());
+    const snapshot=await held.evaluate(c=>c.toDataURL());
+    await page.waitForTimeout(940); // longer than even the slowest exit
+    assert.equal(await held.evaluate(c=>c.toDataURL()),snapshot);
     await show(olga,meryl);
   }finally{unblock()}
   assert(await page.evaluate(uid=>CQC_COMBAT_SPRITES.whenReady(uid,{action:'idle',face:1}),pending));
@@ -153,7 +157,7 @@ try{
   await page.evaluate(()=>localStorage.setItem('cqc-v044-profile',JSON.stringify({settings:{motion:false}})));
   assert.deepEqual(await show(olga,meryl),[]);
   await page.evaluate(()=>localStorage.removeItem('cqc-v044-profile'));
-  await show(meryl,olga);
+  await show(delta,olga);
   await page.emulateMedia({reducedMotion:'reduce'});
   await settle();
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -185,7 +189,7 @@ try{
   assert(mobile.cues.some(([side,kind])=>side==='2'&&kind==='release'));
   assert(mobile.cues.some(([side,kind])=>side==='2'&&kind==='select'));
   assert(!mobile.cues.some(([side])=>side==='1'));
-  assert.deepEqual(mobile.poses,[]);
+  assert.ok(mobile.poses.length>0&&mobile.poses.every(p=>p.side==='2'&&p.stable),JSON.stringify(mobile.poses.slice(0,2)));
   const incoming=mobile.cards.find(a=>a.uid===meryl),outgoing=mobile.cards.find(a=>a.uid===olga);
   assert(incoming?.moved&&incoming.duration>=1450&&incoming.duration<=1950&&
     incoming.first===0&&incoming.last===1,JSON.stringify(mobile.cards));

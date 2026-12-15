@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Sillage · Sélection mobile, cadrage et douze tenues](sillage/README.md) · [Bilan des animations](sillage/Progression.html)
+
 [Prisme · Entrées, statures et 120 tenues](prisme/README.md) · [Bilan des animations](prisme/Progression.html)
 
 [Éclat · Six gestes propres à douze tenues](eclat/README.md) · [Bilan des animations](eclat/Progression.html)

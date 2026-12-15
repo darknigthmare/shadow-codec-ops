@@ -702,6 +702,15 @@
       survive: 0.92721
     },
   };
+  // In short panels the highest attachment can limit the scale before
+  // width does. Share the larger sole-to-tip / body ratio across both
+  // drawings, including when only the first one has decoded.
+  const pairedCostumeUpperExtents = {
+    archive__golab: { 'retro-msx': 269 / 227 },
+    core__raven: { metalgear: 767 / 656 },
+    core__screaming_mantis: { tuxedo: 575 / 526 },
+    core__solidus: { 'retro-msx': 261 / 229 }
+  };
   function selectionGeometry(fighter, box, face, entry, stature, body) {
     const frame = body.frame, datum = previewDatum(fighter, face);
     const left = body.left ?? 0, right = body.right ?? frame.rect[2];
@@ -710,7 +719,8 @@
     // this exact cell, keeping the rest of the atlas and battle pivots intact.
     const sole = frame.sha256 === 'a9c87cb05fb5fc8d365d4a909077b372ab280ab7e298b2c1c940a77255cce524' &&
       frame.rect.join() === '1036,349,512,341' ? 326 : body.bottom;
-    const above = Math.max(1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
+    const pairedAbove = pairedCostumeUpperExtents[entry.uid]?.[fighter.costume];
+    const above = Math.max(pairedAbove || 1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
     const below = Math.max(0, ((body.inkBottom ?? body.bottom) - sole) / body.height);
     const paired = !fighter.costume || fighter.costume === 'original' ? pairedIdleSpans[entry.uid]
       : pairedCostumeSpans[entry.uid]?.[fighter.costume];

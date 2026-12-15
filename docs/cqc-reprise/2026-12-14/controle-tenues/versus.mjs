@@ -3,6 +3,14 @@ import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
+// The first series cover the five signature commands. Later sets also
+// animate the four basic strikes and utility. Count one-tick moves per side.
+const shortMovesByCatalog={
+  CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
+  CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
+  CQC_SILLAGE_ACTIONS:96
+};
+
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
@@ -32,7 +40,12 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
     await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-    const report=await page.evaluate(review,{appearances,catalog,first,techniques});
+    const slots=[];
+    if(Object.hasOwn(shortMovesByCatalog,catalog))
+      slots.push('special','specialDown','specialForward','specialBack','super');
+    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS'].includes(catalog))
+      slots.push('light','heavy','low','throw','utility');
+    const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){
       const response=received.get(file);
       assert.ok(response,'Image non chargée '+file);
@@ -45,8 +58,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0)+techniques.length*6);
     assert.equal(report.techniquePoses,techniques.length*12);
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS','CQC_PRISME_ACTIONS'].includes(catalog)?count*(catalog==='CQC_PRISME_ACTIONS'?40:20)+techniques.length*8:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708})[catalog]||0);
+    assert.equal(report.transitions,count*slots.length*4+techniques.length*8);
+    assert.equal(report.shortMoves,shortMovesByCatalog[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -67,7 +80,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
   }
 }
 
-async function review({appearances,catalog,first,techniques}){
+async function review({appearances,catalog,first,techniques,slots}){
   const sheets=catalog==='CQC_ELAN_ACTIONS'?[...CQC_VESTIAIRE_ACTIONS,...window[catalog]]:window[catalog];
   // Keep the order of costumes on screen even when an older dual-view
   // release occupies the first seven numbers of the series.
@@ -132,6 +145,10 @@ async function review({appearances,catalog,first,techniques}){
     // In Delta the second beat of Null’s selection must lower his guard.
     if(catalog==='CQC_DELTA_ACTIONS'&&uid==='core__null_mpo'&&slot==='utility')return 'crouch';
     if(catalog==='CQC_PRISME_ACTIONS'&&uid==='roster50__doktor_mgr'&&slot==='utility')return 'crouch';
+    if(catalog==='CQC_SILLAGE_ACTIONS'&&uid==='completion44__navy_seal_44'){
+      if(slot==='specialDown')return 'guard';
+      if(slot==='specialForward')return 'walk';
+    }
     if(catalog==='CQC_ONDE_ACTIONS'){
       if(slot==='utility'&&['core__venus','archive__crying_beauty'].includes(uid))return 'crouch';
       if(name==='Approche basse'||tag==='snare')return 'crouch';
@@ -243,11 +260,8 @@ async function review({appearances,catalog,first,techniques}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS','CQC_FLUX_ACTIONS','CQC_PRISME_ACTIONS'].includes(catalog)){
-      const slots=['special','specialDown','specialForward','specialBack','super'];
-      if(extra)slots.push('light','heavy');
-      if(catalog==='CQC_PRISME_ACTIONS')slots.push('light','heavy','low','throw','utility');
-      for(const slot of slots){
+    if(slots.length){
+      for(const slot of extra?[...slots,'light','heavy']:slots){
         const pose=commands.find(p=>p.moveSlot===slot);
         const [startup,recovery]=extra?techniqueBeats[uid][slot]:[entry.versusBeats[slot].startup,entry.versusBeats[slot].recovery];
         const beats={startup,recovery};

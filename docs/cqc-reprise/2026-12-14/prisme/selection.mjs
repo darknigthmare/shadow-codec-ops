@@ -120,7 +120,7 @@ try{
     await warm(to);
     await page.evaluate(()=>{window.layers=[];});
     await select(to);
-    await advance(1120);
+    await advance(750);
     const active=await page.evaluate(()=>[...document.querySelectorAll('.cqc-entree')].map(n=>{
       const main=document.getElementById('p'+n.dataset.player+'Portrait');
       const aligned=n.width===main.width&&n.height===main.height&&n.clientWidth===main.clientWidth&&
@@ -129,7 +129,7 @@ try{
       return [Number(n.dataset.player),n.dataset.uid,aligned];
     }));
     assert.deepEqual(active.sort(),to.map(([uid],i)=>[i+1,uid,true]));
-    await advance(1880);
+    await advance(2250);
     const records=await page.evaluate(()=>window.layers);
     assert.equal(records.length,4,JSON.stringify(records));
     const times=[];
@@ -145,7 +145,7 @@ try{
         assert.ok(enter.duration>=1450&&enter.duration<=1950,JSON.stringify(enter));
       }
       assert.ok(Math.abs(out.end-out.start-out.duration)<35,JSON.stringify(out));
-      assert.ok(Math.abs(enter.first-out.end)<35,JSON.stringify(side));
+      assert.ok(Math.abs(enter.first-out.start-out.duration*.3)<35&&enter.first<out.end,JSON.stringify(side));
       assert.ok(Math.abs(enter.end-enter.first-enter.duration)<35,JSON.stringify(enter));
       for(const layer of side){
         assert.equal(layer.face,i?-1:1);

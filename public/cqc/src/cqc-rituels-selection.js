@@ -23,7 +23,7 @@
     for(const timer of s.timers)clearTimeout(timer);
     s.timers.clear();
     for(const node of s.nodes)remove(s,node);
-    s.previous=s.incoming=s.start=null;
+    s.previous=s.incoming=s.exit=null;
   }
   function later(s,delay,run){
     const timer=setTimeout(()=>{
@@ -88,24 +88,48 @@
   // A menu performance stretches the existing score in wall time. Combat
   // still reads exactly the same ticks, clips and equipment as before.
   const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  // Similar names can denote a person, a unit or a quadruped. Resolve
+  // locomotion by identity before consulting the individual score.
+  const routes=new Map();
+  function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
+  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
+  route('trot','npc53__boss_horse_mgs3','archive__dhorse');
+  route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
+  route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
+    'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
+    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__runner_mg2','core__vamp','core__vamp_mgs4');
+  route('hover','core__screaming_mantis','core__mantis','roster51__mantis_tts','archive__tretij');
+  route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
+  route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
+    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','npc53__paz_phantom_tpp','archive__virgil_at9',
+    'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
+    'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
+  route('weight','core__skull_armor','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
+    'core__khamsin','archive__golab','pass19__big_mouth_survive','completion44__gru_heavy_44','archive__walker_gear');
+  route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
+    'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
+    'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
+  route('pause','archive__scott_dolph','archive__skull_face','npc53__skull_face_gz');
+  route('step','pass19__dwarf_gekko_trenchcoat_mgs4','pass19__dwarf_gekko_humanoid_mgr');
+  route('weight','completion44__werewolf_pmc_44');
+  route('cover','completion44__praying_mantis_pmc_44');
+  route('pause','completion44__raven_sword_pmc_44');
   function performanceFor(f,type,costume){
     const uid=f.uid, motif=root.CQC_GESTES?.[uid]?.[1];
     const R=root.CQC_RITUELS_MATCH, beats=R.beats(f,type)||[];
     const first=beats[0]?.code;
-    const rig=root.CQC_PASS18_MACHINES?.hasComposite(f);
     let style;
     if(costume)style='relay';
-    else if(/hammerhead|slider_|raging_raven$|end_parrot|cunningham/.test(uid))style='flight';
-    else if(/_ai_|_pod_|virgil_at9/.test(uid))style='signal';
-    else if(/wolf|fenrir|ddog|crawler|_horse|dhorse/.test(uid))style='bound';
-    else if(/mk[23]_mgs4|dwarf_gekko_mgs4|box_|_box/.test(uid))style='skid';
-    else if(rig||/metalgear/.test(f.costume)||/heavy|khamsin|fatman|raven(_tts)?$|golab|big_mouth/.test(uid))style='weight';
-    else if(/ninja|raiden_mgr|sam_mgr|monsoon|blade|cyborg/.test(uid)||motif==='eclair')style='dash';
-    else if(/octopus|mantis|skull|stealth|decoy|the_sorrow/.test(uid)||['brume','reflet','spirale'].includes(motif))style='signal';
+    else if(f.costume==='metalgear'||f.costume?.startsWith('oc-metalgear-'))style='weight';
+    else if(f.costume==='zombie'||f.costume==='zombie-archive')style='stagger';
+    else if(routes.has(uid))style=routes.get(uid);
+    else if(root.CQC_PASS18_MACHINES?.hasComposite(f))style='weight';
+    else if(motif==='eclair')style='dash';
+    else if(['brume','reflet','spirale'].includes(motif))style='signal';
     else if(first==='c'||['oeil','trace','cible','neige'].includes(motif))style='cover';
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
-    const weight={dash:0,skid:1,bound:1,step:2,cover:3,signal:3,flight:3,pause:4,weight:5}[style]||0;
+    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
     const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
     return {style,duration,beats};
@@ -119,6 +143,16 @@
     const arrive=1-smooth(t/.6);
     let x=0,y=0,alpha=smooth(t/.31),scan=0;
     switch(track.style){
+      case 'quick':
+        x=-.07*(1-smooth(t/.65));alpha=.88+.12*smooth(t/.4);break;
+      case 'hover':
+        x=-.18*(1-t0);y=-.3*(1-t0)-.048*pulse(.2,.82)-.009*pulse(.82,1);
+        alpha=smooth(t/.48);break;
+      case 'trot':
+        x=-.94*(1-smooth(t/.68));y=-.026*(pulse(0,.23)+pulse(.23,.46)+pulse(.46,.69));break;
+      case 'stagger':
+        x=-.46*(1-smooth(t/.27))-.29*(1-smooth((t-.4)/.31))+.025*pulse(.71,.95);
+        y=-.012*pulse(.07,.28)-.023*pulse(.43,.71);break;
       case 'flight':
         x=-.24*(1-t0);y=-.92*(1-t0)+.018*pulse(.62,.85)-.012*pulse(.85,1);break;
       case 'bound':
@@ -148,11 +182,11 @@
     return {x,y,alpha,scan};
   }
 
-  // In the compact layout use the visible cards themselves. The two hidden
-  // side panels do not allocate transition canvases or request combat sheets.
+  // A card is shared by the two players. The equipped portraits above the
+  // roster keep independent performances even during a mirror match.
   function cardMotion(s,f,track,out){
     const card=thumbnail(f.uid)?.querySelector('canvas');
-    if(!card?.offsetWidth)return;
+    if(!card?.offsetWidth||card.closest('.fighter-card').classList.contains(s.side===1?'p2':'p1'))return;
     const sign=s.side===1?1:-1;
     const frames=Array.from({length:25},(_,i)=>{
       const p=i/24,step=path(track,p,out);
@@ -172,26 +206,31 @@
     const side=player(canvas);
     if(!side||!screen)return;
     const old=sides.get(side),key=identity(f),zoom=canvas.dataset.zoom;
+    const label=document.getElementById('mobile-costume-p'+side+'-pass17')?.previousElementSibling;
+    if(label)label.textContent='J'+side+' · '+f.name;
     if(old?.key===key){
       if(old.zoom!==zoom){stop(old);old.zoom=zoom}
       return;
     }
-    // When browsing fast, fade just the last visible layer. Restarting a
-    // full exit would flash the resting pose of a fighter that never arrived.
-    const carry=old&&enabled()&&canvas.offsetWidth&&zoom!=='true'&&
-      (old.previous||old.incoming);
-    if(carry)old.nodes.delete(carry);
+    // A second choice interrupts the previous performance. Reusing an
+    // almost transparent exit made a fast browse stay blank indefinitely.
+    const quick=!!(old?.previous||old?.incoming||old?.pending);
+    // During an interruption the main canvas may contain a new portrait
+    // nobody has seen. Preserve the visible layers in their CSS paint order.
+    const visible=[old?.incoming,old?.previous].filter(Boolean);
+    if(!visible.length&&canvas.dataset.artState==='ready')visible.push(canvas);
     stop(old);
     const s={canvas,key,uid:f.uid,fighter:{...f},side,zoom,nodes:new Set(),timers:new Set(),pending:false};
     sides.set(side,s);
     if(!old||!enabled()||zoom==='true')return;
     s.leaving=old.uid;
     s.kind=old.uid===f.uid?'costume':'select';
-    s.track=performanceFor(f,'selection',s.kind==='costume');
+    const track=performanceFor(f,'selection',s.kind==='costume');
+    s.track=quick?{...track,style:'quick',duration:410}:track;
     if(s.kind==='select')cue(s,thumbnail(old.uid),'release');
     cue(s,thumbnail(s.uid),s.kind);
     const mobile=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
-    if(!canvas.offsetWidth){
+    if(mobile?.offsetWidth&&!quick){
       s.cards=[];
       if(s.kind==='select')cardMotion(s,old.fighter,performanceFor(old.fighter,'retrait',false),true);
       cardMotion(s,f,s.track,false);
@@ -206,25 +245,15 @@
     }
     if(!canvas.offsetWidth)return;
     s.pending=true;
-    if(carry){
-      s.previous=carry;s.nodes.add(carry);
-      carry.className='cqc-transition cqc-depart';
-      carry.dataset.duration='145';
-      carry.animate([{opacity:getComputedStyle(carry).opacity},{opacity:0}],{duration:145,fill:'both'});
-      retire(s,145);
-    }else if(canvas.dataset.artState==='ready'&&old.zoom!=='true'){
-      s.previous=surface(s,'cqc-depart');
-      const exit=performanceFor(old.fighter,'retrait',s.kind==='costume');
-      play(s,old.fighter,'retrait',exit);
-      retire(s,exit.duration);
+    // Keep the last decoded portrait through a cold load. drawPortrait
+    // clears the main canvas even if the new atlas is still in flight.
+    if(visible.length&&old.zoom!=='true'){
+      const layer=s.previous=surface(s,'cqc-depart');
+      layer.dataset.hold='true';
+      const context=layer.getContext('2d');
+      for(const image of visible)context.drawImage(image,0,0,layer.width,layer.height);
+      if(!quick)s.exit={fighter:old.fighter,track:performanceFor(old.fighter,'retrait',s.kind==='costume')};
     }
-  }
-
-  function retire(s,duration){
-    later(s,duration,()=>{
-      remove(s,s.previous);s.previous=null;
-      s.start?.();
-    });
   }
 
   function play(s,f,type,track){
@@ -262,18 +291,14 @@
       if(!enabled()||!canvas.offsetWidth||canvas.dataset.zoom==='true'){stop(s);return}
       if(canvas.width!==width||canvas.height!==height)fit();
       const p=Math.min(1,(performance.now()-start)/track.duration);
-      if(p>=1){
-        if(!out){remove(s,layer);s.incoming=null}
-        else c.clearRect(0,0,width,height);
-        return;
-      }
+      if(p>=1&&out){c.clearRect(0,0,width,height);return}
       const age=Math.min(duration-1,Math.floor(p*duration/.93));
       const {x,y,alpha,scan}=path(track,p,out),dx=face*x*width,dy=y*height;
       const floor=geometry?.floor??(box.y+box.height);
       const size=geometry?.standingHeight??box.height;
       c.clearRect(0,0,width,height);
       if(!machine){
-        c.globalAlpha=smooth((out?1-p:p)/.32);
+        c.globalAlpha=out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
         c.fillStyle=colors;c.fillRect(0,0,width,height);
       }
       c.save();
@@ -298,12 +323,15 @@
         R.accent(c,f,face,type,age,geometry?.bodyX??width/2,floor,size,false);
       }
       c.restore();c.globalAlpha=1;
+      // Even if a slow frame skipped the last beat, end at the exact
+      // idle pose and anchor before releasing the overlay.
+      if(p>=1){remove(s,layer);s.incoming=null;return}
       requestAnimationFrame(draw);
     }
     function enter(){
       if(start!==undefined||!s.nodes.has(layer)||sides.get(s.side)!==s)return;
       start=performance.now();
-      if(!out){s.start=null;cue(s,canvas.parentElement,s.kind)}
+      if(!out)cue(s,canvas.parentElement,s.kind);
       draw();
     }
     if(out){enter();return}
@@ -321,7 +349,8 @@
         if(!api.status(f.uid,ask).ready)api.whenReady(f.uid,ask).catch(()=>{});
       }
     }
-    if(s.previous)s.start=enter;
+    const delay=s.enterAt-performance.now();
+    if(delay>0)later(s,delay,enter);
     else enter();
   }
   function after(canvas,f,status){
@@ -329,10 +358,38 @@
     if(!s?.pending||s.key!==identity(f)||status==='loading')return;
     if(!enabled()||status!=='ready'||!canvas.offsetWidth){stop(s);return}
     s.pending=false;
+    if(s.exit){
+      const {fighter,track}=s.exit;
+      s.exit=null;
+      delete s.previous.dataset.hold;
+      // The entrance starts while the outgoing figure is still visible.
+      s.enterAt=performance.now()+track.duration*.3;
+      play(s,fighter,'retrait',track);
+      later(s,track.duration,()=>{remove(s,s.previous);s.previous=null});
+    }else if(s.previous){
+      remove(s,s.previous);s.previous=null;
+    }
     play(s,f,'selection',s.track);
   }
   function mount(hooks){
     options=hooks;screen=document.getElementById('selectScreen');
+    // Reparent the existing portrait, so zoom, the chosen outfit and
+    // decoder callbacks keep the same target across a rotation.
+    const compact=matchMedia('(max-width:900px)');
+    for(const side of [1,2]){
+      const panel=document.getElementById('p'+side+'Portrait').parentElement;
+      const home=panel.parentElement;
+      const layout=()=>{
+        const slot=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
+        const host=compact.matches?slot:home;
+        if(!host||panel.parentElement===host)return;
+        stop(sides.get(side));
+        if(compact.matches)panel.querySelector('.portraitZoom[aria-pressed=true]')?.click();
+        host.prepend(panel);
+      };
+      compact.addEventListener('change',layout);
+      queueMicrotask(layout);
+    }
     const suspend=()=>{if(!enabled())for(const s of sides.values())stop(s)};
     new MutationObserver(suspend).observe(screen,{attributes:true,attributeFilter:['class']});
     document.addEventListener('visibilitychange',suspend);

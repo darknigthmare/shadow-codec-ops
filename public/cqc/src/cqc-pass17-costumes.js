@@ -36,6 +36,13 @@
     const copy={...fighter};if(costume==='nextgen')copy.costume=costume;else delete copy.costume;return copy;
   }
   function spriteOptions(fighter,options={}){return {...options,costume:normalize(fighter?.uid,fighter?.costume)};}
+  // Some archived display names are family keys. Their registration
+  // labels must stay identical to the signed catalogue.
+  function displayLabel(option){
+    if(option.label==='metalgear')return 'Metal Gear';
+    if(option.label==='furry')return 'Furry';
+    return option.label;
+  }
   function makeControl(doc,slot,mobile){
     const label=doc.createElement('label');label.className='costume-choice-pass17';
     const caption=doc.createElement('span');caption.textContent=mobile?'J'+(slot+1)+' · COSTUME':'COSTUME';
@@ -72,12 +79,12 @@
       if(active)available++;
       for(const control of [ui.controls[slot],ui.mobile[slot]]){
         control.label.hidden=!active;
-        control.select.replaceChildren(...options.map(option=>{const node=ui.document.createElement('option');node.value=option.id;node.textContent=option.label;return node;}));
+        control.select.replaceChildren(...options.map(option=>{const node=ui.document.createElement('option');node.value=option.id;node.textContent=displayLabel(option);return node;}));
         control.select.value=chosen(slot,fighter?.uid);control.select.disabled=!active;
       }
     }
     ui.bar.hidden=!available;
   }
-  const api={version:'pass17-costumes/1',optionsFor,normalize,chosen,select,snapshot,fighterFor,spriteOptions,mount,mountCore,updateUI};
+  const api={version:'pass17-costumes/1',displayLabel,optionsFor,normalize,chosen,select,snapshot,fighterFor,spriteOptions,mount,mountCore,updateUI};
   return api;
 });
