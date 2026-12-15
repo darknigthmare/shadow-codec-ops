@@ -214,6 +214,34 @@
     acCycle:'guard',acReplan:'guard',
     acPlay:{shotgun:'attack',burst:'attack',grenade:'crouch',rush:'attack',guard:'guard',ration:'guard'}
   });
+  bindOutfits('core__null_mpo',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poMachete:'attack',poNullBurst:'attack',poNullReload:'guard'});
+  bindOutfits('core__olga_ninja',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{lg_olga_ninja_D:'attack',lg_olga_ninja_Down:'attack',lg_olga_ninja_Back:'guard'});
+  bindOutfits('core__pyro',[
+    'cyborg','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{gbPyroStream:'attack',gbFirePatch:'crouch',gbPyroVent:'guard',super:'crouch'});
+  bindOutfits('core__python_mpo',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poNitrogen:'attack',poColdField:'crouch',poCoolant:'guard',super:'crouch'});
+  bindOutfits('core__campbell_mpo',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{lg_campbell_mpo_D:'attack',lg_campbell_mpo_Down:'attack',lg_campbell_mpo_Back:'guard'});
+  bindOutfits('core__hawk',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{gbBoomerang:'attack',gbLowBoomerang:'crouch',gbHawkDive:'attack'});
+  bindOutfits('core__fury',[
+    'cyborg','oc-survive-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{flameStream:'attack',jetAssault:'attack',refuel:'guard',super:'crouch'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

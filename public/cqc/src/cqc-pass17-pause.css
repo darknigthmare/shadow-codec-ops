@@ -4,17 +4,17 @@
 #fightScreen.pass17-pause>.result{inset:0 0 34px}
 #fightScreen.pass17-pause>#pauseBtn{position:absolute;top:10px;left:calc(50% - 22px);width:44px;height:36px;z-index:6;border:1px solid #859e82;border-radius:3px;background:#06110de6;color:#e7dfb8;font:900 12px ui-monospace;box-shadow:0 3px 12px #0008}
 #fightScreen.pass17-pause>#pauseBtn:hover{background:#284032}
-#pause43.pass17-pause-dialog{inset:0;z-index:10;background:#04100ded;padding:20px;overflow:auto;text-align:left;align-items:center;justify-items:stretch}
+#pause43.pass17-pause-dialog{grid-template-columns:minmax(0,1fr);inset:0;z-index:10;background:#04100ded;padding:20px;overflow:auto;text-align:left;align-items:center;justify-items:stretch}
 .pass17-pause-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,320px) minmax(0,1fr);gap:clamp(16px,3vw,48px);max-width:1700px;width:100%;margin:auto;align-items:start}
-.pass17-pause-center{text-align:center;grid-column:2;grid-row:1;position:sticky;top:0;align-self:start}
+.pass17-pause-center{min-width:0;overflow-wrap:anywhere;text-align:center;grid-column:2;grid-row:1;position:sticky;top:0;align-self:start}
 #pause43 .pass17-pause-center h2{font-size:clamp(27px,4vw,44px);letter-spacing:.03em;margin:0 0 12px}
 .pass17-pause-actions{display:flex;flex-direction:column;gap:8px}
-#pause43 .pass17-pause-actions>button{width:100%;min-height:42px;padding:11px 10px;border:1px solid #859c7c;border-radius:2px;background:#10261a;color:#e5dfbd;font:900 12px ui-monospace}
+#pause43 .pass17-pause-actions>button{min-width:0;white-space:normal;width:100%;min-height:42px;padding:11px 10px;border:1px solid #859c7c;border-radius:2px;background:#10261a;color:#e5dfbd;font:900 12px ui-monospace}
 #pause43 .pass17-pause-actions>#resume43{background:#ded09a;color:#142d1e;border-color:#ded09a}
 #pause43 .pass17-pause-actions>button:hover,#pause43 .pass17-pause-actions>button[aria-pressed=true]{background:#314b33;color:#fff3bf;border-color:#e2d59a}
 #pause43 .pass17-pause-actions>#resume43:hover{background:#efe2af;color:#142d1e}
 #pause43 .pass17-pause-actions>#abandonMatchPass17{color:#e8b8a2}
-.pass17-pause-side{min-width:0;grid-row:1;padding:16px;background:#0a2015d9;border:1px solid #667a5f;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.pass17-pause-side{min-width:0;overflow-wrap:anywhere;grid-row:1;padding:16px;background:#0a2015d9;border:1px solid #667a5f;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .pass17-pause-side[data-pause-player="0"]{grid-column:1}
 .pass17-pause-side[data-pause-player="1"]{grid-column:3}
 .pass17-pause-side>header{position:sticky;top:-16px;background:#0a2015;padding:4px 0 12px;z-index:1;border-bottom:1px solid #506648}
@@ -25,6 +25,19 @@
 .pass17-pause-side p{margin:7px 0 0;font-size:12px;line-height:1.5;color:#c6d1bc}
 .pass17-pause-side article{padding:13px 0;border-bottom:1px solid #3e5340}
 .pass17-pause-side kbd{display:inline-block;margin:0 0 7px;padding:4px 7px;border:1px solid #71826b;background:#05110a;color:#f0deb0;font:850 12px ui-monospace}
+.pass17-pause-side article{container-type:inline-size}
+#pause43 .pass17-sequence-button{width:100%;margin:7px 0 0;padding:10px 6px;min-height:38px;border:1px solid #758e72;background:#102b1e;color:#e7e5c9;font:700 12px/1.35 ui-monospace,monospace;white-space:normal}
+#pause43 .pass17-sequence-button:hover,#pause43 .pass17-sequence-button[aria-expanded=true]{border-color:#ddcc9c;background:#284333}
+.pass17-sequence:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:4px}
+.pass17-sequence figure{margin:0;min-width:0;background:#0d1816}
+.pass17-sequence figure:nth-child(2){color:#ffe4a3;background:#243027}
+#pause43 .pass17-sequence canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:7/6;border:0;background:linear-gradient(#20372e,#314338 93%,#708b71 93.3%,#10221b 94%)}
+.pass17-sequence figcaption{font:700 11px/1.5 ui-monospace,monospace;text-align:center;padding:5px 0}
+.pass17-sequence figcaption span{display:block;font-weight:400}
+@container (max-width:235px){
+  .pass17-sequence:not([hidden]){grid-template-columns:1fr}
+  #pause43 .pass17-sequence canvas{max-width:158px;margin:auto}
+}
 .pass17-pause-note{font:11px/1.5 ui-monospace;color:#b8c3a7}
 #pause43 .dojo-panel{position:static;max-width:100%;margin-top:14px;text-align:left;gap:8px;font-size:10px;padding:10px}
 #pause43 .dojo-panel label{width:100%;display:flex;justify-content:space-between}
@@ -32,6 +45,10 @@
 #pause43 button:focus-visible{outline:2px solid #fff0b2;outline-offset:3px}
 @media(max-width:900px){#pause43.pass17-pause-dialog{padding:12px}.pass17-pause-layout{grid-template-columns:minmax(0,1fr) minmax(205px,240px) minmax(0,1fr);gap:10px}.pass17-pause-side{padding:10px;max-height:calc(100dvh - 24px)}.pass17-pause-side>header{top:-10px}.pass17-pause-side p{font-size:11px}}
 @media(max-width:650px){.pass17-pause-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.pass17-pause-center{grid-row:1;grid-column:1/-1;position:static;max-width:350px;width:100%;justify-self:center}.pass17-pause-side{grid-row:2;max-height:none}.pass17-pause-side[data-pause-player="0"]{grid-column:1}.pass17-pause-side[data-pause-player="1"]{grid-column:2}.pass17-pause-side>header{position:static}.pass17-pause-side kbd{font-size:10px}.pass17-pause-side h4{font-size:12px}.pass17-pause-side p{font-size:10px}}
+@media(max-width:380px){
+  #pause43 .pass17-pause-side h3{font-size:13px;text-wrap:balance}
+  #pause43 .pass17-pause-side kbd{white-space:normal;overflow-wrap:anywhere}
+}
 @media(max-width:540px){#fightScreen.pass17-pause>.canvas-wrap{inset:0 0 90px}#fightScreen.pass17-pause>.result{inset:0 0 90px}}
 @media(max-height:560px) and (min-width:651px){#pause43 .pass17-pause-center h2{font-size:25px;margin:0 0 6px}#pause43 .pass17-pause-actions>button{min-height:34px;padding:8px;font-size:10px}.pass17-pause-actions{gap:5px}.pass17-pause-center>p{margin:6px 0;font-size:10px}}
 

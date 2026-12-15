@@ -438,6 +438,86 @@
     ['roster50__meiling_mgs4:oc-furry-archive',{index:293,paired:false}],
     ['roster50__meiling_mgs4:oc-metalgear-archive',{index:294,paired:false}],
     ['roster50__meiling_mgs4:zombie-archive',{index:295,paired:false}],
+    ['roster50__naomi_mgs1:oc-cyborg-archive',{index:296,paired:false}],
+    ['roster50__naomi_mgs1:oc-survive-archive',{index:297,paired:false}],
+    ['roster50__naomi_mgs1:oc-furry-archive',{index:298,paired:false}],
+    ['roster50__naomi_mgs1:oc-metalgear-archive',{index:299,paired:false}],
+    ['roster50__naomi_mgs1:zombie-archive',{index:300,paired:false}],
+    ['roster50__nastasha_mgs1:oc-cyborg-archive',{index:301,paired:false}],
+    ['roster50__nastasha_mgs1:oc-survive-archive',{index:302,paired:false}],
+    ['roster50__nastasha_mgs1:oc-furry-archive',{index:303,paired:false}],
+    ['roster50__nastasha_mgs1:oc-metalgear-archive',{index:304,paired:false}],
+    ['roster50__nastasha_mgs1:zombie-archive',{index:305,paired:false}],
+    ['core__null_mpo:dite-archive',{index:306,paired:false}],
+    ['core__null_mpo:oc-furry-archive',{index:307,paired:false}],
+    ['core__null_mpo:oc-metalgear-archive',{index:308,paired:false}],
+    ['core__null_mpo:oc-retro-archive',{index:309,paired:false}],
+    ['core__null_mpo:zombie-archive',{index:310,paired:false}],
+    ['core__olga_ninja:oc-cyborg-archive',{index:311,paired:false}],
+    ['core__olga_ninja:dite-archive',{index:312,paired:false}],
+    ['core__olga_ninja:oc-furry-archive',{index:313,paired:false}],
+    ['core__olga_ninja:oc-retro-archive',{index:314,paired:false}],
+    ['core__olga_ninja:zombie-archive',{index:315,paired:false}],
+    ['roster50__otacon_mgs2:oc-cyborg-archive',{index:316,paired:false}],
+    ['roster50__otacon_mgs2:oc-survive-archive',{index:317,paired:false}],
+    ['roster50__otacon_mgs2:oc-furry-archive',{index:318,paired:false}],
+    ['roster50__otacon_mgs2:oc-metalgear-archive',{index:319,paired:false}],
+    ['roster50__otacon_mgs2:zombie-archive',{index:320,paired:false}],
+    ['roster50__paramedic_mgs3:oc-cyborg-archive',{index:321,paired:false}],
+    ['roster50__paramedic_mgs3:oc-survive-archive',{index:322,paired:false}],
+    ['roster50__paramedic_mgs3:oc-furry-archive',{index:323,paired:false}],
+    ['roster50__paramedic_mgs3:oc-metalgear-archive',{index:324,paired:false}],
+    ['roster50__paramedic_mgs3:zombie-archive',{index:325,paired:false}],
+    ['core__pyro:cyborg',{index:326,paired:true}],
+    ['core__pyro:oc-survive-archive',{index:327,paired:false}],
+    ['core__pyro:oc-furry-archive',{index:328,paired:false}],
+    ['core__pyro:oc-metalgear-archive',{index:329,paired:false}],
+    ['core__pyro:zombie-archive',{index:330,paired:false}],
+    ['core__python_mpo:dite-archive',{index:331,paired:false}],
+    ['core__python_mpo:oc-furry-archive',{index:332,paired:false}],
+    ['core__python_mpo:oc-metalgear-archive',{index:333,paired:false}],
+    ['core__python_mpo:oc-retro-archive',{index:334,paired:false}],
+    ['core__python_mpo:zombie-archive',{index:335,paired:false}],
+    ['core__campbell_mpo:cyborg',{index:336,paired:true}],
+    ['core__campbell_mpo:dite-archive',{index:337,paired:false}],
+    ['core__campbell_mpo:oc-furry-archive',{index:338,paired:false}],
+    ['core__campbell_mpo:oc-metalgear-archive',{index:339,paired:false}],
+    ['core__campbell_mpo:zombie-archive',{index:340,paired:false}],
+    ['roster50__campbell_mg2:oc-cyborg-archive',{index:341,paired:false}],
+    ['roster50__campbell_mg2:oc-survive-archive',{index:342,paired:false}],
+    ['roster50__campbell_mg2:oc-furry-archive',{index:343,paired:false}],
+    ['roster50__campbell_mg2:oc-metalgear-archive',{index:344,paired:false}],
+    ['roster50__campbell_mg2:zombie-archive',{index:345,paired:false}],
+    ['roster50__campbell_mgs4:oc-cyborg-archive',{index:346,paired:false}],
+    ['roster50__campbell_mgs4:oc-survive-archive',{index:347,paired:false}],
+    ['roster50__campbell_mgs4:oc-furry-archive',{index:348,paired:false}],
+    ['roster50__campbell_mgs4:oc-metalgear-archive',{index:349,paired:false}],
+    ['roster50__campbell_mgs4:zombie-archive',{index:350,paired:false}],
+    ['roster50__sigint_mgs3:cyborg',{index:351,paired:true}],
+    ['roster50__sigint_mgs3:oc-survive-archive',{index:352,paired:false}],
+    ['roster50__sigint_mgs3:oc-furry-archive',{index:353,paired:false}],
+    ['roster50__sigint_mgs3:oc-metalgear-archive',{index:354,paired:false}],
+    ['roster50__sigint_mgs3:zombie-archive',{index:355,paired:false}],
+    ['archive__skull_face:oc-cyborg-archive',{index:356,paired:false}],
+    ['archive__skull_face:oc-survive-archive',{index:357,paired:false}],
+    ['archive__skull_face:oc-furry-archive',{index:358,paired:false}],
+    ['archive__skull_face:oc-metalgear-archive',{index:359,paired:false}],
+    ['archive__skull_face:zombie-archive',{index:360,paired:false}],
+    ['core__hawk:cyborg',{index:361,paired:true}],
+    ['core__hawk:dite-archive',{index:362,paired:false}],
+    ['core__hawk:oc-furry-archive',{index:363,paired:false}],
+    ['core__hawk:oc-metalgear-archive',{index:364,paired:false}],
+    ['core__hawk:zombie-archive',{index:365,paired:false}],
+    ['core__fury:cyborg',{index:366,paired:true}],
+    ['core__fury:oc-survive-archive',{index:367,paired:false}],
+    ['core__fury:oc-furry-archive',{index:368,paired:false}],
+    ['core__fury:oc-retro-archive',{index:369,paired:false}],
+    ['core__fury:zombie-archive',{index:370,paired:false}],
+    ['archive__zadornov:oc-cyborg-archive',{index:371,paired:false}],
+    ['archive__zadornov:oc-survive-archive',{index:372,paired:false}],
+    ['archive__zadornov:oc-furry-archive',{index:373,paired:false}],
+    ['archive__zadornov:oc-metalgear-archive',{index:374,paired:false}],
+    ['archive__zadornov:zombie-archive',{index:375,paired:false}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -533,6 +613,31 @@
     return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
   }
   const versusBeats={
+    // Naomi studies her subject at close range. Nastasha stays under cover.
+    roster50__naomi_mgs1:beats(['guard','walk'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['walk','guard']),
+    roster50__nastasha_mgs1:beats(['guard','crouch'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['guard','walk']),
+    // Null closes quickly. Olga disappears low and rises behind her guard.
+    core__null_mpo:beats(['crouch','walk'],['walk','guard'],['guard','walk'],['walk','crouch'],['crouch','guard']),
+    core__olga_ninja:beats(['crouch','guard'],['walk','crouch'],['guard','walk'],['crouch','walk'],['guard','crouch']),
+    // Otacon backs off after each check. Para-Medic steps back in to assist.
+    roster50__otacon_mgs2:beats(['walk','crouch'],['walk','crouch'],['guard','crouch'],['guard','crouch'],['crouch','walk']),
+    roster50__paramedic_mgs3:beats(['walk','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    // Pyro braces low for a rush. Python pauses between bursts to cool down.
+    core__pyro:beats(['crouch','walk'],['guard','walk'],['crouch','walk'],['walk','crouch'],['guard','crouch']),
+    core__python_mpo:beats(['guard','crouch'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['crouch','guard']),
+    // Campbell leaves the cell cautiously, leads from the front at Zanzibar,
+    core__campbell_mpo:beats(['crouch','guard'],['guard','walk'],['walk','crouch'],['crouch','guard'],['walk','crouch']),
+    // then steps back to observe events in his later UN role.
+    roster50__campbell_mg2:beats(['guard','walk'],['walk','guard'],['guard','walk'],['guard','crouch'],['walk','guard']),
+    roster50__campbell_mgs4:beats(['guard','crouch'],['guard','walk'],['walk','guard'],['crouch','guard'],['guard','walk']),
+    // SIGINT checks his equipment. Skull Face draws out each order.
+    roster50__sigint_mgs3:beats(['walk','crouch'],['walk','guard'],['crouch','guard'],['guard','crouch'],['crouch','guard']),
+    archive__skull_face:beats(['walk','crouch'],['crouch','walk'],['guard','crouch'],['guard','crouch'],['walk','guard']),
+    // Hawk follows the return arc. The Fury launches from a crouch.
+    core__hawk:beats(['walk','guard'],['guard','walk'],['crouch','walk'],['crouch','guard'],['guard','walk']),
+    core__fury:beats(['crouch','guard'],['walk','guard'],['crouch','guard'],['crouch','walk'],['walk','crouch']),
+    // Zadornov starts a second escape after an apparent pause.
+    archive__zadornov:beats(['guard','walk'],['walk','crouch'],['walk','crouch'],['crouch','guard'],['crouch','walk']),
     // Fox closes bare-handed and brings his guard back up. Holly
     // checks her cover before committing to a step out of concealment.
     core__fox_mg2:beats(['walk','guard'],['walk','guard'],['crouch','guard'],['crouch','walk'],['walk','guard']),
@@ -591,7 +696,8 @@
       outfit.directional ? root.CQC_VESTIAIRE_ACTIONS :
       outfit.index<203 ? root.CQC_ELAN_ACTIONS :
       outfit.index<236 ? root.CQC_CAP_ACTIONS :
-      outfit.index<266 ? root.CQC_RIVE_ACTIONS : root.CQC_ARC_ACTIONS;
+      outfit.index<266 ? root.CQC_RIVE_ACTIONS :
+      outfit.index<296 ? root.CQC_ARC_ACTIONS : root.CQC_DELTA_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -626,6 +732,22 @@
       super:'attack',utility:'guard'
     };
     const special={
+      roster50__naomi_mgs1:{specialDown:'guard'},
+      roster50__nastasha_mgs1:{specialDown:'guard'},
+      core__null_mpo:{specialDown:'attack',specialForward:'attack',specialBack:'guard'},
+      core__olga_ninja:{specialDown:'attack',specialForward:'crouch',specialBack:'guard'},
+      roster50__otacon_mgs2:{specialDown:'guard'},
+      roster50__paramedic_mgs3:{specialDown:'guard'},
+      core__pyro:{specialForward:'attack',specialBack:'guard'},
+      core__python_mpo:{specialDown:'guard',specialForward:'attack'},
+      core__campbell_mpo:{specialForward:'attack'},
+      roster50__campbell_mg2:{specialForward:'attack'},
+      roster50__campbell_mgs4:{specialForward:'attack'},
+      roster50__sigint_mgs3:{specialForward:'attack'},
+      archive__skull_face:{special:'guard',specialDown:'guard',specialForward:'attack'},
+      core__hawk:{specialDown:'attack',specialForward:'attack'},
+      core__fury:{specialBack:'guard'},
+      archive__zadornov:{specialDown:'attack',specialForward:'attack'},
       core__fox_mg2:{specialForward:'attack',specialBack:'guard'},
       archive__holly_white:{specialForward:'attack'},
       core__raikov_mgs3:{specialForward:'attack'},
@@ -694,6 +816,9 @@
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
     Object.assign(copy.actionMap,special[entry.uid]);
+    // Null braces low after guarding. His selection score combines G and u.
+    if(entry.uid==='core__null_mpo' && outfit?.index>=306 && outfit.index<=310)
+      copy.actionMap.utility='crouch';
     // The historical epilogue portrait is a hospital bed. Keep it in
     // the gallery, but return to the standing silhouette between moves.
     if (outfit?.index===214 && entry.uid==='core__raiden_mgs4' && id==='official--epilogue-human-shell') {
@@ -702,7 +827,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=295) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=375) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

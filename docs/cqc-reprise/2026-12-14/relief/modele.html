@@ -70,7 +70,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <main>
 <header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>15 décembre 2026</span></header>
 <h1>État du jeu</h1>
-<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, le lot Arc apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
+<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
 <div class="cards" id="cards"></div>
 <details id="completed" name="raccourcis"><summary>Profils couverts par six poses<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
@@ -121,10 +121,11 @@ function meter(now,total,gain){
  return bar;
 }
 $('baseline').textContent=data.reference;
-$('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' personnages';
+$('release').textContent=data.lot.nom;
+$('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' incarnations';
 $('scope').textContent='Les '+num(data.lot.demandesP50)+' créations figurent dans le catalogue P50.';
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
- ' personnages ont les six poses, les dix commandes et les dix séquences du match.';
+ ' incarnations ont les six poses, les dix commandes et les dix séquences du match.';
 $('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
 const {demandes,versus,arsenal,sansPose,adaptations2c1d2022,gestesVersus,gainsGestes}=data.p50;
 const linked=demandes-sansPose;
@@ -318,14 +319,15 @@ const closest=ranked.filter(p=>p[2]*ranked[0][3]===ranked[0][2]*p[3]);
 if(closest.length){
  $('priority').hidden=false;
  const todo=closest.reduce((n,p)=>n+p[3]-p[2],0);
- $('target').textContent=num(todo)+' tenues à animer pour terminer les '+num(closest.length)+
-   ' prochains profils.';
+ const target=closest.length===1?label(closest[0]):'les '+num(closest.length)+' prochains profils';
+ $('target').textContent=num(todo)+' tenues à animer pour terminer '+target+'.';
  const all=$('all-priorities');
  all.textContent='Voir les '+num(todo)+' tenues prioritaires';
  function showGroup(trigger,family){
    switchTo(1);
    $('group').selectedIndex=4;
-   const heading=num(closest.length)+' profils à '+pct(ranked[0][2]/ranked[0][3]);
+   const selection=closest.length===1?label(closest[0]):num(closest.length)+' profils';
+   const heading=selection+' à '+pct(ranked[0][2]/ranked[0][3]);
    drilldown(new Set(closest.map(row=>row[5])),heading,trigger);
    if(family){
      $('family').value=family;

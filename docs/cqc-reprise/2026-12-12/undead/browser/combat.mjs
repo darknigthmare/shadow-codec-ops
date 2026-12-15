@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -120,7 +120,19 @@ try{
           core__raikov_mgs3:['walk','280','125,9,302,496'],
           core__leone:['walk','285','75,14,348,486'],
           roster50__zero_mgs3:['guard','290','598,27,341,462'],
-          roster50__meiling_mgs4:['walk','295','90,5,365,501']
+          roster50__meiling_mgs4:['walk','295','90,5,365,501'],
+          roster50__naomi_mgs1:['utility','300','620,22,298,476'],
+          roster50__nastasha_mgs1:['utility','305','590,11,330,478'],
+          core__olga_ninja:['crouch','315','1106,126,339,372'],
+          roster50__otacon_mgs2:['walk','320','82,12,379,493'],
+          roster50__paramedic_mgs3:['walk','325','101,13,278,490'],
+          core__pyro:['crouch','330','1099,145,394,339'],
+          core__python_mpo:['walk','335','64,19,357,482'],
+          core__campbell_mpo:['crouch','340','1105,131,322,372'],
+          roster50__sigint_mgs3:['walk','355','97,20,317,479'],
+          archive__skull_face:['walk','360','89,7,340,487'],
+          core__hawk:['walk','365','89,4,347,487'],
+          core__fury:['crouch','370','1142,132,320,344']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);
