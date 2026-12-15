@@ -270,6 +270,7 @@
     const height=root.CQC_COMBAT_SPRITES?.getEntry(f.uid,f)?.displayHeight||200;
     accent(c,f,face,type,age,x,y,scale*height,reduced);
     if(!frame)return false;
+    frame.inMatch=true;
     frame.entityKey='rituel-'+(actor.actorId??actor.slot);
     if(assembly){
       const machines=root.CQC_PASS18_MACHINES;
@@ -289,13 +290,17 @@
   // The existing scene owns contact, victim responses, special props, damage
   // and camera. Let the winner prepare and settle in their own stance.
   function finish(c,f,face,x,y,t,phase,current,reduced){
+    // A finisher can settle directly to neutral, even with reduced motion.
+    const standing=playable(f)?.combatRest;
+    if(standing)current={...current,inMatch:true};
     if(reduced || !info(f))return current;
     const age=Math.min(durations.final-1,Math.floor(t*durations.final));
     const height=root.CQC_COMBAT_SPRITES.getEntry(f.uid,f)?.displayHeight||200;
     accent(c,f,face,'final',age,x,y,height*1.23,false);
     if(t>=.24&&t<.80 || current.moveSlot || current.attackPhase ||
        /^(grapple|crosscut|volley|shot|trigger|arc|barrage|chain|pounce|fracture|confirm|crush|takedown)$/.test(phase))return current;
-    return machinePose(f,face,'final',age)||pose(f,face,'final',age)||current;
+    const frame=machinePose(f,face,'final',age)||pose(f,face,'final',age)||current;
+    return standing?{...frame,inMatch:true}:frame;
   }
   function actor(c,s,p,x,y,zoom,toY,reduced){
     const cue=stageCue(s,p);
@@ -402,7 +407,7 @@
       const box={x:x+10,y:4,width:span-20,height:h-18,padding:6};
       if(win)accent(c,p.f,face,type,age,x+span/2,h-26,h-42,reduced);
       const drawn=articulated?drawMachineFitted(c,p.f,box,face,frame):
-        root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,entityKey:'resultat-'+p.slot});
+        root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,inMatch:true,entityKey:'resultat-'+p.slot});
       shown=drawn||shown;
       c.restore();
     }

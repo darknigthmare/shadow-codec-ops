@@ -345,6 +345,39 @@
     ['core__raiden:official--blade-mode-wig',{index:200,paired:false}],
     ['core__raiden:furry',{index:201,paired:true}],
     ['core__raiden:metalgear',{index:202,paired:true}],
+    ['core__johnny_mgs4:official--wedding-suit',{index:203,paired:false}],
+    ['core__johnny_mgs4:survive',{index:204,paired:true}],
+    ['core__johnny_mgs4:zombie',{index:205,paired:true}],
+    ['core__johnny_mgs4:official--unmasked',{index:206,paired:false}],
+    ['core__johnny_mgs4:furry',{index:207,paired:true}],
+    ['core__johnny_mgs4:metalgear',{index:208,paired:true}],
+    ['core__raiden_mgs4:zombie',{index:209,paired:true}],
+    ['core__raiden_mgs4:furry',{index:210,paired:true}],
+    ['core__raiden_mgs4:official--outer-haven-damaged',{index:211,paired:false}],
+    ['core__raiden_mgs4:metalgear',{index:212,paired:true}],
+    ['core__raiden_mgs4:official--closed-visor',{index:213,paired:false}],
+    ['core__raiden_mgs4:official--epilogue-human-shell',{index:214,paired:false}],
+    ['core__snake_acid:furry',{index:215,paired:true}],
+    ['core__snake_acid:survive',{index:216,paired:true}],
+    ['core__snake_acid:zombie',{index:217,paired:true}],
+    ['core__snake_acid:official--link-battle-red',{index:218,paired:false}],
+    ['core__snake_acid:official--original-archives',{index:219,paired:false}],
+    ['core__snake_acid:metalgear',{index:220,paired:true}],
+    ['core__solidus:official--cape-avant-blessure',{index:221,paired:false}],
+    ['core__solidus:dite-archive',{index:222,paired:false}],
+    ['core__solidus:oc-furry-archive',{index:223,paired:false}],
+    ['core__solidus:oc-metalgear-archive',{index:224,paired:false}],
+    ['core__solidus:official--duel-sans-tentacules',{index:225,paired:false}],
+    ['core__solidus:zombie-archive',{index:226,paired:false}],
+    ['core__quiet:official--arrival-cloak',{index:227,paired:false}],
+    ['core__quiet:official--hospital-assassin',{index:228,paired:false}],
+    ['core__quiet:zombie',{index:229,paired:true}],
+    ['core__quiet:official--gray-xof',{index:230,paired:false}],
+    ['core__quiet:official--blood',{index:231,paired:false}],
+    ['core__quiet:official--gold',{index:232,paired:false}],
+    ['core__quiet:official--silver',{index:233,paired:false}],
+    ['core__quiet:official--sniper-wolf',{index:234,paired:false}],
+    ['core__quiet:metalgear',{index:235,paired:true}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -440,6 +473,15 @@
     return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
   }
   const versusBeats={
+    // Akiba checks his balance before committing. Raiden holds low,
+    // then steps forward to cover Snake. These are their 2014 incarnations.
+    core__johnny_mgs4:beats(['guard','crouch'],['guard','walk'],['walk','guard'],['crouch','guard'],['walk','crouch']),
+    core__raiden_mgs4:beats(['crouch','guard'],['walk','crouch'],['guard','crouch'],['crouch','walk'],['guard','walk']),
+    // Snake pauses to plan a play. Solidus carries the stride of his suit.
+    core__snake_acid:beats(['guard','walk'],['walk','guard'],['crouch','walk'],['guard','crouch'],['guard','crouch']),
+    core__solidus:beats(['walk','guard'],['guard','walk'],['crouch','guard'],['walk','crouch'],['walk','crouch']),
+    // Quiet alternates still observation and a sudden change of support.
+    core__quiet:beats(['crouch','walk'],['guard','walk'],['walk','crouch'],['crouch','guard'],['guard','crouch']),
     // Sam stops to challenge his opponent. Raiden builds momentum on the move.
     core__sam:beats(['guard','walk'],['crouch','guard'],['walk','crouch'],['crouch','walk'],['guard','crouch']),
     core__raiden:beats(['walk','guard'],['crouch','walk'],['walk','crouch'],['walk','crouch'],['crouch','walk']),
@@ -464,7 +506,8 @@
       outfit.index<74 ? root.CQC_ASCENSION_ACTIONS :
       outfit.index<99 ? root.CQC_CRETE_ACTIONS :
       outfit.index<148 ? root.CQC_FRONT_ACTIONS :
-      outfit.directional ? root.CQC_VESTIAIRE_ACTIONS : root.CQC_ELAN_ACTIONS;
+      outfit.directional ? root.CQC_VESTIAIRE_ACTIONS :
+      outfit.index<203 ? root.CQC_ELAN_ACTIONS : root.CQC_CAP_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -499,6 +542,11 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__johnny_mgs4:{specialForward:'attack'},
+      core__raiden_mgs4:{specialDown:'attack',specialBack:'guard'},
+      core__snake_acid:{specialForward:'guard'},
+      core__solidus:{specialBack:'guard'},
+      core__quiet:{specialForward:'guard'},
       // Sam pauses to invite a challenge. Raiden advances, then engages
       // his mode from guard. Keep those different timings on every outfit.
       core__sam:{specialDown:'attack',specialForward:'guard',specialBack:'guard'},
@@ -550,7 +598,15 @@
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
     Object.assign(copy.actionMap,special[entry.uid]);
-    if (outfit?.index>=148 && outfit.index<=202) copy.versusBeats=versusBeats[entry.uid];
+    // The historical epilogue portrait is a hospital bed. Keep it in
+    // the gallery, but return to the standing silhouette between moves.
+    if (outfit?.index===214 && entry.uid==='core__raiden_mgs4' && id==='official--epilogue-human-shell') {
+      copy.combatRest={file:'assets/wardrobe-archive/epilogue-standing.png',
+        sha256:'18dbfc34934dce74fb6e75a852e804b84fef6bea94d7ad067993c5f9b17bffc3',
+        rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
+      copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
+    }
+    if (outfit?.index>=148 && outfit.index<=235) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

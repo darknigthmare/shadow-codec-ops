@@ -34,7 +34,7 @@ export async function auditCore({cases,catalog,restFiles,commands,directional=0}
     const count=cases.reduce((sum,[,ids])=>sum+ids.length,0);
     const mismatches=cases.reduce((sum,[,ids])=>sum+ids.length*(ids.length-1),0);
     assert.equal(report.rest,count*2);
-    assert.equal(files,restFiles+(before?0:count+directional));
+    assert.equal(files,restFiles+(before?0:count+directional+(catalog==='CQC_CAP_ACTIONS'?1:0)));
     if(!before){
       assert.equal(report.actions,count*12);
       assert.equal(report.nativeLeft,directional*6);
@@ -153,7 +153,11 @@ async function checkCore({cases,before,catalog}){
         const choice=await choices.select(slot,uid,id,{getFighter:()=>({...fighter,uid})});
         check(choice.committed&&renderer.status(uid,{costume:id}).ready,'selection '+uid+' '+id);
         const stamp=draw(actor,'idle'),back=slot&&entry.oppositeActions;
-        frame(stamp,(back||entry.actions).idle.frames[0],back?1:facing);
+        const standing=!before&&renderer.getPlayableEntry(uid,actor).combatRest;
+        check(!!standing===(!before&&uid==='core__raiden_mgs4'&&id==='official--epilogue-human-shell'),'combat rest '+id);
+        const portrait=(back||entry.actions).idle.frames[0];
+        if(standing)report.assets[portrait.file]=portrait.sha256;
+        frame(stamp,standing||portrait,back?1:facing);
         const v=await measure(stamp.label);
         sizes.push({idle:v.h,bottom:v.b});
         report.rest++;
@@ -215,7 +219,7 @@ async function checkCore({cases,before,catalog}){
     check(source===front.file&&sourceSHA256===front.sha256&&sourceRect.join()===front.rect.join(),'wrong atlas cell '+label);
     check(oppositeSource===back?.file&&oppositeSHA256===back?.sha256&&
       oppositeSourceRect?.join()===back?.rect.join(),'wrong native left '+label);
-    const retained=new Set([source,back?.file,frontSheet.file,oppositeSheet?.file].filter(Boolean));
+    const retained=new Set([source,back?.file,frontSheet.file,oppositeSheet?.file,activeEntry.combatRest?.file].filter(Boolean));
     check(renderer.retainFighters([{uid,costume:id}])===retained.size,'retained files '+label);
     const worldHeight=CQC_PASS19_WORLD_SCALE.displayHeightFor(uid,id,'core',entry);
     const side={};
@@ -251,24 +255,28 @@ async function checkCore({cases,before,catalog}){
     sizes[slot].bottoms=[...new Set(Object.values(side).map(box=>box.b))];
 
     // Resolve the actual technique during startup, activity and recovery.
-    // Teliko commits a card before the next one is drawn. The pose
+    // AC!D players commit a card before the next one is drawn. The pose
     // follows the committed card throughout the action.
     const commands=['light','medium','heavy','launcher','sweep','throw','airLight','airHeavy','super',
       actor.secondary,actor.backSpecial,actor.forwardSpecial].filter(Boolean).map(name=>({name}));
-    if(uid==='core__teliko'){
-      for(const cardKey of ['precision','burst','blade','roll','guard','ration']){
+    const deck={
+      core__teliko:['precision','burst','blade','roll','guard','ration'],
+      core__snake_acid:['pistol','tranq','grenade','rush','guard','ration']
+    }[uid];
+    if(deck){
+      for(const cardKey of deck){
         commands.push({name:actor.special,cardKey});
       }
     }else commands.push({name:actor.special});
     for(const attack of commands){
       const {name,cardKey}=attack,current={...actor};
-      if(cardKey)current.cards={hand:[cardKey==='guard'?'blade':'guard'],selected:0};
+      if(cardKey)current.cards={hand:[cardKey==='guard'?deck[0]:'guard'],selected:0};
       const move=hooks.getMove({...current,attack},name);
       if(cardKey)check(move.acidCard===cardKey,'wrong card '+cardKey);
       check([move.startup,move.active,move.recovery].every(n=>n>0),'unresolved move '+label+' '+name);
       const low=move.level==='low'||['photosynthesis','ghostRoll','nanoRepair'].includes(move.utility)||
-        cardKey==='roll'||name==='gbViperReload';
-      const expected=low?'crouch':move.utility||name==='counter'?'guard':'attack';
+        ['roll','grenade'].includes(cardKey)||name==='gbViperReload';
+      const expected=name==='quietDash'?'walk':low?'crouch':move.utility||name==='counter'?'guard':'attack';
       for(const t of [0,move.startup,move.startup+move.active]){
         action(draw(current,'idle',{...attack,t}),expected);
         report.phases++;

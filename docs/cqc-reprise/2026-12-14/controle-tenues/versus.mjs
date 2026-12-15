@@ -16,6 +16,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const errors=[],received=new Map();
     const wanted=new Set(appearances.flatMap((r,n)=>[r[3],r[5],
       'assets/wardrobe-archive/releve-actions-'+String(n+first).padStart(3,'0')+'.png'].filter(Boolean)));
+    if(catalog==='CQC_CAP_ACTIONS')wanted.add('assets/wardrobe-archive/epilogue-standing.png');
     if(catalog==='CQC_ELAN_ACTIONS'){
       for(let i=148;i<=154;i++)wanted.add('assets/wardrobe-archive/releve-actions-'+i+'-left.png');
     }
@@ -42,8 +43,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.restCells,cells);
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,catalog==='CQC_ELAN_ACTIONS'?count*20:0);
-    assert.equal(report.shortMoves,catalog==='CQC_ELAN_ACTIONS'?186:0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -119,7 +120,7 @@ async function review({appearances,catalog,first}){
   // Independent expectation from the public command definitions, not the sprite map.
   function command({kind,level,name,tag}){
     if(tag==='wire')return 'attack';
-    if(kind==='observe'||name==='Mauser à genou — adaptation')return 'crouch';
+    if(kind==='observe'||['Mauser à genou — adaptation','Tir posé — adaptation'].includes(name))return 'crouch';
     if(['drone','mine','stealth'].includes(tag)||name==='Réserve de dispositifs')return 'crouch';
     if(level==='low'||tag==='explosive'||tag==='emp'||kind==='heal')return 'crouch';
     if(kind==='mobility')return 'walk';
@@ -143,7 +144,7 @@ async function review({appearances,catalog,first}){
     check(fighter&&wardrobe.availableFor(uid).filter(o=>o.id===id).length===1,'selectable');
     const base=renderer.getEntry(uid,{costume:id}),entry=renderer.getPlayableEntry(uid,{costume:id});
     check(entry?.coverage==='action-frames'&&entry.facing===1,'right-facing sheet');
-    if(uid==='archive__paz'&&id==='oc-survive-archive'){
+    if((uid==='archive__paz'&&id==='oc-survive-archive')||(uid==='core__solidus'&&id==='oc-metalgear-archive')){
       const mask=base.actions.idle.frames[0].clipPolygon;
       check(mask?.length===8&&entry.actions.idle.frames[0].clipPolygon===mask,'lost idle mask');
       check(actions.slice(1).every(k=>!entry.actions[k].frames[0].clipPolygon),'mask leaked to actions');
@@ -167,7 +168,9 @@ async function review({appearances,catalog,first}){
       check(renderer.getPlayableEntry(uid,{costume:id})===entry,'cache lost on miss');
       cacheMismatches++;
     }
-    const sources=new Set([right,left,sheet.file,oppositeSheet?.file].filter(Boolean));
+    check(!!entry.combatRest===(uid==='core__raiden_mgs4'&&id==='official--epilogue-human-shell'),'combat rest');
+    if(entry.combatRest)assets[entry.combatRest.file]=entry.combatRest.sha256;
+    const sources=new Set([right,left,sheet.file,oppositeSheet?.file,entry.combatRest?.file].filter(Boolean));
     check(renderer.retainFighters([{uid,costume:id}])===sources.size,'retained files');
     const rest=entry.actions.idle.frames[0],reverse=entry.oppositeActions?.idle?.frames[0];
     check(rest.file===right&&rest.sha256===sourceSHA256&&rest.rect.join()===rightRect.join(),'J1 rest');
@@ -195,7 +198,7 @@ async function review({appearances,catalog,first}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(catalog==='CQC_ELAN_ACTIONS'){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS'].includes(catalog)){
       for(const slot of ['special','specialDown','specialForward','specialBack','super']){
         const pose=commands.find(p=>p.moveSlot===slot);
         const beats=entry.versusBeats[slot];
@@ -238,6 +241,33 @@ async function review({appearances,catalog,first}){
       const body=silhouettes.get(sameStature);
       if(body)check(Math.abs(body.standingHeight-geometry.standingHeight)<.01&&Math.abs(body.floor-geometry.floor)<.01,'preview size');
       silhouettes.set(geometry.statureUID,geometry);previews++;
+      if(entry.combatRest){
+        // During a match the bed belongs only to the wardrobe portrait,
+        // including the last beat of a finisher and the results card.
+        const ritual=CQC_RITUELS_MATCH,player={f:actor,slot,face,life:100};
+        const upright=()=>stamps.length===1&&stamps[0].file===entry.combatRest.file;
+        for(const reduced of [false,true]){
+          stamps=[];
+          check(ritual.drawActor(ctx,player,x,floor,1,'intro',89,reduced)&&upright(),'intro rest');
+          stamps=[];
+          const final=ritual.finish(ctx,actor,face,x,floor,.99,'end',{},reduced);
+          check(renderer.draw(ctx,actor,x,floor,face,1,final)&&upright(),'finisher rest');
+          const card=document.createElement('canvas');
+          card.width=960;card.height=340;
+          const cardCtx=card.getContext('2d'),paint=cardCtx.drawImage.bind(cardCtx);
+          const pages=[];
+          cardCtx.drawImage=(img,...args)=>{
+            pages.push(new URL(img.src).pathname.slice(1));
+            return paint(img,...args);
+          };
+          const opponent={f:actor,slot:1-slot,face:-face,life:0};
+          const result={finished:true,winner:slot,a:slot?opponent:player,b:slot?player:opponent};
+          // Reduced motion jumps directly to the final upright pose.
+          ritual.result(card,result,reduced);
+          check(!card.hidden&&pages.length===2&&!pages.includes(rest.file),'result bed');
+          if(reduced)check(pages[slot]===entry.combatRest.file,'result rest');
+        }
+      }
       // A RAF batch can cross the only active tick. Replay that drawing
       // exactly once for this attack and never after an interruption.
       for(const recovery of phases.filter(p=>p.attackPhase==='recovery')){
@@ -267,15 +297,16 @@ async function review({appearances,catalog,first}){
       for(const pose of [...actions.map(key=>({[key]:true})),...commands,...phases]){
         const key=pose.moveSlot||Object.keys(pose)[0],label='J'+(slot+1)+' '+key;
         const action=pose.expected||key,idle=action==='idle',independent=slot===1&&(idle?!!left:!!oppositeSheet);
-        const cell=idle?(independent?reverse:rest):page.cells[action];
+        const cell=idle?(entry.combatRest||(independent?reverse:rest)):page.cells[action];
         const file=idle?cell.file:page.file;
         const rect=idle?cell.rect:[cell.x,cell.y,cell.w,cell.h];
         const transition=pose.moveSlot&&pose.attackPhase!=='active';
         const frame=CQC_ZOMBIE_ARCHIVE.frameForAction(uid,id,transition?action:key,face);
-        check(frame?.file===file&&frame.rect.join()===rect.join(),'frameForAction '+label);
+        if(idle&&entry.combatRest)check(frame?.file===rest.file&&frame.rect.join()===rest.rect.join(),'archive portrait');
+        else check(frame?.file===file&&frame.rect.join()===rect.join(),'frameForAction '+label);
         stamps=[];
         ctx.clearRect(0,0,canvas.width,canvas.height);
-        check(renderer.draw(ctx,actor,x,floor,face,1,pose),'draw '+label);
+        check(renderer.draw(ctx,actor,x,floor,face,1,idle?{...pose,nativeSpriteMotion:{worldX:x,velocityX:0,nativeWorldScale:1}}:pose),'draw '+label);
         const s=stamps[0];
         check(stamps.length===1&&s.file===file&&s.rect.join()===rect.join(),label+' expected '+action+' got '+s?.file+' '+s?.rect);
         check(s.smooth===(entry.renderStyle!=='pixel'),'texture smoothing '+label);

@@ -37,7 +37,6 @@
   // Versus slot even on the same outfit (notably Viper's two supers).
   const coreOutfitActions=new Map([
     ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
-    ['core__solidus:oc-cyborg-archive',{snakeArm:'attack',solidusBoost:'attack'}],
     ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
     ['core__laughing_octopus:mgs4-nextgen',{lg_laughing_octopus_D:'attack',lg_laughing_octopus_Down:'crouch',lg_laughing_octopus_Back:'guard'}],
     ['core__raging_raven:mgs4-nextgen',{lg_raging_raven_D:'attack',lg_raging_raven_Down:'attack',lg_raging_raven_Back:'guard'}],
@@ -163,6 +162,31 @@
     'official--blade-mode-wig','furry','metalgear',
     'official--epilogue-suit'
   ],{bladeRush:'attack',ripper:'guard',bladeParry:'guard',super:'attack'});
+  bindOutfits('core__johnny_mgs4',[
+    'official--wedding-suit','survive','zombie',
+    'official--unmasked','furry','metalgear'
+  ],{lg_johnny_mgs4_D:'attack',lg_johnny_mgs4_Down:'crouch',lg_johnny_mgs4_Back:'guard'});
+  bindOutfits('core__raiden_mgs4',[
+    'zombie','furry','official--outer-haven-damaged',
+    'metalgear','official--closed-visor','official--epilogue-human-shell'
+  ],{lg_raiden_mgs4_D:'attack',lg_raiden_mgs4_Down:'attack',lg_raiden_mgs4_Back:'guard'});
+  bindOutfits('core__snake_acid',[
+    'furry','survive','zombie',
+    'official--link-battle-red','official--original-archives','metalgear'
+  ],{
+    acCycle:'guard',acReplan:'guard',
+    acPlay:{pistol:'attack',tranq:'attack',grenade:'crouch',rush:'attack',guard:'guard',ration:'guard'}
+  });
+  bindOutfits('core__solidus',[
+    'oc-cyborg-archive','official--cape-avant-blessure','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','official--duel-sans-tentacules',
+    'zombie-archive'
+  ],{snakeArm:'attack',solidusBoost:'attack'});
+  bindOutfits('core__quiet',[
+    'official--arrival-cloak','official--hospital-assassin','zombie',
+    'official--gray-xof','official--blood','official--gold',
+    'official--silver','official--sniper-wolf','metalgear'
+  ],{quietShot:'attack',quietDash:'walk',quietReload:'guard'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
@@ -192,7 +216,7 @@
   function poseFor(f,t,state={},hooks={}){
     const uid=uidFor(f.id),entry=metadata(uid),key=f.animKey||'idle',attack=f.attack;
     const move=attack?hooks.getMove?.(f,attack.name):null,clock=Math.max(0,finite(f.animFrame));
-    const pose={time:Math.max(0,finite(t)),actionTime:clock/60,entityKey:'core-pass16:'+f.id+':'+finite(f.slot),
+    const pose={inMatch:true,time:Math.max(0,finite(t)),actionTime:clock/60,entityKey:'core-pass16:'+f.id+':'+finite(f.slot),
       ko:['down','defeat','sleep'].includes(key)||f.health<=0||f.vigilance<=0,
       hit:['hurt','hurtLow','launched','grabbed','thrown'].includes(key)||finite(f.hitstun)>0,
       jump:['jumpRise','jumpFall'].includes(key),guard:!!(f.blocking||f.blockstun)||['guard','guardLow'].includes(key),

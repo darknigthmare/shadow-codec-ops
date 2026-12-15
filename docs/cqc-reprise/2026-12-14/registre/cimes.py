@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front and Élan."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan and Cap."""
 from collections import defaultdict
 import csv
 import json
@@ -21,7 +21,10 @@ THROUGH_FRONT=PREVIOUS | LATEST
 ELAN_PROFILES={'core__sam':(5,11),'core__eva_mgs3':(4,9),'core__fortune':(4,9),
                'core__liquid_ocelot':(4,9),'roster50__otacon_mgs4':(4,9),'core__vamp_mgs4':(4,9),
                'core__monsoon':(3,7),'archive__paz':(5,12),'core__raiden':(9,22)}
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_FRONT.items()} | ELAN_PROFILES
+THROUGH_ELAN=THROUGH_FRONT | ELAN_PROFILES
+CAP_PROFILES={'core__johnny_mgs4':(4,10),'core__raiden_mgs4':(4,10),'core__snake_acid':(4,10),
+              'core__solidus':(4,10),'core__quiet':(6,15)}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ELAN.items()} | CAP_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -47,7 +50,8 @@ SECOND=reference('repos-d9a49547.csv','088b6ae75fe9e0e6f3ae5db6668cbf84ae8957fc6
 CURRENT=reference('repos-738f070a.csv','92f9fee29c4792d80e023f3399bc3917ed7d6e48c9e6ded88bccbe62e888b955',NEW,36)
 BATCH=reference('repos-2c1d2022.csv','d092db097f636a44e1448664340868b214b4c4bf8c27c7121053b152a5a1caf3',LATEST,69)
 ELAN_RESTS=reference('repos-c4f24c4b.csv','19623d7e682a94780fa27adc773e902e5f4281c6846248e64e0a1292f0a1603c',ELAN_PROFILES,82)
-SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS}
+CAP_RESTS=reference('repos-c4d54c62.csv','50dbefd03417526c5f9992b446799fb6c15d519ec3a6305a476e497fa67f1f71',CAP_PROFILES,46)
+SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,'cap':CAP_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -56,10 +60,13 @@ ASCENSION=set(SECOND)
 CRETE=set(CURRENT)
 FRONT=set(BATCH)
 ELAN=set(ELAN_RESTS)
-# The cropped rest for Paz in Dité has an inset along the bottom edge.
-# Preserve it when the same sheet is used alongside new actions.
-ELAN_MASKS={('archive__paz','oc-survive-archive'):[
-    [0,0],[1,0],[1,1],[261/512,1],[261/512,501/512],[236/512,501/512],[236/512,1],[0,1]]}
+CAP=set(CAP_RESTS)
+# Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
+# when their cropped sheets are used alongside the new actions.
+MASKS={('archive__paz','oc-survive-archive'):[
+    [0,0],[1,0],[1,1],[261/512,1],[261/512,501/512],[236/512,501/512],[236/512,1],[0,1]],
+    ('core__solidus','oc-metalgear-archive'):[
+        [0,0],[1,0],[1,1],[0,1],[0,394/465],[20/609,394/465],[20/609,370/465],[0,370/465]]}
 PAIRED={k for k,v in IDLES.items() if len(v)==2}
 # The two deliveries started from the same 82 resting views. Keep the CSV
 # in its original order while preserving the seven already numbered pairs.
@@ -68,7 +75,7 @@ RISING=tuple(('core__raiden',key) for key in (
     'mgr-mariachi-uniform','official--business-suit','official--epilogue-suit'
 ))+(('core__sam','official--dlc-original-right-arm'),)
 assert set(RISING)<=ELAN and len(PAIRED.intersection(RISING))==4
-ORDER=[k for k in IDLES if k not in ELAN]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]
+ORDER=[k for k in IDLES if k not in ELAN|CAP]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]+list(CAP_RESTS)
 PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(ORDER,31)}
 assert len(ORDER)==len(PAGES)==len(IDLES)
 
@@ -114,8 +121,8 @@ def evidence(key,dirs,frames,manifest,durations,resources):
         assert face['sampled']==durations and face['eligible'],key
         idle,=face['actions']['idle']
         assert frames[idle][:3]==source and source[1] in resources,(key,side)
-        if key in ELAN:
-            assert frames[idle][3]==ELAN_MASKS.get(key),(key,side)
+        if key in ELAN|CAP:
+            assert frames[idle][3]==MASKS.get(key),(key,side)
         for track in TRACKS:
             idx,=face['actions'][track]
             cell=sheet['cells'][track]
@@ -131,18 +138,18 @@ def add(table,options,events):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_FRONT.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ELAN.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
             assert o['body'] and o['coverage']==6 and o['used']==10
-            assert o['was']==(o['key'] not in ELAN)
+            assert o['was']==(o['key'] not in CAP)
             counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          o['total'],o['coverage'],o['used'],o['groups'],*counts,o['uid'],o['id']])
-    table('Profils complets','Évolution compare avec c4f24c4b. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
+    table('Profils complets','Évolution compare avec c4d54c62. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -153,9 +160,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==386
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==441
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ELAN
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==CAP
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

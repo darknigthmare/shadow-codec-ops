@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CQC • État du jeu au 14 décembre 2026</title>
+<title>CQC • État du jeu au 15 décembre 2026</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eff1ec;--dim:#a6bbbc;--green:#91f4c5;--edge:#2a4045;--amber:#ffcb88}
@@ -25,7 +25,7 @@ small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8
 .meter{height:6px;background:#314349;border-radius:4px;width:100%;display:flex;overflow:hidden}
 .meter i{background:var(--green)}.meter em{background:var(--amber)}
 em{font-style:normal;color:var(--amber);font-size:14px}
-#full button,#shortlist button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
+#full button,#shortlist button,#priority-families button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
 #shortlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));margin-bottom:26px}
 #shortlist button{font-size:13px;color:var(--amber);border-color:#62543c}
 #priority{margin-top:12px;margin-bottom:24px}
@@ -68,15 +68,18 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 }
 </style>
 <main>
-<header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>14 décembre 2026</span></header>
+<header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>15 décembre 2026</span></header>
 <h1>État du jeu</h1>
-<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, Rising et Élan apportent six poses de combat à <strong id="batch"></strong>. <span id="rising"></span> Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
+<p>Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. Depuis <strong id="baseline"></strong>, le lot Cap apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
 <div class="cards" id="cards"></div>
 <details id="completed" name="raccourcis"><summary>Profils couverts par six poses<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
 </details>
 <details name="raccourcis" id="priority" hidden>
 <summary>Profils les plus proches de 100 %<span id="target"></span></summary>
+<nav id="priority-families" aria-label="Tenues prioritaires par famille">
+<button type="button" id="all-priorities"></button>
+</nav>
 <nav id="shortlist" aria-label="Tenues à terminer en priorité"></nav>
 </details>
 <nav aria-label="Afficher les résultats" id="tabs"></nav>
@@ -94,8 +97,8 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <div class="pages" id="pager"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div>
 </section>
 <footer>
-<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Ces six états par tenue ne constituent pas une animation complète. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont gagné des gestes. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
-<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Nouvelles séquences » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Les 322 tenues à la demande ont été rechargées en six groupes. Le fichier de suivi distingue les poses des commandes et les séquences de présentation.</p>
+<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Ces six états par tenue ne constituent pas une animation complète. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
+<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Nouvelles séquences » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Les 322 tenues à la demande ont été rechargées en six groupes. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
 </footer>
 </main>
 <script>
@@ -119,8 +122,7 @@ function meter(now,total,gain){
 }
 $('baseline').textContent=data.reference;
 $('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' personnages';
-const delta=data.depuisRising;
-$('rising').textContent='Rising comprend '+num(delta.tenuesAnterieures)+' tenues avec des gestes dessinés dans les deux sens. Élan en ajoute '+num(delta.tenuesAjoutees)+' avec '+num(delta.dessinsAjoutes)+' dessins depuis '+delta.reference+'.';
+$('scope').textContent='Sur ces tenues, '+num(data.lot.demandesP50)+' figurent dans le catalogue P50. Les deux autres sont la cape d’arrivée de Quiet et la tenue d’archives de Snake dans AC!D.';
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
  ' personnages ont les six poses, les dix commandes et les dix séquences du match.';
 $('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
@@ -205,10 +207,10 @@ let selected=null;
 function nearest(a,b){
  return b[2]/b[3]-a[2]/a[3] || (a[3]-a[2])-(b[3]-b[2]) || a[0].localeCompare(b[0],'fr');
 }
-function drilldown(row,button){
+function drilldown(uids,heading,button){
  const state={filter:$('group').selectedIndex,query:$('search').value,page};
- switchTo(2,row);
- $('who').textContent=row[0]+' · '+row[1];
+ switchTo(2,uids);
+ $('who').textContent=heading;
  $('back').onclick=()=>{
    switchTo(1);
    $('group').selectedIndex=state.filter;
@@ -225,7 +227,7 @@ function remaining(row){
  const button=el('button',num(count)+' ›','more');
  button.id='see-'+row[5];
  button.setAttribute('aria-label','Voir les tenues restantes de '+row[0]+' · '+row[1]);
- button.onclick=()=>drilldown(row,button);
+ button.onclick=()=>drilldown(new Set([row[5]]),row[0]+' · '+row[1],button);
  return button;
 }
 function switchTo(index,profile=null){
@@ -239,8 +241,8 @@ function switchTo(index,profile=null){
  if(tab===5)selectOptions('group',['Toutes les demandes','Adaptations de 2c1d2022','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul','Gains de la passe']);
  if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
  $('family').hidden=tab!==2&&tab!==3;
- $('family').setAttribute('aria-label',tab===3?'Lot de gestes':'Famille de tenue');
- if(tab===3)selectOptions('family',['Les deux lots','Élan · depuis Rising','Rising · deux directions']);
+ $('family').setAttribute('aria-label',tab===3?'Lien avec le catalogue':'Famille de tenue');
+ if(tab===3)selectOptions('family',['Toutes les tenues','P50','Hors P50']);
  if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);
  if(tab===2||tab===3)selectOptions('group',['Toutes les origines','OC','OF']);
  if(tab===2){
@@ -256,9 +258,9 @@ function render(){
    if(tab===5 && ![true,r[3]==='Non résolu',r[2]==='OC',r[2]==='OF',r[4]==='Adaptation',
       r[5]==='Arsenal',r[8]==='Oui',r[7]==='Repos seul',r[13]][$('group').selectedIndex])return false;
    if(tab===3 && $('group').value && $('group').value!==r[6])return false;
-   if(tab===3 && ![true,r[5]==='Élan',r[5]==='Rising'][$('family').selectedIndex])return false;
+   if(tab===3 && $('family').value && $('family').value!==r[5])return false;
    if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
-   if(tab===2 && selected && r[6]!==selected[5])return false;
+   if(tab===2 && selected && !selected.has(r[6]))return false;
    if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
    const text=norm(r.join(' '));
    return tokens.every(t=>text.includes(t));
@@ -307,20 +309,40 @@ finished.forEach((row,i)=>{
  $('full').append(b);
 });
 const ranked=data.profils.filter(p=>p[2]<p[3]).sort(nearest);
-// Include ties at the fourth spot. Sorting by the remaining count only ranks them.
-const closest=ranked.filter((p,i)=>i<4 || p[2]*ranked[3][3]===ranked[3][2]*p[3]);
+// Include every unfinished profile tied for the highest exact completion ratio.
+const closest=ranked.filter(p=>p[2]*ranked[0][3]===ranked[0][2]*p[3]);
 if(closest.length){
  $('priority').hidden=false;
  const todo=closest.reduce((n,p)=>n+p[3]-p[2],0);
  $('target').textContent=num(todo)+' tenues à animer pour terminer les '+num(closest.length)+
    ' prochains profils.';
+ const all=$('all-priorities');
+ all.textContent='Voir les '+num(todo)+' tenues prioritaires';
+ function showGroup(trigger,family){
+   switchTo(1);
+   $('group').selectedIndex=4;
+   const heading=num(closest.length)+' profils à '+pct(ranked[0][2]/ranked[0][3]);
+   drilldown(new Set(closest.map(row=>row[5])),heading,trigger);
+   if(family){
+     $('family').value=family;
+     render();
+   }
+   $('title').scrollIntoView({block:'start'});
+ }
+ all.onclick=()=>showGroup(all);
+ for(const [family,count] of Object.entries(data.prochainsProfils.parFamille)){
+   const button=el('button',family+' · '+num(count),'more');
+   button.id='priority-family-'+$('priority-families').childElementCount;
+   button.onclick=()=>showGroup(button,family);
+   $('priority-families').append(button);
+ }
  for(const row of closest){
    const b=el('button',label(row)+'   '+row[2]+'/'+row[3]+' · '+pct(row[2]/row[3]),'more');
    b.id='priority-'+row[5];
    b.onclick=()=>{
      switchTo(1);
      $('group').selectedIndex=4;
-     drilldown(row,b);
+     drilldown(new Set([row[5]]),row[0]+' · '+row[1],b);
      $('title').scrollIntoView({block:'start'});
    };
    $('shortlist').append(b);

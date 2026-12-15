@@ -1,6 +1,6 @@
 # Registre des animations du Versus
 
-[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../elan/Progression.html) · [Chiffres de Rising et d’Élan](../elan/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
+[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../cap/Progression.html) · [Chiffres de Cap](../cap/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
 
 ## Catalogue P50 et adaptations de la révision 2c1d2022
 
@@ -16,36 +16,60 @@ Les trois lignes encore ouvertes dans le [catalogue Dossiers du 13 décembre](..
 
 Dans **Catalogue P50**, les trois ajouts précèdent la ligne d’Arsenal. Cliquer sur un personnage de Versus mène directement à sa ligne dans **Tenues**. Les colonnes D et E distinguent l’état du 13 décembre et la correspondance actuelle. Pour les choix déjà liés, la colonne **Mode** reprend la mention de Core du classeur Dossiers. Le nouveau relevé vérifie Versus et le cas R-00 dans Arsenal. Utiliser les filtres pour conserver la position des liens. Sur le bilan interactif, sélectionner **Catalogue P50** puis **Adaptations de 2c1d2022**.
 
-**Demandes P50** indique séparément la couverture des demandes et le taux d’animation dans Versus. Sur les 2 986 correspondances du Versus, 527 ont des gestes, dont 409 OC et 118 OF. Les 55 tenues de Rising et d’Élan figurent toutes dans ce total. Les adaptations *Nage Pacifique* et *Pilote de ZEKE* de Paz ont désormais six poses d’action. *X Raiden · Évasion VR* reste au repos. La tenue d’archives en camouflage désert de Teliko est hors P50. Les demandes historiques peuvent renvoyer à des dessins d’origine, des adaptations ou des options déjà équipables. Ainsi, l’adaptation Ninja des missions VR de Raiden et la Ruche mécanisée de The Pain sont présentes dans le jeu mais absentes des demandes P50. Les sept tenues de l’XOF de 1984 restent hors du total P50.
+**Demandes P50** indique séparément la couverture des demandes et le taux d’animation dans Versus. Sur les 2 986 correspondances du Versus, 558 ont des gestes, dont 426 OC et 132 OF. Cap couvre 31 demandes supplémentaires. Deux tenues du lot se trouvent hors P50, la cape d’arrivée de Quiet et la tenue d’archives ardoise et bandana bleu de Snake dans AC!D. Les adaptations *Nage Pacifique* et *Pilote de ZEKE* de Paz ont désormais six poses d’action. *X Raiden · Évasion VR* reste au repos. La tenue d’archives en camouflage désert de Teliko est hors P50. Les demandes historiques peuvent renvoyer à des dessins d’origine, des adaptations ou des options déjà équipables. Ainsi, l’adaptation Ninja des missions VR de Raiden et la Ruche mécanisée de The Pain sont présentes dans le jeu mais absentes des demandes P50. Les sept tenues de l’XOF de 1984 restent hors du total P50.
 
 ## Avancement des animations
 
-**934 apparences sur 3 440** disposent de gestes du corps ou de consignes articulées, soit **27,15 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 908 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 2 506 options encore à animer ont uniquement le repos.
+**967 apparences sur 3 440** disposent de gestes du corps ou de consignes articulées, soit **28,11 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 941 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 2 473 options encore à animer ont uniquement le repos.
 
-Depuis [Rising, révision 1dbf17e9](https://github.com/darknigthmare/shadow-codec-ops/commit/1dbf17e9c829cddaf352a0f38c685ccb2b747f49), **48 tenues supplémentaires** ont des gestes, dont 40 créations et 8 tenues officielles ou adaptées. Le total passe de 886 à 934. Le tableau compare avec c4f24c4b, dernière révision du classeur. Il inclut aussi les sept tenues officielles de Rising.
+Les 33 ajouts du lot Cap terminent les cinq profils qui affichaient 40 % de tenues couvertes. Le total des apparences avec gestes passe de 934 à 967. Les autres choix du Versus conservent leurs poses et leurs commandes.
 
 Entre la [révision 29b9474f](https://github.com/darknigthmare/shadow-codec-ops/commit/29b9474f60758fd3708f4e183e2737d5827e2c8c) et 2c1d2022, les 3 437 choix précédents ont gardé les mêmes poses et commandes. Les trois adaptations emploient chacune un dessin de repos vers la droite et son reflet vers la gauche. Le contrôle des pixels compare chaque nouveau dessin au reste du vestiaire, y compris les poses d’action et les reflets. Le relevé de 2c1d2022 comptait **27 683 dessins distincts sur 2 545 sources PNG**.
 
 | Choix du Versus | Avec gestes avant | Ajout | Avec gestes après | Équipables | Reste |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Origine | 382 | 0 | 382 | 382 | 0 |
-| OC | 391 | 40 | 431 | 2 643 | 2 212 |
-| OF ou adaptation | 106 | 15 | 121 | 415 | 294 |
+| OC | 431 | 17 | 448 | 2 643 | 2 195 |
+| OF ou adaptation | 121 | 16 | 137 | 415 | 278 |
 
 **Avancement** mesure les gestes parmi les apparences équipables du Versus, avec Parallaxe activé. La ligne 4 donne l’ensemble. Chaque axe répartit ces mêmes apparences par type, famille, accès, menu, direction, support ou épisode. Additionner les lignes de plusieurs axes compterait les mêmes choix plusieurs fois.
 
-- **Avant** correspond à la [révision c4f24c4b](https://github.com/darknigthmare/shadow-codec-ops/commit/c4f24c4b0cff64c4fc2c55fbd0540c5884368610). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre. Les groupes **Direction** et **Support** suivent les choix selon leur classement actuel, y compris dans la colonne **Avant**.
+- **Avant** correspond à la [révision c4d54c62](https://github.com/darknigthmare/shadow-codec-ops/commit/c4d54c62b626b7d6e5f88cca44b07f91df8d2e59). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre. Les groupes **Direction** et **Support** suivent les choix selon leur classement actuel, y compris dans la colonne **Avant**.
 - **Poses 6/6**, **Poses partielles**, **Repos seul** et **Pièces seules** répartissent toutes les options selon leurs dessins. Un geste peut réutiliser une autre piste quand un état manque. À l’inverse, une planche complète peut servir au combat sans être raccordée aux gestes de présentation.
 - Les **OC** regroupent les créations et réinterprétations du vestiaire, dont les sept variantes Next Gen P17 et P18 identifiées par leur clé. Les **OF** regroupent les variantes classées `canonical` par le jeu, y compris les adaptations. Cette classification ne certifie pas la fidélité aux sources.
 - **Par profil** détaille les choix avec gestes sur les options équipables de chaque famille. **À animer** filtre les cas restants et indique le travail à prévoir. **Profils** décrit aussi la tenue d’origine de chaque incarnation. **Tenues** liste l’intégralité des choix des deux contrôles avant le chargement des variantes à la demande.
 
-## Rising, Élan et les trente-quatre profils complets
+## Cap et les trente-neuf profils complets
 
 **Par profil** affiche en premier les incarnations incomplètes par taux d’animation décroissant. En cas d’égalité, celles dont le reste est le plus faible arrivent en tête, puis le nom les départage. Les profils déjà complets sont regroupés à la fin. Cliquer sur le nom ouvre la première ligne de cette incarnation dans **À animer** ou **Profils complets**. Les noms dans ces feuilles permettent de revenir au profil. Les liens suivent les positions du classeur livré. Pour conserver les destinations, préférer les filtres à un nouveau tri manuel.
 
-Les cinq prochaines incarnations sont à 40 % et totalisent 33 tenues au repos. Johnny / Akiba, Raiden de MGS4, Snake d’AC!D et Solidus Snake en ont six chacune (4/10 couvertes). Quiet en a neuf (6/15).
+Le [bilan interactif](../cap/Progression.html) regroupe les 28 prochaines incarnations à égalité à 37,5 %. Chacune a déjà trois tenues avec gestes sur huit. Le bouton **Voir les 140 tenues prioritaires** affiche les cinq tenues restantes de chaque profil. Les 140 sont des créations du projet. Six raccourcis isolent les 28 tenues Dité, 28 Furry, 28 Zombie, 26 Metal Gear, 24 Châssis cybernétiques et six Rétro. Chaque groupe permet ensuite de rechercher un nom ou une incarnation.
 
-**Profils complets** rassemble les 386 apparences des 34 incarnations entièrement couvertes. La colonne **Évolution** distingue les 55 tenues des deux lots des 331 autres. Chaque apparence dispose des six états du corps, de dix commandes utilisant un dessin hors repos et de dix gestes composés. Pour chaque geste, la feuille donne le plus petit nombre de dessins distincts dans les sens disponibles. Le taux de 100 % concerne les tenues avec gestes. Les six états réutilisés pour plusieurs commandes ne constituent pas une animation complète.
+**Profils complets** rassemble les 441 apparences des 39 incarnations entièrement couvertes. La colonne **Évolution** distingue les 33 tenues de Cap des 408 autres. Chaque apparence dispose des six états du corps, de dix commandes utilisant un dessin hors repos et de dix gestes composés. Pour chaque geste, la feuille donne le plus petit nombre de dessins distincts dans les sens disponibles. Le taux de 100 % concerne les tenues avec gestes. Les six états réutilisés pour plusieurs commandes ne constituent pas une animation complète.
+
+| Incarnation | Avant | Après | Tenues enrichies |
+| --- | ---: | ---: | --- |
+| Johnny / Akiba · MGS4 | 4/10 | 10/10 | Habit de mariage ivoire, Dité, Décomposition, visage découvert, totem raton laveur et unité blindée |
+| Raiden · MGS4 | 4/10 | 10/10 | Cadavre cybernétique, loup de l’orage, manteau d’Outer Haven, prototype de l’orage, visière fermée et enveloppe humaine de l’épilogue |
+| Snake · AC!D | 4/10 | 10/10 | Bestiaire, Dité, Infection, Link Battle rouge et noir, tenue d’archives ardoise et bandana bleu et unité blindée |
+| Solidus Snake | 4/10 | 10/10 | Cape avant sa blessure à l’œil, Dité, Furry, Metal Gear, seconde phase du duel final et Zombie |
+| Quiet | 6/15 | 15/15 | Arrivée à Mother Base, assassin XOF à Chypre, Décomposition, Gray XOF, Blood, Gold Q, Silver Q, Sniper Wolf et unité blindée |
+
+**Dernier lot** regroupe ces 33 tenues. Dans **Nouvelles séquences**, le filtre **P50** isole les 31 demandes et **Hors P50** affiche les deux autres tenues. Les planches 203 à 235 ajoutent **198 dessins hors repos** à droite. Le jeu les reflète à gauche. Le contrôle des [46 rectangles de repos](repos-c4d54c62.csv) vérifie les sources de c4d54c62, réparties sur 35 chemins et 30 empreintes PNG. Les 13 choix locaux conservent deux vues de repos et les 20 archives conservent un repos et son reflet. Le masque de la version Metal Gear de Solidus est contrôlé sur ses huit sommets. Le relevé atteint **28 547 dessins distincts sur 2 689 sources PNG**, après déduction des reflets exacts.
+
+Pour la tenue d’épilogue de Raiden dans MGS4, le registre conserve le repos alité du menu et les six poses d’action de la planche 214. Le jeu charge à part un dessin de repos debout réservé au combat. Cette image supplémentaire est exclue du total des dessins et des fichiers PNG du catalogue.
+
+Les dix gestes de chaque tenue sont contrôlés dans les deux sens, soit 660 essais. Chaque geste utilise de deux à cinq dessins, repos compris. Dans **Nouvelles séquences** ou **Profils complets**, ouvrir **Détail des gestes** pour consulter le nombre minimal de dessins par sens, repos compris.
+
+### Les trois temps des commandes de Cap
+
+La feuille **Phases** détaille 330 commandes. Les cinq spéciales de chaque tenue utilisent trois poses distinctes du même costume. Leur phase active ne dure qu’une image de simulation dans 87 des 165 cas. Pour les douze tenues de Raiden de MGS4 et de Solidus, le spécial arrière passe par une parade. Les deux orientations appellent les mêmes poses aux mêmes instants. Dans chaque sens, le contrôle parcourt 17 232 images de simulation à 60 images par seconde, dont 10 107 pour les spéciales. Dans le bilan, ouvrir les phases des commandes spéciales d’une tenue pour en lire le déroulement.
+
+## Rising, Élan et les trente-quatre profils complets de la révision c4d54c62
+
+Après [Rising, révision 1dbf17e9](https://github.com/darknigthmare/shadow-codec-ops/commit/1dbf17e9c829cddaf352a0f38c685ccb2b747f49), **48 tenues supplémentaires** ont des gestes, dont 40 créations et 8 tenues officielles ou adaptées. Le total est passé de 886 à 934. La comparaison avec c4f24c4b inclut aussi les sept tenues officielles de Rising.
+
+Les neuf profils ci-dessous ont rejoint les profils complets et porté le total à 386 apparences pour 34 incarnations. Le [bilan de Rising et d’Élan](../elan/Progression.html) et ses [données](../elan/progression.json) conservent les chiffres de c4d54c62.
 
 | Incarnation | Avant | Après | Tenues enrichies |
 | --- | ---: | ---: | --- |
@@ -59,7 +83,7 @@ Les cinq prochaines incarnations sont à 40 % et totalisent 33 tenues au repos. 
 | Paz · Peace Walker | 5/12 | 12/12 | Châssis cybernétique, Nage Pacifique, Dité, Furry, Metal Gear, Pilote de ZEKE et Zombie |
 | Raiden · Revengeance | 9/22 | 22/22 | Garde du corps, Custom Body Blue, Desperado et Red, Décomposition, Dité, Infinite Wig A et B, Mariachi, perruque Blade Mode, totem arctique, unité blindée et costume de l’épilogue |
 
-**Dernier lot** regroupe les 55 tenues des deux lots, soit **372 dessins hors repos** répartis sur 62 planches. Filtrer la colonne **Lot** pour afficher Rising ou Élan séparément. Dans [Rising](../rising/README.md), les planches 148 à 154 disposent chacune d’une seconde planche pour la gauche, soit 84 dessins. Le registre vérifie leurs 14 empreintes avec le [relevé de production](../rising/production-receipt.json) de 1dbf17e9. Les planches 155 à 202 d’Élan ajoutent 288 dessins à droite, affichés en reflet à gauche. Les colonnes des fichiers et des empreintes indiquent la droite puis la gauche quand les deux sources sont distinctes.
+**Lot Élan** regroupe les 55 tenues des deux lots, soit **372 dessins hors repos** répartis sur 62 planches. Filtrer la colonne **Lot** pour afficher Rising ou Élan séparément. Dans [Rising](../rising/README.md), les planches 148 à 154 disposent chacune d’une seconde planche pour la gauche, soit 84 dessins. Le registre vérifie leurs 14 empreintes avec le [relevé de production](../rising/production-receipt.json) de 1dbf17e9. Les planches 155 à 202 d’Élan ajoutent 288 dessins à droite, affichés en reflet à gauche. Les colonnes des fichiers et des empreintes indiquent la droite puis la gauche quand les deux sources sont distinctes.
 
 Le contrôle des [82 rectangles de repos](repos-c4f24c4b.csv) vérifie les sources de c4f24c4b, réparties sur 69 chemins et 48 empreintes PNG. Les 27 tenues locales gardent deux dessins de repos et les 28 archives gardent un repos et son reflet. Le contrôle de la tenue Dité de Paz vérifie également les huit sommets du masque qui détoure le bas de l’image. Les trois archives de Rising gardent leur repos en reflet et les deux dessins distincts de chaque geste.
 
@@ -69,7 +93,7 @@ Dans le [bilan interactif](../elan/Progression.html), ouvrir **Nouvelles séquen
 
 ### Les trois temps des commandes
 
-La feuille **Phases** détaille les 550 commandes des 55 tenues de Rising et d’Élan. Chaque ligne donne la préparation, la phase active puis la reprise. Un nombre après une pose indique sa durée en images de simulation à 60 images par seconde. Les colonnes **Dessins hors repos** et **Repos utilisé** sont recoupées avec **Commandes**. Le contrôle vérifie que les deux orientations appellent les mêmes poses aux mêmes instants. Les commandes sont échantillonnées entre le premier instant affiché et la fin du geste, sans interruption.
+La feuille **Phases Élan** détaille les 550 commandes des 55 tenues de Rising et d’Élan. Chaque ligne donne la préparation, la phase active puis la reprise. Un nombre après une pose indique sa durée en images de simulation à 60 images par seconde. Les colonnes **Dessins hors repos** et **Repos utilisé** sont recoupées avec **Commandes**. Le contrôle vérifie que les deux orientations appellent les mêmes poses aux mêmes instants. Les commandes sont échantillonnées entre le premier instant affiché et la fin du geste, sans interruption.
 
 Les cinq commandes spéciales de chaque tenue (spécial, bas, avant, arrière et super) utilisent chacune trois poses distinctes. La phase active conserve le dessin du catalogue. Pour 93 de ces 275 commandes, elle ne dure qu’une image de simulation. Le [contrôle de rendu](../controle-tenues/versus.mjs) vérifie séparément que ce dessin apparaît une seule fois si l’affichage saute cette image et que la prise d’un coup interrompt la séquence. Les deux autres temps reprennent des poses du même costume. Pour les 28 tenues de Sam, Raiden de Revengeance, Liquid Ocelot et Monsoon, le spécial arrière enchaîne la parade et sa reprise sans passer par une pose d’attaque. L’utilitaire conserve sa pose unique. Chaque sens représente 27 367 instants sur les dix commandes, dont 15 501 pour les 275 spéciales. Le [bilan interactif](../elan/Progression.html) permet de consulter les cinq enchaînements de chaque tenue dans **Nouvelles séquences**.
 
@@ -226,7 +250,7 @@ Les créations *Sauvetage en mer* et *Pilote d’essai* de Paz, ainsi qu’*Éva
 
 ## Limites de la mesure
 
-La page Versus locale fournit les deux menus, les 633 choix locaux, les 2 485 archives et les 322 choix à la demande. Les 27 assemblages font aussi l’objet d’un relevé distinct. Une limite mémoire avait interrompu l’export des choix à la demande dans la révision 935082f3. Cette édition les a tous rechargés en six sessions Chromium par relevé. Les 322 choix à la demande concordent avec les lignes de c4f24c4b, y compris les quatre variantes de Raiden corrigées dans le lot Sommet. Le contrôle couvre 704 empreintes distantes et 10 681 cellules. Les deux assemblages à la demande figurent dans **Pièces**.
+La page Versus locale fournit les deux menus, les 633 choix locaux, les 2 485 archives et les 322 choix à la demande. Les 27 assemblages font aussi l’objet d’un relevé distinct. Une limite mémoire avait interrompu l’export des choix à la demande dans la révision 935082f3. Cette édition les a tous rechargés en six sessions Chromium par relevé. Les 322 choix à la demande concordent avec les lignes de c4d54c62, y compris les quatre variantes de Raiden corrigées dans le lot Sommet. Le contrôle couvre 704 empreintes distantes et 10 681 cellules. Les deux assemblages à la demande figurent dans **Pièces**.
 
 Le script de reproduction relit tous les choix à la demande avec le chargeur du jeu et les octets GitHub épinglés servis depuis un dossier temporaire. Le transfert des cellules est désormais découpé en blocs de 128 pour limiter la mémoire de l’export. Les contrôles n’attestent ni la disponibilité future du réseau, ni la fidélité graphique au matériau d’origine.
 
@@ -249,8 +273,8 @@ La commande compare toutes les lignes après relecture, puis remplace le classeu
 Pour mettre à jour le bilan interactif et ses statistiques depuis le classeur vérifié, lancer ensuite les deux commandes suivantes. Le second contrôle vérifie les filtres et les liens à quatre largeurs de fenêtre, sans réseau.
 
 ```sh
-python3 -B ../relief/progression.py ../elan/Progression.html
-node ../relief/progression.mjs ../elan/Progression.html
+python3 -B ../relief/progression.py ../cap/Progression.html
+node ../relief/progression.mjs ../cap/Progression.html
 ```
 
 ### Réutiliser les mesures dans une même session
@@ -263,7 +287,7 @@ export CQC_REGISTRE_CACHE="$(mktemp -d "$TMPDIR/cqc-registre-XXXXXXXX")"
 bash reproduire.sh --check
 ```
 
-Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS` et `CQC_ELAN_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
+Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS`, `CQC_VESTIAIRE_ACTIONS`, `CQC_ELAN_ACTIONS` et `CQC_CAP_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
 
 ```sh
 node capture.mjs "$CQC_REGISTRE_CACHE" archives
@@ -274,17 +298,17 @@ python3 -B registre.py "$CQC_REGISTRE_CACHE" --check
 
 Pour les six lots à la demande, `python3 -B differe.py "$CQC_REGISTRE_CACHE" --lots 2 5` remplace les deuxième et cinquième captures. Sans numéro après `--lots`, le script réassemble les relevés en vérifiant l’ordre des 322 choix, les durées et les partitions. Recalculer ensuite les empreintes par `python3 -B pixels.py "$CQC_REGISTRE_CACHE" differe` avant le contrôle des pièces et du classeur. Chaque relevé de pixels est lié à la capture par SHA-256. Une capture différente impose un nouveau calcul. Retirer `--check` à l’étape finale pour écrire un nouveau classeur.
 
-Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser les mêmes catalogues Cimes, Ascension, Crête, Front, Rising et Élan. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
+Si seuls des rectangles du catalogue local ou des archives ont changé, conserver les paires `direct.json` et `direct-pixels.json`, `archives.json` et `archives-pixels.json` dans un dossier distinct avant la nouvelle capture. Les deux relevés doivent utiliser les mêmes catalogues Cimes, Ascension, Crête, Front, Rising, Élan et Cap. L’option `--reprendre` de `pixels.py` accepte le chemin de ce dossier. Elle conserve les empreintes des cellules dont le fichier, la somme SHA-256, le rectangle et le masque coïncident. Le script contrôle à nouveau les octets de chaque PNG.
 
 ### Contrôler les révisions précédentes
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Pour c4d54c62, il reprend les sept tenues à deux orientations de Rising et les 48 tenues en reflet d’Élan. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
 
-Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022 et c4f24c4b aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le dernier contrôle vérifie que seules les 55 tenues de Rising et d’Élan ont gagné des poses et des commandes depuis c4f24c4b. Il compare aussi chacune des 2 987 correspondances P50.
+Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022, c4f24c4b et c4d54c62 aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le contrôle `--elan` vérifie les 55 gains de Rising et d’Élan. Le dernier contrôle vérifie que seules les 33 tenues de Cap ont gagné des poses et des commandes depuis c4d54c62. Il compare aussi chacune des 2 987 correspondances P50.
 
 ```sh
 avant=$(mktemp)
-for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b
+for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b c4d54c62
 do
     git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
     python3 -B registre.py --verifier-avant "$avant"
@@ -296,6 +320,7 @@ python3 -B comparaison.py --ascension
 python3 -B comparaison.py --crete
 python3 -B comparaison.py --poses
 python3 -B comparaison.py --front
+python3 -B comparaison.py --elan
 python3 -B comparaison.py
 ```
 

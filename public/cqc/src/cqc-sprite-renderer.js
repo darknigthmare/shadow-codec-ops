@@ -376,6 +376,9 @@
   function selectFrame(entry, pose = {}) {
     const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);if(reviewedBurst)return reviewedBurst;
     const requested = actionName(pose, entry), action = entry.actions[requested] || entry.actions.idle;
+    if (requested==='idle' && entry.combatRest && (pose.inMatch || pose.nativeSpriteMotion)) {
+      return {frame:entry.combatRest,requested,action:'idle',index:0};
+    }
     const mapped = entry.phaseMap?.[requested]?.[pose.attackPhase];
     if (mapped) {
       const progress = Math.max(0, Math.min(1, finite(pose.phaseProgress) ? pose.phaseProgress : 0));
@@ -391,6 +394,9 @@
   function framesFor(entry, options = {}) {
     // Both authored action directions must be ready before a match starts.
     // Portrait-only requests still load just their historical idle view.
+    if (entry.combatRest && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,entry.archiveActionFrame,entry.combatRest];
+    }
     if (entry.archiveActionFrame && entry.archiveOppositeActionFrame && options.action !== 'idle') {
       return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
         entry.archiveActionFrame,entry.archiveOppositeActionFrame];

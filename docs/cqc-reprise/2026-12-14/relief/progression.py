@@ -49,15 +49,13 @@ assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
 assert all(r[12] == 10 and len(r[25].splitlines())*6 == r[5] for r in new)
-assert Counter((r[27],r[5]) for r in new) == {('Élan',6):48,('Rising',12):7}
-rising = [r for r in new if r[27]=='Rising']
-following = [r for r in new if r[27]=='Élan']
+assert Counter((r[27],r[5]) for r in new) == {('P50',6):31,('Hors P50',6):2}
 assert Counter(r[-2] for r in new) == Counter({p[-1]:p[3] for p in profiles if p[3]})
 gained = {r[-2:] for r in new}
 assert gained == {r[-2:] for r in complete if r[4]=='Nouveaux gestes'}
 linked_new = [r for r in catalogue if r[-2:] in gained]
-assert len(linked_new) == len(new) == 55 and all(r[8]=='Oui' for r in linked_new)
-assert moving-len(linked_new)==472
+assert len(new)==33 and len(linked_new)==31 and all(r[8]=='Oui' for r in linked_new)
+assert moving-len(linked_new)==527
 assert Counter(r[-2:] for r in commands)==Counter({key:10 for key in gained})
 specials = [r for r in commands if r[10].startswith('special') or r[10]=='super']
 assert Counter(r[-2:] for r in specials)==Counter({key:5 for key in gained})
@@ -70,40 +68,55 @@ cue_names = next(book['Profils complets'].iter_rows(min_row=3,max_row=3,values_o
 assert len(cue_names)==len(set(cue_names))==10
 counts = {r[-2:]:r[9:19] for r in complete}
 origin = {r[-2:]:r[2] for r in linked_new}
-assert all(origin[r[-2:]]=='OF' for r in rising)
-assert Counter(origin[r[-2:]] for r in following)=={'OC':40,'OF':8}
+extras={r[-2:] for r in new if r[27]=='Hors P50'}
+assert extras==gained-origin.keys()=={('core__snake_acid','official--original-archives'),
+                                       ('core__quiet','official--arrival-cloak')}
+assert all(r[3]=='Officielle ou adaptée' for r in complete if r[-2:] in extras)
+origin.update(dict.fromkeys(extras,'OF'))
+assert Counter(origin.values())=={'OC':17,'OF':16}
 for r in new:
     minimum = tuple(min(map(int,str(v).split(' / '))) for v in r[13:23])
     assert minimum == counts[r[-2:]]
 assert sum(p[4] for p in profiles) == stats[0][4]
 assert sum(p[5] for p in profiles) == stats[0][5]
 assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles if p[7]})
+incomplete=[p for p in profiles if p[7]]
+best=incomplete[0]
+priorities=[p for p in incomplete if p[4]*best[5]==best[4]*p[5]]
+assert len(priorities)==28 and sum(p[7] for p in priorities)==140
+priority_uids={p[-1] for p in priorities}
+priority_rows=[r for r in pending if r[-2] in priority_uids]
+assert len(priority_rows)==140 and all(r[3]=='OC' for r in priority_rows)
+families=Counter(r[4] for r in priority_rows)
+assert families=={'Dité':28,'Furry':28,'Zombie':28,'Metal Gear':26,'Châssis cybernétique':24,'Rétro':6}
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from c4f24c4b, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from c4d54c62, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
         ('Tableaux de récit dédiés', 576, story['art'], story['art'] + story['compositions'])]:
     stats.append(['Jeu',name,before,now-before,now,total,now/total,total-now])
-data = {'reference':'c4f24c4b','date':'2026-12-14','axes':stats,
+data = {'reference':'c4d54c62','date':'2026-12-15','axes':stats,
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'p50':{'reference':'c4f24c4b','demandes':asked,'versus':versus,'arsenal':arsenal,
+        'p50':{'reference':'c4d54c62','demandes':asked,'versus':versus,'arsenal':arsenal,
                'sansPose':unresolved,'gestesVersus':moving,'adaptations2c1d2022':len(arrivals),
                'gainsGestes':len(linked_new)},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full,
-        'depuisRising':{'reference':'1dbf17e9','tenuesAnterieures':len(rising),
-                        'tenuesAjoutees':len(following),'dessinsAjoutes':sum(r[5] for r in following),
-                        'parOrigine':dict(Counter(origin[r[-2:]] for r in following))},
-        'lot':{'nom':'Élan','tenues':len(new),'profils':len({r[-2] for r in new}),
+        'prochainsProfils':{'couverture':best[6],'profils':len(priorities),'tenues':len(priority_rows),
+                            'parOrigine':dict(Counter(r[3] for r in priority_rows)),
+                            'parFamille':dict(families.most_common()),
+                            'identifiants':[p[-1] for p in priorities]},
+        'lot':{'nom':'Cap','tenues':len(new),'profils':len({r[-2] for r in new}),
+               'horsP50':len(extras),'demandesP50':len(linked_new),
                'parOrigine':dict(Counter(origin.values())),
                'commandes':len(commands),'specialesTroisPoses':len(specials),
                'specialesActivesUneImage':sum(r[5].endswith(' · 1') for r in specials),
                'imagesParSens':sum(r[9] for r in commands),'imagesSpecialesParSens':sum(r[9] for r in specials),
                'posesParTenue':6,'gestesParTenue':10,
                'mesure':'Les six poses d’état se partagent les commandes et les gestes. La couverture ne mesure pas une animation complète.'}}
-(here.parent/'elan/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(here.parent/'cap/progression.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 data.update(
     gestes=cue_names,
     catalogue=[[*r,int(r[-2:] in gained)] for r in catalogue],
