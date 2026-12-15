@@ -187,6 +187,18 @@
     'official--gray-xof','official--blood','official--gold',
     'official--silver','official--sniper-wolf','metalgear'
   ],{quietShot:'attack',quietDash:'walk',quietReload:'guard'});
+  bindOutfits('core__chris_jenner',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{lg_chris_jenner_D:'attack',lg_chris_jenner_Down:'crouch',lg_chris_jenner_Back:'guard'});
+  bindOutfits('core__ed_mgs4',[
+    'oc-cyborg-archive','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{ed_mgs4_aim:'attack',ed_mgs4_close:'attack',ed_mgs4_reload:'guard'});
+  bindOutfits('core__gene',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poGeneKnives:'attack',poVoice:'guard',poGeneRush:'attack'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

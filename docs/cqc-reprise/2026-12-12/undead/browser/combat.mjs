@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -109,7 +109,12 @@ try{
           roster50__otacon_mgs4:['guard','179','653,42,254,447'],
           core__monsoon:['walk','188','107,38,308,448'],
           archive__paz:['walk','195','119,10,283,483'],
-          core__solidus:['utility','226','598,4,349,491']
+          core__solidus:['utility','226','598,4,349,491'],
+          archive__big_mama:['walk','240','124,5,244,492'],
+          core__chris_jenner:['walk','245','114,6,256,495'],
+          archive__drebin:['walk','250','93,24,382,478'],
+          core__ed_mgs4:['walk','255','101,26,313,462'],
+          roster50__emma_mgs2:['crouch','260','1158,125,230,373']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

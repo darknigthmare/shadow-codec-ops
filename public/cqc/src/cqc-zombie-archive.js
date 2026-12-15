@@ -378,6 +378,36 @@
     ['core__quiet:official--silver',{index:233,paired:false}],
     ['core__quiet:official--sniper-wolf',{index:234,paired:false}],
     ['core__quiet:metalgear',{index:235,paired:true}],
+    ['archive__big_mama:oc-cyborg-archive',{index:236,paired:false}],
+    ['archive__big_mama:oc-survive-archive',{index:237,paired:false}],
+    ['archive__big_mama:oc-furry-archive',{index:238,paired:false}],
+    ['archive__big_mama:oc-metalgear-archive',{index:239,paired:false}],
+    ['archive__big_mama:zombie-archive',{index:240,paired:false}],
+    ['core__chris_jenner:oc-cyborg-archive',{index:241,paired:false}],
+    ['core__chris_jenner:dite-archive',{index:242,paired:false}],
+    ['core__chris_jenner:oc-furry-archive',{index:243,paired:false}],
+    ['core__chris_jenner:oc-metalgear-archive',{index:244,paired:false}],
+    ['core__chris_jenner:zombie-archive',{index:245,paired:false}],
+    ['archive__drebin:oc-cyborg-archive',{index:246,paired:false}],
+    ['archive__drebin:oc-survive-archive',{index:247,paired:false}],
+    ['archive__drebin:oc-furry-archive',{index:248,paired:false}],
+    ['archive__drebin:oc-metalgear-archive',{index:249,paired:false}],
+    ['archive__drebin:zombie-archive',{index:250,paired:false}],
+    ['core__ed_mgs4:oc-cyborg-archive',{index:251,paired:false}],
+    ['core__ed_mgs4:oc-survive-archive',{index:252,paired:false}],
+    ['core__ed_mgs4:oc-furry-archive',{index:253,paired:false}],
+    ['core__ed_mgs4:oc-metalgear-archive',{index:254,paired:false}],
+    ['core__ed_mgs4:zombie-archive',{index:255,paired:false}],
+    ['roster50__emma_mgs2:oc-cyborg-archive',{index:256,paired:false}],
+    ['roster50__emma_mgs2:oc-survive-archive',{index:257,paired:false}],
+    ['roster50__emma_mgs2:oc-furry-archive',{index:258,paired:false}],
+    ['roster50__emma_mgs2:oc-metalgear-archive',{index:259,paired:false}],
+    ['roster50__emma_mgs2:zombie-archive',{index:260,paired:false}],
+    ['core__gene:dite-archive',{index:261,paired:false}],
+    ['core__gene:oc-furry-archive',{index:262,paired:false}],
+    ['core__gene:oc-metalgear-archive',{index:263,paired:false}],
+    ['core__gene:oc-retro-archive',{index:264,paired:false}],
+    ['core__gene:zombie-archive',{index:265,paired:false}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -473,6 +503,16 @@
     return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
   }
   const versusBeats={
+    // The Prague resistance moves under cover. Chris stops to check
+    // behind her. Drebin draws back and checks his stock between steps.
+    archive__big_mama:beats(['walk','guard'],['guard','walk'],['walk','crouch'],['crouch','guard'],['guard','walk']),
+    core__chris_jenner:beats(['crouch','guard'],['walk','guard'],['guard','walk'],['guard','crouch'],['crouch','walk']),
+    archive__drebin:beats(['guard','walk'],['walk','guard'],['walk','guard'],['crouch','guard'],['walk','crouch']),
+    // Ed alternates observation and cover. Emma takes a short step away
+    // after working on the terminal. Gene waits, then closes the distance.
+    core__ed_mgs4:beats(['guard','crouch'],['guard','crouch'],['crouch','walk'],['guard','crouch'],['guard','walk']),
+    roster50__emma_mgs2:beats(['crouch','walk'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['guard','crouch']),
+    core__gene:beats(['guard','walk'],['walk','guard'],['crouch','walk'],['walk','crouch'],['walk','guard']),
     // Akiba checks his balance before committing. Raiden holds low,
     // then steps forward to cover Snake. These are their 2014 incarnations.
     core__johnny_mgs4:beats(['guard','crouch'],['guard','walk'],['walk','guard'],['crouch','guard'],['walk','crouch']),
@@ -507,7 +547,8 @@
       outfit.index<99 ? root.CQC_CRETE_ACTIONS :
       outfit.index<148 ? root.CQC_FRONT_ACTIONS :
       outfit.directional ? root.CQC_VESTIAIRE_ACTIONS :
-      outfit.index<203 ? root.CQC_ELAN_ACTIONS : root.CQC_CAP_ACTIONS;
+      outfit.index<203 ? root.CQC_ELAN_ACTIONS :
+      outfit.index<236 ? root.CQC_CAP_ACTIONS : root.CQC_RIVE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -542,6 +583,12 @@
       super:'attack',utility:'guard'
     };
     const special={
+      archive__big_mama:{specialForward:'attack'},
+      core__chris_jenner:{specialForward:'attack'},
+      archive__drebin:{specialForward:'attack'},
+      core__ed_mgs4:{specialDown:'walk',specialForward:'guard'},
+      roster50__emma_mgs2:{specialDown:'guard'},
+      core__gene:{specialDown:'attack',specialForward:'attack',specialBack:'guard'},
       core__johnny_mgs4:{specialForward:'attack'},
       core__raiden_mgs4:{specialDown:'attack',specialBack:'guard'},
       core__snake_acid:{specialForward:'guard'},
@@ -606,7 +653,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=235) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=265) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

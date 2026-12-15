@@ -43,8 +43,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.restCells,cells);
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS'].includes(catalog)?count*20:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174})[catalog]||0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -198,7 +198,7 @@ async function review({appearances,catalog,first}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS'].includes(catalog)){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS'].includes(catalog)){
       for(const slot of ['special','specialDown','specialForward','specialBack','super']){
         const pose=commands.find(p=>p.moveSlot===slot);
         const beats=entry.versusBeats[slot];

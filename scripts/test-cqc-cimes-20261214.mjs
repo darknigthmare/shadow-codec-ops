@@ -16,11 +16,12 @@ const front=structuredClone(sandbox.window.CQC_FRONT_ACTIONS);
 const elan=structuredClone(sandbox.window.CQC_ELAN_ACTIONS);
 const rising=structuredClone(sandbox.CQC_VESTIAIRE_ACTIONS);
 const cap=structuredClone(sandbox.window.CQC_CAP_ACTIONS);
-const groups=[cimes,ascension,crete,front,rising,elan,cap];
+const rive=structuredClone(sandbox.window.CQC_RIVE_ACTIONS);
+const groups=[cimes,ascension,crete,front,rising,elan,cap,rive];
 const rows=groups.flat();
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const play=(first=cimes,second=ascension,third=crete,fourth=front,fifth=rising,sixth=elan,seventh=cap)=>{
-  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third,CQC_FRONT_ACTIONS:fourth,CQC_VESTIAIRE_ACTIONS:fifth,CQC_ELAN_ACTIONS:sixth,CQC_CAP_ACTIONS:seventh};
+const play=(first=cimes,second=ascension,third=crete,fourth=front,fifth=rising,sixth=elan,seventh=cap,eighth=rive)=>{
+  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third,CQC_FRONT_ACTIONS:fourth,CQC_VESTIAIRE_ACTIONS:fifth,CQC_ELAN_ACTIONS:sixth,CQC_CAP_ACTIONS:seventh,CQC_RIVE_ACTIONS:eighth};
   runInNewContext(runtime,ctx);
   return ctx.CQC_ZOMBIE_ARCHIVE.supplement;
 };
@@ -32,7 +33,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan and Cap has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap and Rive has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -41,6 +42,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan and Cap has 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(rive.length,30);
+  assert.equal(rive.filter(r=>r.oppositeSource).length,0);
   assert.equal(cap.filter(r=>r.oppositeSource).length,13);
   assert.equal(elan.filter(r=>r.oppositeSource).length,23);
   assert.equal(front.filter(r=>r.oppositeSource).length,20);
@@ -56,7 +59,11 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan and Cap has 
     assert.equal(sheet.file,'assets/wardrobe-archive/releve-actions-'+String(31+index).padStart(3,'0')+'.png');
     const png=read(sheet.file);
     assert.equal(hash(png),sheet.sha256);
-    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[1536,1024,6]);
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[1536,1024,rive.includes(r)?3:6]);
+    if(rive.includes(r)){
+      // Indexed PNGs must include a transparent palette and alpha table.
+      assert.ok(png.includes(Buffer.from('PLTE'))&&png.includes(Buffer.from('tRNS')));
+    }
     digests.add(sheet.sha256);
     if(oppositeSheet){
       assert.equal(hash(read(oppositeSheet.file)),oppositeSheet.sha256);
@@ -84,23 +91,25 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan and Cap has 
     assert.equal(map.special,r.uid==='archive__paz'?'guard':'attack');
     assert.equal(map.super,r.uid==='core__viper'?'crouch':
       ['archive__paz','core__raiden'].includes(r.uid)?'guard':'attack');
-    assert.equal(map.specialForward,({core__quiet:'guard',core__snake_acid:'guard',core__solidus:'walk',core__raiden_mgs4:'walk',
+    assert.equal(map.specialForward,({core__ed_mgs4:'guard',roster50__emma_mgs2:'walk',
+      core__quiet:'guard',core__snake_acid:'guard',core__solidus:'walk',core__raiden_mgs4:'walk',
       core__sam:'guard',core__fortune:'guard',core__monsoon:'walk',
       archive__paz:'walk',roster50__otacon_mgs4:'walk',core__ocelot_mgs2:'walk',core__armstrong:'crouch',
       core__ocelot:'walk',core__ocelot_mgsv:'walk',core__mistral:'crouch',core__end:'crouch',
       core__wolf:'guard',core__mantis:'walk',core__ocelot_mgs1:'walk'})[r.uid]||'attack');
-    assert.equal(map.specialBack,({core__raiden_mgs4:'guard',core__solidus:'guard',
+    assert.equal(map.specialBack,({core__gene:'guard',core__raiden_mgs4:'guard',core__solidus:'guard',
       core__snake_mgs2:'crouch',core__sundowner:'guard',
       core__snake:'guard',core__ocelot_mgs2:'guard',core__armstrong:'guard',core__vamp:'crouch',
       core__mantis:'guard',core__ocelot_mgs1:'guard',core__ocelot:'guard',core__ocelot_mgsv:'guard',
       core__sam:'guard',core__raiden:'guard',core__monsoon:'guard',core__liquid_ocelot:'guard',
       core__vamp_mgs4:'crouch',core__end:'crouch',core__volgin:'guard',core__mistral:'guard',core__liquid:'guard',core__boss:'guard'})[r.uid]||'walk');
-    assert.equal(map.specialDown,({core__raiden_mgs4:'attack',core__sam:'attack',core__raiden:'attack',core__monsoon:'attack',
+    assert.equal(map.specialDown,({core__ed_mgs4:'walk',roster50__emma_mgs2:'guard',core__gene:'attack',
+      core__raiden_mgs4:'attack',core__sam:'attack',core__raiden:'attack',core__monsoon:'attack',
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,212);
-  assert.equal(rests.size,300);
+  assert.equal(digests.size,242);
+  assert.equal(rests.size,330);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -152,13 +161,13 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan and Cap separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap and Rive separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
   for(const row of rows){
     const entry=supplement(rest(row),row.id);
-    if(!elan.includes(row)&&!rising.includes(row)&&!cap.includes(row)){
+    if(!elan.includes(row)&&!rising.includes(row)&&!cap.includes(row)&&!rive.includes(row)){
       assert.equal(entry.versusBeats,undefined);
       continue;
     }
