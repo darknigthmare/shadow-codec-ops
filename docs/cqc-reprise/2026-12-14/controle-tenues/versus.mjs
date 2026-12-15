@@ -43,8 +43,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.restCells,cells);
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS'].includes(catalog)?count*20:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160})[catalog]||0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -198,7 +198,7 @@ async function review({appearances,catalog,first}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS'].includes(catalog)){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS'].includes(catalog)){
       for(const slot of ['special','specialDown','specialForward','specialBack','super']){
         const pose=commands.find(p=>p.moveSlot===slot);
         const beats=entry.versusBeats[slot];
@@ -389,8 +389,9 @@ async function showcase({appearances,sizes,groups,height}){
     await scenes.preload(stage);
     box(24,top,2016,h+56,'#142723');
     box(24,top,5,h+56,accent);
-    text('METAL GEAR',47,top+96,'bold 17px monospace',accent);
-    text(episode.toUpperCase(),47,top+123,'bold 21px monospace',accent);
+    const [series,subtitle]=episode==='Metal Gear 2'?['METAL GEAR 2','SOLID SNAKE']:['METAL GEAR',episode.toUpperCase()];
+    text(series,47,top+96,'bold 17px monospace',accent);
+    text(subtitle,47,top+123,'bold 21px monospace',accent);
     text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
     box(47,top+206,170,1,'#48635b');
     text(place,47,top+239,'18px sans-serif','#b9d4c6');

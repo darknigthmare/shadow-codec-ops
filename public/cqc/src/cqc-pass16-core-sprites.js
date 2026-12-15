@@ -199,6 +199,21 @@
     'dite-archive','oc-furry-archive','oc-metalgear-archive',
     'oc-retro-archive','zombie-archive'
   ],{poGeneKnives:'attack',poVoice:'guard',poGeneRush:'attack'});
+  bindOutfits('core__fox_mg2',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{zgFoxHook:'attack',zgFoxHold:'attack',zgFoxParry:'guard'});
+  bindOutfits('core__raikov_mgs3',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{x22_raikov_mgs3_D:'attack',x22_raikov_mgs3_Down:'attack',x22_raikov_mgs3_Back:'guard'});
+  bindOutfits('core__leone',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{
+    acCycle:'guard',acReplan:'guard',
+    acPlay:{shotgun:'attack',burst:'attack',grenade:'crouch',rush:'attack',guard:'guard',ration:'guard'}
+  });
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

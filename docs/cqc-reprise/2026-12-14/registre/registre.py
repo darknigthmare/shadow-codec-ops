@@ -51,8 +51,9 @@ FRONT=cimes.FRONT
 ELAN=cimes.ELAN
 CAP=cimes.CAP
 RIVE=cimes.RIVE
+ARC=cimes.ARC
 CAP_EXTRAS={('core__snake_acid','official--original-archives'),('core__quiet','official--arrival-cloak')}
-WITH_RECTANGLES=(CIMES,ASCENSION,CRETE,FRONT,ELAN,CAP,RIVE)
+WITH_RECTANGLES=(CIMES,ASCENSION,CRETE,FRONT,ELAN,CAP,RIVE,ARC)
 POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='Attaque',hit='Impact',ko='K.-O.',
            jump='Saut',roll='Roulade',punch='Poing',heavy='Fort',low='Bas',throw='Saisie',charge='Charge',
            parry='Parade',recover='Reprise',deploy='Déploiement',shoot='Tir',reload='Recharge',
@@ -60,7 +61,7 @@ POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='At
 MOVES=dict(light='Léger',heavy='Fort',low='Bas',throw='Saisie',special='Spécial',specialDown='Spécial bas',
            specialForward='Spécial avant',specialBack='Spécial arrière',super='Super',utility='Utilitaire')
 SPECIALS={'special','specialDown','specialForward','specialBack','super'}
-PARRIES={'core__sam','core__raiden','core__liquid_ocelot','core__monsoon','core__raiden_mgs4','core__solidus','core__gene'}
+PARRIES={'core__sam','core__raiden','core__liquid_ocelot','core__monsoon','core__raiden_mgs4','core__solidus','core__gene','core__fox_mg2'}
 EVENTS=dict(selection='Sélection',retrait='Retrait',intro='Entrée',provocation='Provocation',victoire='Victoire',
             defaite='Défaite au temps',nul='Nul',ko='K.-O.',resultat='Résultat du vainqueur',final='Final du vainqueur')
 CUES=dict(EVENTS,repos='Sortie perdant',auSol='Sortie K.-O.')
@@ -229,6 +230,17 @@ def before_rive():
     return data
 
 
+def before_arc():
+    data=before_rive()
+    for key in RIVE:
+        old=data[key]
+        data[key]=(MANY,old[1]+6,6,6,YES,old[5])
+    assert sum(r[4]==YES for r in data.values())==971
+    for key in ARC:
+        assert data[key]==(BASE,len(cimes.IDLES[key]),0,0,NO,'Local' if key in cimes.PAIRED else 'Archive')
+    return data
+
+
 def check_previous(filename):
     """Compare the tracked projection directly with the preceding workbook."""
     data=Path(filename).read_bytes()
@@ -245,6 +257,7 @@ def check_previous(filename):
         '88b49e0161c3b0c3fab54c9dd66c918503169fb043e6ee729c2022f6569799cb':before_elan,
         'b173436cc2184c685c55f146d07f47c090b95b7f5d4f3a76ec93768017ca0157':before_cap,
         '2c6128e6caf584cbc57bdd17e37d33d73016304d4f00fc654cff897054d8c9f1':before_rive,
+        'cd62aa46b5ced2a13061f896f418f826bc927401a37c9493ee03b972f181546d':before_arc,
     }
     ref=inputs[sha256(data).hexdigest()]()
     book=load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -253,17 +266,17 @@ def check_previous(filename):
         return [row[i] for i in (13,14,3,5,7,8,11,12)]
     assert fields(next(rows))==PROJECTION
     stage=inputs[sha256(data).hexdigest()]
-    if stage in (before_front,before_elan,before_cap,before_rive):
+    if stage in (before_front,before_elan,before_cap,before_rive,before_arc):
         # The three new IDs were inserted into the sorted roster, not appended.
         checked=list(map(fields,rows))
         assert len(checked)==len(ref) and {tuple(r[:2]):tuple(r[2:]) for r in checked}==ref
     else:
         for (key,record),row in zip(ref.items(),rows,strict=True):
             assert fields(row)==[*key,*record]
-    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive):
+    if stage in (signal,relief,sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc):
         assert {r[-2:] for r in book['Pièces'].iter_rows(min_row=4,values_only=True)
                 if r[4]==YES and r[3]==NO}=={k for k,v in ref.items()
-                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive) or k!=FENRIR)}
+                if v[0]==PARTS and (stage in (sommet,before_ascension,before_crete,before_idle,before_front,before_elan,before_cap,before_rive,before_arc) or k!=FENRIR)}
     book.close()
     print(len(ref),'apparences de référence vérifiées')
 
@@ -316,7 +329,7 @@ def recent(wardrobe,options,sheets,before,scope):
             status=[method,YES if o['articulated'] else NO]
         elif scope in WITH_RECTANGLES:
             source='Nouveaux dessins'
-            if scope in (CAP,RIVE):
+            if scope in (CAP,RIVE,ARC):
                 source='Hors P50' if o['key'] in CAP_EXTRAS else 'P50'
             if scope==ELAN:
                 source='Rising' if o['key'] in cimes.RISING else 'Élan'
@@ -641,7 +654,7 @@ def build(cache):
                                 rituals=ritual(valid) if valid else [],eligible=bool(valid),
                                 counts={cue:tuple(len(f['cues'][cue]) for f in valid) for cue in EVENTS},
                                 merged=merged_tracks(valid,scores[record['uid']]['steps']),
-                                phases=list(phases(key,dirs)) if key in ELAN|CAP|RIVE else [],
+                                phases=list(phases(key,dirs)) if key in ELAN|CAP|RIVE|ARC else [],
                                 images=frozenset(all_images)))
     assert len(options)==len(controls)==len({o['key'] for o in options})
     # New resting poses must be new visible drawings, even after horizontal reversal.
@@ -660,7 +673,7 @@ def build(cache):
     for name,group in cimes.SERIES.items():
         assert len(neutral_groups[name])==sum(map(len,group.values())),name
     assert controls=={(o['uid'],o['id'],o['kind']) for o in options}
-    assert TERRAIN|RELEVE|SIGNAL|RELIEF|SOMMET|CIMES|ASCENSION|CRETE|FRONT|ELAN|CAP|RIVE<={o['key'] for o in options}
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF|SOMMET|CIMES|ASCENSION|CRETE|FRONT|ELAN|CAP|RIVE|ARC<={o['key'] for o in options}
     options.sort(key=lambda o:(o['name'].casefold(),o['ep'],o['uid'],o['id']!='original',o['label'].casefold(),o['id']))
     by_uid=defaultdict(list)
     for o in options:
@@ -706,7 +719,7 @@ def build(cache):
         o['articulated']=any(side[event] for side in signals for event in EVENTS)
         assemblies.append([o['name'],o['ep'],o['label'],YES if o['eligible'] else NO,
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
-    bilan.add(table,options,machine['families'],before_rive())
+    bilan.add(table,options,machine['families'],before_arc())
     cimes.add(table,options,EVENTS)
     completed.add(table,options,relief(),sheets)
     profiles=[]
@@ -741,7 +754,8 @@ def build(cache):
     table('Tenues','Les dessins incluent le repos. Les reflets exacts comptent une seule fois par tenue. Rituels décrit les gestes du corps. Les consignes articulées sont détaillées dans Pièces.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
-    for tab,ref,base,scope in [('Dernier lot','9dd7e9b8',before_rive(),RIVE),
+    for tab,ref,base,scope in [('Dernier lot','2794e5f0',before_arc(),ARC),
+                               ('Lot Rive','9dd7e9b8',before_rive(),RIVE),
                                ('Lot Cap','c4d54c62',before_cap(),CAP),
                                ('Lot Élan','c4f24c4b',before_elan(),ELAN),
                                ('Lot Front','2c1d2022',before_front(),FRONT),
@@ -758,7 +772,7 @@ def build(cache):
           cols+['Images avant','Images après','Ajouts hors repos','Directions','Corps avant','Corps après',
                 'États sur 6','Commandes sur 10','Jeux de poses','Séquences du corps sur 10']+list(EVENTS.values())+
                 ['Fichier de repos','SHA-256 du repos','Planche des gestes','SHA-256 de la planche']+
-                (['Lot' if scope==ELAN else 'Périmètre' if scope in (CAP,RIVE) else 'Apport','Gestes des pièces'] if scope in (SOMMET,*WITH_RECTANGLES) else [])+
+                (['Lot' if scope==ELAN else 'Périmètre' if scope in (CAP,RIVE,ARC) else 'Apport','Gestes des pièces'] if scope in (SOMMET,*WITH_RECTANGLES) else [])+
                 (['Rectangles de repos D puis G'] if scope in WITH_RECTANGLES else [])+tail,
           widths+[15,15,17,27,16,16,15,16,15,23]+[21]*len(EVENTS)+[62,75,62,75]+
           ([30,18] if scope in (SOMMET,*WITH_RECTANGLES) else [])+([34] if scope in WITH_RECTANGLES else [])+end,
@@ -768,7 +782,7 @@ def build(cache):
     table('Commandes','Dans une ligne, la même lettre indique les mêmes dessins hors repos. Le nombre donne les images distinctes par côté. R indique uniquement le repos et P un assemblage de pièces.',
           cols+['Jeux de poses','Hors repos','Repos seul']+list(MOVES.values())+tail,
           widths+[16]*3+[19]*10+end,actions)
-    for name,scope in [('Phases',RIVE),('Phases Cap',CAP),('Phases Élan',ELAN)]:
+    for name,scope in [('Phases',ARC),('Phases Rive',RIVE),('Phases Cap',CAP),('Phases Élan',ELAN)]:
         table(name,'Les dix commandes de chaque tenue. Chaque nombre après une pose indique sa durée en images de simulation. Les trois temps et les durées sont identiques dans les deux sens.',
               cols+['Commande','Préparation','Phase active','Reprise','Dessins hors repos','Repos utilisé','Durée en images','ID de commande']+tail,
               widths+[22,42,42,42,16,15,16,24]+end,
@@ -871,14 +885,20 @@ def make_book(tables,stats,count,coverage):
     ws.set_portrait()
     ws.fit_to_pages(1,1)
     top=['Avancement','Dernier lot','Profils complets','Par profil','À animer','Phases','Catalogue P50','Demandes P50']
-    # Row 8 holds the eight most recent lots. Older links stay in the index above.
+    # Keep the eight most recent lots and all working sheets above the figures.
+    # Older lot and phase links can continue below the guide as the register grows.
     history=[k for k in tables if k.startswith('Lot ')][:8]
-    assert len(tables)-len(top)-len(history)<=16
+    index=[k for k in tables if k not in top and k not in history]
+    archives=[k for k in index if k.startswith(('Lot ','Phases '))]
+    overflow=max(0,len(index)-16)
+    extra=archives[-overflow:] if overflow else []
+    index=[k for k in index if k not in extra]
+    assert len(index)<=16
     for col,target in enumerate(top):
         jump(ws,0,col,target)
     ws.set_row(0,39)
     ws.set_row(1,28)
-    for i,target in enumerate(k for k in tables if k not in top and k not in history):
+    for i,target in enumerate(index):
         jump(ws,1+i//8,i%8,target)
     ws.set_row(2,26)
     for j,w in enumerate([24,16,18,16,16,17,17,19]):
@@ -909,9 +929,9 @@ def make_book(tables,stats,count,coverage):
     guide=[
         ('Périmètre',f'Le 15 décembre 2026, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
         ('Catalogue P50','Les deux adaptations de Paz ont gagné des gestes. X Raiden VR conserve un seul dessin de repos. Les 2 987 demandes sont reliées, dont 2 986 dans Versus et le corps R-00 dans Arsenal.'),
-        ('Dernier lot',f'Depuis 9dd7e9b8, {len(changes)} tenues ont gagné six états, soit {additions} dessins hors repos. Ces créations figurent toutes dans le catalogue P50. Les feuilles Lot Cap et Phases Cap gardent le relevé précédent.'),
+        ('Dernier lot',f'Depuis 2794e5f0, {len(changes)} tenues ont gagné six états, soit {additions} dessins hors repos. Ces créations figurent toutes dans le catalogue P50. Les feuilles Lot Rive et Phases Rive gardent le relevé précédent.'),
         ('Raiden · Épilogue','La tenue de MGS4 conserve le repos alité du menu et les six poses de la planche 214. Son dessin de repos debout, réservé au combat, est exclu du décompte des images du catalogue.'),
-        ('Profils complets',f'Six profils supplémentaires atteignent 100 % de tenues couvertes. Les quarante-cinq profils rassemblent au total {len(tables["Profils complets"][3])} apparences disposant des dix gestes.'),
+        ('Profils complets',f'Six profils supplémentaires atteignent 100 % de tenues couvertes. Les cinquante et un profils rassemblent au total {len(tables["Profils complets"][3])} apparences disposant des dix gestes.'),
         ('Poses complétées',f'Le lot Sommet avait complété les pistes de sept apparences déjà animées en récupérant {restored} dessins dans les planches existantes. Le dernier lot les conserve.'),
         ('Utilitaires','Cinq tenues d’origine et quatre variantes de Raiden reprenaient le repos pour la dixième commande. Les deux directions mobilisent maintenant une case différente, déjà comptabilisée parmi les dessins accessibles.'),
         ('Évolution',f'Par rapport à la révision 531993f6, {gained} apparences supplémentaires disposent de gestes du corps. Le tableau Évolution permet de distinguer les dessins ajoutés des poses déjà disponibles.'),
@@ -932,6 +952,13 @@ def make_book(tables,stats,count,coverage):
         ws.set_row(i,45)
         ws.write(i,0,label,sub)
         ws.merge_range(i,1,i,7,body,text[i%2])
+    if extra:
+        start=20+len(guide)
+        ws.merge_range(start,0,start,7,'Archives des lots et des phases',sub)
+        for i,target in enumerate(extra):
+            line=start+1+i//8
+            ws.set_row(line,28)
+            jump(ws,line,i%8,target)
     ws.freeze_panes(2,0)
     destinations=profile_links(tables)
     profile_style=[fmt(bg_color=c,font_color=green,bold=True,underline=1) for c in (white,'#F0F5F7')]
@@ -985,8 +1012,9 @@ def check(binary,tables,stats,coverage):
     with ZipFile(BytesIO(binary)) as z:
         assert z.testzip() is None
         summary=ET.fromstring(z.read('xl/worksheets/sheet2.xml'))
-        links=[a.attrib['location'] for a in summary.findall('.//{*}hyperlink')]
-        assert sorted(links)==sorted(f"'{name}'!A1" for name in tables)
+        links=summary.findall('.//{*}hyperlink')
+        assert len({a.attrib['ref'] for a in links})==len(links)
+        assert sorted(a.attrib['location'] for a in links)==sorted(f"'{name}'!A1" for name in tables)
         for i,(name,(_,labels,_,rows,_)) in enumerate(tables.items(),1):
             n=i if i==1 else i+1
             root=ET.fromstring(z.read(f'xl/worksheets/sheet{n}.xml'))
@@ -1057,7 +1085,7 @@ def check(binary,tables,stats,coverage):
     assert all(row[-3]==0 for row in tables['Rituels'][3])
     expected={tuple(row[-2:]) for row in tables['Tenues'][3] if row[11]==YES}
     assert expected=={tuple(row[-2:]) for row in tables['Rituels'][3]}
-    assert TERRAIN|RELEVE|SIGNAL|RELIEF|CIMES|ASCENSION|CRETE|FRONT|ELAN|CAP|RIVE<=expected
+    assert TERRAIN|RELEVE|SIGNAL|RELIEF|CIMES|ASCENSION|CRETE|FRONT|ELAN|CAP|RIVE|ARC<=expected
     before=previous()
     after={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     assert {key for key,record in before.items() if record[4]==YES}<=expected
@@ -1073,7 +1101,7 @@ def check(binary,tables,stats,coverage):
             assert tuple(row[4:16:2])==before[key]
         assert row[5:16:2]==[after[key][i] for i in (3,5,7,8,11,12)]
         assert (row[16]==0 if key not in expected else 0<=row[16]<=10)
-    reference=before_rive()
+    reference=before_arc()
     assert reference.keys()==after.keys()
     assert {key for key,row in report.items() if row[3]=='Nouvelle option'}==bilan.ADDITIONS
     for key in bilan.ADDITIONS-ELAN:
@@ -1081,11 +1109,13 @@ def check(binary,tables,stats,coverage):
     assert bilan.ADDITIONS & ELAN=={key for key in bilan.ADDITIONS if key[0]=='archive__paz'}
     changed={key for key in reference if tuple(after[key][i] for i in (3,5,7,8,11,12))!=reference[key]}
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
-    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==RIVE
-    assert changed==RIVE,changed^RIVE
+    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==ARC
+    assert changed==ARC,changed^ARC
     catalogue={tuple(r[-2:]) for r in tables['Catalogue P50'][3]}
     assert CAP-catalogue==CAP_EXTRAS
-    assert RIVE<=catalogue
+    assert RIVE|ARC<=catalogue
+    rive_batch={tuple(r[-2:]):r for r in tables['Lot Rive'][3]}
+    assert rive_batch.keys()==RIVE
     cap_batch={tuple(r[-2:]):r for r in tables['Lot Cap'][3]}
     assert cap_batch.keys()==CAP
     previous_batch={tuple(r[-2:]):r for r in tables['Lot Élan'][3]}
@@ -1124,7 +1154,7 @@ def check(binary,tables,stats,coverage):
     groups={tuple(r[-2:]):r for r in tables['Commandes'][3]}
     for sheet,scope,counters,brief,special_ticks,total_ticks in [
         ('Phases Élan',ELAN,28,93,15501,27367),('Phases Cap',CAP,12,87,10107,17232),
-        ('Phases',RIVE,5,80,8410,14885)
+        ('Phases Rive',RIVE,5,80,8410,14885),('Phases',ARC,5,85,7905,14380)
     ]:
         phases_table=tables[sheet][3]
         seen={(tuple(r[-2:]),r[10]) for r in phases_table}
@@ -1143,11 +1173,11 @@ def check(binary,tables,stats,coverage):
         assert len(specials)==5*len(scope) and all(r[7:9]==[3,NO] for r in specials)
         assert sum(r[5].endswith(' · 1') for r in specials)==brief
         assert sum(r[9] for r in specials)==special_ticks and sum(r[9] for r in phases_table)==total_ticks
-    assert stats[-1][6]==941+len(batch)
+    assert stats[-1][6]==971+len(batch)
     completed.verify(tables,relief())
     cimes.verify(tables)
-    assert stats[-1][-1]-28547==sum(r[5] for r in batch.values())==180
-    for lot,expected_files in [(previous_batch,62),(cap_batch,33),(batch,30)]:
+    assert stats[-1][-1]-28727==sum(r[5] for r in batch.values())==180
+    for lot,expected_files in [(previous_batch,62),(cap_batch,33),(rive_batch,30),(batch,30)]:
         digests=[sha for row in lot.values() for sha in row[26].splitlines()]
         assert len(set(digests))==len(digests)==expected_files
     assert sum(previous_batch[k][5] for k in ELAN-set(cimes.RISING))==288
@@ -1155,7 +1185,7 @@ def check(binary,tables,stats,coverage):
     pieces=tables['Pièces'][3]
     assert {tuple(row[-2:]) for row in pieces if row[4]==YES}=={tuple(row[-2:]) for row in pieces}
     assert {tuple(row[-2:]) for row in pieces if row[3]==YES}=={('core__cunningham','original')}
-    assert tables['Avancement'][3][0][2:6]==[967,len(batch),967+len(batch),len(after)]
+    assert tables['Avancement'][3][0][2:6]==[997,len(batch),997+len(batch),len(after)]
     assert tables['Avancement'][3][0][8:10]==[stats[-1][6],0]
     assert tables['Avancement'][3][0][14]==stats[-1][6]
     assert len(pieces)==sum(row[3] in (PARTS,MIXED) for row in tables['Tenues'][3])
@@ -1186,9 +1216,9 @@ def main():
           sum(r[10] in SPECIALS for r in phases_table),'spéciales à trois poses')
     print(len(tables['Évolution'][3]),'comparaisons du corps,',
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
-    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 9dd7e9b8,',
-          len(tables['Profils complets'][3]),'apparences des quarante-cinq incarnations intégralement couvertes,',
-          stats[-1][-1]-28547,'dessins hors repos distincts supplémentaires')
+    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 2794e5f0,',
+          len(tables['Profils complets'][3]),'apparences des cinquante et une incarnations intégralement couvertes,',
+          stats[-1][-1]-28727,'dessins hors repos distincts supplémentaires')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:

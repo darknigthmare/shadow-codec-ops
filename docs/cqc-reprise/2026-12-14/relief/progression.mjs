@@ -26,9 +26,9 @@ try {
     assert.equal(await p.locator('#batch').innerText(),'30 tenues de 6 personnages');
     assert.equal(await p.locator('#cards article').count(),4);
     assert.match(await p.locator('#cards article').first().textContent(),/100 %/);
-    assert.match(await p.locator('#cards article').nth(1).textContent(),/28,98/);
-    assert.match(await p.locator('#complete').textContent(),/489 tenues/);
-    assert.equal(await p.locator('#full button').count(),45);
+    assert.match(await p.locator('#cards article').nth(1).textContent(),/29,85/);
+    assert.match(await p.locator('#complete').textContent(),/537 tenues/);
+    assert.equal(await p.locator('#full button').count(),51);
     await p.locator('#completed summary').click();
     for(const b of await p.locator('#full button').all()){
       const size=Number((await b.textContent()).split('/').pop());
@@ -36,17 +36,17 @@ try {
       await results(size);
       await fit();
     }
-    assert.equal(await p.locator('#shortlist button').count(),22);
-    assert.match(await p.locator('#target').textContent(),/110 tenues/);
+    assert.equal(await p.locator('#shortlist button').count(),16);
+    assert.match(await p.locator('#target').textContent(),/80 tenues/);
     await p.locator('#priority summary').click();
     assert.equal(await p.locator('#full').isVisible(),false);
-    await tab('Voir les 110 tenues prioritaires');
-    await results(110);
-    assert.match(await p.locator('#who').innerText(),/22 profils à 37,5 %/);
-    await p.fill('#search','core__fox_mg2');
+    await tab('Voir les 80 tenues prioritaires');
+    await results(80);
+    assert.match(await p.locator('#who').innerText(),/16 profils à 37,5 %/);
+    await p.fill('#search','roster50__naomi_mgs1');
     await results(5);
     await tab('Effacer');
-    await results(110);
+    await results(80);
     await tab('Retour à la liste');
     assert.ok(await p.locator('#all-priorities').evaluate(b=>b===document.activeElement));
     const priorityFamilies=await p.locator('#priority-families .more').all();
@@ -79,10 +79,10 @@ try {
     await results(6);
     await fit();
     await p.selectOption('#group',{label:'Plus proches de 100 %'});
-    assert.match(await p.locator('#rows tr').first().textContent(),/GRAY FOX.*37,5 %/);
+    assert.match(await p.locator('#rows tr').first().textContent(),/NAOMI HUNTER.*37,5 %/);
     await p.locator('#rows tr button').first().click();
     await results(5);
-    assert.match(await p.locator('#who').innerText(),/METAL GEAR 2/);
+    assert.match(await p.locator('#who').innerText(),/MGS1/);
     await p.fill('#search','aucune');
     await results(0);
     await tab('Effacer');
@@ -91,18 +91,18 @@ try {
     assert.equal(await p.locator('#group').inputValue(),'Plus proches de 100 %');
     assert.ok(await p.locator('#rows tr button').first().evaluate(b=>document.activeElement===b));
     await tab('À animer');
-    await results(2443);
+    await results(2413);
     await tab('Suivant');
     assert.match(await p.locator('#page').innerText(),/^2 /);
     await p.selectOption('#group',{label:'OC'});
-    await results(2165);
+    await results(2135);
     await p.selectOption('#family',{label:'Zombie'});
-    await results(328);
+    await results(322);
     await p.fill('#search','aucun-sprite-ici');
     await results(0);
     assert.equal(await p.locator('#empty').isVisible(),true);
     await tab('Effacer');
-    await p.fill('#search','core__fox_mg2');
+    await p.fill('#search','roster50__naomi_mgs1');
     assert.ok(await p.locator('#rows tr').count()>0);
     await fit();
     await tab('Nouvelles séquences');
@@ -118,20 +118,20 @@ try {
     assert.match(await p.locator('#scope').textContent(),/30 créations figurent dans le catalogue P50/);
     await p.selectOption('#family',{label:'Rétro'});
     await results(1);
-    assert.match(await p.locator('#rows').innerText(),/GENE/);
+    assert.match(await p.locator('#rows').innerText(),/LEONE/);
     await p.selectOption('#family',{label:'Zombie'});
     await results(6);
-    await p.selectOption('#group',{label:'BIG MAMA'});
+    await p.selectOption('#group',{label:'GRAY FOX — MG2'});
     await results(1);
     await p.selectOption('#family',{label:'Toutes les familles'});
     await results(5);
     await p.selectOption('#group',{label:'Tous les personnages'});
     await results(30);
-    await p.fill('#search','ChRiS JeNnEr');
+    await p.fill('#search','hOlLy WhItE');
     await results(5);
     await fit();
     await tab('Profils complets');
-    await results(489);
+    await results(537);
     await checkGestures();
     await p.fill('#search','nouveaux gestes');
     await results(30);
@@ -146,7 +146,7 @@ try {
     await tab('Catalogue P50');
     await results(2987);
     await fit();
-    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',588],['Adaptations',7],['Arsenal',1]]){
+    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',618],['Adaptations',7],['Arsenal',1]]){
       await p.selectOption('#group',{label});
       await results(expected);
       await fit();
