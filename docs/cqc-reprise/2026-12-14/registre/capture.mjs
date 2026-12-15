@@ -186,7 +186,8 @@ try{
         crete:globalThis.CQC_CRETE_ACTIONS,front:globalThis.CQC_FRONT_ACTIONS,
         elan:[...globalThis.CQC_VESTIAIRE_ACTIONS,...globalThis.CQC_ELAN_ACTIONS],cap:globalThis.CQC_CAP_ACTIONS,
         rive:globalThis.CQC_RIVE_ACTIONS,
-        arc:globalThis.CQC_ARC_ACTIONS,delta:globalThis.CQC_DELTA_ACTIONS}:{};
+        arc:globalThis.CQC_ARC_ACTIONS,delta:globalThis.CQC_DELTA_ACTIONS,
+        onde:globalThis.CQC_ONDE_ACTIONS}:{};
     for(const [name,entries] of Object.entries(sheets)){
       if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
     }
@@ -237,7 +238,7 @@ try{
           }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
-          const trackPhases=[sheets.elan,sheets.cap,sheets.rive,sheets.arc,sheets.delta].some(list=>list?.some(row=>row.uid===uid&&row.id===id));
+          const trackPhases=[sheets.elan,sheets.cap,sheets.rive,sheets.arc,sheets.delta,sheets.onde].some(list=>list?.some(row=>row.uid===uid&&row.id===id));
           record.dirs=[1,-1].map(face=>sample(entry,f,face,trackPhases));
         }else if(record.composite){
           record.rig=await machine.whenReadyComposite(uid);

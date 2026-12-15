@@ -69,7 +69,7 @@ select,button{font-size:14px;padding:7px 6px}
 }
 </style>
 <main>
-<header><div><small>CQC VERSUS　/　DELTA</small><h1>Gestes et techniques</h1></div><button id="swap">⇄ Inverser</button></header>
+<header><div><small>CQC VERSUS　/　{{series}}</small><h1>Gestes et techniques</h1></div><button id="swap">⇄ Inverser</button></header>
 <div class="row">
 <div class="side"><b class="a">J1</b><select id="p1" aria-label="Combattant J1"></select><select id="c1" aria-label="Tenue J1"></select></div>
 <div class="side"><b class="b">J2</b><select id="p2" aria-label="Combattant J2"></select><select id="c2" aria-label="Tenue J2"></select></div>
@@ -93,7 +93,7 @@ select,button{font-size:14px;padding:7px 6px}
 <select id="speed" aria-label="Vitesse de lecture"><option value=".25">Ralenti × 0,25</option><option value=".5" selected>Ralenti × 0,5</option><option value="1">Vitesse du jeu</option></select></div>
 </main>
 <script>
-const data=/* CQC_DELTA */null;
+const data=/* CQC_WORKSHOP */null;
 const byId=id=>document.getElementById(id);
 const stage=byId('stage'),ctx=stage.getContext('2d'),tick=byId('tick'),play=byId('play');
 const titles=['Sélection','Retrait','Entrée','Provocation','Victoire','Défaite','Égalité','K.-O.','Résultat','Geste final','Spéciale','Bas','Avant','Arrière','Super'];
@@ -121,7 +121,7 @@ function render(){
   const current=pair.map(item=>item.tracks[choice].find(s=>s.end>Math.floor(frame)));
   const actions=current.map(part=>fixed||part?.action||'idle');
   const leftIdle=actions[1]==='idle'&&pair[1].pictures.leftIdle;
-  const images=[prepare(actor(0).scene),...pair.map((item,i)=>prepare(i&&leftIdle?leftIdle:item.pictures[actions[i]]))];
+  const images=[prepare(data.scenes[look(0).scene]),...pair.map((item,i)=>prepare(i&&leftIdle?leftIdle:item.pictures[actions[i]]))];
   const paint=()=>{
     if(stamp!==generation)return;
     ctx.clearRect(0,0,1280,384);ctx.drawImage(images[0],0,0);
@@ -142,7 +142,7 @@ function render(){
           'Voir l’image '+active.end:'Voir les images '+(active.start+1)+' à '+active.end;
       }
     }
-    byId('place').textContent=actor(0).place;
+    byId('place').textContent=look(0).place;
     tick.value=Math.floor(frame);
     byId('clock').textContent=String(Math.floor(frame)+1).padStart(2,'0')+' / '+duration;
   };
@@ -189,9 +189,9 @@ function options(i,index=0){
 }
 function init(){
   players.forEach((p,i)=>{
-    p.replaceChildren(...data.actors.map(a=>new Option(a.name==='CAMPBELL'?
-      'CAMPBELL · '+({'Portable Ops':'MPO','Metal Gear 2':'MG2','Solid 4':'MGS4'}[a.episode]):a.name,a.uid)));
-    p.selectedIndex=i?3:2;options(i,i?0:3);
+    p.replaceChildren(...data.actors.map(a=>new Option(a.displayName,a.uid)));
+    const [uid,costume]=data.initial[i];
+    p.selectedIndex=uid;options(i,costume);
     p.onchange=()=>{options(i);render();};
     costumes[i].onchange=render;
   });

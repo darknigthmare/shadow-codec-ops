@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc and Delta."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta and Onde."""
 from collections import defaultdict
 import csv
 import json
@@ -36,7 +36,14 @@ DELTA_PROFILES=dict.fromkeys((
     'roster50__otacon_mgs2','roster50__paramedic_mgs3','core__pyro','core__python_mpo',
     'core__campbell_mpo','roster50__campbell_mg2','roster50__campbell_mgs4','roster50__sigint_mgs3',
     'archive__skull_face','core__hawk','core__fury','archive__zadornov'),(3,8))
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ARC.items()} | DELTA_PROFILES
+THROUGH_DELTA=THROUGH_ARC | DELTA_PROFILES
+ONDE_PROFILES={
+    'core__venus':(4,11),'core__amanda_pw':(3,9),'archive__crying_beauty':(3,9),
+    'roster50__mei_mgs1':(3,9),'core__snake_mpo':(3,9),'roster50__naomi_mgs4':(3,9),
+    'core__raging_raven':(3,9),'core__screaming_mantis':(3,9),'core__snake_gb':(3,9),
+    'core__fear':(3,9),'core__cunningham':(3,10),'core__fox':(3,10),'roster50__sunny_mgs4':(3,10),
+    'core__venom':(10,34)}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_DELTA.items()} | ONDE_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -66,8 +73,9 @@ CAP_RESTS=reference('repos-c4d54c62.csv','50dbefd03417526c5f9992b446799fb6c15d51
 RIVE_RESTS=reference('repos-9dd7e9b8.csv','6ed7af11c064d0235df0b6e2ad66a78c38b9b29dc7916b24173e61efa3c22f80',RIVE_PROFILES,30)
 ARC_RESTS=reference('repos-2794e5f0.csv','bc5f1c57cf8c488d37085ee781529a04d4943e385aa5f85588a73ea11ff6eed3',ARC_PROFILES,32)
 DELTA_RESTS=reference('repos-18fea19f.csv','407423c361b5f2a799a4b7777394228a5f49c68cf1b2b7a76a03f23ccb57da41',DELTA_PROFILES,85)
+ONDE_RESTS=reference('repos-e21c711c.csv','cbc1bdccadc3fdc0295941140213550da9b89ab6156a267d81709968a561085c',ONDE_PROFILES,138)
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
-        'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS}
+        'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -80,7 +88,8 @@ CAP=set(CAP_RESTS)
 RIVE=set(RIVE_RESTS)
 ARC=set(ARC_RESTS)
 DELTA=set(DELTA_RESTS)
-PHASED=ELAN|CAP|RIVE|ARC|DELTA
+ONDE=set(ONDE_RESTS)
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE
 # Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -95,7 +104,8 @@ RISING=tuple(('core__raiden',key) for key in (
     'mgr-mariachi-uniform','official--business-suit','official--epilogue-suit'
 ))+(('core__sam','official--dlc-original-right-arm'),)
 assert set(RISING)<=ELAN and len(PAIRED.intersection(RISING))==4
-ORDER=[k for k in IDLES if k not in PHASED]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]+list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)
+ORDER=([k for k in IDLES if k not in PHASED]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]
+       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS))
 PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(ORDER,31)}
 assert len(ORDER)==len(PAGES)==len(IDLES)
 
@@ -158,18 +168,18 @@ def add(table,options,events):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ARC.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_DELTA.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
             assert o['body'] and o['coverage']==6 and o['used']==10
-            assert o['was']==(o['key'] not in DELTA)
+            assert o['was']==(o['key'] not in ONDE)
             counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          o['total'],o['coverage'],o['used'],o['groups'],*counts,o['uid'],o['id']])
-    table('Profils complets','Évolution compare avec 18fea19f. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
+    table('Profils complets','Évolution compare avec e21c711c. Chaque geste indique le minimum de dessins distincts selon le sens, repos compris. Cliquer sur le nom pour revenir à la progression du profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -180,9 +190,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==665
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==821
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==DELTA
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ONDE
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

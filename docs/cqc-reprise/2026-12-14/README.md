@@ -1,6 +1,8 @@
 # CQC • Du choix du combattant au résultat
 
-[Delta · Les trois temps des techniques et 80 tenues animées](delta/README.md) · [Bilan des animations](delta/Progression.html)
+[Onde · 106 tenues et le rythme des 3 820 commandes](onde/README.md) · [Bilan des animations](onde/Progression.html)
+
+[Delta · Les trois temps des techniques et 80 tenues animées](delta/README.md) · [Bilan précédent](delta/Progression.html)
 
 [Arc · 30 tenues et six profils à huit apparences](arc/README.md) · [Bilan précédent](arc/Progression.html)
 

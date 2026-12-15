@@ -43,8 +43,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     assert.equal(report.restCells,cells);
     assert.equal(report.distinct,count*7+(catalog==='CQC_ELAN_ACTIONS'?42:0));
     assert.equal(report.bindings,count*20);
-    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS'].includes(catalog)?count*20:0);
-    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370})[catalog]||0);
+    assert.equal(report.transitions,['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS'].includes(catalog)?count*20:0);
+    assert.equal(report.shortMoves,({CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428})[catalog]||0);
     assert.equal(report.sides,count*2);
     assert.equal(report.previews,count*2);
     assert.equal(report.rejected,cells);
@@ -121,6 +121,12 @@ async function review({appearances,catalog,first}){
   function command({kind,level,name,tag},uid,slot){
     // In Delta the second beat of Null’s selection must lower his guard.
     if(catalog==='CQC_DELTA_ACTIONS'&&uid==='core__null_mpo'&&slot==='utility')return 'crouch';
+    if(catalog==='CQC_ONDE_ACTIONS'){
+      if(slot==='utility'&&['core__venus','archive__crying_beauty'].includes(uid))return 'crouch';
+      if(name==='Approche basse'||tag==='snare')return 'crouch';
+      if(uid==='core__raging_raven'&&tag==='explosive')return 'attack';
+      if(uid==='core__screaming_mantis'&&['specialDown','specialBack'].includes(slot))return 'guard';
+    }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';
     if(kind==='observe'||['Mauser à genou — adaptation','Tir posé — adaptation'].includes(name))return 'crouch';
@@ -177,6 +183,10 @@ async function review({appearances,catalog,first}){
     check(renderer.retainFighters([{uid,costume:id}])===sources.size,'retained files');
     const rest=entry.actions.idle.frames[0],reverse=entry.oppositeActions?.idle?.frames[0];
     check(rest.file===right&&rest.sha256===sourceSHA256&&rest.rect.join()===rightRect.join(),'J1 rest');
+    if(uid==='roster50__naomi_mgs4'&&id==='oc-survive-archive'){
+      check(rest.pivot[1]===487/512&&rest.previewStatureBounds.bottom===487&&entry.baseFrameHeight===480,
+        'Naomi Dité idle includes backdrop below boots');
+    }
     rests.add(right+':'+rightRect);
     if(left){
       check(reverse?.file===left&&reverse.sha256===oppositeSHA256&&reverse.rect.join()===leftRect.join(),'J2 independent rest');
@@ -201,7 +211,7 @@ async function review({appearances,catalog,first}){
     }));
     check(commands.length===10,'command count');
     const phases=[];
-    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS'].includes(catalog)){
+    if(['CQC_ELAN_ACTIONS','CQC_CAP_ACTIONS','CQC_RIVE_ACTIONS','CQC_ARC_ACTIONS','CQC_DELTA_ACTIONS','CQC_ONDE_ACTIONS'].includes(catalog)){
       for(const slot of ['special','specialDown','specialForward','specialBack','super']){
         const pose=commands.find(p=>p.moveSlot===slot);
         const beats=entry.versusBeats[slot];

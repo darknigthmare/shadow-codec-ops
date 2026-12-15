@@ -83,6 +83,14 @@
     // Ground the rest frame at the silhouette, like all six action poses.
     if (row.uid==='archive__paz' && row.id==='oc-survive-archive' && frame.clipPolygon && frame.previewStatureBounds)
       frame.pivot[1]=frame.previewStatureBounds.bottom/h;
+    // On this Dité cell the last 25 rows belong to the translucent backdrop.
+    // Measure both standing height and contact at the soles, not the atlas edge.
+    if (row.uid==='roster50__naomi_mgs4' && row.id==='oc-survive-archive' &&
+        file==='assets/wardrobe-archive/oc-042.png' && x===1036 && y===520 &&
+        h===512 && frame.previewStatureBounds?.bottom===512) {
+      frame.previewStatureBounds.bottom=487;
+      frame.pivot[1]=487/h;
+    }
     return frame;
   }
   // All six drawings use one native right-facing sheet per costume. The
@@ -518,6 +526,112 @@
     ['archive__zadornov:oc-furry-archive',{index:373,paired:false}],
     ['archive__zadornov:oc-metalgear-archive',{index:374,paired:false}],
     ['archive__zadornov:zombie-archive',{index:375,paired:false}],
+    ['core__venus:cyborg',{index:376,paired:true}],
+    ['core__venus:dite-archive',{index:377,paired:false}],
+    ['core__venus:oc-furry-archive',{index:378,paired:false}],
+    ['core__venus:official--link-battle-white',{index:379,paired:false}],
+    ['core__venus:official--link-battle-color-b',{index:380,paired:false}],
+    ['core__venus:oc-metalgear-archive',{index:381,paired:false}],
+    ['core__venus:zombie-archive',{index:382,paired:false}],
+    ['core__amanda_pw:cyborg',{index:383,paired:true}],
+    ['core__amanda_pw:official--injured-recovery',{index:384,paired:false}],
+    ['core__amanda_pw:dite-archive',{index:385,paired:false}],
+    ['core__amanda_pw:oc-furry-archive',{index:386,paired:false}],
+    ['core__amanda_pw:oc-metalgear-archive',{index:387,paired:false}],
+    ['core__amanda_pw:zombie-archive',{index:388,paired:false}],
+    ['archive__crying_beauty:oc-cyborg-archive',{index:389,paired:false}],
+    ['archive__crying_beauty:oc-survive-archive',{index:390,paired:false}],
+    ['archive__crying_beauty:oc-furry-archive',{index:391,paired:false}],
+    ['archive__crying_beauty:oc-metalgear-archive',{index:392,paired:false}],
+    ['archive__crying_beauty:oc-tuxedo-archive',{index:393,paired:false}],
+    ['archive__crying_beauty:zombie-archive',{index:394,paired:false}],
+    ['roster50__mei_mgs1:oc-cyborg-archive',{index:395,paired:false}],
+    ['roster50__mei_mgs1:oc-survive-archive',{index:396,paired:false}],
+    ['roster50__mei_mgs1:oc-furry-archive',{index:397,paired:false}],
+    ['roster50__mei_mgs1:oc-metalgear-archive',{index:398,paired:false}],
+    ['roster50__mei_mgs1:oc-survive-collection',{index:399,paired:false}],
+    ['roster50__mei_mgs1:zombie-archive',{index:400,paired:false}],
+    ['core__snake_mpo:oc-cyborg-archive',{index:401,paired:false}],
+    ['core__snake_mpo:oc-furry-archive',{index:402,paired:false}],
+    ['core__snake_mpo:oc-metalgear-archive',{index:403,paired:false}],
+    ['core__snake_mpo:oc-tuxedo-archive',{index:404,paired:false}],
+    ['core__snake_mpo:official--epilogue-uniform',{index:405,paired:false}],
+    ['core__snake_mpo:zombie-archive',{index:406,paired:false}],
+    ['roster50__naomi_mgs4:official--blouse-and-skirt',{index:407,paired:false}],
+    ['roster50__naomi_mgs4:oc-cyborg-archive',{index:408,paired:false}],
+    ['roster50__naomi_mgs4:oc-survive-archive',{index:409,paired:false}],
+    ['roster50__naomi_mgs4:oc-furry-archive',{index:410,paired:false}],
+    ['roster50__naomi_mgs4:oc-metalgear-archive',{index:411,paired:false}],
+    ['roster50__naomi_mgs4:zombie-archive',{index:412,paired:false}],
+    ['core__raging_raven:cyborg',{index:413,paired:true}],
+    ['core__raging_raven:survive',{index:414,paired:true}],
+    ['core__raging_raven:zombie',{index:415,paired:true}],
+    ['core__raging_raven:retro',{index:416,paired:true}],
+    ['core__raging_raven:furry',{index:417,paired:true}],
+    ['core__raging_raven:metalgear',{index:418,paired:true}],
+    ['core__screaming_mantis:cyborg',{index:419,paired:true}],
+    ['core__screaming_mantis:survive',{index:420,paired:true}],
+    ['core__screaming_mantis:zombie',{index:421,paired:true}],
+    ['core__screaming_mantis:retro',{index:422,paired:true}],
+    ['core__screaming_mantis:furry',{index:423,paired:true}],
+    ['core__screaming_mantis:metalgear',{index:424,paired:true}],
+    ['core__snake_gb:oc-retro-collection',{index:425,paired:false}],
+    ['core__snake_gb:cyborg',{index:426,paired:true}],
+    ['core__snake_gb:dite-archive',{index:427,paired:false}],
+    ['core__snake_gb:oc-furry-archive',{index:428,paired:false}],
+    ['core__snake_gb:oc-metalgear-archive',{index:429,paired:false}],
+    ['core__snake_gb:zombie-archive',{index:430,paired:false}],
+    ['core__fear:oc-survive-collection',{index:431,paired:false}],
+    ['core__fear:cyborg',{index:432,paired:true}],
+    ['core__fear:oc-survive-archive',{index:433,paired:false}],
+    ['core__fear:oc-furry-archive',{index:434,paired:false}],
+    ['core__fear:oc-metalgear-archive',{index:435,paired:false}],
+    ['core__fear:zombie-archive',{index:436,paired:false}],
+    ['core__cunningham:oc-cyborg-archive',{index:437,paired:false}],
+    ['core__cunningham:oc-survive-archive',{index:438,paired:false}],
+    ['core__cunningham:oc-furry-archive',{index:439,paired:false}],
+    ['core__cunningham:oc-metalgear-archive',{index:440,paired:false}],
+    ['core__cunningham:oc-metalgear-collection',{index:441,paired:false}],
+    ['core__cunningham:oc-retro-archive',{index:442,paired:false}],
+    ['core__cunningham:zombie-archive',{index:443,paired:false}],
+    ['core__fox:official--canon-bras',{index:444,paired:false}],
+    ['core__fox:zombie',{index:445,paired:true}],
+    ['core__fox:survive',{index:446,paired:true}],
+    ['core__fox:furry',{index:447,paired:true}],
+    ['core__fox:official--palette-rouge-bleu',{index:448,paired:false}],
+    ['core__fox:metalgear',{index:449,paired:true}],
+    ['core__fox:official--visiere-ouverte',{index:450,paired:false}],
+    ['roster50__sunny_mgs4:oc-cyborg-archive',{index:451,paired:false}],
+    ['roster50__sunny_mgs4:oc-survive-archive',{index:452,paired:false}],
+    ['roster50__sunny_mgs4:oc-furry-archive',{index:453,paired:false}],
+    ['roster50__sunny_mgs4:oc-metalgear-archive',{index:454,paired:false}],
+    ['roster50__sunny_mgs4:official--original-archives',{index:455,paired:false}],
+    ['roster50__sunny_mgs4:official--wedding-dress',{index:456,paired:false}],
+    ['roster50__sunny_mgs4:zombie-archive',{index:457,paired:false}],
+    ['core__venom:battle-dress',{index:458,paired:true}],
+    ['core__venom:official--blast-arm',{index:459,paired:false}],
+    ['core__venom:leather-jacket',{index:460,paired:true}],
+    ['core__venom:official--chicken-hat',{index:461,paired:false}],
+    ['core__venom:parasite-suit',{index:462,paired:true}],
+    ['core__venom:survive',{index:463,paired:true}],
+    ['core__venom:official--naked-snake-fatigues',{index:464,paired:false}],
+    ['core__venom:official--naked-snake-fatigues-naked',{index:465,paired:false}],
+    ['core__venom:official--scarf-fatigues',{index:466,paired:false}],
+    ['core__venom:golden-tiger',{index:467,paired:true}],
+    ['core__venom:official--hand-of-jehuty',{index:468,paired:false}],
+    ['core__venom:official--lil-chick-hat',{index:469,paired:false}],
+    ['core__venom:olive-drab-scarf',{index:470,paired:true}],
+    ['core__venom:official--hospital-patient',{index:471,paired:false}],
+    ['core__venom:official--rocket-arm',{index:472,paired:false}],
+    ['core__venom:official--naked-snake-sneaking-suit',{index:473,paired:false}],
+    ['core__venom:sneaking-suit',{index:474,paired:true}],
+    ['core__venom:splitter',{index:475,paired:true}],
+    ['core__venom:official--stun-arm',{index:476,paired:false}],
+    ['core__venom:sv-sneaking-suit',{index:477,paired:true}],
+    ['core__venom:furry',{index:478,paired:true}],
+    ['core__venom:official--tuxedo',{index:479,paired:false}],
+    ['core__venom:metalgear',{index:480,paired:true}],
+    ['core__venom:wetwork',{index:481,paired:true}],
   ]);
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -613,6 +727,28 @@
     return Object.fromEntries(signatureSlots.map((slot,i)=>[slot,{startup:pairs[i][0],recovery:pairs[i][1]}]));
   }
   const versusBeats={
+    // Venom hits on Back, unlike Fox's counter. Brace after contact and step in on Forward.
+    core__venom:beats(['guard','crouch'],['crouch','guard'],['walk','guard'],['crouch','walk'],['walk','crouch']),
+    // Prepare a card from a step, settle low, then recover into a new hand.
+    core__venus:beats(['guard','walk'],['crouch','guard'],['walk','crouch'],['guard','crouch'],['walk','guard']),
+    // Amanda advances. Crying Beauty reaches forward and folds down.
+    core__amanda_pw:beats(['walk','guard'],['guard','walk'],['crouch','walk'],['crouch','guard'],['guard','walk']),
+    archive__crying_beauty:beats(['walk','crouch'],['walk','guard'],['guard','walk'],['guard','crouch'],['crouch','walk']),
+    // Mei Ling checks her radar. The fugitive guards during the FOX counter.
+    roster50__mei_mgs1:beats(['guard','crouch'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['walk','guard']),
+    core__snake_mpo:beats(['crouch','guard'],['guard','walk'],['walk','guard'],['walk','crouch'],['crouch','walk']),
+    // Naomi retreats after contact. Raven rises from a crouch before landing.
+    roster50__naomi_mgs4:beats(['walk','crouch'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
+    core__raging_raven:beats(['crouch','walk'],['walk','guard'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
+    // Mantis draws her arms back. In Gindra, Snake resets his stance after a roll.
+    core__screaming_mantis:beats(['walk','crouch'],['crouch','walk'],['guard','crouch'],['walk','crouch'],['guard','walk']),
+    core__snake_gb:beats(['guard','walk'],['walk','guard'],['walk','guard'],['guard','crouch'],['crouch','guard']),
+    // The Fear stays low during camouflage. Cunningham braces on the platform.
+    core__fear:beats(['crouch','guard'],['walk','guard'],['crouch','guard'],['guard','walk'],['walk','crouch']),
+    core__cunningham:beats(['guard','crouch'],['walk','guard'],['guard','crouch'],['crouch','walk'],['crouch','walk']),
+    // Fox parries, then steps away. Sunny uses three non-contact poses for all five simulations.
+    core__fox:beats(['crouch','walk'],['guard','crouch'],['walk','guard'],['crouch','walk'],['walk','guard']),
+    roster50__sunny_mgs4:beats(['crouch','walk'],['guard','walk'],['crouch','guard'],['guard','crouch'],['walk','crouch']),
     // Naomi studies her subject at close range. Nastasha stays under cover.
     roster50__naomi_mgs1:beats(['guard','walk'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['walk','guard']),
     roster50__nastasha_mgs1:beats(['guard','crouch'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['guard','walk']),
@@ -697,7 +833,8 @@
       outfit.index<203 ? root.CQC_ELAN_ACTIONS :
       outfit.index<236 ? root.CQC_CAP_ACTIONS :
       outfit.index<266 ? root.CQC_RIVE_ACTIONS :
-      outfit.index<296 ? root.CQC_ARC_ACTIONS : root.CQC_DELTA_ACTIONS;
+      outfit.index<296 ? root.CQC_ARC_ACTIONS :
+      outfit.index<376 ? root.CQC_DELTA_ACTIONS : root.CQC_ONDE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -732,6 +869,16 @@
       super:'attack',utility:'guard'
     };
     const special={
+      core__venom:{specialDown:'attack',specialForward:'attack',specialBack:'attack'},
+      core__amanda_pw:{specialForward:'attack'},
+      roster50__mei_mgs1:{specialDown:'guard'},
+      core__snake_mpo:{specialForward:'attack',specialBack:'guard'},
+      roster50__naomi_mgs4:{specialDown:'guard'},
+      core__snake_gb:{specialForward:'attack'},
+      core__fear:{specialBack:'crouch'},
+      core__cunningham:{specialDown:'attack',specialBack:'guard'},
+      core__fox:{specialDown:'attack',specialForward:'crouch',specialBack:'guard'},
+      roster50__sunny_mgs4:{special:'guard',super:'guard'},
       roster50__naomi_mgs1:{specialDown:'guard'},
       roster50__nastasha_mgs1:{specialDown:'guard'},
       core__null_mpo:{specialDown:'attack',specialForward:'attack',specialBack:'guard'},
@@ -827,7 +974,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=375) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=481) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

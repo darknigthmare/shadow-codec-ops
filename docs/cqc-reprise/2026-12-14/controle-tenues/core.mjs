@@ -260,6 +260,7 @@ async function checkCore({cases,before,catalog}){
     const commands=['light','medium','heavy','launcher','sweep','throw','airLight','airHeavy','super',
       actor.secondary,actor.backSpecial,actor.forwardSpecial].filter(Boolean).map(name=>({name}));
     const deck={
+      core__venus:['shuriken2','blade','precision','roll','guard','decoy'],
       core__teliko:['precision','burst','blade','roll','guard','ration'],
       core__leone:['shotgun','burst','grenade','rush','guard','ration'],
       core__snake_acid:['pistol','tranq','grenade','rush','guard','ration']

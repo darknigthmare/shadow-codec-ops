@@ -26,18 +26,30 @@
 .pass17-pause-side article{padding:13px 0;border-bottom:1px solid #3e5340}
 .pass17-pause-side kbd{display:inline-block;margin:0 0 7px;padding:4px 7px;border:1px solid #71826b;background:#05110a;color:#f0deb0;font:850 12px ui-monospace}
 .pass17-pause-side article{container-type:inline-size}
-#pause43 .pass17-sequence-button{width:100%;margin:7px 0 0;padding:10px 6px;min-height:38px;border:1px solid #758e72;background:#102b1e;color:#e7e5c9;font:700 12px/1.35 ui-monospace,monospace;white-space:normal}
-#pause43 .pass17-sequence-button:hover,#pause43 .pass17-sequence-button[aria-expanded=true]{border-color:#ddcc9c;background:#284333}
-.pass17-sequence:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:4px}
-.pass17-sequence figure{margin:0;min-width:0;background:#0d1816}
-.pass17-sequence figure:nth-child(2){color:#ffe4a3;background:#243027}
-#pause43 .pass17-sequence canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:7/6;border:0;background:linear-gradient(#20372e,#314338 93%,#708b71 93.3%,#10221b 94%)}
-.pass17-sequence figcaption{font:700 11px/1.5 ui-monospace,monospace;text-align:center;padding:5px 0}
-.pass17-sequence figcaption span{display:block;font-weight:400}
+#pause43 :is(.pass17-sequence-button,.pass17-rhythm-button){width:100%;margin:7px 0 0;padding:10px 6px;min-height:38px;border:1px solid #758e72;background:#102b1e;color:#e7e5c9;font:700 12px/1.35 ui-monospace,monospace;white-space:normal}
+#pause43 :is(.pass17-sequence-button,.pass17-rhythm-button):hover,#pause43 :is(.pass17-sequence-button,.pass17-rhythm-button)[aria-expanded=true]{border-color:#ddcc9c;background:#284333}
+:is(.pass17-sequence,.pass17-rhythm):not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:4px}
+:is(.pass17-sequence,.pass17-rhythm) figure{position:relative;margin:0;min-width:0;background:#0d1816}
+:is(.pass17-sequence,.pass17-rhythm) figure.is-current{color:#ffe4a3;background:#243027;outline:1px solid #e0c58a;outline-offset:-1px}
+#pause43 :is(.pass17-sequence,.pass17-rhythm) canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:7/6;border:0;background:linear-gradient(#20372e,#314338 93%,#708b71 93.3%,#10221b 94%)}
+#pause43 .pass17-phase{position:static;display:block;width:100%;margin:0;padding:6px 0;min-height:44px;background:transparent;color:inherit;border:0;white-space:normal;cursor:pointer;font:700 11px/1.5 ui-monospace,monospace;text-align:center}
+#pause43 .pass17-phase::after{content:"";position:absolute;inset:0}
+#pause43 .pass17-phase:focus-visible::after{outline:2px solid #fff3bf;outline-offset:-2px}
+#pause43 .pass17-phase:hover{background:#dfeabc19}
+:is(.pass17-sequence,.pass17-rhythm) figcaption span{display:block;font-weight:400}
 @container (max-width:235px){
-  .pass17-sequence:not([hidden]){grid-template-columns:1fr}
-  #pause43 .pass17-sequence canvas{max-width:158px;margin:auto}
+  :is(.pass17-sequence,.pass17-rhythm):not([hidden]){grid-template-columns:1fr}
+  #pause43 :is(.pass17-sequence,.pass17-rhythm) canvas{max-width:158px;margin:auto}
 }
+.pass17-clock{grid-column:1/-1;min-width:0;padding:9px 5px 5px;background:#0d1915;text-align:center}
+.pass17-ticks{display:flex;gap:1px;height:7px;overflow:hidden}
+.pass17-ticks span{min-width:2px;background:#74ad98}
+.pass17-ticks span:nth-child(2){background:#f4cd7b}
+.pass17-ticks span:last-child{background:#809398}
+#pause43 .pass17-clock input{display:block;width:100%;margin:0;min-width:0;height:30px;accent-color:#f7d084;cursor:ew-resize}
+.pass17-clock input:focus-visible{outline:2px solid #f7d084;outline-offset:1px}
+.pass17-clock output{font:700 11px/1.5 ui-monospace,monospace;color:#f7e4b7}
+
 .pass17-pause-note{font:11px/1.5 ui-monospace;color:#b8c3a7}
 #pause43 .dojo-panel{position:static;max-width:100%;margin-top:14px;text-align:left;gap:8px;font-size:10px;padding:10px}
 #pause43 .dojo-panel label{width:100%;display:flex;justify-content:space-between}

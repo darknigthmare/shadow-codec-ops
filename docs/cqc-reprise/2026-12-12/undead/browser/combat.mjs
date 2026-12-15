@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -132,7 +132,15 @@ try{
           roster50__sigint_mgs3:['walk','355','97,20,317,479'],
           archive__skull_face:['walk','360','89,7,340,487'],
           core__hawk:['walk','365','89,4,347,487'],
-          core__fury:['crouch','370','1142,132,320,344']
+          core__fury:['crouch','370','1142,132,320,344'],
+          core__venus:['guard','382','590,27,303,473'],
+          core__amanda_pw:['walk','388','93,9,282,496'],
+          archive__crying_beauty:['crouch','394','1139,165,269,342'],
+          roster50__mei_mgs1:['walk','400','103,13,303,492'],
+          core__snake_mpo:['crouch','406','1094,181,368,315'],
+          roster50__naomi_mgs4:['guard','412','649,21,239,481'],
+          core__snake_gb:['guard','430','563,32,384,463'],
+          core__fear:['crouch','436','1119,159,317,323']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

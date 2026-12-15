@@ -4,62 +4,120 @@
   const document=root.document;
   const byId=id=>document.getElementById(id);
   function element(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
-  // Draw only on demand, from the current match. Pause must not select
-  // another costume, advance the simulation or reset the fighter's clock.
-  function addSequence(article,player,slot){
-    const fighter=player?.f,move=fighter?.combat?.moves?.[slot];
-    const sprites=root.CQC_COMBAT_SPRITES;
-    if(!move||!sprites)return;
+  // The simulator increments t before drawing. The first active tick is
+  // move.startup, and the terminal tick already belongs to the idle state.
+  function timing(move){
+    if(!move)return null;
+    const {startup,active,recovery}=move;
+    if(![startup,active,recovery].every(n=>Number.isInteger(n)&&n>0)||startup<2)return null;
+    return [
+      {phase:'startup',label:'Départ',first:1,last:startup-1},
+      {phase:'active',label:'Action',first:startup,last:startup+active-1},
+      {phase:'recovery',label:'Retour',first:startup+active,last:startup+active+recovery-1}
+    ];
+  }
+  // Inspect the current match without equipping a costume or advancing its clock.
+  function preview(player,slot,move,steps){
+    const fighter=player.f,sprites=root.CQC_COMBAT_SPRITES;
+    if(!sprites)return;
     const entry=sprites.getPlayableEntry(fighter.uid,fighter);
     if(!entry?.versusBeats?.[slot]||!sprites.status(fighter.uid,fighter).ready)return;
     const face=player.face;
     const actions=(face!==entry.facing&&entry.oppositeActions)||entry.actions;
-    const steps=[];
+    const drawings=[];
     let scale=1;
-    for(const [phase,label] of [['startup','Départ'],['active','Action'],['recovery','Retour']]){
+    for(const {phase} of steps){
       const pose={moveSlot:slot,moveKind:move.kind,moveTag:move.tag,animationActive:true,
         attackPhase:phase,phaseProgress:0,attack:phase==='active',guard:move.kind==='parry',
         walk:move.kind==='mobility',crouch:!!move.lowProfile,actionTime:0,entityKey:'pause-'+player.slot};
       const action=sprites.selectFrame(entry,pose).action;
-      const frame=actions[action]?.frames[0],duration=move[phase];
-      if(!frame||!Number.isInteger(duration)||duration<1)return;
+      const frame=actions[action]?.frames[0];
+      if(!frame)return;
       const {rect:[,,w,h],pivot:[x,y]}=frame;
       const factor=entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
-      // Use one scale and baseline for the whole technique, even on long lunges.
       scale=Math.min(scale,132/(factor*w*Math.max(x,1-x)),212/(factor*h*y),12/(factor*h*(1-y)));
-      steps.push({pose,action,label,duration});
+      drawings.push({pose,action});
     }
-    if(new Set(steps.map(s=>s.action)).size!==3||!(scale>0))return;
-    const button=element('button','pass17-sequence-button','Voir les trois poses');
-    const strip=element('div','pass17-sequence');
+    if(new Set(drawings.map(s=>s.action)).size!==3||!(scale>0))return;
+    return (context,index)=>sprites.draw(context,fighter,140,224,face,scale,drawings[index].pose);
+  }
+  function addSequence(article,player,slot){
+    const move=player.f?.combat?.moves?.[slot],steps=timing(move);
+    if(!steps)return;
+    const draw=preview(player,slot,move,steps);
+    const open=draw?'Voir les trois poses':'Voir le rythme';
+    const button=element('button',draw?'pass17-sequence-button':'pass17-rhythm-button',open);
+    const strip=element('div',draw?'pass17-sequence':'pass17-rhythm');
+    const who=' · '+move.name+' · J'+(player.slot+1);
     strip.id='move-'+player.slot+'-'+slot;
     strip.hidden=true;
     button.type='button';
     button.setAttribute('aria-controls',strip.id);
-    const updateLabel=()=>button.setAttribute('aria-label',
-      button.textContent+' · '+move.name+' · J'+(player.slot+1));
+    const updateLabel=()=>button.setAttribute('aria-label',button.textContent+who);
     button.setAttribute('aria-expanded','false');
     updateLabel();
     button.onclick=()=>{
       if(!strip.childElementCount){
-        const group=document.createDocumentFragment();
-        for(const {pose,label,duration} of steps){
-          const part=element('figure'),canvas=element('canvas');
-          canvas.width=280;canvas.height=240;
-          const context=canvas.getContext('2d');
-          if(!context||!sprites.draw(context,fighter,140,224,face,scale,pose)){
-            button.disabled=true;button.textContent='Aperçu indisponible';updateLabel();return;
+        const group=document.createDocumentFragment(),parts=[];
+        for(const [index,{label,first,last}] of steps.entries()){
+          const part=element('figure');
+          if(draw){
+            const canvas=element('canvas');
+            canvas.width=280;canvas.height=240;
+            const context=canvas.getContext('2d');
+            if(!context||!draw(context,index)){
+              button.disabled=true;button.textContent='Aperçu indisponible';updateLabel();return;
+            }
+            canvas.setAttribute('aria-label',label+who);
+            part.appendChild(canvas);
           }
-          canvas.setAttribute('aria-label',label+' · '+move.name);
-          const caption=element('figcaption','',label);
-          caption.appendChild(element('span','',duration+(duration===1?' image':' images')));
-          part.append(canvas,caption);group.appendChild(part);
+          const caption=element('figcaption'),jump=element('button','pass17-phase',label);
+          const range=first===last?'Image '+first:'Images '+first+'–'+last;
+          jump.type='button';
+          jump.setAttribute('aria-label',label+' · '+range+who);
+          jump.appendChild(element('span','',range));
+          // Give even a one-tick action a full, keyboard-accessible target.
+          jump.onclick=()=>seek(first);
+          jump.onkeydown=event=>{
+            if(event.key===' '||event.key==='Enter')event.stopPropagation();
+          };
+          caption.appendChild(jump);part.appendChild(caption);
+          parts.push({part,jump});group.appendChild(part);
         }
-        strip.appendChild(group);
+        const controls=element('div','pass17-clock');
+        const bar=element('div','pass17-ticks'),slider=element('input'),status=element('output');
+        bar.setAttribute('aria-hidden','true');
+        for(const {first,last} of steps){
+          const band=element('span');
+          band.style.flex=String(last-first+1);
+          bar.appendChild(band);
+        }
+        const end=steps[2].last;
+        slider.type='range';slider.min='1';slider.max=String(end);slider.step='1';
+        slider.id=strip.id+'-tick';
+        slider.setAttribute('aria-label','Image de la technique'+who);
+        status.setAttribute('for',slider.id);
+        function seek(tick){
+          slider.value=String(tick);
+          const i=steps.findIndex(s=>tick<=s.last);
+          parts.forEach(({part,jump},j)=>{
+            part.classList.toggle('is-current',i===j);
+            jump.setAttribute('aria-current',String(i===j));
+          });
+          status.textContent=steps[i].label+' · '+tick+' / '+end;
+          slider.setAttribute('aria-valuetext',steps[i].label+', image '+tick+' sur '+end);
+        }
+        slider.oninput=()=>seek(slider.valueAsNumber);
+        slider.onkeydown=event=>{
+          if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(event.key))
+            event.stopPropagation();
+        };
+        seek(steps[1].first);
+        controls.append(bar,slider,status);group.appendChild(controls);strip.appendChild(group);
       }
       strip.hidden=!strip.hidden;
       button.setAttribute('aria-expanded',String(!strip.hidden));
-      button.textContent=strip.hidden?'Voir les trois poses':'Masquer les poses';
+      button.textContent=strip.hidden?open:draw?'Masquer les poses':'Masquer le rythme';
       updateLabel();
     };
     article.append(button,strip);

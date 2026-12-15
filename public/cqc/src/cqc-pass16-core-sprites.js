@@ -242,6 +242,55 @@
     'cyborg','oc-survive-archive','oc-furry-archive',
     'oc-retro-archive','zombie-archive'
   ],{flameStream:'attack',jetAssault:'attack',refuel:'guard',super:'crouch'});
+  bindOutfits('core__venus',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'official--link-battle-white','official--link-battle-color-b','oc-metalgear-archive',
+    'zombie-archive'
+  ],coreOutfitActions.get('core__venus:oc-nextgen-collection'));
+  bindOutfits('core__amanda_pw',[
+    'cyborg','official--injured-recovery','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{x22_amanda_pw_D:'attack',x22_amanda_pw_Down:'crouch',x22_amanda_pw_Back:'guard'});
+  bindOutfits('core__snake_mpo',[
+    'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-tuxedo-archive','official--epilogue-uniform','zombie-archive'
+  ],{poMk22:'attack',poRestrain:'attack',poReload:'guard'});
+  bindOutfits('core__raging_raven',[
+    'cyborg','survive','zombie',
+    'retro','furry','metalgear'
+  ],coreOutfitActions.get('core__raging_raven:mgs4-nextgen'));
+  bindOutfits('core__screaming_mantis',[
+    'cyborg','survive','zombie',
+    'retro','furry','metalgear'
+  ],{lg_screaming_mantis_D:'attack',lg_screaming_mantis_Down:'guard',lg_screaming_mantis_Back:'guard'});
+  bindOutfits('core__snake_gb',[
+    'oc-retro-collection','cyborg','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{gbPistol:'attack',gbRoll:'crouch',gbReload:'guard'});
+  bindOutfits('core__fear',[
+    'oc-survive-collection','cyborg','oc-survive-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{poisonBolt:'attack',stealthCamo:'guard'});
+  bindOutfits('core__cunningham',[
+    'oc-cyborg-archive','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','oc-metalgear-collection','oc-retro-archive',
+    'zombie-archive'
+  ],{lg_cunningham_D:'attack',lg_cunningham_Down:'attack',lg_cunningham_Back:'guard'});
+  bindOutfits('core__fox',[
+    'official--canon-bras','zombie','survive',
+    'furry','official--palette-rouge-bleu','metalgear',
+    'official--visiere-ouverte'
+  ],{deflect:'guard',ninjaRush:'attack'});
+  bindOutfits('core__venom',[
+    'battle-dress','official--blast-arm','leather-jacket',
+    'official--chicken-hat','parasite-suit','survive',
+    'official--naked-snake-fatigues','official--naked-snake-fatigues-naked','official--scarf-fatigues',
+    'golden-tiger','official--hand-of-jehuty','official--lil-chick-hat',
+    'olive-drab-scarf','official--hospital-patient','official--rocket-arm',
+    'official--naked-snake-sneaking-suit','sneaking-suit','splitter',
+    'official--stun-arm','sv-sneaking-suit','furry',
+    'official--tuxedo','metalgear','wetwork'
+  ],{bionicStun:'attack',rocketArm:'attack',armCharge:'guard'});
   function coreOutfitSlot(actor,slot,move){
     if(!actor.costume||actor.costume==='original')return slot;
     const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);

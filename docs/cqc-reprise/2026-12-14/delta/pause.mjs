@@ -24,12 +24,20 @@ try{
       return draw.call(this,image,...args);
     };
   });
-  for(const [catalog,i,j] of [['CQC_ARC_ACTIONS',0,10],['CQC_DELTA_ACTIONS',15,55],['CQC_DELTA_ACTIONS',50,40]]){
-    await page.evaluate(async([catalog,i,j])=>{
+  for(const [catalog,i,j,output] of [
+    ['CQC_ARC_ACTIONS',0,10],
+    ['CQC_DELTA_ACTIONS',15,55],
+    ['CQC_DELTA_ACTIONS',50,40,process.env.CQC_DELTA_QA],
+    ['CQC_ONDE_ACTIONS',0,37],
+    ['CQC_ONDE_ACTIONS',69,14],
+    ['CQC_ONDE_ACTIONS',3,74,process.env.CQC_ONDE_QA]
+  ]){
+    const expectedActors=await page.evaluate(async([catalog,i,j])=>{
       const rows=window[catalog],a=rows[i],b=rows[j];
       if(!CQC_COSTUMES_PASS17.select(0,a.uid,a.id)||!CQC_COSTUMES_PASS17.select(1,b.uid,b.id))
         throw Error('Sélection');
       if(!await __CQC055Versus.start(a.uid,b.uid,0,'local'))throw Error('Match');
+      return [[a.uid,a.id],[b.uid,b.id]];
     },[catalog,i,j]);
     await page.keyboard.press('F1');
     const header=await page.evaluate(()=>{
@@ -38,6 +46,7 @@ try{
         sides:[...document.querySelectorAll('.pass17-pause-side')].map(n=>n.querySelectorAll('.pass17-sequence-button').length)};
     });
     console.log(header);
+    assert.deepEqual(header.actors.map(([uid,id])=>[uid,id]),expectedActors);
     assert.doesNotMatch(await page.locator('#pause43').textContent(),/CONTENU 0\.22/);
     assert.deepEqual(header.sides,[5,5]);
     assert.equal(await page.locator('.pass17-sequence canvas').count(),0);
@@ -61,7 +70,11 @@ try{
         const sources=new Set();
         for(const [i,canvas] of [...strip.querySelectorAll('canvas')].entries()){
           const phase=['startup','active','recovery'][i];
-          if(parseInt(canvas.nextSibling.querySelector('span').textContent)!==def[phase])throw Error('Durée '+move);
+          const ranges=[[1,def.startup-1],[def.startup,def.startup+def.active-1],
+            [def.startup+def.active,def.startup+def.active+def.recovery-1]];
+          const [start,end]=ranges[i];
+          if(canvas.nextSibling.querySelector('span').textContent!==(start===end?'Image '+start:'Images '+start+'–'+end))
+            throw Error('Durée '+move);
           const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
           let visible=0;
           for(let k=3;k<pixels.length;k+=4){
@@ -91,12 +104,24 @@ try{
       await page.setViewportSize({width,height});
       const overflow=await page.evaluate(()=>[...document.querySelectorAll('.pass17-pause-side, #pause43')].map(n=>n.scrollWidth-n.clientWidth));
       assert.ok(overflow.every(n=>n<=1),width+' px '+overflow);
-      if(process.env.CQC_DELTA_QA&&i===50){
-        await page.evaluate(()=>document.querySelectorAll('.pass17-pause-side').forEach(n=>{
-          n.scrollTop=n.querySelector('.pass17-sequence-button').closest('article').offsetTop-n.querySelector('header').offsetHeight-24;
-        }));
-        if(width<=650)await page.locator('.pass17-sequence-button').first().evaluate(el=>el.scrollIntoView({block:'start'}));
-        await page.screenshot({path:process.env.CQC_DELTA_QA+'/pause-'+width+'.jpg',quality:85});
+      if(output){
+        await page.evaluate(()=>{
+          const sides=[...document.querySelectorAll('.pass17-pause-side')];
+          const top=el=>el.getBoundingClientRect().top;
+          const toggle=side=>side.querySelector('.pass17-sequence-button');
+          if(innerWidth<=650){
+            // Both columns share one scroll area on narrow screens.
+            const dialog=document.querySelector('#pause43');
+            dialog.scrollTop+=Math.min(...sides.map(side=>top(toggle(side))))-top(dialog)-8;
+          }else{
+            for(const side of sides){
+              const button=toggle(side);
+              const target=innerHeight<=560?button:button.closest('article');
+              side.scrollTop+=top(target)-top(side)-side.querySelector('header').offsetHeight-12;
+            }
+          }
+        });
+        await page.screenshot({path:output+'/pause-'+width+'.jpg',quality:85});
       }
     }
     const first=page.locator('.pass17-sequence-button').first();

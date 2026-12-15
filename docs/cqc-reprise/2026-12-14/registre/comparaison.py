@@ -1,4 +1,5 @@
 """Independent comparison between two completed workbooks, including all 322 deferred choices."""
+from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -10,7 +11,7 @@ from PIL import Image
 
 import cimes
 from bilan import ADDITIONS, ARCHIVE, ARSENAL, REPLIES
-from registre import FENRIR, NEW_ART, OUT, RECONNECTED, SOMMET, YES
+from registre import FENRIR, NEW_ART, ONDE_EXTRAS, OUT, RECONNECTED, SOMMET, YES
 from poses import DOG, RAIDEN, RESTORED, UTILITY
 
 RELIEF_REF='935082f369b76e7ac04828d1543a58122a1c179c'
@@ -24,7 +25,9 @@ ELAN_REF='c4d54c62b626b7d6e5f88cca44b07f91df8d2e59'
 CAP_REF='9dd7e9b8a7ed7b96fef1b1451718f6952bd8a814'
 RIVE_REF='2794e5f06f1194800a2bc3da3564d6b4c0a9659b'
 ARC_REF='18fea19fbec64f58396882485871baea5489d4fc'
-DIGESTS={ARC_REF:'bc3458f60dcca99c87b165cddb887c74677df042b348cee798d907dd020474bd',
+DELTA_REF='e21c711cfdd24263a8364ed6a9bee761db094454'
+DIGESTS={DELTA_REF:'16feca6c91bda224191bff2e3382c4284892c6ebfcf4d2e93454b3597b3ac990',
+         ARC_REF:'bc3458f60dcca99c87b165cddb887c74677df042b348cee798d907dd020474bd',
          RIVE_REF:'cd62aa46b5ced2a13061f896f418f826bc927401a37c9493ee03b972f181546d',
          CAP_REF:'2c6128e6caf584cbc57bdd17e37d33d73016304d4f00fc654cff897054d8c9f1',
          ELAN_REF:'b173436cc2184c685c55f146d07f47c090b95b7f5d4f3a76ec93768017ca0157',
@@ -39,7 +42,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=ARC_REF):
+def read_before(path,revision=DELTA_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -163,7 +166,14 @@ def compare_sommet(old,new,verify_sources):
     print('Comparaison terminée, 318 choix à la demande inchangés et 4 variantes de Raiden corrigées')
 
 
-def compare(old,new,verify_sources,revision=ARC_REF):
+HISTORY_WITH_PHASES={
+    CAP_REF:('Cap',cimes.THROUGH_CAP,cimes.RIVE_PROFILES,cimes.RIVE),
+    RIVE_REF:('Rive',cimes.THROUGH_RIVE,cimes.ARC_PROFILES,cimes.ARC),
+    ARC_REF:('Arc',cimes.THROUGH_ARC,cimes.DELTA_PROFILES,cimes.DELTA),
+    DELTA_REF:('Delta',cimes.THROUGH_DELTA,cimes.ONDE_PROFILES,cimes.ONDE)}
+
+
+def compare(old,new,verify_sources,revision=DELTA_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -180,24 +190,12 @@ def compare(old,new,verify_sources,revision=ARC_REF):
         retained['Lot Crête']='Dernier lot'
         previous,added=cimes.PREVIOUS,cimes.LATEST
         expected=cimes.FRONT
-    elif revision==ARC_REF:
-        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Arc','Phases Arc'}
-        retained={sheet:sheet for sheet in old.sheetnames if sheet.startswith('Lot ') or sheet.startswith('Phases ')}
-        retained.update({'Lot Arc':'Dernier lot','Phases Arc':'Phases'})
-        previous,added=cimes.THROUGH_ARC,cimes.DELTA_PROFILES
-        expected=cimes.DELTA
-    elif revision==RIVE_REF:
-        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Rive','Phases Rive'}
-        retained={sheet:sheet for sheet in old.sheetnames if sheet.startswith('Lot ') or sheet.startswith('Phases ')}
-        retained.update({'Lot Rive':'Dernier lot','Phases Rive':'Phases'})
-        previous,added=cimes.THROUGH_RIVE,cimes.ARC_PROFILES
-        expected=cimes.ARC
-    elif revision==CAP_REF:
-        assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Cap','Phases Cap'}
-        retained={sheet:sheet for sheet in old.sheetnames if sheet.startswith('Lot ') or sheet.startswith('Phases ')}
-        retained.update({'Lot Cap':'Dernier lot','Phases Cap':'Phases'})
-        previous,added=cimes.THROUGH_CAP,cimes.RIVE_PROFILES
-        expected=cimes.RIVE
+    elif revision in HISTORY_WITH_PHASES:
+        suffix,previous,added,expected=HISTORY_WITH_PHASES[revision]
+        promoted={f'Lot {suffix}':'Dernier lot',f'Phases {suffix}':'Phases'}
+        assert set(new.sheetnames)==set(old.sheetnames)|set(promoted)
+        retained={name:name for name in old.sheetnames if name.startswith(('Lot ','Phases '))}
+        retained.update(promoted)
     elif revision==ELAN_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Élan','Phases Élan'}
         retained={sheet:sheet for sheet in ('Lot Relief','Lot Sommet','Lot Cimes','Lot Ascension','Lot Crête','Lot Front')}
@@ -217,7 +215,7 @@ def compare(old,new,verify_sources,revision=ARC_REF):
         retained['Lot Ascension']='Dernier lot'
         previous,added=cimes.PRIOR,cimes.NEW
         expected=cimes.CRETE
-    if revision not in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF):
+    if revision not in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF):
         retained['Hors sélection']='Hors sélection'
     for sheet in ('Lot Signal','Intentions','Pièces','Utilitaires','Poses complétées'):
         assert rows(old,sheet)==rows(new,sheet),sheet
@@ -227,7 +225,7 @@ def compare(old,new,verify_sources,revision=ARC_REF):
     assert batch.keys()==expected
     old_slots=index(old,'Tenues')
     new_slots=index(new,'Tenues')
-    assert old_slots.keys()==new_slots.keys() and len(old_slots)==(3440 if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF) else 3437)
+    assert old_slots.keys()==new_slots.keys() and len(old_slots)==(3440 if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF) else 3437)
     deferred={k for k,v in old_slots.items() if v[12]=='À la demande'}
     assert len(deferred)==322 and not deferred.intersection(batch)
     for sheet in ('Tenues','Poses','Commandes','Rituels','Évolution'):
@@ -251,13 +249,16 @@ def compare(old,new,verify_sources,revision=ARC_REF):
         assert null==['Garde → Accroupi · 2']*5,null
     assert index(new,'À animer').keys()==index(old,'À animer').keys()-batch.keys()
     # Only requests with a playable mapping contribute to the P50 figures.
-    if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF):
+    if revision in (POSES_REF,FRONT_REF,ELAN_REF,CAP_REF,RIVE_REF,ARC_REF,DELTA_REF):
         ledger=index(old,'Catalogue P50')
         current=index(new,'Catalogue P50')
         assert len(ledger)==len(current)==2987 and ledger.keys()==current.keys()
         requested={k:r[2] for k,r in ledger.items()}
         if revision==POSES_REF:
             assert expected-requested.keys()=={('core__teliko','official--original-archives')}
+        elif revision==DELTA_REF:
+            assert len(expected)==106 and expected-requested.keys()==ONDE_EXTRAS
+            assert Counter(requested[k] for k in expected-ONDE_EXTRAS)=={'OC':71,'OF':26}
         elif revision==ARC_REF:
             assert len(expected)==80 and all(requested[k]=='OC' for k in expected)
         elif revision in (CAP_REF,RIVE_REF):
@@ -375,8 +376,9 @@ if __name__=='__main__':
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
              '--ascension':(CIMES_REF,ASCENSION_REF),'--crete':(ASCENSION_REF,CRETE_REF),
              '--poses':(CRETE_REF,POSES_REF),'--front':(POSES_REF,FRONT_REF),'--elan':(FRONT_REF,ELAN_REF),
-             '--cap':(ELAN_REF,CAP_REF),'--rive':(CAP_REF,RIVE_REF),'--arc':(RIVE_REF,ARC_REF)}
-    revision,target=history.get(reference,(ARC_REF,None))
+             '--cap':(ELAN_REF,CAP_REF),'--rive':(CAP_REF,RIVE_REF),'--arc':(RIVE_REF,ARC_REF),
+             '--delta':(ARC_REF,DELTA_REF)}
+    revision,target=history.get(reference,(DELTA_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
