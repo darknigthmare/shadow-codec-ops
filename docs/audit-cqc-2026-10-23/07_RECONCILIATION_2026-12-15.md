@@ -299,31 +299,31 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0191 | Peace Walker | Splitter — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0192 | Peace Walker | Snake — standard | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0193 | Peace Walker | Snake — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0194 | Peace Walker | Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0194 | Peace Walker | Sneaking Suit | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-sneaking-suit ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0195 | Peace Walker | Battle Dress | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0196 | Peace Walker | Battle Dress avec casque / rang évolué | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0197 | Peace Walker | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0197 | Peace Walker | Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-tuxedo ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0198 | Peace Walker | T-shirt | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0199 | Peace Walker | Miller uniform | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0199 | Peace Walker | Miller uniform | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--miller-uniform ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0200 | Peace Walker | Amanda uniform | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0201 | Peace Walker | Swim Trunks | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0201 | Peace Walker | Swim Trunks | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-swim-trunks ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0202 | Peace Walker | Bikini Top | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0203 | Peace Walker | Neo Moss | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0204 | Peace Walker | Tigrex | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0205 | Peace Walker | Rathalos | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0206 | Peace Walker | Gear REX | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0207 | Peace Walker — DLC | Water | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0208 | Peace Walker — DLC | DPM | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0203 | Peace Walker | Neo Moss | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--jungle-fatigues-neo-moss ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0204 | Peace Walker | Tigrex | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--jungle-fatigues-tigrex ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0205 | Peace Walker | Rathalos | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--jungle-fatigues-rathalos ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0206 | Peace Walker | Gear REX | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--jungle-fatigues-gear-rex ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0207 | Peace Walker — DLC | Water | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-water ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0208 | Peace Walker — DLC | DPM | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-dpm ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0209 | Peace Walker — DLC | Treebark | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0210 | Peace Walker — DLC | Khaki | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0211 | Peace Walker — DLC | Navy Blue | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0212 | Peace Walker — DLC | Pink | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0213 | Peace Walker — DLC | White | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0214 | Peace Walker — DLC | Black | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0215 | Peace Walker — DLC | Red | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0216 | Peace Walker — DLC | Green | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0217 | Peace Walker — DLC | Yellow | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0218 | Peace Walker — DLC | Comrade | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0210 | Peace Walker — DLC | Khaki | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-khaki ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0211 | Peace Walker — DLC | Navy Blue | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-navy-blue ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0212 | Peace Walker — DLC | Pink | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-pink ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0213 | Peace Walker — DLC | White | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-white ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0214 | Peace Walker — DLC | Black | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-black ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0215 | Peace Walker — DLC | Red | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-red ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0216 | Peace Walker — DLC | Green | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-green ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0217 | Peace Walker — DLC | Yellow | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-yellow ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0218 | Peace Walker — DLC | Comrade | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-comrade ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0219 | Peace Walker — DLC | Guns & Jungle | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0220 | Peace Walker — collaborations | T-shirts promotionnels et recrues associées | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0221 | The Phantom Pain | Olive Drab — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
