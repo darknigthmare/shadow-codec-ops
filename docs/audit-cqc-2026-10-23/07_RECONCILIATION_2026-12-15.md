@@ -466,7 +466,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | pw_cocoon_custom | Peace Walker | Cocoon — Custom | VARIANTE_NON_ADMISE_COMME_DOSSIER_DISTINCT | Non réconcilié |
 | pw_peace_walker_type_ii | Peace Walker | Peace Walker — Type II | VARIANTE_NON_ADMISE_COMME_DOSSIER_DISTINCT | Non réconcilié |
 | pw_peace_walker_custom | Peace Walker | Peace Walker — Custom | VARIANTE_NON_ADMISE_COMME_DOSSIER_DISTINCT | Non réconcilié |
-| zeke_configurations | Peace Walker | ZEKE — configurations construites | MATRICE_MODULES_A_COMPLETER | Non réconcilié |
+| zeke_configurations | Peace Walker | ZEKE — configurations construites | MATRICE_MODULES_A_COMPLETER | Rig de base et railgun déclarés Pass28 ; pod missiles indépendant non disponible dans ce module ; matrice de configurations toujours ouverte |
 | pw_mh_rathalos | PW × Monster Hunter | Rathalos | BONUS_OFFICIEL_PAS_DE_RIG_DEDIE | Non réconcilié |
 | pw_mh_tigrex | PW × Monster Hunter | Tigrex | BONUS_OFFICIEL_PAS_DE_RIG_DEDIE | Non réconcilié |
 | pw_mh_gear_rex | PW × Monster Hunter | Gear REX | BONUS_OFFICIEL_PAS_DE_RIG_DEDIE | Non réconcilié |
