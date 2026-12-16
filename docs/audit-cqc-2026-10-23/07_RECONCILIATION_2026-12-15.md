@@ -303,7 +303,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0195 | Peace Walker | Battle Dress | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0196 | Peace Walker | Battle Dress avec casque / rang évolué | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-battle-dress-helmet ; Poses multiples, 32 images ; variante exacte et visuel à vérifier |
 | C-0197 | Peace Walker | Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-tuxedo ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0198 | Peace Walker | T-shirt | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0198 | Peace Walker | T-shirt | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__snake_pw / official--plain-tshirt (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0199 | Peace Walker | Miller uniform | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--miller-uniform ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0200 | Peace Walker | Amanda uniform | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0201 | Peace Walker | Swim Trunks | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-swim-trunks ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -325,15 +325,15 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0217 | Peace Walker — DLC | Yellow | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-yellow ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0218 | Peace Walker — DLC | Comrade | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-comrade ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0219 | Peace Walker — DLC | Guns & Jungle | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-jungle-fatigues-g-and-j ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
-| C-0220 | Peace Walker — collaborations | T-shirts promotionnels et recrues associées | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0221 | The Phantom Pain | Olive Drab — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0222 | The Phantom Pain | Splitter — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0220 | Peace Walker — collaborations | T-shirts promotionnels et recrues associées | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__snake_pw / pw-ut-n425g-white (Poses multiples, 32 images); official--ut-n425l (Repos seul, 1 images); official--ut-big-boss-tshirt (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0221 | The Phantom Pain | Olive Drab — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / olive-drab-scarf (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0222 | The Phantom Pain | Splitter — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / splitter (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0223 | The Phantom Pain | Square — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0224 | The Phantom Pain | Tiger Stripe — fatigues standard / Naked / scarf | present_comme_original_declare_variantes_non_ventilees | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0225 | The Phantom Pain | Golden Tiger — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0225 | The Phantom Pain | Golden Tiger — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / golden-tiger (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0226 | The Phantom Pain | Desert Fox — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0227 | The Phantom Pain | Woodland — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0228 | The Phantom Pain | Wetwork — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0228 | The Phantom Pain | Wetwork — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / wetwork (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0229 | The Phantom Pain | Sandstorm — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0230 | The Phantom Pain | Animals — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0231 | The Phantom Pain | APD / All-Purpose Dryland — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -345,36 +345,36 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0237 | The Phantom Pain | Battle Dress | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__venom : battle-dress ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0238 | The Phantom Pain | Parasite Suit | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__venom : parasite-suit ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0239 | The Phantom Pain | Naked Silver | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0240 | The Phantom Pain | Naked Gold | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0240 | The Phantom Pain | Naked Gold | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / mgsv-naked-gold-arm (Poses multiples, 32 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0241 | The Phantom Pain | Leather Jacket | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__venom : leather-jacket ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0242 | The Phantom Pain | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0243 | The Phantom Pain | Fatigues (Naked Snake) | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0244 | The Phantom Pain | Sneaking Suit (Naked Snake) | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0242 | The Phantom Pain | Tuxedo | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--tuxedo (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0243 | The Phantom Pain | Fatigues (Naked Snake) | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--naked-snake-fatigues (Repos seul, 1 images); official--naked-snake-fatigues-naked (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0244 | The Phantom Pain | Sneaking Suit (Naked Snake) | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--naked-snake-sneaking-suit (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0245 | The Phantom Pain — DLC | The Boss Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0246 | The Phantom Pain — DLC | EVA Jumpsuit — zip ouvert / fermé | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0247 | The Phantom Pain | Bandana | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0248 | The Phantom Pain | Infinity Bandana | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0249 | The Phantom Pain | Chicken Hat | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__venom : official--chicken-hat ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0250 | The Phantom Pain | Lil’ Chicken Hat | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0251 | The Phantom Pain | Bras bioniques — standard / Stun / Rocket / Blast / Jehuty | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0250 | The Phantom Pain | Lil’ Chicken Hat | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--lil-chick-hat (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0251 | The Phantom Pain | Bras bioniques — standard / Stun / Rocket / Blast / Jehuty | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--stun-arm (Repos seul, 1 images); official--rocket-arm (Repos seul, 1 images); official--blast-arm (Repos seul, 1 images); official--hand-of-jehuty (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0252 | The Phantom Pain | États de corne et sang / Demon Snake | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0253 | The Phantom Pain | Avatar du médecin / homme du miroir | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0253 | The Phantom Pain | Avatar du médecin / homme du miroir | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__venom / official--hospital-patient (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0254 | The Phantom Pain | Blood | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--blood ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0255 | The Phantom Pain | Silver | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--silver ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0256 | The Phantom Pain | Gold | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--gold ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0257 | The Phantom Pain | Sniper Wolf costume | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__quiet / official--sniper-wolf ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0258 | The Phantom Pain | Tenue d’hôpital — assassine | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__quiet / official--hospital-assassin ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
-| C-0259 | The Phantom Pain | Tenues de D-Dog — Sneaking / Battle / Fulton selon équipement | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0259 | The Phantom Pain | Tenues de D-Dog — Sneaking / Battle / Fulton selon équipement | non_repertorie_comme_option_distincte | Candidats partiels par alias : archive__ddog / official--battle-dress (Repos seul, 1 images); official--sneaking-suit-stun (Repos seul, 1 images); official--tactical-fulton (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0260 | The Phantom Pain | Western Tack | non_repertorie_comme_option_distincte | Candidat nominatif sur UID archive__dhorse : official--western-tack ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0261 | The Phantom Pain | Parade Tack | non_repertorie_comme_option_distincte | Candidat nominatif sur UID archive__dhorse : official--parade-tack ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0262 | The Phantom Pain | Équipement et couleurs D-Walker | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0262 | The Phantom Pain | Équipement et couleurs D-Walker | non_repertorie_comme_option_distincte | Candidats partiels par alias : archive__dwalker / official--fulton-ballista (Repos seul, 1 images); official--flamethrower (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0263 | The Phantom Pain | Swimsuits, Goblin, Megalodon et vêtements FOB | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0264 | MGS4 | OctoCamo gris de base | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0265 | MGS4 | Olive Drab | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-olive-drab ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0266 | MGS4 | Woodland | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-woodland ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0267 | MGS4 | MARPAT Urban | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0268 | MGS4 | Tigerstripe | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0269 | MGS4 | 3-Color Desert | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0267 | MGS4 | MARPAT Urban | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--octocamo-urban-marpat (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0268 | MGS4 | Tigerstripe | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--octocamo-tiger-stripe (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0269 | MGS4 | 3-Color Desert | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--octocamo-three-color-desert (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0270 | MGS4 | Laughing | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-laughing ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0271 | MGS4 | Raging | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-raging ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0272 | MGS4 | Crying | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-crying ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -385,17 +385,17 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0277 | MGS4 | Gear | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-gear ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0278 | MGS4 | Fly | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-fly ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0279 | MGS4 | Haven | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : official--octocamo-haven ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0280 | MGS4 | Déguisement rebelle — Moyen-Orient | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0281 | MGS4 | Déguisement rebelle — Amérique du Sud | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0280 | MGS4 | Déguisement rebelle — Moyen-Orient | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / mgs4-middle-east-militia (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0281 | MGS4 | Déguisement rebelle — Amérique du Sud | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / mgs4-south-american-rebel (Repos seul, 2 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0282 | MGS4 | Civilian Disguise | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : mgs4-civilian-disguise ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0283 | MGS4 | Altaïr | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__old_snake : mgs4-altair ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0284 | MGS4 | Suit — épilogue | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0285 | MGS4 | FaceCamo de base | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0286 | MGS4 | Young Snake / Young Snake avec bandana | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0287 | MGS4 | MGS1 Snake — visage bonus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0288 | MGS4 | Otacon / Raiden / Drebin | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0289 | MGS4 | Quatre Beauty FaceCamo | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0290 | MGS4 | Big Boss FaceCamo | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0284 | MGS4 | Suit — épilogue | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--formal-suit (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0285 | MGS4 | FaceCamo de base | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-blank (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0286 | MGS4 | Young Snake / Young Snake avec bandana | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-young-snake (Repos seul, 1 images); official--facecamo-young-snake-bandana (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0287 | MGS4 | MGS1 Snake — visage bonus | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-mgs1 (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0288 | MGS4 | Otacon / Raiden / Drebin | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-otacon (Repos seul, 1 images); official--facecamo-raiden-a (Repos seul, 1 images); official--facecamo-raiden-b (Repos seul, 1 images); official--facecamo-drebin (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0289 | MGS4 | Quatre Beauty FaceCamo | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-laughing-beauty (Repos seul, 1 images); official--facecamo-raging-beauty (Repos seul, 1 images); official--facecamo-crying-beauty (Repos seul, 1 images); official--facecamo-screaming-beauty (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
+| C-0290 | MGS4 | Big Boss FaceCamo | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__old_snake / official--facecamo-big-boss (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0291 | MGS4 | OctoCamo capturé depuis l’environnement | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0292 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__meryl_mgs4 / official--wedding-dress ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0293 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__johnny_mgs4 / official--wedding-suit ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
@@ -408,16 +408,16 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0300 | Revengeance | Custom Body Blue | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0301 | Revengeance | Custom Body Yellow | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__raiden / mgr-custom-body-yellow ; Poses multiples, 32 images ; édition, variantes et visuel à vérifier |
 | C-0302 | Revengeance | Mariachi Uniform | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
-| C-0303 | Revengeance | Suit | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0303 | Revengeance | Suit | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__raiden / official--business-suit (Repos seul, 1 images); official--epilogue-suit (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0304 | Revengeance | Original Cyborg Body — MGS4 DLC | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0305 | Revengeance | Wig A / Wig B / Infinite Wig | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0305 | Revengeance | Wig A / Wig B / Infinite Wig | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__raiden / official--infinite-wig-a (Repos seul, 1 images); official--infinite-wig-b (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0306 | MGO1 | Uniformes GRU / KGB / Ocelot Unit | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0307 | MGO2 | Catalogue hommes/femmes : tête, haut, bas, gants, gilet, accessoires | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0308 | MGO3 | Classes Scout/Enforcer/Infiltrator + variantes d’équipement | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0309 | MGO3 | REX Helmet et armes dorées | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0310 | Delta FOX HUNT | Avatars et combinaisons propres au mode | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0311 | Survive | Avatar, vêtements, blindages et pièces de survie | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0312 | AC!D / AC!D 2 | Palettes multijoueur et variantes d’arène | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0312 | AC!D / AC!D 2 | Palettes multijoueur et variantes d’arène | non_repertorie_comme_option_distincte | Candidats partiels par alias : core__teliko / official--link-battle-red-camo (Repos seul, 1 images) ; couverture exacte, sous-variantes et visuel restent ouverts |
 | C-0313 | MG MSX / NES / MG2 | Modèles d’édition, sprites originaux et portraits révisés | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0314 | MGS4 — Master Collection Vol.2 (2026) | Gold Camouflage | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0315 | Peace Walker HD — Master Collection Vol.2 (2026) | Uniform: GOLD | non_repertorie_comme_option_distincte | Non réconcilié |
