@@ -616,3 +616,137 @@ Preuves : rapports Rising et Sillage liés ci-dessus ; registre `public/cqc/src/
 ## Rapprochement exact P41
 
 67 lignes supplémentaires annotées par jointure UID + costume ID ou UID lié. Ces correspondances historiques ne sont pas une preuve de livraison actuelle.
+
+## Catalogue natif — contrôle statique
+
+127 identifiants extraits ; 0 rapprochements exacts supplémentaires. Fichiers non analysés : .
+
+| ID natif | Nom | Plans | Source | Revue déclarée |
+|---|---|---|---|---|
+| mgs1_freezer | SHADOW MOSES REFRIGERATED WAREHOUSE | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| mgs1_tank_hangar | SHADOW MOSES TANK HANGAR | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| mgo3_jade | JADE FOREST | 5 | cqc-pass12-stage-data.js | accepted_closest |
+| nes_jungle | NES JUNGLE — STARTING AREA | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| federal_hall_rooftop | FEDERAL HALL ROOFTOP | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| dremuchij_forest_edge | DREMUCHIJ FOREST EDGE | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| mgs3_graniny_gorki_south | GRANINY GORKI SOUTH | 4 | cqc-pass12-stage-data.js | accepted_closest |
+| mgs3_chyornaya_peshchera | CHYORNAYA PESHCHERA | 5 | cqc-pass12-stage-data.js | accepted_closest |
+| mgs1_rex_hangar | REX UNDERGROUND HANGAR — MGS1 | 4 | cqc-pass14-rex-stage-data.js | accepted_closest |
+| mpo_raxa_test_hangar | RAXA TEST HANGAR — PORTABLE OPS PSP2006 | 4 | cqc-pass15-mpo-stage-data.js | accepted_closest |
+| p18_mpo_san_hieronymo_silo | San Hieronymo — ascenseur du silo | 4 | cqc-pass18-mpo-stage-catalog.js | accepted_closest |
+| p18_mpo_san_hieronymo_base_portuaire | San Hieronymo — base portuaire | 4 | cqc-pass18-mpo-stage-catalog.js | accepted_closest |
+| p18_mpo_san_hieronymo_entrepot_cryogenique | San Hieronymo — laboratoire, adaptation cryogénique | 4 | cqc-pass18-mpo-stage-catalog.js | accepted_closest |
+| p18_mpo_san_hieronymo_prison | San Hieronymo — détention, adaptation latérale | 4 | cqc-pass18-mpo-stage-catalog.js | accepted_closest |
+| p18_mpo_silo_lancement_icbmg | San Hieronymo — contrôle du lancement ICBMG | 4 | cqc-pass18-mpo-stage-catalog.js | accepted_closest |
+| p18_mgs1_shadow_moses_armurerie | Shadow Moses — armurerie | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs1_shadow_moses_champ_de_neige | Shadow Moses — champ de neige | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs1_sommet_de_metal_gear_rex | REX — duel au sommet | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs1_shadow_moses_laboratoire | Shadow Moses — laboratoire | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs1_shadow_moses_bureau_mantis | Shadow Moses — bureau de Mantis | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs2_tanker_cale | Tanker — cale 3 | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs2_strut_a_quai | Strut A — quai sous-marin | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs2_chambre_de_filtration | Big Shell — chambre de filtration | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs2_arsenal_gear_plateforme_ray | Arsenal Gear — plateforme RAY | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs2_passerelle_harrier | Big Shell — passerelle du Harrier | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs4_amerique_du_sud_villa | Amérique du Sud — salle de la villa | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs4_europe_de_lest_quai | Europe de l’Est — quai | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs4_laboratoire_naomi | Amérique du Sud — laboratoire de Naomi | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs4_shadow_moses_ruines | Shadow Moses — retour sous la neige | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_mgs4_tour_europe_est | Europe de l’Est — tour Echo’s Beacon | 4 | cqc-pass18-solid-stage-catalog.js | accepted_closest |
+| p18_acid_lobito_entrepot | Lobito — entrepôt BRC-026 | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_acid_lobito_passerelle | Lobito — pont-levis | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_acid_tour_ebro_salle | Ebro Tower — salle de l’usine | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_acid2_saintlogic_installation | SaintLogic — installation | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_acid2_saintlogic_passerelle | SaintLogic — passerelle de sécurité | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_ghost_galuade_cellule_gander | Galuade — chambre GANDER phase2 | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_ghost_galuade_complexe_thermique | Galuade — chambre de Pyro Bison | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_ghost_galuade_cour_logistique | Galuade — clairière de Slasher Hawk | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_ghost_galuade_hangar_gander | Galuade — piste et entrée GANDER | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_ghost_galuade_salle_des_marionnettes | Galuade — salle de Marionette Owl | 3 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_bloc_des_captifs | Outer Heaven Coward Duck hostage block | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_cour | Outer Heaven — cour du Hind D | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_detention | Outer Heaven solitary detention / Shoot Gunner arena | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_galerie_thermique | Outer Heaven Fire Trooper narrow heat gallery | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_poste_de_tir | Outer Heaven Machinegun Kid gunpost room | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg1_outer_heaven_salle_brad | Outer Heaven — salle des deux Brad | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_champ_de_mines_duel_gray_fox | Zanzibar Land — chambre du duel Gray Fox | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_arsenal_final | Zanzibar Land — arsenal du duel final Big Boss | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_bureau_ninja | Zanzibar Land Black Color / Black Ninja office arena | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_jungle_embuscade | Zanzibar Land — champ de Jungle Evil | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_land_forteresse | Zanzibar Land — forteresse | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_salle_de_poursuite | Zanzibar Land Running Man chase room | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_salle_des_filets | Zanzibar Land — salle de Red Blaster | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mg2_zanzibar_salle_obscure | Zanzibar Land — salle de Night Sight | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_abkhazie_carriere_khamsin | Abkhazie — aire urbaine Khamsin | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_abkhazie_cour_desperado | Abkhazie — cour occupée par Desperado | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_abkhazie_installation_industrielle | Abkhazie — raffinerie de Mistral | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_badlands_duel_sam | Badlands — duel Jetstream Sam | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_denver_avenue | Denver — avenue R03 | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgr_world_marshal_esplanade | World Marshal — esplanade sous la pluie | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_bolshaya_past_crevasse | Bolshaya Past — crevasse du duel Ocelot | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_groznyj_grad_aire_de_combat_volgin | Groznyj Grad B1F Volgin boss fighting arena | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_groznyj_grad_caserne | Groznyj Grad — abords des casernes | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_krasnogorje_montagnes | Krasnogorje — base des montagnes | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_ponizovje_grotte | Ponizovje — gorge aquatique | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_pont_shagohod | Groznyj Grad — esplanade du pont Shagohod | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_riviere_the_sorrow | The Sorrow spectral river | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_tikhogornyj_riviere | Tikhogornyj — rivière | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs3_tunnel_the_fury | Groznyj Grad — tunnel de The Fury | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs4_outer_haven_salle_mantis | Outer Haven — Command Center / Screaming Mantis | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_mgs4_rat_patrol_cour_exercice | Rat Patrol — Advent Palace / salle d’exercice | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_revenge_cargo_pont | Opération747 — pont du cargo | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_revenge_jungle_base | Opération747 — jungle de la base | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_revenge_salle_commandement | Opération747 — chambre du commandant | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_revenge_train_fret | Opération747 — train de fret | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_survive_dite_camp_de_base | Dite — camp de base | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_survive_dite_zone_de_poussiere | Dite — poussière / ruines industrielles | 4 | cqc-pass18-stage-catalog.js | accepted_closest |
+| p18_pw_costa_rica_jungle | Bosque del Alba — jungle de Costa Rica | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_chateau_didalia | Fuerte la Ladera — adaptation du slot Idalia | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_lac_cocibolca | Lago Cocibolca — rive de la base américaine | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_pupa_operation | Base du cratère — Pupa | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_chrysalis_operation | Ruines du laboratoire IA — Chrysalis | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_cocoon_operation | Mine à ciel ouvert — Cocoon | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_pw_peace_walker_operation | Base américaine du Nicaragua — Peace Walker | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_gz_camp_omega_heliport | Camp Omega — héliport sous la pluie | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_afghanistan_ruines_daabe_shifap | Ruines d’Aabe Shifap — duel de Quiet | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_afghanistan_centrale_serak | Centrale de Serak — installations extérieures | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_afrique_centrale_lufwa_valley | Vallée de Lufwa — forêt du fleuve | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_hopital_chypre | Hôpital de Chypre — couloir du prologue | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_afghanistan_brume_ruines | Da Smasei Laman — brume des Skulls | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_aeroport_nova_braga_piste | Aéroport de Nova Braga — piste des Skulls | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p18_tpp_afghanistan_sahelanthropus_canyon | Afghanistan — canyon de Sahelanthropus | 4 | cqc-pass18-stage-pw-phantom-catalog.js | accepted_closest |
+| p27_mobile_warehouse | ENTREPÔT — MOBILE | 4 | cqc-pass27-stage-completion.js | accepted_closest |
+| p27_mpo_plus_industrial | INSTALLATION INDUSTRIELLE — PORTABLE OPS PLUS | 4 | cqc-pass27-stage-completion.js | accepted_closest |
+| mgr_wm_japanese_garden | World Marshal — jardin japonais | 4 | cqc-rising-stage-completion-20261214.js | accepted_closest |
+| mgr_wm_reception | World Marshal — réception | 4 | cqc-rising-stage-completion-20261214.js | accepted_closest |
+| mgr_pakistan_airfield_apron | Pakistan — aire des hangars | 4 | cqc-rising-stage-completion-20261214.js | accepted_closest |
+| flower_field | WHITE FLOWER FIELD | 4 | cqc-stage-layer-data.js | accepted_closest |
+| shadow_heliport | SHADOW MOSES HELIPORT | 4 | cqc-stage-layer-data.js | accepted_closest |
+| torture_room | TORTURE ROOM | 4 | cqc-stage-layer-data.js | accepted_closest |
+| tanker_deck | TANKER DECK | 4 | cqc-stage-layer-data.js | accepted_closest |
+| big_shell | BIG SHELL STRUT E | 4 | cqc-stage-layer-data.js | accepted_closest |
+| groznyj | GROZNYJ GRAD | 4 | cqc-stage-layer-data.js | accepted_closest |
+| sokrovenno | SOKROVENNO FOREST | 4 | cqc-stage-layer-data.js | accepted_closest |
+| outer_haven | OUTER HAVEN SUMMIT | 4 | cqc-stage-layer-data.js | accepted_closest |
+| middle_east | MIDDLE EAST RUINS | 4 | cqc-stage-layer-data.js | accepted_closest |
+| mother_base | MOTHER BASE | 5 | cqc-stage-layer-data.js | accepted_closest |
+| costa_rica | COSTA RICA JUNGLE | 5 | cqc-stage-layer-data.js | accepted_closest |
+| camp_omega | CAMP OMEGA — NIGHT | 4 | cqc-stage-layer-data.js | accepted_closest |
+| afghan_ruins | AFGHAN RUINS | 4 | cqc-stage-layer-data.js | accepted_closest |
+| okb_zero | OKB ZERO | 4 | cqc-stage-layer-data.js | accepted_closest |
+| world_marshal | WORLD MARSHAL | 4 | cqc-stage-layer-data.js | accepted_closest |
+| pakistan_wreck | EXCELSUS WRECK | 4 | cqc-stage-layer-data.js | accepted_closest |
+| outer_heaven | OUTER HEAVEN | 4 | cqc-stage-layer-data.js | accepted_closest |
+| zanzibar | ZANZIBAR | 4 | cqc-stage-layer-data.js | accepted_closest |
+| galuade | GALUADE FORTRESS | 4 | cqc-stage-layer-data.js | accepted_closest |
+| lobito | LOBITO LAB | 5 | cqc-stage-layer-data.js | accepted_closest |
+| saintlogic | SAINTLOGIC CORE | 5 | cqc-stage-layer-data.js | accepted_closest |
+| san_hieronymo | SAN HIERONYMO | 4 | cqc-stage-layer-data.js | accepted_closest |
+| dite | DITE WASTELAND | 4 | cqc-stage-layer-data.js | accepted_closest |
+| vr_grid | VR GRID | 4 | cqc-stage-layer-data.js | accepted_closest |
+| arsenal_corridor | ARSENAL CORRIDOR | 4 | cqc-stage-layer-data.js | accepted_closest |
+| gindran_fort | GINDRAN FORTRESS | 4 | cqc-stage-layer-data.js | accepted_closest |
+| saintlogic_security | SAINTLOGIC SECURITY | 5 | cqc-stage-layer-data.js | accepted_closest |
+| dite_crystal_pit | DITE CRYSTAL PIT | 4 | cqc-stage-layer-data.js | accepted_closest |
+| san_hieronymo_yard | SAN HIERONYMO YARD | 4 | cqc-stage-layer-data.js | accepted_closest |
+| mother_base_platform | MOTHER BASE PLATFORM | 5 | cqc-stage-layer-data.js | accepted_closest |
