@@ -35,6 +35,10 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 - [28 Cartes multijoueur](28_CARTES_MULTJOUEUR.md)
 - [29 Identités et groupes du roster](29_ROSTER_IDENTITES_GROUPES.md)
 
+- [30 Backlog actualisé CSV](30_BACKLOG_ACTUALISE.csv)
+- [31 Synthèse par opus CSV](31_SYNTHESE_PAR_OPUS.csv)
+- [32 Master Collection Vol.2](32_MASTER_COLLECTION_VOL2.md)
+
 ### Tableau de bord
 
 | Mesure | Valeur | Portée |
@@ -43,8 +47,8 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 | Apparences | 3440 | Sillage |
 | Avec gestes | 1365 | Sillage |
 | Repos seul | 2075 | Sillage |
-| Références historiques annotées | 85/569 | dont 67 liens historiques |
-| Références non rapprochées | 484 | chapitre 07 |
+| Références historiques annotées | 86/569 | dont 67 liens historiques |
+| Références non rapprochées | 483 | chapitre 07 |
 | Stages natifs extraits | 127 | contrôle statique |
 | Machines extraites | 49 | cinq catalogues, non exhaustif |
 | Récits avec peintures | 96/354 | rapport Chroniques |
