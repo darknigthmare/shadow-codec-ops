@@ -45,6 +45,12 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 - [36 Lots costumes](36_LOTS_COSTUMES_UID.md)
 - [37 Candidats à valider](37_CANDIDATS_A_VALIDER.csv)
 
+- [38 Opérations Support et stages](38_OPERATIONS_SUPPORT_STAGES.md)
+- [39 Survive : boss géants](39_SURVIVE_BOSS_GEANTS.md)
+- [40 Peace Walker : variantes mécaniques](40_PW_VARIANTES_MACHINES.md)
+- [41 Réception des arènes](41_RECEPTION_ARENES.md)
+- [42 Variantes par édition](42_ARENES_VARIANTES_EDITION.md)
+
 ### Tableau de bord
 
 | Mesure | Valeur | Portée |
@@ -54,7 +60,11 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 | Avec gestes | 1365 | Sillage |
 | Repos seul | 2075 | Sillage |
 | Références historiques annotées | 280/569 | dont 67 liens historiques |
-| Références non rapprochées | 289 | chapitre 07 |
+| Références non rapprochées | 289 | chapitre 07 : 57 roster, 76 costumes, 48 machines, 108 stages |
+| Candidats à valider | 194 | chapitre 37 ; non clôturés |
+| Opérations Support | 16 | 15 décors réutilisés |
+| Variantes PW à vérifier | 35 | sous-ensemble des machines |
+| Cartes multijoueur à vérifier | 39 | sous-ensemble des stages |
 | Stages natifs extraits | 127 | contrôle statique |
 | Machines extraites | 49 | cinq catalogues, non exhaustif |
 | Récits avec peintures | 96/354 | rapport Chroniques |
