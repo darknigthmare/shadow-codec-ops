@@ -149,7 +149,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0041 | MGS2 | Sneaking Suit / équipement HF | present_comme_original_declare | Non réconcilié |
 | C-0042 | MGS2 | Uniforme ennemi Shell 1 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0043 | MGS2 | État captif Arsenal Gear | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0044 | MGS2 Substance VR | Raiden X | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0044 | MGS2 Substance VR | Raiden X | non_repertorie_comme_option_distincte | Adaptation présente au repos — gestes manquants, registre Sillage |
 | C-0045 | MGS2 Substance VR | Ninja Raiden | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0046 | MGS2 Substance VR | Snake Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0047 | MGS2 Substance VR | MGS1 Snake | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -403,11 +403,11 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0295 | Revengeance | Custom Cyborg Body noir | present_comme_original_declare | Non réconcilié |
 | C-0296 | Revengeance | Standard Body — R-00 | present_comme_original_declare | Non réconcilié |
 | C-0297 | Revengeance | Standard Body — costume déverrouillé hors R-00 | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0298 | Revengeance | Custom Body Desperado | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0299 | Revengeance | Custom Body Red | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0300 | Revengeance | Custom Body Blue | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0298 | Revengeance | Custom Body Desperado | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
+| C-0299 | Revengeance | Custom Body Red | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
+| C-0300 | Revengeance | Custom Body Blue | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0301 | Revengeance | Custom Body Yellow | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0302 | Revengeance | Mariachi Uniform | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0302 | Revengeance | Mariachi Uniform | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0303 | Revengeance | Suit | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0304 | Revengeance | Original Cyborg Body — MGS4 DLC | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0305 | Revengeance | Wig A / Wig B / Infinite Wig | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -477,7 +477,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | frostbite | Survive | Frostbite | COMBATTANT_ADMIS_MODE_BOSS_GEANT_A_VERIFIER | Non réconcilié |
 | lord_of_dust | Survive | Lord of Dust | PRESENT_PLAN_ROSTER_PENDING_NON_ADMIS | Non réconcilié |
 | survive_devastator | Survive coopération | Devastator | CONTENU_VERSION_EVENEMENT_A_VERIFIER | Non réconcilié |
-| mgr_enemy_suite | Revengeance | Raptor / Mastiff / Slider / Hammerhead / Fenrir | ENNEMIS_DEJA_ADMIS_FIDELITE_MISSION_A_VERIFIER | Non réconcilié |
+| mgr_enemy_suite | Revengeance | Raptor / Mastiff / Slider / Hammerhead / Fenrir | ENNEMIS_DEJA_ADMIS_FIDELITE_MISSION_A_VERIFIER | Profils admis selon audit ; fidélité des rencontres à vérifier |
 | gustav_concept | MG2 — concept abandonné | Metal Gear G / Gustav | DOCUMENTAIRE_HORS_JEU_PUBLIE | Non réconcilié |
 | rising_cancelled | Rising avant Platinum | MGS Rising — projet initial annulé | DOCUMENTAIRE_CONTENU_NON_LIVRE | Non réconcilié |
 
@@ -520,8 +520,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | mgs4_microwave | MGS4 | Outer Haven — couloir micro-ondes | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mgs4_gw_server | MGS4 | Outer Haven — salle serveurs GW | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mgs4_rex_hangar_2014 | MGS4 | Shadow Moses — REX Hangar 2014 | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
-| mpo_null_silo | Portable Ops | Silo Entrance — Null I | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
-| mpo_null_substation | Portable Ops | Power Substation — Null II | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
+| mpo_null_silo | Portable Ops | Silo Entrance — Null I | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Arène prison référencée pour Null ; lieu exact non confirmé |
+| mpo_null_substation | Portable Ops | Power Substation — Null II | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Arène prison référencée pour Null ; lieu exact non confirmé |
 | mpo_airport | Portable Ops | Airport | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mpo_railbridge | Portable Ops | Rail Bridge | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mpo_guesthouse | Portable Ops | Guest House | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
@@ -539,8 +539,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | tpp_fob | MGSV TPP | Plateformes FOB | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mgr_r00_africa | Revengeance | Afrique — R00 train et avenue | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mgr_guadalajara | Revengeance | Guadalajara — égouts / labo | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
-| mgr_wm_interior | Revengeance | Denver — bureaux World Marshal | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
-| mgr_pakistan_base | Revengeance | Pakistan — base avant EXCELSUS | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
+| mgr_wm_interior | Revengeance | Denver — bureaux World Marshal | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Couverture partielle documentée — réception / aire des hangars ; périmètre exact à vérifier |
+| mgr_pakistan_base | Revengeance | Pakistan — base avant EXCELSUS | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Couverture partielle documentée — réception / aire des hangars ; périmètre exact à vérifier |
 | mgr_sam_armstrong | Revengeance | Jetstream DLC — toit Armstrong | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | mgr_vr_dlc | Revengeance | VR Missions — DLC | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | acid_ruins | AC!D | Lobito — Ruins / forêt | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
@@ -608,3 +608,7 @@ VEILBREAK : 10 agents, 20 secteurs, 40 fiches arsenal illustrées, trois effets 
 ## Règles de clôture
 
 Pour chaque entrée : UID actuel, source officielle, chemin asset, état de chargement, intégration, vues, gestes, animations, fidélité. Ajouter registres armes, projectiles, VFX/SFX, accessoires, faune, phases boss, narration et HUD. Ne pas déclarer absent sans rapprochement des alias, archives et options différées.
+
+## Réconciliation ciblée — 16 décembre
+
+Preuves : rapports Rising et Sillage liés ci-dessus ; registre `public/cqc/src/cqc-pass26-stage-registry.js`. Les correspondances partielles ne ferment pas les lots historiques. 10 lignes annotées ; les autres restent non réconciliées.
