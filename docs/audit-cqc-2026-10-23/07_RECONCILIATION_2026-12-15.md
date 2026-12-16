@@ -56,9 +56,9 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | R-PW-PS | Peace Walker | Peace Sentinel — classes d’ennemis | couverture_non_ventilee | Non réconcilié |
 | R-PW-FSLN | Peace Walker | Guérilleros sandinistes | couverture_collective_absente | Non réconcilié |
 | R-PW-TRENYA | Peace Walker — Monster Hunter | Trenya | absent_du_roster_actif | Non réconcilié |
-| R-HIDEO-peace-walker | Peace Walker | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Non réconcilié |
-| R-HIDEO-ground-zeroes | Ground Zeroes | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Non réconcilié |
-| R-HIDEO-the-phantom-pain | The Phantom Pain | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Non réconcilié |
+| R-HIDEO-peace-walker | Peace Walker | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Portrait au manifeste et dossier pass41__hideo_pw ; corps jouable non admis par module P41, vérifier ajouts ultérieurs |
+| R-HIDEO-ground-zeroes | Ground Zeroes | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Portrait au manifeste et dossier pass41__hideo_gz ; corps jouable non admis par module P41, vérifier ajouts ultérieurs |
+| R-HIDEO-the-phantom-pain | The Phantom Pain | Hideo — incarnation de jeu | portrait_produit_corps_non_livre | Portrait au manifeste et dossier pass41__hideo_tpp ; corps jouable non admis par module P41, vérifier ajouts ultérieurs |
 | R-GZ-camp | Ground Zeroes | Gardes du camp Omega | absent_comme_entree_dediee | Non réconcilié |
 | R-GZ-jcs | Ground Zeroes | Agent du JCS | absent_comme_entree_dediee | Non réconcilié |
 | R-GZ-dod | Ground Zeroes | Agent du Department of Defense | absent_comme_entree_dediee | Non réconcilié |
