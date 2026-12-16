@@ -165,35 +165,35 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0057 | MGS3 PS2 | Tatyana · uniforme soviétique | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0058 | MGS3 PS2 | EVA · tenue de motarde PS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0059 | MGS3 PS2 | Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0060 | MGS3 PS2 | Olive Drab | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0060 | MGS3 PS2 | Olive Drab | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-olive-drab ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0061 | MGS3 PS2 | Tiger Stripe | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0062 | MGS3 PS2 | Leaf | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0063 | MGS3 PS2 | Tree Bark | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0062 | MGS3 PS2 | Leaf | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-leaf ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0063 | MGS3 PS2 | Tree Bark | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-tree-bark ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0064 | MGS3 PS2 | Choco Chip | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0065 | MGS3 PS2 | Splitter | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0066 | MGS3 PS2 | Raindrop | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0067 | MGS3 PS2 | Squares | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0068 | MGS3 PS2 | Water | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0069 | MGS3 PS2 | Black | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0070 | MGS3 PS2 | Snow | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0071 | MGS3 PS2 | Hornet Stripe | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0072 | MGS3 PS2 | Spider | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0073 | MGS3 PS2 | Moss | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0074 | MGS3 PS2 | Fire | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0075 | MGS3 PS2 | Spirit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0076 | MGS3 PS2 | Cold War | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0077 | MGS3 PS2 | Snake | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0078 | MGS3 PS2 | GA-KO | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0079 | MGS3 PS2 | Desert Tiger | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0080 | MGS3 PS2 | Flecktarn | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0065 | MGS3 PS2 | Splitter | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-splitter ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0066 | MGS3 PS2 | Raindrop | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-raindrop ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0067 | MGS3 PS2 | Squares | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-squares ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0068 | MGS3 PS2 | Water | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-water ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0069 | MGS3 PS2 | Black | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-black ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0070 | MGS3 PS2 | Snow | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-snow ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0071 | MGS3 PS2 | Hornet Stripe | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-hornet-stripe ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0072 | MGS3 PS2 | Spider | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-spider ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0073 | MGS3 PS2 | Moss | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-moss ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0074 | MGS3 PS2 | Fire | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-fire ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0075 | MGS3 PS2 | Spirit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-spirit ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0076 | MGS3 PS2 | Cold War | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-cold-war ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0077 | MGS3 PS2 | Snake | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-snake ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0078 | MGS3 PS2 | GA-KO | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-ga-ko ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0079 | MGS3 PS2 | Desert Tiger | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-desert-tiger ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0080 | MGS3 PS2 | Flecktarn | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-flecktarn ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0081 | MGS3 PS2 | Desert Auscam | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0082 | MGS3 PS2 | Scientist | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0083 | MGS3 PS2 | Officer | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0084 | MGS3 PS2 | Maintenance | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0085 | MGS3 PS2 | Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0086 | MGS3 PS2 | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0087 | MGS3 PS2 | Barracuda | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0088 | MGS3 PS2 | Soviet Woodland | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0087 | MGS3 PS2 | Barracuda | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-barracuda ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0088 | MGS3 PS2 | Soviet Woodland | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-soviet-woodland ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0089 | MGS3 — bonus régionaux / archives | Yodobashi | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0090 | MGS3 — bonus régionaux / archives | WonderGOO | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0091 | MGS3 — bonus régionaux / archives | E-DEN | non_repertorie_comme_option_distincte | Non réconcilié |
