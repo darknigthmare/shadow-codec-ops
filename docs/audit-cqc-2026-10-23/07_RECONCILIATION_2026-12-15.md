@@ -597,7 +597,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | delta_edition | MGS3 Delta | Lot de scènes par édition / sous-mode | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | delta_monkey | Delta — Snake vs Monkey | Lot de scènes par édition / sous-mode | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
 | delta_bomberman | Delta — Snake vs Bomberman | Lot de scènes par édition / sous-mode | PAS_DE_SCENE_NATIVE_DEDIEE_DANS_LES_124 | Non réconcilié |
-| mc2_edition | Master Collection Vol.2 | Contrôle édition MGS4 / PW HD / Ghost Babel | CONTROLE_EDITION_PAS_UNE_ABSENCE_DE_LIEU | Non réconcilié |
+| mc2_edition | Master Collection Vol.2 | Contrôle édition MGS4 / PW HD / Ghost Babel | CONTROLE_EDITION_PAS_UNE_ABSENCE_DE_LIEU | Contrôle transversal d’édition, pas un stage distinct identifié ; conserver ouvert hors production de nouveaux lieux |
 
 ## Livraisons récentes documentées
 
