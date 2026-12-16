@@ -169,7 +169,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0061 | MGS3 PS2 | Tiger Stripe | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0062 | MGS3 PS2 | Leaf | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-leaf ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0063 | MGS3 PS2 | Tree Bark | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-tree-bark ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0064 | MGS3 PS2 | Choco Chip | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0064 | MGS3 PS2 | Choco Chip | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-camo-chocolate-chip ; Poses multiples, 32 images ; variante exacte et visuel à vérifier |
 | C-0065 | MGS3 PS2 | Splitter | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-splitter ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0066 | MGS3 PS2 | Raindrop | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-raindrop ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0067 | MGS3 PS2 | Squares | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-squares ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -187,11 +187,11 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0079 | MGS3 PS2 | Desert Tiger | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-desert-tiger ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0080 | MGS3 PS2 | Flecktarn | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-flecktarn ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0081 | MGS3 PS2 | Desert Auscam | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0082 | MGS3 PS2 | Scientist | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0082 | MGS3 PS2 | Scientist | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-scientist-uniform ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0083 | MGS3 PS2 | Officer | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0084 | MGS3 PS2 | Maintenance | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0084 | MGS3 PS2 | Maintenance | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-maintenance-uniform ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0085 | MGS3 PS2 | Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0086 | MGS3 PS2 | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0086 | MGS3 PS2 | Tuxedo | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-tuxedo ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0087 | MGS3 PS2 | Barracuda | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-barracuda ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0088 | MGS3 PS2 | Soviet Woodland | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID MGS3 : mgs3-camo-soviet-woodland ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0089 | MGS3 — bonus régionaux / archives | Yodobashi | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -214,10 +214,10 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0106 | MGS3 PS2 | Green — Face Paint | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0107 | MGS3 PS2 | Brown — Face Paint | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0108 | MGS3 PS2 | Drapeaux nationaux — neuf entrées à localiser — Face Paint | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0109 | MGS3 PS2 | Masque Raikov | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0110 | MGS3 PS2 | Crocodile Cap | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0109 | MGS3 PS2 | Masque Raikov | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-officer-raikov-mask ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
+| C-0110 | MGS3 PS2 | Crocodile Cap | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-crocodile-cap ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0111 | MGS3 PS2 | Cache-œil et blessures — après torture | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0112 | MGS3 PS2 | Uniforme de cérémonie final | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0112 | MGS3 PS2 | Uniforme de cérémonie final | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake / mgs3-us-ceremony-uniform ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0113 | MGS Δ: Snake Eater | Naked | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--naked ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0114 | MGS Δ: Snake Eater | Olive Drab | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0115 | MGS Δ: Snake Eater | Tiger Stripe | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--tiger-stripe ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -265,12 +265,12 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0157 | MGS Δ: Snake Eater | Swamp | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--swamp ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0158 | MGS Δ: Snake Eater | Flower | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--flower ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0159 | MGS Δ: Snake Eater | Anubis | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--anubis ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0160 | MGS Δ: Snake Eater | Scientist | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0161 | MGS Δ: Snake Eater | Officer | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0162 | MGS Δ: Snake Eater | Maintenance | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0160 | MGS Δ: Snake Eater | Scientist | non_repertorie_comme_option_distincte | Candidat par alias explicite : archive__naked_delta / official--scientist-disguise ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
+| C-0161 | MGS Δ: Snake Eater | Officer | non_repertorie_comme_option_distincte | Candidat par alias explicite : archive__naked_delta / official--officer-disguise ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
+| C-0162 | MGS Δ: Snake Eater | Maintenance | non_repertorie_comme_option_distincte | Candidat par alias explicite : archive__naked_delta / official--maintenance-uniform ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0163 | MGS Δ: Snake Eater | Sneaking Suit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--sneaking-suit ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0164 | MGS Δ: Snake Eater | Sneaking Suit (PW Ver.) | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0165 | MGS Δ: Snake Eater | Battle Dress (PW Ver.) | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0164 | MGS Δ: Snake Eater | Sneaking Suit (PW Ver.) | non_repertorie_comme_option_distincte | Candidat par alias explicite : archive__naked_delta / official--sneaking-suit-pw ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
+| C-0165 | MGS Δ: Snake Eater | Battle Dress (PW Ver.) | non_repertorie_comme_option_distincte | Candidat par alias explicite : archive__naked_delta / official--battle-dress-pw ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0166 | MGS Δ: Snake Eater | Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--tuxedo ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0167 | MGS Δ: Snake Eater | White Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--white-tuxedo ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0168 | MGS Δ: Snake Eater | Crocodile Suit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--crocodile-suit ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -285,23 +285,23 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0177 | Snake Eater 3D | Photo Camouflage | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0178 | Peace Walker | Jungle Fatigues — standard | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0179 | Peace Walker | Jungle Fatigues — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0180 | Peace Walker | Leaf — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0180 | Peace Walker | Leaf — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-leaf ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0181 | Peace Walker | Leaf — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0182 | Peace Walker | Tiger Stripe — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0182 | Peace Walker | Tiger Stripe — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-tiger-stripe ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0183 | Peace Walker | Tiger Stripe — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0184 | Peace Walker | Choco-Chip — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0184 | Peace Walker | Choco-Chip — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-choco-chip ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0185 | Peace Walker | Choco-Chip — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0186 | Peace Walker | Desert Auscam — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0186 | Peace Walker | Desert Auscam — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-jungle-fatigues-auscam ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0187 | Peace Walker | Desert Auscam — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0188 | Peace Walker | Squares — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0188 | Peace Walker | Squares — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-squares ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0189 | Peace Walker | Squares — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0190 | Peace Walker | Splitter — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0190 | Peace Walker | Splitter — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-splitter ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0191 | Peace Walker | Splitter — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0192 | Peace Walker | Snake — standard | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0192 | Peace Walker | Snake — standard | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / official--jungle-fatigues-snake-camo ; Repos seul, 1 images ; variante exacte et visuel à vérifier |
 | C-0193 | Peace Walker | Snake — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0194 | Peace Walker | Sneaking Suit | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-sneaking-suit ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0195 | Peace Walker | Battle Dress | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0196 | Peace Walker | Battle Dress avec casque / rang évolué | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0196 | Peace Walker | Battle Dress avec casque / rang évolué | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-battle-dress-helmet ; Poses multiples, 32 images ; variante exacte et visuel à vérifier |
 | C-0197 | Peace Walker | Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-tuxedo ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0198 | Peace Walker | T-shirt | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0199 | Peace Walker | Miller uniform | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--miller-uniform ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -314,7 +314,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0206 | Peace Walker | Gear REX | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : official--jungle-fatigues-gear-rex ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0207 | Peace Walker — DLC | Water | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-water ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0208 | Peace Walker — DLC | DPM | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-dpm ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0209 | Peace Walker — DLC | Treebark | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0209 | Peace Walker — DLC | Treebark | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-jungle-fatigues-tree-bark ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0210 | Peace Walker — DLC | Khaki | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-khaki ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0211 | Peace Walker — DLC | Navy Blue | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-navy-blue ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0212 | Peace Walker — DLC | Pink | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-pink ; Poses multiples, 32 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -324,7 +324,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0216 | Peace Walker — DLC | Green | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-green ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0217 | Peace Walker — DLC | Yellow | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-yellow ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0218 | Peace Walker — DLC | Comrade | non_repertorie_comme_option_distincte | Candidat nominatif sur UID Peace Walker : pw-jungle-fatigues-comrade ; Repos seul, 2 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0219 | Peace Walker — DLC | Guns & Jungle | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0219 | Peace Walker — DLC | Guns & Jungle | non_repertorie_comme_option_distincte | Candidat par alias explicite : core__snake_pw / pw-jungle-fatigues-g-and-j ; Repos seul, 2 images ; variante exacte et visuel à vérifier |
 | C-0220 | Peace Walker — collaborations | T-shirts promotionnels et recrues associées | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0221 | The Phantom Pain | Olive Drab — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0222 | The Phantom Pain | Splitter — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
