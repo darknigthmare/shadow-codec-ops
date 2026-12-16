@@ -39,6 +39,12 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 - [31 Synthèse par opus CSV](31_SYNTHESE_PAR_OPUS.csv)
 - [32 Master Collection Vol.2](32_MASTER_COLLECTION_VOL2.md)
 
+- [33 Contrôle costumes décembre](33_COSTUMES_CONTROLE_DECEMBRE.md)
+- [34 File costumes](34_COSTUMES_FILE_DE_RAPPROCHEMENT.csv)
+- [35 Candidats UID](35_COSTUMES_CANDIDATS_UID.csv)
+- [36 Lots costumes](36_LOTS_COSTUMES_UID.md)
+- [37 Candidats à valider](37_CANDIDATS_A_VALIDER.csv)
+
 ### Tableau de bord
 
 | Mesure | Valeur | Portée |
@@ -47,8 +53,8 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 | Apparences | 3440 | Sillage |
 | Avec gestes | 1365 | Sillage |
 | Repos seul | 2075 | Sillage |
-| Références historiques annotées | 86/569 | dont 67 liens historiques |
-| Références non rapprochées | 483 | chapitre 07 |
+| Références historiques annotées | 280/569 | dont 67 liens historiques |
+| Références non rapprochées | 289 | chapitre 07 |
 | Stages natifs extraits | 127 | contrôle statique |
 | Machines extraites | 49 | cinq catalogues, non exhaustif |
 | Récits avec peintures | 96/354 | rapport Chroniques |
