@@ -428,11 +428,11 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 |---|---|---|---|---|
 | nes_supercomputer | Metal Gear NES | Supercomputer NES | PAS_DE_DOSSIER_MACHINE_DEDIE_DANS_LES_33 | Non réconcilié |
 | revenge_metal_gear_2 | Snake’s Revenge | Metal Gear2 de Snake’s Revenge | PAS_DE_RIG_DEDIE_DANS_LES_64 | Non réconcilié |
-| ray_mgs2_prototype | MGS2 | RAY prototype piloté | INCARNATION_A_DISTINGUER | Non réconcilié |
+| ray_mgs2_prototype | MGS2 | RAY prototype piloté | INCARNATION_A_DISTINGUER | Rig natif distinct déclaré : ray_mgs2_prototype_ps2_2001 (Lot4 03/12) ; runtime et 1:1 à vérifier |
 | hind_mg1 | MG1 | HindD MSX | INCARNATION_PAS_DE_RIG_MACHINE_DEDIE | Non réconcilié |
 | tank_mg1 | MG1 | Tank MSX | INCARNATION_PAS_DE_RIG_MACHINE_DEDIE | Non réconcilié |
 | hind_mg2 | MG2 | HindD MSX2 | INCARNATION_PAS_DE_RIG_MACHINE_DEDIE | Non réconcilié |
-| rex_tts | The Twin Snakes | REX The Twin Snakes | VARIANTE_EDITION_NON_ADMISE_DEDIEE | Non réconcilié |
+| rex_tts | The Twin Snakes | REX The Twin Snakes | VARIANTE_EDITION_NON_ADMISE_DEDIEE | Rig natif distinct déclaré : rex_tts_gc_2004 (Lot4 03/12) ; runtime et 1:1 à vérifier |
 | shagohod_delta | MGS Delta | Shagohod Delta | VARIANTE_EDITION_NON_ADMISE_DEDIEE | Non réconcilié |
 | pw_lav_type_g_normal | Peace Walker | LAV-Type G — normal | PAS_DE_RIG_DEDIE_DANS_LES_64 | Non réconcilié |
 | pw_lav_type_g_custom | Peace Walker | LAV-Type G — Custom | PAS_DE_RIG_DEDIE_DANS_LES_64 | Non réconcilié |
