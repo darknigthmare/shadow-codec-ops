@@ -133,33 +133,33 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0025 | MGS3 PS2 | Fly | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0026 | MGS3 PS2 | DPM | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0027 | MGS1 | Sneaking Suit PS1 | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0028 | MGS1 | Tuxedo PS1 | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0028 | MGS1 | Tuxedo PS1 | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__solid / official--smoking ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0029 | MGS1 Integral | Sneaking Suit — Very Easy / équipement MP5 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0030 | MGS1 | Déguisement Genome | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__meryl_mgs1 : official--deguisement-genome ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0031 | MGS1 | Tenue d’exercice / sous-vêtements bonus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0032 | MGS1 | Manteau et tenue portée dans les scènes | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0032 | MGS1 | Manteau et tenue portée dans les scènes | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__liquid / official--manteau-ouvert ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0033 | MGS1 | Torse nu — combat final | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0034 | MGS1 | Sans masque | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0035 | MGS1 | Ninja endommagé / visage découvert | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0036 | The Twin Snakes | Tuxedo GameCube | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0037 | The Twin Snakes | Uniforme Genome / tenue bonus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0038 | The Twin Snakes | Torse nu — final TTS | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0034 | MGS1 | Sans masque | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__mantis / mgs1-unmasked ; Poses multiples, 32 images ; édition, variantes et visuel à vérifier |
+| C-0035 | MGS1 | Ninja endommagé / visage découvert | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__fox / official--visiere-ouverte ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0036 | The Twin Snakes | Tuxedo GameCube | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : archive__snake_tts / official--smoking ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0037 | The Twin Snakes | Uniforme Genome / tenue bonus | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : roster51__meryl_tts / official--deguisement-genome ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0038 | The Twin Snakes | Torse nu — final TTS | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : roster51__liquid_tts / official--torse-nu-duel ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0039 | MGS2 | Sneaking Suit Tanker/Plant | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0040 | MGS2 | Tenue de plongeur / imperméable du Tanker | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0040 | MGS2 | Tenue de plongeur / imperméable du Tanker | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__snake_mgs2 / official--poncho-intro ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0041 | MGS2 | Sneaking Suit / équipement HF | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0042 | MGS2 | Uniforme ennemi Shell 1 | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0042 | MGS2 | Uniforme ennemi Shell 1 | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__raiden_mgs2 / official--deguisement-bdu ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0043 | MGS2 | État captif Arsenal Gear | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0044 | MGS2 Substance VR | Raiden X | non_repertorie_comme_option_distincte | Adaptation présente au repos — gestes manquants, registre Sillage |
 | C-0045 | MGS2 Substance VR | Ninja Raiden | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0046 | MGS2 Substance VR | Snake Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0046 | MGS2 Substance VR | Snake Tuxedo | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__snake_mgs2 / official--smoking-substance ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0047 | MGS2 Substance VR | MGS1 Snake | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0048 | MGS2 | Armure — bras mécaniques attachés / retirés | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0048 | MGS2 | Armure — bras mécaniques attachés / retirés | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__solidus / official--duel-sans-tentacules ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0049 | MGS2 | Cheveux / équipement Tanker | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0050 | MGS1 Integral PS1 | Meryl Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0051 | The Twin Snakes | Meryl Sneaking Suit — GameCube | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0050 | MGS1 Integral PS1 | Meryl Sneaking Suit | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__meryl_mgs1 / official--sneaking-suit-integral ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0051 | The Twin Snakes | Meryl Sneaking Suit — GameCube | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : roster51__meryl_tts / official--sneaking-suit ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0052 | MGS1 | Palette alternative rouge / grise | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0053 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0054 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0053 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__snake_mgs2 / official--lunettes-bonus ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0054 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__raiden_mgs2 / mgs2-sunglasses-bonus ; Poses multiples, 32 images ; édition, variantes et visuel à vérifier |
 | C-0055 | MGS2 | Pliskin · MGS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0056 | MGS2 | Philanthropy · MGS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0057 | MGS3 PS2 | Tatyana · uniforme soviétique | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
@@ -362,8 +362,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0254 | The Phantom Pain | Blood | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--blood ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0255 | The Phantom Pain | Silver | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--silver ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0256 | The Phantom Pain | Gold | non_repertorie_comme_option_distincte | Candidat nominatif sur UID core__quiet : official--gold ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
-| C-0257 | The Phantom Pain | Sniper Wolf costume | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0258 | The Phantom Pain | Tenue d’hôpital — assassine | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0257 | The Phantom Pain | Sniper Wolf costume | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__quiet / official--sniper-wolf ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0258 | The Phantom Pain | Tenue d’hôpital — assassine | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__quiet / official--hospital-assassin ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0259 | The Phantom Pain | Tenues de D-Dog — Sneaking / Battle / Fulton selon équipement | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0260 | The Phantom Pain | Western Tack | non_repertorie_comme_option_distincte | Candidat nominatif sur UID archive__dhorse : official--western-tack ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0261 | The Phantom Pain | Parade Tack | non_repertorie_comme_option_distincte | Candidat nominatif sur UID archive__dhorse : official--parade-tack ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
@@ -397,16 +397,16 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0289 | MGS4 | Quatre Beauty FaceCamo | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0290 | MGS4 | Big Boss FaceCamo | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0291 | MGS4 | OctoCamo capturé depuis l’environnement | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0292 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0293 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0294 | MGS4 | Tenues et états du duel final | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0292 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__meryl_mgs4 / official--wedding-dress ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0293 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__johnny_mgs4 / official--wedding-suit ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
+| C-0294 | MGS4 | Tenues et états du duel final | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__liquid_ocelot / official--final-duel ; Repos seul, 1 images ; édition, variantes et visuel à vérifier |
 | C-0295 | Revengeance | Custom Cyborg Body noir | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0296 | Revengeance | Standard Body — R-00 | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0297 | Revengeance | Standard Body — costume déverrouillé hors R-00 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0298 | Revengeance | Custom Body Desperado | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0299 | Revengeance | Custom Body Red | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0300 | Revengeance | Custom Body Blue | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
-| C-0301 | Revengeance | Custom Body Yellow | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0301 | Revengeance | Custom Body Yellow | non_repertorie_comme_option_distincte | Candidat par alias explicite (couverture éventuellement partielle) : core__raiden / mgr-custom-body-yellow ; Poses multiples, 32 images ; édition, variantes et visuel à vérifier |
 | C-0302 | Revengeance | Mariachi Uniform | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0303 | Revengeance | Suit | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0304 | Revengeance | Original Cyborg Body — MGS4 DLC | non_repertorie_comme_option_distincte | Non réconcilié |
