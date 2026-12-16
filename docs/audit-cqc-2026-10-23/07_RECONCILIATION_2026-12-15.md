@@ -478,8 +478,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | lord_of_dust | Survive | Lord of Dust | PRESENT_PLAN_ROSTER_PENDING_NON_ADMIS | Non réconcilié |
 | survive_devastator | Survive coopération | Devastator | CONTENU_VERSION_EVENEMENT_A_VERIFIER | Non réconcilié |
 | mgr_enemy_suite | Revengeance | Raptor / Mastiff / Slider / Hammerhead / Fenrir | ENNEMIS_DEJA_ADMIS_FIDELITE_MISSION_A_VERIFIER | Profils admis selon audit ; fidélité des rencontres à vérifier |
-| gustav_concept | MG2 — concept abandonné | Metal Gear G / Gustav | DOCUMENTAIRE_HORS_JEU_PUBLIE | Non réconcilié |
-| rising_cancelled | Rising avant Platinum | MGS Rising — projet initial annulé | DOCUMENTAIRE_CONTENU_NON_LIVRE | Non réconcilié |
+| gustav_concept | MG2 — concept abandonné | Metal Gear G / Gustav | DOCUMENTAIRE_HORS_JEU_PUBLIE | Documentaire hors jeu publié — conserver au registre concepts, pas de rig officiel jouable exigible |
+| rising_cancelled | Rising avant Platinum | MGS Rising — projet initial annulé | DOCUMENTAIRE_CONTENU_NON_LIVRE | Documentaire hors jeu publié — conserver au registre concepts, pas de rig officiel jouable exigible |
 
 ### 03_stages_a_completer.csv — 113 lignes
 
