@@ -218,69 +218,69 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0110 | MGS3 PS2 | Crocodile Cap | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0111 | MGS3 PS2 | Cache-œil et blessures — après torture | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0112 | MGS3 PS2 | Uniforme de cérémonie final | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0113 | MGS Δ: Snake Eater | Naked | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0113 | MGS Δ: Snake Eater | Naked | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--naked ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0114 | MGS Δ: Snake Eater | Olive Drab | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
-| C-0115 | MGS Δ: Snake Eater | Tiger Stripe | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0116 | MGS Δ: Snake Eater | Leaf | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0117 | MGS Δ: Snake Eater | Tree Bark | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0118 | MGS Δ: Snake Eater | Choco Chip | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0119 | MGS Δ: Snake Eater | Splitter | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0120 | MGS Δ: Snake Eater | Raindrop | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0121 | MGS Δ: Snake Eater | Squares | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0122 | MGS Δ: Snake Eater | Water | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0123 | MGS Δ: Snake Eater | Black | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0124 | MGS Δ: Snake Eater | Snow | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0125 | MGS Δ: Snake Eater | Animals | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0126 | MGS Δ: Snake Eater | Hornet Stripe | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0127 | MGS Δ: Snake Eater | Spider | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0128 | MGS Δ: Snake Eater | Moss | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0129 | MGS Δ: Snake Eater | Fire | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0130 | MGS Δ: Snake Eater | Spirit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0131 | MGS Δ: Snake Eater | Cold War | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0132 | MGS Δ: Snake Eater | Snake | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0133 | MGS Δ: Snake Eater | GA-KO | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0134 | MGS Δ: Snake Eater | Fly | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0135 | MGS Δ: Snake Eater | Desert Tiger | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0136 | MGS Δ: Snake Eater | DPM | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0137 | MGS Δ: Snake Eater | Flecktarn | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0138 | MGS Δ: Snake Eater | Auscam | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0139 | MGS Δ: Snake Eater | Banana | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0140 | MGS Δ: Snake Eater | Grenade | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0141 | MGS Δ: Snake Eater | Mummy | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0142 | MGS Δ: Snake Eater | Santa Claus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0143 | MGS Δ: Snake Eater | St. Valentine | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0144 | MGS Δ: Snake Eater | Former East Germany | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0145 | MGS Δ: Snake Eater | Former West Germany | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0146 | MGS Δ: Snake Eater | Soviet Woodland | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0147 | MGS Δ: Snake Eater | Urban Tiger | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0148 | MGS Δ: Snake Eater | KLMK | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0149 | MGS Δ: Snake Eater | Rainbow | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0150 | MGS Δ: Snake Eater | Chameleon | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0151 | MGS Δ: Snake Eater | Barracuda | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0152 | MGS Δ: Snake Eater | Festival | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0153 | MGS Δ: Snake Eater | DODODO | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0154 | MGS Δ: Snake Eater | Rock | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0155 | MGS Δ: Snake Eater | Watersnake | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0156 | MGS Δ: Snake Eater | Night Desert | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0157 | MGS Δ: Snake Eater | Swamp | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0158 | MGS Δ: Snake Eater | Flower | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0159 | MGS Δ: Snake Eater | Anubis | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0115 | MGS Δ: Snake Eater | Tiger Stripe | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--tiger-stripe ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0116 | MGS Δ: Snake Eater | Leaf | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--leaf ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0117 | MGS Δ: Snake Eater | Tree Bark | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--tree-bark ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0118 | MGS Δ: Snake Eater | Choco Chip | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--choco-chip ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0119 | MGS Δ: Snake Eater | Splitter | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--splitter ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0120 | MGS Δ: Snake Eater | Raindrop | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--raindrop ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0121 | MGS Δ: Snake Eater | Squares | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--squares ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0122 | MGS Δ: Snake Eater | Water | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--water ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0123 | MGS Δ: Snake Eater | Black | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--black ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0124 | MGS Δ: Snake Eater | Snow | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--snow ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0125 | MGS Δ: Snake Eater | Animals | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--animals ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0126 | MGS Δ: Snake Eater | Hornet Stripe | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--hornet-stripe ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0127 | MGS Δ: Snake Eater | Spider | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--spider ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0128 | MGS Δ: Snake Eater | Moss | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--moss ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0129 | MGS Δ: Snake Eater | Fire | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--fire ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0130 | MGS Δ: Snake Eater | Spirit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--spirit ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0131 | MGS Δ: Snake Eater | Cold War | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--cold-war ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0132 | MGS Δ: Snake Eater | Snake | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--snake ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0133 | MGS Δ: Snake Eater | GA-KO | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--ga-ko ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0134 | MGS Δ: Snake Eater | Fly | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--fly ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0135 | MGS Δ: Snake Eater | Desert Tiger | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--desert-tiger ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0136 | MGS Δ: Snake Eater | DPM | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--dpm ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0137 | MGS Δ: Snake Eater | Flecktarn | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--flecktarn ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0138 | MGS Δ: Snake Eater | Auscam | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--auscam ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0139 | MGS Δ: Snake Eater | Banana | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--banana ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0140 | MGS Δ: Snake Eater | Grenade | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--grenade ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0141 | MGS Δ: Snake Eater | Mummy | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--mummy ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0142 | MGS Δ: Snake Eater | Santa Claus | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--santa-claus ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0143 | MGS Δ: Snake Eater | St. Valentine | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--st-valentine ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0144 | MGS Δ: Snake Eater | Former East Germany | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--former-east-germany ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0145 | MGS Δ: Snake Eater | Former West Germany | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--former-west-germany ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0146 | MGS Δ: Snake Eater | Soviet Woodland | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--soviet-woodland ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0147 | MGS Δ: Snake Eater | Urban Tiger | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--urban-tiger ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0148 | MGS Δ: Snake Eater | KLMK | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--klmk ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0149 | MGS Δ: Snake Eater | Rainbow | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--rainbow ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0150 | MGS Δ: Snake Eater | Chameleon | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--chameleon ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0151 | MGS Δ: Snake Eater | Barracuda | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--barracuda ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0152 | MGS Δ: Snake Eater | Festival | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--festival ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0153 | MGS Δ: Snake Eater | DODODO | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--dododo ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0154 | MGS Δ: Snake Eater | Rock | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--rock ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0155 | MGS Δ: Snake Eater | Watersnake | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--watersnake ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0156 | MGS Δ: Snake Eater | Night Desert | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--night-desert ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0157 | MGS Δ: Snake Eater | Swamp | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--swamp ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0158 | MGS Δ: Snake Eater | Flower | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--flower ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0159 | MGS Δ: Snake Eater | Anubis | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--anubis ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0160 | MGS Δ: Snake Eater | Scientist | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0161 | MGS Δ: Snake Eater | Officer | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0162 | MGS Δ: Snake Eater | Maintenance | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0163 | MGS Δ: Snake Eater | Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0163 | MGS Δ: Snake Eater | Sneaking Suit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--sneaking-suit ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0164 | MGS Δ: Snake Eater | Sneaking Suit (PW Ver.) | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0165 | MGS Δ: Snake Eater | Battle Dress (PW Ver.) | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0166 | MGS Δ: Snake Eater | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0167 | MGS Δ: Snake Eater | White Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0168 | MGS Δ: Snake Eater | Crocodile Suit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0169 | MGS Δ: Snake Eater | Naked Woodland | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0170 | MGS Δ: Snake Eater | Naked Ammunition Belt | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0171 | MGS Δ: Snake Eater | Gold | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0166 | MGS Δ: Snake Eater | Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--tuxedo ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0167 | MGS Δ: Snake Eater | White Tuxedo | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--white-tuxedo ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0168 | MGS Δ: Snake Eater | Crocodile Suit | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--crocodile-suit ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0169 | MGS Δ: Snake Eater | Naked Woodland | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--naked-woodland ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0170 | MGS Δ: Snake Eater | Naked Ammunition Belt | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--naked-ammunition-belt ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0171 | MGS Δ: Snake Eater | Gold | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--gold ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0172 | MGS Δ: Snake Eater | Glasses | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0173 | MGS Δ: Snake Eater | Sunglasses | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0174 | MGS Δ: Snake Eater | Kerotan Mask | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0175 | MGS Δ: Snake Eater | GA-KO Mask | non_repertorie_comme_option_distincte | Non réconcilié |
+| C-0173 | MGS Δ: Snake Eater | Sunglasses | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--sunglasses ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0174 | MGS Δ: Snake Eater | Kerotan Mask | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--kerotan-mask ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
+| C-0175 | MGS Δ: Snake Eater | GA-KO Mask | non_repertorie_comme_option_distincte | Candidat nominatif exact sur UID Delta : official--ga-ko-mask ; Repos seul, 1 images dans avant-531993f6 ; identité visuelle et runtime à valider |
 | C-0176 | MGS Δ: Snake Eater | Face Paint — catalogue propre à Delta | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0177 | Snake Eater 3D | Photo Camouflage | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0178 | Peace Walker | Jungle Fatigues — standard | non_repertorie_comme_option_distincte | Non réconcilié |
