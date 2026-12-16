@@ -31,6 +31,10 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 - [25 Matrice de réception](25_MATRICE_RECEPTION.md)
 - [26 Associations boss stages](26_ASSOCIATIONS_BOSS_STAGES.md)
 
+- [27 Peace Walker et Portable Ops : rigs](27_PW_MPO_RIGS.md)
+- [28 Cartes multijoueur](28_CARTES_MULTJOUEUR.md)
+- [29 Identités et groupes du roster](29_ROSTER_IDENTITES_GROUPES.md)
+
 ### Tableau de bord
 
 | Mesure | Valeur | Portée |
@@ -39,8 +43,8 @@ Les chapitres ci-dessous complètent la référence historique P41, sans certifi
 | Apparences | 3440 | Sillage |
 | Avec gestes | 1365 | Sillage |
 | Repos seul | 2075 | Sillage |
-| Références historiques annotées | 81/569 | dont 67 liens historiques |
-| Références non rapprochées | 488 | chapitre 07 |
+| Références historiques annotées | 85/569 | dont 67 liens historiques |
+| Références non rapprochées | 484 | chapitre 07 |
 | Stages natifs extraits | 127 | contrôle statique |
 | Machines extraites | 49 | cinq catalogues, non exhaustif |
 | Récits avec peintures | 96/354 | rapport Chroniques |
