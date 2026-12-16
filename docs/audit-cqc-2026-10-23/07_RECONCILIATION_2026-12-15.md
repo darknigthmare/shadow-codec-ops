@@ -15,38 +15,38 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | ID | Opus | Élément | Statut historique | Statut actuel |
 |---|---|---|---|---|
 | R-MG1-01 | MG MSX | Frère de Jennifer | absent_du_roster_actif | Non réconcilié |
-| R-MG1-02 | MG MSX | Faux Dr Madnar | absent_comme_identite_documentee | Non réconcilié |
+| R-MG1-02 | MG MSX | Faux Dr Madnar | absent_comme_identite_documentee | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-MG1-03 | MG MSX / NES | Gardes d’Outer Heaven et chiens de garde | couverture_generique_non_ventilee | Non réconcilié |
 | R-MG1-04 | MG NES — manuel localisé | Commander South / Vermon CaTaffy | dossier_documentaire_a_completer | Non réconcilié |
 | R-MG2-01 | MG2 | Enfants de Zanzibar | absent_comme_collectif_documente | Non réconcilié |
-| R-MG2-02 | MG2 | Four Horsemen — quatre membres | entree_collective_presente_completude_a_verifier | Non réconcilié |
-| R-MGS1-nbc | MGS1 | Genome NBC | variante_officielle_non_ventilee | Non réconcilié |
-| R-MGS1-light | MGS1 | Genome léger | variante_officielle_non_ventilee | Non réconcilié |
-| R-MGS1-arctic | MGS1 | Genome arctique | variante_officielle_non_ventilee | Non réconcilié |
-| R-MGS1-heavy | MGS1 | Genome lourd | variante_officielle_non_ventilee | Non réconcilié |
-| R-MGS1-VR | MGS1 Integral / VR Missions | Gray Fox — missions Ninja | profil_edition_non_isole | Non réconcilié |
-| R-TTS-campbell | The Twin Snakes | Campbell | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-naomi | The Twin Snakes | Naomi | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-mei-ling | The Twin Snakes | Mei Ling | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-nastasha | The Twin Snakes | Nastasha | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-miller-liquid-d-guis | The Twin Snakes | Miller / Liquid déguisé | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-donald-anderson-decoy | The Twin Snakes | Donald Anderson / Decoy | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-kenneth-baker | The Twin Snakes | Kenneth Baker | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
-| R-TTS-jim-houseman | The Twin Snakes | Jim Houseman | personnage_present_sans_UID_TTS_dedie | Non réconcilié |
+| R-MG2-02 | MG2 | Four Horsemen — quatre membres | entree_collective_presente_completude_a_verifier | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS1-nbc | MGS1 | Genome NBC | variante_officielle_non_ventilee | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS1-light | MGS1 | Genome léger | variante_officielle_non_ventilee | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS1-arctic | MGS1 | Genome arctique | variante_officielle_non_ventilee | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS1-heavy | MGS1 | Genome lourd | variante_officielle_non_ventilee | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS1-VR | MGS1 Integral / VR Missions | Gray Fox — missions Ninja | profil_edition_non_isole | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-campbell | The Twin Snakes | Campbell | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-naomi | The Twin Snakes | Naomi | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-mei-ling | The Twin Snakes | Mei Ling | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-nastasha | The Twin Snakes | Nastasha | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-miller-liquid-d-guis | The Twin Snakes | Miller / Liquid déguisé | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-donald-anderson-decoy | The Twin Snakes | Donald Anderson / Decoy | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-kenneth-baker | The Twin Snakes | Kenneth Baker | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TTS-jim-houseman | The Twin Snakes | Jim Houseman | personnage_present_sans_UID_TTS_dedie | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-MGS2-01 | MGS2 / MPO+ | Hi-Tech Soldier | absent_du_roster_actif | Non réconcilié |
 | R-MGS2-02 | MGS2 | Marines du Tanker | absent_comme_archetype_dedie | Non réconcilié |
 | R-MGS2-03 | MGS2 | Otages du Shell 1 | absent_comme_collectif_documente | Non réconcilié |
-| R-MGS2-04 | MGS2 | Rose réelle / interface IA | distinction_identitaire_a_formaliser | Non réconcilié |
-| R-MGS2-05 | MGS2 Substance | Meryl — Snake Tales | absence_de_profil_snake_tales | Non réconcilié |
+| R-MGS2-04 | MGS2 | Rose réelle / interface IA | distinction_identitaire_a_formaliser | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGS2-05 | MGS2 Substance | Meryl — Snake Tales | absence_de_profil_snake_tales | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-MGS3-kgb | MGS3 / Delta | Gardes du KGB | couverture_non_ventilee | Non réconcilié |
 | R-MGS3-gru | MGS3 / Delta | GRU standard | couverture_non_ventilee | Non réconcilié |
 | R-MGS3-scientist | MGS3 / Delta | Scientifiques de Groznyj Grad | couverture_non_ventilee | Non réconcilié |
 | R-MGS3-president | MGS3 / Delta | Président des États-Unis — cérémonie | absent_du_roster_actif | Non réconcilié |
 | R-MGS3-cia | MGS3 / Delta | Directeur de la CIA | absent_du_roster_actif | Non réconcilié |
 | R-MGS3-khrushchev | MGS3 / Delta | Nikita Khrouchtchev — interlocuteur | absent_du_roster_actif | Non réconcilié |
-| R-MGS3-GUY | MGS3 PS2 | Guy Savage — version PS2 | version_PS2_non_isolee | Non réconcilié |
+| R-MGS3-GUY | MGS3 PS2 | Guy Savage — version PS2 | version_PS2_non_isolee | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-MGS3-MONKEY | MGS3 / Delta — Snake vs Monkey | Pipo Monkeys | absent_du_roster_actif | Non réconcilié |
-| R-3DS-01 | Snake Eater 3D | Naked Snake — présentation 3DS | edition_non_isolee | Non réconcilié |
+| R-3DS-01 | Snake Eater 3D | Naked Snake — présentation 3DS | edition_non_isolee | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-DELTA-FOX | Delta — FOX HUNT | Opérateurs / avatars FOX HUNT | mode_non_reference_par_UID_dedie | Non réconcilié |
 | R-MPO-soviet | Portable Ops / Plus | Soldats soviétiques — hommes/femmes | couverture_non_ventilee | Non réconcilié |
 | R-MPO-ocelot | Portable Ops / Plus | Ocelot Unit — hommes/femmes | couverture_non_ventilee | Non réconcilié |
@@ -63,8 +63,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | R-GZ-jcs | Ground Zeroes | Agent du JCS | absent_comme_entree_dediee | Non réconcilié |
 | R-GZ-dod | Ground Zeroes | Agent du Department of Defense | absent_comme_entree_dediee | Non réconcilié |
 | R-GZ-prisoner | Ground Zeroes | Prisonniers des missions annexes | absent_comme_entree_dediee | Non réconcilié |
-| R-GZ-SNATCH | Ground Zeroes — Jamais Vu | Body Snatchers / Raiden bonus | contexte_bonus_non_isole | Non réconcilié |
-| R-TPP-PEQ | The Phantom Pain | Pequod | absent_du_roster_actif | Non réconcilié |
+| R-GZ-SNATCH | Ground Zeroes — Jamais Vu | Body Snatchers / Raiden bonus | contexte_bonus_non_isole | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-TPP-PEQ | The Phantom Pain | Pequod | absent_du_roster_actif | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-TPP-QUE | The Phantom Pain | Queequeg | absent_du_roster_actif | Non réconcilié |
 | R-TPP-doctor | The Phantom Pain | Médecin de l’hôpital | couverture_non_ventilee | Non réconcilié |
 | R-TPP-nurse | The Phantom Pain | Infirmière de l’hôpital | couverture_non_ventilee | Non réconcilié |
@@ -92,47 +92,47 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | R-GB-weah | Ghost Babel | William Weah | pas_de_dossier_individualise_retrouve | Non réconcilié |
 | R-GB-brother | Ghost Babel | Frère de Weasel | pas_de_dossier_individualise_retrouve | Non réconcilié |
 | R-ACID-HAROLD | AC!D | Harold Burton | pas_de_dossier_individualise_retrouve | Non réconcilié |
-| R-ACID-DECOY | AC!D | Faux Flemming | apparence_du_leurre_non_isolee | Non réconcilié |
-| R-ACID-GUARDS | AC!D / AC!D 2 | Soldats de Genetics / mercenaires de Leone / personnels SaintLogic | couverture_partielle | Non réconcilié |
+| R-ACID-DECOY | AC!D | Faux Flemming | apparence_du_leurre_non_isolee | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-ACID-GUARDS | AC!D / AC!D 2 | Soldats de Genetics / mercenaires de Leone / personnels SaintLogic | couverture_partielle | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-SURVIVE-harley-warren | Survive | Harley Warren | pas_de_dossier_individualise_retrouve | Non réconcilié |
 | R-SURVIVE-joel-marton | Survive | Joel Marton | pas_de_dossier_individualise_retrouve | Non réconcilié |
-| R-SURVIVE-AVATAR | Survive | Captain — avatar féminin/masculin et apparences personnalisées | avatar_generique_present_variantes_non_ventilees | Non réconcilié |
-| R-MGO1 | MGO1 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | Non réconcilié |
-| R-MGO2 | MGO2 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | Non réconcilié |
-| R-MGO3 | MGO3 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | Non réconcilié |
+| R-SURVIVE-AVATAR | Survive | Captain — avatar féminin/masculin et apparences personnalisées | avatar_generique_present_variantes_non_ventilees | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGO1 | MGO1 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGO2 | MGO2 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | UID lié P41 présent — ne prouve pas une incarnation distincte |
+| R-MGO3 | MGO3 | Avatars, classes et personnages uniques | operateur_unique_present_catalogue_modulaire_manquant | UID lié P41 présent — ne prouve pas une incarnation distincte |
 | R-SIDE-CATALOG | Mobile / Touch / Arcade / Social Ops / AC!D Mobile | Ennemis et variantes de ces versions | un_operateur_ou_heros_ne_prouve_pas_lexhaustivite | Non réconcilié |
 
 ### 02_costumes_cibles.csv — 315 lignes
 
 | ID | Opus | Élément | Statut historique | Statut actuel |
 |---|---|---|---|---|
-| C-0001 | Revengeance | White Armor | present_indexe | Non réconcilié |
-| C-0002 | Revengeance | Inferno Armor | present_indexe | Non réconcilié |
-| C-0003 | Revengeance | Commando Armor | present_indexe | Non réconcilié |
-| C-0004 | Revengeance | Cyborg Ninja | present_indexe | Non réconcilié |
-| C-0005 | MGS3 PS2 | Watersnake | present_indexe | Non réconcilié |
-| C-0006 | MGS3 PS2 | Urban Tiger | present_indexe | Non réconcilié |
-| C-0007 | MGS3 PS2 | KLMK | present_indexe | Non réconcilié |
-| C-0008 | MGS3 PS2 | Former East Germany | present_indexe | Non réconcilié |
-| C-0009 | MGS3 PS2 | Former West Germany | present_indexe | Non réconcilié |
-| C-0010 | MGS3 PS2 | Night Desert | present_indexe | Non réconcilié |
-| C-0011 | MGS3 PS2 | Chameleon | present_indexe | Non réconcilié |
-| C-0012 | MGS3 PS2 | Grenade | present_indexe | Non réconcilié |
-| C-0013 | MGS3 PS2 | Fleur | present_indexe | Non réconcilié |
-| C-0014 | MGS3 PS2 | Santa Claus | present_indexe | Non réconcilié |
-| C-0015 | MGS3 PS2 | Roche | present_indexe | Non réconcilié |
-| C-0016 | MGS3 PS2 | Momie | present_indexe | Non réconcilié |
-| C-0017 | MGS3 PS2 | Festival | present_indexe | Non réconcilié |
-| C-0018 | MGS3 PS2 | Swamp | present_indexe | Non réconcilié |
-| C-0019 | MGS3 PS2 | Anubis | present_indexe | Non réconcilié |
-| C-0020 | MGS3 PS2 | Rainbow | present_indexe | Non réconcilié |
-| C-0021 | MGS3 PS2 | Animals | present_indexe | Non réconcilié |
-| C-0022 | MGS3 PS2 | St. Valentine | present_indexe | Non réconcilié |
-| C-0023 | MGS3 PS2 | DODODO | present_indexe | Non réconcilié |
-| C-0024 | MGS3 PS2 | Banana | present_indexe | Non réconcilié |
-| C-0025 | MGS3 PS2 | Fly | present_indexe | Non réconcilié |
-| C-0026 | MGS3 PS2 | DPM | present_indexe | Non réconcilié |
-| C-0027 | MGS1 | Sneaking Suit PS1 | present_comme_original_declare | Non réconcilié |
+| C-0001 | Revengeance | White Armor | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0002 | Revengeance | Inferno Armor | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0003 | Revengeance | Commando Armor | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0004 | Revengeance | Cyborg Ninja | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0005 | MGS3 PS2 | Watersnake | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0006 | MGS3 PS2 | Urban Tiger | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0007 | MGS3 PS2 | KLMK | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0008 | MGS3 PS2 | Former East Germany | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0009 | MGS3 PS2 | Former West Germany | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0010 | MGS3 PS2 | Night Desert | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0011 | MGS3 PS2 | Chameleon | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0012 | MGS3 PS2 | Grenade | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0013 | MGS3 PS2 | Fleur | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0014 | MGS3 PS2 | Santa Claus | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0015 | MGS3 PS2 | Roche | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0016 | MGS3 PS2 | Momie | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0017 | MGS3 PS2 | Festival | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0018 | MGS3 PS2 | Swamp | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0019 | MGS3 PS2 | Anubis | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0020 | MGS3 PS2 | Rainbow | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0021 | MGS3 PS2 | Animals | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0022 | MGS3 PS2 | St. Valentine | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0023 | MGS3 PS2 | DODODO | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0024 | MGS3 PS2 | Banana | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0025 | MGS3 PS2 | Fly | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0026 | MGS3 PS2 | DPM | present_indexe | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0027 | MGS1 | Sneaking Suit PS1 | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0028 | MGS1 | Tuxedo PS1 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0029 | MGS1 Integral | Sneaking Suit — Very Easy / équipement MP5 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0030 | MGS1 | Déguisement Genome | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -144,9 +144,9 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0036 | The Twin Snakes | Tuxedo GameCube | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0037 | The Twin Snakes | Uniforme Genome / tenue bonus | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0038 | The Twin Snakes | Torse nu — final TTS | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0039 | MGS2 | Sneaking Suit Tanker/Plant | present_comme_original_declare | Non réconcilié |
+| C-0039 | MGS2 | Sneaking Suit Tanker/Plant | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0040 | MGS2 | Tenue de plongeur / imperméable du Tanker | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0041 | MGS2 | Sneaking Suit / équipement HF | present_comme_original_declare | Non réconcilié |
+| C-0041 | MGS2 | Sneaking Suit / équipement HF | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0042 | MGS2 | Uniforme ennemi Shell 1 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0043 | MGS2 | État captif Arsenal Gear | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0044 | MGS2 Substance VR | Raiden X | non_repertorie_comme_option_distincte | Adaptation présente au repos — gestes manquants, registre Sillage |
@@ -160,13 +160,13 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0052 | MGS1 | Palette alternative rouge / grise | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0053 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0054 | MGS2 Substance | Lunettes de soleil — bonus | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0055 | MGS2 | Pliskin · MGS2 | present_option_chargee | Non réconcilié |
-| C-0056 | MGS2 | Philanthropy · MGS2 | present_option_chargee | Non réconcilié |
-| C-0057 | MGS3 PS2 | Tatyana · uniforme soviétique | present_option_chargee | Non réconcilié |
-| C-0058 | MGS3 PS2 | EVA · tenue de motarde PS2 | present_option_chargee | Non réconcilié |
+| C-0055 | MGS2 | Pliskin · MGS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0056 | MGS2 | Philanthropy · MGS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0057 | MGS3 PS2 | Tatyana · uniforme soviétique | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
+| C-0058 | MGS3 PS2 | EVA · tenue de motarde PS2 | present_option_chargee | Correspondance UID + costume ID P41 — présence historique, actualité à vérifier |
 | C-0059 | MGS3 PS2 | Naked | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0060 | MGS3 PS2 | Olive Drab | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0061 | MGS3 PS2 | Tiger Stripe | present_comme_original_declare | Non réconcilié |
+| C-0061 | MGS3 PS2 | Tiger Stripe | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0062 | MGS3 PS2 | Leaf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0063 | MGS3 PS2 | Tree Bark | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0064 | MGS3 PS2 | Choco Chip | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -219,7 +219,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0111 | MGS3 PS2 | Cache-œil et blessures — après torture | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0112 | MGS3 PS2 | Uniforme de cérémonie final | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0113 | MGS Δ: Snake Eater | Naked | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0114 | MGS Δ: Snake Eater | Olive Drab | present_comme_original_declare | Non réconcilié |
+| C-0114 | MGS Δ: Snake Eater | Olive Drab | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0115 | MGS Δ: Snake Eater | Tiger Stripe | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0116 | MGS Δ: Snake Eater | Leaf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0117 | MGS Δ: Snake Eater | Tree Bark | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -300,7 +300,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0192 | Peace Walker | Snake — standard | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0193 | Peace Walker | Snake — Naked | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0194 | Peace Walker | Sneaking Suit | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0195 | Peace Walker | Battle Dress | present_comme_original_declare | Non réconcilié |
+| C-0195 | Peace Walker | Battle Dress | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0196 | Peace Walker | Battle Dress avec casque / rang évolué | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0197 | Peace Walker | Tuxedo | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0198 | Peace Walker | T-shirt | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -329,7 +329,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0221 | The Phantom Pain | Olive Drab — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0222 | The Phantom Pain | Splitter — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0223 | The Phantom Pain | Square — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0224 | The Phantom Pain | Tiger Stripe — fatigues standard / Naked / scarf | present_comme_original_declare_variantes_non_ventilees | Non réconcilié |
+| C-0224 | The Phantom Pain | Tiger Stripe — fatigues standard / Naked / scarf | present_comme_original_declare_variantes_non_ventilees | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0225 | The Phantom Pain | Golden Tiger — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0226 | The Phantom Pain | Desert Fox — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0227 | The Phantom Pain | Woodland — fatigues standard / Naked / scarf | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -369,7 +369,7 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0261 | The Phantom Pain | Parade Tack | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0262 | The Phantom Pain | Équipement et couleurs D-Walker | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0263 | The Phantom Pain | Swimsuits, Goblin, Megalodon et vêtements FOB | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0264 | MGS4 | OctoCamo gris de base | present_comme_original_declare | Non réconcilié |
+| C-0264 | MGS4 | OctoCamo gris de base | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0265 | MGS4 | Olive Drab | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0266 | MGS4 | Woodland | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0267 | MGS4 | MARPAT Urban | non_repertorie_comme_option_distincte | Non réconcilié |
@@ -400,8 +400,8 @@ Sources : [Sillage](../cqc-reprise/2026-12-14/sillage/README.md), [registre](../
 | C-0292 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0293 | MGS4 | Tenue de mariage | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0294 | MGS4 | Tenues et états du duel final | non_repertorie_comme_option_distincte | Non réconcilié |
-| C-0295 | Revengeance | Custom Cyborg Body noir | present_comme_original_declare | Non réconcilié |
-| C-0296 | Revengeance | Standard Body — R-00 | present_comme_original_declare | Non réconcilié |
+| C-0295 | Revengeance | Custom Cyborg Body noir | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
+| C-0296 | Revengeance | Standard Body — R-00 | present_comme_original_declare | UID P41 présent ; apparence originale déclarée, actualité à vérifier |
 | C-0297 | Revengeance | Standard Body — costume déverrouillé hors R-00 | non_repertorie_comme_option_distincte | Non réconcilié |
 | C-0298 | Revengeance | Custom Body Desperado | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
 | C-0299 | Revengeance | Custom Body Red | non_repertorie_comme_option_distincte | Présent — six poses par sens, rapport Rising |
@@ -612,3 +612,7 @@ Pour chaque entrée : UID actuel, source officielle, chemin asset, état de char
 ## Réconciliation ciblée — 16 décembre
 
 Preuves : rapports Rising et Sillage liés ci-dessus ; registre `public/cqc/src/cqc-pass26-stage-registry.js`. Les correspondances partielles ne ferment pas les lots historiques. 10 lignes annotées ; les autres restent non réconciliées.
+
+## Rapprochement exact P41
+
+67 lignes supplémentaires annotées par jointure UID + costume ID ou UID lié. Ces correspondances historiques ne sont pas une preuve de livraison actuelle.
