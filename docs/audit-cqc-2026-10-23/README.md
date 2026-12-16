@@ -4,6 +4,40 @@
 
 **Version de référence :** [`ba4e30a09e9e95727b75a665e7b6ab07d9941aea`](https://github.com/darknigthmare/shadow-codec-ops/commit/ba4e30a09e9e95727b75a665e7b6ab07d9941aea), branche `codex/cqc-p40-batch30-recovery`, dernière tête P41 vérifiée dans la [PR source #3](https://github.com/darknigthmare/shadow-codec-ops/pull/3). La branche `main` ne représente pas cette version. La PR d’audit est donc basée sur cette branche P41 ; son diff ne contient que ce dossier documentaire. L’état de déploiement public n’est pas utilisé comme preuve.
 
+## Compléments de décembre 2026 — PR 36
+
+Les chapitres ci-dessous complètent la référence historique P41, sans certification visuelle nouvelle.
+
+- [07 RECONCILIATION 2026-12-15](07_RECONCILIATION_2026-12-15.md)
+- [08 INVENTAIRE TITRES V053](08_INVENTAIRE_TITRES_V053.md)
+- [09 PROJECTILES ACCESSOIRES VFX](09_PROJECTILES_ACCESSOIRES_VFX.md)
+- [10 VEILBREAK INVENTAIRE](10_VEILBREAK_INVENTAIRE.md)
+- [11 INVENTAIRE POSITIF P41](11_INVENTAIRE_POSITIF_P41.md)
+- [12 MACHINES REGISTRE NATIF](12_MACHINES_REGISTRE_NATIF.md)
+- [13 VFX COMPAGNONS](13_VFX_COMPAGNONS.md)
+- [14 BOSS PHASES DESTRUCTION](14_BOSS_PHASES_DESTRUCTION.md)
+- [15 TECHNIQUES CHRONIQUES](15_TECHNIQUES_CHRONIQUES.md)
+- [16 AUDIO ROUTES MANIFESTE](16_AUDIO_ROUTES_MANIFESTE.md)
+- [17 ETATS ANIMATIONS FINISHERS](17_ETATS_ANIMATIONS_FINISHERS.md)
+
+### Tableau de bord
+
+| Mesure | Valeur | Portée |
+|---|---:|---|
+| Profils | 382 | Sillage, Parallaxe inclus |
+| Apparences | 3440 | Sillage |
+| Avec gestes | 1365 | Sillage |
+| Repos seul | 2075 | Sillage |
+| Références historiques annotées | 77/569 | dont 67 liens historiques |
+| Références non rapprochées | 492 | chapitre 07 |
+| Stages natifs extraits | 127 | contrôle statique |
+| Machines extraites | 49 | cinq catalogues, non exhaustif |
+| Récits avec peintures | 96/354 | rapport Chroniques |
+| Compositions candidates | 1548 | objectif conditionnel |
+| Fichiers runtime | 5413 | manifeste, aucun fichier audio usuel |
+
+Les annexes se recoupent : ne pas additionner leurs lignes comme des assets uniques. Le classeur P41 n'a pas été actualisé par ces annexes.
+
 ## Lire l’audit
 
 | Besoin | Document ou fichier |
