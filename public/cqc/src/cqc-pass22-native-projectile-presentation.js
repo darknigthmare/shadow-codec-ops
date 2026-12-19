@@ -1,5 +1,6 @@
 /* Preserve the approved active body pose when a RAF batch skips its one simulation tick.
- * Only four byte-owned reviewed native costumes participate. The real attack object
+ * Four reviewed native costumes and separately validated Élan signatures use their own gates.
+ * The real attack object
  * and actor identity keep both slots separate; hit/KO/getup suppress any deferred pose.
  * CQC simulation, birth coordinates, source PNGs and action/phase maps stay intact.
  */
@@ -28,8 +29,32 @@
    &&frames.length>0&&frames.every(frame=>spec.assets[frame.file]?.sha256===frame.sha256);
   return valid?entry:null;
  }
+ // A one-tick signature may go straight from anticipation to recovery
+ // between two paints. Mark only the real attack instance, never the slot.
+ const shownSignatures=new WeakSet();
+ function drawSignature(context,actor,fighter,x,y,face,scale,pose){
+  const attack=actor?.attack,move=attack?.def;
+  if(move?.active!==1||!fighter?.costume||actor.f?.uid!==fighter.uid||actor.f.costume!==fighter.costume||
+     shownSignatures.has(attack))return false;
+  if(pose.ko||pose.hit||pose.getup){
+   shownSignatures.add(attack);
+   return false;
+  }
+  if(!attack.activated||!pose.animationActive||pose.moveSlot!==attack.name||pose.moveKind!==move.kind||
+     pose.moveTag!==move.tag||!Number.isFinite(attack.t)||!Number.isFinite(move.startup)||attack.t<move.startup||
+     (pose.attackPhase!=='active'&&pose.attackPhase!=='recovery'))return false;
+  const sprites=root.CQC_COMBAT_SPRITES;
+  const entry=sprites?.getPlayableEntry?.(fighter.uid,fighter);
+  if(!entry?.versusBeats?.[attack.name])return false;
+  const frame=pose.attackPhase==='active'?pose:{...pose,attack:true,attackPhase:'active',phaseProgress:0,
+   attackTime:move.startup/60,actionTime:move.startup/60};
+  if(!sprites.draw(context,fighter,x,y,face,scale,frame))return false;
+  shownSignatures.add(attack);
+  return true;
+ }
  function drawNative(context,actor,fighter,x,y,face,scale,pose){
   if(root.CQC_PASS40_VS_DELAYED_BURSTS?.drawNative?.(context,actor,fighter,x,y,face,scale,pose))return true;
+  if(drawSignature(context,actor,fighter,x,y,face,scale,pose))return true;
   const entry=reviewedEntry(actor,fighter),S=root.CQC_COMBAT_SPRITES;
   if(!entry)return false;
   const attack=actor.attack,move=attack?.def;

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { AttentionMarker } from '../core/attentionMarker';
 import type { EraId } from '../../types/codec.types';
 import type { SideOpsVisualPackId } from '../../types/missionBuilder.types';
 import { getStorageKey } from '../../systems/saveEngine';
@@ -85,7 +86,7 @@ interface GuardUnit {
   role: GuardRole;
   brain: SideOpsEnemyState;
   decision: SideOpsEnemyDecision | null;
-  indicator: Phaser.GameObjects.Text;
+  indicator: AttentionMarker;
 }
 
 interface BossUnit {
@@ -566,7 +567,15 @@ export class SideOpsScene extends Phaser.Scene {
       }
       this.emitHudUpdate();
     });
+    // Read final sprite coordinates once Arcade Physics has settled this frame.
+    const updateMarkers = () => {
+      for (const guard of this.guards) {
+        guard.indicator.show(guard.disabled ? '' : guard.decision?.indicator ?? '', guard.sprite, this.inputController.profile.reducedMotion);
+      }
+    };
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, updateMarkers);
     const removeExternalListeners = () => {
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, updateMarkers);
       this.offCodecResume?.();
       this.offMissionRestart?.();
       this.offDirectorDirective?.();
@@ -976,10 +985,7 @@ export class SideOpsScene extends Phaser.Scene {
       role: config.role,
       brain: createSideOpsEnemyState(config.role, -1),
       decision: null,
-      indicator: this.add.text(sprite.x, sprite.y - 42, '', {
-        fontFamily: 'monospace', fontSize: '18px', color: '#ffdf85',
-        backgroundColor: '#041007', padding: { x: 4, y: 2 }
-      }).setOrigin(0.5).setDepth(26).setVisible(false)
+      indicator: new AttentionMarker(this)
     };
 
     this.physics.add.overlap(this.player, sprite, () => {
@@ -1245,10 +1251,6 @@ export class SideOpsScene extends Phaser.Scene {
       guard.direction = decision.direction;
       guard.sprite.setVelocityX(decision.velocityX);
       guard.sprite.setFlipX(guard.direction < 0);
-      guard.indicator.setPosition(guard.sprite.x, body.top - 16)
-        .setText(decision.indicator)
-        .setColor(decision.indicator === '!' ? '#ff6b6b' : '#ffdf85')
-        .setVisible(!guard.disabled && decision.indicator.length > 0);
       if (!guard.disabled) this.playMg1ActorLoop(guard.sprite, decision.animation === 'move' ? 'move' : 'idle');
     });
   }
@@ -1862,7 +1864,7 @@ export class SideOpsScene extends Phaser.Scene {
 
     const behindGuard = target.direction < 0 ? this.player.x > target.sprite.x : this.player.x < target.sprite.x;
     target.disabled = true;
-    target.indicator.setVisible(false);
+    target.indicator.hide();
     this.playMg1ActorAction(this.player, 'melee');
     target.sprite.setVelocity(0, 0);
     target.sprite.setTint(0x456b49);
@@ -1887,7 +1889,7 @@ export class SideOpsScene extends Phaser.Scene {
     }
 
     guard.disabled = true;
-    guard.indicator.setVisible(false);
+    guard.indicator.hide();
     this.kills += 1;
     guard.sprite.setTint(0xff6b6b);
     guard.sprite.setVelocity(0, 0);

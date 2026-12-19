@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const runtime = new URL('../public/cqc/', import.meta.url);
+const xof = 'archive__xof_hospital_1984';
 const raptor = 'pass19__raptor_mgr';
 const r00 = 'pass40__raiden_r00';
 const read = file => readFile(new URL(file, runtime), 'utf8');
@@ -64,7 +65,8 @@ const plain = value => JSON.parse(JSON.stringify(value));
 test('real late roster builders recalculate all finisher tones and families, including R-00', async () => {
   const {root, catalog, fighters} = await createFinisherRuntime();
   assert.equal(root.CQC_PASS40_R00_NATIVE.admitted(), true);
-  assert.equal(fighters.length, 380);
+  assert.equal(fighters.length, 381);
+  assert.ok(fighters.some(f => f.uid === xof));
   const originals = new Map(Object.entries(catalog.profiles));
   root.CQC_PASS19_ROSTER_NATIVE.finishers(catalog, fighters);
   assert.equal(catalog.fighterCount, 380);
@@ -73,6 +75,12 @@ test('real late roster builders recalculate all finisher tones and families, inc
   assert.equal(Object.values(catalog.familyCounts).reduce((sum, count) => sum + count, 0), 380);
   for (const [uid, original] of originals) assert.equal(catalog.profiles[uid], original);
   assert.ok(catalog.profiles[r00]);
+  // The native builder handles 380 entries. The archive contributes its own quartet.
+  root.CQC_XOF_1984.finishers(catalog, fighters);
+  assert.equal(catalog.fighterCount, 381);
+  assert.equal(catalog.finisherCount, 1524);
+  const ids = plain(catalog.profiles[xof].finishers).map(f => f.id);
+  assert.deepEqual(ids, [1,2,3,4].map(i => xof + '::finisher' + i));
 });
 
 test('recount remains idempotent and follows actual profile tones after a later correction', async () => {
@@ -110,8 +118,8 @@ test('Chronicles admits the real reviewed Raptor only with its native source, as
   const originalStory = JSON.stringify(root.CQC55_DATA.stories.core__solid);
   root.CQC_MODE_ROSTER_LINKS.chronicles(root.CQC55_DATA);
   const story = root.CQC55_DATA.stories[raptor];
-  assert.equal(root.CQC55_DATA.fighters.length, 380);
-  assert.equal(Object.keys(root.CQC55_DATA.stories).length, 380);
+  assert.equal(root.CQC55_DATA.fighters.length, 381);
+  assert.equal(Object.keys(root.CQC55_DATA.stories).length, 381);
   assert.equal(story.evidence, 'adaptation');
   assert.equal(story.edition, 'simulation');
   assert.equal(story.intro.length, 1);
@@ -167,14 +175,21 @@ test('the actual Chronicles HTML registers both late native bodies before its si
   }
   assert.equal(linked, true);
   assert.deepEqual(calls, [{raptor:true, r00:true}]);
-  for (const uid of [raptor, r00]) {
+  const story = root.CQC55_DATA.stories[xof];
+  assert.equal(story.game, 'tpp');
+  assert.equal(new Set(story.route.map(m => m.opponent)).size, 8);
+  for (const m of story.route) {
+    assert.equal(root.CQC55_DATA.stories[m.opponent].game, 'tpp');
+    assert.ok(root.CQC55_DATA.stages.some(stage => stage.id === m.stage));
+  }
+  for (const uid of [raptor, r00, xof]) {
     assert.equal(root.CQC_COMBAT_SPRITES.getEntry(uid).uid, uid);
     assert.ok(root.CQC55_DATA.fighters.some(fighter => fighter.uid === uid));
     assert.equal(root.CQC55_DATA.stories[uid].edition, 'simulation');
     assert.equal(root.CQC55_DATA.stories[uid].route.length, 8);
   }
-  assert.equal(root.CQC55_DATA.fighters.length, 380);
-  assert.equal(Object.keys(root.CQC55_DATA.stories).length, 380);
+  assert.equal(root.CQC55_DATA.fighters.length, 381);
+  assert.equal(Object.keys(root.CQC55_DATA.stories).length, 381);
 });
 
 test('the complete native catalog accepts its two new rigs and retains a bounded machine count', async () => {

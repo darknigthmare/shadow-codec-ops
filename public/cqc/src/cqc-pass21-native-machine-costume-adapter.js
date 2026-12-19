@@ -1,4 +1,4 @@
-/* Private PASS21 proposal. Native pieces reuse the source rig and its existing state. */
+/* P21 native pieces reuse the reviewed live rig and its existing state. */
 (function (root, factory) {
   'use strict';
   const api = factory();
@@ -7,7 +7,7 @@
 })(typeof globalThis === 'undefined' ? this : globalThis, function () {
   'use strict';
   const SCHEMA = 'cqc.native-machine-costume/1';
-  const CONTRACT_SHA = '24085b924bcf0b42b6c77897d81161a7f6540c52afbfa91e7c26d14677d73548';
+  const CONTRACT_SHA = '79bbadf95db61b69a8d9f0a7337e37b49dbe85e70d46dbcc89eba925e15975e0';
   const copy = value => JSON.parse(JSON.stringify(value));
   const fail = message => { throw new Error('Native machine costume: ' + message); };
   const stable = value => JSON.stringify(value, (_, item) => item && typeof item === 'object' && !Array.isArray(item)
@@ -48,6 +48,7 @@
     const contractBytes = deps.sourceContractBytes;
     if (!contractBytes || await hasher(contractBytes) !== CONTRACT_SHA) fail('source contract SHA256 differs');
     const contract = JSON.parse(new TextDecoder().decode(contractBytes));
+    if (contract.schema !== 'cqc.pass21.native-machine-costume-source-contract/2') fail('source contract revision differs');
     const rows = new Map(contract.rows.map(row => [row.uid, row]));
     const originals = parts.normalizeCatalog(sourceCatalog);
     const sourceRegistry = parts.create(sourceCatalog, deps.rendererOptions || {});
@@ -102,6 +103,7 @@
         if (!actual || stable(normalizedSnapshot(actual)) !== stable(normalizedSnapshot(pinned))) fail('live source rig differs from reviewed contract');
         if (await hasher(new TextEncoder().encode(stable(raw))) !== camera.sourceRigDefinitionSHA256) fail('source definition fingerprint differs');
         const sourceState = sourceData.states?.[raw.id] || {};
+        if (stable(sourceState) !== stable(originalCamera.state)) fail('live source state differs from reviewed contract');
         const height = sourceState.displayHeight > 0 ? sourceState.displayHeight : sourceState.kind === 'heavy_biped' ? 420 : sourceState.kind === 'small_biped' ? 155 : sourceState.kind === 'radial' ? 133 : sourceState.kind === 'pod' ? 222 : sourceState.kind === 'authored_vr' ? 250 : 288;
         if (height !== row.originalDisplayHeight || native.displayHeight !== row.originalDisplayHeight) fail('source physical height changed');
         if (!Array.isArray(camera.bindings) || camera.bindings.length !== raw.parts.length || new Set(camera.bindings.map(binding => binding.partID)).size !== raw.parts.length) fail('native part coverage is incomplete');
@@ -109,12 +111,34 @@
         const machine = copy(raw);
         if (!Array.isArray(camera.sources) || !camera.sources.length || camera.sources.some(source => originalSourceFiles.has(source.file) || originalSourceHashes.has(source.sha256))) fail('old source texture cannot masquerade as newly drawn costume art');
         machine.sources = copy(camera.sources);
+        // P30 added a gripper, cable and service appearance to Mk.II. Only the
+        // contract can opt them into the original atlas. Costume bindings may
+        // never sample it, even when both sets of sources are loaded together.
+        const {retainedParts, retainedVariants} = originalCamera;
+        const costumeSources = new Set(camera.sources.map(source => source.id));
+        if (retainedParts.length || retainedVariants.length) machine.sources.push(...copy(raw.sources));
+        function costumeTexture(original, binding, id) {
+          if (binding?.retainSource || !costumeSources.has(binding?.source)) fail('invalid costume source ' + id);
+          return bindTexture(original, binding, id);
+        }
         machine.parts = raw.parts.map(part => {
           const binding = bindings.get(part.id);
-          const rebound = bindTexture(part, binding, part.id);
+          if (retainedParts.includes(part.id)) {
+            if (stable(binding) !== stable({partID: part.id, retainSource: true})) fail('source attachment changed ' + part.id);
+            return copy(part);
+          }
+          const rebound = costumeTexture(part, binding, part.id);
           if ((part.variants || []).length !== (binding.variants || []).length) fail('native variant coverage differs ' + part.id);
-          if (part.variants?.length) rebound.variants = part.variants.map((variant, index) => bindTexture(variant,
-            {...binding.variants[index], partID: part.id + ':variant:' + index}, part.id + ':variant:' + index));
+          if (part.variants?.length) rebound.variants = part.variants.map((variant, index) => {
+            const appearance = binding.variants[index];
+            if (retainedVariants.some(row => row.partID === part.id && row.when === variant.when)) {
+              if (stable(appearance) !== stable({when: variant.when, retainSource: true})) fail('source variant changed ' + part.id);
+              // An implicit variant source referred to the pre-costume parent.
+              return {...copy(variant), source: variant.source || part.source};
+            }
+            const id = part.id + ':variant:' + index;
+            return costumeTexture(variant, {...appearance, partID: id}, id);
+          });
           return rebound;
         });
         if (stable(skeleton(machine)) !== stable(skeleton(raw))) fail('native textures changed source articulation or destruction');
@@ -123,7 +147,7 @@
         const registry = parts.create({schema: parts.schema, machines: [machine]}, deps.rendererOptions || {});
         const skeletonSHA256 = await hasher(new TextEncoder().encode(stable(skeleton(actual))));
         entry.cameras.set(camera.face, {sourceRigID: machine.id, registry, definition: normalized, skeletonSHA256});
-        sourceHashes.push(stable(machine.sources.map(source => source.sha256).sort()));
+        sourceHashes.push(stable(camera.sources.map(source => source.sha256).sort()));
       }
       if (sourceHashes[0] === sourceHashes[1]) fail('reverse view is not independently drawn');
       return entry;
@@ -156,10 +180,10 @@
       try { return callback(entry); } finally { scope = previous; }
     }
     function presentationPose(pose) {
-      if (pose.action) return pose;
-      if (pose.attack === true || pose.attacking === true) return {...pose, action: 'attack'};
-      if (pose.walk === true || pose.run === true || pose.dash === true) return {...pose, action: 'walk'};
-      return pose;
+      // The source bridge distinguishes the Mk.II grip from the cable using
+      // moveSlot. Replacing every attack with "attack" forces the wrong part.
+      if (!pose || pose.action || pose.walk !== undefined) return pose;
+      return pose.run === true || pose.dash === true ? {...pose, walk: true} : pose;
     }
     function drawSelected(context, actor, face, callback) {
       return withSelection(actor, face, entry => {

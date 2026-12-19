@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CQC · Gestes et techniques</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcd82;--green:#7ee5bf;--line:#344b49}
+body{margin:0;color:#eff6ed;background:radial-gradient(ellipse at 45% -15%,#24433c,#0e1e20 44%,#091314 90%);min-height:100vh;font:16px system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:clamp(12px,3vw,40px)}
+header,.row,.controls,.labels,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:20px}
+h1{font:700 clamp(21px,3vw,33px) system-ui;margin:0;letter-spacing:-.04em}
+small,.tag,.labels,output{font:700 13px ui-monospace,monospace;letter-spacing:.06em}
+small,.tag{color:var(--green)}
+small{display:block;margin-bottom:5px}
+button,select{font:600 15px system-ui;color:inherit;background:#132728;border:1px solid var(--line);border-radius:4px;padding:9px 12px;min-height:43px;cursor:pointer}
+button:hover,select:hover{background:#24433d}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+select{min-width:0;width:100%;text-overflow:ellipsis}
+.side{display:grid;grid-template-columns:auto 1.35fr 1fr;gap:8px;width:50%;align-items:center;min-width:0}
+.side b{font:700 17px monospace;letter-spacing:.1em}
+.a{color:var(--gold)}.b{color:var(--green)}
+figure{margin:14px 0 15px;background:#091313;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+canvas{width:100%;display:block}
+.labels{padding:10px 16px;background:#101e1fe6}
+.labels .tag{color:#bdd1cb;text-align:center}
+.labels span{flex:1;min-width:0;overflow-wrap:anywhere}.labels .b{text-align:right}
+[hidden]{display:none!important}
+#groups{display:flex;gap:6px;align-items:center}
+#groups button{flex:1;background:transparent;color:#b5c7c2;border:0;border-bottom:2px solid var(--line);border-radius:0}
+#groups button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}
+#details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#details button{display:grid;gap:4px;font-size:14px;align-content:center;text-align:left}
+#details button:last-child{text-align:right}
+#details small{margin:0;color:inherit;font-size:12px}
+#details b{color:#eff6ed}
+#details .timing{color:#b5c7c2;font-size:12px}
+#details button[data-active=true]{background:#1c3f37;border-color:currentColor}
+#moves{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 16px}
+@media(min-width:681px){#moves.expanded{grid-template-columns:repeat(7,minmax(0,1fr))}#moves.expanded button{padding-inline:4px}}
+button[aria-pressed=true],#play{color:#071914;background:var(--green);border-color:var(--green)}
+#poses{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;align-items:center}
+#poses span{font:700 12px ui-monospace,monospace;letter-spacing:.06em;margin-right:8px;color:#bdd1cb}
+#poses button{font-size:14px;flex:1}
+#play{min-width:105px}
+#prev,#next{min-width:34px;display:grid;place-items:center}
+#prev:after,#next:after{content:"";border-block:6px solid transparent;border-left:9px solid var(--green)}
+#prev:after{transform:rotate(180deg)}
+.controls input{flex:1;min-width:50px;accent-color:var(--green);cursor:pointer;height:32px}
+.controls output{white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{border-top:1px solid var(--line);margin-top:18px;padding:13px 0 0;gap:20px}
+.foot p{margin:0;font-size:13px;line-height:1.5;color:#b5c7c2}
+.foot select{max-width:180px}
+@media(max-width:680px){
+.side{grid-template-columns:1fr;gap:6px}
+#poses span{width:100%;margin:2px 0}
+#poses button{flex-basis:22%;font-size:13px}
+.side:last-child b{text-align:right}
+.row{gap:8px}
+#moves{grid-template-columns:repeat(2,1fr)}
+#moves button:last-child:not([hidden]){grid-column:span 2}
+#details button{font-size:12px;padding:6px;overflow-wrap:anywhere}
+#details small,#details .timing{font-size:11px}
+select,button{font-size:14px;padding:7px 6px}
+#play{min-width:82px}.labels{font-size:11px;padding:8px}.labels .tag{font-size:10px}
+.controls{gap:5px}.controls output{font-size:11px;letter-spacing:0}
+.foot{flex-direction:column-reverse;align-items:stretch;gap:12px}
+.foot select{max-width:none}figure{margin-top:10px}header{margin-bottom:12px;padding-bottom:10px}
+}
+</style>
+<main>
+<header><div><small>CQC VERSUS　/　{{series}}</small><h1>Gestes et techniques</h1></div><button id="swap">⇄ Inverser</button></header>
+<div class="row">
+<div class="side"><b class="a">J1</b><select id="p1" aria-label="Combattant J1"></select><select id="c1" aria-label="Tenue J1"></select></div>
+<div class="side"><b class="b">J2</b><select id="p2" aria-label="Combattant J2"></select><select id="c2" aria-label="Tenue J2"></select></div>
+</div>
+<figure><canvas width="1280" height="384" id="stage" aria-label="Comparaison des poses des deux combattants"></canvas>
+<div class="labels"><span class="a" id="a1"></span><span class="tag" id="place"></span><span class="b" id="a2"></span></div></figure>
+<div id="groups" role="group" aria-label="Séquence">
+<button id="rituals">Gestes</button><button id="techniques">Techniques</button></div>
+<div id="moves" role="group" aria-label="Séquence à comparer"></div>
+<div id="details" hidden>
+<button class="a"><small>J1</small><b></b><span class="timing"></span></button>
+<button class="b"><small>J2</small><b></b><span class="timing"></span></button>
+</div>
+<div class="controls">
+<button id="play">Lecture</button><button aria-label="Image précédente" id="prev"></button>
+<input aria-label="Image du geste" id="tick" type="range" min="0" value="0" step="1">
+<button aria-label="Image suivante" id="next"></button><output id="clock" for="tick"></output>
+</div>
+<div id="poses" role="group" aria-label="Comparer une pose"><span>POSE FIXE</span></div>
+<div class="foot"><p>Dans Techniques, touche le nom du mouvement pour voir sa première image active. Une pose fixe arrête la lecture. Le décor suit J1. Les poses et les durées viennent du jeu, sans effets ni collisions.</p>
+<select id="speed" aria-label="Vitesse de lecture"><option value=".25">Ralenti × 0,25</option><option value=".5" selected>Ralenti × 0,5</option><option value="1">Vitesse du jeu</option></select></div>
+</main>
+<script>
+const data=/* CQC_WORKSHOP */null;
+const byId=id=>document.getElementById(id);
+const stage=byId('stage'),ctx=stage.getContext('2d'),tick=byId('tick'),play=byId('play');
+const commandLabels={light:'Légère',heavy:'Lourde',low:'Basse',throw:'Saisie',utility:'Ressource',special:'Spéciale',specialDown:'Bas',specialForward:'Avant',specialBack:'Arrière',super:'Super'};
+const titles=['Sélection','Retrait','Entrée','Provocation','Victoire','Défaite','Égalité','K.-O.','Résultat','Geste final',
+  ...(data?.techniques||[]).map(key=>commandLabels[key])];
+const names={idle:'Repos',walk:'Pas',guard:'Garde',crouch:'Flexion',attack:'Attaque',hit:'Impact',ko:'Chute'};
+const players=[byId('p1'),byId('p2')],costumes=[byId('c1'),byId('c2')];
+let fixed=null,choice=2,running=false,lastTime=0,frame=0,generation=0,request=0;
+const actor=i=>data.actors[players[i].selectedIndex],look=i=>actor(i).looks[costumes[i].selectedIndex];
+const phases={startup:'Préparation',active:'Action',recovery:'Retour'};
+const special=()=>choice>=data.durations.length;
+const span=()=>Math.max(...[0,1].map(i=>look(i).tracks[choice].at(-1).end));
+const cache=new Map();
+function prepare(url){
+  if(!cache.has(url)){
+    const image=new Image();image.src=url;
+    cache.set(url,image);
+  }
+  return cache.get(url);
+}
+function render(){
+  const stamp=++generation;
+  const pair=[look(0),look(1)];
+  const duration=span();
+  tick.max=duration-1;
+  frame=Math.min(frame,duration-1);
+  const current=pair.map(item=>item.tracks[choice].find(s=>s.end>Math.floor(frame)));
+  const actions=current.map(part=>fixed||part?.action||'idle');
+  const leftIdle=actions[1]==='idle'&&pair[1].pictures.leftIdle;
+  // The only authored left view is the rest image. All techniques face right in the atlas.
+  const images=[prepare(data.scenes[look(0).scene]),...pair.map((item,i)=>{
+    const key=fixed||current[i]?.technique||actions[i];
+    return prepare(i&&leftIdle?leftIdle:item.pictures[key]);
+  })];
+  const paint=()=>{
+    if(stamp!==generation)return;
+    ctx.clearRect(0,0,1280,384);ctx.drawImage(images[0],0,0);
+    ctx.fillStyle='#00131133';ctx.fillRect(0,0,1280,384);
+    for(let i=0;i<2;i++){
+      ctx.save();ctx.translate(i?932:348,0);
+      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,345,90,9,0,0,Math.PI*2);ctx.fill();
+      if(i&&!leftIdle)ctx.scale(-1,1);
+      ctx.drawImage(images[i+1],-320,0);ctx.restore();
+      byId('a'+(i+1)).textContent=names[actions[i]];
+      if(special()){
+        const button=byId('details').children[i],active=pair[i].tracks[choice][1];
+        const phase=current[i]?.attackPhase;
+        button.dataset.active=String(!fixed&&phase==='active');
+        button.querySelector('small').textContent='J'+(i+1)+' · '+(fixed?'Pose fixe':phases[phase]||'Repos');
+        button.querySelector('b').textContent=pair[i].commands[choice-data.durations.length];
+        button.querySelector('.timing').textContent=active.end===active.start+1?
+          'Voir l’image '+active.end:'Voir les images '+(active.start+1)+' à '+active.end;
+      }
+    }
+    byId('place').textContent=look(0).place;
+    tick.value=Math.floor(frame);
+    byId('clock').textContent=String(Math.floor(frame)+1).padStart(2,'0')+' / '+duration;
+  };
+  if(images.every(i=>i.complete&&i.naturalWidth))paint();
+  else Promise.all(images.map(i=>i.decode())).then(paint);
+}
+function pause(){
+  cancelAnimationFrame(request);running=false;play.textContent='Lecture';
+}
+function advance(now){
+  if(!running)return;
+  const old=Math.floor(frame);
+  frame=(frame+Math.min(100,now-lastTime)*.06*Number(byId('speed').value))%span();
+  lastTime=now;
+  if(Math.floor(frame)!==old)render();
+  request=requestAnimationFrame(advance);
+}
+function compare(action){
+  if(fixed===action)return;
+  if(action)pause();
+  fixed=action;
+  byId('poses').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===fixed)));
+  render();
+}
+function seek(n){
+  compare(null);
+  pause();frame=Math.max(0,Math.min(span()-1,n));render();
+}
+function select(n){
+  compare(null);
+  choice=n;frame=0;
+  if(special()&&!running&&data.techniques.includes('light'))frame=look(0).tracks[n][1].start;
+  byId('rituals').setAttribute('aria-pressed',String(!special()));
+  byId('techniques').setAttribute('aria-pressed',String(special()));
+  byId('details').hidden=!special();
+  byId('moves').classList.toggle('expanded',special()&&data.techniques.length===7);
+  [...byId('moves').children].forEach((b,i)=>{
+    b.hidden=(i>=data.durations.length)!==special();
+    b.setAttribute('aria-pressed',String(i===n));
+  });
+  render();
+}
+function options(i,index=0){
+  costumes[i].replaceChildren(...actor(i).looks.map(o=>new Option(o.label)));
+  costumes[i].selectedIndex=index;
+}
+function init(){
+  players.forEach((p,i)=>{
+    p.replaceChildren(...data.actors.map(a=>new Option(a.displayName,a.uid)));
+    const [uid,costume]=data.initial[i];
+    p.selectedIndex=uid;options(i,costume);
+    p.onchange=()=>{options(i);render();};
+    costumes[i].onchange=render;
+  });
+  titles.forEach((label,i)=>{
+    const b=document.createElement('button');b.textContent=label;b.onclick=()=>select(i);byId('moves').append(b);
+  });
+  for(const [key,label] of Object.entries(names)){
+    const b=document.createElement('button');
+    b.textContent=label;b.value=key;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>compare(fixed===key?null:key);
+    byId('poses').append(b);
+  }
+  byId('rituals').onclick=()=>select(2);
+  byId('techniques').onclick=()=>select(data.durations.length);
+  [...byId('details').children].forEach((button,i)=>{
+    button.onclick=()=>seek(look(i).tracks[choice][1].start);
+  });
+  byId('swap').onclick=()=>{
+    const [p,q]=players.map(p=>p.selectedIndex),[c,d]=costumes.map(p=>p.selectedIndex);
+    players[0].selectedIndex=q;players[1].selectedIndex=p;options(0,d);options(1,c);render();
+  };
+  tick.oninput=()=>seek(+tick.value);
+  byId('prev').onclick=()=>seek(Math.floor(frame)-1);
+  byId('next').onclick=()=>seek(Math.floor(frame)+1);
+  play.onclick=()=>{
+    if(running){pause();return;}
+    compare(null);play.textContent='Pause';running=true;lastTime=performance.now();request=requestAnimationFrame(advance);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  select(data.techniques.includes('light')?data.durations.length:2);
+}
+if(data)init();else document.querySelector('main').textContent='Pour ouvrir la visionneuse, générer le fichier autonome avec atelier.mjs.';
+</script>
+</html>

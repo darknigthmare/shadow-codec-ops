@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEILBREAK · Atelier de Nacre</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#40544f;--h:#a8e7d4;--gold:#ffca7e;--ink:#071414;--paper:#f7f1df}
+body{margin:0;background:radial-gradient(ellipse at 34% 15%,#203636,transparent 71%),#061010;color:var(--paper);font:500 16px/1.35 system-ui,sans-serif;min-height:100vh}
+button,select{color:inherit;cursor:pointer;background:#142725;border:1px solid var(--line);font:inherit;padding:8px 13px;touch-action:manipulation;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{color:var(--ink);background:var(--h);font-weight:750}
+main{width:min(94%,178vh,1640px);margin:auto;padding:2vh 0}
+header,footer,.row,nav,.control,.name{display:flex;align-items:center}
+header,footer,.row,.control,.name{justify-content:space-between}
+header{margin-bottom:2vh;gap:14px}
+.brand{font-size:clamp(20px,2.1vw,36px);font-weight:920;letter-spacing:-.06em;display:flex;align-items:center;gap:11px}
+.brand svg{height:1em;fill:var(--gold)}
+#tag,.label,footer,.num,#readout{font:650 clamp(11px,1vw,15px)/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em}
+#tag{color:#aac0bb}
+nav button{font-size:14px;padding:8px 22px}
+header>div:last-child{display:flex;gap:10px}
+#lead{display:grid;grid-template-columns:2.7fr minmax(265px,1fr);background:#0d1d1c;border-block:1px solid var(--line)}
+#monitor{position:relative;overflow:hidden;isolation:isolate;min-width:0;display:grid;align-content:center;background:#091517}
+#back,#monitor:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#back{filter:saturate(.6);opacity:.56}
+#monitor:after{content:'';background:linear-gradient(180deg,#061516aa,transparent 23%,#13272721 66%,#051311da),repeating-linear-gradient(90deg,transparent 0 57px,#a0f4e409 57px 58px)}
+#screen{position:relative;aspect-ratio:16/10;width:100%}
+canvas{display:block;width:100%;height:100%}
+#readout{color:var(--h);position:absolute;left:4%;bottom:4%;font-size:clamp(9px,1.05vw,16px)}
+#readout::before{content:'●';color:var(--gold);margin-right:9px}
+aside{padding:clamp(14px,1.85vw,34px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,22px);min-width:0}
+.label{color:var(--gold);display:block;margin-bottom:6px}
+h1{font-size:clamp(20px,2.35vw,41px);margin:0;line-height:1.04;letter-spacing:-.052em;overflow-wrap:anywhere}
+#identity{margin:6px 0 0;color:#a8bdb8;font-size:clamp(14px,1.3vw,20px)}
+select{width:100%;min-width:0;text-overflow:ellipsis}
+#sequence{border-top:1px solid var(--line);padding-top:1em}
+#sequence input{display:block;width:100%;cursor:pointer;accent-color:var(--gold);min-height:28px}
+#phase{font:600 14px ui-monospace,monospace;color:#c4d4cb}
+.control{gap:7px;flex-wrap:wrap}
+.control button{font-size:14px;flex:1}
+#play{background:var(--gold);color:var(--ink);font-weight:750}
+.row{margin:2vh 0 1.3vh;gap:14px;display:flex}
+.row::before{content:"";flex:1;order:1;border-top:1px solid var(--line)}
+.num{order:2;color:#96b6ad}
+#list{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+#list button{font:650 clamp(10px,.9vw,15px) ui-monospace,monospace;padding:6px 2px;overflow-wrap:anywhere}
+#list button[aria-pressed=true]{background:var(--gold)}
+footer{color:#9cb7b0;padding:16px 0;letter-spacing:.05em}
+footer span{font-size:12px}
+#notice{color:#ffe1a3}
+@media(max-width:980px){
+ #tag,footer span:first-child{display:none}header{gap:6px}aside{gap:10px}#list{grid-template-columns:repeat(5,1fr)}
+ nav button,header button{padding:5px 11px}footer{justify-content:flex-end}
+}
+@media(max-width:720px),(orientation:portrait){
+ main{width:94%;padding-top:10px}.brand{font-size:20px;gap:5px}
+ header{flex-wrap:wrap;margin-bottom:9px}nav{width:100%;order:3}nav button{flex:1}
+ #lead{grid-template-columns:1fr}#screen{aspect-ratio:16/10}aside{display:grid;grid-template-columns:1fr 1fr;padding:12px}
+ aside>div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+ #identity{margin:0}label{min-width:0}select{font-size:13px;padding:5px}#sequence,.control{grid-column:1/-1}
+ #sequence{padding-top:5px}.control button{min-height:42px}
+ .row{margin:15px 0 7px}#list{gap:5px}
+}
+@media(max-width:430px){#list button{font-size:10px}#list.machines{grid-template-columns:repeat(4,1fr)}.control button{padding:5px;font-size:13px}.brand svg{display:none}#identity{font-size:13px}}
+</style></head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M0 0h8l10 19 10-19h8L18 32zm12 0h12l-6 11z"/></svg>VEILBREAK</div>
+<div id="tag">Atelier de Nacre</div>
+<nav aria-label="Collection"><button id="human">Agents</button><button id="machine">Machines</button></nav>
+<div><button id="sound" aria-label="Sons des plaques">Son</button><button id="mirror">Miroir</button></div>
+</header>
+<section id="lead">
+<div id="monitor"><img id="back" alt=""><div id="screen"><canvas width="1440" height="900" aria-label="Animation du modèle choisi"></canvas>
+<div id="readout" aria-live="polite"></div></div></div>
+<aside>
+<div><h1></h1><p id="identity"></p></div>
+<label><span id="what" class="label">Tenue</span><select id="style"></select></label>
+<label><span class="label">Décor</span><select id="stage"></select></label>
+<div id="sequence"><span class="label" id="phase"></span>
+<input id="time" type="range" min="0" value="0" step="1" aria-label="Image du mouvement"></div>
+<div class="control"><button id="play">Lecture</button><button id="slow" aria-pressed="true">Ralenti</button><button id="step">Pas à pas</button></div>
+</aside>
+</section>
+<div class="row"><span id="group" class="label"></span><span class="num" id="pos"></span></div>
+<section id="list" aria-label="Choisir le modèle"></section>
+<footer><span>← → Modèle &nbsp; / &nbsp; Espace Lecture &nbsp; / &nbsp; . Image suivante</span><span id="notice"></span></footer>
+</main><script>
+/*RUNTIME*/
+</script>
+<script>
+const {actors,rigs,stages}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const audio=VeilbreakAudio.create($('sound'));
+const cache=new Map();
+async function load(path){
+ if(!cache.has(path)){
+  const img=new Image();img.src=path;
+  cache.set(path,img.decode().then(()=>({image:img})));
+  if(cache.size>7)cache.delete(cache.keys().next().value);
+ }
+ return cache.get(path);
+}
+const fmt=i=>String(i).padStart(2,'0');
+let mech=false,no=0,skin=1,lower=0,mirror=false,slow=true,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=0,start=0,gen=0,sequence=null,t=0,ready=false;
+const run=b=>{playing=b;$('play').textContent=b?'Pause':'Lecture';last=0;};
+function menu(node,values,current){
+ node.replaceChildren(...values.map((v,i)=>new Option(v.name??v,i)));node.selectedIndex=current;
+}
+menu($('stage'),stages,0);
+$('stage').onchange=()=>{$('back').src=stages[$('stage').selectedIndex].path;};
+$('stage').onchange();
+function roster(isMachine){
+ mech=isMachine;no=0;
+ $('human').setAttribute('aria-pressed',!mech);$('machine').setAttribute('aria-pressed',mech);
+ $('group').textContent=mech?'Parc mécanique':'Équipe de terrain';
+ $('list').classList.toggle('machines',mech);
+ $('list').replaceChildren(...(mech?rigs:actors).map((a,i)=>{
+  const b=document.createElement('button');b.textContent=a.name;b.onclick=()=>pick(i);return b;
+ }));
+ pick(0);
+}
+function pad(y,r){
+ ctx.save();ctx.fillStyle='#06101098';ctx.beginPath();
+ ctx.ellipse(720,y,r,17,0,0,2*Math.PI);ctx.fill();
+ ctx.strokeStyle='#e2f8d83d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(60,y+2);ctx.lineTo(1380,y+2);ctx.stroke();ctx.restore();
+}
+async function outfit(f){
+ const c=f.skins[skin],packs=await VeilbreakPoses.load([c.sprite],load);
+ const pack=packs.get(c.sprite);
+ if(!pack)throw Error(c.path);
+ const [a,b,r]=f.timing,h=700,w=h*c.bounds[2]/c.bounds[3];
+ return {end:a+b+r-1,show(n){
+   const i=n<a?0:n<a+b?1:2;
+   pad(782,266);ctx.save();ctx.translate(720,782);ctx.scale(mirror?-1:1,1);
+   ctx.translate(-w*c.pivot,-h);VeilbreakPoses.draw(ctx,pack.cells[i],w,h,c.pivot);ctx.restore();
+   return ['Préparation','Geste','Reprise'][i];
+ }};
+}
+async function machine(r){
+ const pack=await VeilbreakMachinery.load([r.id],load),bounds=r.bounds;
+ const art=r.giant?null:{...await load(r.sprite),bounds};
+ if(!pack.has(r.id))throw Error(r.id);
+ const shape=VeilbreakSpace.measure({id:r.id,visual:{kind:'machine'},loreHeightMeters:r.meters},bounds);
+ const {w,h,pivot}=shape,z=Math.min(604/h,1110/w);
+ const floor=778;
+ let state,p,frame=-1;
+ window.VeilbreakSpace={...VeilbreakSpace,shape:actor=>actor.profile};
+ function reset(){
+   p={profile:shape,f:{id:r.id},x:0,y:floor,life:10000,max:10000,face:1,slot:1,hit:0};
+   state={a:{f:{combat:{moves:{}}}},b:p,round:1,phase:'fight',frame:0,events:[]};
+   frame=-1;
+ }
+ reset();
+ return {end:205,show(n,silent){
+   if(n<frame)reset();
+   while(frame<n){
+    state.frame=++frame;
+    const loss=frame===24?2200:frame===52?3000:frame===109?2700:frame===159?2100:0;
+    state.events=loss?[{type:'damage',slot:lower?'low':'light',target:1,actor:0,frame}]:[];
+    p.life-=loss;p.hit=loss?1:0;
+    VeilbreakMachinery.advance(state,[p]);
+    VeilbreakPanels.advance(state,[p],pack,silent?null:audio,false,()=>0,floor);
+   }
+   pad(floor,Math.min(490,w*z*.47));
+   ctx.save();ctx.translate(720,floor);ctx.scale(mirror?-z:z,z);ctx.translate(0,-floor);
+   ctx.save();ctx.translate((.5-pivot)*-w,0);
+   ctx.translate(-pivot*w,floor-shape.lift-h);
+   VeilbreakMachinery.draw(ctx,pack,p,art,w,h,n,0,false);ctx.restore();
+   ctx.translate((.5-pivot)*-w,0);
+   VeilbreakPanels.debris(ctx,state,false,true);VeilbreakPanels.debris(ctx,state,false,false);
+   ctx.restore();
+   return !p.life?'Arrêt':p.life===10000?'En service':p.life>6000?'Premier choc':p.life>2400?'Deuxième choc':'Troisième choc';
+ }};
+}
+function render(n,quiet=false){
+ if(!ready)return;
+ t=n;ctx.clearRect(0,0,canvas.width,canvas.height);
+ const phase=sequence.show(n,quiet);
+ $('time').value=n;
+ $('phase').textContent=phase+'  /  '+fmt(n+1)+' · '+fmt(sequence.end+1);
+}
+async function pick(i){
+ const a=mech?rigs:actors;
+ no=(i+a.length)%a.length;
+ const r=a[no],id=++gen;
+ ready=false;audio.silence();ctx.clearRect(0,0,canvas.width,canvas.height);
+ document.querySelector('h1').textContent=r.name;
+ $('identity').textContent=mech?r.meters.toLocaleString('fr')+' m':r.label;
+ $('what').textContent=mech?'Séquence':'Tenue';
+ if(mech)menu($('style'),r.giant?['Choc haut','Choc bas']:['Usure et arrêt'],r.giant?lower:0);
+ else menu($('style'),r.skins,skin);
+ $('style').disabled=mech&&!r.giant;
+ $('notice').textContent=mech?'Vue de détail · échelle adaptée':'Geste léger · trois poses';
+ $('pos').textContent=fmt(no+1)+' / '+a.length;
+ Array.from($('list').children).forEach((el,k)=>el.setAttribute('aria-pressed',k===no));
+ $('readout').textContent='Chargement…';
+ try{
+   const next=await (mech?machine(r):outfit(r));
+   if(id!==gen)return;
+   sequence=next;ready=true;last=0;
+   $('readout').textContent=mech?r.name:r.skins[skin].name;
+   $('time').max=next.end;render(0,true);
+ }catch(e){if(id===gen)$('readout').textContent='Extraire le dossier complet avant ouverture.';}
+}
+$('human').onclick=()=>roster(false);$('machine').onclick=()=>roster(true);
+$('style').onchange=()=>{if(mech)lower=$('style').selectedIndex;else skin=$('style').selectedIndex;pick(no);};
+$('mirror').onclick=()=>{mirror=!mirror;$('mirror').setAttribute('aria-pressed',mirror);render(t,true);};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);last=0;};
+$('play').onclick=()=>run(!playing);
+$('step').onclick=()=>{run(false);if(ready)render((t+1)%(sequence.end+1));};
+$('time').oninput=()=>{run(false);render(+$('time').value,true);};
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')pick(no+1);
+ else if(e.key==='ArrowLeft')pick(no-1);
+ else if(e.code==='Space'&&e.target.tagName!=='BUTTON')run(!playing);
+ else if(e.key==='.')$('step').click();
+ else return;
+ e.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden)audio.silence();});
+function loop(now){
+ if(playing&&ready&&!document.hidden){
+  const hz=slow?(mech?36:12):60;
+  if(!last){last=now;start=t;}
+  const desired=start+Math.floor((now-last)*hz/1000);
+  const target=desired>sequence.end+(mech?20:5)?0:Math.min(desired,sequence.end);
+  if(target!==t)render(target);
+  if(target===0&&desired>0)last=0;
+ }
+ requestAnimationFrame(loop);
+}
+run(playing);roster(false);requestAnimationFrame(loop);
+</script>
+</body></html>

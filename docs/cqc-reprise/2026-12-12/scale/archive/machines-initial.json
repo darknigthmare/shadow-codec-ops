@@ -1,0 +1,2423 @@
+{
+  "modules/core-v032.html": {
+    "phase": "failed",
+    "error": "Native machine costume: live source rig differs from reviewed contract",
+    "publiclySelectable": false,
+    "pins": {
+      "descriptor": {
+        "path": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json",
+        "bytes": 31392,
+        "sha256": "3ab9fcec37c3c10854bfa452cceb11ee7e6f2f394499eb1d0ecba6ce36c32707"
+      },
+      "descriptors": [
+        {
+          "uid": "completion__dwarf_gekko_mgs4",
+          "path": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json",
+          "bytes": 31392,
+          "sha256": "3ab9fcec37c3c10854bfa452cceb11ee7e6f2f394499eb1d0ecba6ce36c32707"
+        },
+        {
+          "uid": "completion__mk2_mgs4",
+          "path": "data/pass21-machine-costumes/mkii-retro-parts-v1.json",
+          "bytes": 28401,
+          "sha256": "60b2b1821d7860bb57d06aee6dd4151fa0d8db543b571c263371eef91ee05d74"
+        }
+      ],
+      "contract": {
+        "path": "data/pass21-machine-costumes/source-contract-v1.json",
+        "bytes": 1771292,
+        "sha256": "24085b924bcf0b42b6c77897d81161a7f6540c52afbfa91e7c26d14677d73548"
+      }
+    },
+    "comparisons": [
+      {
+        "uid": "completion__dwarf_gekko_mgs4",
+        "exposed": false,
+        "face": -1,
+        "rig": "dwarf_gekko_mgs4_ps3_2008",
+        "changes": 11,
+        "deltas": [
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 101,
+            "actual": 6
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.offset.1",
+            "contract": 72,
+            "actual": -23
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.offset.1",
+            "contract": 71,
+            "actual": -24
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.7.detachment.anchor.0",
+            "contract": 162.1,
+            "actual": 162.10000000000002
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 140,
+            "actual": 45
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.9.detachment.anchor.0",
+            "contract": 51,
+            "actual": 51.00000000000001
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.10.detachment.anchor.0",
+            "contract": 90.7,
+            "actual": 90.70000000000002
+          }
+        ]
+      },
+      {
+        "uid": "completion__dwarf_gekko_mgs4",
+        "exposed": false,
+        "face": 1,
+        "rig": "dwarf_gekko_mgs4_ps3_2008",
+        "changes": 11,
+        "deltas": [
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 101,
+            "actual": 6
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.offset.1",
+            "contract": 72,
+            "actual": -23
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.offset.1",
+            "contract": 71,
+            "actual": -24
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.7.detachment.anchor.0",
+            "contract": 162.1,
+            "actual": 162.10000000000002
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 140,
+            "actual": 45
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.9.detachment.anchor.0",
+            "contract": 51,
+            "actual": 51.00000000000001
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.10.detachment.anchor.0",
+            "contract": 90.7,
+            "actual": 90.70000000000002
+          }
+        ]
+      },
+      {
+        "uid": "completion__mk2_mgs4",
+        "exposed": false,
+        "face": -1,
+        "rig": "mk2_mgs4_ps3_2008",
+        "changes": 26,
+        "deltas": [
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.0.variants.0",
+            "actual": {
+              "when": "pass30MkService",
+              "hide": false,
+              "source": "atlas",
+              "rect": [
+                912,
+                936,
+                314,
+                289
+              ],
+              "pivot": [
+                159,
+                162.5
+              ],
+              "imageScale": 0.471976401179941,
+              "textureRotation": 0,
+              "sourceClipPolygonNativeXY": [
+                [
+                  912,
+                  936
+                ],
+                [
+                  1226,
+                  936
+                ],
+                [
+                  1226,
+                  1225
+                ],
+                [
+                  912,
+                  1225
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.channels.y",
+            "contract": [
+              {
+                "channel": "farLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                143
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.2.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.3.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                35
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.channels.y",
+            "contract": [
+              {
+                "channel": "nearLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                143
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.5.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.6.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                35
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.7.offset.1",
+            "contract": 214,
+            "actual": 11
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.7.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 236,
+            "actual": 33
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.offset.0",
+            "contract": -8,
+            "actual": -23
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.offset.1",
+            "contract": 317,
+            "actual": 81
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.parent",
+            "contract": null,
+            "actual": "camera_stalk"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.detachment",
+            "contract": {
+              "when": "part2Destroyed",
+              "clock": "destroy2Frames",
+              "anchor": [
+                -8,
+                317
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.10",
+            "actual": {
+              "id": "manipulator_mount_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                151,
+                39
+              ],
+              "offset": [
+                48.37758112094395,
+                27.13864306784661
+              ],
+              "parent": "hull",
+              "z": 42,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkShoulder",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 10,
+              "sourceClipPolygonNativeXY": [
+                [
+                  692,
+                  963
+                ],
+                [
+                  879,
+                  963
+                ],
+                [
+                  879,
+                  1072
+                ],
+                [
+                  692,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.11",
+            "actual": {
+              "id": "manipulator_wrist_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                157,
+                109
+              ],
+              "offset": [
+                2.16,
+                -25.2
+              ],
+              "parent": "manipulator_mount_native",
+              "z": 43,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkWrist",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 11,
+              "sourceClipPolygonNativeXY": [
+                [
+                  879,
+                  1072
+                ],
+                [
+                  879,
+                  1144
+                ],
+                [
+                  711.3428571428572,
+                  1144
+                ],
+                [
+                  777.1714285714286,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.12",
+            "actual": {
+              "id": "manipulator_far_finger_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                55,
+                142
+              ],
+              "offset": [
+                -36.72,
+                -11.879999999999999
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.001,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": -7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 12,
+              "sourceClipPolygonNativeXY": [
+                [
+                  692,
+                  1165.15625
+                ],
+                [
+                  692,
+                  1072
+                ],
+                [
+                  777.1714285714286,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.13",
+            "actual": {
+              "id": "manipulator_near_finger_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                80,
+                190
+              ],
+              "offset": [
+                -27.72,
+                -29.16
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.002,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": 7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 13,
+              "sourceClipPolygonNativeXY": [
+                [
+                  879,
+                  1144
+                ],
+                [
+                  879,
+                  1203
+                ],
+                [
+                  692,
+                  1203
+                ],
+                [
+                  692,
+                  1165.15625
+                ],
+                [
+                  711.3428571428572,
+                  1144
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.14",
+            "actual": {
+              "id": "manipulator_cable_native",
+              "source": "atlas",
+              "rect": [
+                58,
+                1029,
+                197,
+                144
+              ],
+              "pivot": [
+                68,
+                34
+              ],
+              "offset": [
+                48.37758112094395,
+                27.13864306784661
+              ],
+              "parent": "hull",
+              "z": 41,
+              "rotation": 0,
+              "imageScale": 0.3,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkCableTilt",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkGrip",
+                "pass30MkService"
+              ],
+              "variants": [
+                {
+                  "when": "pass30MkCableExtended",
+                  "hide": false,
+                  "source": "atlas",
+                  "rect": [
+                    343,
+                    973,
+                    309,
+                    211
+                  ],
+                  "pivot": [
+                    292,
+                    109
+                  ],
+                  "imageScale": 0.3,
+                  "textureRotation": 0,
+                  "sourceClipPolygonNativeXY": [
+                    [
+                      343,
+                      973
+                    ],
+                    [
+                      652,
+                      973
+                    ],
+                    [
+                      652,
+                      1184
+                    ],
+                    [
+                      343,
+                      1184
+                    ]
+                  ]
+                }
+              ],
+              "detachment": null,
+              "index": 14
+            }
+          }
+        ]
+      },
+      {
+        "uid": "completion__mk2_mgs4",
+        "exposed": false,
+        "face": 1,
+        "rig": "mk2_mgs4_right",
+        "changes": 24,
+        "deltas": [
+          {
+            "path": "mk2_mgs4_right.parts.1.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.channels.y",
+            "contract": [
+              {
+                "channel": "farLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                143
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.2.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.3.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                35
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.channels.y",
+            "contract": [
+              {
+                "channel": "nearLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                143
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.5.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.6.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                35
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.7.offset.1",
+            "contract": 214,
+            "actual": 11
+          },
+          {
+            "path": "mk2_mgs4_right.parts.7.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.8.offset.1",
+            "contract": 236,
+            "actual": 33
+          },
+          {
+            "path": "mk2_mgs4_right.parts.8.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.offset.0",
+            "contract": 8,
+            "actual": -7
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.offset.1",
+            "contract": 317,
+            "actual": 81
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.parent",
+            "contract": null,
+            "actual": "camera_stalk"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.detachment",
+            "contract": {
+              "when": "part2Destroyed",
+              "clock": "destroy2Frames",
+              "anchor": [
+                8,
+                317
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.10",
+            "actual": {
+              "id": "manipulator_mount_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                23,
+                34
+              ],
+              "offset": [
+                -36.67458432304038,
+                25.463182897862232
+              ],
+              "parent": "hull",
+              "z": 42,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkShoulder",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 10,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1320,
+                  194
+                ],
+                [
+                  1417,
+                  194
+                ],
+                [
+                  1417,
+                  356
+                ],
+                [
+                  1320,
+                  356
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.11",
+            "actual": {
+              "id": "manipulator_wrist_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                97,
+                70
+              ],
+              "offset": [
+                26.64,
+                -12.959999999999999
+              ],
+              "parent": "manipulator_mount_native",
+              "z": 43,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkWrist",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 11,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1417,
+                  194
+                ],
+                [
+                  1433.6857142857143,
+                  194
+                ],
+                [
+                  1469.5,
+                  303
+                ],
+                [
+                  1417,
+                  303
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.12",
+            "actual": {
+              "id": "manipulator_far_finger_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                138,
+                74
+              ],
+              "offset": [
+                14.76,
+                -1.44
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.001,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": 7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 12,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1433.6857142857143,
+                  194
+                ],
+                [
+                  1515,
+                  194
+                ],
+                [
+                  1515,
+                  356
+                ],
+                [
+                  1486.9142857142858,
+                  356
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.13",
+            "actual": {
+              "id": "manipulator_near_finger_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                121,
+                114
+              ],
+              "offset": [
+                8.64,
+                -15.84
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.002,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": -7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 13,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1469.5,
+                  303
+                ],
+                [
+                  1486.9142857142858,
+                  356
+                ],
+                [
+                  1417,
+                  356
+                ],
+                [
+                  1417,
+                  303
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "fenrir": null
+  },
+  "modules/unified-versus-v055.html": {
+    "phase": "failed",
+    "error": "Native machine costume: live source rig differs from reviewed contract",
+    "publiclySelectable": false,
+    "pins": {
+      "descriptor": {
+        "path": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json",
+        "bytes": 31392,
+        "sha256": "3ab9fcec37c3c10854bfa452cceb11ee7e6f2f394499eb1d0ecba6ce36c32707"
+      },
+      "descriptors": [
+        {
+          "uid": "completion__dwarf_gekko_mgs4",
+          "path": "data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json",
+          "bytes": 31392,
+          "sha256": "3ab9fcec37c3c10854bfa452cceb11ee7e6f2f394499eb1d0ecba6ce36c32707"
+        },
+        {
+          "uid": "completion__mk2_mgs4",
+          "path": "data/pass21-machine-costumes/mkii-retro-parts-v1.json",
+          "bytes": 28401,
+          "sha256": "60b2b1821d7860bb57d06aee6dd4151fa0d8db543b571c263371eef91ee05d74"
+        }
+      ],
+      "contract": {
+        "path": "data/pass21-machine-costumes/source-contract-v1.json",
+        "bytes": 1771292,
+        "sha256": "24085b924bcf0b42b6c77897d81161a7f6540c52afbfa91e7c26d14677d73548"
+      }
+    },
+    "comparisons": [
+      {
+        "uid": "completion__dwarf_gekko_mgs4",
+        "exposed": false,
+        "face": -1,
+        "rig": "dwarf_gekko_mgs4_ps3_2008",
+        "changes": 11,
+        "deltas": [
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 101,
+            "actual": 6
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.offset.1",
+            "contract": 72,
+            "actual": -23
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.offset.1",
+            "contract": 71,
+            "actual": -24
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.7.detachment.anchor.0",
+            "contract": 162.1,
+            "actual": 162.10000000000002
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 140,
+            "actual": 45
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.9.detachment.anchor.0",
+            "contract": 51,
+            "actual": 51.00000000000001
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.10.detachment.anchor.0",
+            "contract": 90.7,
+            "actual": 90.70000000000002
+          }
+        ]
+      },
+      {
+        "uid": "completion__dwarf_gekko_mgs4",
+        "exposed": false,
+        "face": 1,
+        "rig": "dwarf_gekko_mgs4_ps3_2008",
+        "changes": 11,
+        "deltas": [
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 101,
+            "actual": 6
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.offset.1",
+            "contract": 72,
+            "actual": -23
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.2.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.offset.1",
+            "contract": 71,
+            "actual": -24
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.5.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.7.detachment.anchor.0",
+            "contract": 162.1,
+            "actual": 162.10000000000002
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 140,
+            "actual": 45
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "sphere"
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.9.detachment.anchor.0",
+            "contract": 51,
+            "actual": 51.00000000000001
+          },
+          {
+            "path": "dwarf_gekko_mgs4_ps3_2008.parts.10.detachment.anchor.0",
+            "contract": 90.7,
+            "actual": 90.70000000000002
+          }
+        ]
+      },
+      {
+        "uid": "completion__mk2_mgs4",
+        "exposed": false,
+        "face": -1,
+        "rig": "mk2_mgs4_ps3_2008",
+        "changes": 26,
+        "deltas": [
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.0.variants.0",
+            "actual": {
+              "when": "pass30MkService",
+              "hide": false,
+              "source": "atlas",
+              "rect": [
+                912,
+                936,
+                314,
+                289
+              ],
+              "pivot": [
+                159,
+                162.5
+              ],
+              "imageScale": 0.471976401179941,
+              "textureRotation": 0,
+              "sourceClipPolygonNativeXY": [
+                [
+                  912,
+                  936
+                ],
+                [
+                  1226,
+                  936
+                ],
+                [
+                  1226,
+                  1225
+                ],
+                [
+                  912,
+                  1225
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.channels.y",
+            "contract": [
+              {
+                "channel": "farLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.1.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                143
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.2.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.3.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                35
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.channels.y",
+            "contract": [
+              {
+                "channel": "nearLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.4.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                143
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.5.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.6.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                35
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.7.offset.1",
+            "contract": 214,
+            "actual": 11
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.7.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.8.offset.1",
+            "contract": 236,
+            "actual": 33
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.8.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.offset.0",
+            "contract": -8,
+            "actual": -23
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.offset.1",
+            "contract": 317,
+            "actual": 81
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.parent",
+            "contract": null,
+            "actual": "camera_stalk"
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.9.detachment",
+            "contract": {
+              "when": "part2Destroyed",
+              "clock": "destroy2Frames",
+              "anchor": [
+                -8,
+                317
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.10",
+            "actual": {
+              "id": "manipulator_mount_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                151,
+                39
+              ],
+              "offset": [
+                48.37758112094395,
+                27.13864306784661
+              ],
+              "parent": "hull",
+              "z": 42,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkShoulder",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 10,
+              "sourceClipPolygonNativeXY": [
+                [
+                  692,
+                  963
+                ],
+                [
+                  879,
+                  963
+                ],
+                [
+                  879,
+                  1072
+                ],
+                [
+                  692,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.11",
+            "actual": {
+              "id": "manipulator_wrist_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                157,
+                109
+              ],
+              "offset": [
+                2.16,
+                -25.2
+              ],
+              "parent": "manipulator_mount_native",
+              "z": 43,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkWrist",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 11,
+              "sourceClipPolygonNativeXY": [
+                [
+                  879,
+                  1072
+                ],
+                [
+                  879,
+                  1144
+                ],
+                [
+                  711.3428571428572,
+                  1144
+                ],
+                [
+                  777.1714285714286,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.12",
+            "actual": {
+              "id": "manipulator_far_finger_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                55,
+                142
+              ],
+              "offset": [
+                -36.72,
+                -11.879999999999999
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.001,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": -7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 12,
+              "sourceClipPolygonNativeXY": [
+                [
+                  692,
+                  1165.15625
+                ],
+                [
+                  692,
+                  1072
+                ],
+                [
+                  777.1714285714286,
+                  1072
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.13",
+            "actual": {
+              "id": "manipulator_near_finger_native",
+              "source": "atlas",
+              "rect": [
+                692,
+                963,
+                187,
+                240
+              ],
+              "pivot": [
+                80,
+                190
+              ],
+              "offset": [
+                -27.72,
+                -29.16
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.002,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": 7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [
+                "pass30MkGrip"
+              ],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 13,
+              "sourceClipPolygonNativeXY": [
+                [
+                  879,
+                  1144
+                ],
+                [
+                  879,
+                  1203
+                ],
+                [
+                  692,
+                  1203
+                ],
+                [
+                  692,
+                  1165.15625
+                ],
+                [
+                  711.3428571428572,
+                  1144
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_ps3_2008.parts.14",
+            "actual": {
+              "id": "manipulator_cable_native",
+              "source": "atlas",
+              "rect": [
+                58,
+                1029,
+                197,
+                144
+              ],
+              "pivot": [
+                68,
+                34
+              ],
+              "offset": [
+                48.37758112094395,
+                27.13864306784661
+              ],
+              "parent": "hull",
+              "z": 41,
+              "rotation": 0,
+              "imageScale": 0.3,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkCableTilt",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkGrip",
+                "pass30MkService"
+              ],
+              "variants": [
+                {
+                  "when": "pass30MkCableExtended",
+                  "hide": false,
+                  "source": "atlas",
+                  "rect": [
+                    343,
+                    973,
+                    309,
+                    211
+                  ],
+                  "pivot": [
+                    292,
+                    109
+                  ],
+                  "imageScale": 0.3,
+                  "textureRotation": 0,
+                  "sourceClipPolygonNativeXY": [
+                    [
+                      343,
+                      973
+                    ],
+                    [
+                      652,
+                      973
+                    ],
+                    [
+                      652,
+                      1184
+                    ],
+                    [
+                      343,
+                      1184
+                    ]
+                  ]
+                }
+              ],
+              "detachment": null,
+              "index": 14
+            }
+          }
+        ]
+      },
+      {
+        "uid": "completion__mk2_mgs4",
+        "exposed": false,
+        "face": 1,
+        "rig": "mk2_mgs4_right",
+        "changes": 24,
+        "deltas": [
+          {
+            "path": "mk2_mgs4_right.parts.1.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.channels.y",
+            "contract": [
+              {
+                "channel": "farLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_right.parts.1.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                143
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.2.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.3.detachment",
+            "contract": {
+              "when": "part1Destroyed",
+              "clock": "destroy1Frames",
+              "anchor": [
+                40,
+                35
+              ],
+              "duration": 90,
+              "vx": 0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": 1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.offset.1",
+            "contract": 143,
+            "actual": -48
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.channels.y",
+            "contract": [
+              {
+                "channel": "nearLift",
+                "factor": 1,
+                "cosmetic": true
+              }
+            ]
+          },
+          {
+            "path": "mk2_mgs4_right.parts.4.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                143
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.5.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                90.2
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.6.detachment",
+            "contract": {
+              "when": "part0Destroyed",
+              "clock": "destroy0Frames",
+              "anchor": [
+                -40,
+                35
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.7.offset.1",
+            "contract": 214,
+            "actual": 11
+          },
+          {
+            "path": "mk2_mgs4_right.parts.7.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.8.offset.1",
+            "contract": 236,
+            "actual": 33
+          },
+          {
+            "path": "mk2_mgs4_right.parts.8.parent",
+            "contract": null,
+            "actual": "hull"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.offset.0",
+            "contract": 8,
+            "actual": -7
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.offset.1",
+            "contract": 317,
+            "actual": 81
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.parent",
+            "contract": null,
+            "actual": "camera_stalk"
+          },
+          {
+            "path": "mk2_mgs4_right.parts.9.detachment",
+            "contract": {
+              "when": "part2Destroyed",
+              "clock": "destroy2Frames",
+              "anchor": [
+                8,
+                317
+              ],
+              "duration": 90,
+              "vx": -0.8,
+              "vy": 1.8,
+              "gravity": 0.1,
+              "spin": -1.2,
+              "fade": 24
+            },
+            "actual": null
+          },
+          {
+            "path": "mk2_mgs4_right.parts.10",
+            "actual": {
+              "id": "manipulator_mount_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                23,
+                34
+              ],
+              "offset": [
+                -36.67458432304038,
+                25.463182897862232
+              ],
+              "parent": "hull",
+              "z": 42,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkShoulder",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 10,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1320,
+                  194
+                ],
+                [
+                  1417,
+                  194
+                ],
+                [
+                  1417,
+                  356
+                ],
+                [
+                  1320,
+                  356
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.11",
+            "actual": {
+              "id": "manipulator_wrist_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                97,
+                70
+              ],
+              "offset": [
+                26.64,
+                -12.959999999999999
+              ],
+              "parent": "manipulator_mount_native",
+              "z": 43,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkWrist",
+                    "factor": 1,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 11,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1417,
+                  194
+                ],
+                [
+                  1433.6857142857143,
+                  194
+                ],
+                [
+                  1469.5,
+                  303
+                ],
+                [
+                  1417,
+                  303
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.12",
+            "actual": {
+              "id": "manipulator_far_finger_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                138,
+                74
+              ],
+              "offset": [
+                14.76,
+                -1.44
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.001,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": 7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 12,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1433.6857142857143,
+                  194
+                ],
+                [
+                  1515,
+                  194
+                ],
+                [
+                  1515,
+                  356
+                ],
+                [
+                  1486.9142857142858,
+                  356
+                ]
+              ]
+            }
+          },
+          {
+            "path": "mk2_mgs4_right.parts.13",
+            "actual": {
+              "id": "manipulator_near_finger_native",
+              "source": "atlas",
+              "rect": [
+                1320,
+                194,
+                195,
+                162
+              ],
+              "pivot": [
+                121,
+                114
+              ],
+              "offset": [
+                8.64,
+                -15.84
+              ],
+              "parent": "manipulator_wrist_native",
+              "z": 43.002,
+              "rotation": 0,
+              "imageScale": 0.36,
+              "opacity": 1,
+              "textureRotation": 0,
+              "channels": {
+                "rotation": [
+                  {
+                    "channel": "pass30MkFingerOpen",
+                    "factor": -7,
+                    "cosmetic": false
+                  }
+                ]
+              },
+              "showWhen": [],
+              "hideWhen": [
+                "pass30MkService"
+              ],
+              "variants": [],
+              "detachment": null,
+              "index": 13,
+              "sourceClipPolygonNativeXY": [
+                [
+                  1469.5,
+                  303
+                ],
+                [
+                  1486.9142857142858,
+                  356
+                ],
+                [
+                  1417,
+                  356
+                ],
+                [
+                  1417,
+                  303
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "fenrir": {
+      "uid": "pass19__fenrir_mgr",
+      "status": "reviewed-native-fenrir",
+      "approved": true,
+      "ready": true,
+      "cameras": [
+        {
+          "face": -1,
+          "id": "pass19__fenrir_mgr:left",
+          "parts": 18,
+          "sourceSHA256": [
+            "b8cd4cc0f155e2fe9cd9e3872a5a603d68c6138083f834770cb2b82c4ea9c42c",
+            "fa781a20404a59843f54e6bf3ed5013029224ece7c43da2ea318096c2ffff447",
+            "9831e86a857bbf564d5d7bfafa9a59acbc3e74b4e70249e441b4ecc7412c9e22"
+          ],
+          "reviewSHA256": "6b74b41493a5b451ecf2148e41dee91afb1b8913441e11891879e9b488b64792"
+        },
+        {
+          "face": 1,
+          "id": "pass19__fenrir_mgr:right",
+          "parts": 18,
+          "sourceSHA256": [
+            "b8cd4cc0f155e2fe9cd9e3872a5a603d68c6138083f834770cb2b82c4ea9c42c",
+            "fa781a20404a59843f54e6bf3ed5013029224ece7c43da2ea318096c2ffff447",
+            "9831e86a857bbf564d5d7bfafa9a59acbc3e74b4e70249e441b4ecc7412c9e22"
+          ],
+          "reviewSHA256": "6b74b41493a5b451ecf2148e41dee91afb1b8913441e11891879e9b488b64792"
+        }
+      ]
+    }
+  }
+}

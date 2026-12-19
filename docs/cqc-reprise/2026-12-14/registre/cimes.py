@@ -1,0 +1,241 @@
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme and Sillage."""
+from collections import defaultdict
+import csv
+import json
+from hashlib import sha256
+
+from sources import HERE
+
+FIRST={'core__meryl_mgs1':(8,11),'core__solid':(9,12),
+       'core__snake_mgs2':(8,12),'core__sundowner':(6,9)}
+ASCENDED={'core__snake':(44,64),'core__ocelot_mgs2':(5,8),
+     'core__armstrong':(6,10),'core__vamp':(5,8)}
+PRIOR=FIRST | ASCENDED
+NEW={'core__raiden_mgs2':(7,12),'core__olga_mgs2':(5,9),'core__mantis':(5,9),
+     'core__ocelot_mgs1':(5,9),'core__wolf':(5,9),'core__pain':(5,9)}
+PREVIOUS=PRIOR | NEW
+LATEST={'core__'+name:(count,2*count) for count,group in [
+    (4,['viper','mistral','ocelot','ocelot_mgsv','end','volgin']),
+    (5,['kaz_pw','liquid','meryl_mgs4','teliko','boss'])] for name in group}
+THROUGH_FRONT=PREVIOUS | LATEST
+ELAN_PROFILES={'core__sam':(5,11),'core__eva_mgs3':(4,9),'core__fortune':(4,9),
+               'core__liquid_ocelot':(4,9),'roster50__otacon_mgs4':(4,9),'core__vamp_mgs4':(4,9),
+               'core__monsoon':(3,7),'archive__paz':(5,12),'core__raiden':(9,22)}
+THROUGH_ELAN=THROUGH_FRONT | ELAN_PROFILES
+CAP_PROFILES={'core__johnny_mgs4':(4,10),'core__raiden_mgs4':(4,10),'core__snake_acid':(4,10),
+              'core__solidus':(4,10),'core__quiet':(6,15)}
+THROUGH_CAP=THROUGH_ELAN | CAP_PROFILES
+RIVE_PROFILES=dict.fromkeys(('archive__big_mama','core__chris_jenner','archive__drebin',
+                             'core__ed_mgs4','roster50__emma_mgs2','core__gene'),(3,8))
+THROUGH_RIVE=THROUGH_CAP | RIVE_PROFILES
+ARC_PROFILES=dict.fromkeys(('core__fox_mg2','archive__holly_white','core__raikov_mgs3',
+                            'core__leone','roster50__zero_mgs3','roster50__meiling_mgs4'),(3,8))
+THROUGH_ARC=THROUGH_RIVE | ARC_PROFILES
+DELTA_PROFILES=dict.fromkeys((
+    'roster50__naomi_mgs1','roster50__nastasha_mgs1','core__null_mpo','core__olga_ninja',
+    'roster50__otacon_mgs2','roster50__paramedic_mgs3','core__pyro','core__python_mpo',
+    'core__campbell_mpo','roster50__campbell_mg2','roster50__campbell_mgs4','roster50__sigint_mgs3',
+    'archive__skull_face','core__hawk','core__fury','archive__zadornov'),(3,8))
+THROUGH_DELTA=THROUGH_ARC | DELTA_PROFILES
+ONDE_PROFILES={
+    'core__venus':(4,11),'core__amanda_pw':(3,9),'archive__crying_beauty':(3,9),
+    'roster50__mei_mgs1':(3,9),'core__snake_mpo':(3,9),'roster50__naomi_mgs4':(3,9),
+    'core__raging_raven':(3,9),'core__screaming_mantis':(3,9),'core__snake_gb':(3,9),
+    'core__fear':(3,9),'core__cunningham':(3,10),'core__fox':(3,10),'roster50__sunny_mgs4':(3,10),
+    'core__venom':(10,34)}
+THROUGH_ONDE=THROUGH_DELTA | ONDE_PROFILES
+FLUX_PROFILES=dict.fromkeys(('core__bloody_brad','completion__dwarf_gekko_mgs4',
+                             'completion__mk2_mgs4','archive__raiden_rising_proto'),(2,7))
+FLUX_RIGS={(uid,skin) for uid in ('completion__dwarf_gekko_mgs4','completion__mk2_mgs4')
+           for skin in ('original','retro-msx')}
+THROUGH_FLUX=THROUGH_ONDE | FLUX_PROFILES
+PRISME_PROFILES=dict.fromkeys((
+    'roster50__granin_mgs3','roster50__doktor_mgr','roster50__madnar_mg2',
+    'roster50__sokolov_mgs3','roster50__cecile_pw','archive__coldman',
+    'roster50__miller_mg2','roster50__strangelove_pw','archive__seth',
+    'archive__golab','completion__wiseman_acid2','completion__gary_murray',
+    'archive__johnny_mgs1','roster50__campbell_mgs1','roster50__rose_mgs2',
+    'roster50__rose_mgs4','completion44__gru_heavy_44','archive__haven_trooper',
+    'completion44__pieuvre_armement_pmc_44','completion44__xof_trooper_44'),(2,8))
+THROUGH_PRISME=THROUGH_FLUX | PRISME_PROFILES
+SILLAGE_PROFILES=dict.fromkeys(('completion44__navy_seal_44','archive__scott_dolph'),(2,8))
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_PRISME.items()} | SILLAGE_PROFILES
+TRACKS=('walk','guard','crouch','attack','hit','ko')
+
+
+def reference(filename,expected,profiles,views):
+    raw=(HERE/filename).read_bytes()
+    assert sha256(raw).hexdigest()==expected
+    rows=csv.reader(raw.decode().splitlines())
+    assert next(rows)==['UID','Tenue','Sens','Fichier','SHA-256','x','y','Largeur','Hauteur']
+    result=defaultdict(list)
+    for uid,skin,side,file,digest,*rect in rows:
+        pair=result[uid,skin]
+        assert side==('D' if not pair else 'G') and len(pair)<2
+        pair.append([file,digest,list(map(int,rect))])
+    assert sum(map(len,result.values()))==views
+    assert {uid for uid,_ in result}==profiles.keys()
+    for uid,(before,total) in profiles.items():
+        assert sum(k[0]==uid for k in result)==total-before
+    return dict(result)
+
+
+HISTORY=reference('repos-de58a90d.csv','b9c1d58d9c6ca7f7b05c4efed9730b686f2a0c213792883a17c4902c1a358e04',FIRST,16)
+SECOND=reference('repos-d9a49547.csv','088b6ae75fe9e0e6f3ae5db6668cbf84ae8957fc6b41d6fe3319ab2eb3a35a8f',ASCENDED,51)
+CURRENT=reference('repos-738f070a.csv','92f9fee29c4792d80e023f3399bc3917ed7d6e48c9e6ded88bccbe62e888b955',NEW,36)
+BATCH=reference('repos-2c1d2022.csv','d092db097f636a44e1448664340868b214b4c4bf8c27c7121053b152a5a1caf3',LATEST,69)
+ELAN_RESTS=reference('repos-c4f24c4b.csv','19623d7e682a94780fa27adc773e902e5f4281c6846248e64e0a1292f0a1603c',ELAN_PROFILES,82)
+CAP_RESTS=reference('repos-c4d54c62.csv','50dbefd03417526c5f9992b446799fb6c15d519ec3a6305a476e497fa67f1f71',CAP_PROFILES,46)
+RIVE_RESTS=reference('repos-9dd7e9b8.csv','6ed7af11c064d0235df0b6e2ad66a78c38b9b29dc7916b24173e61efa3c22f80',RIVE_PROFILES,30)
+ARC_RESTS=reference('repos-2794e5f0.csv','bc5f1c57cf8c488d37085ee781529a04d4943e385aa5f85588a73ea11ff6eed3',ARC_PROFILES,32)
+DELTA_RESTS=reference('repos-18fea19f.csv','407423c361b5f2a799a4b7777394228a5f49c68cf1b2b7a76a03f23ccb57da41',DELTA_PROFILES,85)
+ONDE_RESTS=reference('repos-e21c711c.csv','cbc1bdccadc3fdc0295941140213550da9b89ab6156a267d81709968a561085c',ONDE_PROFILES,138)
+FLUX_RESTS=reference('repos-5f578e69.csv','4ab67211d06ac3684fa7d81905df83b5967491de0667ff5002876c49055ba421',FLUX_PROFILES,20)
+PRISME_RESTS=reference('repos-4f15d2ed.csv','3c50257fc715e3784f9e5d2fffcc155c02923fd83295b6519f29b73b681427a9',PRISME_PROFILES,120)
+SILLAGE_RESTS=reference('repos-2d58224f.csv','df2667750da403c647c0a4b603f5171570ad9e255b3dff943d48da9c889b25c7',SILLAGE_PROFILES,12)
+SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
+        'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
+        'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS}
+IDLES={key:views for group in SERIES.values() for key,views in group.items()}
+SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
+assert len(IDLES)==sum(map(len,SERIES.values()))
+CIMES=set(HISTORY)
+ASCENSION=set(SECOND)
+CRETE=set(CURRENT)
+FRONT=set(BATCH)
+ELAN=set(ELAN_RESTS)
+CAP=set(CAP_RESTS)
+RIVE=set(RIVE_RESTS)
+ARC=set(ARC_RESTS)
+DELTA=set(DELTA_RESTS)
+ONDE=set(ONDE_RESTS)
+FLUX=set(FLUX_RESTS)
+PRISME=set(PRISME_RESTS)
+SILLAGE=set(SILLAGE_RESTS)
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE
+# Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
+# when their cropped sheets are used alongside the new actions.
+MASKS={('archive__paz','oc-survive-archive'):[
+    [0,0],[1,0],[1,1],[261/512,1],[261/512,501/512],[236/512,501/512],[236/512,1],[0,1]],
+    ('core__solidus','oc-metalgear-archive'):[
+        [0,0],[1,0],[1,1],[0,1],[0,394/465],[20/609,394/465],[20/609,370/465],[0,370/465]]}
+PAIRED={k for k,v in IDLES.items() if len(v)==2}
+# The two deliveries started from the same 82 resting views. Keep the CSV
+# in its original order while preserving the seven already numbered pairs.
+RISING=tuple(('core__raiden',key) for key in (
+    'mgr-custom-body-blue','mgr-custom-body-red','mgr-custom-body-desperado',
+    'mgr-mariachi-uniform','official--business-suit','official--epilogue-suit'
+))+(('core__sam','official--dlc-original-right-arm'),)
+assert set(RISING)<=ELAN and len(PAIRED.intersection(RISING))==4
+ORDER=([k for k in IDLES if k not in PHASED]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]
+       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS)+list(FLUX_RESTS)+list(PRISME_RESTS)+list(SILLAGE_RESTS))
+PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(ORDER,31)}
+assert len(ORDER)==len(PAGES)==len(IDLES)
+
+
+def paths(key):
+    right=PAGES[key]
+    return [right,right[:-4]+'-left.png'] if key in RISING else [right]
+
+
+def rising_sources():
+    receipt=(HERE.parent/'rising/production-receipt.json').read_bytes()
+    assert sha256(receipt).hexdigest()=='bcb1aa44a4c9fbd5ce1ac1bca33faf457a475461807bc875b9fabcdf46ebb513'
+    sources={r['file'].removeprefix('public/cqc/'):r['sha256'] for r in json.loads(receipt)['costumes']}
+    assert sources.keys()=={path for k in RISING for path in paths(k)}
+    return sources
+
+
+RISING_SOURCES=rising_sources()
+
+
+def evidence(key,dirs,frames,manifest,durations,resources):
+    row=manifest[key]
+    right,*left=IDLES[key]
+    assert [row['source'],row['sourceSHA256'],row['sourceRect']]==right,key
+    if left:
+        assert [row['oppositeSource'],row['oppositeSHA256'],row['oppositeSourceRect']]==left[0],key
+    else:
+        assert not any(row.get(k) for k in ('oppositeSource','oppositeSHA256','oppositeSourceRect'))
+    sheets=[row['sheet']]
+    if key in RISING:
+        sheets.append(row['oppositeSheet'])
+        assert sheets[1]['sha256']!=sheets[0]['sha256'],key
+        assert all(s['sha256']==RISING_SOURCES[s['file']] for s in sheets),key
+    else:
+        assert not row.get('oppositeSheet'),key
+    assert [s['file'] for s in sheets]==paths(key),key
+    assert all(s['sha256'] in resources and set(s['cells'])==set(TRACKS) for s in sheets)
+    # In three Rising archives only the idle is reflected. Both sets of
+    # gestures must still match their own files and rectangles exactly.
+    for side,face in enumerate(dirs):
+        source=left[0] if side and left else right
+        sheet=sheets[side] if key in RISING else sheets[0]
+        assert face['sampled']==durations and face['eligible'],key
+        idle,=face['actions']['idle']
+        assert frames[idle][:3]==source and source[1] in resources,(key,side)
+        if key in PHASED:
+            assert frames[idle][3]==MASKS.get(key),(key,side)
+        for track in TRACKS:
+            idx,=face['actions'][track]
+            cell=sheet['cells'][track]
+            expected=[cell[s] for s in ('x','y','w','h')]
+            assert frames[idx][:3]==[sheet['file'],sheet['sha256'],expected],(key,side,track)
+    return ['\n'.join(r[i] for r in IDLES[key]) for i in (0,1)]+[
+        '\n'.join(s[k] for s in sheets) for k in ('file','sha256')]+[
+        '\n'.join(' · '.join(map(str,r[2])) for r in IDLES[key])]
+
+
+def add(table,options,events,assemblies):
+    parts={tuple(r[-2:]):r for r in assemblies}
+    groups=defaultdict(list)
+    for o in options:
+        groups[o['uid']].append(o)
+    assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_PRISME.keys()
+    rows=[]
+    for uid,(before,total) in PROFILES.items():
+        items=groups[uid]
+        assert len(items)==total and sum(o['was'] for o in items)==before
+        for o in items:
+            assert o['was']==(o['key'] not in SILLAGE)
+            if o['key'] in FLUX_RIGS:
+                assert not o['body'] and o['articulated'] and not o['total']
+                assert parts[o['key']][3:6]==['Non','Oui',len(events)]
+                summary=['—','—','—','Pièces']
+                counts=parts[o['key']][6:6+len(events)]
+            else:
+                assert o['body'] and o['coverage']==6 and o['used']==10
+                summary=[o['total'],o['coverage'],o['used'],o['groups']]
+                counts=[min(o['counts'][e]) for e in events]
+            rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
+                         *summary,*counts,o['uid'],o['id']])
+    table('Profils complets','Depuis 2d58224f. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+          ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
+           *events.values(),'UID','Identifiant de tenue'],
+          [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
+
+
+def verify(tables):
+    rows=tables['Profils complets'][3]
+    family={tuple(r[-2:]):r for r in rows}
+    all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
+    rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1025
+    assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==SILLAGE
+    complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
+    assert complete.keys()==PROFILES.keys()
+    for uid,(old,total) in PROFILES.items():
+        assert complete[uid][2:8]==[old,total-old,total,total,1.0,0]
+    pieces={tuple(r[-2:]):r for r in tables['Pièces'][3]}
+    assert {k for k,r in family.items() if r[8]=='Pièces'}==FLUX_RIGS
+    for k,r in family.items():
+        entry=all_rows[k]
+        if k in FLUX_RIGS:
+            assert entry[3]=='Pièces' and k not in rituals and r[5:8]==['—']*3
+            assert pieces[k][3:6]==['Non','Oui',10] and r[9:19]==pieces[k][6:16]
+            continue
+        assert r[5:9]==[entry[i] for i in (5,8,9,10)]
+        for text,count in zip(rituals[k][4:14],r[9:19],strict=True):
+            assert count==min(int(part.rsplit(' · ',1)[1]) for part in text.split(' / '))>=2

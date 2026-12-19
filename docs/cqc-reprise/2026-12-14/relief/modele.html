@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQC • État du jeu au 15 décembre 2026</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eff1ec;--dim:#a6bbbc;--green:#91f4c5;--edge:#2a4045;--amber:#ffcb88}
+body{margin:0;background:linear-gradient(140deg,#17282c,#0b1318 65%) fixed;color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,92%);margin:auto;padding:32px 0 64px}
+header,nav,.head,.pages{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+header,.eyebrow{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+header{border-bottom:1px solid var(--edge);padding-bottom:14px}header b{color:var(--ink)}
+h1{font-size:clamp(32px,5vw,54px);margin:28px 0 8px;letter-spacing:-.045em;line-height:1.1}
+h2{font-size:23px;letter-spacing:-.03em;margin:0}
+p{color:var(--dim);max-width:83ch;margin:8px 0 22px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:34px}
+article,section{border:1px solid var(--edge);background:#112126;border-radius:9px;padding:20px}
+article button.more{margin-top:12px;align-self:start;white-space:normal}article{position:relative;display:flex;flex-direction:column}
+article div em{margin-left:10px;font-weight:600}article:first-child{background:linear-gradient(130deg,#183d36,#11282a);border-color:#386a5c}
+strong{color:var(--ink)}
+big{font:600 clamp(32px,4.2vw,52px)/1.15 system-ui;letter-spacing:-.045em}
+small,.sub{color:var(--dim);font-size:14px}
+small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8px}
+.meter{height:6px;background:#314349;border-radius:4px;width:100%;display:flex;overflow:hidden}
+.meter i{background:var(--green)}.meter em{background:var(--amber)}
+em{font-style:normal;color:var(--amber);font-size:14px}
+#full button,#shortlist button,#priority-families button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
+#shortlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));margin-bottom:26px}
+#shortlist button{font-size:13px;color:var(--amber);border-color:#62543c}
+#priority{margin-top:12px;margin-bottom:24px}
+details{background:#0c1a1f;border-radius:8px;padding:0 15px;border:1px solid var(--edge)}
+summary{cursor:pointer;padding:13px 0;font-weight:600}
+summary:focus-visible{outline:2px solid var(--amber)}
+summary span{display:block;color:var(--dim);font-weight:400;font-size:14px;padding-top:5px}
+details[open] summary{color:var(--green)}
+#priority summary::marker{color:var(--amber)}
+#completed summary::marker{color:var(--green)}
+nav{justify-content:flex-start;margin-bottom:12px}
+button,input,select{min-width:0;color:var(--ink);background:#0c1a1f;border:1px solid #3d555b;border-radius:6px;padding:10px 14px;font:inherit;max-width:100%}
+button,select{cursor:pointer}
+.more{color:var(--green);background:none;border-color:#3e6860;padding:6px 10px;white-space:nowrap}
+#picked{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0}button:hover{background:#244045}button[aria-pressed=true]{background:var(--green);color:#0b2320;font-weight:bold;border-color:var(--green)}
+button:disabled{opacity:.5;cursor:auto}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.head{margin-bottom:12px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.filters input{flex:2 1 240px}.filters select{flex:1 1 170px}
+[hidden]{display:none!important}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:15px}
+th,td{padding:13px 8px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+th{color:var(--dim);font-size:13px;font-weight:500}td:first-child,th:first-child{text-align:left}
+td .meter{margin-top:6px;min-width:62px}td:first-child{max-width:325px}td:first-child small{margin-top:3px}
+td details{padding:0 10px;text-align:left;min-width:120px}
+td details+details{margin-top:5px}td details p{font-size:14px;margin:6px 0}
+td summary{padding:7px 0;color:var(--green);font-size:14px}
+td dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;margin:9px 0}
+td dt,td dd{border-top:1px solid var(--edge);padding-top:4px}td dd{margin:0;color:var(--green);font-weight:600}
+tr:hover{background:#172e32}.pages{padding-top:14px}
+footer{color:var(--dim);font-size:14px;line-height:1.5;margin-top:18px}footer p{max-width:99ch;margin-bottom:12px}
+@media(max-width:1020px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+main{padding-top:16px}.cards{grid-template-columns:1fr;gap:8px;margin-bottom:22px}
+article{padding:14px}section{padding:14px}
+nav button{flex:1 1 43%;padding:9px 3px;font-size:14px}
+thead{display:none}tr{display:block;padding:10px 0;border-top:1px solid var(--edge)}
+table,tbody{display:block}td{display:flex;justify-content:space-between;gap:12px;border:none;padding:3px 0}
+td:first-child{display:block;font-size:16px;max-width:none}
+td:not(:first-child)::before{content:attr(data-label);font-size:14px;color:var(--dim);flex-shrink:0}
+td:has(details){display:block;text-align:left}td details{margin-top:5px}td .meter{display:none}article .meter{margin-top:10px}input,select{font-size:16px}
+}
+</style>
+<main>
+<header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>15 décembre 2026</span></header>
+<h1>État du jeu</h1>
+<p>Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Les dix commandes par tenue enchaînent désormais trois poses issues de ces six dessins. Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
+<div class="cards" id="cards"></div>
+<details id="completed" name="raccourcis"><summary>Profils dont toutes les tenues ont des gestes<span id="complete"></span></summary>
+<nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
+</details>
+<details name="raccourcis" id="priority" hidden>
+<summary>Profils les plus proches de 100 %<span id="target"></span></summary>
+<nav id="priority-families" aria-label="Tenues prioritaires par famille">
+<button type="button" id="all-priorities"></button>
+</nav>
+<nav id="shortlist" aria-label="Tenues à terminer en priorité"></nav>
+</details>
+<details id="revisions"><summary>Deux corrections de poses · Prisme</summary>
+<p>Les deux variantes Metal Gear gardent leurs cinq autres poses et leur repos. Ces remplacements ne changent ni le nombre de dessins ni le taux de couverture.</p>
+<ul id="revised"></ul>
+</details>
+<details><summary>Historique des techniques · Éclat</summary>
+<p>Éclat a ajouté <span id="new-cells"></span> dessins à douze tenues de Gray Fox et de Raiden Prototype. Le nombre de commandes à trois poses est passé de cinq à sept sur dix. Les durées et le taux de couverture sont restés identiques.</p>
+<button class="more" id="see-duels">Comparer les techniques</button>
+</details>
+<nav aria-label="Afficher les résultats" id="tabs"></nav>
+<section>
+<div class="head"><h2 id="title"></h2><small id="count" aria-live="polite"></small></div>
+<div id="picked" hidden><button type="button" id="back">Retour à la liste</button><strong id="who"></strong></div>
+<div class="filters" id="filters">
+<input type="search" id="search" aria-label="Rechercher" placeholder="Nom, épisode, tenue ou identifiant">
+<select aria-label="Groupe" id="group"></select>
+<select aria-label="Famille de tenue" id="family"></select>
+<select aria-label="Origine ou catalogue" id="source" hidden>
+<option value="">Toutes les provenances</option>
+<option value="OC">Créations du projet</option>
+<option value="OF">Officielles ou adaptées</option>
+<option value="P50">Catalogue P50</option>
+<option value="Hors P50">Hors P50</option>
+</select>
+<button type="button" id="reset">Effacer</button>
+</div>
+<table><thead id="columns"></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden>Aucun résultat avec ces filtres.</p>
+<div class="pages" id="pager"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div>
+</section>
+<footer>
+<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Les six états du corps ne constituent pas une animation complète. Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
+<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Séquences Sillage » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Pour les pièces seules, le détail indique la durée des consignes. Les 322 tenues à la demande conservent les mesures vérifiées dans Prisme. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
+</footer>
+</main>
+<script>
+const data=/*INSERT*/null;
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString('fr-FR');
+const pct=n=>(n*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %';
+function el(tag,text,klass){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(klass)node.className=klass;
+ return node;
+}
+function meter(now,total,gain){
+ const bar=el('span',undefined,'meter');
+ const prior=el('i'),delta=el('em');
+ prior.style.width=(now-gain)/total*100+'%';
+ delta.style.width=gain/total*100+'%';
+ bar.append(prior,delta);
+ return bar;
+}
+$('baseline').textContent=data.reference;
+$('release').textContent=data.lot.nom;
+$('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' incarnations';
+const {parOrigine,horsP50,demandesP50}=data.lot;
+const sourcesMixtes=!!(parOrigine.OC && parOrigine.OF || horsP50 && demandesP50);
+const outside=data.ajouts.filter(row=>row[5]==='Hors P50');
+for(const row of data.retouchesPrisme){
+ const number=row.planche.match(/(\d+)\.png$/)[1];
+ $('revised').append(el('li',row.nom+' · '+row.pose+' · planche '+number));
+}
+if(!horsP50 && parOrigine.OC===demandesP50){
+ $('scope').textContent='Ces '+num(demandesP50)+' créations figurent au catalogue P50.';
+}else if(sourcesMixtes && outside.length===1 && outside[0][6]==='OF' && parOrigine.OC===demandesP50){
+ $('scope').textContent='Les '+num(demandesP50)+' créations du projet figurent dans le catalogue P50. La tenue « '+
+  outside[0][2]+' » de '+outside[0][0]+' est hors catalogue.';
+}else{
+ $('scope').textContent=num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.';
+}
+const {corps,piecesSeules}=data.tenuesProfilsComplets;
+$('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
+ ' incarnations couvrent les dix séquences du match. '+num(corps)+' ont les six poses et les dix commandes. '+
+ num(piecesSeules)+' reposent sur des pièces articulées seules.';
+$('details').textContent=num(data.corps)+' apparences mobilisent le corps et '+num(data.pieces)+' les pièces seules. Les dix commandes déclenchent une pose hors repos pour '+num(data.commandes)+' des '+num(data.corps)+' corps animés.';
+const {demandes,versus,arsenal,sansPose,adaptations2c1d2022,gestesVersus,gainsGestes}=data.p50;
+const linked=demandes-sansPose;
+const p50=el('article'),ratio=el('div');
+ratio.append(el('big',pct(linked/demandes)));
+p50.append(el('span','Demandes P50 reliées','eyebrow'),ratio,meter(linked,demandes,0),
+ el('small',num(versus)+' en Versus et '+num(arsenal)+' dans Arsenal. '+num(gestesVersus)+' choix avec gestes.'));
+function openCatalogue(label,filter) {
+ const button=el('button',label,'more');
+ button.onclick=()=>{
+   switchTo(5);
+   $('group').value=filter;
+   render();
+   $('group').focus({preventScroll:true});
+   $('title').scrollIntoView({block:'start'});
+ };
+ p50.append(button);
+}
+openCatalogue('Voir les '+gainsGestes+' gains de gestes','Gains de la passe');
+openCatalogue('Voir les '+adaptations2c1d2022+' adaptations de 2c1d2022','Adaptations de 2c1d2022');
+$('cards').append(p50);
+for(const [label,i] of [['Tenues avec gestes',0],['IA de duel dédiées',-3],['Récits entièrement peints',-2]]){
+ const [,name,prev,gain,now,total,rate,left]=data.axes.at(i);
+ const card=el('article'),stat=el('div');
+ stat.append(el('big',pct(rate)));
+ if(gain)stat.append(el('em','  +'+gain));
+ card.append(el('span',label,'eyebrow'),stat,meter(now,total,gain),el('small',num(now)+' sur '+num(total)+'   •   '+num(left)+' à faire'));
+ $('cards').append(card);
+}
+$('new-cells').textContent=num(data.eclat.dessins);
+$('see-duels').onclick=()=>{
+ switchTo(6);
+ $('group').focus({preventScroll:true});
+ $('title').scrollIntoView({block:'start'});
+};
+const views=['Bilan','Personnages','À animer','Séquences Sillage','Profils complets','Catalogue P50','Techniques Éclat'];
+const labels=[
+ ['Groupe','Avant','Gain','Actuel','Cible','Progression','Reste'],
+ ['Personnage','Avec gestes','Gain','Total','Progression','Reste','IA de duel'],
+ ['Personnage','Tenue','Famille','Accès','Travail restant'],
+ ['Personnage','Tenue','Famille','Dessins ajoutés','IA de duel','Détail des gestes'],
+ ['Personnage','Tenue','Famille','Évolution','Dessins','Détail des gestes'],
+ ['Personnage','Demande','Tenue associée','Origine','Gestes Versus'],
+ ['Personnage','Tenue','Dessins avec repos','Commandes à 3 poses','Durées et poses']
+];
+let tab=0,page=0,limit=24;
+const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cpu=new Set(data.profils.filter(p=>p[6]).map(p=>p[5]));
+const ai=uid=>cpu.has(uid)?'Dédiée':'Commune';
+const gains=n=>n?el('em','+'+n):'—';
+function gestureDetails(row,groupCount){
+ const details=el('details');
+ const rig=groupCount==='Pièces';
+ const toggle=el('summary',rig?'Pièces articulées':num(groupCount)+(groupCount===1?' groupe':' groupes'));
+ toggle.setAttribute('aria-label','Détail des gestes de '+row[0]+' · '+row[2]);
+ const list=el('dl');
+ data.gestes.forEach((name,i)=>list.append(el('dt',name),el('dd',rig?row[8][i]:num(row[8][i]))));
+ details.append(toggle,el('small',rig?
+  'Images avec consigne sur la durée du geste. Une consigne ne garantit pas de mouvement visible.':
+  'Dessins distincts par geste, repos inclus. Minimum des deux sens.'),list);
+ return details;
+}
+function newGestures(row){
+ const cell=el('div');
+ cell.append(gestureDetails(row,row[7]));
+ row[10].forEach((commands,i)=>{
+   const panel=el('details');
+   const title=i?'5 spéciales':'5 commandes de base';
+   const toggle=el('summary',title);
+   toggle.setAttribute('aria-label',title+' de '+row[0]+' · '+row[2]);
+   panel.append(toggle,el('small','Préparation, phase active et reprise. Chaque durée est en images à 60 Hz.'));
+   for(const [name,...parts] of commands){
+     const line=el('p');
+     line.append(el('strong',name),el('br'),parts.join(' → '));
+     panel.append(line);
+   }
+   cell.append(panel);
+ });
+ return cell;
+}
+function duelDetails(row){
+ const panel=el('details');
+ const toggle=el('summary','6 techniques');
+ toggle.setAttribute('aria-label','Comparer les techniques de '+row[0]+' · '+row[2]);
+ panel.append(toggle,el('small','Préparation, phase active et reprise en images à 60 Hz.'));
+ for(const [label,before,after,ticks] of row[9]){
+   const line=el('p');
+   line.append(el('strong',label+' · '+ticks+' images'),el('small','Avant · '+before.join(' → ')),
+    el('em','Éclat · '+after.join(' → ')));
+   panel.append(line);
+ }
+ return panel;
+}
+function titled(name,ep){
+ const line=el('strong',name);
+ line.append(el('small',ep));
+ return line;
+}
+function rate(n,total,gain){
+ const line=el('div',pct(n/total));
+ line.append(meter(n,total,gain));
+ return line;
+}
+function selectOptions(id,items){
+ $(id).replaceChildren(...items.map((item,i)=>new Option(item,i?item:'')));
+}
+let selected=null;
+function nearest(a,b){
+ return b[2]/b[3]-a[2]/a[3] || (a[3]-a[2])-(b[3]-b[2]) || a[0].localeCompare(b[0],'fr');
+}
+function drilldown(uids,heading,button){
+ const state={filter:$('group').selectedIndex,query:$('search').value,page};
+ switchTo(2,uids);
+ $('who').textContent=heading;
+ $('back').onclick=()=>{
+   switchTo(1);
+   $('group').selectedIndex=state.filter;
+   $('search').value=state.query;
+   page=state.page;
+   render();
+   document.getElementById(button.id)?.focus();
+ };
+ $('back').focus();
+}
+function remaining(row){
+ const count=row[3]-row[2];
+ if(!count)return '0';
+ const button=el('button',num(count)+' ›','more');
+ button.id='see-'+row[5];
+ button.setAttribute('aria-label','Voir les tenues restantes de '+row[0]+' · '+row[1]);
+ button.onclick=()=>drilldown(new Set([row[5]]),row[0]+' · '+row[1],button);
+ return button;
+}
+function switchTo(index,profile=null){
+ selected=profile;
+ $('picked').hidden=!profile;
+ tab=index;page=0;$('search').value='';
+ [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+ $('title').textContent=['Progression par groupe','Gestes et IA','Apparences sans séquence','Six poses par tenue · '+num(data.dessins)+' dessins','Tenues des profils complets','Demandes P50 et tenues en jeu','Techniques Éclat · '+num(data.eclat.dessins)+' dessins'][tab];
+ $('filters').hidden=!tab;
+ $('group').hidden=false;
+ if(tab===5)selectOptions('group',['Toutes les demandes','Adaptations de 2c1d2022','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul','Gains de la passe']);
+ if(tab===6)selectOptions('group',['Tous les personnages',...new Set(data.duels.map(r=>r[0]))]);
+ if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
+ $('family').hidden=tab!==2&&tab!==3;
+ $('source').hidden=tab!==3||!sourcesMixtes;
+ $('source').selectedIndex=0;
+ $('family').setAttribute('aria-label','Famille de tenue');
+ $('group').setAttribute('aria-label',tab===3?'Personnage du lot':'Groupe');
+ if(tab===3){
+   selectOptions('group',['Tous les personnages',...new Set(data.ajouts.map(r=>r[0]))]);
+   selectOptions('family',['Toutes les familles',...Object.keys(data.lot.parFamille).sort((a,b)=>a.localeCompare(b,'fr'))]);
+ }
+ if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);
+ if(tab===2)selectOptions('group',['Toutes les origines','OC','OF']);
+ if(tab===2){
+   selectOptions('family',['Toutes les familles',...new Set(data.restes.map(r=>r[3]).sort((a,b)=>a.localeCompare(b,'fr')))]);
+ }
+ render();
+}
+function render(){
+ const tokens=norm($('search').value).split(/\s+/);
+ let rows=[data.axes,data.profils,data.restes,data.ajouts,data.complets,data.catalogue,data.duels][tab];
+ if(tab)rows=rows.filter(r=>{
+   if(tab===1 && ![true,!r[6],!!r[6],r[4]>0,r[2]<r[3],r[2]===r[3]][$('group').selectedIndex])return false;
+   if(tab===5 && ![true,r[3]==='Non résolu',r[2]==='OC',r[2]==='OF',r[4]==='Adaptation',
+      r[5]==='Arsenal',r[8]==='Oui',r[7]==='Repos seul',r[13]][$('group').selectedIndex])return false;
+   if((tab===3||tab===6) && $('group').value && $('group').value!==r[0])return false;
+   if(tab===3 && $('family').value && $('family').value!==r[11])return false;
+   if(tab===3 && $('source').value && ![r[5],r[6]].includes($('source').value))return false;
+   if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
+   if(tab===2 && selected && !selected.has(r[6]))return false;
+   if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
+   const text=norm(r.join(' '));
+   return tokens.every(t=>text.includes(t));
+ });
+ if(tab===1 && $('group').selectedIndex===4)
+   rows.sort(nearest);
+ $('count').textContent=num(rows.length)+(rows.length===1?' résultat':' résultats');
+ const head=el('tr');
+ for(const label of labels[tab])head.append(el('th',label));
+ $('columns').replaceChildren(head);
+ $('rows').replaceChildren();
+ for(const r of rows.slice(page*limit,(page+1)*limit)){
+   let values;
+   if(tab===0)values=[titled(r[1],r[0]),num(r[2]),gains(r[3]),num(r[4]),num(r[5]),rate(r[4],r[5],r[3]),num(r[7])];
+   if(tab===1)values=[titled(r[0],r[1]),num(r[2]),gains(r[4]),num(r[3]),rate(r[2],r[3],r[4]),remaining(r),ai(r[5])];
+   if(tab===2)values=[titled(r[0],r[1]),r[2],r[3],r[5],r[4]];
+   if(tab===3)values=[titled(r[0],r[1]),r[2],titled(r[11],r[6]+' · '+r[5]),gains(r[3]),ai(r[4]),newGestures(r)];
+   if(tab===4)values=[titled(r[0],r[1]),r[2],r[3],r[4]==='Nouveaux gestes'?el('em',r[4]):r[4],r[6]==='Pièces'?'—':num(r[5]),gestureDetails(r,r[6])];
+   if(tab===5)values=[titled(r[0],r[5]),r[1],r[3]==='Non résolu'?el('em',r[6]):r[6],r[2]+' · '+r[4],r[13]?el('em','Nouveaux'):r[8]];
+   if(tab===6)values=[titled(r[0],r[1]),r[2],r[3]+' → '+r[4],r[5]+' → '+r[6],duelDetails(r)];
+   const tr=el('tr');
+   values.forEach((value,i)=>{
+     const td=el('td');
+     td.dataset.label=labels[tab][i];
+     td.append(value);
+     tr.append(td);
+   });
+   $('rows').append(tr);
+ }
+ $('empty').hidden=rows.length>0;
+ $('pager').hidden=rows.length<=limit;
+ $('prev').disabled=page===0;
+ $('next').disabled=(page+1)*limit>=rows.length;
+ $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/limit);
+}
+const finished=data.profils.filter(p=>Object.hasOwn(data.profilsComplets,p[5]));
+function label(r){return r[0].split(' — ')[0]+' · '+r[1].split(' / ')[0]}
+finished.forEach((row,i)=>{
+ const b=el('button',label(row)+'   '+row[2]+'/'+row[3],'more');
+ b.onclick=()=>{
+   switchTo(4);
+   $('group').selectedIndex=i+1;
+   render();
+   $('group').focus({preventScroll:true});
+   $('title').scrollIntoView({block:'start'});
+ };
+ $('full').append(b);
+});
+const ranked=data.profils.filter(p=>p[2]<p[3]).sort(nearest);
+// Include every unfinished profile tied for the highest exact completion ratio.
+const closest=ranked.filter(p=>p[2]*ranked[0][3]===ranked[0][2]*p[3]);
+if(closest.length){
+ $('priority').hidden=false;
+ const todo=closest.reduce((n,p)=>n+p[3]-p[2],0);
+ const target=closest.length===1?label(closest[0]):'les '+num(closest.length)+' prochains profils';
+ $('target').textContent=num(todo)+' tenues à animer pour terminer '+target+'.';
+ const all=$('all-priorities');
+ all.textContent='Voir les '+num(todo)+' tenues prioritaires';
+ function showGroup(trigger,family){
+   switchTo(1);
+   $('group').selectedIndex=4;
+   const selection=closest.length===1?label(closest[0]):num(closest.length)+' profils';
+   const heading=selection+' à '+pct(ranked[0][2]/ranked[0][3]);
+   drilldown(new Set(closest.map(row=>row[5])),heading,trigger);
+   if(family){
+     $('family').value=family;
+     render();
+   }
+   $('title').scrollIntoView({block:'start'});
+ }
+ all.onclick=()=>showGroup(all);
+ for(const [family,count] of Object.entries(data.prochainsProfils.parFamille)){
+   const button=el('button',family+' · '+num(count),'more');
+   button.id='priority-family-'+$('priority-families').childElementCount;
+   button.onclick=()=>showGroup(button,family);
+   $('priority-families').append(button);
+ }
+ for(const row of closest){
+   const b=el('button',label(row)+'   '+row[2]+'/'+row[3]+' · '+pct(row[2]/row[3]),'more');
+   b.id='priority-'+row[5];
+   b.onclick=()=>{
+     switchTo(1);
+     $('group').selectedIndex=4;
+     drilldown(new Set([row[5]]),row[0]+' · '+row[1],b);
+     $('title').scrollIntoView({block:'start'});
+   };
+   $('shortlist').append(b);
+ }
+}
+views.forEach((v,i)=>{
+ const b=el('button',v);
+ b.addEventListener('click',()=>switchTo(i));
+ $('tabs').append(b);
+});
+for(const id of ['search','group','family','source'])$(id).addEventListener('input',()=>{page=0;render()});
+$('reset').onclick=()=>switchTo(tab,selected);
+for(const [id,step] of [['next',1],['prev',-1]])$(id).onclick=()=>{
+ page+=step;
+ render();
+ $('title').scrollIntoView({block:'start'});
+};
+switchTo(0);
+</script>
+</html>

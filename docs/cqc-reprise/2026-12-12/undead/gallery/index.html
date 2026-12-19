@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQC · Vestiaire zombie</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111412;color:#f5f2e7;font:16px Arial,sans-serif;--signal:#ff794c;--rule:#3d423e;--dim:#b3bcb3}
+button,input,select{font:inherit;color:inherit;background:#1a1f1c;border:1px solid #49504a;border-radius:3px;min-height:44px;padding:8px 14px}
+button,select{cursor:pointer}button:enabled:hover,button[aria-pressed=true]{color:white;border-color:var(--signal);background:#35261f}
+button:disabled{opacity:.42;cursor:default}input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #ffae83;outline-offset:3px}
+main{width:min(1510px,94%);margin:0 auto 2em}header,nav,footer,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:64px;border-bottom:1px solid var(--rule);justify-content:space-between}
+header b,small,.count,.code,.mark{font:700 12px/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.4px}
+header b{font:900 28px Arial;letter-spacing:-1px}header b::before{content:'';display:inline-block;width:28px;height:20px;margin-right:11px;background:repeating-linear-gradient(115deg,var(--signal) 0 5px,transparent 5px 8px)}
+small,.count,.code{color:var(--dim)}.mark{color:var(--signal)}
+h1{font-size:clamp(34px,4.1vw,64px);letter-spacing:-.05em;line-height:1.02;margin:0 auto 0 0}
+h1 em{font-style:normal;color:var(--signal)}
+nav{margin:clamp(18px,3.8vh,44px) 0}nav input{width:min(260px,100%)}nav select{max-width:100%}input::placeholder{color:#b4bdb4}
+#wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.card{position:relative;text-align:left;background:#1a1e1b;display:flex;flex-direction:column;border:1px solid var(--rule);padding:0;min-width:0;overflow:hidden}
+.card:hover strong{color:var(--signal)}
+.plate{width:100%;display:grid;place-items:stretch;position:relative;overflow:hidden;height:clamp(295px,51vh,580px);isolation:isolate;
+ background:repeating-linear-gradient(0deg,#abb69818 0 1px,transparent 1px 9%),radial-gradient(ellipse at 50% 47%,#89917b 0,#747f6c 31%,#3e4b40 69%,#242e29 100%)}
+.plate::before{content:'';position:absolute;inset:auto 11% 4.2%;height:4%;border-radius:100%;filter:blur(7px);background:#0009;z-index:-1}
+.plate::after{content:'';position:absolute;inset:0 auto 0 0;width:6px;background:repeating-linear-gradient(0deg,#dce2c988 0 1px,transparent 1px 3%)}
+.code{position:absolute;inset:11px 12px auto;display:flex;justify-content:space-between;color:#f4f4e3;font-size:11px}
+canvas{width:100%;height:100%;min-height:0;min-width:0;display:block;filter:drop-shadow(3px 4px 3px #0e171862)}
+.label{padding:16px 13px 15px;display:grid;gap:7px;overflow-wrap:anywhere;width:100%;border-top:2px solid #697969}
+.label strong{font-size:clamp(15px,1.35vw,22px);line-height:1.12;letter-spacing:-.02em}
+.label small{font-size:11px;letter-spacing:.055em}
+footer{padding:16px 0;border-bottom:1px solid var(--rule)}
+footer .count{margin-right:auto}.pager{display:flex;align-items:center;gap:12px}.pager button{font-size:20px;min-width:48px}
+#page{min-width:5.5em;text-align:center;font:700 14px monospace}
+.note{color:#bcc4bc;font-size:13px;margin:17px 0;line-height:1.5}
+dialog{background:#121714;color:#f7f5eb;border:1px solid #657166;border-radius:4px;padding:12px;width:min(92vw,640px);max-height:96dvh}
+dialog::backdrop{background:#030503df}dialog .line{justify-content:space-between}
+dialog .plate{height:min(64dvh,750px);margin:10px 0}h2{font-size:21px;margin:0;overflow-wrap:anywhere;flex:1}
+dialog p{margin:8px 0;font-size:14px;color:#c5cdc0}
+#zero{font-size:19px;color:#dadacf;text-align:center;padding:50px 0}
+@media(max-width:1050px){#wall{grid-template-columns:repeat(3,minmax(0,1fr))}h1{width:100%}.plate{height:46vh;min-height:270px}nav{gap:8px}nav input{flex:1 1 32%}}
+@media(max-width:620px){main{width:94%}#wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}header{height:52px}header small{font-size:10px;letter-spacing:.08em}nav{margin:18px 0 12px}nav input{flex-basis:100%}nav select{flex:1;min-width:0}nav button,nav select{font-size:14px;padding:8px}.plate{height:clamp(230px,39dvh,380px);min-height:0}.label{padding:10px 8px;gap:5px}.label strong{font-size:14px}.label small{letter-spacing:0;font-size:10px}.code{font-size:10px}.pager{gap:6px}footer{gap:6px}.count{letter-spacing:0}#page{min-width:4.7em}dialog .plate{height:52dvh}}
+</style></head>
+<body>
+<main>
+<header><b>CQC</b><small>Vestiaire &nbsp; / &nbsp; <span class="mark">Quarantaine</span></small></header>
+<nav aria-label="Filtrer les tenues"><h1>Tenues <em>zombies</em></h1>
+<input id="search" aria-label="Personnage, épisode ou unité" type="search" placeholder="Nom, épisode ou unité…">
+<select id="scope" aria-label="Liste des ajouts"><option value="all">Tous les ajouts</option><option value="versus">Versus</option><option value="core">Core</option><option value="extra">Transferts vers Core</option></select>
+<button id="face" aria-pressed="false">Vue J1 →</button></nav>
+<section id="wall" aria-label="Tenues"></section>
+<div id="zero" hidden>Aucune tenue trouvée. <button id="clear">Tout afficher</button></div>
+<footer><span id="total" class="count" aria-live="polite"></span><div class="pager"><button id="back" aria-label="Page précédente">←</button><span id="page"></span><button id="next" aria-label="Page suivante">→</button></div></footer>
+<p class="note">Sélectionne une silhouette pour voir la tenue en grand. Les flèches du clavier permettent de parcourir la galerie. Les poses sont présentées à hauteur comparable.</p>
+<dialog id="detail" aria-labelledby="name"><div class="line"><h2 id="name"></h2><button id="close" aria-label="Fermer">✕</button></div><p id="unit"></p><div id="large"></div><div class="line"><button id="prevItem" aria-label="Tenue précédente">←</button><button id="flip">Retourner</button><button id="nextItem" aria-label="Tenue suivante">→</button></div><p id="origin"></p></dialog>
+</main>
+<script src="../../../../../public/cqc/src/cqc-zombie-pages.js"></script>
+<script src="../../../../../public/cqc/src/cqc-zombie-core-pages.js"></script>
+<script src="../../../../../public/cqc/src/cqc-zombie-core-idles.js"></script>
+<script>
+'use strict';
+const base='../../../../../public/cqc/';
+const names={
+ core__meryl_mgs4:['MERYL — RAT PATROL','MGS4'],core__vamp_mgs4:['VAMP — MGS4','MGS4'],
+ core__end:['THE END','MGS3 / COBRA UNIT'],core__raiden_mgs2:['RAIDEN — MGS2','SONS OF LIBERTY'],
+ core__volgin:['VOLGIN','MGS3 / GRU']
+};
+const featured=['core__amanda_pw','core__ed_mgs4','core__fatman','core__venus','core__viper','core__meryl_mgs1','core__meryl_mgs4','archive__ddog','roster51__mantis_tts','core__old_snake'];
+const pick=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_—-]/g,' ').toLowerCase();
+const all=[...CQC_ZOMBIE_PAGES,...[...CQC_ZOMBIE_CORE_PAGES,...CQC_ZOMBIE_CORE_IDLES].map(r=>({...r,extra:true}))].map(r=>{
+  const [name,era]=names[r.uid]||[r.name,r.incarnation];
+  const incarnation=era.replace(' / CONTENU 0.22','').replace(/^PW$/,'PEACE WALKER').replace(/^MPO$/,'PORTABLE OPS');
+  return {...r,name,incarnation,key:norm([name,incarnation,r.uid].join(' ')),rank:(featured.indexOf(r.uid)+1)||999};
+}).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'fr')||a.uid.localeCompare(b.uid));
+const cache=new Map();
+function read(file){
+  if(cache.has(file))return cache.get(file);
+  const img=new Image();img.src=base+file;
+  const job=img.decode().then(()=>img);
+  cache.set(file,job);if(cache.size>7)cache.delete(cache.keys().next().value);
+  return job;
+}
+async function sprite(holder,item,left,large){
+  const r=left&&item.left?item.left:item;
+  const box=document.createElement('span');box.className='plate';
+  const c=document.createElement('canvas');c.width=large?1240:560;c.height=large?1460:980;
+  box.append(c);holder.append(box);
+  try{
+    const img=await read(r.file);
+    if(!box.isConnected)return;
+    const ctx=c.getContext('2d'),W=box.clientWidth,H=box.clientHeight;
+    const scale=Math.min(W*.925/r.w,H*(large ? .92 : .83)/r.h);
+    const mid=r.previewDatumX??r.w/2;
+    const axis=Math.min(W*.965-r.w*scale/2,Math.max(W*.035+r.w*scale/2,W/2+(r.w/2-mid)*scale));
+    ctx.scale(c.width/W,c.height/H);
+    if(left&&!item.left){ctx.translate(W,0);ctx.scale(-1,1)}
+    ctx.translate(axis-r.w*scale/2,H*.94-r.h*scale);
+    ctx.scale(scale,scale);ctx.imageSmoothingQuality='high';
+    if(r.clipPolygon||r.contour){
+      const xy=r.clipPolygon?r.clipPolygon.map(([x,y])=>[x*r.w,y*r.h]):Array.from({length:r.contour.length/2},(_,i)=>r.contour.slice(i*2,i*2+2));
+      ctx.beginPath();xy.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
+    }
+    ctx.drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+    c.dataset.uid=item.uid;c.dataset.facing=left?'left':'right';
+  }catch{box.textContent='Planche indisponible';box.dataset.error=item.uid}
+}
+let list=[],page=0,focusAt=0,mirror=false,mirrorDetail=false;
+const take=()=>innerWidth<=620?2:innerWidth<=1050?3:5;
+const dlg=pick('detail');
+function draw(){
+  const wall=pick('wall');wall.replaceChildren();
+  const max=Math.ceil(list.length/take());page=Math.max(0,Math.min(page,max-1));
+  pick('zero').hidden=!!list.length;
+  pick('total').textContent=list.length+' tenue'+(list.length===1?'':'s');
+  pick('page').textContent=(list.length?page+1:0)+' / '+max;
+  pick('back').disabled=page===0;pick('next').disabled=page+1>=max;
+  const offset=page*take();
+  list.slice(offset,offset+take()).forEach((item,i)=>{
+    const card=document.createElement('button');card.className='card';wall.append(card);
+    sprite(card,item,mirror,false);
+    const code=document.createElement('span');code.className='code';
+    code.textContent=String(offset+i+1).padStart(3,'0')+'   /   '+(mirror?'J2':'J1');
+    const label=document.createElement('span');label.className='label';
+    const name=document.createElement('strong');name.textContent=item.name;
+    const sub=document.createElement('small');sub.textContent=item.incarnation;
+    label.append(name,sub);card.append(code,label);
+    card.onclick=()=>{focusAt=offset+i;mirrorDetail=mirror;show()};
+  });
+}
+function filter(){
+  const keys=norm(pick('search').value.trim()).split(/\s+/);
+  const target=pick('scope').value;
+  list=all.filter(r=>keys.every(k=>r.key.includes(k))&&({all:true,extra:r.extra,core:r.uid.startsWith('core__'),versus:!r.extra})[target]);page=0;draw();
+}
+function show(){
+  const r=list[focusAt];if(!r)return;
+  pick('name').textContent=r.name;pick('unit').textContent=r.incarnation;
+  pick('large').replaceChildren();if(!dlg.open)dlg.showModal();
+  sprite(pick('large'),r,mirrorDetail,true);
+  pick('flip').textContent=mirrorDetail?'Afficher J1 →':'← Afficher J2';
+  pick('origin').textContent=(r.extra?'Transfert vers Core':r.uid.startsWith('core__')?'Versus et Core':'Versus')+' · '+(r.left?'Deux vues dessinées':'Pose droite et reflet')+' · '+(focusAt+1)+' / '+list.length;
+}
+function turn(step){
+  if(dlg.open){focusAt=(focusAt+step+list.length)%list.length;show()}
+  else{page+=step;draw()}
+}
+pick('search').oninput=filter;pick('scope').onchange=filter;
+pick('face').onclick=e=>{mirror=!mirror;e.currentTarget.setAttribute('aria-pressed',String(mirror));e.currentTarget.textContent=mirror?'← Vue J2':'Vue J1 →';draw()};
+pick('back').onclick=pick('prevItem').onclick=()=>turn(-1);
+pick('next').onclick=pick('nextItem').onclick=()=>turn(1);
+pick('clear').onclick=()=>{pick('search').value='';pick('scope').value='all';filter()};
+pick('close').onclick=()=>dlg.close();
+dlg.onclose=()=>{page=Math.floor(focusAt/take());draw();pick('wall').children[focusAt%take()]?.focus({preventScroll:true})};
+pick('flip').onclick=()=>{mirrorDetail=!mirrorDetail;show()};
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+});
+let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>dlg.open?show():draw(),90)});
+filter();
+</script></body></html>

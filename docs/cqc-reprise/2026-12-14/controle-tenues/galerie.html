@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQC · Galerie des poses</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1100px;background:#0a1316;color:#edf4ee;padding:clamp(12px,3vw,34px);font:16px/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #425759;padding-bottom:14px;justify-content:space-between}
+header b,output{letter-spacing:.13em;font:bold 14px monospace;color:#a6e2d0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;margin:22px 0 6px}
+p{margin:0 0 18px;color:#b1c2c1}
+button,a,select{font:inherit;background:#182a2f;color:#eef6f7;border:1px solid #526a6f;border-radius:4px;padding:8px 14px;min-height:44px;cursor:pointer}
+a{display:inline-block;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:#a6e2d0}
+:focus-visible{outline:3px solid #efcc7f;outline-offset:2px}
+select{min-width:0;flex:1}#filter{width:100%;margin-bottom:10px}
+button[aria-pressed=true]{color:#102022;background:#a6e2d0}
+#poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
+#poses button{display:flex;flex-direction:column;align-items:center;font-size:15px;padding:0;overflow:hidden}
+#poses span{padding:9px 3px}
+#poses canvas{width:100%;aspect-ratio:1.2;background:radial-gradient(ellipse at center,#40595d,#142126)}
+#poses.light canvas,#plate.light{background:#dce1dc}
+#plate{display:block;max-width:100%;margin:16px auto;background:#24393e}
+[hidden]{display:none!important}
+footer{justify-content:space-between;font-size:14px;color:#adc2c0}
+dialog{background:#0e1e21;color:#f6faf8;border:1px solid #71948a;max-width:94vw;padding:16px}
+dialog::backdrop{background:#030908ce}
+dialog canvas{display:block;max-width:82vw;max-height:70vh;margin:12px auto}
+@media(max-width:610px){#poses{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:7px}button,a,select{padding:7px 10px}select{order:-1;flex-basis:100%}#poses button{font-size:14px}}
+</style>
+<header><b>CQC &nbsp; / &nbsp; GALERIE</b><output id="count"></output></header>
+<h1 id="title"></h1><p id="subtitle"></p>
+<select id="filter" aria-label="Famille de tenues" hidden></select>
+<div class="row">
+<button id="prev" aria-label="Planche précédente">←</button>
+<select aria-label="Tenue" id="look"></select>
+<button id="next" aria-label="Planche suivante">→</button>
+<button id="full" aria-pressed="false">Planche entière</button>
+<button id="light" aria-pressed="false">Fond clair</button>
+</div>
+<main><div id="poses"></div><img id="plate" alt="" hidden></main>
+<footer><span id="hint">Choisir une pose pour l’agrandir.</span><a id="open" download>Enregistrer le PNG</a></footer>
+<dialog id="detail"><div class="row"><strong id="name"></strong><button id="close">Fermer</button></div><canvas></canvas></dialog>
+<script>
+'use strict';
+const {names,pages,initial}=/* GALLERY */null;
+const el=id=>document.getElementById(id);
+let index=0,visible=pages;
+const filter=el('filter');
+const look=el('look'),poses=el('poses'),plate=el('plate'),detail=el('detail');
+function list(){
+  visible=pages.filter(page=>!filter.value||page.costume===filter.value);
+  look.replaceChildren();
+  for(const [i,page] of visible.entries())look.add(new Option(page.series+' · '+page.actor+' / '+page.costume,i));
+}
+if(pages.every(page=>page.series==='Prisme')){
+  filter.hidden=false;
+  filter.add(new Option('Toutes les tenues',''));
+  for(const costume of new Set(pages.map(page=>page.costume)))filter.add(new Option(costume,costume));
+  filter.onchange=()=>{
+    const actor=visible[index].uid;
+    list();
+    choose(Math.max(0,visible.findIndex(page=>page.uid===actor)));
+  };
+}
+list();
+function choose(i){
+  index=(i+visible.length)%visible.length;
+  const page=visible[index];
+  look.value=index;
+  el('count').value=page.series.toUpperCase()+'   '+String(index+1).padStart(2,'0')+' / '+visible.length;
+  el('title').textContent=page.actor+' · '+page.costume;
+  el('subtitle').textContent=page.series==='Éclat'?'Techniques de duel · phase active':'Déplacement, défense et réactions';
+  plate.alt=el('title').textContent;
+  poses.replaceChildren();
+  el('open').href=page.file;
+  plate.onload=()=>{
+    poses.replaceChildren();
+    for(const [slot,{x,y,w,h}] of Object.entries(page.cells)){
+      const button=document.createElement('button'),c=document.createElement('canvas'),text=document.createElement('span');
+      c.width=600;c.height=500;
+      const scale=Math.min(556/w,452/h,1);
+      c.getContext('2d').drawImage(plate,x,y,w,h,(600-w*scale)/2,(500-h*scale)/2,w*scale,h*scale);
+      text.textContent=names[slot];button.append(c,text);poses.append(button);
+      button.onclick=()=>{
+        el('name').textContent=page.costume+' · '+names[slot];
+        const focus=detail.querySelector('canvas');
+        focus.width=w;focus.height=h;
+        focus.style.background=poses.classList.contains('light')?'#dce1dc':'#24393e';
+        focus.getContext('2d').drawImage(plate,x,y,w,h,0,0,w,h);
+        detail.showModal();
+      };
+    }
+  };
+  plate.onerror=()=>el('hint').textContent='Extraire le dossier planches à côté de Galerie.html.';
+  plate.src=page.file;
+}
+el('close').onclick=()=>detail.close();
+look.onchange=()=>choose(Number(look.value));
+el('next').onclick=()=>choose(index+1);
+el('prev').onclick=()=>choose(index-1);
+el('light').onclick=()=>{
+  const light=poses.classList.toggle('light');
+  plate.classList.toggle('light',light);el('light').setAttribute('aria-pressed',String(light));
+};
+el('full').onclick=()=>{
+  poses.hidden=!poses.hidden;plate.hidden=!poses.hidden;el('full').setAttribute('aria-pressed',String(poses.hidden));
+  el('hint').textContent=poses.hidden?'1 536 × 1 024 pixels · PNG transparent':'Choisir une pose pour l’agrandir.';
+};
+document.addEventListener('keydown',e=>{
+  if(detail.open||e.target===filter||e.target===look||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight')choose(index+1);
+  if(e.key==='ArrowLeft')choose(index-1);
+});
+choose(initial);
+</script>
+</html>

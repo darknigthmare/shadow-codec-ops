@@ -4,6 +4,75 @@
 
 **Version de référence :** [`ba4e30a09e9e95727b75a665e7b6ab07d9941aea`](https://github.com/darknigthmare/shadow-codec-ops/commit/ba4e30a09e9e95727b75a665e7b6ab07d9941aea), branche `codex/cqc-p40-batch30-recovery`, dernière tête P41 vérifiée dans la [PR source #3](https://github.com/darknigthmare/shadow-codec-ops/pull/3). La branche `main` ne représente pas cette version. La PR d’audit est donc basée sur cette branche P41 ; son diff ne contient que ce dossier documentaire. L’état de déploiement public n’est pas utilisé comme preuve.
 
+## Compléments de décembre 2026 — PR 36
+
+Les chapitres ci-dessous complètent la référence historique P41, sans certification visuelle nouvelle.
+
+- [07 RECONCILIATION 2026-12-15](07_RECONCILIATION_2026-12-15.md)
+- [08 INVENTAIRE TITRES V053](08_INVENTAIRE_TITRES_V053.md)
+- [09 PROJECTILES ACCESSOIRES VFX](09_PROJECTILES_ACCESSOIRES_VFX.md)
+- [10 VEILBREAK INVENTAIRE](10_VEILBREAK_INVENTAIRE.md)
+- [11 INVENTAIRE POSITIF P41](11_INVENTAIRE_POSITIF_P41.md)
+- [12 MACHINES REGISTRE NATIF](12_MACHINES_REGISTRE_NATIF.md)
+- [13 VFX COMPAGNONS](13_VFX_COMPAGNONS.md)
+- [14 BOSS PHASES DESTRUCTION](14_BOSS_PHASES_DESTRUCTION.md)
+- [15 TECHNIQUES CHRONIQUES](15_TECHNIQUES_CHRONIQUES.md)
+- [16 AUDIO ROUTES MANIFESTE](16_AUDIO_ROUTES_MANIFESTE.md)
+- [17 ETATS ANIMATIONS FINISHERS](17_ETATS_ANIMATIONS_FINISHERS.md)
+
+- [18 HUD INTERFACE RECOMPENSES](18_HUD_INTERFACE_RECOMPENSES.md)
+- [19 ENVIRONNEMENTS PROPS](19_ENVIRONNEMENTS_PROPS.md)
+- [20 ACCESSOIRES COMBAT](20_ACCESSOIRES_COMBAT.md)
+- [21 BACKLOG PAR OPUS](21_BACKLOG_PAR_OPUS.md)
+- [22 COUVERTURE COSTUMES IA](22_COUVERTURE_COSTUMES_IA.md)
+- [23 IA DUEL REGISTRE](23_IA_DUEL_REGISTRE.md)
+- [24 MODULES RUNTIME](24_MODULES_RUNTIME.md)
+
+- [25 Matrice de réception](25_MATRICE_RECEPTION.md)
+- [26 Associations boss stages](26_ASSOCIATIONS_BOSS_STAGES.md)
+
+- [27 Peace Walker et Portable Ops : rigs](27_PW_MPO_RIGS.md)
+- [28 Cartes multijoueur](28_CARTES_MULTJOUEUR.md)
+- [29 Identités et groupes du roster](29_ROSTER_IDENTITES_GROUPES.md)
+
+- [30 Backlog actualisé CSV](30_BACKLOG_ACTUALISE.csv)
+- [31 Synthèse par opus CSV](31_SYNTHESE_PAR_OPUS.csv)
+- [32 Master Collection Vol.2](32_MASTER_COLLECTION_VOL2.md)
+
+- [33 Contrôle costumes décembre](33_COSTUMES_CONTROLE_DECEMBRE.md)
+- [34 File costumes](34_COSTUMES_FILE_DE_RAPPROCHEMENT.csv)
+- [35 Candidats UID](35_COSTUMES_CANDIDATS_UID.csv)
+- [36 Lots costumes](36_LOTS_COSTUMES_UID.md)
+- [37 Candidats à valider](37_CANDIDATS_A_VALIDER.csv)
+
+- [38 Opérations Support et stages](38_OPERATIONS_SUPPORT_STAGES.md)
+- [39 Survive : boss géants](39_SURVIVE_BOSS_GEANTS.md)
+- [40 Peace Walker : variantes mécaniques](40_PW_VARIANTES_MACHINES.md)
+- [41 Réception des arènes](41_RECEPTION_ARENES.md)
+- [42 Variantes par édition](42_ARENES_VARIANTES_EDITION.md)
+
+### Tableau de bord
+
+| Mesure | Valeur | Portée |
+|---|---:|---|
+| Profils | 382 | Sillage, Parallaxe inclus |
+| Apparences | 3440 | Sillage |
+| Avec gestes | 1365 | Sillage |
+| Repos seul | 2075 | Sillage |
+| Références historiques annotées | 280/569 | dont 67 liens historiques |
+| Références non rapprochées | 289 | chapitre 07 : 57 roster, 76 costumes, 48 machines, 108 stages |
+| Candidats à valider | 194 | chapitre 37 ; non clôturés |
+| Opérations Support | 16 | 15 décors réutilisés |
+| Variantes PW à vérifier | 35 | sous-ensemble des machines |
+| Cartes multijoueur à vérifier | 39 | sous-ensemble des stages |
+| Stages natifs extraits | 127 | contrôle statique |
+| Machines extraites | 49 | cinq catalogues, non exhaustif |
+| Récits avec peintures | 96/354 | rapport Chroniques |
+| Compositions candidates | 1548 | objectif conditionnel |
+| Fichiers runtime | 5413 | manifeste, aucun fichier audio usuel |
+
+Les annexes se recoupent : ne pas additionner leurs lignes comme des assets uniques. Le classeur P41 n'a pas été actualisé par ces annexes.
+
 ## Lire l’audit
 
 | Besoin | Document ou fichier |

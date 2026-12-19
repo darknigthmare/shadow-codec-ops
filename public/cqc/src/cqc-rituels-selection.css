@@ -1,0 +1,150 @@
+/* Selection feedback paints the frame. The fighter and the zoom stay on
+   their existing, independently sized portrait surfaces. */
+#selectScreen .portrait :is(.slot-tag,.portraitZoom,.portrait-status-pass10){z-index:4}
+#selectScreen .portrait .cqc-transition{
+ position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;
+ pointer-events:none;
+}
+#selectScreen .portrait .cqc-depart{z-index:2}
+#selectScreen .portrait:has(.cqc-depart[data-hold]) .portrait-status-pass10{
+ top:auto;bottom:0;transform:none;padding:4px 0;background:#06110dea;
+}
+#selectScreen .cqc-selection-cue{
+ --ink:#efcf82;--line:14px;
+ position:absolute;inset:3px;z-index:3;pointer-events:none;
+ border:1px solid var(--ink);
+ box-shadow:inset 0 0 20px -5px var(--ink);
+ background:
+  linear-gradient(var(--ink) 0 0) left top/var(--line) 2px,
+  linear-gradient(var(--ink) 0 0) left top/2px var(--line),
+  linear-gradient(var(--ink) 0 0) right bottom/var(--line) 2px,
+  linear-gradient(var(--ink) 0 0) right bottom/2px var(--line);
+ background-repeat:no-repeat;
+}
+#selectScreen .cqc-selection-cue[data-player="2"]{--ink:#80e1d9}
+#selectScreen .portrait .cqc-selection-cue{--line:27px;inset:5px}
+#selectScreen .cqc-selection-cue[data-kind="costume"]{border-style:dashed}
+#selectScreen .cqc-selection-cue::after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 0 86%,color-mix(in srgb,var(--ink) 18%,transparent) 96%,var(--ink) 100%);
+ background-repeat:no-repeat;background-size:40% 100%;
+ animation:cqc-scan 320ms cubic-bezier(.27,.6,.31,1) both;
+}
+#selectScreen .cqc-selection-cue[data-player="2"]::after{
+ background-image:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--ink) 18%,transparent) 4%,transparent 14% 100%);
+ animation-direction:reverse;
+}
+#selectScreen .cqc-selection-cue[data-kind="release"]::after{display:none}
+@keyframes cqc-scan{from{background-position:-67% 0}to{background-position:168% 0}}
+@media(prefers-reduced-motion:reduce){
+ #selectScreen :is(.cqc-transition,.cqc-selection-cue){display:none!important}
+ #selectScreen .cqc-selection-cue::after{animation:none}
+}
+/* The first decoded pixel of the next fighter stays behind the curtain until
+   the outgoing fighter clears the frame. The real canvas remains measurable. */
+@media(prefers-reduced-motion:no-preference){
+ #selectScreen .portrait:has(.cqc-transition) > :is(#p1Portrait,#p2Portrait){visibility:hidden}
+}
+/* A longer dossier or garment name must not resize either camera. */
+#selectScreen .side-card>.fighter-info{flex:0 1 178px;min-height:0}
+#selectScreen .side-card>.cqc-wardrobe-slot-pass19{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;
+ flex-shrink:0;gap:6px;margin:8px 10px 0;
+}
+#selectScreen .side-card .costume-choice-pass17{
+ margin:0;padding:0;min-width:0;border:none;
+}
+#selectScreen .side-card .costume-choice-pass17 span{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#selectScreen .side-card .costume-choice-pass17 select{
+ width:100%;max-width:none;min-width:0;height:37px;font-size:11px;
+}
+#selectScreen .side-card .cqc-wardrobe-button{padding:5px 9px;font-size:13px}
+#selectScreen .side-card .fighter-info{padding-block:8px}
+#selectScreen .side-card .fighter-info h2{font-size:clamp(17px,1.42vw,21px);line-height:1.04}
+#selectScreen .side-card .fighter-info p{margin-block:4px}
+
+/* Exactly one pair of selectors, including the 901–980px tablet range. */
+@media(min-width:901px){
+ #selectScreen .costume-mobile-pass17{display:none}
+}
+@media(max-width:900px){
+ #selectScreen .center{display:flex;flex-direction:column;min-width:0;min-height:0;gap:7px}
+ #selectScreen .roster-wrap{flex:1;min-height:0}
+ #selectScreen .costume-mobile-pass17{padding:0;gap:6px}
+ #selectScreen .costume-mobile-pass17>.cqc-wardrobe-slot-pass19{
+  display:grid;grid-template-columns:clamp(42px,14vw,76px) minmax(0,1fr);
+  grid-template-rows:48px 31px;gap:3px 4px;min-width:0;align-items:stretch;
+  padding:3px;border:1px solid #546954;background:#081711;
+ }
+ #selectScreen .costume-mobile-pass17 .portrait{
+  grid-row:1/3;min-height:0;height:100%;width:100%;border:0;
+ }
+ #selectScreen .costume-mobile-pass17 .portrait :is(.slot-tag,.portraitZoom){display:none}
+ #selectScreen .costume-mobile-pass17 .portrait .cqc-selection-cue{inset:0;--line:8px}
+ #selectScreen .costume-mobile-pass17 .portrait-status-pass10{inset-inline:1px;font-size:8px;overflow-wrap:anywhere}
+ #selectScreen .costume-mobile-pass17 .costume-choice-pass17{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;padding:0;border:0;
+ }
+ #selectScreen .costume-mobile-pass17 .costume-choice-pass17 span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0;font-size:10px;
+ }
+ #selectScreen .costume-mobile-pass17 select{
+  width:100%;max-width:none;min-width:0;height:31px;font:600 11px/1.1 system-ui,sans-serif;padding:3px 0;
+ }
+ #selectScreen .costume-mobile-pass17 .cqc-wardrobe-button{padding:3px;font-size:12px}
+ #selectScreen #mobileP1[aria-pressed=true]{background:var(--gold);color:#06110d}
+ #selectScreen #mobileP2[aria-pressed=true]{background:#80e1d9;color:#06110d}
+ #selectScreen:has(#mobileP1[aria-pressed=true]) .costume-mobile-pass17>div:first-child{border-color:var(--gold)}
+ #selectScreen:has(#mobileP2[aria-pressed=true]) .costume-mobile-pass17>div:last-child{border-color:#80e1d9}
+}
+@media(max-width:900px) and (max-height:720px){
+ #selectScreen .select-body{padding:6px;grid-template-rows:minmax(0,1fr);align-content:stretch}
+ #selectScreen .filters{padding:4px;gap:4px}
+ #selectScreen .dossier-rail-pass16{grid-template-rows:40px;padding-bottom:1px}
+}
+@media(min-width:560px) and (max-width:900px) and (max-height:540px){
+ #selectScreen .brand{white-space:nowrap;overflow:hidden;max-width:none}
+ #selectScreen .brand :is(small,span){display:none}
+ #selectScreen .center{
+  display:grid;grid-template-columns:minmax(178px,29%) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;gap:4px;
+ }
+ #selectScreen .filters{grid-column:1/3;flex-direction:row}
+ #selectScreen .dossier-heading-pass16{width:28%;flex-shrink:0}
+ #selectScreen .dossier-heading-pass16 strong{display:none}
+ #selectScreen .filters input{width:100%}
+ #selectScreen .costume-mobile-pass17{flex-direction:column;justify-content:center;gap:4px}
+ #selectScreen .costume-mobile-pass17>.cqc-wardrobe-slot-pass19{
+  flex:0 1 auto;grid-template-columns:32% minmax(0,1fr);
+ }
+ #selectScreen .roster-wrap{grid-column:2;grid-row:2/4}
+ #selectScreen .roster{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:138px}
+ #selectScreen .fighter-card{min-height:138px}
+ #selectScreen .fighter-card .fighter-portrait-pass10{min-height:80px}
+ #selectScreen .setup.match-launch-pass17{padding:3px;min-height:0;justify-content:center}
+ #selectScreen .match-summary-pass17{display:none}
+ #selectScreen .match-launch-actions-pass17{width:100%}
+ #selectScreen .match-launch-actions-pass17 .launch{flex:1;min-width:0;padding:4px;font-size:10px}
+}
+
+@media(min-width:901px) and (max-width:1020px){
+ #selectScreen .setup.match-launch-pass17{flex-direction:column;gap:6px;padding:6px}
+ #selectScreen .match-summary-pass17{font-size:9px;text-align:center}
+ #selectScreen .match-launch-actions-pass17{width:100%}
+ #selectScreen .match-launch-actions-pass17 .launch{flex:1}
+}
+@media(min-width:560px) and (max-width:900px) and (max-height:355px){
+ #selectScreen .costume-mobile-pass17>.cqc-wardrobe-slot-pass19{grid-template-rows:40px 23px}
+ #selectScreen .costume-mobile-pass17 select{height:25px}
+ #selectScreen .setup.match-launch-pass17{padding:0}
+ #selectScreen .match-launch-actions-pass17 :is(.match-gear-pass17,.launch){min-height:33px;padding:3px}
+}
+
+@media(max-width:350px){
+ #selectScreen .costume-mobile-pass17 select{font:500 10px Arial,sans-serif}
+ #selectScreen .top-actions button{font:700 8px Arial,sans-serif;letter-spacing:0}
+ #selectScreen .costume-mobile-pass17 .costume-choice-pass17 span{font-size:9px}
+ #selectScreen :is(#mobileP1,#mobileP2){flex:0 0 32px}
+}

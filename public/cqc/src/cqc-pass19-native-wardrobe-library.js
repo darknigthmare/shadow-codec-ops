@@ -140,11 +140,13 @@
    return subscribe(record,options.signal).then(result=>{if(options.publish){records.set(entryKey,result);for(const pin of result.descriptor.assets)routes.set(pin.virtualURL,pin);publish(result);}return result;});
   }
   function cancel(slot){if(![0,1].includes(slot))return false;const request=pendingSlots[slot];if(!request)return false;pendingSlots[slot]=null;request.controller.abort();try{hooks.onBusy?.({slot,uid:request.uid,id:request.id,busy:false});}catch{}emit({type:'selection-cancelled',slot});return true;}
-  async function select(slot,uid,id,{signal,retry=false}={}){
+  async function select(slot,uid,id,{signal,retry=false,resume=null}={}){
    if(![0,1].includes(slot)||!descriptors.has(key(uid,id)))return{committed:false,reason:'unavailable'};cancel(slot);
-   const request={serial:++serial,key:key(uid,id),slot,uid,id,controller:new AbortController()};pendingSlots[slot]=request;const forward=()=>request.controller.abort();signal?.addEventListener?.('abort',forward,{once:true});if(signal?.aborted)forward();try{hooks.onBusy?.({slot,uid,id,busy:true});}catch{}
+   const request={serial:++serial,key:key(uid,id),slot,uid,id,resume,controller:new AbortController()};pendingSlots[slot]=request;const forward=()=>request.controller.abort();signal?.addEventListener?.('abort',forward,{once:true});if(signal?.aborted)forward();try{hooks.onBusy?.({slot,uid,id,busy:true});}catch{}
    try{const record=await ensure(uid,id,{signal:request.controller.signal,retry});if(pendingSlots[slot]!==request||request.controller.signal.aborted)return{committed:false,reason:'superseded'};
-    const current=hooks.getFighters?.()?.[slot];if(current&&current.uid!==uid)return{committed:false,reason:'fighter-changed'};publish(record);if(!raw.status(uid,{costume:id})?.ready)throw Error('Images natives indisponibles');
+    const current=hooks.getFighters?.()?.[slot];if(current&&current.uid!==uid)return{committed:false,reason:'fighter-changed'};
+    if(resume&&(!selecting()||!current||pinnedChoice(slot,uid)!==resume||record.descriptor.metadata.sha256!==resume.metadata.sha256))return{committed:false,reason:'selection-changed'};
+    publish(record);if(!raw.status(uid,{costume:id})?.ready)throw Error('Images natives indisponibles');
     if(!previousSelect(slot,uid,id))throw Error('Emplacement indisponible');slotValues[slot]={uid,id,key:record.key};journal[slot][uid]={id,metadataSHA256:record.descriptor.metadata.sha256};saveJournal();keepDecoded();emit({type:'selection-committed',slot,uid,id});try{hooks.onCommit?.({slot,uid,id,fighter:{...(current||{uid}),costume:id}});}catch{}return{committed:true,slot,uid,id};
    }catch(error){if(error.name==='AbortError')return{committed:false,reason:'cancelled'};try{hooks.onError?.({slot,uid,id,error});}catch{}return{committed:false,reason:'failed',error:error.message};}
    finally{signal?.removeEventListener?.('abort',forward);if(pendingSlots[slot]===request){pendingSlots[slot]=null;try{hooks.onBusy?.({slot,uid,id,busy:false});}catch{}}trim();}
@@ -155,6 +157,52 @@
   function trim(){const protection=protectedKeys();let owned=[...records.values()].filter(record=>record.owned),bytes=owned.reduce((sum,record)=>sum+record.descriptor.metadata.bytes,0),changed=false;for(const record of owned.sort((a,b)=>a.lastUse-b.lastUse)){if(owned.length<=maxEntries&&bytes<=maxMetadataBytes)break;if(protection.has(record.key)||!record.settled||record.consumers.size)continue;remove(record);owned=owned.filter(item=>item!==record);bytes-=record.descriptor.metadata.bytes;changed=true;}if(changed)refreshRenderer();trimBlobs();}
   function setActiveFighters(fighters=[]){activeFighters=fighters.map(fighter=>({...fighter}));activeKeys.clear();for(const fighter of fighters)if(fighter?.costume&&descriptors.has(key(fighter.uid,fighter.costume)))activeKeys.add(key(fighter.uid,fighter.costume));for(let slot=0;slot<2;slot++)if(fighters[slot]&&slotValues[slot]&&key(fighters[slot].uid,fighters[slot].costume||'original')!==slotValues[slot].key)slotValues[slot]=null;keepDecoded();trim();}
   async function restoreSlots(fighters){return Promise.all((fighters||[]).slice(0,2).map((fighter,slot)=>{const saved=journal[slot][fighter.uid],desc=saved&&descriptors.get(key(fighter.uid,saved.id));if(!desc||saved.metadataSHA256&&saved.metadataSHA256!==desc.metadata.sha256)return{committed:false,reason:'no-pinned-preference'};return select(slot,fighter.uid,saved.id);}));}
+  // A dormant native option cannot be exposed by the direct selector until
+  // its source is checked again. Resume only this slot's last pinned option
+  // when its fighter actually enters the interactive selection screen.
+  const visited=[null,null];
+  let resumeScheduled=false;
+  function selecting(){
+   const versus=root.__CQC055Versus,core=root.CQC;
+   const panel=root.document?.getElementById?.(versus?'selectScreen':'menu');
+   if(!panel||panel.hidden||panel.classList?.contains('hidden'))return false;
+   if(versus)return !versus.externalEmbed&&!versus.getLoadingState?.()&&!versus.diagnostics?.().running;
+   return !!core&&!core.playing&&!root.CQC_NATIVE_WARDROBE_LAUNCH?.pending?.()
+    &&!root.CQC_PASS16_CORE_SPRITES?.pendingState?.()
+    &&!root.document.querySelector?.('[role="dialog"][aria-modal="true"]:not([hidden])');
+  }
+  function pinnedChoice(slot,uid){
+   if(!uid||previousChosen(slot,uid)!=='original')return null;
+   const saved=journal[slot][uid];
+   if(!saved||!idPattern.test(saved.id)||!shaPattern.test(saved.metadataSHA256))return null;
+   const desc=descriptors.get(key(uid,saved.id));
+   return desc&&saved.metadataSHA256===desc.metadata.sha256 ? desc : null;
+  }
+  function scheduleResume(){
+   if(resumeScheduled||!hooks.getFighters||!root.document||disposed)return;
+   resumeScheduled=true;
+   Promise.resolve().then(()=>{
+    resumeScheduled=false;
+    if(disposed||!selecting())return;
+    const fighters=hooks.getFighters();
+    for(let slot=0;slot<2;slot++){
+     const uid=fighters[slot]?.uid;
+     if(visited[slot]===uid)continue;
+     visited[slot]=uid;
+     if(pendingSlots[slot]?.resume)cancel(slot);
+     if(pendingSlots[slot])continue;
+     const desc=pinnedChoice(slot,uid);
+     if(desc)void select(slot,uid,desc.id,{resume:desc});
+    }
+   });
+  }
+  function bindSlots(value){hooks=value||{};scheduleResume();return hooks;}
+  if(typeof choices.updateUI==='function'){
+   const update=choices.updateUI;
+   replace(choices,'updateUI',function(...args){
+    const value=update.apply(this,args);scheduleResume();return value;
+   });
+  }
   function availableFor(uid){return[...descriptors.values()].filter(desc=>desc.uid===uid).map(desc=>({uid:desc.uid,id:desc.id,label:desc.label,family:desc.family,provenance:clone(desc.provenance),preview:clone(desc.preview),ready:isReady(key(uid,desc.id))}));}
   async function preview(uid,id,{signal}={}){const desc=descriptors.get(key(uid,id));if(!desc)throw Error('Tenue native absente');const pin=desc.assets.find(asset=>asset.file===desc.preview.file),blob=await asset(pin,signal);return{blob,frame:clone(desc.preview),source:{url:pin.url,bytes:pin.bytes,sha256:pin.sha256,width:pin.width,height:pin.height}};}
   // Decoded previews may use owned metadata before it is published to choices.
@@ -180,7 +228,7 @@
   const core=root.CQC_PASS17_CORE_COSTUMES;if(core)for(const name of ['drawActor','drawFighter'])if(typeof core[name]==='function'){const original=core[name].bind(core);replace(core,name,function(context,actor,...args){return guarded(actor?.uid||'core__'+actor?.id,actor)&&!isReady(key(actor.uid||'core__'+actor.id,actor.costume))?true:original(context,actor,...args);});}
   for(const name of ['getEntry','has','status','draw','drawFitted','whenReady','preload']){const wrapper=renderer[name];undo.push(()=>{if(renderer[name]===wrapper)renderer[name]=originals.renderer[name];});}const guardedSelect=choices.select;undo.push(()=>{if(choices.select===guardedSelect)choices.select=originals.select;});
   if(config.index)configureIndex(config.index);
-  return{version:'native-wardrobe-library/1',configureIndex,availableFor,known:(uid,id)=>descriptors.has(key(uid,id)),state,ensure,select,cancel,prepareSlots,cancelPreparation,preview,drawPreview,setActiveFighters,restoreSlots,bindSlots:value=>(hooks=value||{}),on:listener=>(listeners.add(listener),()=>listeners.delete(listener)),statistics:()=>({indexEntries:descriptors.size,loadedMetadata:records.size,ownedMetadata:[...records.values()].filter(record=>record.owned).length,metadataBytes:[...records.values()].filter(record=>record.option).reduce((sum,record)=>sum+record.descriptor.metadata.bytes,0),assetLoads,verifiedAssets:[...assets.values()].filter(asset=>asset.blob).length,protected:[...protectedKeys()],pendingSlots:pendingSlots.map(request=>request?{uid:request.uid,id:request.id}:null)}),dispose(){disposed=true;cancel(0);cancel(1);for(const owner of [...preparations.keys()])cancelPreparation(owner);for(const record of records.values())if(!record.settled)record.controller.abort();for(const job of assets.values())if(!job.settled)job.controller.abort();listeners.clear();for(const restore of undo.reverse())restore();if(root.Image===RoutedImage)root.Image=OriginalImage;}};
+  return{version:'native-wardrobe-library/1',configureIndex,availableFor,known:(uid,id)=>descriptors.has(key(uid,id)),state,ensure,select,cancel,prepareSlots,cancelPreparation,preview,drawPreview,setActiveFighters,restoreSlots,bindSlots,on:listener=>(listeners.add(listener),()=>listeners.delete(listener)),statistics:()=>({indexEntries:descriptors.size,loadedMetadata:records.size,ownedMetadata:[...records.values()].filter(record=>record.owned).length,metadataBytes:[...records.values()].filter(record=>record.option).reduce((sum,record)=>sum+record.descriptor.metadata.bytes,0),assetLoads,verifiedAssets:[...assets.values()].filter(asset=>asset.blob).length,protected:[...protectedKeys()],pendingSlots:pendingSlots.map(request=>request?{uid:request.uid,id:request.id}:null)}),dispose(){disposed=true;cancel(0);cancel(1);for(const owner of [...preparations.keys()])cancelPreparation(owner);for(const record of records.values())if(!record.settled)record.controller.abort();for(const job of assets.values())if(!job.settled)job.controller.abort();listeners.clear();for(const restore of undo.reverse())restore();if(root.Image===RoutedImage)root.Image=OriginalImage;}};
  }
  return{create,p43MetadataByteLimit,version:'native-wardrobe-library-factory/1'};
 });

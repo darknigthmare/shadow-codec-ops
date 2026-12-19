@@ -33,6 +33,287 @@
     return null;
   }
   function matchingSlot(entry,action){return Object.keys(entry?.actionMap||{}).find(key=>entry.actionMap[key]===action)||null;}
+  // Core uses named moves. Its specials can differ from the corresponding
+  // Versus slot even on the same outfit (notably Viper's two supers).
+  const coreOutfitActions=new Map([
+    ['core__snake_pw:oc-tuxedo-archive',{x22_snake_pw_D:'attack',x22_snake_pw_Down:'attack',x22_snake_pw_Back:'guard'}],
+    ['core__crying_wolf:mgs4-nextgen',{lg_crying_wolf_D:'attack',lg_crying_wolf_Down:'attack',lg_crying_wolf_Back:'guard'}],
+    ['core__laughing_octopus:mgs4-nextgen',{lg_laughing_octopus_D:'attack',lg_laughing_octopus_Down:'crouch',lg_laughing_octopus_Back:'guard'}],
+    ['core__raging_raven:mgs4-nextgen',{lg_raging_raven_D:'attack',lg_raging_raven_Down:'attack',lg_raging_raven_Back:'guard'}],
+    ['core__screaming_mantis:mgs4-nextgen',{lg_screaming_mantis_D:'attack',lg_screaming_mantis_Down:'attack',lg_screaming_mantis_Back:'guard'}],
+    ['core__venus:oc-nextgen-collection',{
+      acCycle:'guard',acReplan:'guard',
+      acPlay:{shuriken2:'attack',blade:'attack',precision:'attack',roll:'crouch',guard:'guard',decoy:'guard'}
+    }]
+  ]);
+  // Share a command only across the listed costumes of the same incarnation.
+  // For example, Core's Snake MGS2 rolls on Down and reloads on Back.
+  function bindOutfits(uid,ids,commands){
+    for(const id of ids)coreOutfitActions.set(uid+':'+id,commands);
+  }
+  bindOutfits('core__meryl_mgs1',['official--deguisement-genome','official--sneaking-suit-integral','official--veste-fin'],
+    {lg_meryl_mgs1_D:'attack',lg_meryl_mgs1_Down:'attack',lg_meryl_mgs1_Back:'guard'});
+  bindOutfits('core__solid',['oc-metalgear-collection','zombie','official--smoking','furry'],
+    {socom:'attack',reload:'guard'});
+  bindOutfits('core__snake_mgs2',['official--lunettes-bonus','official--poncho-intro','retro','official--smoking-substance'],
+    {lg_snake_mgs2_D:'attack',lg_snake_mgs2_Down:'crouch',lg_snake_mgs2_Back:'guard'});
+  bindOutfits('core__sundowner',['oc-furry-archive','oc-metalgear-archive','zombie-archive'],
+    {bloodlust:'attack',reactiveShield:'guard'});
+  bindOutfits('core__snake',[
+    'oc-tuxedo-archive','mgs3-camo-barracuda','cyborg','mgs3-crocodile-cap','mgs3-us-ceremony-uniform',
+    'zombie','mgs3-camo-ga-ko','mgs3-maintenance-uniform','official--naked-tiger-stripe',
+    'mgs3-officer-raikov-mask','mgs3-officer-unmasked','mgs3-camo-olive-drab','official--prisoner-bandaged',
+    'mgs3-scientist-uniform','mgs3-sneaking-suit-post-injury','mgs3-camo-snow','mgs3-camo-soviet-woodland',
+    'furry','mgs3-tuxedo','metalgear','official--halo-equipment'
+  ],{rush:'attack',grenade:'attack'});
+  bindOutfits('core__ocelot_mgs2',['survive','furry','metalgear'],
+    {lg_ocelot_mgs2_D:'attack',lg_ocelot_mgs2_Down:'walk',lg_ocelot_mgs2_Back:'guard'});
+  bindOutfits('core__armstrong',[
+    'oc-survive-archive','official--shirtless-nanomachines','official--senator-suit','oc-furry-archive','oc-metalgear-archive'
+  ],{fissure:'crouch',nanoHarden:'guard',nanoRepair:'crouch'});
+  bindOutfits('core__vamp',['oc-survive-archive','cyborg','oc-furry-archive','oc-metalgear-archive'],
+    {knifeVolley:'attack',vampVault:'attack'});
+  bindOutfits('core__raiden_mgs2',[
+    'oc-survive-archive','official--deguisement-bdu','oc-furry-archive','oc-metalgear-archive',
+    'official--ninja-substance','official--ninja-substance-archives'
+  ],{hfThrust:'attack',weaponSwitch:'guard',socom:'attack',reload:'guard'});
+  bindOutfits('core__olga_mgs2',['zombie','survive','furry','official--uniforme-plant'],
+    {lg_olga_mgs2_D:'attack',lg_olga_mgs2_Down:'attack',lg_olga_mgs2_Back:'guard'});
+  bindOutfits('core__mantis',['metalgear','survive','zombie','furry'],
+    {psychic:'attack',teleport:'walk'});
+  bindOutfits('core__ocelot_mgs1',['dite-archive','oc-furry-archive','official--sans-manteau','zombie-archive'],
+    {bankShot:'attack',cylinder:'guard'});
+  bindOutfits('core__wolf',['oc-survive-collection','metalgear','survive','zombie','furry'],
+    {snipe:'attack',reload:'guard'});
+  bindOutfits('core__pain',['oc-survive-archive','oc-metalgear-archive','oc-metalgear-collection','zombie-archive'],
+    {hornets:'attack',hornetGuard:'guard'});
+  bindOutfits('core__viper',[
+    'oc-survive-archive','cyborg','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],
+    {gbViperBurst:'attack',gbWire:'crouch',gbViperReload:'crouch',super:'attack'});
+  bindOutfits('core__mistral',[
+    'oc-tuxedo-archive','official--two-arm-configuration','oc-survive-archive',
+    'oc-furry-archive','zombie-archive'
+  ],
+    {etranger:'attack',poleVault:'attack',dwarfGekko:'crouch'});
+  bindOutfits('core__ocelot',[
+    'oc-furry-archive','oc-metalgear-archive','oc-retro-archive',
+    'zombie-archive'
+  ],
+    {revolver:'attack',reload:'guard'});
+  bindOutfits('core__ocelot_mgsv',['zombie','retro','furry','metalgear'],
+    {lg_ocelot_mgsv_D:'attack',lg_ocelot_mgsv_Down:'guard',lg_ocelot_mgsv_Back:'guard'});
+  bindOutfits('core__end',['cyborg','oc-survive-archive','oc-furry-archive','oc-metalgear-archive'],
+    {tranqSnipe:'attack',photosynthesis:'crouch'});
+  bindOutfits('core__volgin',['cyborg','oc-survive-archive','oc-furry-archive','oc-metalgear-archive'],
+    {electric:'attack',charge:'guard'});
+  bindOutfits('core__kaz_pw',[
+    'oc-cyborg-collection','dite-archive','oc-furry-archive',
+    'official--swimsuit','oc-metalgear-archive','zombie-archive'
+  ],
+    {x22_kaz_pw_D:'attack',x22_kaz_pw_Down:'attack',x22_kaz_pw_Back:'guard'});
+  bindOutfits('core__liquid',['metalgear','survive','zombie','official--manteau-ouvert','furry'],
+    {liquidRush:'attack',liquidGrab:'attack'});
+  bindOutfits('core__meryl_mgs4',['survive','official--wedding-dress','retro','furry','metalgear'],
+    {lg_meryl_mgs4_D:'attack',lg_meryl_mgs4_Down:'attack',lg_meryl_mgs4_Back:'guard'});
+  bindOutfits('core__teliko',[
+    'official--link-battle-red-camo','oc-furry-archive','oc-metalgear-archive',
+    'official--original-archives','zombie-archive'
+  ],
+    {
+      acCycle:'guard',acReplan:'guard',
+      acPlay:{precision:'attack',burst:'attack',blade:'attack',roll:'crouch',guard:'guard',ration:'guard'}
+    });
+  bindOutfits('core__boss',[
+    'oc-tuxedo-collection','cyborg','zombie',
+    'survive','mgs3-boss-poncho-rokovoj','furry'
+  ],
+    {counter:'guard',cqcLock:'attack'});
+  bindOutfits('core__sam',[
+    'oc-tuxedo-collection','cyborg','metalgear',
+    'zombie','survive','official--dlc-original-right-arm',
+    'furry'
+  ],{iai:'attack',taunt:'guard'});
+  bindOutfits('core__eva_mgs3',[
+    'cyborg','zombie','metalgear',
+    'furry','survive'
+  ],{lg_eva_mgs3_D:'attack',lg_eva_mgs3_Down:'crouch',lg_eva_mgs3_Back:'guard'});
+  bindOutfits('core__fortune',[
+    'oc-cyborg-collection','survive','zombie',
+    'retro','furry','metalgear'
+  ],{railgun:'attack',magneticField:'guard'});
+  bindOutfits('core__liquid_ocelot',[
+    'official--final-duel','oc-survive-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{patriotHook:'attack',patriotHold:'attack',ocelotCatch:'guard'});
+  bindOutfits('core__vamp_mgs4',[
+    'official--long-coat','survive','retro',
+    'furry','metalgear'
+  ],{lg_vamp_mgs4_D:'attack',lg_vamp_mgs4_Down:'attack',lg_vamp_mgs4_Back:'crouch'});
+  bindOutfits('core__monsoon',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-tuxedo-archive','zombie-archive'
+  ],{dystopia:'attack',magneticSplit:'guard',magneticDebris:'attack'});
+  bindOutfits('core__raiden',[
+    'official--business-suit','mgr-custom-body-blue','mgr-custom-body-desperado',
+    'mgr-custom-body-red','zombie','survive',
+    'official--infinite-wig-a','official--infinite-wig-b','mgr-mariachi-uniform',
+    'official--blade-mode-wig','furry','metalgear',
+    'official--epilogue-suit'
+  ],{bladeRush:'attack',ripper:'guard',bladeParry:'guard',super:'attack'});
+  bindOutfits('core__johnny_mgs4',[
+    'official--wedding-suit','survive','zombie',
+    'official--unmasked','furry','metalgear'
+  ],{lg_johnny_mgs4_D:'attack',lg_johnny_mgs4_Down:'crouch',lg_johnny_mgs4_Back:'guard'});
+  bindOutfits('core__raiden_mgs4',[
+    'zombie','furry','official--outer-haven-damaged',
+    'metalgear','official--closed-visor','official--epilogue-human-shell'
+  ],{lg_raiden_mgs4_D:'attack',lg_raiden_mgs4_Down:'attack',lg_raiden_mgs4_Back:'guard'});
+  bindOutfits('core__snake_acid',[
+    'furry','survive','zombie',
+    'official--link-battle-red','official--original-archives','metalgear'
+  ],{
+    acCycle:'guard',acReplan:'guard',
+    acPlay:{pistol:'attack',tranq:'attack',grenade:'crouch',rush:'attack',guard:'guard',ration:'guard'}
+  });
+  bindOutfits('core__solidus',[
+    'oc-cyborg-archive','official--cape-avant-blessure','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','official--duel-sans-tentacules',
+    'zombie-archive'
+  ],{snakeArm:'attack',solidusBoost:'attack'});
+  bindOutfits('core__quiet',[
+    'official--arrival-cloak','official--hospital-assassin','zombie',
+    'official--gray-xof','official--blood','official--gold',
+    'official--silver','official--sniper-wolf','metalgear'
+  ],{quietShot:'attack',quietDash:'walk',quietReload:'guard'});
+  bindOutfits('core__chris_jenner',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{lg_chris_jenner_D:'attack',lg_chris_jenner_Down:'crouch',lg_chris_jenner_Back:'guard'});
+  bindOutfits('core__ed_mgs4',[
+    'oc-cyborg-archive','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{ed_mgs4_aim:'attack',ed_mgs4_close:'attack',ed_mgs4_reload:'guard'});
+  bindOutfits('core__gene',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poGeneKnives:'attack',poVoice:'guard',poGeneRush:'attack'});
+  bindOutfits('core__fox_mg2',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{zgFoxHook:'attack',zgFoxHold:'attack',zgFoxParry:'guard'});
+  bindOutfits('core__raikov_mgs3',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{x22_raikov_mgs3_D:'attack',x22_raikov_mgs3_Down:'attack',x22_raikov_mgs3_Back:'guard'});
+  bindOutfits('core__leone',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{
+    acCycle:'guard',acReplan:'guard',
+    acPlay:{shotgun:'attack',burst:'attack',grenade:'crouch',rush:'attack',guard:'guard',ration:'guard'}
+  });
+  bindOutfits('core__null_mpo',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poMachete:'attack',poNullBurst:'attack',poNullReload:'guard'});
+  bindOutfits('core__olga_ninja',[
+    'oc-cyborg-archive','dite-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{lg_olga_ninja_D:'attack',lg_olga_ninja_Down:'attack',lg_olga_ninja_Back:'guard'});
+  bindOutfits('core__pyro',[
+    'cyborg','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{gbPyroStream:'attack',gbFirePatch:'crouch',gbPyroVent:'guard',super:'crouch'});
+  bindOutfits('core__python_mpo',[
+    'dite-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{poNitrogen:'attack',poColdField:'crouch',poCoolant:'guard',super:'crouch'});
+  bindOutfits('core__campbell_mpo',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{lg_campbell_mpo_D:'attack',lg_campbell_mpo_Down:'attack',lg_campbell_mpo_Back:'guard'});
+  bindOutfits('core__hawk',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'oc-metalgear-archive','zombie-archive'
+  ],{gbBoomerang:'attack',gbLowBoomerang:'crouch',gbHawkDive:'attack'});
+  bindOutfits('core__fury',[
+    'cyborg','oc-survive-archive','oc-furry-archive',
+    'oc-retro-archive','zombie-archive'
+  ],{flameStream:'attack',jetAssault:'attack',refuel:'guard',super:'crouch'});
+  bindOutfits('core__venus',[
+    'cyborg','dite-archive','oc-furry-archive',
+    'official--link-battle-white','official--link-battle-color-b','oc-metalgear-archive',
+    'zombie-archive'
+  ],coreOutfitActions.get('core__venus:oc-nextgen-collection'));
+  bindOutfits('core__amanda_pw',[
+    'cyborg','official--injured-recovery','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{x22_amanda_pw_D:'attack',x22_amanda_pw_Down:'crouch',x22_amanda_pw_Back:'guard'});
+  bindOutfits('core__snake_mpo',[
+    'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+    'oc-tuxedo-archive','official--epilogue-uniform','zombie-archive'
+  ],{poMk22:'attack',poRestrain:'attack',poReload:'guard'});
+  bindOutfits('core__raging_raven',[
+    'cyborg','survive','zombie',
+    'retro','furry','metalgear'
+  ],coreOutfitActions.get('core__raging_raven:mgs4-nextgen'));
+  bindOutfits('core__screaming_mantis',[
+    'cyborg','survive','zombie',
+    'retro','furry','metalgear'
+  ],{lg_screaming_mantis_D:'attack',lg_screaming_mantis_Down:'guard',lg_screaming_mantis_Back:'guard'});
+  bindOutfits('core__snake_gb',[
+    'oc-retro-collection','cyborg','dite-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{gbPistol:'attack',gbRoll:'crouch',gbReload:'guard'});
+  bindOutfits('core__fear',[
+    'oc-survive-collection','cyborg','oc-survive-archive',
+    'oc-furry-archive','oc-metalgear-archive','zombie-archive'
+  ],{poisonBolt:'attack',stealthCamo:'guard'});
+  bindOutfits('core__cunningham',[
+    'oc-cyborg-archive','oc-survive-archive','oc-furry-archive',
+    'oc-metalgear-archive','oc-metalgear-collection','oc-retro-archive',
+    'zombie-archive'
+  ],{lg_cunningham_D:'attack',lg_cunningham_Down:'attack',lg_cunningham_Back:'guard'});
+  bindOutfits('core__fox',[
+    'official--canon-bras','zombie','survive',
+    'furry','official--palette-rouge-bleu','metalgear',
+    'official--visiere-ouverte'
+  ],{deflect:'guard',ninjaRush:'attack'});
+  bindOutfits('core__bloody_brad',[
+    'oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive'
+  ],{lg_bloody_brad_D:'attack',lg_bloody_brad_Down:'attack',lg_bloody_brad_Back:'guard'});
+  bindOutfits('core__venom',[
+    'battle-dress','official--blast-arm','leather-jacket',
+    'official--chicken-hat','parasite-suit','survive',
+    'official--naked-snake-fatigues','official--naked-snake-fatigues-naked','official--scarf-fatigues',
+    'golden-tiger','official--hand-of-jehuty','official--lil-chick-hat',
+    'olive-drab-scarf','official--hospital-patient','official--rocket-arm',
+    'official--naked-snake-sneaking-suit','sneaking-suit','splitter',
+    'official--stun-arm','sv-sneaking-suit','furry',
+    'official--tuxedo','metalgear','wetwork'
+  ],{bionicStun:'attack',rocketArm:'attack',armCharge:'guard'});
+  function coreOutfitSlot(actor,slot,move){
+    if(!actor.costume||actor.costume==='original')return slot;
+    const uid='core__'+actor.id, actions=coreOutfitActions.get(uid+':'+actor.costume);
+    if(!actions||!Object.hasOwn(actions,actor.attack.name))return slot;
+    // Resolve the equipped option first. The local zombie and the archive
+    // variants can have different sources and independently drawn left idles.
+    const renderer=loader();
+    const sprite=renderer?.getPlayableEntry?.(uid,actor)||renderer?.getEntry?.(uid,actor)||
+      root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,actor.costume)?.sprite;
+    if(!sprite?.archiveActionFrame)return slot;
+    let action=actions[actor.attack.name];
+    if(actor.attack.name==='acPlay'){
+      // Resolve the committed card even after the hand advances.
+      const card=actor.attack.cardKey||move?.acidCard;
+      if(!Object.hasOwn(action,card))return slot;
+      action=action[card];
+    }
+    if(!sprite.actions[action]||sprite.actionMap[slot]===action)return slot;
+    return matchingSlot(sprite,action)||slot;
+  }
   function attackPhase(t,move){
     const startup=Math.max(0,finite(move?.startup)),active=Math.max(0,finite(move?.active)),recovery=Math.max(0,finite(move?.recovery));
     if(t<startup)return {attackPhase:'startup',phaseProgress:clamp(t/Math.max(1,startup))};
@@ -42,7 +323,7 @@
   function poseFor(f,t,state={},hooks={}){
     const uid=uidFor(f.id),entry=metadata(uid),key=f.animKey||'idle',attack=f.attack;
     const move=attack?hooks.getMove?.(f,attack.name):null,clock=Math.max(0,finite(f.animFrame));
-    const pose={time:Math.max(0,finite(t)),actionTime:clock/60,entityKey:'core-pass16:'+f.id+':'+finite(f.slot),
+    const pose={inMatch:true,time:Math.max(0,finite(t)),actionTime:clock/60,entityKey:'core-pass16:'+f.id+':'+finite(f.slot),
       ko:['down','defeat','sleep'].includes(key)||f.health<=0||f.vigilance<=0,
       hit:['hurt','hurtLow','launched','grabbed','thrown'].includes(key)||finite(f.hitstun)>0,
       jump:['jumpRise','jumpFall'].includes(key),guard:!!(f.blocking||f.blockstun)||['guard','guardLow'].includes(key),
@@ -71,6 +352,7 @@
       else if(/puppet/i.test(move?.projectile?.kind||''))action='deploy';
       else if(!pose.moveSlot&&move?.projectile)action=/grenade|mine/i.test(move.projectile.kind||'')?'deploy':'shoot';
       if(action)pose.moveSlot=matchingSlot(entry,action)||pose.moveSlot;
+      pose.moveSlot=coreOutfitSlot(f,pose.moveSlot,move);
     }
     return pose;
   }

@@ -1,0 +1,400 @@
+/* The normal canvases remain the source of truth. Temporary layers have a
+ * separate lifetime per side, never change the selection, and own no images. */
+(function(root){
+  'use strict';
+  const sides=new Map();
+  const player=canvas=>canvas.id==='p1Portrait'?1:canvas.id==='p2Portrait'?2:0;
+  const identity=f=>f.uid+'|'+(f.costume||'original');
+  let screen,options;
+
+  function enabled(){
+    return screen&&!screen.classList.contains('hidden')&&!document.hidden&&options.motion()&&typeof screen.animate==='function';
+  }
+  function remove(s,node){
+    if(!node)return;
+    for(const animation of node.getAnimations())animation.cancel();
+    node.remove();s.nodes.delete(node);
+  }
+  function stop(s){
+    if(!s)return;
+    s.pending=false;
+    s.mobileFx?.cancel();s.mobileFx=null;
+    for(const animation of s.cards||[])animation.cancel();
+    for(const timer of s.timers)clearTimeout(timer);
+    s.timers.clear();
+    for(const node of s.nodes)remove(s,node);
+    s.previous=s.incoming=s.exit=null;
+  }
+  function later(s,delay,run){
+    const timer=setTimeout(()=>{
+      s.timers.delete(timer);
+      if(sides.get(s.side)!==s)return;
+      if(!enabled()){stop(s);return}
+      run();
+    },delay);
+    s.timers.add(timer);
+  }
+  function layer(s,host,node){
+    node.setAttribute('aria-hidden','true');
+    node.dataset.player=String(s.side);
+    host.append(node);s.nodes.add(node);
+    return node;
+  }
+  function surface(s,kind){
+    const node=s.canvas.cloneNode(false);
+    node.removeAttribute('id');node.removeAttribute('role');node.removeAttribute('aria-label');
+    node.className='cqc-transition '+kind;
+    return layer(s,s.canvas.parentElement,node);
+  }
+  function cue(s,host,kind){
+    if(!host?.offsetWidth)return;
+    const node=document.createElement('span');
+    node.className='cqc-selection-cue';node.dataset.kind=kind;
+    layer(s,host,node);
+    const release=kind==='release',time=release?300:650;
+    const uid=release?s.leaving:s.uid;
+    const color=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[uid]?.[1]];
+    if(color)node.style.setProperty('--ink',color);
+    const slice=s.side===1?'inset(0 0 0 100%)':'inset(0 100% 0 0)';
+    node.animate(release?[{opacity:.85,clipPath:'inset(0)'},{opacity:0,clipPath:slice}]:
+      [{opacity:0},{opacity:.9,offset:.18},{opacity:.72,offset:.55},{opacity:0}],
+      {duration:time,easing:'ease-out',fill:'both'});
+    later(s,time,()=>remove(s,node));
+  }
+  function thumbnail(uid){
+    return [...screen.querySelectorAll('#roster .fighter-card')].find(card=>card.dataset.uid===uid)?.querySelector('.fighter-portrait-pass10');
+  }
+  // Fit both independently drawn sides to the wider silhouette. This also
+  // keeps machines with their own costume texture on the same baseline.
+  function machineBox(f,box){
+    const api=root.CQC_COMBAT_SPRITES,m=root.CQC_PASS18_MACHINES;
+    const sizes=[1,-1].map(side=>m.bounds(m.physical(f.uid,side))).filter(Boolean);
+    const platform=f.uid==='core__cunningham';
+    if(!sizes.length&&!platform)return box;
+    const aspect=platform?260/445:Math.max(...sizes.map(b=>b.width/b.height));
+    const pixels=root.CQC_PASS19_WORLD_SCALE.height(f).pixels;
+    const fit=api.selectionFrame(box,pixels,aspect);
+    return {...box,y:fit.floor-fit.height,height:fit.height,padding:0,alignBottom:true,selection:true};
+  }
+  function machinePortrait(canvas,f){
+    const machines=root.CQC_PASS18_MACHINES,face=options.face(canvas);
+    if(!machines.ready(f,{face}))return false;
+    const {width,height}=canvas,c=canvas.getContext('2d');
+    machines.cancelPortrait(canvas);
+    c.clearRect(0,0,width,height);
+    const box=machineBox(f,{x:0,y:0,width,height});
+    return machines.drawFitted(c,f,box,face,{action:'idle',frame:0});
+  }
+  // A menu performance stretches the existing score in wall time. Combat
+  // still reads exactly the same ticks, clips and equipment as before.
+  const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+  // Similar names can denote a person, a unit or a quadruped. Resolve
+  // locomotion by identity before consulting the individual score.
+  const routes=new Map();
+  function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
+  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
+  route('trot','npc53__boss_horse_mgs3','archive__dhorse');
+  route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
+  route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
+    'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
+    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__runner_mg2','core__vamp','core__vamp_mgs4');
+  route('hover','core__screaming_mantis','core__mantis','roster51__mantis_tts','archive__tretij');
+  route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
+  route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
+    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','npc53__paz_phantom_tpp','archive__virgil_at9',
+    'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
+    'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
+  route('weight','core__skull_armor','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
+    'core__khamsin','archive__golab','pass19__big_mouth_survive','completion44__gru_heavy_44','archive__walker_gear');
+  route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
+    'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
+    'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
+  route('pause','archive__scott_dolph','archive__skull_face','npc53__skull_face_gz');
+  route('step','pass19__dwarf_gekko_trenchcoat_mgs4','pass19__dwarf_gekko_humanoid_mgr');
+  route('weight','completion44__werewolf_pmc_44');
+  route('cover','completion44__praying_mantis_pmc_44');
+  route('pause','completion44__raven_sword_pmc_44');
+  function performanceFor(f,type,costume){
+    const uid=f.uid, motif=root.CQC_GESTES?.[uid]?.[1];
+    const R=root.CQC_RITUELS_MATCH, beats=R.beats(f,type)||[];
+    const first=beats[0]?.code;
+    let style;
+    if(costume)style='relay';
+    else if(f.costume==='metalgear'||f.costume?.startsWith('oc-metalgear-'))style='weight';
+    else if(f.costume==='zombie'||f.costume==='zombie-archive')style='stagger';
+    else if(routes.has(uid))style=routes.get(uid);
+    else if(root.CQC_PASS18_MACHINES?.hasComposite(f))style='weight';
+    else if(motif==='eclair')style='dash';
+    else if(['brume','reflet','spirale'].includes(motif))style='signal';
+    else if(first==='c'||['oeil','trace','cible','neige'].includes(motif))style='cover';
+    else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
+    else style='step';
+    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,weight:5,stagger:5}[style]||0;
+    const out=type==='retrait';
+    const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
+    return {style,duration,beats};
+  }
+
+  // Local coordinates point towards the opponent. In both directions the
+  // feet settle at (0,0) before control returns to the exact idle portrait.
+  function path(track,p,out){
+    const t=out?1-p:p, t0=smooth(t/.68), t1=smooth((t-.12)/.43);
+    const pulse=(from,to)=>Math.sin(Math.PI*smooth((t-from)/(to-from)));
+    const arrive=1-smooth(t/.6);
+    let x=0,y=0,alpha=smooth(t/.31),scan=0;
+    switch(track.style){
+      case 'quick':
+        x=-.07*(1-smooth(t/.65));alpha=.88+.12*smooth(t/.4);break;
+      case 'hover':
+        x=-.18*(1-t0);y=-.3*(1-t0)-.048*pulse(.2,.82)-.009*pulse(.82,1);
+        alpha=smooth(t/.48);break;
+      case 'trot':
+        x=-.94*(1-smooth(t/.68));y=-.026*(pulse(0,.23)+pulse(.23,.46)+pulse(.46,.69));break;
+      case 'stagger':
+        x=-.46*(1-smooth(t/.27))-.29*(1-smooth((t-.4)/.31))+.025*pulse(.71,.95);
+        y=-.012*pulse(.07,.28)-.023*pulse(.43,.71);break;
+      case 'flight':
+        x=-.24*(1-t0);y=-.92*(1-t0)+.018*pulse(.62,.85)-.012*pulse(.85,1);break;
+      case 'bound':
+        x=-.98*(1-t1)+.022*pulse(.55,.74);
+        y=-.13*pulse(.12,.55)-.02*pulse(.55,.77);break;
+      case 'skid':
+        x=-.92*arrive+.054*pulse(.56,.85); y=-.009*pulse(.54,.67);break;
+      case 'dash':
+        x=-1.05*(1-smooth((t-.09)/.29))+.045*pulse(.37,.58);
+        y=-.022*pulse(.08,.38);break;
+      case 'signal':
+      case 'relay':
+        scan=smooth(t/(track.style==='relay'?.56:.66));
+        alpha=smooth(t/.42);x=-.025*(1-scan);break;
+      case 'cover':
+        x=-.53*arrive;alpha=smooth(t/.45);y=-.016*pulse(.28,.6);break;
+      case 'pause':
+        x=-.5*(1-smooth(t/.34))-.16*(1-smooth((t-.43)/.28));
+        y=-.014*pulse(0,.34)-.012*pulse(.43,.71);break;
+      default:{
+        const heavy=track.style==='weight',stride=heavy?.39:.31;
+        const lift=heavy?.011:.019;
+        x=-.56*(1-smooth(t/stride))-.29*(1-smooth((t-stride)/stride));
+        y=-lift*(pulse(0,stride)+pulse(stride,2*stride));
+      }
+    }
+    return {x,y,alpha,scan};
+  }
+
+  // A card is shared by the two players. The equipped portraits above the
+  // roster keep independent performances even during a mirror match.
+  function cardMotion(s,f,track,out){
+    const card=thumbnail(f.uid)?.querySelector('canvas');
+    if(!card?.offsetWidth||card.closest('.fighter-card').classList.contains(s.side===1?'p2':'p1'))return;
+    const sign=s.side===1?1:-1;
+    const frames=Array.from({length:25},(_,i)=>{
+      const p=i/24,step=path(track,p,out);
+      // The released portrait still belongs to the roster. Reveal the
+      // unselected card in place once the active pose has disappeared.
+      const back=out?smooth((p-.67)/.33):0;
+      const drift=out?1-back:1;
+      const alpha=out?Math.max(back,step.alpha):step.alpha;
+      const mask=track.style==='signal'||track.style==='relay'?1-Math.max(back,step.scan):0;
+      return {opacity:alpha,clipPath:'inset('+(mask*100)+'% 0 0)',
+        transform:'translate('+(step.x*100*drift*sign)+'%,'+(step.y*100*drift)+'%)'};
+    });
+    s.cards.push(card.animate(frames,{duration:track.duration}));
+  }
+
+  function before(canvas,f){
+    const side=player(canvas);
+    if(!side||!screen)return;
+    const old=sides.get(side),key=identity(f),zoom=canvas.dataset.zoom;
+    const label=document.getElementById('mobile-costume-p'+side+'-pass17')?.previousElementSibling;
+    if(label)label.textContent='J'+side+' · '+f.name;
+    if(old?.key===key){
+      if(old.zoom!==zoom){stop(old);old.zoom=zoom}
+      return;
+    }
+    // A second choice interrupts the previous performance. Reusing an
+    // almost transparent exit made a fast browse stay blank indefinitely.
+    const quick=!!(old?.previous||old?.incoming||old?.pending);
+    // During an interruption the main canvas may contain a new portrait
+    // nobody has seen. Preserve the visible layers in their CSS paint order.
+    const visible=[old?.incoming,old?.previous].filter(Boolean);
+    if(!visible.length&&canvas.dataset.artState==='ready')visible.push(canvas);
+    stop(old);
+    const s={canvas,key,uid:f.uid,fighter:{...f},side,zoom,nodes:new Set(),timers:new Set(),pending:false};
+    sides.set(side,s);
+    if(!old||!enabled()||zoom==='true')return;
+    s.leaving=old.uid;
+    s.kind=old.uid===f.uid?'costume':'select';
+    const track=performanceFor(f,'selection',s.kind==='costume');
+    s.track=quick?{...track,style:'quick',duration:410}:track;
+    if(s.kind==='select')cue(s,thumbnail(old.uid),'release');
+    cue(s,thumbnail(s.uid),s.kind);
+    const mobile=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
+    if(mobile?.offsetWidth&&!quick){
+      s.cards=[];
+      if(s.kind==='select')cardMotion(s,old.fighter,performanceFor(old.fighter,'retrait',false),true);
+      cardMotion(s,f,s.track,false);
+    }
+    if(mobile?.offsetWidth){
+      const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
+      const flashes=s.track.beats.map(({start,code})=>({
+        boxShadow:'inset 0 -'+({i:1,g:4,c:2,u:5,w:3}[code]||2)+'px '+ink,
+        offset:start/root.CQC_RITUELS_MATCH.durations.selection
+      }));
+      if(flashes.length)s.mobileFx=mobile.animate([...flashes,{boxShadow:'inset 0 -2px transparent'}],{duration:s.track.duration});
+    }
+    if(!canvas.offsetWidth)return;
+    s.pending=true;
+    // Keep the last decoded portrait through a cold load. drawPortrait
+    // clears the main canvas even if the new atlas is still in flight.
+    if(visible.length&&old.zoom!=='true'){
+      const layer=s.previous=surface(s,'cqc-depart');
+      layer.dataset.hold='true';
+      const context=layer.getContext('2d');
+      for(const image of visible)context.drawImage(image,0,0,layer.width,layer.height);
+      if(!quick)s.exit={fighter:old.fighter,track:performanceFor(old.fighter,'retrait',s.kind==='costume')};
+    }
+  }
+
+  function play(s,f,type,track){
+    const api=root.CQC_COMBAT_SPRITES,R=root.CQC_RITUELS_MATCH;
+    const canvas=s.canvas,face=options.face(canvas),out=type==='retrait';
+    const layer=out?s.previous:surface(s,'cqc-entree');
+    Object.assign(layer.dataset,{uid:f.uid,duration:track.duration,style:track.style});
+    const c=layer.getContext('2d'),machine=root.CQC_PASS18_MACHINES?.hasComposite(f);
+    const entry=api.getPlayableEntry?.(f.uid,f)||api.getEntry(f.uid,f);
+    const direction=entry?.facing!==face&&entry?.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
+    const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
+    const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
+    const idle={time:0,actionTime:0,frame:0,action:'idle'};
+    const duration=R.durations[type];
+    let start,width,height,colors,box,geometry;
+    function fit(){
+      width=layer.width=canvas.width;height=layer.height=canvas.height;
+      box={x:0,y:0,width,height,padding:Math.min(width,height)*.055,selection:true};
+      if(machine)box=machineBox(f,box);
+      else geometry=api.previewGeometry(f,box,face);
+      colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
+      colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
+    }
+    function fits(pose){
+      if(!geometry||!direction||!pose)return false;
+      const {action,frame}=api.selectFrame(direction,pose);
+      if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return false;
+      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored||frame.reflected?1-x:x;
+      const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
+      return geometry.x-px*w*scale>=0&&geometry.x+(1-px)*w*scale<=width&&
+        geometry.y-py*h*scale>=0&&geometry.y+(1-py)*h*scale<=height;
+    }
+    function draw(){
+      if(!s.nodes.has(layer)||sides.get(s.side)!==s)return;
+      if(!enabled()||!canvas.offsetWidth||canvas.dataset.zoom==='true'){stop(s);return}
+      if(canvas.width!==width||canvas.height!==height)fit();
+      const p=Math.min(1,(performance.now()-start)/track.duration);
+      if(p>=1&&out){c.clearRect(0,0,width,height);return}
+      const age=Math.min(duration-1,Math.floor(p*duration/.93));
+      const {x,y,alpha,scan}=path(track,p,out),dx=face*x*width,dy=y*height;
+      const floor=geometry?.floor??(box.y+box.height);
+      const size=geometry?.standingHeight??box.height;
+      c.clearRect(0,0,width,height);
+      if(!machine){
+        c.globalAlpha=out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
+        c.fillStyle=colors;c.fillRect(0,0,width,height);
+      }
+      c.save();
+      c.globalAlpha=alpha;
+      if(scan>0&&scan<1){
+        const edge=height*(1-scan);
+        c.fillStyle=ink;c.fillRect(0,edge,width,Math.max(1,height/320));
+        c.beginPath();c.rect(0,edge,width,height-edge);c.clip();
+      }
+      c.translate(dx,dy);
+      const active=out?p>.035:p<.93;
+      if(machine){
+        const pose=active&&R.machinePose(f,face,type,age);
+        if(!pose||!R.drawMachineFitted(c,f,box,face,pose))
+          root.CQC_PASS18_MACHINES.drawFitted(c,f,box,face,idle);
+      }else{
+        const pose=active&&R.pose(f,face,type,age);
+        api.drawFitted(c,f,box,face,{...(fits(pose)?pose:idle),entityKey:type+'-'+s.side});
+      }
+      if(active){
+        c.globalAlpha*=smooth(p/.08)*smooth((1-p)/.13);
+        R.accent(c,f,face,type,age,geometry?.bodyX??width/2,floor,size,false);
+      }
+      c.restore();c.globalAlpha=1;
+      // Even if a slow frame skipped the last beat, end at the exact
+      // idle pose and anchor before releasing the overlay.
+      if(p>=1){remove(s,layer);s.incoming=null;return}
+      requestAnimationFrame(draw);
+    }
+    function enter(){
+      if(start!==undefined||!s.nodes.has(layer)||sides.get(s.side)!==s)return;
+      start=performance.now();
+      if(!out)cue(s,canvas.parentElement,s.kind);
+      draw();
+    }
+    if(out){enter();return}
+    s.incoming=layer;
+    // Decode the handful of relevant pages concurrently with the departure.
+    // Idle or slow network never blocks the menu or resurrects an old cue.
+    if(entry&&R.eligible(f,face)){
+      const needed=new Set();
+      for(const cue of ['selection','retrait'])for(const beat of R.beats(f,cue)){
+        const image=R.pose(f,face,cue,beat.start);
+        if(image)needed.add(api.actionName(image,direction));
+      }
+      for(const action of needed){
+        const ask={action,face,costume:f.costume};
+        if(!api.status(f.uid,ask).ready)api.whenReady(f.uid,ask).catch(()=>{});
+      }
+    }
+    const delay=s.enterAt-performance.now();
+    if(delay>0)later(s,delay,enter);
+    else enter();
+  }
+  function after(canvas,f,status){
+    const s=sides.get(player(canvas));
+    if(!s?.pending||s.key!==identity(f)||status==='loading')return;
+    if(!enabled()||status!=='ready'||!canvas.offsetWidth){stop(s);return}
+    s.pending=false;
+    if(s.exit){
+      const {fighter,track}=s.exit;
+      s.exit=null;
+      delete s.previous.dataset.hold;
+      // The entrance starts while the outgoing figure is still visible.
+      s.enterAt=performance.now()+track.duration*.3;
+      play(s,fighter,'retrait',track);
+      later(s,track.duration,()=>{remove(s,s.previous);s.previous=null});
+    }else if(s.previous){
+      remove(s,s.previous);s.previous=null;
+    }
+    play(s,f,'selection',s.track);
+  }
+  function mount(hooks){
+    options=hooks;screen=document.getElementById('selectScreen');
+    // Reparent the existing portrait, so zoom, the chosen outfit and
+    // decoder callbacks keep the same target across a rotation.
+    const compact=matchMedia('(max-width:900px)');
+    for(const side of [1,2]){
+      const panel=document.getElementById('p'+side+'Portrait').parentElement;
+      const home=panel.parentElement;
+      const layout=()=>{
+        const slot=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
+        const host=compact.matches?slot:home;
+        if(!host||panel.parentElement===host)return;
+        stop(sides.get(side));
+        if(compact.matches)panel.querySelector('.portraitZoom[aria-pressed=true]')?.click();
+        host.prepend(panel);
+      };
+      compact.addEventListener('change',layout);
+      queueMicrotask(layout);
+    }
+    const suspend=()=>{if(!enabled())for(const s of sides.values())stop(s)};
+    new MutationObserver(suspend).observe(screen,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('visibilitychange',suspend);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',suspend);
+    root.addEventListener('pagehide',()=>{for(const s of sides.values())stop(s)});
+  }
+  root.CQC_RITUELS_SELECTION=Object.freeze({mount,before,after,machinePortrait});
+})(globalThis);

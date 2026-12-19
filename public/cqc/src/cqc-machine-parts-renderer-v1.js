@@ -148,6 +148,13 @@
       const sourceClipPolygonNativeXY=variant ? variant.sourceClipPolygonNativeXY : part.sourceClipPolygonNativeXY || null;
       let parent = part.parent ? transforms.get(part.parent) : {matrix:base,visible:true,opacity:1};
       let x=part.offset[0], y=part.offset[1], rotation=part.rotation, opacity=part.opacity;
+      // Physical support offsets belong to a single camera and are evaluated
+      // ahead of cosmetics. Reduced motion keeps the static support geometry.
+      const support=state.support?.id===machine.id?state.support.joints?.[part.id]:null;
+      if(support){
+        if(finite(support.rotation))rotation+=support.rotation;
+        if(finite(support.y))y+=support.y;
+      }
       for (const [property, rows] of Object.entries(part.channels)) {
         const v = rows.reduce((sum,b) => sum + (b.cosmetic && state.reducedMotion ? 0 : channelValue(channels,b.channel)*b.factor), 0);
         if (property==='x') x+=v; else if (property==='y') y+=v; else if (property==='rotation') rotation+=v; else opacity+=v;

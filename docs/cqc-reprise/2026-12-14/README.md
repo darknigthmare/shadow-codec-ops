@@ -1,0 +1,109 @@
+# CQC • Du choix du combattant au résultat
+
+[Sillage · Sélection mobile, cadrage et douze tenues](sillage/README.md) · [Bilan des animations](sillage/Progression.html)
+
+[Prisme · Entrées, statures et 120 tenues](prisme/README.md) · [Bilan des animations](prisme/Progression.html)
+
+[Éclat · Six gestes propres à douze tenues](eclat/README.md) · [Bilan des animations](eclat/Progression.html)
+
+[Flux · 20 tenues et comparaison de deux techniques](flux/README.md) · [Bilan des animations](flux/Progression.html)
+
+[Onde · 106 tenues et le rythme des 3 820 commandes](onde/README.md) · [Bilan des animations](onde/Progression.html)
+
+[Delta · Les trois temps des techniques et 80 tenues animées](delta/README.md) · [Bilan précédent](delta/Progression.html)
+
+[Arc · 30 tenues et six profils à huit apparences](arc/README.md) · [Bilan précédent](arc/Progression.html)
+
+[Six profils terminés et 30 planches de combat](rive/README.md) · [Cinq profils terminés et 33 nouvelles planches](cap/README.md) · [Neuf profils terminés et 48 nouvelles planches](elan/README.md) · [Sept tenues à deux directions et trois stages](rising/README.md) · [Onze profils terminés et 49 nouvelles planches](front/README.md) · [Trois poses du vestiaire et les 26 machines assemblées](poses/README.md) · [Quatorze profils complets et vingt-cinq nouvelles planches](crete/README.md) · [Huit profils complets et trente nouvelles planches](ascension/README.md) · [Quatre profils complets et treize nouvelles planches](cimes/README.md) · [Trois familles terminées et douze planches](sommet/README.md) · [Guide du dojo et neuf planches précédentes](relief/README.md) · [Registre des animations](registre/README.md) · [Commandes et signatures](../2026-12-13/techniques/README.md) · [Chroniques](../2026-12-13/story/README.md)
+
+[Appuis des machines, six tenues supplémentaires et signaux](signal/README.md) · [Parcours et sélections](parcours/README.md)
+
+## Provoquer en Versus
+
+À l’arrêt, relâchez la garde et appuyez sur **1** pour J1 ou **2** pour J2. Sur manette, utilisez **Select** (bouton 8 en configuration standard). Sur petit écran, touchez **Provoquer** pour J1. Les touches du clavier sont indiquées dans le répertoire **Techniques** et suivent vos réglages.
+
+La réplique dure 1,2 seconde. Marcher, sauter, attaquer, se protéger ou recevoir un coup met fin au geste immédiatement. Les deux joueurs peuvent provoquer ensemble. Il faut relâcher le bouton et laisser passer 2,5 secondes avant de recommencer. Les changements de combattant et de manche coupent la réplique. La pause interrompt le décompte.
+
+Les 382 [répliques et indications de jeu](../../../public/cqc/src/cqc-repliques.js) sont écrites pour cette version. Le geste reste visuel et conserve les dix commandes, les dégâts, la défense et la jauge de chaque incarnation. Le bit 512 enregistre la demande dans les replays. Les enregistrements précédents restent lisibles et gardent leurs commandes.
+
+## Un geste propre à chaque incarnation
+
+Dans l’onglet **Intentions** du [classeur](registre/CQC-Animations-20261214.xlsx), cherchez le nom du combattant, puis comparez deux épisodes. À Shadow Moses, Meryl hésite avant de remonter sa garde. À la tête de Rat Patrol, elle donne le rythme à son équipe. Le jeune Ocelot multiplie les défis brefs. Son incarnation de 2005 prolonge l’attente entre les gestes.
+
+Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitudes inspirées d’un rôle ou d’un trait du récit et 26 extrapolations libres. Toutes les mises en scène sont des créations pour ce jeu. Chacune des dix situations possède 382 combinaisons distinctes d’ordre des gestes, de durée et de motif visuel. Les gestes corporels isolés peuvent être communs à plusieurs personnages.
+
+| Moment | Mise en scène |
+| --- | --- |
+| Sélection et retrait | Le portrait sortant termine son geste dans son cadre. L’entrée suivante attend le décodage du bon costume. Les deux côtés gardent leur échelle et leur zoom. Les poses susceptibles de dépasser du cadre sont ignorées. |
+| Introduction et provocation | Les changements de posture suivent le rythme de l’incarnation. La provocation s’interrompt à la première action du joueur ou au premier impact. |
+| Victoire de manche, défaite au temps, nul et K.-O. | Les quatre réactions ont leurs propres gestes. Le K.-O. appelle la chute, y compris sur les six tenues P17 dont les dessins ont été retrouvés. Les positions, collisions et résultats du moteur restent inchangés. |
+| Résultat du match | Après la scène de fin, la carte montre la sortie du vainqueur. Une transmission avec indicatif et réplique représente les apparences incompatibles. |
+| Conclusion du finisher | La préparation et le retour en position du vainqueur se personnalisent. Les contacts, les poses spéciales existantes, les accessoires et la réaction de l’adversaire restent prioritaires. |
+
+Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
+
+Avec Parallaxe, **830 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 738f070a. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+
+| Support du geste | Apparences de base | Tenues supplémentaires | Total |
+| --- | ---: | ---: | ---: |
+| Poses du corps, Cunningham inclus | 358 | 446 | 804 |
+| Pièces articulées seules | 24 | 2 | 26 |
+| Repos seul | 0 | 2 610 | 2 610 |
+| Dessins ou pièces sans séquence raccordée | 0 | 0 | 0 |
+
+Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot précédent](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
+
+## Les poses de repos
+
+Chaque choix du Versus dispose d’une apparence au repos. Les 3 414 choix avec corps utilisent un dessin. Les 26 autres reposent entièrement sur leurs pièces articulées. Le [relevé des poses](poses/README.md) distingue les dessins partagés entre plusieurs personnages des apparences qui manquaient dans le catalogue. Le vestiaire propose désormais trois adaptations supplémentaires pour Paz et Raiden VR. Leurs poses sont fixes.
+
+## Tenues et appuis
+
+Les 65 tenues supplémentaires chargées à la demande reprennent la séquence de leur propre incarnation. Le vestiaire vérifie les ressources de la tenue choisie. Sur les six tenues Next Gen de la série P17, le moteur lit désormais directement l’impact et la chute dans la quatrième rangée de chaque planche. D-Dog lève la patte en garde dans les deux orientations.
+
+Le moteur conserve le portrait au repos pendant le décodage de la feuille d’action. Un redimensionnement retire la couche devenue trop petite sans annuler l’entrée suivante. En combat, les machines interprètent les mêmes dix événements dans leur propre système de pièces. Les pas sur place conservent leurs points d’appui horizontaux. Les modules de Peace Walker font varier la hauteur de leur capot. Les projections des Patriots et l’optique de Virgil modulent leur intensité. Ces commandes peuvent tenir une position pendant plusieurs images.
+
+Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
+
+## Cinquante-six tenues de terrain et de collection
+
+Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake. Les [neuf planches du dojo](relief/README.md#neuf-tenues-en-mouvement) portent ce nombre à vingt et un. [Venus et le Scout Diamond Dogs](sommet/README.md) portent le total à vingt-trois. [Dix tenues des archives et trois tenues locales](cimes/README.md) ont ensuite reçu des planches pour les quatre premières incarnations dont toutes les tenues ont des séquences. [Neuf tenues des archives et vingt et une tenues locales](ascension/README.md) complètent celles de Naked Snake, Ocelot MGS2, Armstrong et Vamp. [Quatorze tenues des archives et onze tenues locales](crete/README.md) complètent les profils de Raiden MGS2, Olga du Tanker, Psycho Mantis, Revolver Ocelot MGS1, Sniper Wolf et The Pain.
+
+Cherchez le nom de la tenue dans le vestiaire. Chaque tenue conserve son portrait de repos et ajoute six dessins sur une planche transparente de 1 536 × 1 024 pixels. Ils représentent la marche, la garde, la posture accroupie, l’action, l’impact et le K.-O. L’autre orientation est réfléchie. Plusieurs commandes peuvent utiliser la même pose.
+
+| Incarnation | Tenue originale | Planche | Hauteur affichée au repos, en marche et en garde à l’échelle de référence |
+| --- | --- | --- | --- |
+| Paz, Peace Walker | Sauvetage en mer | [001](../../../public/cqc/assets/wardrobe-archive/terrain-actions-001.png) | 205, 205 et 204 px |
+| Paz, Peace Walker | Pilote d’essai | [002](../../../public/cqc/assets/wardrobe-archive/terrain-actions-002.png) | 205, 205 et 205 px |
+| Raiden VR | Évasion virtuelle | [003](../../../public/cqc/assets/wardrobe-archive/terrain-actions-003.png) | 204, 205 et 202 px |
+| Meryl, MGS4 | Commandement en zone contaminée | [001](../../../public/cqc/assets/wardrobe-archive/releve-actions-001.png) | 230, 230 et 227 px |
+| Ocelot, MGS3 | Expédition Dité | [002](../../../public/cqc/assets/wardrobe-archive/releve-actions-002.png) | 230, 230 et 218 px |
+| Liquid Ocelot, MGS4 | Châssis cybernétique | [003](../../../public/cqc/assets/wardrobe-archive/releve-actions-003.png) | 230, 230 et 222 px |
+
+Les [planches de la relève](../../../public/cqc/src/cqc-releve-actions.js) complètent les tenues inventées déjà présentes dans Core et Versus. Chaque planche est reliée au fichier et à l’empreinte de sa tenue. Le vestiaire garde la cellule de repos existante. Les six autres dessins sont de nouvelles interprétations des costumes du projet, avec une pose par action. Les variations de détails entre dessins restent possibles.
+
+Les [tenues de départ](../2026-12-13/techniques/terrain.json) reprennent les personnages des planches du projet fournies dans la passe 38. Les dessins d’action et les douze tableaux de *La chanson inachevée* et *L’exercice qui attend* sont des interprétations originales. Leurs silhouettes et accessoires peuvent varier. Le soldat à la guitare est une création pour la chronique de Paz.
+
+## Refaire les contrôles
+
+Exécuter depuis la racine du dépôt avec Node.js, Playwright et Chromium. Adapter les chemins au système. Définir la variable facultative `CQC_MATCH_PHOTOS` pour enregistrer les captures des duels dans un dossier existant.
+
+```sh
+export CQC_BROWSER_PATH=/usr/bin/chromium
+export CHROMIUM_PATH="$CQC_BROWSER_PATH"
+R=docs/cqc-reprise/2026-12-14/rituels
+npm run cqc:systems:check
+node "$R/selection.mjs"
+node "$R/match.mjs"
+node "$R/repli.mjs"
+node "$R/assemblages.mjs"
+node "$R/provocation.mjs"
+node "$R/finisher.mjs"
+CQC_TERRAIN_SHEET=/tmp/terrain.png node "$R/terrain.mjs"
+node scripts/test-cqc-versus-touch-20261212.mjs
+node docs/cqc-reprise/2026-12-13/wardrobe/browser/review.mjs --terrain
+node docs/cqc-reprise/2026-12-13/story/audit.mjs
+node docs/cqc-reprise/2026-12-13/story/browser.mjs
+```
+
+Le contrôle du finisher de Meryl déclenche une fin de manche et suit les quatre phases à l’écran en mode normal puis en mode réduit. Le contrôle de provocation simule le bouton de manette et pilote les images du jeu dans Chromium. Les tests de résultat et de récit accélèrent les manches ou simulent leur issue. Le contrôle des planches compare le fichier, le rectangle, le sens de chaque dessin et les pixels réellement affichés.

@@ -1,0 +1,392 @@
+{
+  "schema": "cqc.rising.incremental-manifest-validation/1",
+  "date": "2026-12-14",
+  "baselineCommit": "c4f24c4b0cff64c4fc2c55fbd0540c5884368610",
+  "scope": "Incremental exact validation against the immutable baseline ledger. Historical runtime bytes outside this change were not re-downloaded or re-audited.",
+  "status": "pass",
+  "fullHistoricalAuditPerformed": false,
+  "baseline": {
+    "files": 4895,
+    "totalBytes": 6812996790,
+    "references": 7704,
+    "omittedReferences": 916,
+    "externalReferences": 499
+  },
+  "result": {
+    "files": 4921,
+    "totalBytes": 6845278502,
+    "references": 7745,
+    "omittedReferences": 916,
+    "externalReferences": 499
+  },
+  "delta": {
+    "newFiles": 26,
+    "updatedExistingFiles": 9,
+    "removedFiles": 0,
+    "addedBytes": 32281712,
+    "newReferences": 41,
+    "removedReferences": 0
+  },
+  "checks": {
+    "allBaselineFileRowsRetained": true,
+    "untouchedFileRowsExact": true,
+    "allBaselineReferencesRetained": true,
+    "omittedReferenceListUnchanged": true,
+    "externalReferencePolicyUnchanged": true,
+    "allNewAndChangedFileBytesAndSHA256Match": true,
+    "allReferenceEndpointsDeclared": true,
+    "allNewFilesReachableFromIndex": true
+  },
+  "tests": {
+    "command": "node --test scripts/test-cqc-vestiaire-20261214.mjs scripts/test-cqc-rising-stage-completion-20261214.mjs",
+    "passed": 7,
+    "failed": 0,
+    "description": "Actual current wardrobe records, fourteen independent action sheets, preservation of historical idle drawings, anatomy metadata, Core/Versus routing and failure paths; three stage atlases, eight original screenshots, floor contact, four-layer rendering, scene selectors and five module links."
+  },
+  "newFiles": [
+    {
+      "path": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/planes-v1.png",
+      "bytes": 1200543,
+      "sha256": "2bd20fde09edd65ca14b90259217101203b7f3d0e43b45aa8375a13033380368"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/references/pakistan-hangar-approach.jpg",
+      "bytes": 114371,
+      "sha256": "3c69e605c405c9642bd7cd6938eb692419b0fc65327790b7f0c8cb0239791053"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/references/pakistan-overlook-gameplay.jpg",
+      "bytes": 175441,
+      "sha256": "3ff6bcfedfb8806d491997fca65bd033825a3387e4d9b0e1a82da4ad59a76b2b"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_japanese_garden/planes-v1.png",
+      "bytes": 1785954,
+      "sha256": "afe3fe8fe46cf4427ab2559f64b6fd5b847d357011fb457c426b664d1cf1bd69"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-gameplay.jpg",
+      "bytes": 89176,
+      "sha256": "9c072332b55f451c3ef9b18df20f707518bb2390016e7c1227b105e224b77943"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-konami-official.jpg",
+      "bytes": 140931,
+      "sha256": "00e192d32e559d382ed580a97b92e3f2b5dc7eab4d167818e8d11208b91e92ac"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-overview.jpg",
+      "bytes": 189684,
+      "sha256": "a6805d00b6296a93c94e9242475b55f542419b0ca67ad41ac9c7bc99d0f930ec"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_reception/planes-v1.png",
+      "bytes": 1277650,
+      "sha256": "18039c53903885cc758cb18bc835760c002fbdce6abb63b38cb9a9e73bf14e89"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-battle.jpg",
+      "bytes": 112255,
+      "sha256": "3c029efeca9620539572d9436bf7e020d8d791da5a15b5f196853b4ddc5ce3ff"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-entrance.jpg",
+      "bytes": 167507,
+      "sha256": "4a16618f9d7bd375740739ab8cb05de83c5f28c0e408d2add4dfdeeb92b30c87"
+    },
+    {
+      "path": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-mezzanine.jpg",
+      "bytes": 121992,
+      "sha256": "7d0c9ff6a459a8761f0ebed0a61b19ae5d90fac6a8db59759c4b0a93ebc3215b"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-148-left.png",
+      "bytes": 1910738,
+      "sha256": "4aa71b813ddef84a283e493659823042a371879347f7a51087cf0e008d9605f3"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-148.png",
+      "bytes": 2080749,
+      "sha256": "7f6f0b416857a0d1ac067a451c2f552a924e4d18e5db0419a91caebaa1ba28ba"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-149-left.png",
+      "bytes": 1957642,
+      "sha256": "9eb9733e62817efea40f2d95f5bad212a25db410f5068e5f76fdb7a1e4129b36"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-149.png",
+      "bytes": 1937375,
+      "sha256": "160724d90eeb88c229a906d9c745b01f54768d81d891908ad352c58b8638d00b"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-150-left.png",
+      "bytes": 2041634,
+      "sha256": "d3a7e330d245dcfb37f250f551974e7943fb8eef43bd0c745c4461edf5a56145"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-150.png",
+      "bytes": 1906263,
+      "sha256": "2b305c5e8bf105d4985505ce46ac2c136d4b93f0c62cf769dea909c6d3c8af67"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-151-left.png",
+      "bytes": 2122546,
+      "sha256": "f708d8205fad3a9be23a5240ba5269f6c30aab3797ed8e4e8c45ada4f29253ce"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-151.png",
+      "bytes": 2069451,
+      "sha256": "4cfc320795516d5682a3044c27e16e9ceb1e39280cbc847b703d563bc774ec47"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-152-left.png",
+      "bytes": 1724578,
+      "sha256": "73cf6cda7e1fb56cd1e6fb665aecaf6c9639d33b0f2f3d2dcfb528a8313ec3e6"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-152.png",
+      "bytes": 1712997,
+      "sha256": "58017c82e556eafe1a6f6fd9b8007632a9617b3e6c832a2266c9fab1d37bbaeb"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-153-left.png",
+      "bytes": 1670494,
+      "sha256": "d7553ae05b2fc39f66c8083f49d490058e7fba6161a0256cd0c2b6e917dbf6e4"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-153.png",
+      "bytes": 1709562,
+      "sha256": "d6a9f943de1aaddb6c158fcd9495a1ea24432aa709ba837085cae03343cbc99f"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-154-left.png",
+      "bytes": 2011763,
+      "sha256": "2de14f541f7d9b066d68a4806a574233540678172b9e432987e7603f8e92da52"
+    },
+    {
+      "path": "assets/wardrobe-archive/releve-actions-154.png",
+      "bytes": 1985960,
+      "sha256": "d565f1552d1d3e71dde47600f0a0e69efa61fb27fb786eb9da1d7e474e637a24"
+    },
+    {
+      "path": "src/cqc-rising-stage-completion-20261214.js",
+      "bytes": 33942,
+      "sha256": "3eebbaec554094d9ac7bbf02e06bbca36be7a792a49d3f16c275038b34ea6357"
+    }
+  ],
+  "updatedFiles": [
+    {
+      "path": "modules/arsenal-files-v044.html",
+      "bytes": 104935,
+      "sha256": "2c6696092779d083d637977f9cd650aafa95ed04923a890a47ef864a9901468a"
+    },
+    {
+      "path": "modules/chronicles-v056.html",
+      "bytes": 12603,
+      "sha256": "9552ad948b5b004864c7fa18a97db0953a42edaed243c0d1603b23a6f7c1e227"
+    },
+    {
+      "path": "modules/core-v032.html",
+      "bytes": 1578656,
+      "sha256": "2465b87da1628a85336b5a04b53798c0821d3d8d131714cc2cdda4ef5678391e"
+    },
+    {
+      "path": "modules/support-network-v053.html",
+      "bytes": 308406,
+      "sha256": "73088b644c31da2fcad9c87a9abc171b86a6900ccf1bfa88662b9d6642abe5f1"
+    },
+    {
+      "path": "modules/unified-versus-v055.html",
+      "bytes": 3514070,
+      "sha256": "bc547fba09c8e09e54c9a7bc6d908a5281055d9c67ff4518c5b42f77dddd1b36"
+    },
+    {
+      "path": "src/cqc-pass16-core-sprites.js",
+      "bytes": 22313,
+      "sha256": "d874e280c54cad356342517a93312475fc6d8dc4d4cb7cbce4be6cac9a3b60f3"
+    },
+    {
+      "path": "src/cqc-releve-actions.js",
+      "bytes": 192153,
+      "sha256": "620a2bb271e46db66ab0201c17b8d697f566acec93fc1d408f8d0539b4bf8324"
+    },
+    {
+      "path": "src/cqc-sprite-renderer.js",
+      "bytes": 58359,
+      "sha256": "135824b105b8b52980e91120bb1b9c398003598bd16ebfe0dfa13670e4205fd6"
+    },
+    {
+      "path": "src/cqc-zombie-archive.js",
+      "bytes": 38543,
+      "sha256": "ca7d2a745a00bbf720c03dec225696b764d41aa513f88b16f9e1aad44ef81097"
+    }
+  ],
+  "addedReferences": [
+    {
+      "from": "modules/arsenal-files-v044.html",
+      "to": "src/cqc-rising-stage-completion-20261214.js"
+    },
+    {
+      "from": "modules/chronicles-v056.html",
+      "to": "src/cqc-rising-stage-completion-20261214.js"
+    },
+    {
+      "from": "modules/core-v032.html",
+      "to": "src/cqc-rising-stage-completion-20261214.js"
+    },
+    {
+      "from": "modules/support-network-v053.html",
+      "to": "src/cqc-rising-stage-completion-20261214.js"
+    },
+    {
+      "from": "modules/unified-versus-v055.html",
+      "to": "src/cqc-rising-stage-completion-20261214.js"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-blue-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-blue.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-desperado-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-desperado.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-mariachi-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-mariachi.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-red-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/lot4-20261203/official/raiden-red.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/of-001.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/of-009.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/of-010.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-148-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-148.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-149-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-149.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-150-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-150.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-151-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-151.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-152-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-152.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-153-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-153.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-154-left.png"
+    },
+    {
+      "from": "src/cqc-releve-actions.js",
+      "to": "assets/wardrobe-archive/releve-actions-154.png"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/planes-v1.png"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/references/pakistan-hangar-approach.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_pakistan_airfield_apron/references/pakistan-overlook-gameplay.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_japanese_garden/planes-v1.png"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-gameplay.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-konami-official.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-overview.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_reception/planes-v1.png"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-battle.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-entrance.jpg"
+    },
+    {
+      "from": "src/cqc-rising-stage-completion-20261214.js",
+      "to": "assets/stages-rising-20261214/mgr_wm_reception/references/wm-lobby-mezzanine.jpg"
+    }
+  ],
+  "runtimeManifestSHA256": "1dff65a1d2cc6fe92a55e488934ac404d10db6549b5051acf8d8039b0ffc6b01"
+}

@@ -12,6 +12,7 @@ const onField=s=>teams()?.actors(s)||[s.a,s.b];
 const targets=(s,p)=>s.teams?(teams()?.targets(s,p)||[other(s,p)]):[other(s,p)];
 const owner=(s,e)=>teams()?.owner(s,e)||actors(s)[e.owner];
 const actorKey=p=>teams()?.key(p)||String(p.slot);
+const boundedDraws=s=>s.options.veilbreakDraws===true&&!s.options.training;
 const empty=()=>({left:false,right:false,down:false,guard:false,jump:false,dash:false,tech:false,slot:null});
 const slotName={special:'I',specialDown:'↓ + I',specialForward:'AVANT + I',specialBack:'ARRIÈRE + I',super:'O',utility:'L',light:'J',heavy:'K',low:'↓ + J',throw:'U'};
 function rand(s){let x=s.seed>>>0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return(s.seed>>>0)/4294967296;}
@@ -30,11 +31,13 @@ function create(a,b,options={}){const s={version:'0.45',a:makeActor(a,0),b:makeA
  rounds:options.rounds??2,round:1,phase:options.training||options.skipIntro?'fight':'intro',phaseT:options.training||options.skipIntro?0:100,
  finished:false,roundWinner:null,winner:null,projectiles:[],traps:[],fx:[],events:[],metrics:{},nextId:1,
  options:{training:false,dummy:'idle',autoheal:false,freeMeter:false,freeResource:false,...options},idleTraining:0};
+ if(boundedDraws(s)){s.drawStreak=0;s.matchDecided=false;}
  s.b.ai=options.mode==='cpu';teams()?.create(s,makeActor);spatial()?.placeRound(s);return s;}
 function actors(s){return[s.a,s.b];}
 function other(s,p){return p.slot===0?s.b:s.a;}
 function reset(s,{keepWins=true}={}){const oldA=s.a,oldB=s.b;if(!teams()?.reset(s,makeActor,keepWins)){s.a=makeActor(oldA.f,0);s.b=makeActor(oldB.f,1);s.a.ai=oldA.ai;s.b.ai=oldB.ai;
  if(keepWins){s.a.wins=oldA.wins;s.b.wins=oldB.wins;}}s.timer=s.timerStart;s.phase=s.options.training?'fight':'intro';s.phaseT=s.options.training?0:90;
+ if(boundedDraws(s)){s.matchDecided=false;if(!keepWins)s.drawStreak=0;}
  s.projectiles=[];s.traps=[];s.fx=[];s.roundWinner=null;s.idleTraining=0;spatial()?.placeRound(s);event(s,'roundReset',null);return s;}
 function baseBox(p){const reviewed=root.CQC_PASS8_COMBAT_FIDELITY?.hurtbox(p);if(reviewed)return reviewed;
  const authored=p.f.combat.simulationBody;if(authored&&[authored.width,authored.height].every(n=>Number.isFinite(n)&&n>0)){const low=p.crouch||p.attack?.def.lowProfile,h=low?(Number.isFinite(authored.crouchHeight)&&authored.crouchHeight>0?authored.crouchHeight:authored.height*.53):authored.height;return{x:p.x-authored.width/2,y:p.y-h,w:authored.width,h};}
@@ -49,8 +52,17 @@ function hitbox(p){const a=p.attack;if(!inActive(a)||a.def.kind!=='melee')return
 function isGun(m){return m.kind==='projectile'&&['ballistic','precision','tranq','rail','rocket'].includes(m.tag);}
 function costAllowed(p,d){const r=p.f.combat.resource,c=d.cost||0;return ['heat','cost'].includes(r.kind)?p.r+c<=r.max+.001:p.r>=c;}
 function denied(s,p,why){p.stats.denied++;p.feedback=why;p.feedbackT=48;event(s,'denied',p,{why});return false;}
+// Remaining legal input frames at the next simulation step. A short
+// recovery can end the current action before the usual cancel deadline.
+function linkFramesLeft(p,slot){
+ const a=p.attack;
+ if(!a||!a.confirmed||p.chainDepth>=2||a.t<a.def.startup||
+    !p.f.combat.links?.some(l=>l[0]===a.name&&l[1]===slot))return 0;
+ return Math.max(0,a.def.startup+a.def.active+Math.min(a.def.recovery,12)-a.t);
+}
 function start(s,p,slot){const d=p.f.combat.moves[slot];p.stats.attempts++;if(!d)return denied(s,p,'Technique inconnue');
- if(p.attack){const a=p.attack,link=p.f.combat.links?.some(l=>l[0]===a.name&&l[1]===slot);if(!(a.confirmed&&link&&p.chainDepth<2&&a.t>=a.def.startup&&a.t<a.def.startup+a.def.active+12))return false;else{p.attack=null;p.chainDepth++;p.chainQuiet=0;event(s,'confirmCancel',p,{slot});}}
+ const previous=p.attack;
+ if(previous&&!linkFramesLeft(p,slot))return false;
  if(p.hit>0||p.blockstun>0||p.cool>0||p.life<=0)return false;
  if(d.requiresStagger&&!(other(s,p).hit>0&&s.frame-other(s,p).lastHit<40))return denied(s,p,'Créer une ouverture par un impact de lame');
  if(d.level==='throw'&&!p.onGround)return denied(s,p,'Saisie au sol uniquement');
@@ -59,8 +71,11 @@ function start(s,p,slot){const d=p.f.combat.moves[slot];p.stats.attempts++;if(!d
  if(p.cooldowns[slot]>0)return denied(s,p,'Technique en récupération');
  if((d.meter||0)>p.meter)return denied(s,p,'Jauge tactique insuffisante');
  if(!costAllowed(p,d))return denied(s,p,p.f.combat.resource.kind==='ammo'?'Recharger avec L / H':'Ressource indisponible');
+ // Only consume a confirmed attack after the follow-up has passed all gates.
+ if(previous){p.chainDepth++;p.chainQuiet=0;event(s,'confirmCancel',p,{from:previous.name,slot});}
  const old=p.r;p.r=clamp(p.r+(['heat','cost'].includes(p.f.combat.resource.kind)?1:-1)*(d.cost||0),0,p.f.combat.resource.max);p.meter-=d.meter||0;p.resourceDelay=80;
  p.cooldowns[slot]=d.cooldown||0;p.attack={name:slot,def:d,t:0,id:++p.sequence,hit:false,activated:false,confirmed:false,steady:p.steady,face:p.face};p.state='attack';p.block=false;p.vx=0;p.lastStarted=slot;p.stats.starts++;
+ if(previous?.signatureTarget!=null&&p.f.combat.signature?.to===slot)p.attack.followTarget=previous.signatureTarget;
  if(!['heal','recover','reload'].includes(d.kind)){p.lastOffense=s.frame;if(d.kind!=='buff'||d.buff!=='cloak')delete p.buffs.cloak;}
  if(d.kind==='projectile'||d.damage>0){p.steady=false;p.still=0;}event(s,'start',p,{slot,name:d.name,cost:d.cost,resourceBefore:old,resourceAfter:p.r});return true;}
 function canParry(p,m,projectile){const a=p.attack;if(!inActive(a)||a.def.kind!=='parry'||m.level==='throw')return false;
@@ -94,12 +109,23 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
  const reactive=!forced&&!throwing&&!['electric','emp','rail'].includes(m.tag)&&!!d.buffs.reactive;
  const base=Math.max(0,m.damage||0)*clamp(a.f.power||1,.85,1.18)*scale*(projectile?.damageScale||1);
  const precision=(m.tag==='precision'||m.tag==='rail')&&(projectile?.steady||a.attack?.steady)?1.15:1;
- const marked=!!d.statuses.marked&&(!!projectile||!!a.f.combat.passive.markMelee&&m.kind==='melee');
+ const marked=!!d.statuses.marked&&(!!projectile||(a.f.combat.passive.markMelee||d.statuses.marked.contactUntil>s.frame)&&m.kind==='melee');
  const comboScale=clamp(1-.13*Math.max(0,d.comboHits),.35,1);let amount=Math.round(base*precision*(marked?1.12:1)*(a.buffs.power?1.24:1)*(a.buffs.taunt?1.16:1)*(d.buffs.taunt?1.2:1)*(d.buffs.power?1.08:1)*comboScale);
+ // Optional arena rules act before damage is capped, so life, combos,
+ // statistics and round results all account for the same single impact.
+ if(!blocking&&!throwing){
+  const scale=spatial()?.contactScale?.(d,m);
+  if(scale!=null&&scale!==1){
+   // Integer percentages must round half damage up (390 × 115% = 448.5).
+   const percent=Math.round(scale*100);
+   amount=Math.round(percent/100===scale?amount*percent/100:amount*scale);
+  }
+ }
  if(blocking){amount=Math.max(1,Math.round(amount*.12));d.guard=Math.max(0,d.guard-(m.damage||0)/36);d.blockstun=Math.min(20,6+Math.round((m.damage||0)/170));d.stats.blocked++;event(s,'block',d,{damage:amount,level:m.level,slot:m.slot});if(d.guard<=0){d.hit=28;d.blockstun=0;d.guard=35;d.block=false;event(s,'guardBreak',a);}}
  if(armor){amount=Math.round(amount*.35);buffHit(d,'armor');event(s,'armor',d);}
  if(reactive){amount=Math.round(amount*.42);buffHit(d,'reactive');event(s,'reactive',d);if(Math.abs(a.x-d.x)<150){const rd=Math.min(300,a.life-1);a.life-=rd;a.hit=20;a.attack=null;}}
  if(blocking)amount=Math.min(amount,Math.max(0,d.life-1));else amount=Math.min(amount,d.life);
+ if(amount)spatial()?.recordDamage?.(s,d,m,amount);
  d.life-=amount;d.gray=clamp(d.gray+Math.round(amount*.35),0,10000-d.life);d.lastHit=s.frame;d.steady=false;d.still=0;d.flash=7;
  delete d.buffs.cloak;delete d.buffs.focus;if(marked)delete d.statuses.marked;
  if(!blocking&&!armor&&!reactive){
@@ -111,7 +137,11 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
   a.meter=clamp(a.meter+6,0,100);d.meter=clamp(d.meter+4,0,100);
   if(a.f.combat.passive.bladeEnergy&&['blade','knife','tentacle'].includes(m.tag))a.r=clamp(a.r+a.f.combat.passive.bladeEnergy,0,a.f.combat.resource.max);
   if(m.restoreEnergy&&(d.f.combat.passive.machine||d.f.combat.passive.bladeEnergy||d.f.visual?.outfit==='cyborg')){a.r=clamp(a.r+m.restoreEnergy,0,a.f.combat.resource.max);const restored=heal(s,a,m.heal||0,600);event(s,'zandatsu',a,{restored});fx(s,a.x,bodyY(a,220),'ring','electric','ZANDATSU');}
-  if(a.attack)a.attack.confirmed=true;
+  if(a.attack){
+   a.attack.confirmed=true;
+   if(a.f.combat.signature&&m.kind==='melee'&&a.attack.def===m&&!forced&&!projectile)
+    root.CQC_STYLES?.contact(s,a,d,a.attack,{event,fx,bodyY,heal,actorKey,actorX});
+  }
  }
  a.stats.hits++;a.stats.damage+=amount;s.idleTraining=0;fx(s,d.x,bodyY(d,100),blocking?'guard':'hit',m.tag);event(s,'damage',a,{target:d.slot,amount,blocked:blocking,slot:m.slot,tag:m.tag});
  return{hit:true,blocked:blocking,amount};
@@ -157,9 +187,12 @@ function prepare(s,p,input){if(p.life<=0){p.state='ko';p.vx=0;return;}const o=ot
  if(input.slot)start(s,p,input.slot);
  if(p.attack){p.state='attack';p.block=false;return;}
  if(input.jump&&p.onGround){p.vy=-12.6;p.onGround=false;p.crouch=false;p.block=false;event(s,'jump',p);}
+ // Apply terrain or mobility penalties only to commanded ground motion.
+ // Knockback, airborne drift, scripted actions and pending dashes keep their velocity.
+ const pace=p.onGround?(spatial()?.movementScale?.(p)??1):1;
  const dir=(input.right?1:0)-(input.left?1:0);const slowed=p.statuses.slow||p.statuses.drowsy;
- if(p.onGround&&input.dash&&!p.cool){p.vx=p.face*10*clamp(p.f.speed||1,.8,1.15);p.cool=14;event(s,'dash',p);}
- else if(!p.cool)p.vx=p.block?dir*1.2:dir*4.4*clamp(p.f.speed||1,.78,1.2)*(slowed?.68:1)*(p.crouch?.4:1);
+ if(p.onGround&&input.dash&&!p.cool){p.vx=p.face*10*clamp(p.f.speed||1,.8,1.15)*pace;p.cool=14;event(s,'dash',p);}
+ else if(!p.cool)p.vx=(p.block?dir*1.2:dir*4.4*clamp(p.f.speed||1,.78,1.2)*(slowed?.68:1)*(p.crouch?.4:1))*pace;
  p.state=!p.onGround?'jump':p.block?'guard':p.crouch?'crouch':Math.abs(p.vx)>1?'walk':'idle';
 }
 function upkeep(s,p){for(const k of ['hit','blockstun','cool','flash','throwProtect','shockImmune','sleepImmune','resourceDelay','feedbackT'])p[k]=Math.max(0,(p[k]||0)-1);
@@ -236,11 +269,36 @@ function objectsStep(s){for(const tr of s.traps){if(tr.dead)continue;tr.age++;tr
 function destroyObjects(s,p,hb,m){for(const tr of s.traps)if(tr.owner!==p.slot&&!tr.dead&&overlap(hb,{x:tr.x-22,y:tr.y-60,w:44,h:60})){tr.hp-=Math.max(140,m.damage);if(tr.hp<=0){tr.dead=true;event(s,'trapDestroyed',p);fx(s,tr.x,tr.y-30,'hit',tr.def.tag);}}
  for(const q of s.projectiles)if(q.owner!==p.slot&&!q.dead&&q.delay<=0&&overlap(hb,{x:q.x-16,y:q.y-12,w:32,h:24})&& !['rail','laser'].includes(q.def.tag)){q.dead=true;event(s,'projectileDestroyed',p);fx(s,q.x,q.y,'ring','counter');}
 }
-function roundEnd(s,winner){s.phase='roundEnd';s.phaseT=90;s.roundWinner=winner;if(s.teams)teams().roundEnd(s,winner);else if(winner>=0)actors(s)[winner].wins++;s.projectiles=[];s.traps=[];event(s,'roundEnd',winner<0?null:actors(s)[winner],{winner});}
+function roundEnd(s,winner){
+ s.phase='roundEnd';s.phaseT=90;s.roundWinner=winner;
+ if(s.teams)teams().roundEnd(s,winner);
+ else if(winner>=0)actors(s)[winner].wins++;
+ if(boundedDraws(s)){
+  // A tie awards neither side a point. Close a tied deciding round, or
+  // resolve two consecutive ties on points, even when both scores are zero.
+  s.drawStreak=winner<0?s.drawStreak+1:0;
+  if(winner<0)s.metrics.drawnRounds=(s.metrics.drawnRounds||0)+1;
+  const bothOnMatchPoint=s.a.wins===s.rounds-1&&s.b.wins===s.rounds-1;
+  s.matchDecided=s.a.wins>=s.rounds||s.b.wins>=s.rounds||
+    (winner<0&&(bothOnMatchPoint||s.drawStreak>=2));
+ }
+ s.projectiles=[];s.traps=[];
+ event(s,'roundEnd',winner<0?null:actors(s)[winner],{winner});
+}
 function step(s,inputs=[empty(),empty()]){if(s.finished)return s;
  s.frame++;s.fx.forEach(x=>x.t--);s.fx=s.fx.filter(x=>x.t>0);
  if(s.phase==='intro'){if(--s.phaseT<=0)s.phase='fight';return s;}
- if(s.phase==='roundEnd'){if(--s.phaseT<=0){if(s.a.wins>=s.rounds||s.b.wins>=s.rounds){s.finished=true;s.winner=s.a.wins>s.b.wins?0:1;event(s,'matchEnd',actors(s)[s.winner]);}else{s.round++;reset(s);}}return s;}
+ if(s.phase==='roundEnd'){
+  if(--s.phaseT<=0){
+   const bounded=boundedDraws(s);
+   if(bounded?s.matchDecided:s.a.wins>=s.rounds||s.b.wins>=s.rounds){
+    s.finished=true;
+    s.winner=bounded&&s.a.wins===s.b.wins?-1:s.a.wins>s.b.wins?0:1;
+    event(s,'matchEnd',s.winner<0?null:actors(s)[s.winner]);
+   }else{s.round++;reset(s);}
+  }
+  return s;
+ }
  if(s.phase!=='fight')return s;
  if(!s.options.training&&s.timerStart>0)s.timer=Math.max(0,s.timer-1);
  inputs=teams()?.before(s,inputs,teamHooks())||inputs;
@@ -253,14 +311,26 @@ function step(s,inputs=[empty(),empty()]){if(s.finished)return s;
  projectileStep(s);objectsStep(s);root.CQC_PASS19_SMOKE?.step(s,{event,box});for(const p of ps)p.projectiles=s.projectiles.filter(q=>q.owner===p.slot&&(!q.ownerActorId||q.ownerActorId===p.actorId)&&!q.dead);
  teams()?.after(s,teamHooks());
  if(s.options.training){s.idleTraining++;for(const p of ps)p.life=Math.max(1,p.life);if(s.options.autoheal&&s.idleTraining>=150){for(const p of ps){p.life=10000;p.gray=0;p.guard=100;p.statuses={};}s.idleTraining=0;}}
- else if(s.teams){const aliveA=teams().alive(s,0),aliveB=teams().alive(s,1);if(!aliveA||!aliveB)roundEnd(s,aliveA===aliveB?-1:aliveA?0:1);else if(s.timerStart>0&&s.timer<=0){const a=teams().vitality(s,0),b=teams().vitality(s,1);roundEnd(s,a===b?-1:a>b?0:1);}}
- else if(s.a.life<=0||s.b.life<=0)roundEnd(s,s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
+ else if(s.teams){const aliveA=teams().alive(s,0),aliveB=teams().alive(s,1);if(!aliveA||!aliveB)roundEnd(s,aliveA===aliveB?-1:aliveA?0:1);else if(s.timerStart>0&&s.timer<=0){
+  const a=teams().vitality(s,0),b=teams().vitality(s,1);
+  // Identical team totals can differ by one ulp after normalising reserves.
+  const tied=a===b||boundedDraws(s)&&Math.abs(a-b)<=Number.EPSILON;
+  roundEnd(s,tied?-1:a>b?0:1);
+ }}
+ else if(s.a.life<=0||s.b.life<=0){
+  const doubleKO=boundedDraws(s)&&s.a.life<=0&&s.b.life<=0;
+  roundEnd(s,doubleKO||s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
+ }
  else if(s.timerStart>0&&s.timer<=0)roundEnd(s,s.a.life===s.b.life?-1:s.a.life>s.b.life?0:1);
  return s;
 }
 function cpu(s,p,o){const i=empty(),d=spatial()?.bodyDistance?.(p,o)??Math.abs(o.x-p.x)/(spatial()?.ratio(p)||1),dir=o.x>p.x?1:-1;if(p.hit||p.blockstun)return i;
  if(p.cpuGuard>0){p.cpuGuard--;i.guard=true;i.down=!!p.cpuLow;return i;}
- if(p.attack)return i;
+ if(p.attack){
+  const sig=p.f.combat.signature;
+  if(sig&&p.attack.confirmed&&p.attack.signatureTarget===actorKey(o)&&p.attack.name===sig.from&&p.chainDepth<2)i.slot=sig.to;
+  return i;
+ }
  // Only reacts to visible committed startup, never future player inputs.
  if(o.attack&&o.attack.t>5&&d<270&&rand(s)<.075){p.cpuGuard=16+Math.floor(rand(s)*18);p.cpuLow=o.attack.def.level==='low';i.guard=true;i.down=p.cpuLow;return i;}
  if(p.cpuWait>0){p.cpuWait--;if(d>230){i.left=dir<0;i.right=dir>0;}return i;}
@@ -280,6 +350,6 @@ function cpu(s,p,o){const i=empty(),d=spatial()?.bodyDistance?.(p,o)??Math.abs(o
  if(!i.slot&&d>100){i.left=dir<0;i.right=dir>0;}if(rand(s)<.06)i.jump=true;return teams()?.cpu(s,p,o,i)||i;
 }
 function directionSlot(held,face){if(held.down)return'specialDown';const dir=(held.right?1:0)-(held.left?1:0);return dir===face?'specialForward':dir===-face?'specialBack':'special';}
-const api={smokeContract:'pass19-non-damaging-smoke-v1',spatialContract:'pass19-feet-spatial-v1',version:'0.48',FPS:60,FLOOR,SLOTS,slotName,create,step,start,reset,box,hitbox,overlap,empty,cpu,directionSlot,costAllowed,damage,heal,explode,onField,owner,actorKey,teamRules:teams()?.RULES};
+const api={smokeContract:'pass19-non-damaging-smoke-v1',spatialContract:'pass19-feet-spatial-v1',version:'0.48',FPS:60,FLOOR,SLOTS,slotName,create,step,start,linkFramesLeft,reset,box,hitbox,overlap,empty,cpu,directionSlot,costAllowed,damage,heal,explode,onField,owner,actorKey,teamRules:teams()?.RULES};
 root.CQCCombat048Pass8=api;spatial()?.registerEngine(api);if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

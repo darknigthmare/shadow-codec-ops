@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { preloadAttentionMarkers } from '../core/attentionMarker';
 import { getStorageKey } from '../../systems/saveEngine';
 import { parseStoredSideOpsMissionId, resolveSideOpsRuntimeScene } from '../../systems/sideOpsRuntimeResolver';
 import { SIDEOPS_PLAYABLE_OPERATIVE_ASSETS } from '../../systems/sideOpsCharacterResolver';
@@ -179,6 +180,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    preloadAttentionMarkers(this);
     this.load.image('player', '/sideops/characters/solid-snake-mgs1.png');
     this.load.image('playerTanker', '/sideops/characters/solid-snake-mgs2.png');
     this.load.image('guard', '/sideops/characters/genome-guard.png');

@@ -130,6 +130,15 @@
         if (Math.abs(motion.xAmplitude || 0) > 24 || Math.abs(motion.yAmplitude || 0) > 24 ||
             Math.abs(motion.opacityAmplitude || 0) > .35) errors.push('Ambient animation exceeds its safety bounds.');
       }
+      if (layer.railScroll) {
+        const {speed, period, segments} = layer.railScroll;
+        if (stage.id !== 'acid2_cargo_train' || layer.phase !== 'background' ||
+            !['architecture', 'distant'].includes(layer.role) || !source || !layer.transparent ||
+            layer.motion || !finite(speed) || speed <= 0 || speed > 720 ||
+            !Number.isInteger(segments) || segments < 1 || segments > 4 ||
+            !finite(period) || period < WIDTH || period > 24000 || period < rect?.width * segments)
+          errors.push('Rail motion requires a bounded train scenery strip behind the fight lane.');
+      }
       if (!Array.isArray(layer.referenceURLs) || !layer.referenceURLs.length ||
           layer.referenceURLs.some(url => !references.some(ref => ref.url === url)))
         errors.push('Each layer must identify its reviewed references.');
@@ -317,6 +326,24 @@
         ctx.restore();
       }
     }
+    // The camera is attached to the roof. Only the scenery on the other track travels.
+    // Reconstruct from the game clock so a paused or replayed frame never accumulates drift.
+    function paintRail(ctx, layer, image, transform, time) {
+      const {speed, period, segments} = layer.railScroll;
+      const {sourceRect: src, rect} = layer;
+      const left = -transform.x / transform.scale, right = (WIDTH - transform.x) / transform.scale;
+      const origin = rect.x - (time % (period / speed)) * speed;
+      const first = origin + Math.floor((left - origin) / period) * period;
+      // Minimum period is one viewport and maximum visible width is two at half zoom.
+      for (let start = first, n = 0; start < right && n < 3; start += period, n++) {
+        for (let i = 0; i < segments; i++) {
+          // Join adjacent wall tiles inside the same dark pillar to avoid subpixel cracks.
+          const x = start + i * (rect.width - 1);
+          if (x + rect.width <= left || x >= right) continue;
+          ctx.drawImage(image, src.x, src.y, src.width, src.height, x, rect.y, rect.width, rect.height);
+        }
+      }
+    }
     function paint(ctx, record, phase, options) {
       for (const item of record.images) {
         const {layer, image} = item;
@@ -340,7 +367,9 @@
           for (let x = layer.rect.x + layer.rect.width, n = 0; x < visibleRight && n < 12; x += tileWidth, n++)
             ctx.drawImage(image, source.x + (layer.edgeRepeatSourceX?.right ?? source.width - strip), source.y, strip, source.height, x, layer.rect.y, tileWidth, layer.rect.height);
         }
-        if (layer.sourceRect) {
+        if (layer.railScroll) {
+          paintRail(ctx, layer, image, transform, options.time);
+        } else if (layer.sourceRect) {
           const source = layer.sourceRect;
           ctx.drawImage(image, source.x, source.y, source.width, source.height,
             layer.rect.x + dx, layer.rect.y + dy, layer.rect.width, layer.rect.height);

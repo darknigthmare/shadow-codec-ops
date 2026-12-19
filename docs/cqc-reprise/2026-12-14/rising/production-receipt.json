@@ -1,0 +1,492 @@
+{
+  "date": "2026-12-14",
+  "baseCommit": "c4f24c4b0cff64c4fc2c55fbd0540c5884368610",
+  "absolute1to1Certified": false,
+  "artworkPixelsEditedProgrammatically": false,
+  "costumes": [
+    {
+      "id": "148-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-148.png",
+      "sha256": "7f6f0b416857a0d1ac067a451c2f552a924e4d18e5db0419a91caebaa1ba28ba",
+      "bytes": 2080749,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. Production sprite atlas for the existing CQC 2D fighting game.\nCreate ONE landscape 1536 by 1024 RGBA image with a real fully transparent background. Exactly six complete isolated hand-painted game sprites of ONE adult character wearing ONE identical outfit in a clean invisible 3-column by 2-row layout. No labels, grid, captions, background, checkerboard, ground, shadow haze or glow behind sprites.\nReference image is the authoritative COSTUME AND STYLE reference, not a composition to copy. Preserve the character's identity, original game anatomy, every costume panel, color placement, footwear, hair and equipment. Repose the figure; do not redesign it. High-detail sharp 2D painted sprites matching the reference, softly graded form, clean legible silhouette, no pixelation and no photographic backdrop.\nLayout: six equal 512 by 512 cells. Keep all pixels of each figure including sword, hair, cloth, toes and fingertips inside its own cell with at least 24 pixels of completely transparent margin. The two upright figures in the top row have equal physical head-to-foot stature about 430 pixels, feet near y=480. In the lower row feet/contact near y=992. Keep the SAME physical body scale across all six drawings; crouching and fallen bodies naturally shorter. No limb may touch or cross a cell border. A sword must fit by pointing diagonally rather than extending beyond its cell.\nCell order left to right then top to bottom:\n1 WALK: restrained mid-stride advancing step, both complete feet visible, relaxed but ready upper body.\n2 GUARD: stable braced fighting guard, knees softly bent, arms protect face and chest.\n3 CROUCH: low balanced defensive crouch, one knee close to floor, both arms and both feet readable.\n4 ATTACK: decisive single anatomically plausible strike appropriate to this character, unambiguous active pose facing the required direction.\n5 HIT: full body recoiling backward after a hit, head and torso pulled back, no wounds or blood.\n6 KO: full body lying safely on its side on an invisible horizontal floor, head at leading direction, knees slightly bent, no blood and no extra detached body parts.\nEvery sprite must be complete, one head, two arms and two legs, single consistent costume. Draw directions correctly in 3D; keep anatomical left and right details attached to the same body side, independently redraw the view rather than reflecting text, anatomy or equipment.\nSubject: Raiden from Metal Gear Rising Revengeance, 2018 R-01 Custom Cyborg Body (BLUE). Exact costume from the supplied two-view reference: adult silver spiky hair, angular black metal jaw and neck, black graphite plated armor with small brass/gold fasteners and off-white chest details, deep indigo-blue artificial muscle bundles in the precise reference areas, articulated mechanical feet and hands, left ocular patch. Do not substitute White Armor, MGS4, R-00, Commando or Inferno. A sheathed High Frequency blade remains attached when walking/crouching; the guard holds the sword close upright; ATTACK is a controlled right-hand diagonal HF sword cut, blade fully in frame. Keep blue muscle texture visible between original black plates, do not recolor the plates blue. All six figures face SCREEN RIGHT. Camera views mostly the character's anatomical right side, with the right uninjured eye visible; the ocular patch remains on anatomical LEFT, farther from camera. The sheath remains at the correct anatomical left hip/back even if partly obscured.\nInput 1 is the existing hand-painted two-view costume/style reference. Input 2 is the original game customization screenshot: use it only to verify canonical armor color placement and facial/weapon details; do not reproduce its menu, text or background.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-blue.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/e01521d0ac88-mgr-blue-1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "148-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-148-left.png",
+      "sha256": "4aa71b813ddef84a283e493659823042a371879347f7a51087cf0e008d9605f3",
+      "bytes": 1910738,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden in official MGR R-01 Custom Body BLUE: silver spiky hair, angular black metal jaw/neck, black graphite armor plates, original small gold fasteners/offwhite chest detail, blue artificial muscle fibers BETWEEN black plates, articulated metal hands/feet.\nEvery figure faces SCREEN LEFT, as a newly drawn view of the anatomical LEFT side of the character. The black left-eye eyepatch belongs on the visible near eye. The visible left-hip sword sheath stays on the anatomical left side. Preserve right-hand sword use with true perspective.\nPreserve the two-view source's exact costume panels, colors and identity without adding or removing armor. These are nonviolent movement references, no other characters or scene.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-blue.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/e01521d0ac88-mgr-blue-1.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "149-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-149.png",
+      "sha256": "160724d90eeb88c229a906d9c745b01f54768d81d891908ad352c58b8638d00b",
+      "bytes": 1937375,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. Production sprite atlas for the existing CQC 2D fighting game.\nCreate ONE landscape 1536 by 1024 RGBA image with a real fully transparent background. Exactly six complete isolated hand-painted game sprites of ONE adult character wearing ONE identical outfit in a clean invisible 3-column by 2-row layout. No labels, grid, captions, background, checkerboard, ground, shadow haze or glow behind sprites.\nReference image is the authoritative COSTUME AND STYLE reference, not a composition to copy. Preserve the character's identity, original game anatomy, every costume panel, color placement, footwear, hair and equipment. Repose the figure; do not redesign it. High-detail sharp 2D painted sprites matching the reference, softly graded form, clean legible silhouette, no pixelation and no photographic backdrop.\nLayout: six equal 512 by 512 cells. Keep all pixels of each figure including sword, hair, cloth, toes and fingertips inside its own cell with at least 24 pixels of completely transparent margin. The two upright figures in the top row have equal physical head-to-foot stature about 430 pixels, feet near y=480. In the lower row feet/contact near y=992. Keep the SAME physical body scale across all six drawings; crouching and fallen bodies naturally shorter. No limb may touch or cross a cell border. A sword must fit by pointing diagonally rather than extending beyond its cell.\nCell order left to right then top to bottom:\n1 WALK: restrained mid-stride advancing step, both complete feet visible, relaxed but ready upper body.\n2 GUARD: stable braced fighting guard, knees softly bent, arms protect face and chest.\n3 CROUCH: low balanced defensive crouch, one knee close to floor, both arms and both feet readable.\n4 ATTACK: decisive single anatomically plausible strike appropriate to this character, unambiguous active pose facing the required direction.\n5 HIT: full body recoiling backward after a hit, head and torso pulled back, no wounds or blood.\n6 KO: full body lying safely on its side on an invisible horizontal floor, head at leading direction, knees slightly bent, no blood and no extra detached body parts.\nEvery sprite must be complete, one head, two arms and two legs, single consistent costume. Draw directions correctly in 3D; keep anatomical left and right details attached to the same body side, independently redraw the view rather than reflecting text, anatomy or equipment.\nSubject: Raiden, Metal Gear Rising Revengeance 2018 R-01 Custom Cyborg Body (RED). Input 1 is the authoritative existing two-view painted sprite reference. Input 2 is original-game customization showing the red/orange muscle variant; do not reproduce the UI. Exact silver spiky hair, angular black metal jaw/neck, original black graphite armor panel shapes, small brass/gold fasteners, off-white chest details, RUST-RED reddish-brown artificial muscle fibers exactly as both references. Black articulated fingers and mechanical split-toe feet, LEFT ocular patch. Keep the underlying muscles reddish rust, not all armor red. Do not substitute red Inferno/MGS4 armor or Desperado decals. HF sword sheath on anatomical left hip/back; when guarding hold the HF sword close upright; ATTACK is a sharp right-handed diagonal HF sword cut, fully contained. All six figures face SCREEN RIGHT. Camera sees mostly anatomical RIGHT side. Uncovered right eye on near side; black ocular patch belongs to anatomical LEFT, farther from camera. The HF sheath remains on anatomical left hip/back.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-red.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/f636ae0c92d1-mgr-red-1.jpg"
+          ]
+        },
+        {
+          "operation": "guardCorrection",
+          "prompt": "Edit this exact transparent 1536x1024 six-pose Raiden Custom Body Red sprite atlas. Change ONLY the TOP-CENTRE figure's hands and the object it is holding: remove the erroneous upright rectangular rod/extra scabbard from between its hands and replace that hand position with a clear empty-handed CQC guard, elbows bent, both armored fists closed and raised in front of the chest. Keep the correct sheathed weapon attached at the left hip. Preserve the same Red costume, body position, scale, hair, head, black armor, rust-red artificial muscle fibers, lighting, all six cell positions and the other FIVE figures completely unchanged. Every figure is an adult fully armored fictional cyborg. Real transparent alpha outside sprites; no new backdrop, shadow, label or grid. Do not recolor anything. This is a precise equipment correction only, not a new composition.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "149-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-149-left.png",
+      "sha256": "9eb9733e62817efea40f2d95f5bad212a25db410f5068e5f76fdb7a1e4129b36",
+      "bytes": 1957642,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden in official MGR R-01 Custom Body RED: silver spiky hair, angular black metal jaw/neck, black graphite armor plates, small gold fasteners/offwhite chest detail, rust-red/orange artificial muscle fibers BETWEEN the black plates, articulated metal hands/feet.\nEvery figure faces SCREEN LEFT, as a newly drawn view of the anatomical LEFT side of the character. The black left-eye eyepatch belongs on the visible near eye. The visible left-hip sword sheath stays on the anatomical left side. Preserve right-hand sword use with true perspective.\nPreserve the two-view source's exact costume panels, colors and identity without adding or removing armor. These are nonviolent movement references, no other characters or scene.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-red.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/f636ae0c92d1-mgr-red-1.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        },
+        {
+          "operation": "alphaCorrection",
+          "prompt": "Edit this exact six-pose adult fictional game character sprite sheet. TASK IS STRICTLY BACKGROUND REMOVAL AND CLEAN ALPHA. Preserve all six character drawings, proportions, colors, poses, faces, armor, clothes, sword, and precise positions at 1536 by 1024. Do not redraw or reinterpret the costume. Remove absolutely all pale gray or white backdrop, all dark background, all gradients, all ambient fog, all outer glow, and all cast shadows around or underneath figures. Output a true transparent PNG sprite sheet. Every empty pixel outside the tight character silhouettes must have alpha zero, including all margins and spaces between the six figures. Only character surfaces and one-pixel silhouette antialiasing may retain opacity. No new marks, no floor, no shadow, no outline. Keep the top-middle raised CQC guard and bottom-right horizontal side-lying pose unchanged. Do not change direction or layout. Truly isolated transparent game sprites.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "150-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-150.png",
+      "sha256": "2b305c5e8bf105d4985505ce46ac2c136d4b93f0c62cf769dea909c6d3c8af67",
+      "bytes": 1906263,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. Production sprite atlas for the existing CQC 2D fighting game.\nCreate ONE landscape 1536 by 1024 RGBA image with a real fully transparent background. Exactly six complete isolated hand-painted game sprites of ONE adult character wearing ONE identical outfit in a clean invisible 3-column by 2-row layout. No labels, grid, captions, background, checkerboard, ground, shadow haze or glow behind sprites.\nReference image is the authoritative COSTUME AND STYLE reference, not a composition to copy. Preserve the character's identity, original game anatomy, every costume panel, color placement, footwear, hair and equipment. Repose the figure; do not redesign it. High-detail sharp 2D painted sprites matching the reference, softly graded form, clean legible silhouette, no pixelation and no photographic backdrop.\nLayout: six equal 512 by 512 cells. Keep all pixels of each figure including sword, hair, cloth, toes and fingertips inside its own cell with at least 24 pixels of completely transparent margin. The two upright figures in the top row have equal physical head-to-foot stature about 430 pixels, feet near y=480. In the lower row feet/contact near y=992. Keep the SAME physical body scale across all six drawings; crouching and fallen bodies naturally shorter. No limb may touch or cross a cell border. A sword must fit by pointing diagonally rather than extending beyond its cell.\nCell order left to right then top to bottom:\n1 WALK: restrained mid-stride advancing step, both complete feet visible, relaxed but ready upper body.\n2 GUARD: stable braced fighting guard, knees softly bent, arms protect face and chest.\n3 CROUCH: low balanced defensive crouch, one knee close to floor, both arms and both feet readable.\n4 ATTACK: decisive single anatomically plausible strike appropriate to this character, unambiguous active pose facing the required direction.\n5 HIT: full body recoiling backward after a hit, head and torso pulled back, no wounds or blood.\n6 KO: full body lying safely on its side on an invisible horizontal floor, head at leading direction, knees slightly bent, no blood and no extra detached body parts.\nEvery sprite must be complete, one head, two arms and two legs, single consistent costume. Draw directions correctly in 3D; keep anatomical left and right details attached to the same body side, independently redraw the view rather than reflecting text, anatomy or equipment.\nSubject: Raiden, Metal Gear Rising Revengeance 2018 R-01 Custom Cyborg Body (DESPERADO). Adult silver spiky hair, angular black metal jaw/neck, original black graphite plated armor, small fasteners, off-white chest details and dark charcoal artificial muscle bundles. Preserve the exact canon red and black digital camouflage patches on hips, thighs, knees and forearms, red ear guard and red sheath tip, fine red fingers/toes seen in input1 and the original-game screenshot input2. Black LEFT ocular patch. This is the post-prologue Desperado unlockable body, not Sam, White Armor, MGS4, R00 or red Inferno armor. Preserve the sword/sheath on the anatomical LEFT hip/back; blade in RIGHT hand when drawn. GUARD with sword held close vertical, ATTACK controlled diagonal slash fully within its cell.\nInput images are identity/costume/style and original-game reference only, never copy backgrounds or menus. All six figures face SCREEN RIGHT. Camera mostly on anatomical RIGHT side, uncovered right eye visible near camera. Left eye patch is on far anatomical LEFT side, never moved. Left-hip weapon mount may be partly hidden.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-desperado.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/5c601a37de5c-mgr-desperado-1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "150-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-150-left.png",
+      "sha256": "d3a7e330d245dcfb37f250f551974e7943fb8eef43bd0c745c4461edf5a56145",
+      "bytes": 2041634,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. Production sprite atlas for the existing CQC 2D fighting game.\nCreate ONE landscape 1536 by 1024 RGBA image with a real fully transparent background. Exactly six complete isolated hand-painted game sprites of ONE adult character wearing ONE identical outfit in a clean invisible 3-column by 2-row layout. No labels, grid, captions, background, checkerboard, ground, shadow haze or glow behind sprites.\nReference image is the authoritative COSTUME AND STYLE reference, not a composition to copy. Preserve the character's identity, original game anatomy, every costume panel, color placement, footwear, hair and equipment. Repose the figure; do not redesign it. High-detail sharp 2D painted sprites matching the reference, softly graded form, clean legible silhouette, no pixelation and no photographic backdrop.\nLayout: six equal 512 by 512 cells. Keep all pixels of each figure including sword, hair, cloth, toes and fingertips inside its own cell with at least 24 pixels of completely transparent margin. The two upright figures in the top row have equal physical head-to-foot stature about 430 pixels, feet near y=480. In the lower row feet/contact near y=992. Keep the SAME physical body scale across all six drawings; crouching and fallen bodies naturally shorter. No limb may touch or cross a cell border. A sword must fit by pointing diagonally rather than extending beyond its cell.\nCell order left to right then top to bottom:\n1 WALK: restrained mid-stride advancing step, both complete feet visible, relaxed but ready upper body.\n2 GUARD: stable braced fighting guard, knees softly bent, arms protect face and chest.\n3 CROUCH: low balanced defensive crouch, one knee close to floor, both arms and both feet readable.\n4 ATTACK: decisive single anatomically plausible strike appropriate to this character, unambiguous active pose facing the required direction.\n5 HIT: full body recoiling backward after a hit, head and torso pulled back, no wounds or blood.\n6 KO: full body lying safely on its side on an invisible horizontal floor, head at leading direction, knees slightly bent, no blood and no extra detached body parts.\nEvery sprite must be complete, one head, two arms and two legs, single consistent costume. Draw directions correctly in 3D; keep anatomical left and right details attached to the same body side, independently redraw the view rather than reflecting text, anatomy or equipment.\nSubject: Raiden, Metal Gear Rising Revengeance 2018 R-01 Custom Cyborg Body (DESPERADO). Adult silver spiky hair, angular black metal jaw/neck, original black graphite plated armor, small fasteners, off-white chest details and dark charcoal artificial muscle bundles. Preserve the exact canon red and black digital camouflage patches on hips, thighs, knees and forearms, red ear guard and red sheath tip, fine red fingers/toes seen in input1 and the original-game screenshot input2. Black LEFT ocular patch. This is the post-prologue Desperado unlockable body, not Sam, White Armor, MGS4, R00 or red Inferno armor. Preserve the sword/sheath on the anatomical LEFT hip/back; blade in RIGHT hand when drawn. GUARD with sword held close vertical, ATTACK controlled diagonal slash fully within its cell.\nInput images are identity/costume/style and original-game reference only, never copy backgrounds or menus. All six figures face SCREEN LEFT. This is a true opposite-side redrawing with anatomical LEFT side facing camera. Near-side LEFT eye MUST remain covered by its black ocular patch. The anatomical LEFT sheath/mount is near the camera. Do not reflect the anatomy; correct forearm/hand perspective while retaining right-hand sword use.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-desperado.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/5c601a37de5c-mgr-desperado-1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "151-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-151.png",
+      "sha256": "4cfc320795516d5682a3044c27e16e9ceb1e39280cbc847b703d563bc774ec47",
+      "bytes": 2069451,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden in the official MGR MARIACHI costume: wide black sombrero with cream embroidered crossed edging, black poncho patterned with gold and cream diagonal diamond stripes and yellow-gold fringe, dark charcoal mechanical armor under it, silver hair, angular mechanical jaw, metallic hands and feet. Keep the sombrero and poncho in all six poses, full brim and fringe visible.\nEvery figure faces SCREEN RIGHT, newly drawn view of the anatomical RIGHT side. The right eye is visible; the black eyepatch covers anatomical left eye on the far side. Sword is used by right hand, sheath is on anatomical left hip/back.\nPreserve the two-view source's exact costume panels, colors and identity without adding or removing armor. These are nonviolent movement references, no other characters or scene.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-mariachi.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/4d6ed8f4b199-mariachi-konami.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN RIGHT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "151-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-151-left.png",
+      "sha256": "f708d8205fad3a9be23a5240ba5269f6c30aab3797ed8e4e8c45ada4f29253ce",
+      "bytes": 2122546,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden in the official MGR MARIACHI costume: wide black sombrero with cream embroidered crossed edging, black poncho patterned with gold and cream diagonal diamond stripes and yellow-gold fringe, dark charcoal mechanical armor under it, silver hair, angular mechanical jaw, metallic hands and feet. Keep the sombrero and poncho in all six poses, full brim and fringe visible.\nEvery figure faces SCREEN LEFT, as a newly drawn view of the anatomical LEFT side of the character. The black left-eye eyepatch belongs on the visible near eye. The visible left-hip sword sheath stays on the anatomical left side. Preserve right-hand sword use with true perspective.\nPreserve the two-view source's exact costume panels, colors and identity without adding or removing armor. These are nonviolent movement references, no other characters or scene.",
+          "references": [
+            "public/cqc/assets/lot4-20261203/official/raiden-mariachi.png",
+            "docs/cqc-reprise/2026-12-03/lot4/references/costumes/4d6ed8f4b199-mariachi-konami.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        },
+        {
+          "operation": "alphaCorrection",
+          "prompt": "Edit this exact six-pose adult fictional game character sprite sheet. TASK IS STRICTLY BACKGROUND REMOVAL AND CLEAN ALPHA. Preserve all six character drawings, proportions, colors, poses, faces, armor, clothes, sword, and precise positions at 1536 by 1024. Do not redraw or reinterpret the costume. Remove absolutely all pale gray or white backdrop, all dark background, all gradients, all ambient fog, all outer glow, and all cast shadows around or underneath figures. Output a true transparent PNG sprite sheet. Every empty pixel outside the tight character silhouettes must have alpha zero, including all margins and spaces between the six figures. Only character surfaces and one-pixel silhouette antialiasing may retain opacity. No new marks, no floor, no shadow, no outline. Keep the top-middle raised CQC guard and bottom-right horizontal side-lying pose unchanged. Do not change direction or layout. Truly isolated transparent game sprites.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "152-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-152.png",
+      "sha256": "58017c82e556eafe1a6f6fd9b8007632a9617b3e6c832a2266c9fab1d37bbaeb",
+      "bytes": 1712997,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden from the R-00 PROLOGUE of Metal Gear Rising Revengeance, wearing his bodyguard BUSINESS SUIT WITH GOLD-YELLOW TIE. Preserve the exact outfit of input1 and human-looking face seen in original-game input2: tailored black two-button jacket, white dress shirt and cuffs, satin mustard/gold-yellow long necktie, black trousers, black leather dress shoes, silver-blond layered hair tied low at back, adult face with both eyes, normal skin-colored hands. Cyborg body is fully concealed beneath the suit. This is BEFORE the encounter with Sam: no eyepatch, no black metal jaw, no R01 plated armor visible, no short spiky R01 hair. The original slim sword sheath stays slung at the back, blade remains sheathed for these bodyguard CQC movement poses. Pose4 is a controlled open-palm forward CQC practice motion with empty hands; no target or contact. Keep jacket cut, tie, cuffs and footwear throughout.\nAll six figures face SCREEN RIGHT. Camera on anatomical RIGHT side. Reconstruct the reference outfit from this view, preserving the original anatomical left/right weapon mounting.\nAll limbs and accessories fully visible. Native transparent background. Preserve fourty pixels breathing room around each silhouette where possible; no poses overlap.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-001.png",
+            "docs/cqc-reprise/2026-12-14/rising/references/raiden-prologue-capture.png"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN RIGHT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "152-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-152-left.png",
+      "sha256": "73cf6cda7e1fb56cd1e6fb665aecaf6c9639d33b0f2f3d2dcfb528a8313ec3e6",
+      "bytes": 1724578,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden from the R-00 PROLOGUE of Metal Gear Rising Revengeance, wearing his bodyguard BUSINESS SUIT WITH GOLD-YELLOW TIE. Preserve the exact outfit of input1 and human-looking face seen in original-game input2: tailored black two-button jacket, white dress shirt and cuffs, satin mustard/gold-yellow long necktie, black trousers, black leather dress shoes, silver-blond layered hair tied low at back, adult face with both eyes, normal skin-colored hands. Cyborg body is fully concealed beneath the suit. This is BEFORE the encounter with Sam: no eyepatch, no black metal jaw, no R01 plated armor visible, no short spiky R01 hair. The original slim sword sheath stays slung at the back, blade remains sheathed for these bodyguard CQC movement poses. Pose4 is a controlled open-palm forward CQC practice motion with empty hands; no target or contact. Keep jacket cut, tie, cuffs and footwear throughout.\nAll six figures face SCREEN LEFT. This is an independently drawn view of anatomical LEFT side, not a reflected copy. Left-hip sheath remains attached to anatomical LEFT, near camera; any sword is still held in anatomical RIGHT hand, farther side. Keep the same character's face and haircut from the opposite view.\nAll limbs and accessories fully visible. Native transparent background. Preserve fourty pixels breathing room around each silhouette where possible; no poses overlap.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-001.png",
+            "docs/cqc-reprise/2026-12-14/rising/references/raiden-prologue-capture.png"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "154-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-154.png",
+      "sha256": "d565f1552d1d3e71dde47600f0a0e69efa61fb27fb786eb9da1d7e474e637a24",
+      "bytes": 1985960,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nSamuel Rodrigues, JETSTREAM SAM in the official JETSTREAM DLC before losing his original RIGHT arm. Input1: use ONLY the right-hand figure, the adult man with dark brown tied-back long hair and cream exosuit, entirely IGNORE the camouflage soldier on the left. Input2 is the official Konami DLC game capture for identity/equipment confirmation, do not copy scene. Preserve Sam's cream/off-white segmented full exoskeleton over dark olive-brown flexible undersuit, pale shoulder/elbow/forearm plates, gold belt and attachment straps, black gloves and soles, muscular adult build, tan face, trimmed dark facial hair, high dark ponytail. Both arms are human inside exosuit, particularly his anatomical RIGHT arm still wears the original pale armor, NOT the bulky black replacement cybernetic right arm of the main campaign. His red Murasama katana and gun-trigger sheath stay mounted on the anatomical LEFT hip, right hand draws and uses the blade, left hand controls the sheath. Pose4 is a solo compact right-handed battojutsu practice draw, blade and sheath wholly within cell, no target. Do not mix in Raiden anatomy or the left soldier's camouflage.\nAll six figures face SCREEN RIGHT. Camera on anatomical RIGHT side. Reconstruct the reference outfit from this view, preserving the original anatomical left/right weapon mounting.\nAll limbs and accessories fully visible. Native transparent background. Preserve fourty pixels breathing room around each silhouette where possible; no poses overlap.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-009.png",
+            "public/cqc/assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-konami-official.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN RIGHT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A convincing Jetstream Sam iaijutsu ready guard, knees flexed, body alert, anatomical RIGHT hand firmly gripping the sheathed Murasama hilt at the LEFT hip, LEFT hand stabilizing its gun-trigger sheath. Arms are engaged in the ready-draw posture, not hanging at his sides. Keep both original human arms in cream exosuit, no black replacement right arm. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        },
+        {
+          "operation": "samGuardCorrection",
+          "prompt": "Make a very limited edit of this exact 1536 by 1024 transparent game sprite sheet of the adult fictional swordsman Jetstream Sam in his cream and olive pre-prosthetic DLC exosuit. Change ONLY the TOP MIDDLE guard pose: remove both hands from the sheathed katana. Both empty black-gloved hands are instead clenched as fists and raised in a clear close-combat defensive guard in front of his upper chest and face. Keep both elbows naturally bent and feet planted, knees slightly bent. The katana remains fully sheathed at his anatomical LEFT HIP and no hand touches the hilt or scabbard. This is intentionally a bare-fist CQC guard, so there is no sword-drawing or sword-handedness ambiguity. Do not change any other one of the five poses, do not change the anatomy of either arm, do not change face or ponytail, armor details, colors or proportions. Both arms are clad in the same cream exosuit: no black cybernetic replacement arm. Keep precisely the same sprite positions and spacing. Preserve a completely transparent background, alpha zero outside tight silhouettes; absolutely no gradients, outer glow, shadows or backdrop. Bottom right stays fully horizontal lying on his side as shown.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "154-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-154-left.png",
+      "sha256": "2de14f541f7d9b066d68a4806a574233540678172b9e432987e7603f8e92da52",
+      "bytes": 2011763,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully armored adult fictional cyborg seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same mechanical armor and garments. Hands and mechanical feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nSamuel Rodrigues, JETSTREAM SAM in the official JETSTREAM DLC before losing his original RIGHT arm. Input1: use ONLY the right-hand figure, the adult man with dark brown tied-back long hair and cream exosuit, entirely IGNORE the camouflage soldier on the left. Input2 is the official Konami DLC game capture for identity/equipment confirmation, do not copy scene. Preserve Sam's cream/off-white segmented full exoskeleton over dark olive-brown flexible undersuit, pale shoulder/elbow/forearm plates, gold belt and attachment straps, black gloves and soles, muscular adult build, tan face, trimmed dark facial hair, high dark ponytail. Both arms are human inside exosuit, particularly his anatomical RIGHT arm still wears the original pale armor, NOT the bulky black replacement cybernetic right arm of the main campaign. His red Murasama katana and gun-trigger sheath stay mounted on the anatomical LEFT hip, right hand draws and uses the blade, left hand controls the sheath. Pose4 is a solo compact right-handed battojutsu practice draw, blade and sheath wholly within cell, no target. Do not mix in Raiden anatomy or the left soldier's camouflage.\nAll six figures face SCREEN LEFT. This is an independently drawn view of anatomical LEFT side, not a reflected copy. Left-hip sheath remains attached to anatomical LEFT, near camera; any sword is still held in anatomical RIGHT hand, farther side. Keep the same character's face and haircut from the opposite view.\nAll limbs and accessories fully visible. Native transparent background. Preserve fourty pixels breathing room around each silhouette where possible; no poses overlap.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-009.png",
+            "public/cqc/assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-konami-official.jpg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A convincing Jetstream Sam iaijutsu ready guard, knees flexed, body alert, anatomical RIGHT hand firmly gripping the sheathed Murasama hilt at the LEFT hip, LEFT hand stabilizing its gun-trigger sheath. Arms are engaged in the ready-draw posture, not hanging at his sides. Keep both original human arms in cream exosuit, no black replacement right arm. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. ",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "153-right",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-153.png",
+      "sha256": "d6a9f943de1aaddb6c158fcd9495a1ea24432aa709ba837085cae03343cbc99f",
+      "bytes": 1709562,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully dressed adult fictional game character seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same suit and garments. Hands and feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden from the POST-CREDITS EPILOGUE of Metal Gear Rising Revengeance, wearing a black formal suit with GREY tie. In input1 use ONLY the CENTRAL silver-haired man in a suit, wholly ignore the two Big Boss figures at left and right. Preserve the central figure's tailored black two-button jacket, white shirt, medium-dark textured GREY long tie, black trousers, fitted black gloves and polished black dress shoes. Input2 is the actual game close-up: use its adult face, subtle fine skin-colored jawline seams, soft layered silver fringe and RED anatomical LEFT eye. No eyepatch, no exposed black metal jaw, no R01 plated armor, no bandana, no beard, no hat, no yellow tie. Hair sweeps across the anatomical right forehead/eye. This is the restored human-looking face and black-gloved epilogue costume, distinct from his yellow-tie prologue outfit. The body is fully concealed by the suit. For pose4 use a compact empty-handed CQC practice palm motion; do not introduce new equipment absent in the full-body costume reference. Jacket and tie follow motion subtly.\nEvery figure faces SCREEN RIGHT. Camera on anatomical RIGHT side. Hair fringe falls across the near right side; the red left eye is on the far side and only shows if perspective permits.\nNo lettering, no background. Six complete isolated figures; preserve ample transparent cell margins.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-010.png",
+            "docs/cqc-reprise/2026-12-14/rising/references/raiden-epilogue-reddit-native.jpeg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN RIGHT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. In the epilogue costume keep NO eyepatch and NO exposed mechanical jaw. Where the anatomical LEFT eye is visible its iris should be a subtle crimson RED as in the actual game, not a huge glow. Grey tie and black gloves unchanged.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    },
+    {
+      "id": "153-left",
+      "file": "public/cqc/assets/wardrobe-archive/releve-actions-153-left.png",
+      "sha256": "d7553ae05b2fc39f66c8083f49d490058e7fba6161a0256cd0c2b6e917dbf6e4",
+      "bytes": 1670494,
+      "width": 1536,
+      "height": 1024,
+      "tool": "image_gen",
+      "copiedWithoutReencoding": true,
+      "history": [
+        {
+          "operation": "initial_generation",
+          "prompt": "Use case: stylized-concept. A production 2D game character animation reference sheet, one fully dressed adult fictional game character seen in six solo movement poses.\nOutput one LANDSCAPE 1536x1024 PNG with true transparent alpha background and no backdrop, shadows, text, menus, panel lines or labels. Exactly 3 columns by 2 rows, 512x512 cell spacing. Each drawing complete with all hair, clothing and limbs within its cell, at least 24px free margin; upright figure height 425px, equal physical scale across poses, never let one drawing overlap another. Match the crisp detailed hand-painted 2D style and costume silhouette of the first supplied reference. Second image documents the actual original game costume; use only its costume details.\nSix poses in reading order: a walking step; a braced upright ready stance; a low squat balanced on both feet; a solo choreographed sword practice movement without any target or contact; a backward balance exercise with feet planted; resting comfortably on the side on an invisible surface with knees slightly bent. All six are the same clearly adult character fully covered in the same suit and garments. Hands and feet remain intact. Draw exactly one head, two arms and two legs per figure. Keep the thin sword inside its cell and faithfully retain its sheath attachment when used.\n\nRaiden from the POST-CREDITS EPILOGUE of Metal Gear Rising Revengeance, wearing a black formal suit with GREY tie. In input1 use ONLY the CENTRAL silver-haired man in a suit, wholly ignore the two Big Boss figures at left and right. Preserve the central figure's tailored black two-button jacket, white shirt, medium-dark textured GREY long tie, black trousers, fitted black gloves and polished black dress shoes. Input2 is the actual game close-up: use its adult face, subtle fine skin-colored jawline seams, soft layered silver fringe and RED anatomical LEFT eye. No eyepatch, no exposed black metal jaw, no R01 plated armor, no bandana, no beard, no hat, no yellow tie. Hair sweeps across the anatomical right forehead/eye. This is the restored human-looking face and black-gloved epilogue costume, distinct from his yellow-tie prologue outfit. The body is fully concealed by the suit. For pose4 use a compact empty-handed CQC practice palm motion; do not introduce new equipment absent in the full-body costume reference. Jacket and tie follow motion subtly.\nEvery figure faces SCREEN LEFT. This is independently redrawn anatomical LEFT-side view. The visible left eye is RED as in the actual game close-up, subtle iris color only with no large glow. Fringe stays associated with anatomical right side. Do not reflect the face asymmetry.\nNo lettering, no background. Six complete isolated figures; preserve ample transparent cell margins.",
+          "references": [
+            "public/cqc/assets/wardrobe-archive/of-010.png",
+            "docs/cqc-reprise/2026-12-14/rising/references/raiden-epilogue-reddit-native.jpeg"
+          ]
+        },
+        {
+          "operation": "poseCorrection",
+          "prompt": "Use case: precise-object-edit. Edit this exact transparent 1536 by 1024 six-cell sprite atlas for a 2D game. Preserve the same adult fully clothed character and exactly the same costume, colors, hair, face, gloves, shoes, armor, materials and style. All figures continue facing SCREEN LEFT in this image, with correct original anatomical sides. Preserve all clothing and armor coverage.\nMake TWO narrowly scoped pose corrections:\n1) TOP-CENTRE cell ONLY (x512..1023, y0..511): A genuine compact CQC defensive guard, knees softly bent, BOTH FOREARMS RAISED clearly in front of chest and face, hands closed or relaxed defensively, one hand near chin and other slightly forward. Do not leave arms hanging at sides. Keep any sword sheathed at its original attachment. Keep original stature, foot baseline and physical body scale.\n2) BOTTOM-RIGHT cell ONLY (x1024..1535, y512..1023): replace the current seated or propped-up pose with the SAME fully dressed character lying asleep FLAT ON THEIR SIDE on an invisible surface near y980. Entire body is HORIZONTAL and relaxed. Head rests directly on the lower forearm lying on the floor, eyes closed. Chest and shoulder touch the ground; no raised elbow holding up the head, no seated torso, no chair, no kneeling. Legs are gently bent so the whole figure fits inside this one cell, consistent physical scale. Retain all original clothing and accessories, including hat if present. No injury scene and no other character.\nKeep the other FOUR poses and all cell locations unchanged. The six figures must remain completely separate with transparent gutters, no overlap. Do not reflect or swap anatomical details. True transparent background; no backdrop, labels or grid. In the epilogue costume keep NO eyepatch and NO exposed mechanical jaw. Where the anatomical LEFT eye is visible its iris should be a subtle crimson RED as in the actual game, not a huge glow. Grey tie and black gloves unchanged.",
+          "reference": "previous generated version of this same sheet; superseded outputs are not runtime assets"
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "mgr_wm_japanese_garden",
+      "name": "World Marshal — jardin japonais",
+      "file": "public/cqc/assets/stages-rising-20261214/mgr_wm_japanese_garden/planes-v1.png",
+      "sha256": "afe3fe8fe46cf4427ab2559f64b6fd5b847d357011fb457c426b664d1cf1bd69",
+      "bytes": 1785954,
+      "width": 1672,
+      "height": 941,
+      "tool": "image_gen",
+      "prompt": "Create one production-ready PNG parallax sprite atlas for a 2D side-view fighting game, depicting the Japanese garden inside World Marshal headquarters, R-04 of Metal Gear Rising: Revengeance (2013). Use the two supplied original gameplay captures as the authoritative visual references. Preserve the recognizable red multistorey pagoda with its repeated dark tiled upturned eaves and tall hanging warm amber lanterns, pale pink-white flowering cherry trees, the red curved bridge and railing, and the dark timber surrounding garden walls with white crisscross lower lattice. Preserve the night-blue simulated garden atmosphere. Remove every character, weapon, HUD, minimap, text, logo and photograph overlay. Do not copy the screenshot perspective: adapt this documented scenery into coherent high-detail 2D lateral fighting-game environment art, realistic material textures, source-faithful architecture silhouettes and palette, restrained cinematic lighting, crisp usable edges. No modern glass atrium, no brown single-level pavilion, no red maple foliage. Deliver a single wide 16:9 RGBA atlas, ideally 2048 by 1152, arranged in EXACTLY a 2 by 2 grid: each quarter is an equal-size 16:9 layer canvas. All four cells depict the SAME camera and exactly matching horizontal scale, without dividing lines, borders, labels, margins or gutters. Use real transparent alpha outside the painted objects, never a checkerboard texture. This is a technical layer sheet, not a contact sheet of four complete scenes. TOP LEFT CELL: opaque distant backdrop only, a deep navy and indigo artificial night sky with faint blue haze and a subdued cool glow upper right. No pagoda, trees, ground or close buildings in this backdrop. Its entire rectangle is opaque, including bottom. TOP RIGHT CELL: independent middle architecture layer on true alpha: the red pagoda occupying left-middle, faithful stacked roofs and lanterns, a large flowering cherry tree behind it and another at right, low dark red and white lattice garden wall behind the open fighting corridor, the small arched red bridge and lamps farther behind the corridor. Keep architecture completely above the fighting floor. The rest of the sky and all space below the foot line are transparent. No sky is baked into this cell. BOTTOM LEFT CELL: floor layer on true alpha: a single uninterrupted dark slate-stone paved garden path stretching edge to edge, horizontal top contact line precisely at 78 percent of this cell's height, with a shallow perspective stone surface and opaque stone edge extending continuously to the cell's bottom. Everything above that horizontal line is fully transparent. No raised obstacles, posts, characters or walls on this fighting plane. BOTTOM RIGHT CELL: foreground layer on true alpha: a few sparse dark near cherry branches and pale petals ONLY at the extreme upper-left and upper-right edges and small near stone edging ONLY in bottom corners below the fighting line. Keep the central 85 percent of the fighting area empty transparent, no ground or duplicate scenery. The four separated layers must overlay into one coherent lateral stage, with the top of the floor at 78 percent height in every local layer coordinate. Show each distinct component only once across the four cells. This is a documented visual adaptation, not permission to redesign the original game setting.",
+      "copiedWithoutReencoding": true,
+      "runtimePlacement": "public/cqc/src/cqc-rising-stage-completion-20261214.js; final camera review overrides initial placement proposal"
+    },
+    {
+      "id": "mgr_wm_reception",
+      "name": "World Marshal — réception",
+      "file": "public/cqc/assets/stages-rising-20261214/mgr_wm_reception/planes-v1.png",
+      "sha256": "18039c53903885cc758cb18bc835760c002fbdce6abb63b38cb9a9e73bf14e89",
+      "bytes": 1277650,
+      "width": 1672,
+      "height": 941,
+      "tool": "image_gen",
+      "prompt": "Create one production-ready PNG parallax sprite atlas for a 2D side-view fighting game. Location: the RECEPTION END of the World Marshal headquarters lobby in R-04 of Metal Gear Rising: Revengeance (2013). These three supplied actual gameplay captures are the source evidence, with the first image authoritative for the selected reception-facing view and the other two for the stainless steel columns, wall panels and floor material. Reproduce the enormous luminous BLUE HOLOGRAPHIC EARTH GLOBE floating above the dark curved reception counter, tall circular fluted brushed stainless steel columns with dark circular collars, charcoal and cool silver vertical wall panels, the rear mezzanine with thin silver guardrail, the staircase rising to the right, red slim illuminated security posts, and the pale grey large-square polished stone floor. The small brown seating group and a potted plant may appear at far right behind the fighting lane as shown. Keep the globe geographically recognisable and softly emissive, not a featureless blue ball. No combatants, character silhouettes, robot receptionist, turrets in the fighting lane, guns, sparks, blood, HUD, subtitles, labels, logo or textual signage. Do not copy the screenshot perspective: adapt the observed reception composition to a shallow, level, lateral 2D fighting-game stage in faithful realistic game-environment illustration. High-detail clean material textures and crisp silhouette edges, cool white lighting, restrained reflection. The visible room must remain recognisably this game lobby, not a generic office. Deliver one wide 16:9 RGBA atlas, ideally 2048 by 1152, arranged in EXACTLY a 2 by 2 grid. Each equal quarter is a complete 16:9 layer canvas of the SAME environment camera at identical horizontal and vertical scale. No grid lines, no borders, no labels, no margins or gutters, no checkerboard texture. This is a technical layer sheet containing separate components that combine, not four complete renderings. TOP LEFT CELL: opaque distant interior backdrop only. The far charcoal wall panels, quiet blue wall monitor panels without text, far mezzanine guardrail and architectural recesses, subtle ceiling lighting. It fills its entire rectangle with fully opaque alpha255, including the bottom. Do not bake the reception counter, globe, major columns or floor into this backdrop. TOP RIGHT CELL: independent middle architecture layer on true transparent alpha. Place the main blue holographic globe above the dark semicircular reception desk in the middle; flank the composition with the tall fluted stainless steel columns and place the visible stair up to the rear mezzanine on the right, with sparse red light posts and the far-right seat group. Preserve the observed relative shapes and materials. The whole composition is framed laterally with all close objects behind the fighting corridor. Leave the space between isolated objects transparent, and everything below the floor line transparent. All solid architectural surfaces are fully opaque alpha255; transparent holes are alpha0, only narrow antialiased edges may have intermediate alpha. BOTTOM LEFT CELL: floor only on true transparent alpha. A continuous broad pale grey stone tiled fighting platform, its top horizontal contact boundary exactly at 78 percent of the local cell height, uninterrupted from left edge to right edge. Tiles show shallow perspective toward the back and fine grid seams; the entire area below contact is fully opaque through the bottom of the cell. Above contact alpha is exactly zero, completely empty, no shadows or glow or ghost background. BOTTOM RIGHT CELL: sparse foreground only, true transparent alpha: cropped low dark metal edge fragments at the extreme bottom left and bottom right, plus one very small sliver of the observed potted foliage at the extreme right edge. They should occupy less than ten percent of the cell, with the central 85 percent fully transparent. No invented tall pillars, no duplicate floor or backdrop. All four cells must align for a single coherent stage with the fighting-floor contact at the same local 78 percent height. Emphasise usable independent layers and source-faithful visual details. This is a bounded visual adaptation, not a redesign or a claim of exact surveyed topology.",
+      "copiedWithoutReencoding": true,
+      "runtimePlacement": "public/cqc/src/cqc-rising-stage-completion-20261214.js; final camera review overrides initial placement proposal"
+    },
+    {
+      "id": "mgr_pakistan_airfield_apron",
+      "name": "Pakistan — aire des hangars",
+      "file": "public/cqc/assets/stages-rising-20261214/mgr_pakistan_airfield_apron/planes-v1.png",
+      "sha256": "2bd20fde09edd65ca14b90259217101203b7f3d0e43b45aa8375a13033380368",
+      "bytes": 1200543,
+      "width": 1672,
+      "height": 941,
+      "tool": "image_gen",
+      "prompt": "Create one production-ready PNG parallax sprite atlas for a 2D side-view fighting game, depicting the Pakistan military air base in R-07 of Metal Gear Rising: Revengeance (2013), with the fight on an open paved hangar apron looking toward the control tower. The first supplied original game capture is the authoritative reference for the base architecture, dry landscape, lighting and parked aircraft. The second actual game capture documents the concrete slab floor, green steel maintenance frames and industrial hangar materials. Preserve the recognisable tall light-grey rectangular air traffic control tower at the right: its long vertical shaft, visible white diagonal structural brace, narrow red band near the upper shaft, wide projecting dark glazed control room with angled sides, dish and thin antenna masts on its roof, and the low rectangular block at its base. Preserve the squat beige workshops, the large shallow-curved light metal hangar roof, small dark military transport aircraft seen parked on the distant apron, and dry tan-brown rocky hills under a bright washed pale-blue cloudy sky. No futuristic skyline, tropical plants, fuel refinery, giant radar dishes on the ground, invented monumental gate, blue neon or generic cyberpunk machinery. Remove Raiden, the robot wolf, enemies, weapons, HUD, text, watermarks and combat effects. Reinterpret the documented scene as a carefully composed shallow-depth lateral 2D fighting-game stage in realistic detailed game-environment illustration. The overview establishes architecture but not measured coordinates; preserve visible silhouettes and material palette, do not claim exact map topology. Deliver ONE wide 16:9 RGBA atlas, ideally 2048 by 1152, with EXACTLY a two-by-two equal grid, each quarter being a 16:9 layer canvas with the SAME camera and alignment. No lines, borders, labels, margins, gutters or checkerboard. Four genuinely separated compositing layers, never four copies of the whole panorama. TOP LEFT CELL: opaque far backdrop only. Pale blue-white hazy sky and the undulating beige barren mountain range matching the first capture; lower part is a quiet pale distant airfield ground tone, without any buildings, close floor or aircraft. This rectangle must be opaque alpha255 edge to edge. TOP RIGHT CELL: independent middle architecture on true alpha. Arrange the source-faithful tower at the right third, a low beige workshop behind it, the rounded-roof hangar at far right, and lower airport buildings with two very small parked high-wing transport aircraft on the left-middle apron. Tower must read exactly from the source, with its vertically braced shaft and projecting glazed head. Keep all building and aircraft bases on one level behind the fighting path, at 78 percent of the cell's height; leave the bottom22percent fully transparent. Keep the top of the control tower inside the cell with comfortable space above antenna tips. No sky, mountains or opaque flat background in this layer. Solid painted parts alpha255; spaces between objects alpha0. BOTTOM LEFT CELL: floor only on transparent alpha. A flat continuous worn pale grey concrete apron with large rectangular expansion-joint slabs and subtle tyre wear, uninterrupted edge to edge. Its horizontal top contact line is exactly at 78 percent of the local cell's height; all pixels above this line must be fully transparent alpha0, all solid floor below must be fully opaque alpha255 through the bottom edge. No obstacles, vertical props, pylons or fake horizon in the floor tile. BOTTOM RIGHT CELL: foreground only on true alpha. Sparse close fragments at the extreme bottom corners: a cropped dull green maintenance-frame foot at far right and a short low dark concrete curb at far left, based on the visible industrial materials. These must stay outside the central85percent of the combat area and under the fighting line; more than90percent of this cell must be empty alpha0. No continuous floor, fence across the stage, cliff, buildings, characters or background in this cell. All layers share a consistent lateral viewpoint and material style, ready to be overlaid. Minimise decorative invention: the control tower silhouette, curved hangar roof, arid hills and concrete apron are the identifying features.",
+      "copiedWithoutReencoding": true,
+      "runtimePlacement": "public/cqc/src/cqc-rising-stage-completion-20261214.js; final camera review overrides initial placement proposal"
+    }
+  ],
+  "referenceFiles": [
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/e01521d0ac88-mgr-blue-1.jpg",
+      "sha256": "e01521d0ac88159ec2bdc46c172fe33516f04047b01425a4465c4f2bfe68c247",
+      "bytes": 378387,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/964d97cc2750-mgr-blue-2.jpg",
+      "sha256": "964d97cc27506856bdf18c464b2f8c0a5f46d5f6d5b872446b8c302a16ff0487",
+      "bytes": 490657,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/f636ae0c92d1-mgr-red-1.jpg",
+      "sha256": "f636ae0c92d13d57ea5048232ccf99ff27875e842d416a57ea1bdf3bd1ed29c7",
+      "bytes": 376785,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/cf9b44ea2601-mgr-red-2.jpg",
+      "sha256": "cf9b44ea26018df9ad9871b4d9cc3c4505ec946421fb93b8bbbc54deb1694080",
+      "bytes": 455390,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/5c601a37de5c-mgr-desperado-1.jpg",
+      "sha256": "5c601a37de5c210d0260334921102caf027b15d9ace6035c44235f0fb8298d0b",
+      "bytes": 368597,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/b84f6bdddb8d-mgr-desperado-2.jpg",
+      "sha256": "b84f6bdddb8d58115ef90bf4251b412a877a8fd525684abab244b33171ccac6a",
+      "bytes": 437329,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/4d6ed8f4b199-mariachi-konami.jpg",
+      "sha256": "4d6ed8f4b19983845ccdd462ede3c47c1561b0d85f7edda2fd47bf030cdc3b76",
+      "bytes": 76062,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-03/lot4/references/costumes/fe89cbed9087-mariachi-menu.jpg",
+      "sha256": "fe89cbed9087dccb69ead1542823ee6170ac5e69d6d443a8e3c0b2cce531e48a",
+      "bytes": 96194,
+      "kind": "previously_archived_game_capture",
+      "verified": true
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-14/rising/references/sam-dlc-konami-01.jpg",
+      "url": "https://www.konami.com/mg/archive/mgr/jp/dlc/_img/dlc2_pic1b.jpg",
+      "sha256": "c33c47fa691d990ca6579e824e48dad2ecb5bc2ac5b481bf2da9ab5104b79eaf",
+      "bytes": 103755,
+      "kind": "official_game_capture"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-14/rising/references/sam-dlc-konami-02.jpg",
+      "url": "https://www.konami.com/mg/archive/mgr/jp/dlc/_img/dlc2_pic2b.jpg",
+      "sha256": "1a9c41d9b01109698f54a635f8c2c2350b3c0b57d21af9655a5375a7a726b024",
+      "bytes": 117219,
+      "kind": "official_game_capture"
+    },
+    {
+      "file": "public/cqc/assets/stages-rising-20261214/mgr_wm_japanese_garden/references/japanese-garden-konami-official.jpg",
+      "url": "https://www.konami.com/mg/archive/mgr/jp/dlc/_img/dlc2_pic3b.jpg",
+      "sha256": "00e192d32e559d382ed580a97b92e3f2b5dc7eab4d167818e8d11208b91e92ac",
+      "bytes": 140931,
+      "kind": "official_game_capture"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-14/rising/references/raiden-prologue-capture.png",
+      "url": "https://solidkenny.files.wordpress.com/2014/10/mgrdebriefing5.png",
+      "sha256": "492de2d74e6b3a569876d7246dc4092fac497e7bc7820b192805861358727aff",
+      "bytes": 476971,
+      "kind": "secondary_hosted_game_capture"
+    },
+    {
+      "file": "docs/cqc-reprise/2026-12-14/rising/references/raiden-epilogue-reddit-native.jpeg",
+      "url": "https://i.redd.it/aaksxgiiymug1.jpeg",
+      "sha256": "d17b49c3baf15a30d865f0a808aaf95c147384c7b8989611bca9236e402f5fe8",
+      "bytes": 106194,
+      "kind": "secondary_hosted_game_capture"
+    }
+  ]
+}

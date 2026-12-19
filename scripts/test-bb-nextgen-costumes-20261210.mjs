@@ -209,7 +209,7 @@ test('the registrar loads once after PW only in the two engines which own costum
     assert.equal(html.split(name).length - 1, 1);
     assert.ok(html.indexOf(name) > html.indexOf('../src/cqc-pw-completion-costumes-20261210.js'));
   }
-  assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-ui.js')), '4b1a9b7a562b7769464a1cf41f8bcd6a6225d042d01b510058d3ade2db1882af');
+  assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-ui.js')), '4d62411674c9282073a93885cbe7a3a40edcb2d70c2400ea11ceda06e7a6a264');
   assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-binding.js')), 'c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4');
 });
 

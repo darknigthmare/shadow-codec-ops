@@ -11,16 +11,16 @@
   'use strict';
   const UID = 'completion__dwarf_gekko_mgs4', ID = 'retro-msx';
   const DESCRIPTOR = {
-    path: 'data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json', bytes: 31392,
-    sha256: '3ab9fcec37c3c10854bfa452cceb11ee7e6f2f394499eb1d0ecba6ce36c32707'
+    path: 'data/pass21-machine-costumes/dwarf-gekko-retro-parts-v2.json', bytes: 31424,
+    sha256: '6087ab7aedf093478890ae518cbf773f0515ac4a59ee7643c378f336bb5a2d43'
   };
   const DESCRIPTORS = [
     {uid: UID, ...DESCRIPTOR},
-    {uid: 'completion__mk2_mgs4', path: 'data/pass21-machine-costumes/mkii-retro-parts-v1.json', bytes: 28401, sha256: '60b2b1821d7860bb57d06aee6dd4151fa0d8db543b571c263371eef91ee05d74'}
+    {uid: 'completion__mk2_mgs4', path: 'data/pass21-machine-costumes/mkii-retro-parts-v2.json', bytes: 29292, sha256: '52ff684833cd2c6f157593c2c1a300b4a90b1baa74b25b21f74c11a4e8c2308e'}
   ];
   const CONTRACT = {
-    path: 'data/pass21-machine-costumes/source-contract-v1.json', bytes: 1771292,
-    sha256: '24085b924bcf0b42b6c77897d81161a7f6540c52afbfa91e7c26d14677d73548'
+    path: 'data/pass21-machine-costumes/source-contract-v2.json', bytes: 220847,
+    sha256: '79bbadf95db61b69a8d9f0a7337e37b49dbe85e70d46dbcc89eba925e15975e0'
   };
   const clone = value => JSON.parse(JSON.stringify(value));
   const aborted = () => Object.assign(new Error('Liaison annulée'), {name: 'AbortError'});
@@ -165,7 +165,13 @@
     })().catch(caught => { phase = 'failed'; error = caught.message; installing = null; throw caught; });
     return installing;
   }
-  return {version: 'pass21-native-machine-registration/2', install, get ready() { return installing; },
+  return {version: 'pass21-native-machine-registration/3', install, get ready() { return installing; },
     status: () => ({phase, error, ready: phase === 'ready', publiclySelectable: phase === 'ready', receipt: receipt && clone(receipt), native: runtime?.status() || null}),
+    // Archive addresses for existing saves and offline provenance. Never equip a v1 rig on v2.
+    archivedSources: Object.freeze([
+      'data/pass21-machine-costumes/source-contract-v1.json',
+      'data/pass21-machine-costumes/dwarf-gekko-retro-parts-v1.json',
+      'data/pass21-machine-costumes/mkii-retro-parts-v1.json'
+    ]),
     sourcePins: {descriptor: clone(DESCRIPTOR), descriptors: clone(DESCRIPTORS), contract: clone(CONTRACT)}};
 });

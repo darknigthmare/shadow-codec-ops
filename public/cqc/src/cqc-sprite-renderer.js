@@ -118,7 +118,16 @@
   // Costumes stay private to the renderer. Original catalogue entries and UIDs never change.
   function entryFor(uid, options = {}) {
     const costume = typeof options.costume === 'string' ? options.costume : 'original';
-    return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || null : entries.get(uid);
+    return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,costume)?.sprite || null : entries.get(uid);
+  }
+  function getPlayableEntry(uid, options = {}) {
+    const entry=entryFor(uid,options);
+    const playable=root.CQC_ZOMBIE_ARCHIVE?.supplement?.(entry,options.costume || 'original') || entry;
+    // P17 restores cells from the registered sheets. Keep their two source
+    // files for preloading instead of falling back to the base fighter.
+    if (playable!==entry && !playable.archiveActionFrame && costumeFiles.has(entry))
+      costumeFiles.set(playable,costumeFiles.get(entry));
+    return playable;
   }
   function configureCostumes(catalog) {
     costumeEntries.clear(); previewMeasurements = new WeakMap(); previewDatumMeasurements = new WeakMap();
@@ -166,7 +175,7 @@
     retainedFiles.clear();
     for (const fighter of fighters || []) {
       const value = typeof fighter === 'string' ? {uid:fighter} : fighter;
-      const entry = entryFor(value?.uid, value || {});
+      const entry = getPlayableEntry(value?.uid, value || {});
       if (entry) for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
     }
     trimImages();
@@ -298,12 +307,61 @@
       &&Object.keys(source.actions||{}).every(action=>entry.actions?.[action]?.frames?.length>0);
   }
 
+  // Nine utility clips alias the rest pose. Resolve them only after the actual
+  // sheet is registered, so the signed lazy options keep their original maps.
+  const kneelingReserves=new Set(['archive__skowronski_mpo','archive__fox_plus',
+    'completion44__fox_trooper_mpo_44','npc53__old_snake_mpo_plus','npc53__zero_cipher_tpp']);
+  const raidenReserves=new Set(['white-armor','commando-armor','inferno-armor','cyborg-ninja']);
+  function reservePose(entry,kind) {
+    const {uid,actions}=entry,raiden=uid==='core__raiden';
+    if (raiden ? kind && kind!=='recover' : kind!=='reload' || !kneelingReserves.has(uid)) return;
+    const idle=actions?.idle?.frames?.[0];
+    if (!idle || entry.review?.status!=='approved') return;
+    const id=raiden && idle.file.split('/')[3];
+    if (raiden && (!raidenReserves.has(id) || entry.pass39Revision!=='native-canonical-mgr-dlc-v1' ||
+        entry.pass39PoseRevision!=='canister-free-hf-staging-v2')) return;
+    const owner=raiden ? costumeEntries.get(uid)?.get(id) : entries.get(uid);
+    if (!owner || owner.actionMap!==entry.actionMap) return;
+    const side=actions===owner.actions ? 'right' : actions===owner.oppositeActions ? 'left' : null;
+    const source=raiden ? 'assets/combat-costumes-pass39/'+uid+'/'+id : 'assets/combat-sprites-pass18/'+uid;
+    if (!side || idle.file!==source+'/'+side+'-v1.png') return;
+    const old=actions[raiden?'recover':'reload']?.frames;
+    const next=raiden?'reload':'recover',frames=actions[next]?.frames;
+    if (old?.length!==1 || frames?.length!==1) return;
+    const sameSheet=f=>f.file===idle.file && f.sha256===idle.sha256;
+    const atRest=f=>f.rect.every((v,i)=>v===idle.rect[i]);
+    if (!sameSheet(old[0]) || !atRest(old[0]) || !sameSheet(frames[0]) || atRest(frames[0])) return;
+    if (raiden && (old[0].physicalPoseIndex!==0 || frames[0].physicalPoseIndex!==12)) return;
+    return next;
+  }
+  const cutBeats={
+    light:{startup:'guard',recovery:'walk'},
+    heavy:{startup:'crouch',recovery:'guard'}
+  };
+  function techniqueFor(entry,pose) {
+    const slot=pose.moveSlot;
+    if (!entry?.techniqueFrames || !Object.hasOwn(entry.techniqueFrames,slot)) return;
+    const matches=slot==='specialBack' ? pose.moveKind==='parry' && pose.moveTag==='counter'
+      : pose.moveKind==='melee' && pose.moveTag==='blade';
+    if (matches && pose.animationActive && !pose.hit && !pose.ko && !pose.getup) return entry.techniqueFrames[slot];
+  }
   function actionName(pose = {}, entry = null) {
     if (pose.ko) return 'ko';
     if (pose.hit) return 'hit';
     if (pose.getup && entry?.actions?.roll && (hasNativeActionSemantics(entry) || hasReviewedPass40Roll(entry))) return 'roll';
     if (pose.moveSlot && (pose.animationActive || pose.attack) && entry?.actionMap?.[pose.moveSlot]) {
       const mapped=entry.actionMap[pose.moveSlot];
+      // Core has its own command timings and does not send a Versus move kind.
+      if (typeof pose.moveKind==='string' && (pose.attackPhase==='startup'||pose.attackPhase==='recovery')) {
+        const cut=cutBeats[pose.moveSlot];
+        if (cut && techniqueFor(entry,pose)) return cut[pose.attackPhase];
+        const beat=entry.versusBeats?.[pose.moveSlot]?.[pose.attackPhase];
+        if (beat && entry.actions[beat]?.frames?.length) return beat;
+      }
+      if (pose.moveSlot==='utility' && mapped==='recover') {
+        const reserve=reservePose(entry,pose.moveKind);
+        if (reserve) return reserve;
+      }
       // New native sheets expose physical action groups. Match the actual VS
       // move type instead of treating every special as a firearm animation.
       const native=hasNativeActionSemantics(entry);
@@ -331,6 +389,13 @@
   function selectFrame(entry, pose = {}) {
     const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);if(reviewedBurst)return reviewedBurst;
     const requested = actionName(pose, entry), action = entry.actions[requested] || entry.actions.idle;
+    if (pose.attackPhase==='active' && (requested==='attack'||requested==='guard')) {
+      const frame=techniqueFor(entry,pose);
+      if (frame) return {frame,requested,action:requested,technique:pose.moveSlot,index:0,phase:'active'};
+    }
+    if (requested==='idle' && entry.combatRest && (pose.inMatch || pose.nativeSpriteMotion)) {
+      return {frame:entry.combatRest,requested,action:'idle',index:0};
+    }
     const mapped = entry.phaseMap?.[requested]?.[pose.attackPhase];
     if (mapped) {
       const progress = Math.max(0, Math.min(1, finite(pose.phaseProgress) ? pose.phaseProgress : 0));
@@ -344,6 +409,32 @@
   }
   function has(uid, options = {}) { return !!entryFor(uid, options); }
   function framesFor(entry, options = {}) {
+    // Both authored action directions must be ready before a match starts.
+    // Portrait-only requests still load just their historical idle view.
+    if (entry.techniqueFrames && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
+        entry.archiveActionFrame,entry.techniqueFrames.light];
+    }
+    if (entry.combatRest && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,entry.archiveActionFrame,entry.combatRest];
+    }
+    if (entry.archiveActionFrame && entry.archiveOppositeActionFrame && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
+        entry.archiveActionFrame,entry.archiveOppositeActionFrame];
+    }
+    if (entry.archiveActionFrame && entry.review?.status!=='archive' && !options.action) {
+      return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),entry.archiveActionFrame];
+    }
+    // Archive poses are outside the verified native catalogue. Preload and
+    // retain their own page even for requests referring to another action.
+    if (entry.review?.status === 'archive') {
+      const front = entry.actions.idle.frames, back = entry.oppositeActions?.idle.frames;
+      // Explicit idle requests are portrait-only. A match also needs the action sheet.
+      if (entry.archiveActionFrame && options.action !== 'idle') return [...front, entry.archiveActionFrame];
+      if (!back) return front;
+      if (!options.action) return [...front, ...back];
+      return options.face === -1 ? back : front;
+    }
     if (!options.action) return costumeFiles.get(entry) || entryFiles.get(entry.uid) || [];
     const face = options.face === -1 || options.face === 1 ? options.face : entry.facing;
     const directional = face !== entry.facing && entry.oppositeActions ? entry.oppositeActions : entry.actions;
@@ -361,17 +452,17 @@
     return [...records];
   }
   function preload(uid, options = {}) {
-    const entry = entryFor(uid, options); if (!entry) return false;
+    const entry = getPlayableEntry(uid, options); if (!entry) return false;
     return recordsFor(entry, options).length > 0;
   }
   function whenReady(uid, options = {}) {
-    const entry = entryFor(uid, options);
+    const entry = getPlayableEntry(uid, options);
     if (!entry) return Promise.resolve(false);
     const records = recordsFor(entry, options);
     return Promise.all(records.map(record => record.promise)).then(results => results.length > 0 && results.every(Boolean));
   }
   function status(uid, options = {}) {
-    const entry = entryFor(uid, options);
+    const entry = getPlayableEntry(uid, options);
     if (!entry) return { uid, renderer: 'procedural-canvas', coverage: 'pending-art-review', ready: false };
     const states = [...new Set(framesFor(entry, options).map(f => images.get(f.file)?.state || 'not-requested'))];
     return { uid, renderer: 'png', coverage: entry.coverage, actions: Object.keys(entry.actions), oppositeActions: Object.keys(entry.oppositeActions || {}), states, ready: states.length === 1 && states[0] === 'ready', limits: entry.review.limits };
@@ -392,10 +483,10 @@
     const frame = directional?.idle?.frames?.[0];
     if (!frame) return null;
     const reviewed = frame.previewStatureBounds;
-    if (reviewed) return { frame, height: reviewed.bottom - reviewed.top, bottom: reviewed.bottom, top: reviewed.top, measurement: 'reviewed-native-stature-bounds' };
+    const bounds = reviewed && { frame, height: reviewed.bottom - reviewed.top, bottom: reviewed.bottom, top: reviewed.top, measurement: 'reviewed-native-stature-bounds' };
     const stored = previewMeasurements.get(entry)?.get(face);
     if (stored) return stored;
-    const fallback = { frame, height: sourceStandingHeight(entry, frame),
+    const fallback = bounds || { frame, height: sourceStandingHeight(entry, frame),
       bottom: frame.rect[3] * frame.pivot[1], measurement: 'source-standing-height' };
     const loaded = images.get(frame.file);
     if (loaded?.state !== 'ready' || !root.document?.createElement) return fallback;
@@ -415,16 +506,17 @@
       }
       context.drawImage(loaded.image, sx, sy, sw, sh, 0, 0, sw, sh);
       const data = context.getImageData(0, 0, sw, sh).data;
-      let top = sh, bottom = -1;
+      let top = sh, bottom = -1, left = sw, right = -1;
       for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
         if (data[(y * sw + x) * 4 + 3] < 16) continue;
         top = Math.min(top, y); bottom = Math.max(bottom, y);
+        left = Math.min(left, x); right = Math.max(right, x);
       }
       if (bottom >= top) measured = { frame, height: bottom + 1 - top, bottom: bottom + 1,
-        top, measurement: 'native-alpha-idle' };
+        top, measurement: 'native-alpha-idle', ...bounds, left, right: right + 1, inkTop: top, inkBottom: bottom + 1 };
     } catch (_) { /* Restricted canvas readback retains explicit standing-height metadata. */ }
     finally { canvas.width = canvas.height = 1; }
-    if (measured.measurement === 'native-alpha-idle') {
+    if (measured !== fallback) {
       let directions = previewMeasurements.get(entry);
       if (!directions) { directions = new Map(); previewMeasurements.set(entry, directions); }
       directions.set(face, measured);
@@ -493,6 +585,162 @@
     if (!directions) { directions = new Map(); previewDatumMeasurements.set(entry, directions); }
     directions.set(face, measured); return measured;
   }
+  // The two large Versus portraits share a camera. A 220-unit fighter (1.82 m)
+  // occupies up to 76% of the panel. Very narrow panels constrain both sides.
+  // Never let an unused costume set the magnification for the whole wardrobe.
+  function selectionFrame(box, pixels, aspect, posture = 1, above = 1, below = 0) {
+    const { x, y, width, height } = box;
+    const inset = Math.min(width, height) * .025;
+    const floor = y + height * .944;
+    const unit = Math.min(height * .76, width * 1.035) / 220;
+    const target = pixels * unit;
+    const limit = Math.min((width - 2 * inset) / aspect, (floor - y - inset) / above,
+      below > 0 ? (y + height - inset - floor) / below : Infinity);
+    const standingHeight = Math.min(target, limit / posture);
+    return { floor, inset, unit, target, standingHeight, height: standingHeight * posture };
+  }
+  // Maximum of both native idle ink spans (width / height), for original
+  // silhouettes wider than the common camera. The other facing can be on
+  // a separate, unloaded page. These values avoid a zoom after it decodes.
+  const pairedIdleSpans = {
+    core__raging_raven: 1.12085,
+    core__crying_wolf: 1.54425,
+    core__screaming_mantis: 1.22986,
+    core__fury: 1.03881,
+    core__solidus: 1.01802,
+    core__raiden: 0.95334,
+    core__raven: 0.98102,
+    core__bigboss_sr: 0.65124,
+    archive__harab: 0.8127,
+    archive__captain: 0.9547,
+    archive__dhorse: 1.15854,
+    npc53__boss_horse_mgs3: 1.30865,
+    pass19__crawler_survive: 2.6356,
+    pass19__big_mouth_survive: 1.8702,
+    pass19__frostbite_survive: 2.07767,
+    pass19__raptor_mgr: 1.0584,
+    pass19__mastiff_mgr: 0.91576,
+    pass19__slider_mgr: 4.71429,
+  };
+  // Independent left/right drawings with a span wide enough to affect
+  // magnification. Scope each measurement to that exact garment.
+  const pairedCostumeSpans = {
+    archive__captain: {
+      'survive-eva-jumpsuit-closed': 1.1579,
+      'survive-naked-snake-fatigues': 1.18618,
+      'survive-naked-snake-sneaking-suit': 1.14779,
+      'survive-the-boss-sneaking-suit-closed': 1.15803,
+      'survive-haven-trooper': 1.05926
+    },
+    archive__golab: {
+      'retro-msx': 0.94937
+    },
+    core__crying_wolf: {
+      retro: 1.66384,
+      cyborg: 1.6262,
+      survive: 1.61084,
+      metalgear: 1.64354,
+      tuxedo: 1.35509,
+      zombie: 1.51267,
+      furry: 1.55607,
+      'mgs4-nextgen': 1.54098
+    },
+    core__fury: {
+      metalgear: 1.23044
+    },
+    core__leone: {
+      tuxedo: 0.88966
+    },
+    core__mistral: {
+      metalgear: 0.98796
+    },
+    core__ocelot_mgs1: {
+      metalgear: 1.21225
+    },
+    core__olga_mgs2: {
+      metalgear: 0.8866
+    },
+    core__pyro: {
+      cyborg: 0.91592,
+      tuxedo: 0.90667
+    },
+    core__raging_raven: {
+      'mgs4-nextgen': 0.83751,
+      tuxedo: 0.9547
+    },
+    core__raiden: {
+      metalgear: 0.9372,
+      'white-armor': 0.9604,
+      'inferno-armor': 0.9604,
+      'commando-armor': 0.94737
+    },
+    core__raven: {
+      cyborg: 0.88955,
+      furry: 0.93428,
+      survive: 0.90547,
+      metalgear: 1.29116,
+      retro: 0.94419,
+      tuxedo: 0.87623
+    },
+    core__screaming_mantis: {
+      'mgs4-nextgen': 0.92017,
+      tuxedo: 1.04373
+    },
+    core__snake_mgs2: {
+      metalgear: 0.88236
+    },
+    core__solid: {
+      metalgear: 1.39407
+    },
+    core__solidus: {
+      'retro-msx': 1.02621,
+      tuxedo: 0.91799
+    },
+    core__sundowner: {
+      'mgr-six-reactive-shields': 1.0924,
+      'mgr-phase2-closed-visor': 1,
+      survive: 0.92721
+    },
+  };
+  // In short panels the highest attachment can limit the scale before
+  // width does. Share the larger sole-to-tip / body ratio across both
+  // drawings, including when only the first one has decoded.
+  const pairedCostumeUpperExtents = {
+    archive__golab: { 'retro-msx': 269 / 227 },
+    core__raven: { metalgear: 767 / 656 },
+    core__screaming_mantis: { tuxedo: 575 / 526 },
+    core__solidus: { 'retro-msx': 261 / 229 }
+  };
+  function selectionGeometry(fighter, box, face, entry, stature, body) {
+    const frame = body.frame, datum = previewDatum(fighter, face);
+    const left = body.left ?? 0, right = body.right ?? frame.rect[2];
+    // Dalton's mechanical shell has a faint shadow to row 340, but the
+    // feet end on row 325 (inclusive). Scope the reviewed foot line to
+    // this exact cell, keeping the rest of the atlas and battle pivots intact.
+    const sole = frame.sha256 === 'a9c87cb05fb5fc8d365d4a909077b372ab280ab7e298b2c1c940a77255cce524' &&
+      frame.rect.join() === '1036,349,512,341' ? 326 : body.bottom;
+    const pairedAbove = pairedCostumeUpperExtents[entry.uid]?.[fighter.costume];
+    const above = Math.max(pairedAbove || 1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
+    const below = Math.max(0, ((body.inkBottom ?? body.bottom) - sole) / body.height);
+    const paired = !fighter.costume || fighter.costume === 'original' ? pairedIdleSpans[entry.uid]
+      : pairedCostumeSpans[entry.uid]?.[fighter.costume];
+    const aspect = Math.max((right - left) / body.height, paired || 0);
+    const fit = selectionFrame(box, stature.pixels, aspect, entry.archivePosture || 1, above, below);
+    const ratio = fit.height / body.height;
+    const sign = face !== entry.facing && !entry.oppositeActions ? -1 : 1;
+    const offset = (datum.sourceX - datum.pivotX) * ratio * sign;
+    // Keep the pelvis on the same axis. Shift only by the minimum needed to
+    // retain a long accessory or an asymmetric stance at the common scale.
+    const min = box.x + fit.inset + (sign > 0 ? datum.sourceX - left : right - datum.sourceX) * ratio;
+    const max = box.x + box.width - fit.inset - (sign > 0 ? right - datum.sourceX : datum.sourceX - left) * ratio;
+    const bodyX = Math.max(min, Math.min(max, box.x + box.width / 2));
+    return { uid: entry.uid, costume: fighter?.costume || 'original', face, statureUID: stature.statureUID,
+      staturePixels: stature.pixels, statureEvidence: stature.evidence, measurement: body.measurement,
+      x: bodyX - offset, bodyX, datum, y: fit.floor - (sole - frame.rect[3] * frame.pivot[1]) * ratio,
+      floor: fit.floor, standingHeight: fit.standingHeight, targetHeight: fit.target,
+      scale: ratio * sourceStandingHeight(entry, frame) / entry.displayHeight,
+      envelope: { radius: aspect / 2, above, below }, previewOnly: true };
+  }
   function previewGeometry(fighter, box, face = -1) {
     const directEntry = entryFor(fighter?.uid, fighter || {});
     // Only this reviewed machine has a native cloth counterpart of the same stature.
@@ -507,11 +755,15 @@
     if (innerWidth <= 0 || innerHeight <= 0) return null;
     const stature = previewStature(fighter, entry), body = previewBody(entry, face);
     if (!body) return null;
+    if (box.selection && !machineDatum) return selectionGeometry(fighter, box, face, entry, stature, body);
     const envelopeKey = stature.statureUID + ":" + stature.pixels;
     let envelope = previewEnvelopes.get(envelopeKey);
     if (!envelope) {
       const variants = [['original', entries.get(entry.uid)],
         ...(costumeEntries.get(entry.uid)?.entries() || [])].filter(([, value]) => value);
+      for (const archive of root.CQC_ZOMBIE_ARCHIVE?.optionsFor(entry.uid)||[]) {
+        variants.push([archive.id, archive.sprite]);
+      }
       // The selection screen displays the first native idle, not later leaning poses.
       // Static variants load before the first portrait; lazy variants contribute their
       // compiled metadata above. Later registration never changes this shared frame.
@@ -539,7 +791,8 @@
     const { radius, above, below } = envelope;
     const fit = Math.min(innerWidth / (radius * 2 * stature.pixels), innerHeight / ((above + below) * stature.pixels));
     const referenceFactor = entry.displayHeight / sourceStandingHeight(entry, body.frame);
-    const scale = fit * stature.pixels / (body.height * referenceFactor);
+    // Preserve a seated or kneeling silhouette relative to standing height.
+    const scale = fit * stature.pixels * (entry.archivePosture || 1) / (body.height * referenceFactor);
     const floor = box.y + box.height - padding - below * stature.pixels * fit;
     const datum = previewDatum(fighter, face), bodyX = box.x + box.width / 2;
     const mirror = face !== entry.facing && !entry.oppositeActions && entry.mirror === true ? -1 : 1;
@@ -571,7 +824,7 @@
       boxMotion: {...motion, worldTravelX: actual.travelX, source: actual.source}};
   }
   function draw(c, fighter, x, y, face = 1, scale = 1, pose = {}) {
-    const entry = entryFor(fighter && fighter.uid, fighter || {});
+    const entry = getPlayableEntry(fighter && fighter.uid, fighter || {});
     if (!entry || !c || ![x, y, scale].every(finite) || scale <= 0 || ![1, -1].includes(face)) return false;
     const opposite = face !== entry.facing && entry.oppositeActions;
     if (face !== entry.facing && !opposite && entry.mirror !== true) return false;
@@ -597,7 +850,9 @@
     const factor = entry.displayHeight / (entry.sourceFrameHeights?.[frame.file] || entry.baseFrameHeight || sh), w = sw * factor, h = sh * factor;
     c.save();
     try {
-      c.translate(x, y); c.scale(scale * (face === entry.facing || opposite ? 1 : -1), scale);
+      c.translate(x, y);
+      const reflect=face!==entry.facing && (!opposite || frame.reflected===true);
+      c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
@@ -615,5 +870,5 @@
     } finally { c.restore(); }
     return true;
   }
-  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, draw, drawFitted, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

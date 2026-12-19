@@ -4,6 +4,33 @@ const GROUP=Object.freeze(['hind_d_mgs1_ps1_1998','harrier_mgs2_ps2_2001','m1_mg
 const clone=v=>JSON.parse(JSON.stringify(v)), DEG=Math.PI/180,finite=v=>Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let definitions=null;
 const limits=Object.freeze(['All art remains source-led authored 2D adaptation, not original model extraction or an absolute 1:1 certificate.','Displayed sizes are framing in game units; native rig metadata does not substantiate canonical human-scale centimetres.','Tracked tread animation and wheel roll require independent rotating/tread phases; no flat projected whole track is rotated like a wheel.','Bulldozer source is MG1 MSX 1987, while the prior Arsenal encounter labels MGS1; it is not evidence for an MGS1 bulldozer.','Mk. II/III Arsenal tool targets and physical source tools are not interchangeable with leg joints; unmounted shock cable/jammer/manipulator targets are explicitly unresolved.','Blade Wolf and Peace Walker cardboard boxes are native body pose sprites, not independently segmented machine rigs; this helper cannot manufacture missing pieces.']);
 const targetParts=Object.freeze({harrier:[{part:'fuselage'}],hind_d:[{part:'main_rotor'},{part:'fuselage',point:[399,152]},{part:'canopy'}],m1tank:[{part:'near_track'},{part:'far_track'},{part:'turret'}],bulldozer:[null,null,null,null],grad:[{part:'near_shield'},{part:'far_shield'},{part:'hull'}],battle_gear:[{part:'front_near_lower'},{part:'front_far_lower'},{part:'railgun'},{part:'hull'}],dwalker:[{part:'near_lower'},{part:'far_lower'},{part:'gun'},{part:'sensor'}],walker_column:[{part:'near_lower'},{part:'far_lower'},{part:'hull'}],gekko:[{part:'near_lower'},{part:'far_lower'},{part:'hull'}],dwarf_swarm:[{part:'arm0_upper'},{part:'arm1_upper'},{part:'sphere'}],mk2:[null,null,{part:'hull'}],mk3:[null,null,{part:'hull'}]});
+// Pins are local to each supplied camera, including the separate right soles.
+const carriers={
+ left:{near:[[309,339],[163,440],[683,317],[534,470],[1056,392]],far:[[1350,325],[1261,430],[298,501],[140,632],[687,568]]},
+ right:{near:[[274,342],[158,427],[642,324],[536,455],[244,161]],far:[[1357,319],[1281,429],[301,508],[164,628],[1380,172]]}
+};
+function seatCarrier(m,p,edits){
+ const right=m.id.endsWith('_right'),hull=p('hull');
+ const pin=(part,point)=>{part.pivot=[point[0]-part.rect[0],point[1]-part.rect[1]]};
+ function register(part,a,b,x,y){
+  pin(part,a);
+  const u=b[0]-a[0],v=b[1]-a[1];
+  part.imageScale=Math.hypot(x,y)/Math.hypot(u,v);
+  part.textureRotation=((Math.atan2(y,x)-Math.atan2(v,u))/DEG+540)%360-180;
+ }
+ for(const [side,[hip,knee,socket,ankle,toe]] of Object.entries(carriers[right?'right':'left'])){
+  const upper=p(side+'_upper'),lower=p(side+'_lower'),foot=p(side+'_foot'),near=side==='near';
+  pin(foot,toe);
+  foot.imageScale=(near?122:114)/foot.rect[2];
+  const depth=near?75:72,reach=hull.offset[1]-depth-(foot.rect[3]-foot.pivot[1])*foot.imageScale-(near?0:6);
+  const y=reach*.49,bend=right?(near?45:38):(near?52:46),stance=near?-72:72;
+  upper.offset=[stance,-depth];lower.offset=[bend,-y];foot.offset=[-bend,y-reach];
+  register(upper,hip,knee,bend,y);
+  register(lower,socket,ankle,-bend,reach-y);
+  edits.push({kind:'carrier-support',side,hip,knee,socket,ankle,toe,sourcePixelsChanged:false});
+ }
+}
+
 function apply(catalog){if(!catalog||catalog.schema!=='cqc.machine-parts/1'||!Array.isArray(catalog.machines))throw Error('PASS28 vehicle rig catalogue invalid');const next=clone(catalog),changes=[];
 for(const m of next.machines){if(!GROUP.includes(m.id))continue;const edits=[];const p=id=>{let q=m.parts.find(p=>p.id===id);if(!q)throw Error('PASS28 missing reviewed part '+m.id+'/'+id);return q;};
 function attach(id,parent){const a=p(id),b=p(parent);if(a.parent===parent)return;if(a.parent)throw Error('PASS28 existing parent contract differs: '+m.id+'/'+id);const old=a.offset||[0,0];a.offset=[old[0]-b.offset[0],old[1]-b.offset[1]];a.parent=parent;edits.push({part:id,kind:'attached-native-child',parent,neutralPreserved:true});}
@@ -56,13 +83,95 @@ const hull=p('hull');for(const q of m.parts){if(q.id==='hull'||q.parent)continue
  if(m.id==='battle_gear_mgsv2015'){const gun=p('railgun'),turret=p('turret');gun.offset=[gun.offset[0]-turret.offset[0],gun.offset[1]-turret.offset[1]];gun.parent='turret';edits.push({part:'railgun',kind:'aim-joint-follows-native-turret',neutralPreserved:true});}
  if(m.id==='gekko_mgs4_right'){const q=p('near_foot_other');q.channels={rotation:[{channel:'nearFoot',factor:1,cosmetic:true}]};edits.push({part:q.id,kind:'restored-missing-foot-joint-channel'});}
 }
+if(/^khamsin_mgr2013_/.test(m.id))seatCarrier(m,p,edits);
+if(m.id==='pass19__dwarf_gekko_humanoid_mgr_right'){
+ const connector=p('vertical_connector_upper');connector.offset[1]=25;
+ edits.push({kind:'seat-vertical-connector',part:connector.id,sourcePixelsChanged:false});
+}
 // Keep detachment anchors at the corrected neutral source joints. Renderer owns dynamic event-pose snapshots.
 if(root.CQC_MACHINE_PARTS?.normalizeCatalog&&root.CQC_MACHINE_PARTS?.pose){let d=root.CQC_MACHINE_PARTS.normalizeCatalog({schema:catalog.schema,machines:[m]}).get(m.id),ps=root.CQC_MACHINE_PARTS.pose(d,{origin:[0,0],channels:{},flags:{}});for(const q of m.parts)if(q.detachment){let mat=ps.get(q.id).matrix;q.detachment.anchor=[mat[4]/d.scale[0],-mat[5]/d.scale[1]];}}
 changes.push({id:m.id,status:edits.length?'corrected':'reviewed-no-transform-anomaly',edits,sourceBytesChanged:false,parts:m.parts.length});}
 if(root.CQC_MACHINE_PARTS?.normalizeCatalog)definitions=root.CQC_MACHINE_PARTS.normalizeCatalog(next);return{catalog:next,changes,limits:[...limits]};}
 function transform(m,p){return[m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]];}
 function inverse(m,p){const d=m[0]*m[3]-m[1]*m[2],x=p[0]-m[4],y=p[1]-m[5];return[(m[3]*x-m[2]*y)/d,(-m[1]*x+m[0]*y)/d];}
-function presentationPose(id,pose){if(!pose||typeof pose!=='object')return pose;if(id==='hind_d_mgs1_ps1_1998'){const flags={...(pose.flags||{})},channels={...(pose.channels||{})};for(let i=0;i<4;i++)delete flags['hindMainRotorFrame'+i];let frame=finite(pose.frame)?pose.frame:finite(pose.time)?pose.time*60:finite(channels.rotorSpin)?channels.rotorSpin/18:0;const stopped=pose.reducedMotion===true||flags.part0Destroyed===true;flags['hindMainRotorFrame'+(stopped?0:Math.floor(Math.max(0,frame)/3)%4)]=true;return{...pose,flags,channels};}if(!/^khamsin_mgr2013_/.test(id))return pose;let m=definitions?.get(id),api=root.CQC_MACHINE_PARTS;if(!m||!api?.pose)return pose;const prior=pose.pass28KhamsinGrip;if(prior?.machineID===id&&prior.appliedAngles&&Object.entries(prior.appliedAngles).every(([key,value])=>(pose.channels||{})[key]===value))return pose;let c={...(pose.channels||{})},flags={...(pose.flags||{})};for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]*=.7;if(id.endsWith('left'))for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]=-Math.abs(c[key]);let adjusted={...pose,channels:c,flags},ps=api.pose(m,adjusted),ua=m.parts.find(p=>p.id==='far_upper_arm'),fa=m.parts.find(p=>p.id==='far_forearm'),gr=m.parts.find(p=>p.id==='far_red_grip'),shaft=ps.get('axe_haft').matrix,parent=ps.get(ua.parent).matrix;
+// Terrain supports are resolved in native actor coordinates. The historic
+// Mk. II and tripod costume contracts keep their original local skeleton.
+const supportCache=new WeakMap();
+function supports(id,pose){
+ const m=definitions?.get(id);
+ if(!m)return pose;
+ const sphere=id==='dwarf_gekko_mgs4_ps3_2008',small=/^mk[23]_/.test(id),
+  carrier=id.startsWith('khamsin_'),coat=id.includes('trenchcoat'),human=id.includes('dwarf_gekko_humanoid');
+ if(!sphere&&!small&&!carrier&&!coat&&!human)return pose;
+ const c={...pose.channels},reduced=pose.reducedMotion===true;
+ const dead=pose.defeated||pose.ko||c.collapse>0||/^(dead|ko|collapse)$/.test(pose.action);
+ if(dead||pose.flags?.part0Destroyed||pose.flags?.part1Destroyed)return pose;
+ const walking=/^(walk|dash|run)$/.test(pose.action),still=finite(pose.cueLevel);
+ const travel=pose.machineMotion?.travelX,moving=walking&&!reduced;
+ const gait=root.CQC_PASS34_LIGHT_ARTICULATION?.gait;
+ if(!gait)return pose;
+ const key=sphere?'sphere':human||coat?'lower_unit':'hull';
+ const joints={},support={id,joints},animated={...pose,channels:c,support};
+ // The left hand must reach the same floor as the right one in both skins.
+ if(sphere){joints.arm0_upper={rotation:62};c.arm0Swing=c.arm1Swing=c.arm0Bend=c.arm1Bend=c.bodyRoll=0;}
+ if(!walking&&!still&&!/^(idle|stand|guard)$/.test(pose.action))return animated;
+ // Lower the right-hand housing to engage the two brackets. Counter
+ // at the hip, keeping both segment lengths and the P21 sockets intact.
+ const seat=small&&id.endsWith('_right')?7:0;
+ if(seat)for(const side of ['near','far'])joints[side+'_upper']={y:seat};
+ if((human||coat)&&walking){
+  if(reduced){c.nearArmSwing=c.farArmSwing=0;}
+ }
+ const t=finite(pose.frame)?pose.frame:0,phase=clamp(finite(pose.phaseProgress)?pose.phaseProgress:0,0,1);
+ const stride=small?5:sphere?6:carrier?12:8,lift=small?5:carrier?13:8;
+ const distance=finite(travel)?travel:t*.42;
+ const breath=reduced?0:(1-Math.cos(t*.045))*.5;
+ const depth=reduced?0:still?pose.cueLevel*3:moving?(sphere?9:3):breath*(small?1.2:2);
+
+ c.idleBreath=0;
+ // In the absence of gameplay travel, the presentation beats lift one
+ // support without translating its neighbour.
+ let legs=supportCache.get(m);
+ if(!legs){
+  const neutral=root.CQC_MACHINE_PARTS.pose(m,{support});
+  legs=['near','far'].map((side,i)=>{
+   const a=sphere?'arm'+i+'_upper':side+'_upper',b=sphere?'arm'+i+'_forearm':side+'_lower';
+   const foot=sphere?'arm'+i+'_hand':side+'_foot';
+   const start=neutral.get(a).matrix,middle=neutral.get(b).matrix;
+   let end;
+   if(coat){
+    const p=m.parts.find(p=>p.id===b);
+    // The trench coat drawing carries each palm on its lower link.
+    const toe=id.endsWith('_right')?(i?[1130,1240]:[512,1242]):(i?[1004,1343]:[450,1335]);
+    const q=transform(middle,[(toe[0]-p.rect[0]-p.pivot[0])*p.imageScale,(toe[1]-p.rect[1]-p.pivot[1])*p.imageScale]);
+    end=[0,0,0,0,...q];
+   }else end=neutral.get(foot).matrix;
+   const u=middle[4]-start[4],v=middle[5]-start[5],x=end[4]-middle[4],y=end[5]-middle[5];
+   return {a,b,foot,side,dx:u+x,dy:v+y,l1:Math.hypot(u,v),l2:Math.hypot(x,y),a1:Math.atan2(v,u),a2:Math.atan2(y,x),
+    sign:Math.sign(v*x-u*y)||(id.endsWith('_right')?-1:1)};
+  });
+  supportCache.set(m,legs);
+ }
+ joints[key]={y:-depth-seat};
+ for(const [i,leg] of legs.entries()){
+  const {side,a,b,foot,l1,l2,a1,a2,sign}=leg;
+  const step=moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
+  if(!sphere){c[side+'Swing']=0;c[side+'Knee']=0;c[side+'Foot']=0;c[side+'Lift']=0;}
+  const x=leg.dx+step.shift,y=leg.dy-depth-step.lift;
+  const d=clamp(Math.hypot(x,y),Math.abs(l1-l2)+1e-8,l1+l2);
+  const theta=Math.atan2(y,x)+sign*Math.acos(clamp((d*d+l1*l1-l2*l2)/(2*d*l1),-1,1));
+  const phi=Math.atan2(y-l1*Math.sin(theta),x-l1*Math.cos(theta));
+  const u=(a1-theta)/DEG,v=(a2-phi)/DEG;
+  joints[a]={...joints[a],rotation:(joints[a]?.rotation||0)+u};
+  joints[b]={...joints[b],rotation:v-u};
+  if(!coat)joints[foot]={rotation:-v};
+ }
+ return animated;
+}
+
+function presentationPose(id,pose){if(!pose||typeof pose!=='object')return pose;
+pose=supports(id,pose);
+if(id==='hind_d_mgs1_ps1_1998'){const flags={...(pose.flags||{})},channels={...(pose.channels||{})};for(let i=0;i<4;i++)delete flags['hindMainRotorFrame'+i];let frame=finite(pose.frame)?pose.frame:finite(pose.time)?pose.time*60:finite(channels.rotorSpin)?channels.rotorSpin/18:0;const stopped=pose.reducedMotion===true||flags.part0Destroyed===true;flags['hindMainRotorFrame'+(stopped?0:Math.floor(Math.max(0,frame)/3)%4)]=true;return{...pose,flags,channels};}if(!/^khamsin_mgr2013_/.test(id))return pose;let m=definitions?.get(id),api=root.CQC_MACHINE_PARTS;if(!m||!api?.pose)return pose;const prior=pose.pass28KhamsinGrip;if(prior?.machineID===id&&prior.appliedAngles&&Object.entries(prior.appliedAngles).every(([key,value])=>(pose.channels||{})[key]===value))return pose;let c={...(pose.channels||{})},flags={...(pose.flags||{})};for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]*=.7;if(id.endsWith('left'))for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]=-Math.abs(c[key]);let adjusted={...pose,channels:c,flags},ps=api.pose(m,adjusted),ua=m.parts.find(p=>p.id==='far_upper_arm'),fa=m.parts.find(p=>p.id==='far_forearm'),gr=m.parts.find(p=>p.id==='far_red_grip'),shaft=ps.get('axe_haft').matrix,parent=ps.get(ua.parent).matrix;
 const s=[ua.offset[0],-ua.offset[1]],v1=[fa.offset[0],-fa.offset[1]],v2=[gr.offset[0],-gr.offset[1]],a=Math.hypot(...v1),b=Math.hypot(...v2),gripY=id.endsWith('left')?-6:6;let gripX=-165;const distanceAt=x=>{let local=inverse(parent,transform(shaft,[x,gripY]));return Math.hypot(local[0]-s[0],local[1]-s[1]);};if(distanceAt(gripX)>a+b-.0001&&distanceAt(-45)<a+b-.0001){let lo=-165,hi=-45;for(let i=0;i<30;i++){let mid=(lo+hi)/2;if(distanceAt(mid)>a+b-.0001)lo=mid;else hi=mid;}gripX=hi;}const wrist=transform(shaft,[gripX,gripY]),target=inverse(parent,wrist);let dx=target[0]-s[0],dy=target[1]-s[1],dist=Math.hypot(dx,dy),d=clamp(dist,Math.abs(a-b)+.0001,a+b-.0001),base=Math.atan2(dy,dx),phi=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));let old=-(c.farAxeRaise||0)*DEG+Math.atan2(v1[1],v1[0]);let candidates=[base-phi,base+phi];const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));let angle=candidates.sort((x,y)=>Math.abs(wrap(x-old))-Math.abs(wrap(y-old)))[0],t=[s[0]+dx*(d/(dist||1)),s[1]+dy*(d/(dist||1))],el=[s[0]+a*Math.cos(angle),s[1]+a*Math.sin(angle)],bAngle=Math.atan2(t[1]-el[1],t[0]-el[0]);c.farAxeRaise=-(angle-Math.atan2(v1[1],v1[0]))/DEG;c.farAxeElbow=-(bAngle-Math.atan2(v2[1],v2[0]))/DEG-c.farAxeRaise;return{...adjusted,channels:c,pass28KhamsinGrip:{target:wrist,reachable:Math.abs(dist-d)<.001,requestedDistance:dist,clampedDistance:d,upperLength:a,lowerLength:b,sourceGeometryOnly:true,shaftGripNativeGameXY:[gripX,gripY],sourceGripSlideRange:[-165,-45],motionAmplitudeFactor:.7,machineID:id,appliedAngles:Object.fromEntries(['nearAxeRaise','nearAxeElbow','axeSwing','farAxeRaise','farAxeElbow'].map(key=>[key,c[key]]))}};}
 root.CQC_PASS28_VEHICLE_RIG_FIXES=Object.freeze({apply,presentationPose,targetParts,audit:Object.freeze({schema:'cqc.pass28-vehicle-rig-audit/1',ids:GROUP,limits,targetParts,absolute1to1Certified:false})});
 })(globalThis);

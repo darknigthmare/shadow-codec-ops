@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-14",
+  "tests": {
+    "command": "node --test scripts/test-cqc-vestiaire-20261214.mjs scripts/test-cqc-rising-stage-completion-20261214.mjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0
+  },
+  "browser": {
+    "costumes": 7,
+    "distinctActionDraws": 84,
+    "stages": 3,
+    "stageViews": 9,
+    "verifiedPNGs": 17,
+    "missingRequests": []
+  },
+  "receiptVerification": {
+    "productionOutputs": 17,
+    "costumeReferenceFiles": 13,
+    "allSHA256Match": true
+  },
+  "fullViteBuildPerformed": false,
+  "fullHistoricalRuntimeAuditPerformed": false,
+  "renderedEvidence": "checks/browser-report.json",
+  "incrementalManifestEvidence": "checks/manifest-report.json",
+  "coverage": {
+    "choices": 3440,
+    "withActions": 886,
+    "remainingStatic": 2554,
+    "officialOrAdaptedWithActions": 113,
+    "officialOrAdaptedTotal": 415,
+    "method": "Incremental reconciliation of 3118 current runtime rows and 322 historical deferred statuses; 42 source files verified unchanged; exactly seven changed choices"
+  }
+}

@@ -1,0 +1,217 @@
+/* A compact touch viewport belongs to the battle iframe, not the outer window.
+   Keep the playfield clear of both thumbs and fit training in its own row. */
+@media (orientation: landscape) and (max-width: 850px),
+       (orientation: landscape) and (pointer: coarse) and (max-height: 800px) {
+  #battleApp {
+    --pad: clamp(35px, 14svh, 58px);
+    --gutter: clamp(3px, .7vw, 10px);
+    display: grid;
+    height: 100svh;
+    min-height: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    grid-template:
+      "status arena tools" minmax(0, 1fr)
+      "switch arena tools" auto
+      "move   arena moves" auto
+      "dojo   dojo  dojo" auto
+      / clamp(112px, 20vw, 220px) minmax(0, 1fr) clamp(126px, 22vw, 246px);
+    background: linear-gradient(180deg, #142529, #071014);
+  }
+  .operation-bar {
+    grid-area: status;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 5px;
+    min-height: 0;
+    padding: var(--gutter);
+    border: 0;
+  }
+  .operation-id .eyebrow, .location small, .touch-heading span,
+  .fighter-panel .hud-portrait, .training-tools > span, .team-actions kbd { display: none; }
+  h1 { margin: 0; font-size: clamp(10px, 1.65vw, 18px); letter-spacing: 1px; }
+  h1 span { display: block; margin: 3px 0 0; font-size: 8px; }
+  .location { grid-column: 1 / -1; margin: 0; max-width: none; text-align: left; }
+  .location > span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+    font-size: clamp(8px, 1.3vw, 12px);
+    letter-spacing: .3px;
+    color: var(--amber);
+  }
+  .icon-button { grid-area: 1 / 2; min-height: 36px; width: 36px; padding: 0; justify-content: center; }
+  .icon-button span { display: none; }
+  #arenaShell {
+    grid-area: arena;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    aspect-ratio: auto;
+    background: #060d10;
+    border-inline: 1px solid var(--line);
+  }
+  .fighter-hud {
+    padding: 5px 8px 10px;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  }
+  #fighterHUD .fighter-panel { padding: 0; }
+  .fighter-title { font-size: clamp(9px, 1.3vw, 14px); gap: 4px; }
+  .fighter-title [data-wins], .side-label { font-size: 8px; }
+  .round-panel strong { font-size: clamp(22px, 3.2vw, 32px); }
+  .round-panel span { font-size: 7px; margin-top: 3px; letter-spacing: 0; }
+  .life-track { height: 7px; margin-top: 3px; }
+  .meter-track { height: 2px; margin-top: 3px; }
+  .resource-line, .tactical-line, .reserve {
+    font-size: clamp(7px, 1vw, 11px);
+    letter-spacing: 0;
+    gap: 3px;
+    margin-top: 3px;
+    line-height: 1.15;
+  }
+  .reserve { padding: 2px 3px; }
+  .reserve span { max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+  .arena-caption { left: 8px; right: 8px; bottom: 6px; font-size: 7px; letter-spacing: 0; }
+  .center-notice { font-size: clamp(16px, 3vw, 32px); letter-spacing: 2px; }
+  .combat-toolbar {
+    grid-area: tools;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 0;
+    padding: var(--gutter);
+    border: 0;
+    background: transparent;
+  }
+  .utility-actions, .team-actions {
+    display: grid;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  .utility-actions { order: -1; }
+  .utility-actions button, .team-actions button {
+    min-width: 0;
+    min-height: clamp(31px, 11svh, 44px);
+    padding: 3px 1px;
+    font-size: clamp(8px, 1.25vw, 11px);
+  }
+  .team-actions button { display: grid; justify-content: center; gap: 0; }
+  .team-actions button > span { font-size: clamp(7px, 1vw, 10px); }
+  .combat-toolbar > p {
+    flex: none;
+    font-size: clamp(8px, 1.1vw, 11px);
+    line-height: 1.35;
+    overflow: hidden;
+  }
+  .training-tools {
+    grid-area: dojo;
+    gap: 5px;
+    justify-content: space-around;
+    padding: 3px var(--gutter);
+    flex-wrap: nowrap;
+    font-size: clamp(9px, 1.4vw, 12px);
+  }
+  .training-tools label { gap: 3px; min-height: 32px; }
+  .training-tools select, .training-tools button {
+    min-width: 0;
+    min-height: 32px;
+    font-size: inherit;
+    padding: 2px 5px;
+  }
+  #touchControls, .touch-body { display: contents; }
+  .touch-heading { grid-area: switch; margin: 0; padding: 0 var(--gutter); }
+  .touch-heading button { width: 100%; padding: 2px; min-height: 32px; color: var(--amber); }
+  .direction-pad, .attack-pad {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, var(--pad));
+    gap: 4px;
+    padding: var(--gutter);
+  }
+  .direction-pad { grid-area: move; }
+  .attack-pad { grid-area: moves; }
+  .touch-body button {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    font-size: clamp(7.5px, 1.14vw, 11px);
+    background: linear-gradient(#22373e, #132229);
+    border-radius: 5px;
+  }
+  .attack-pad [data-input="super"] { color: var(--amber); border-color: #9e855b; }
+  .dialog-backdrop { padding: 8px; }
+  .battle-dialog { max-height: calc(100svh - 16px); padding: 14px 18px; }
+  .battle-dialog h2 { font-size: 22px; margin: 8px 0; }
+  .dialog-actions { margin-top: 10px; }
+  @media (max-height: 350px) {
+    .team-actions, .combat-toolbar > p { display: none; }
+    .operation-bar:has(~ #touchControls #touchPlayer:not([hidden])) .location { display: none; }
+  }
+  @media (max-height: 285px) {
+    #battleApp { --pad: 13svh; }
+    .location, .tactical-line { display: none; }
+    .utility-actions button { min-height: 27px; }
+    .touch-heading button { min-height: 27px; }
+  }
+}
+
+@media (max-width: 850px) and (orientation: portrait) {
+  #battleApp { height: 100svh; min-height: 0; }
+  #arenaShell { flex: 1 1 0; aspect-ratio: auto; max-height: 70vw; }
+  .operation-bar, .combat-toolbar, .training-tools, .touch-controls { flex: none; }
+  .operation-bar { min-height: 52px; padding: 6px 9px; gap: 7px; }
+  .operation-id .eyebrow, .location small, .touch-heading span, .training-tools > span { display: none; }
+  .touch-heading:has(#touchPlayer[hidden]) { display: none; }
+  .touch-heading button { width: 100%; min-height: 36px; }
+  .combat-toolbar { min-height: 0; padding: 6px 10px; gap: 6px; }
+  .utility-actions { flex-wrap: nowrap; width: 100%; gap: 4px; }
+  .utility-actions button { flex: 1; padding: 3px; font-size: clamp(8px, 2.45vw, 11px); }
+  .team-actions { width: 100%; }
+  .team-actions button { flex: 1; }
+  .training-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 5px 10px; }
+  .training-tools label { min-height: 32px; }
+  .training-tools select, .training-tools button { min-height: 34px; min-width: 0; padding: 3px; }
+  .training-tools select { flex: 1; }
+  .touch-body { gap: 8px; }
+  .touch-body button { min-height: clamp(40px, 7svh, 60px); font-size: clamp(8px, 2.25vw, 11px); }
+  .direction-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 43%; }
+  .attack-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
+  .reserve { padding: 2px; }
+  @media (max-height: 700px) {
+    .team-actions, .combat-toolbar > p { display: none; }
+    .touch-controls { padding: 6px; }
+  }
+  @media (max-height: 560px) {
+    .operation-bar { min-height: 42px; padding-block: 4px; }
+    .icon-button, .utility-actions button { min-height: 36px; }
+  }
+}
+
+.direction-pad button:not(.guard-button) { font-size: 18px; }
+.attack-pad:not(:has([data-team-touch]:not([hidden]))) [data-input="dash"] { grid-column: 1 / -1; }
+
+/* The floor is at 568/720. Use the clear strip below it for phase hints. */
+@media (max-width: 850px), (orientation: landscape) and (pointer: coarse) and (max-height: 800px) {
+  .phase-notice {
+    top: auto;
+    bottom: 3px;
+    left: 6px;
+    right: 6px;
+    max-width: none;
+    padding: 3px 6px;
+    background: linear-gradient(90deg, #061115f2, #061115be);
+  }
+  .phase-notice strong, .phase-notice span {
+    margin: 0;
+    font-size: clamp(8px, 1vw, 11px);
+    line-height: 1.25;
+  }
+  .phase-notice small, .phase-notice:not([hidden]) ~ .arena-caption { display: none; }
+}

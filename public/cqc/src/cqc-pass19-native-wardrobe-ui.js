@@ -21,12 +21,17 @@
   function directOption(uid,id){
    if(!uid||!id||id==='original'||isLazy(uid,id))return null;
    const option=wardrobe.optionFor(uid,id),sprite=option?.sprite;
+   // Only the exact sidecar object can select a mirrored archival pose.
+   if(option && option===host.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,id) && wardrobe.selectable(uid,id)
+     && renderer.getEntry(uid,{costume:id})===sprite)return option;
    if(!option||!host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.includes(option)||wardrobe.selectable(uid,id)!==true||wardrobe.appearanceAllowed(uid,option)!==true||option.provenance?.sourceUID!==uid||option.assetReview?.status!=='verified'||option.assetReview.independentArt!==true||sprite?.uid!==uid||sprite.review?.status!=='approved'||sprite.mirror===true||!sprite.actions?.idle||!sprite.oppositeActions?.idle||renderer.getEntry(uid,{costume:id})!==sprite)return null;
    return option;
   }
   function availableFor(uid){
    const options=new Map(library.availableFor(uid).map(option=>[option.id,option]));
-   for(const candidate of host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options||[]){
+   const candidates=[...(host.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options||[])];
+   candidates.push(...(host.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid)||[]));
+   for(const candidate of candidates){
     if(options.has(candidate.id))continue;const option=directOption(uid,candidate.id);if(!option)continue;
     options.set(option.id,{uid,id:option.id,label:option.label,family:option.family,provenance:copy(option.provenance),preview:copy(option.sprite.actions.idle.frames[0]),ready:renderer.status(uid,{costume:option.id})?.ready===true});
    }
@@ -89,7 +94,7 @@
    if(disposed||![0,1].includes(slot))return false;close();const options=source.availableFor(fighter?.uid);if(!options.length)return false;
    dialog=element('dialog','cqc-wardrobe-dialog');dialog.setAttribute('aria-labelledby','cqc-native-wardrobe-title');const title=element('h2',null,'Vestiaire');title.id='cqc-native-wardrobe-title';const name=element('p','cqc-wardrobe-credit',operatorName(fighter,config)),content=element('div','cqc-wardrobe-content'),list=element('div','cqc-wardrobe-list');list.setAttribute('role','listbox');list.setAttribute('aria-label','Tenues');const panel=element('div'),canvas=element('canvas','cqc-wardrobe-preview');canvas.width=384;canvas.height=480;canvas.setAttribute('aria-label','Aperçu de la tenue');const credit=element('p','cqc-wardrobe-credit'),status=element('p','cqc-wardrobe-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(canvas,credit,status);content.append(list,panel);const actions=element('div','cqc-wardrobe-actions'),cancel=element('button','cqc-wardrobe-action','Annuler'),equip=element('button','cqc-wardrobe-action','Équiper');cancel.type=equip.type='button';cancel.addEventListener('click',close);actions.append(cancel,equip);dialog.append(title,name,content,actions);root.document.body.append(dialog);
    const optionButtons=[];function choose(option){selected=option;for(const button of optionButtons)button.setAttribute('aria-selected',String(button.dataset.costume===option.id));credit.textContent=familyLabel(option);equip.disabled=false;paintPreview(option,canvas,status,fighter,slot);}
-   for(const option of options){const button=element('button','cqc-wardrobe-option',option.label);button.type='button';button.dataset.costume=option.id;button.setAttribute('role','option');button.setAttribute('aria-selected','false');button.addEventListener('click',()=>choose(option));optionButtons.push(button);list.append(button);}
+   for(const option of options){const button=element('button','cqc-wardrobe-option',root.CQC_COSTUMES_PASS17?.displayLabel?.(option)??option.label);button.type='button';button.dataset.costume=option.id;button.setAttribute('role','option');button.setAttribute('aria-selected','false');button.addEventListener('click',()=>choose(option));optionButtons.push(button);list.append(button);}
    list.addEventListener('keydown',event=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();const current=optionButtons.indexOf(root.document.activeElement),next=event.key==='Home'?0:event.key==='End'?optionButtons.length-1:(current+(event.key==='ArrowDown'?1:-1)+optionButtons.length)%optionButtons.length;optionButtons[next].focus();optionButtons[next].click();});
    equip.addEventListener('click',async()=>{if(!selected)return;const option=selected;controller?.abort();controller=new AbortController();const own=controller;equip.disabled=true;for(const button of optionButtons)button.disabled=true;status.textContent='Liaison du vestiaire…';const result=await source.select(slot,option.uid,option.id,{signal:own.signal,retry:true,getFighter:callbacks.getFighter});if(controller!==own||!dialog)return;if(result.committed){try{callbacks.onEquipped?.(result);}finally{close();}}else{equip.disabled=false;for(const button of optionButtons)button.disabled=false;status.textContent=result.reason==='cancelled'?'Liaison annulée.':'Tenue indisponible. Réessayer.';callbacks.onError?.(result);}});
    dialog.addEventListener('cancel',event=>{event.preventDefault();close();});dialog.addEventListener('close',()=>{if(dialog&&!dialog.open)close();});dialog.showModal();choose(options.find(option=>option.id===fighter.costume)||options[0]);optionButtons[0].focus();return true;

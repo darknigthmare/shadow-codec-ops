@@ -1,0 +1,80 @@
+// Exercise the real portraits, renderer and gesture library. The clock skips
+// between cues here. rapide.mjs checks the visible frames during interruptions.
+import assert from 'node:assert/strict';
+import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
+
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+'/';
+let browser;
+try{
+  browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
+    args:['--disable-gpu','--disk-cache-size=1000000']});
+  const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(120000);
+  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+  const ids=await page.evaluate(()=>{
+    const game=__CQC055Versus,sprites=CQC_COMBAT_SPRITES,machines=CQC_PASS18_MACHINES;
+    window.paintPair=async i=>{
+      const pair=game.fighters.slice(i,i+2).map((fighter,side)=>{
+        const f=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(fighter,side,'original');
+        const face=side?-1:1,canvas=document.getElementById('p'+(side+1)+'Portrait');
+        return {f,face,canvas};
+      });
+      await Promise.all(pair.map(({f,face})=>machines.hasComposite(f)?machines.whenReadyComposite(f,{face}):
+        sprites.whenReady(f.uid,{face,costume:'original',action:'idle'})));
+      return pair.map(({f,canvas})=>{
+        game.drawPortrait(canvas,f);
+        if(canvas.dataset.artState!=='ready')throw Error('Repos indisponible '+f.uid);
+        const info=kind=>{
+          const el=canvas.parentElement.querySelector('.'+kind);
+          return el?[el.dataset.uid,el.dataset.style,Number(el.dataset.duration)]:null;
+        };
+        return [info('cqc-depart'),info('cqc-entree')];
+      });
+    };
+    return game.fighters.map(f=>f.uid);
+  });
+  assert.equal(new Set(ids).size,382);
+  const draw=i=>page.evaluate(i=>window.paintPair(i),i);
+  await draw(ids.length-2);
+  await page.clock.install({time:new Date('2026-12-15T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-15T12:00:02Z'));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const arrival=new Map(),exit=new Map();
+  for(let i=0;i<ids.length;i+=2){
+    const layers=await draw(i);
+    for(const [side,[old,next]] of layers.entries()){
+      assert.equal(old?.[0],ids[(ids.length+i-2+side)%ids.length]);
+      assert.equal(next?.[0],ids[i+side]);
+      assert.ok(old[2]>=650&&old[2]<=850,JSON.stringify(old));
+      assert.ok(next[2]>=1450&&next[2]<=1950,JSON.stringify(next));
+      exit.set(old[0],old[1]);arrival.set(next[0],next[1]);
+    }
+    await page.clock.fastForward(960);
+    await page.clock.fastForward(2100);
+    assert.equal(await page.locator('.cqc-transition,.cqc-selection-cue').count(),0,ids[i]);
+    if(i%80===0)console.log(i+2,'/',ids.length);
+  }
+  assert.equal(arrival.size,382);assert.equal(exit.size,382);
+  for(const [style,uids] of Object.entries({
+    cover:['core__wolf','roster51__wolf_tts','completion44__navy_seal_44','completion44__praying_mantis_pmc_44'],
+    bound:['core__blade_wolf','core__crying_wolf','archive__ddog'],
+    weight:['completion44__werewolf_pmc_44','core__skull_armor','core__raven'],
+    pause:['archive__skull_face','completion44__raven_sword_pmc_44','archive__scott_dolph'],
+    hover:['core__mantis','core__screaming_mantis','archive__tretij'],
+    flight:['core__raging_raven','pass19__slider_mgr'],trot:['archive__dhorse'],
+    skid:['completion__dwarf_gekko_mgs4'],step:['pass19__dwarf_gekko_humanoid_mgr'],
+    dash:['core__raiden_mgs4','core__fox'],signal:['roster51__sorrow_delta','core__skull_mist']
+  })){
+    for(const uid of uids)for(const tracks of [arrival,exit])assert.equal(tracks.get(uid),style,uid);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Entrées',arrival.size,'Retraits',exit.size,'Trajectoires',new Set(arrival.values()).size);
+}finally{
+  await browser?.close();
+  server.close();
+}

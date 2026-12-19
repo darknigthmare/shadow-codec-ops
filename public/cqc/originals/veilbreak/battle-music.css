@@ -1,0 +1,20 @@
+/* Keep the keyboard label fixed and distinguish the enabled state without
+   relying on colour. The native button also exposes aria-pressed. */
+#musicButton[aria-pressed="true"] { box-shadow: inset 0 -3px currentColor; }
+@media (orientation: landscape) and (max-width: 850px),
+       (orientation: landscape) and (pointer: coarse) and (max-height: 800px) {
+  .utility-actions #exitButton { grid-column: 1 / -1; }
+  .utility-actions button { min-height: clamp(26px, 8svh, 42px); }
+  @media (max-height: 350px) {
+    /* With relay/assist on the pad, the second toolbar row is hidden. */
+    .utility-actions button { min-height: clamp(26px, 10.6svh, 37px); }
+  }
+  @media (max-height: 414px) {
+    .combat-toolbar > p { display: none; }
+  }
+}
+@media (orientation: portrait) and (max-width: 420px) {
+  .utility-actions button { padding-inline: 1px; }
+  .utility-actions #soundButton, .utility-actions #exitButton { flex-grow: .8; }
+  .utility-actions #helpButton, .utility-actions #hitboxButton { flex-grow: 1.28; }
+}
