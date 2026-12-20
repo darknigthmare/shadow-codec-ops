@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
+export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirror=false,leftFacing=[]}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -18,7 +18,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
     await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const rooms=circuit?await circuit(page,base):null;
-    const report=await page.evaluate(async({catalog,rhythm,rooms,columns})=>{
+    const report=await page.evaluate(async({catalog,rhythm,rooms,columns,mirror,leftFacing})=>{
       const game=window.__CQC055Versus,engine=game.engine,rows=window[catalog];
       const actions={a:'attack',g:'guard',c:'crouch',w:'walk'};
       const screen=document.getElementById('game').getContext('2d'),draw=screen.drawImage.bind(screen);
@@ -34,7 +34,10 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
       const offset=columns*Math.floor(rows.length/(2*columns));
       for(let i=0;i<rows.length;i++){
         const pair=[rows[i],rows[(i+offset)%rows.length]];
-        if(pair[0].uid===pair[1].uid)throw Error('Pair '+i);
+        if(mirror){
+          if(pair[0].uid!==pair[1].uid||pair[0].id===pair[1].id||pair[0].sheet.file===pair[1].sheet.file)
+            throw Error('Duel miroir '+i);
+        }else if(pair[0].uid===pair[1].uid)throw Error('Pair '+i);
         if(catalog==='CQC_RESSAC_ACTIONS'&&pair[0].id!==pair[1].id)throw Error('Family '+i);
         for(const [side,{uid,id}] of pair.entries()){
           if(!CQC_COSTUMES_PASS17.select(side,uid,id))throw Error('Selection '+uid+' '+id);
@@ -69,7 +72,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
             const ours=marks.filter(m=>m.file!==pair[1-side].sheet.file);
             if(ours.length!==Number(t<done)||t<done&&(
               ours[0].file!==sheet.file||ours[0].rect!==[cell.x,cell.y,cell.w,cell.h].join()||
-              ours[0].face!==(side?-1:1))){
+              ours[0].face!==(side?-1:1)*(leftFacing.includes(id)?-1:1))){
               throw Error(key+' tick '+t+' '+JSON.stringify({marks,phase,tick:p.attack?.t}));
             }
             stats.checks++;
@@ -102,6 +105,8 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
           const options=wardrobe.availableFor(uid);
           const label=id=>CQC_COSTUMES_PASS17.displayLabel(options.find(o=>o.id===id));
           if(label(armor.id)!==metalLabel||label(id)!==suitLabel)throw Error('Libellé de tenue '+uid);
+          const opposite=()=>CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(fighter,1-side).costume||'original';
+          const retained=mirror&&opposite();
           const cycle=tripod?['original',id,'trenchcoat','original']:['original',id,'original'];
           for(const costume of cycle){
             if(costume==='original'||costume==='trenchcoat'){
@@ -111,6 +116,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
               if(!pick.committed)throw Error(uid+' '+costume+' '+pick.reason);
             }
             const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(fighter,side);
+            if(mirror&&opposite()!==retained)throw Error('Tenue adverse modifiée '+side+' '+costume);
             if((actor.costume||'original')!==costume)throw Error('Retour '+uid+' '+costume);
             const machines=CQC_PASS18_MACHINES;
             if(tripod&&costume==='original'){
@@ -133,7 +139,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
         }
       }
       return stats;
-    },{catalog,rhythm,rooms,columns});
+    },{catalog,rhythm,rooms,columns,mirror,leftFacing});
     assert.deepEqual(errors,[]);
     assert.deepEqual(report,expected);
     console.log({browser:browser.version(),...report});

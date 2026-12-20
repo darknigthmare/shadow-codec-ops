@@ -25,9 +25,9 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const techniques=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)techniques.unshift('light','heavy');
-      if(['PRISME','ESSOR','ENVOL'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
+      if(['PRISME','ESSOR','ENVOL','BASTION'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-      const actors=[],scenes=[],durations=kinds.map(k=>ritual.durations[k]);
+      const actors=[],scenes=[],sceneByStage=new Map(),durations=kinds.map(k=>ritual.durations[k]);
       const poses=['idle','walk','guard','crouch','attack','hit','ko'];
       // Fit all outfits of one fighter together. Sampling the actual renderer
       // includes weapons, asymmetric rests and masked padding, at world scale.
@@ -58,28 +58,40 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
         // Keep a small margin around the 640 × 384 export, anchored at (320,345).
         return Math.floor(100*Math.min(1.45,311/reach,335/rise))/100;
       }
-      for(const [name,episode,place,stage,,costumes] of groups){
-        const uid=rows[cursor].uid;
+      for(const [name,episode,place,stage,,costumes,family] of groups){
+        const selected=costumes.map(([,,,n],i)=>rows[n??cursor+i]);
+        const uid=selected[0].uid;
         // Freeze the zoom across all seven poses and every costume. Big Mouth's
         // attack reaches 535 px from its pivot. Frostbite's claws need 345 px.
         const fighter=__CQC055Versus.fighters.find(f=>f.uid===uid);
         if(!fighter)throw Error('Combattant '+uid);
-        const outfits=rows.slice(cursor,cursor+costumes.length).map(row=>({...fighter,costume:row.id}));
-        const zoom=series==='ENVOL'?await fitGroup(outfits):series!=='ESSOR'?1.27:
+        const actorFor=row=>({...fighter,costume:row.id});
+        const outfits=selected.map(actorFor);
+        // A single fighter may span several thematic rows. Fit all of them
+        // together so a costume change never changes the scale on screen.
+        const existing=actors.find(a=>a.uid===uid);
+        const zoom=existing?existing.zoom:
+          family?await fitGroup(rows.filter(row=>row.uid===uid).map(actorFor)):
+          series==='ENVOL'?await fitGroup(outfits):series!=='ESSOR'?1.27:
           uid==='pass19__big_mouth_survive' ? .58 : uid==='pass19__frostbite_survive' ? .89 : 1.2;
-        canvas.width=1280;canvas.height=384;
-        await stages.preload(stage);
-        ctx.save();
-        ctx.translate(0,345-stages.coordinates.ground);
-        if(!stages.drawBackground(ctx,stage,{camera:0,time:3,zoom:1,motion:true,preview:false}))throw Error(stage);
-        ctx.restore();
-        const scene=canvas.toDataURL('image/webp',.81),looks=[];
+        if(!sceneByStage.has(stage)){
+          canvas.width=1280;canvas.height=384;
+          await stages.preload(stage);
+          ctx.save();
+          ctx.translate(0,345-stages.coordinates.ground);
+          if(!stages.drawBackground(ctx,stage,{camera:0,time:3,zoom:1,motion:true,preview:false}))throw Error(stage);
+          ctx.restore();
+          sceneByStage.set(stage,scenes.length);
+          scenes.push(canvas.toDataURL('image/webp',.81));
+        }
+        const scene=sceneByStage.get(stage),looks=[];
         canvas.width=640;
         for(const [index,[label]] of costumes.entries()){
-          const row=rows[cursor++];
+          const row=selected[index];
+          cursor++;
           if(row.uid!==uid)throw Error('Profil '+uid+' dans '+name);
           const actor=outfits[index];
-          if(series!=='ENVOL')sprites.retainFighters([actor]);
+          if(series!=='ENVOL'&&!family)sprites.retainFighters([actor]);
           if(!await sprites.whenReady(actor.uid,actor))throw Error(row.id);
           const entry=sprites.getPlayableEntry(actor.uid,actor);
           const pictures={};
@@ -131,10 +143,8 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
             tracks.push(parts);
             return def.name;
           });
-          looks.push({label,pictures,tracks,commands,place,scene:scenes.length});
+          looks.push({label,family,pictures,tracks,commands,place,scene});
         }
-        scenes.push(scene);
-        const existing=actors.find(a=>a.uid===uid);
         if(existing)existing.looks.push(...looks);
         else actors.push({uid,name,episode,looks,zoom});
       }
@@ -153,7 +163,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
     const html=template.replace('{{series}}',series==='ECLAT'?'ÉCLAT':series).replace('/* CQC_WORKSHOP */null',()=>value);
     if(!html.includes(value))throw Error('Modèle incomplet');
     await writeFile(target,html);
-    console.log(data.actors.length,'profils',Buffer.byteLength(html),'octets');
+    console.log(data.actors.length,data.actors.length===1?'profil':'profils',Buffer.byteLength(html),'octets');
   }finally{
     await browser?.close();
     server.close();

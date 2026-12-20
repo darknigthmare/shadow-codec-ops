@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -185,7 +185,8 @@ try{
           archive__laughing_beauty:['walk','889','129,10,253,496'],
           archive__man_on_fire:['walk','902','86,16,361,461'],
           roster50__otacon_mgs1:['utility','910','635,9,266,486'],
-          archive__raging_beauty:['crouch','917','1163,170,226,335']
+          archive__raging_beauty:['crouch','917','1163,170,226,335'],
+          archive__captain:['walk','965','69,54,371,445']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

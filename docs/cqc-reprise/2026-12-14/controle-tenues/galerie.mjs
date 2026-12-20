@@ -18,15 +18,16 @@ export async function buildGallery(out,collections,expected,initial=0){
     const count=groups.reduce((sum,g)=>sum+g[5].length,0);
     const rows=ctx.window[catalog].slice(first,first+count);
     let index=0;
-    for(const [name,episode,,,,looks] of groups)for(const [costume] of looks){
-      const actor=groups.filter(g=>g[0]===name).length>1?name+' · '+episode:name;
-      const {uid,id,sheet}=rows[index++];
+    for(const [name,episode,,,,looks,family] of groups)for(const [costume,,,number] of looks){
+      const actor=family?name+' · '+family:groups.filter(g=>g[0]===name).length>1?name+' · '+episode:name;
+      const {uid,id,sheet}=rows[number??index];
+      index++;
       const filename=basename(sheet.file);
       assert.equal(sheet.file,'assets/wardrobe-archive/'+filename);
       const bytes=await readFile(new URL(sheet.file,runtime));
       assert.equal(createHash('sha256').update(bytes).digest('hex'),sheet.sha256);
       assert.equal(Object.keys(sheet.cells).length,6);
-      pages.push({series,actor,costume,uid,id,...sheet,file:'planches/'+filename,bytes});
+      pages.push({series,actor,costume,family,uid,id,...sheet,file:'planches/'+filename,bytes});
     }
     assert.equal(index,rows.length);
   }

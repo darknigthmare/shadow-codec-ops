@@ -137,7 +137,8 @@ function meter(now,total,gain){
 }
 $('baseline').textContent=data.reference;
 $('release').textContent=data.lot.nom;
-$('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' incarnations';
+$('batch').textContent=num(data.lot.tenues)+' tenues de '+(data.lot.profils===1?
+ data.ajouts[0][0]+' · '+data.ajouts[0][1]:num(data.lot.profils)+' incarnations');
 const {parOrigine,horsP50,demandesP50,repos}=data.lot;
 const sourcesMixtes=!!(parOrigine.OC && parOrigine.OF || horsP50 && demandesP50);
 const outside=data.ajouts.filter(row=>row[5]==='Hors P50');
@@ -147,6 +148,9 @@ for(const row of data.retouchesPrisme){
 }
 if(!horsP50 && parOrigine.OC===demandesP50){
  $('scope').textContent='Ces '+num(demandesP50)+' créations figurent au catalogue P50.';
+}else if(outside.length===2 && outside.every(row=>row[9].startsWith('official--tgs2017-'))){
+ $('scope').textContent='Le catalogue P50 couvre '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
+   num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées. Les deux tenues de la démo TGS 2017 sont hors catalogue.';
 }else if(outside.length===2 && outside.every(row=>row[11]==='Dité')){
  $('scope').textContent='Le catalogue P50 couvre '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
    num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées. Les deux autres versions Dité, « '+
@@ -158,7 +162,9 @@ if(!horsP50 && parOrigine.OC===demandesP50){
 }else{
  $('scope').textContent=num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.';
 }
-$('scope').textContent+=repos.tenuesDeuxVues?
+$('scope').textContent+=repos.sourceGauche?
+ ' Les planches 945 et 946 sont dessinées vers la gauche. Les '+num(repos.sourceDroite)+' autres le sont vers la droite.' :
+ repos.tenuesDeuxVues?
  ' '+num(repos.tenuesDeuxVues)+' tenues conservent deux vues de repos distinctes. Les '+
  num(repos.tenuesAvecReflet)+' autres reprennent le repos en miroir.':
  ' Toutes les tenues du lot reprennent le repos en miroir à gauche.';
@@ -232,7 +238,8 @@ function gestureDetails(row,groupCount){
 function newGestures(row){
  const cell=el('div');
  const gestures=gestureDetails(row,row[7]);
- gestures.append(el('small',row[13]+'. Les six poses de combat sont réfléchies à gauche.'));
+ const reflected=row[14]==='Gauche + reflet'?'droite':'gauche';
+ gestures.append(el('small',row[13]+'. Les six poses de combat sont réfléchies à '+reflected+'.'));
  cell.append(gestures);
  row[10].forEach((commands,i)=>{
    const panel=el('details');
@@ -321,6 +328,7 @@ function switchTo(index,profile=null){
  $('group').setAttribute('aria-label',tab===3?'Personnage du lot':'Groupe');
  if(tab===3){
    selectOptions('group',['Tous les personnages',...new Set(data.ajouts.map(r=>r[0]))]);
+   $('group').hidden=data.lot.profils===1;
    selectOptions('family',['Toutes les familles',...Object.keys(data.lot.parFamille).sort((a,b)=>a.localeCompare(b,'fr'))]);
  }
  if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);

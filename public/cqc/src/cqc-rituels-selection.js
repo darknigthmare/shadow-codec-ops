@@ -95,6 +95,7 @@
   route('bound','core__blade_wolf','pass19__fenrir_mgr','archive__ddog');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('bivouac','archive__captain');
   route('zanzi','core__ninja_mg2');
   route('track','core__crying_wolf');
   route('echo','archive__elisa');
@@ -179,7 +180,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
-      zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
+      bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
       ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
       plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
       scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
@@ -208,6 +209,17 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'bivouac':
+        // Two strides into the dust, a low pause and one last push.
+        // On departure, the Captain ducks before breaking from cover.
+        if(out){
+          x=-.13*smooth(p/.28)-.81*smooth((p-.36)/.56);
+          y=-.012*pulse(.13,.58);
+        }else{
+          x=-.60*(1-smooth(t/.28))-.22*(1-smooth((t-.36)/.17))-.09*(1-smooth((t-.63)/.18));
+          y=-.02*pulse(.01,.27)-.013*pulse(.36,.53)-.007*pulse(.63,.81);
+        }
+        break;
       case 'zanzi':
         // Schneider changes level before planting his feet after the dodge.
         x=-.76*(1-smooth(t/.23))-.16*(1-smooth((t-.39)/.22))+.057*pulse(.18,.4);

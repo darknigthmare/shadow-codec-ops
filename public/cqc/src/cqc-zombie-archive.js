@@ -84,12 +84,13 @@
     if (row.uid==='archive__paz' && row.id==='oc-survive-archive' && frame.clipPolygon && frame.previewStatureBounds)
       frame.pivot[1]=frame.previewStatureBounds.bottom/h;
     // The support point for each masked walker is the bottom of its
-    // visible feet, even when the atlas stores another 31–43 rows below.
+    // visible feet, even when the atlas stores another 17–43 rows below.
     if (row.id==='oc-metalgear-archive' && frame.clipPolygon && h===512) {
       const bottom=frame.previewStatureBounds?.bottom;
       if ((row.uid==='completion44__diamond_dogs_scout_44' && file==='assets/wardrobe-archive/oc-030.png' && x===520 && y===1036 && bottom===478) ||
           (row.uid==='archive__gustava_heffner' && file==='assets/wardrobe-archive/oc-027.png' && x===4 && y===520 && bottom===481) ||
-          (row.uid==='archive__man_on_fire' && file==='assets/wardrobe-archive/oc-028.png' && x===1036 && y===4 && bottom===469))
+          (row.uid==='archive__man_on_fire' && file==='assets/wardrobe-archive/oc-028.png' && x===1036 && y===4 && bottom===469) ||
+          (row.uid==='archive__captain' && file==='assets/wardrobe-archive/oc-025.png' && x===338 && y===524 && bottom===495))
         frame.pivot[1]=bottom/h;
     }
     // On this Dité cell the last 25 rows belong to the translucent backdrop.
@@ -747,6 +748,17 @@
     ['archive__screaming_beauty',918,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
     ['npc53__tatyana_mgs3',925,['oc-cyborg-atelier','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
     ['core__raven',932,['cyborg','metalgear','survive','zombie','oc-survive-collection','retro','furry'],['cyborg','metalgear','survive','zombie','retro','furry']],
+    ['archive__captain',939,[
+      'official--boxman-diamond-dogs','oc-cyborg-archive','official--raiden-mgs4',
+      'official--crocodile-cap','official--cyborg-ninja-helmet','official--divine-equine',
+      'official--tgs2017-female','official--tgs2017-male','official--black-facepaint',
+      'official--oyama-facepaint','official--splitter-facepaint','official--woodland-facepaint',
+      'official--zombie-facepaint','official--green-facepaint','oc-furry-archive',
+      'oc-metalgear-archive','official--ocelot-unit-beret','official--ocelot-beret-balaclava',
+      'official--pilot-goggles','official--pyramid-head','official--ricky',
+      'official--ski-goggles','official--snorkel','official--stogie-bear',
+      'oc-tuxedo-archive','official--visitor','zombie-archive'
+    ]],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -850,6 +862,10 @@
     return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    // Captain braces to place the barricade and crouches for field care.
+    archive__captain:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['crouch','guard'],['walk','guard']],
+      ['walk','guard'],['attack','guard'],['crouch','attack'],['guard','walk'],['guard','crouch']),
     // Granin presents the model from a low stance. Doktor steps in to examine the chassis.
     roster50__granin_mgs3:fullBeats(
       [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']],
@@ -1195,9 +1211,13 @@
     sprite.review.limits.push('Six gestes de duel supplémentaires, réfléchis à gauche.');
   }
   function supplement(entry,id) {
-    if (!entry || entry.facing!==1) return entry;
+    if (!entry) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
     const outfit=outfits.get(entry.uid+':'+id);
+    // Both TGS sheets follow the archived pose to the left. Reflect the
+    // whole sequence for player one, keeping the native rest and its pivot.
+    const leftNative=outfit?.index===945 || outfit?.index===946;
+    if (entry.facing!==(leftNative ? -1 : 1)) return entry;
     const target=outfit || additions.get(entry.uid);
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
       outfit.index<44 ? root.CQC_CIMES_ACTIONS :
@@ -1218,7 +1238,8 @@
       outfit.index<670 ? root.CQC_BALISE_ACTIONS :
       outfit.index<718 ? root.CQC_VIGIE_ACTIONS :
       outfit.index<784 ? root.CQC_PHARE_ACTIONS :
-      outfit.index<834 ? root.CQC_ESSOR_ACTIONS : root.CQC_ENVOL_ACTIONS;
+      outfit.index<834 ? root.CQC_ESSOR_ACTIONS :
+      outfit.index<939 ? root.CQC_ENVOL_ACTIONS : root.CQC_BASTION_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1227,7 +1248,7 @@
     if (rows.length!==1) return entry;
     const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet,oppositeSheet}=rows[0];
     const paired=outfit ? outfit.paired : target.index<=27;
-    if (sheet?.file!==file ||
+    if ((rows[0].sourceFacing ?? 1)!==entry.facing || sheet?.file!==file ||
         sheet.width!==1536 || sheet.height!==1024 ||
         !idleMatches(entry.actions?.idle,source,sourceSHA256,sourceRect,outfit) ||
         (paired ? entry.mirror===true ||
@@ -1419,6 +1440,10 @@
     // MGS4 next-gen drawing holds its guard through the same cue.
     if(entry.uid==='archive__screaming_beauty' && outfit?.index>=918 && outfit.index<=924)
       copy.actionMap.utility='crouch';
+    if (entry.uid==='archive__captain' && outfit?.index>=939 && outfit.index<=965) {
+      copy.actionMap.specialBack='crouch';
+      copy.actionMap.utility='crouch';
+    }
     // Null braces low after guarding. His selection score combines G and u.
     if(entry.uid==='core__null_mpo' && outfit?.index>=306 && outfit.index<=310)
       copy.actionMap.utility='crouch';
@@ -1430,7 +1455,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=938) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=965) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.
@@ -1455,6 +1480,7 @@
       'Repos historique et son reflet conservés. Six poses distinctes par direction, sans reflet des actions.',
       'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
       [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
+        leftNative?'Un repos et six poses à gauche avec reflet à droite.':
         'Un repos et six poses à droite avec reflet à gauche.'];
     attachTechniques(copy,id,outfit?.index,sheet.sha256);
     extras.set(entry,copy);

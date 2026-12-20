@@ -669,7 +669,12 @@
       'survive-naked-snake-fatigues': 1.18618,
       'survive-naked-snake-sneaking-suit': 1.14779,
       'survive-the-boss-sneaking-suit-closed': 1.15803,
-      'survive-haven-trooper': 1.05926
+      'survive-haven-trooper': 1.05926,
+      'oc-cyborg-archive': 1.25175,
+      'oc-furry-archive': 1.01083,
+      'oc-metalgear-archive': 1.52695,
+      'oc-tuxedo-archive': 1.13423,
+      'zombie-archive': 1.27778
     },
     archive__golab: {
       'retro-msx': 0.94937

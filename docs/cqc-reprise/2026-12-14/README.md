@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Bastion · Les 27 dernières tenues de Captain](bastion/README.md) · [Bilan des animations](bastion/Progression.html)
+
 [Envol · Quinze profils et 105 tenues](envol/README.md) · [Bilan des animations](envol/Progression.html)
 
 [Essor · Neuf profils et 50 tenues de Dité et des Diamond Dogs](essor/README.md) · [Bilan des animations](essor/Progression.html)

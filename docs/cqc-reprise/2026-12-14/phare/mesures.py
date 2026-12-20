@@ -15,6 +15,7 @@ REGISTRY = HERE.parent / 'registre'
 batches = {
     '--phare': ('Phare', '67e7df92', 66),
     '--essor': ('Essor', '6913eaea', 50),
+    '--bastion': ('Bastion', '0493bc77', 27),
     '--envol': ('Envol', 'e89aadf2', 105),
 }
 SERIES, REFERENCE, COUNT = batches[sys.argv[3] if len(sys.argv) > 3 else '--phare']

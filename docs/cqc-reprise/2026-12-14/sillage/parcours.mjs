@@ -61,6 +61,7 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    bivouac:['archive__captain'],
     zanzi:['core__ninja_mg2'],track:['core__crying_wolf'],
     echo:['archive__elisa'],duet:['npc53__elsie_frances_acid'],
     glide:['archive__gustava_heffner'],lieutenant:['roster51__pliskin_mgs2'],

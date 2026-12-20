@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -24,13 +24,13 @@ const play=(catalogs=groups)=>{
 };
 function rest(r){
   const poses=(file,sha256,rect)=>({idle:{fps:1,loop:true,frames:[{file,sha256,rect}]}});
-  return {uid:r.uid,coverage:'static-pose',facing:1,mirror:!r.oppositeSource,
+  return {uid:r.uid,coverage:'static-pose',facing:r.sourceFacing??1,mirror:!r.oppositeSource,
     review:{status:r.oppositeSource?'approved':'archive'},
     actions:poses(r.source,r.sourceSHA256,r.sourceRect),
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor and Envol has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol and Bastion has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -39,6 +39,10 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(bastion.length,27);
+  assert.equal(bastion.filter(r=>r.id.startsWith('official--')).length,22);
+  assert.deepEqual(bastion.filter(r=>r.sourceFacing===-1).map(r=>r.id),
+    ['official--tgs2017-female','official--tgs2017-male']);
   assert.equal(envol.length,105);
   assert.equal(envol.filter(r=>r.oppositeSource).length,20);
   assert.equal(essor.length,50);
@@ -102,7 +106,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -141,6 +145,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         pass19__mortar_survive:'acawac',pass19__tracker_survive:'acawac',
         pass19__wanderer_survive:'acawag',completion44__wanderer_bomber_44:'acacag',
         completion44__diamond_dogs_scout_44:'awgwac',
+        archive__captain:'acwcac',
         core__ninja_mg2:'aawwag',core__crying_wolf:'aagwac',
         archive__elisa:'acwgag',npc53__elsie_frances_acid:'agwwac',
         archive__gustava_heffner:'acawag',roster51__pliskin_mgs2:'acawac',
@@ -188,8 +193,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,915);
-  assert.equal(rests.size,1075);
+  assert.equal(digests.size,942);
+  assert.equal(rests.size,1102);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -241,7 +246,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor and Envol separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol and Bastion separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -318,4 +323,26 @@ test('A damaged gesture axis cannot shift an Essor portrait or change its battle
     assert.equal(play(sets)(base,scout.id),base);
   }
   assert.deepEqual(base,before);
+});
+
+test('Captain keeps both native TGS rests when the entry or the action sheet has the wrong orientation',()=>{
+  const supplement=play();
+  for(const row of bastion){
+    const base=rest(row);
+    const direction=row.id.startsWith('official--tgs2017-')?-1:1;
+    assert.equal(base.facing,direction);
+    const actor=supplement(base,row.id);
+    assert.equal(actor.facing,direction);
+    assert.equal(actor.mirror,true);
+    const crossed={...base,facing:-direction};
+    assert.equal(supplement(crossed,row.id),crossed);
+  }
+  const sets=structuredClone(groups);
+  const links=sets[groups.indexOf(bastion)];
+  for(const row of links)row.sourceFacing=-(row.sourceFacing??1);
+  const stale=play(sets);
+  for(const row of bastion){
+    const base=rest(row);
+    assert.equal(stale(base,row.id),base);
+  }
 });
