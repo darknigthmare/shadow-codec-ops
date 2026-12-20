@@ -687,6 +687,10 @@
     ['archive__scott_dolph',628,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['roster50__ames_mgs2',634,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['roster50__johnson_mgs2',640,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__shotmaker',646,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__machinegun_kid',652,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__firetrooper',658,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__dirtyduck',664,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -870,6 +874,19 @@
     roster50__johnson_mgs2:fullBeats(
       [['walk','guard'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
       ['crouch','guard'],['crouch','walk'],['attack','crouch'],['crouch','guard'],['walk','guard']),
+    // Outer Heaven. Keep the two gunners' stocks distinct from the thermal charge and evasive jump.
+    core__shotmaker:fullBeats(
+      [['guard','walk'],['crouch','guard'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','guard'],['crouch','walk']),
+    core__machinegun_kid:fullBeats(
+      [['walk','guard'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['guard','walk'],['attack','walk'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
+    core__firetrooper:fullBeats(
+      [['guard','walk'],['walk','guard'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['crouch','guard'],['walk','guard'],['crouch','attack'],['walk','crouch'],['guard','crouch']),
+    core__dirtyduck:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['guard','crouch'],['attack','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -1007,7 +1024,8 @@
       outfit.index<482 ? root.CQC_ONDE_ACTIONS :
       outfit.index<502 ? root.CQC_FLUX_ACTIONS :
       outfit.index<622 ? root.CQC_PRISME_ACTIONS :
-      outfit.index<634 ? root.CQC_SILLAGE_ACTIONS : root.CQC_RESSAC_ACTIONS;
+      outfit.index<634 ? root.CQC_SILLAGE_ACTIONS :
+      outfit.index<646 ? root.CQC_RESSAC_ACTIONS : root.CQC_BALISE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1066,6 +1084,9 @@
       completion44__navy_seal_44:{specialDown:'guard'},
       archive__scott_dolph:{specialForward:'attack'},
       roster50__ames_mgs2:{specialForward:'attack'},
+      core__shotmaker:{specialForward:'attack'},
+      core__machinegun_kid:{specialForward:'attack'},
+      core__firetrooper:{specialBack:'guard'},
       roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
@@ -1176,7 +1197,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=645) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=669) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

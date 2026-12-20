@@ -18,7 +18,8 @@
  // A remake, mobile edition or earlier/later incarnation never inherits its parent title's scenes.
  const TITLE_PREFERENCES=Object.freeze({mg_nes:'nes_jungle',snakes_revenge:'revenge-jungle-base',twin:'tts_rex_hangar',mgo3:'mgo3_jade',mobile:'p27_mobile_warehouse',mpo_plus:'p27_mpo_plus_industrial'});
  const COMBAT_SCENES=Object.freeze({
-  mg_msx:{core__shotmaker:'mg1-outer-heaven-poste-de-tir',core__firetrooper:'mg1-outer-heaven-galerie-thermique',
+  mg_msx:{core__shotmaker:'mg1-outer-heaven-detention',core__machinegun_kid:'mg1-outer-heaven-poste-de-tir',
+   core__firetrooper:'mg1-outer-heaven-galerie-thermique',
    core__dirtyduck:'mg1-outer-heaven-bloc-des-captifs',core__bloody_brad:'mg1-outer-heaven-salle-brad'},
   mg2:{core__ninja_mg2:'mg2-zanzibar-bureau-ninja',core__runner_mg2:'mg2-zanzibar-salle-de-poursuite',
    core__redblaster_mg2:'mg2-zanzibar-salle-des-filets',core__fox_mg2:'mg2-champ-de-mines-duel-gray-fox',

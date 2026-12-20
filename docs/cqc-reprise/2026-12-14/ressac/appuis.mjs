@@ -9,7 +9,9 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
-  const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const hd=process.argv.includes('--hd');
+  const viewport=hd?{width:1280,height:720}:{width:1440,height:900};
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -18,7 +20,7 @@ try{
   await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
   await page.evaluate(async()=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
-    const lots=[CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS].map(rows=>
+    const lots=[CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)].map(rows=>
       rows.slice(0,6).flatMap((a,i)=>[a,rows[i+6]]));
     const bed={uid:'core__raiden_mgs4',id:'official--epilogue-human-shell'};
     const ready=async({uid,id})=>{
@@ -103,9 +105,16 @@ try{
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
-  // At this size four Sillage poses exceed the frame even when centred.
-  // Ressac has two distinct non-idle poses per side and outfit.
-  for(const [lot,name,count,max] of [[0,'Sillage',56,14],[1,'Ressac',48,16]]){
+  // At 1440 × 900 four Sillage poses exceed the frame even when centred.
+  // Dirty Duck's machine needs 370 px in guard and has 358 here.
+  // Keep the original scale and test the same guard at a wider aspect ratio.
+  const expected=hd?[
+    [2,'Balise · Détention et poste de tir',60,13],[3,'Balise · Galerie et captifs',60,12]
+  ]:[
+    [0,'Sillage',56,14],[1,'Ressac',48,16],
+    [2,'Balise · Détention et poste de tir',60,18],[3,'Balise · Galerie et captifs',58,19]
+  ];
+  for(const [lot,name,count,max] of expected){
     for(let i=0;i<=12;i++){
       await page.evaluate(pair=>nextPair(pair),[lot,i]);
       await page.clock.runFor(2500);

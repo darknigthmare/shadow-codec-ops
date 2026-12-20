@@ -95,6 +95,10 @@
   route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('sentry','core__shotmaker');
+  route('burst','core__machinegun_kid');
+  route('thruster','core__firetrooper');
+  route('boomerang','core__dirtyduck');
   route('trot','npc53__boss_horse_mgs3','archive__dhorse');
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
@@ -131,7 +135,8 @@
     else if(first==='c'||['oeil','trace','cible','neige'].includes(motif))style='cover';
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
-    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,weight:5,stagger:5}[style]||0;
+    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      sentry:4,burst:1,thruster:5,boomerang:2,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
     const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
     return {style,duration,beats};
@@ -155,6 +160,23 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'sentry':
+        // Shotmaker steps across the cell door and plants his weight at guard.
+        x=-.68*(1-smooth(t/.32))-.14*(1-smooth((t-.38)/.18));
+        y=-.018*pulse(0,.32)-.006*pulse(.38,.56);break;
+      case 'burst':
+        // The Kid brakes in two quick steps and absorbs a short burst.
+        x=-.54*(1-smooth(t/.23))-.31*(1-smooth((t-.22)/.24))
+          -.022*pulse(.62,.72)-.016*pulse(.71,.81)-.011*pulse(.8,.9);
+        y=-.021*pulse(0,.23)-.016*pulse(.22,.46);break;
+      case 'thruster':
+        // A short assisted hop, followed by a slower transfer off the backpack.
+        x=-.73*(1-smooth(t/.48))-.09*(1-smooth((t-.59)/.22));
+        y=-.072*pulse(0,.48)-.008*pulse(.59,.81);break;
+      case 'boomerang':
+        // Dirty Duck leans past the mark and pulls back under cover.
+        x=-.72*(1-smooth(t/.37))+.066*pulse(.18,.59)-.045*pulse(.58,.88);
+        y=-.02*pulse(0,.37)-.012*pulse(.47,.67);break;
       case 'hover':
         x=-.18*(1-t0);y=-.3*(1-t0)-.048*pulse(.2,.82)-.009*pulse(.82,1);
         alpha=smooth(t/.48);break;

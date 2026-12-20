@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Balise · Les quatre gardiens d’Outer Heaven et leurs 24 tenues](balise/README.md) · [Bilan des animations](balise/Progression.html)
+
 [Ressac · Appuis, entrées et douze tenues de la Big Shell](ressac/README.md) · [Bilan des animations](ressac/Progression.html)
 
 [Sillage · Sélection mobile, cadrage et douze tenues](sillage/README.md) · [Bilan des animations](sillage/Progression.html)
