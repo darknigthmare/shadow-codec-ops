@@ -8,7 +8,7 @@ import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs'
 const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
-  CQC_SILLAGE_ACTIONS:96
+  CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
@@ -43,7 +43,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const slots=[];
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
-    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS'].includes(catalog))
+    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){

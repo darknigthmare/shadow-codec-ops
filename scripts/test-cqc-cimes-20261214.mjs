@@ -9,25 +9,16 @@ const runtime=read('src/cqc-zombie-archive.js').toString();
 const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
-const cimes=structuredClone(sandbox.window.CQC_CIMES_ACTIONS);
-const ascension=structuredClone(sandbox.window.CQC_ASCENSION_ACTIONS);
-const crete=structuredClone(sandbox.window.CQC_CRETE_ACTIONS);
-const front=structuredClone(sandbox.window.CQC_FRONT_ACTIONS);
-const elan=structuredClone(sandbox.window.CQC_ELAN_ACTIONS);
-const rising=structuredClone(sandbox.CQC_VESTIAIRE_ACTIONS);
-const cap=structuredClone(sandbox.window.CQC_CAP_ACTIONS);
-const rive=structuredClone(sandbox.window.CQC_RIVE_ACTIONS);
-const arc=structuredClone(sandbox.window.CQC_ARC_ACTIONS);
-const delta=structuredClone(sandbox.window.CQC_DELTA_ACTIONS);
-const onde=structuredClone(sandbox.window.CQC_ONDE_ACTIONS);
-const flux=structuredClone(sandbox.window.CQC_FLUX_ACTIONS);
-const prisme=structuredClone(sandbox.window.CQC_PRISME_ACTIONS);
-const sillage=structuredClone(sandbox.window.CQC_SILLAGE_ACTIONS);
-const groups=[cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage];
+const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC'].map(name=>'CQC_'+name+'_ACTIONS');
+const groups=names.map(key=>structuredClone(sandbox[key]));
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac]=groups;
 const rows=groups.flat();
+const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
+const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const play=(first=cimes,second=ascension,third=crete,fourth=front,fifth=rising,sixth=elan,seventh=cap,eighth=rive,ninth=arc,tenth=delta,eleventh=onde,twelfth=flux,thirteenth=prisme,fourteenth=sillage)=>{
-  const ctx={CQC_CIMES_ACTIONS:first,CQC_ASCENSION_ACTIONS:second,CQC_CRETE_ACTIONS:third,CQC_FRONT_ACTIONS:fourth,CQC_VESTIAIRE_ACTIONS:fifth,CQC_ELAN_ACTIONS:sixth,CQC_CAP_ACTIONS:seventh,CQC_RIVE_ACTIONS:eighth,CQC_ARC_ACTIONS:ninth,CQC_DELTA_ACTIONS:tenth,CQC_ONDE_ACTIONS:eleventh,CQC_FLUX_ACTIONS:twelfth,CQC_PRISME_ACTIONS:thirteenth,CQC_SILLAGE_ACTIONS:fourteenth};
+const play=(catalogs=groups)=>{
+  const ctx=Object.fromEntries(names.map((name,i)=>[name,catalogs[i]]));
   runInNewContext(runtime,ctx);
   return ctx.CQC_ZOMBIE_ARCHIVE.supplement;
 };
@@ -39,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme and Sillage has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage and Ressac has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -48,6 +39,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(ressac.length,12);
+  assert.equal(ressac.filter(r=>r.oppositeSource).length,0);
   assert.equal(sillage.length,12);
   assert.equal(sillage.filter(r=>r.oppositeSource).length,0);
   assert.equal(prisme.length,120);
@@ -77,8 +70,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
     assert.equal(sheet.file,'assets/wardrobe-archive/releve-actions-'+String(31+index).padStart(3,'0')+'.png');
     const png=read(sheet.file);
     assert.equal(hash(png),sheet.sha256);
-    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[1536,1024,(rive.includes(r)||arc.includes(r)||delta.includes(r)||onde.includes(r)||flux.includes(r)||prisme.includes(r)||sillage.includes(r))?3:6]);
-    if(rive.includes(r)||arc.includes(r)||delta.includes(r)||onde.includes(r)||flux.includes(r)||prisme.includes(r)||sillage.includes(r)){
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20),png[25]],[1536,1024,(indexed.has(r))?3:6]);
+    if(indexed.has(r)){
       // Indexed PNGs must include a transparent palette and alpha table.
       assert.ok(png.includes(Buffer.from('PLTE'))&&png.includes(Buffer.from('tRNS')));
     }
@@ -105,7 +98,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
     const map=actual.actionMap;
     assert.equal(Object.keys(map).length,10);
     for(const name of Object.values(map))assert.ok(sheet.cells[name]);
-    if(onde.includes(r)||flux.includes(r)||prisme.includes(r)||sillage.includes(r)){
+    if(modern.has(r)){
       // Existing options for these incarnations stay on their own tracks.
       const expected={
         roster50__granin_mgs3:'agwwag',roster50__doktor_mgr:'agwwac',roster50__madnar_mg2:'agwwag',
@@ -116,6 +109,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         roster50__rose_mgs4:'agwwag',completion44__gru_heavy_44:'aacgag',archive__haven_trooper:'acawag',
         completion44__pieuvre_armement_pmc_44:'accwcg',completion44__xof_trooper_44:'acawag',
         completion44__navy_seal_44:'agwwag',archive__scott_dolph:'acawag',
+        roster50__ames_mgs2:'acawag',roster50__johnson_mgs2:'agwwag',
         core__bloody_brad:'agacag',completion__dwarf_gekko_mgs4:'agwwag',
         completion__mk2_mgs4:'agcwag',archive__raiden_rising_proto:'aacgag',
         core__venom:'aaaaag',core__venus:'aagwac',core__amanda_pw:'acawag',archive__crying_beauty:'accwac',
@@ -155,8 +149,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,610);
-  assert.equal(rests.size,737);
+  assert.equal(digests.size,622);
+  assert.equal(rests.size,749);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -190,7 +184,7 @@ test('Incomplete, duplicated and crossed action records retain the static entry'
     for(const group of groups){
       const links=structuredClone(group),base=rest(group[0]);
       mutate(links);
-      const supplement=play(...groups.map(g=>g===group?links:g));
+      const supplement=play(groups.map(g=>g===group?links:g));
       assert.equal(supplement(base,group[0].id),base);
     }
   }
@@ -199,7 +193,7 @@ test('Incomplete, duplicated and crossed action records retain the static entry'
 test('One unavailable collection leaves all other outfits playable',()=>{
   for(const missing of groups){
     const available=groups.filter(g=>g!==missing).flat();
-    const supplement=play(...groups.map(g=>g===missing?null:g));
+    const supplement=play(groups.map(g=>g===missing?null:g));
     for(const row of available)assert.equal(supplement(rest(row),row.id).coverage,'action-frames');
     for(const row of missing){
       const base=rest(row);
@@ -208,18 +202,18 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme and Sillage separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage and Ressac separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
   for(const row of rows){
     const entry=supplement(rest(row),row.id);
-    if(!elan.includes(row)&&!rising.includes(row)&&!cap.includes(row)&&!rive.includes(row)&&!arc.includes(row)&&!delta.includes(row)&&!onde.includes(row)&&!flux.includes(row)&&!prisme.includes(row)&&!sillage.includes(row)){
+    if(!phased.has(row)){
       assert.equal(entry.versusBeats,undefined);
       continue;
     }
     const commands=['special','specialDown','specialForward','specialBack','super'];
-    if(prisme.includes(row)||sillage.includes(row))commands.push('light','heavy','low','throw','utility');
+    if(full.has(row))commands.push('light','heavy','low','throw','utility');
     for(const moveSlot of commands){
       const active=entry.actionMap[moveSlot],poses=new Set();
       for(const attackPhase of ['startup','active','recovery']){
@@ -258,4 +252,19 @@ test('Epilogue retains its gallery portrait but stands between moves in both eng
     }
   }
   for(const other of cap.filter(r=>r!==row))assert.equal(supplement(rest(other),other.id).combatRest,undefined);
+});
+
+test('Wardrobe labels preserve the original keys while both slots display readable names',()=>{
+  const uid='archive__scott_dolph',context={};
+  runInNewContext(read('src/cqc-pass17-costumes.js').toString(),context);
+  const api=context.CQC_COSTUMES_PASS17;
+  const rows=['metalgear','furry','Rétro','Metal Gear · Canopée'].map((label,i)=>Object.freeze({id:'suit-'+i,label}));
+  context.CQC_ZOMBIE_ARCHIVE={optionsFor:()=>rows};
+  const choices=api.optionsFor(uid).slice(1);
+  assert.deepEqual(Array.from(choices,api.displayLabel),['Metal Gear','Furry','Rétro','Metal Gear · Canopée']);
+  for(const slot of [0,1]){
+    assert.ok(api.select(slot,uid,rows[slot].id));
+    assert.equal(api.chosen(slot,uid),rows[slot].id);
+    assert.equal(choices[slot].label,rows[slot].label);
+  }
 });

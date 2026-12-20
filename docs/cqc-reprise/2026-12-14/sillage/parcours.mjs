@@ -61,6 +61,7 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    pulse:['roster50__ames_mgs2'],escort:['roster50__johnson_mgs2'],
     cover:['core__wolf','roster51__wolf_tts','completion44__navy_seal_44','completion44__praying_mantis_pmc_44'],
     bound:['core__blade_wolf','core__crying_wolf','archive__ddog'],
     weight:['completion44__werewolf_pmc_44','core__skull_armor','core__raven'],

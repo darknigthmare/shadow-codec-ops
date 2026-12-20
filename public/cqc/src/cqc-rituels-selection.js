@@ -93,6 +93,8 @@
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
   route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
+  route('pulse','roster50__ames_mgs2');
+  route('escort','roster50__johnson_mgs2');
   route('trot','npc53__boss_horse_mgs3','archive__dhorse');
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
@@ -129,7 +131,7 @@
     else if(first==='c'||['oeil','trace','cible','neige'].includes(motif))style='cover';
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
-    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,weight:5,stagger:5}[style]||0;
+    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
     const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
     return {style,duration,beats};
@@ -145,6 +147,14 @@
     switch(track.style){
       case 'quick':
         x=-.07*(1-smooth(t/.65));alpha=.88+.12*smooth(t/.4);break;
+      case 'pulse':
+        // Two short, uneven beats as Ames checks himself among the hostages.
+        x=-.49*(1-smooth(t/.33))-.11*(1-smooth((t-.45)/.2));
+        y=-.012*pulse(.02,.31)-.009*pulse(.45,.56)-.005*pulse(.58,.68);break;
+      case 'escort':
+        // Johnson stops behind his guard, then steps into the light.
+        x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
+        y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
       case 'hover':
         x=-.18*(1-t0);y=-.3*(1-t0)-.048*pulse(.2,.82)-.009*pulse(.82,1);
         alpha=smooth(t/.48);break;
@@ -264,7 +274,9 @@
     const c=layer.getContext('2d'),machine=root.CQC_PASS18_MACHINES?.hasComposite(f);
     const entry=api.getPlayableEntry?.(f.uid,f)||api.getEntry(f.uid,f);
     const direction=entry?.facing!==face&&entry?.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
-    const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
+    // Keep an illustrated gallery rest (the hospital bed) distinct from
+    // the standing stance strictly reserved for combat.
+    const gestures=entry&&!entry.combatRest;
     const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
     const idle={time:0,actionTime:0,frame:0,action:'idle'};
     const duration=R.durations[type];
@@ -277,14 +289,24 @@
       colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
       colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
     }
-    function fits(pose){
-      if(!geometry||!direction||!pose)return false;
+    function place(pose){
+      if(!geometry||!direction||!pose)return null;
       const {action,frame}=api.selectFrame(direction,pose);
-      if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return false;
-      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored||frame.reflected?1-x:x;
+      if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return null;
+      const reflect=entry.facing!==face&&(!entry.oppositeActions||frame.reflected===true);
+      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=reflect?1-x:x;
       const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
-      return geometry.x-px*w*scale>=0&&geometry.x+(1-px)*w*scale<=width&&
-        geometry.y-py*h*scale>=0&&geometry.y+(1-py)*h*scale<=height;
+      const min=px*w*scale,max=width-(1-px)*w*scale;
+      const archive=frame.file===entry.archiveActionFrame?.file||frame.file===entry.archiveOppositeActionFrame?.file;
+      const y=archive?geometry.floor:geometry.y;
+      if(min>max||y-py*h*scale<0||y+(1-py)*h*scale>height)return null;
+      if(!archive)return geometry.x>=min&&geometry.x<=max?geometry:null;
+
+      // The action sheet has its own support points. Anchor its torso to
+      // the idle body axis and retain the whole tile at the original scale.
+      const axis=api.selectionGestureAxis(frame)??x*w;
+      const target=geometry.bodyX-(axis-x*w)*(reflect?-1:1)*scale;
+      return {x:Math.max(min,Math.min(max,target)),y};
     }
     function draw(){
       if(!s.nodes.has(layer)||sides.get(s.side)!==s)return;
@@ -315,8 +337,12 @@
         if(!pose||!R.drawMachineFitted(c,f,box,face,pose))
           root.CQC_PASS18_MACHINES.drawFitted(c,f,box,face,idle);
       }else{
-        const pose=active&&R.pose(f,face,type,age);
-        api.drawFitted(c,f,box,face,{...(fits(pose)?pose:idle),entityKey:type+'-'+s.side});
+        const pose=active&&gestures&&R.pose(f,face,type,age);
+        const origin=place(pose);
+        c.save();
+        if(origin)c.translate(origin.x-geometry.x,origin.y-geometry.y);
+        api.drawFitted(c,f,box,face,{...(origin?pose:idle),entityKey:type+'-'+s.side});
+        c.restore();
       }
       if(active){
         c.globalAlpha*=smooth(p/.08)*smooth((1-p)/.13);
@@ -338,7 +364,7 @@
     s.incoming=layer;
     // Decode the handful of relevant pages concurrently with the departure.
     // Idle or slow network never blocks the menu or resurrects an old cue.
-    if(entry&&R.eligible(f,face)){
+    if(gestures&&R.eligible(f,face)){
       const needed=new Set();
       for(const cue of ['selection','retrait'])for(const beat of R.beats(f,cue)){
         const image=R.pose(f,face,cue,beat.start);

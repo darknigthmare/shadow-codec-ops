@@ -685,6 +685,8 @@
     ['completion44__xof_trooper_44',616,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['completion44__navy_seal_44',622,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['archive__scott_dolph',628,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['roster50__ames_mgs2',634,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__johnson_mgs2',640,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -861,6 +863,13 @@
     archive__scott_dolph:fullBeats(
       [['guard','walk'],['walk','crouch'],['guard','walk'],['walk','guard'],['crouch','walk']],
       ['guard','walk'],['guard','walk'],['walk','guard'],['crouch','guard'],['crouch','guard']),
+    // Ames signals from cover. Johnson braces before calling his escort.
+    roster50__ames_mgs2:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']],
+      ['guard','walk'],['guard','walk'],['walk','guard'],['crouch','guard'],['crouch','guard']),
+    roster50__johnson_mgs2:fullBeats(
+      [['walk','guard'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['crouch','guard'],['crouch','walk'],['attack','crouch'],['crouch','guard'],['walk','guard']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -997,7 +1006,8 @@
       outfit.index<376 ? root.CQC_DELTA_ACTIONS :
       outfit.index<482 ? root.CQC_ONDE_ACTIONS :
       outfit.index<502 ? root.CQC_FLUX_ACTIONS :
-      outfit.index<622 ? root.CQC_PRISME_ACTIONS : root.CQC_SILLAGE_ACTIONS;
+      outfit.index<622 ? root.CQC_PRISME_ACTIONS :
+      outfit.index<634 ? root.CQC_SILLAGE_ACTIONS : root.CQC_RESSAC_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1055,6 +1065,8 @@
       completion44__xof_trooper_44:{specialForward:'attack'},
       completion44__navy_seal_44:{specialDown:'guard'},
       archive__scott_dolph:{specialForward:'attack'},
+      roster50__ames_mgs2:{specialForward:'attack'},
+      roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
       completion__mk2_mgs4:{specialDown:'guard',specialForward:'crouch'},
@@ -1164,7 +1176,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=633) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=645) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

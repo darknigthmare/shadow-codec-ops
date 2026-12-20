@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme and Sillage."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage and Ressac."""
 from collections import defaultdict
 import csv
 import json
@@ -59,7 +59,9 @@ PRISME_PROFILES=dict.fromkeys((
     'completion44__pieuvre_armement_pmc_44','completion44__xof_trooper_44'),(2,8))
 THROUGH_PRISME=THROUGH_FLUX | PRISME_PROFILES
 SILLAGE_PROFILES=dict.fromkeys(('completion44__navy_seal_44','archive__scott_dolph'),(2,8))
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_PRISME.items()} | SILLAGE_PROFILES
+THROUGH_SILLAGE=THROUGH_PRISME | SILLAGE_PROFILES
+RESSAC_PROFILES=dict.fromkeys(('roster50__ames_mgs2','roster50__johnson_mgs2'),(2,8))
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_SILLAGE.items()} | RESSAC_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -93,9 +95,10 @@ ONDE_RESTS=reference('repos-e21c711c.csv','cbc1bdccadc3fdc0295941140213550da9b89
 FLUX_RESTS=reference('repos-5f578e69.csv','4ab67211d06ac3684fa7d81905df83b5967491de0667ff5002876c49055ba421',FLUX_PROFILES,20)
 PRISME_RESTS=reference('repos-4f15d2ed.csv','3c50257fc715e3784f9e5d2fffcc155c02923fd83295b6519f29b73b681427a9',PRISME_PROFILES,120)
 SILLAGE_RESTS=reference('repos-2d58224f.csv','df2667750da403c647c0a4b603f5171570ad9e255b3dff943d48da9c889b25c7',SILLAGE_PROFILES,12)
+RESSAC_RESTS=reference('repos-cecf5f78.csv','c5f7ce29570f08b2fb4b44a370f299d7e9ea44abf4915cf38992e7267de408c8',RESSAC_PROFILES,12)
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
         'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
-        'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS}
+        'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS,'ressac':RESSAC_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -112,7 +115,8 @@ ONDE=set(ONDE_RESTS)
 FLUX=set(FLUX_RESTS)
 PRISME=set(PRISME_RESTS)
 SILLAGE=set(SILLAGE_RESTS)
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE
+RESSAC=set(RESSAC_RESTS)
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC
 # Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -128,7 +132,7 @@ RISING=tuple(('core__raiden',key) for key in (
 ))+(('core__sam','official--dlc-original-right-arm'),)
 assert set(RISING)<=ELAN and len(PAIRED.intersection(RISING))==4
 ORDER=([k for k in IDLES if k not in PHASED]+list(RISING)+[k for k in ELAN_RESTS if k not in RISING]
-       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS)+list(FLUX_RESTS)+list(PRISME_RESTS)+list(SILLAGE_RESTS))
+       +list(CAP_RESTS)+list(RIVE_RESTS)+list(ARC_RESTS)+list(DELTA_RESTS)+list(ONDE_RESTS)+list(FLUX_RESTS)+list(PRISME_RESTS)+list(SILLAGE_RESTS)+list(RESSAC_RESTS))
 PAGES={k:f'assets/wardrobe-archive/releve-actions-{i:03d}.png' for i,k in enumerate(ORDER,31)}
 assert len(ORDER)==len(PAGES)==len(IDLES)
 
@@ -192,13 +196,13 @@ def add(table,options,events,assemblies):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_PRISME.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_SILLAGE.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was']==(o['key'] not in SILLAGE)
+            assert o['was']==(o['key'] not in RESSAC)
             if o['key'] in FLUX_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -210,7 +214,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 2d58224f. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis cecf5f78. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -221,9 +225,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1025
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1041
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==SILLAGE
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==RESSAC
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():
