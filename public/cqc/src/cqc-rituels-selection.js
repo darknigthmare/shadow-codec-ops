@@ -92,9 +92,18 @@
   // locomotion by identity before consulting the individual score.
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
-  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
+  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('plating','completion44__armored_wanderer_44');
+  route('maw','pass19__big_mouth_survive');
+  route('crawl','pass19__crawler_survive');
+  route('frost','pass19__frostbite_survive');
+  route('artillery','pass19__mortar_survive');
+  route('pursuit','pass19__tracker_survive');
+  route('wander','pass19__wanderer_survive');
+  route('fuse','completion44__wanderer_bomber_44');
+  route('recon','completion44__diamond_dogs_scout_44');
   route('scout','archive__chico_pw');
   route('tandem','pass19__dwarf_gekko_humanoid_mgr');
   route('defy','archive__eli');
@@ -130,7 +139,7 @@
     'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
   route('weight','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
-    'core__khamsin','archive__golab','pass19__big_mouth_survive','completion44__gru_heavy_44','archive__walker_gear');
+    'core__khamsin','archive__golab','completion44__gru_heavy_44','archive__walker_gear');
   route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
     'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
     'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
@@ -155,6 +164,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
       scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
       infiltrate:3,sprint:0,tripwire:5,thicket:4,draw:2,mask:3,double:4,mind:5,
       sentry:4,burst:1,thruster:5,boomerang:2,weight:5,stagger:5}[style]||0;
@@ -181,6 +191,47 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'plating':
+        // The armoured shoulder plants first. Release the stance before backing out.
+        x=-.51*(1-smooth(t/.37))-.2*(1-smooth((t-.42)/.28))+.018*pulse(.68,.85);
+        y=-.013*pulse(0,.37)-.007*pulse(.42,.7);
+        if(out)x-=.052*pulse(.68,1);break;
+      case 'maw':
+        // Hold the weight behind the jaws, then lunge and recoil.
+        x=-.71*(1-smooth(t/.44))-.12*pulse(.32,.54)+.077*pulse(.54,.82);
+        y=-.019*pulse(0,.44)-.027*pulse(.5,.71);
+        if(out)x-=.13*pulse(.45,.83);break;
+      case 'crawl':
+        // Three low pulls. The rear contracts between each one.
+        x=-.46*(1-smooth(t/.23))-.31*(1-smooth((t-.27)/.19))-.21*(1-smooth((t-.53)/.22));
+        y=-.006*pulse(0,.23)-.005*pulse(.27,.46)-.004*pulse(.53,.75);break;
+      case 'frost':
+        // The breath dissipates in two waves before the claws find purchase.
+        alpha=smooth(t/.52)*(1-.19*pulse(.43,.64));
+        x=-.4*(1-smooth(t/.59))+.036*pulse(.52,.76);
+        y=-.034*(1-smooth(t/.71));break;
+      case 'artillery':
+        // The base locks before the recoil. Unseat it before retreating.
+        x=-.63*(1-smooth(t/.43))+(out?-.08:-.031)*pulse(.47,.71);
+        y=-.009*pulse(0,.43)-.004*pulse(.48,.71);break;
+      case 'pursuit':
+        // A short hop locates the target. Cover the rest in one long bound.
+        x=-.33*(1-smooth(t/.22))-.74*(1-smooth((t-.29)/.32))+.039*pulse(.58,.8);
+        y=-.033*pulse(.02,.23)-.077*pulse(.29,.61)-.009*pulse(.61,.76);break;
+      case 'wander':
+        // One leg drags after the other. The last half-step catches the body.
+        x=-.37*(1-smooth(t/.41))-.43*(1-smooth((t-.56)/.21))-.025*pulse(.39,.55);
+        y=-.012*pulse(.06,.41)-.018*pulse(.56,.77);break;
+      case 'fuse':
+        // Accelerate in uneven bursts as the core pulses.
+        x=-.4*(1-smooth(t/.43))-.26*(1-smooth((t-.47)/.18))-.14*(1-smooth((t-.67)/.1));
+        y=-.008*pulse(.06,.43)-.012*pulse(.47,.65)-.019*pulse(.67,.77);
+        alpha*=1-.14*pulse(.51,.68)-.09*pulse(.7,.82);break;
+      case 'recon':
+        // Check the approach from cover, take a low step, withdraw behind the guard.
+        x=out?-.14*smooth(p/.24)-.83*smooth((p-.34)/.51):
+          -.47*(1-smooth(t/.25))-.49*(1-smooth((t-.46)/.28))+.028*pulse(.25,.44);
+        y=-.008*pulse(.02,.25)-.018*pulse(.46,.74);break;
       case 'scout':
         // Chico tests the clearing, shelters for a beat, then steps out.
         x=-.38*(1-smooth(t/.25))-.35*(1-smooth((t-.47)/.24))-.06*pulse(.24,.49);

@@ -9,7 +9,7 @@ const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
   CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
-  CQC_PHARE_ACTIONS:432
+  CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
@@ -45,7 +45,8 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const slots=[];
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
-    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS','CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS'].includes(catalog))
+    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS',
+        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -123,24 +124,41 @@ async function review({appearances,catalog,first,techniques,slots}){
   let techniquePoses=0;
   const canvas=document.createElement('canvas');
   canvas.width=960;canvas.height=576;
-  const floor=500,x=canvas.width/2,ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  let floor=500,x=canvas.width/2;
   const nativeDraw=ctx.drawImage.bind(ctx),hashes=new Set(),rests=new Set(),sizes=[],assets={};
   let stamps=[],bindings=0,transitions=0,shortMoves=0,sides=0,previews=0,rejected=0,coldFrames=0,cacheMismatches=0;
   const silhouettes=new Map();
   // Inspect what the game actually paints, including any unwanted extra layer.
   ctx.drawImage=function(img,sx,sy,sw,sh,dx,dy,dw,dh){
-    stamps.push({file:new URL(img.src).pathname.slice(1),width:img.naturalWidth,height:img.naturalHeight,
+    stamps.push({img,file:new URL(img.src).pathname.slice(1),width:img.naturalWidth,height:img.naturalHeight,
       rect:[sx,sy,sw,sh],dx,dy,dw,dh,matrix:this.getTransform(),smooth:this.imageSmoothingEnabled});
     return nativeDraw(img,sx,sy,sw,sh,dx,dy,dw,dh);
   };
   function measure(pixels){
-    let l=canvas.width,t=canvas.height,r=-1,b=-1,area=0;
+    let l=canvas.width,t=canvas.height,r=-1,b=-1,area=0,sum=0;
     for(let i=3;i<pixels.length;i+=4){
       if(pixels[i]<64)continue;
       const index=i>>2,u=index%canvas.width,v=Math.floor(index/canvas.width);
-      l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);area++;
+      l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);area++;sum+=v;
     }
-    return {l:l-x,r:r-x,t:t-floor,b:b-floor,height:b-t+1,width:r-l+1,area};
+    return {l:l-x,r:r-x,t:t-floor,b:b-floor,height:b-t+1,width:r-l+1,area,centerAboveFloor:floor-sum/area-.5};
+  }
+  // A Crawler can raise its legs above its shell. Read the unscaled
+  // silhouette directly from the decoded PNG, excluding the gutter.
+  function sourceHeight({img,rect}){
+    const c=document.createElement('canvas'),[,,w,h]=rect;
+    c.width=w;c.height=h;
+    const source=c.getContext('2d',{willReadFrequently:true});
+    source.drawImage(img,...rect,0,0,w,h);
+    const data=source.getImageData(0,0,w,h).data;
+    let top=h,bottom=-1;
+    for(let i=3;i<data.length;i+=4)if(data[i]>=64){
+      const y=Math.floor(i/(4*w));
+      top=Math.min(top,y);
+      bottom=y;
+    }
+    return bottom-top+1;
   }
   // Independent expectation from the public command definitions, not the sprite map.
   function command({kind,level,name,tag},uid,slot){
@@ -184,6 +202,16 @@ async function review({appearances,catalog,first,techniques,slots}){
         if(kind==='observe')return 'guard';
       }
     }
+    if(catalog==='CQC_ESSOR_ACTIONS'){
+      if(slot==='utility'&&['pass19__crawler_survive','pass19__frostbite_survive',
+          'pass19__mortar_survive','pass19__tracker_survive','completion44__diamond_dogs_scout_44'].includes(uid))
+        return 'crouch';
+      if(name==='Repli de la créature'||kind==='trap'&&tag==='volatile')return 'crouch';
+      // A crawling bite and a charge stay low, but the jaws must still open.
+      if(uid==='pass19__crawler_survive'&&['light','special'].includes(slot))return 'attack';
+      if(uid==='pass19__frostbite_survive'&&tag==='cold')return 'guard';
+      if(uid==='pass19__mortar_survive'&&tag==='explosive')return 'attack';
+    }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';
     if(kind==='observe'||['Mauser à genou — adaptation','Tir posé — adaptation'].includes(name))return 'crouch';
@@ -196,6 +224,15 @@ async function review({appearances,catalog,first,techniques,slots}){
   }
   if(sheets.length!==appearances.length)throw Error('Nombre de tenues');
   for(const [n,[uid,id,stature,right,rightRect,left,leftRect]] of appearances.entries()){
+    // Big Mouth's reach exceeds the usual portrait test surface. Keep 1:1
+    // measurements and provide room on both sides of the body's own axis.
+    const large=uid==='pass19__big_mouth_survive',crawler=uid==='pass19__crawler_survive';
+    if(canvas.width!==(large?2048:960)){
+      canvas.width=large?2048:960;
+      canvas.height=large?768:576;
+      floor=large?680:500;
+      x=canvas.width/2;
+    }
     const check=(ok,msg)=>{if(!ok)throw Error([uid,id,msg].join(' / '))};
     const links=sheets.filter(row=>row.uid===uid&&row.id===id);
     check(links.length===1,'unique sheet');
@@ -222,7 +259,8 @@ async function review({appearances,catalog,first,techniques,slots}){
         entry.techniqueFrames[k]?.file===extra.file&&entry.techniqueFrames[k].sha256===extra.sha256),'technique frames');
       assets[extra.file]=extra.sha256;
     }
-    if((uid==='archive__paz'&&id==='oc-survive-archive')||(uid==='core__solidus'&&id==='oc-metalgear-archive')){
+    if((uid==='archive__paz'&&id==='oc-survive-archive')||
+        (['core__solidus','completion44__diamond_dogs_scout_44'].includes(uid)&&id==='oc-metalgear-archive')){
       const mask=base.actions.idle.frames[0].clipPolygon;
       check(mask?.length===8&&entry.actions.idle.frames[0].clipPolygon===mask,'lost idle mask');
       check(actions.slice(1).every(k=>!entry.actions[k].frames[0].clipPolygon),'mask leaked to actions');
@@ -264,6 +302,10 @@ async function review({appearances,catalog,first,techniques,slots}){
     if(uid==='roster50__naomi_mgs4'&&id==='oc-survive-archive'){
       check(rest.pivot[1]===487/512&&rest.previewStatureBounds.bottom===487&&entry.baseFrameHeight===480,
         'Naomi Dité idle includes backdrop below boots');
+    }
+    if(uid==='completion44__diamond_dogs_scout_44'&&id==='oc-metalgear-archive'){
+      check(rest.pivot[1]===478/512&&rest.previewStatureBounds.bottom===478,
+        'Scout rests above the floor inside the masked tile');
     }
     rests.add(right+':'+rightRect);
     if(left){
@@ -318,7 +360,7 @@ async function review({appearances,catalog,first,techniques,slots}){
       check((actor.costume||'original')===id&&renderer.status(uid,actor).ready,'selected asset ready');
       check(!CQC_PASS18_MACHINES.hasComposite(actor),'pose hidden by machine');
       // Verify the actual wardrobe portrait and its shared body axis before combat.
-      const box={x:260,y:30,width:440,height:508,padding:20},geometry=renderer.previewGeometry(actor,box,face);
+      const box={x:x-220,y:30,width:440,height:508,padding:20},geometry=renderer.previewGeometry(actor,box,face);
       const idleFrame=slot&&left?reverse:rest;
       stamps=[];
       ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -439,6 +481,10 @@ async function review({appearances,catalog,first,techniques,slots}){
         const v=bounds[key]=measure(pixels);
         check(v.area>100&&v.l+x>0&&v.r+x<canvas.width-1&&v.t+floor>0&&v.b+floor<canvas.height-1,'clipping '+label);
         check(Math.abs(v.b+1)<=2,'floor '+label+' '+v.b);
+        if(crawler&&(key==='guard'||key==='ko')){
+          const height=sourceHeight(s)*CQC_PASS19_WORLD_SCALE.height(actor).pixels/atlas.standingHeight;
+          check(Math.abs(v.height-height)<=2,'raised legs '+label+' '+[v.height,height]);
+        }
         if(!slot||(!idle&&oppositeSheet)){
           const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',pixels))).join();
           check(!hashes.has(hash),'duplicate '+label);
@@ -448,9 +494,15 @@ async function review({appearances,catalog,first,techniques,slots}){
       // Compare like-for-like silhouettes. A hat or a sensor can protrude
       // beyond the body reference, both at rest and on the first step.
       const {walk,guard,idle,crouch,ko}=bounds;
-      check(Math.abs(Math.max(walk.height,guard.height)-idle.height)<=3,'stature '+[walk.height,guard.height,idle.height]);
-      check(crouch.height<Math.max(walk.height,guard.height),'crouch '+crouch.height);
-      check(ko.height<Math.max(walk.height,guard.height),'fall '+ko.height);
+      const standing=crawler?walk.height:Math.max(walk.height,guard.height);
+      check(Math.abs(standing-idle.height)<=3,'stature '+[walk.height,guard.height,idle.height]);
+      check(crouch.height<standing,'crouch '+crouch.height);
+      if(crawler){
+        // On its back the shell drops and most opaque pixels are below
+        // the middle of the silhouette, even with its feet in the air.
+        check(ko.centerAboveFloor<ko.height/2&&ko.centerAboveFloor+2<walk.centerAboveFloor,
+          'inverted shell '+[ko.centerAboveFloor,ko.height,walk.centerAboveFloor]);
+      }else check(ko.height<standing,'fall '+ko.height);
       pair.push(bounds);sides++;
     }
     if(appearances[n+1]?.[0]!==uid){
@@ -468,7 +520,7 @@ async function review({appearances,catalog,first,techniques,slots}){
 }
 
 
-// Compose every row on the actual stage, using identical zoom for every outfit.
+// Compose each row on the actual stage, using one zoom per row.
 async function showcase({appearances,sizes,groups,height}){
   const scenes=CQC_STAGE_LAYERS,sprites=CQC_COMBAT_SPRITES;
   const board=document.createElement('canvas');
@@ -503,7 +555,7 @@ async function showcase({appearances,sizes,groups,height}){
       if(actor.costume!==id)throw Error('Tenue '+uid+' / '+id);
       return {label,action,face,actor,box,center:x+stride*(j+.5)};
     });
-    const scale=Math.min(1.04,...row.flatMap(({box})=>[(stride-30)/box.width,(h-34)/box.height]));
+    const scale=Math.min(poses.length===5?1.7:1.04,...row.flatMap(({box})=>[(stride-30)/box.width,(h-34)/box.height]));
     const opts={camera:0,time:3,zoom:1,motion:true,preview:false};
     await scenes.preload(stage);
     box(24,top,2016,h+56,'#142723');
@@ -511,7 +563,11 @@ async function showcase({appearances,sizes,groups,height}){
     const [series,subtitle]=titles[episode]||['METAL GEAR',episode.toUpperCase()];
     text(series,47,top+96,'bold 17px monospace',accent);
     text(subtitle,47,top+123,subtitle.length>15?'bold 19px monospace':'bold 21px monospace',accent);
-    text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
+    const names=name.split(' ');
+    if(name.length>=15&&names.length===2){
+      text(names[0],47,top+157,'bold 21px sans-serif','#f4f5eb');
+      text(names[1],47,top+183,'bold 21px sans-serif','#f4f5eb');
+    }else text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
     box(47,top+206,170,1,'#48635b');
     text(place,47,top+239,'18px sans-serif','#b9d4c6');
     const layer=draw=>{

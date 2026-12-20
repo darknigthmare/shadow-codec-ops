@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Essor · Neuf profils et 50 tenues de Dité et des Diamond Dogs](essor/README.md) · [Bilan des animations](essor/Progression.html)
+
 [Phare · Onze arrivées en Versus et 66 tenues](phare/README.md) · [Bilan des animations](phare/Progression.html)
 
 [Vigie · Huit entrées en scène et 48 tenues](vigie/README.md) · [Bilan des animations](vigie/Progression.html)

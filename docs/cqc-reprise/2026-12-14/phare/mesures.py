@@ -11,6 +11,9 @@ from openpyxl import load_workbook
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE.parent / 'registre'
+# Keep the console command and the historical sheet name for Phare.
+ESSOR = '--essor' in sys.argv[3:]
+SERIES, REFERENCE, COUNT = ('Essor', '6913eaea', 50) if ESSOR else ('Phare', '67e7df92', 66)
 
 
 def read_measurements(path, expected):
@@ -32,9 +35,9 @@ def read_measurements(path, expected):
 
 
 def entries(local, deferred):
-    with (REGISTRY / 'repos-67e7df92.csv').open(encoding='utf-8-sig') as source:
+    with (REGISTRY / f'repos-{REFERENCE}.csv').open(encoding='utf-8-sig') as source:
         lot = {(r['UID'], r['Tenue']) for r in csv.DictReader(source)}
-    assert len(lot) == 66
+    assert len(lot) == COUNT
     # Four appearances can be selected before the library has published them.
     shared = local.keys() & deferred.keys()
     assert len(shared) == 4
@@ -58,7 +61,7 @@ def entries(local, deferred):
                         'Oui' if key in lot else '', uid, costume])
     book.close()
     assert not remaining and len(records) == 3440
-    assert sum(bool(row[13]) for row in records) == 66
+    assert sum(bool(row[13]) for row in records) == COUNT
     return records
 
 
@@ -82,15 +85,15 @@ def export(records):
 
         labels = ['Combattant', 'Épisode', 'Tenue', 'Hauteur J1', 'Hauteur J2', 'Écart visible',
                   'Largeur J1', 'Largeur J2', 'Sol J1', 'Sol J2', 'Stature J1', 'Stature J2',
-                  'Accès', 'Phare', 'Identifiant du combattant', 'Identifiant de la tenue']
+                  'Accès', SERIES, 'Identifiant du combattant', 'Identifiant de la tenue']
         for name, subtitle, subset in [
-            ('Phare', '66 tenues du lot Phare', [r for r in records if r[13]]),
+            (SERIES, f'{COUNT} tenues du lot {SERIES}', [r for r in records if r[13]]),
             ('Origine', '382 profils au repos', [r for r in records if r[15] == 'original']),
             ('Catalogue', '3 440 apparences au repos', records)
         ]:
             sheet = book.add_worksheet(name)
             sheet.hide_gridlines(2)
-            sheet.set_tab_color('#B59149' if name == 'Phare' else '#326557')
+            sheet.set_tab_color('#B59149' if name == SERIES else '#326557')
             sheet.set_zoom(85)
             sheet.freeze_panes(4, 3)
             for i, size in enumerate([36, 20, 43, 12, 12, 13, 12, 12, 10, 10, 12, 12, 16, 11, 51, 61]):
@@ -109,9 +112,9 @@ def export(records):
             sheet.conditional_format(4, 5, len(subset) + 3, 5,
                                      {'type': 'cell', 'criteria': '>', 'value': 8, 'format': accent})
     book = load_workbook(BytesIO(output.getvalue()), read_only=True)
-    assert [s.max_row - 4 for s in book] == [66, 382, 3440]
+    assert [s.max_row - 4 for s in book] == [COUNT, 382, 3440]
     book.close()
-    (HERE / 'Cadrage.xlsx').write_bytes(output.getvalue())
+    (HERE.parent / SERIES.lower() / 'Cadrage.xlsx').write_bytes(output.getvalue())
 
 
 if __name__ == '__main__':

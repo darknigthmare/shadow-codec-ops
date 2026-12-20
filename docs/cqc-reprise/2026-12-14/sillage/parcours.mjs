@@ -61,6 +61,11 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    plating:['completion44__armored_wanderer_44'],maw:['pass19__big_mouth_survive'],
+    crawl:['pass19__crawler_survive'],frost:['pass19__frostbite_survive'],
+    artillery:['pass19__mortar_survive'],pursuit:['pass19__tracker_survive'],
+    wander:['pass19__wanderer_survive'],fuse:['completion44__wanderer_bomber_44'],
+    recon:['completion44__diamond_dogs_scout_44'],
     scout:['archive__chico_pw'],tandem:['pass19__dwarf_gekko_humanoid_mgr'],
     defy:['archive__eli'],strings:['core__owl'],
     decoy:['oc__parallaxe'],breath:['npc53__paz_gz'],

@@ -1,6 +1,6 @@
 // Verify selection adjustments in the native renderer. Capture the fighter
 // after its per-frame correction, removing only the choreographed travel.
-// --hd tests 1280 × 720, --vigie and --phare select their respective sets.
+// --hd tests 1280 × 720, --vigie, --phare and --essor select their respective sets.
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -11,7 +11,7 @@ try{
   browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
   const hd=process.argv.includes('--hd'),vigie=process.argv.includes('--vigie');
-  const phare=process.argv.includes('--phare'),checkCues=vigie||phare;
+  const phare=process.argv.includes('--phare'),essor=process.argv.includes('--essor'),checkCues=vigie||phare||essor;
   const viewport=hd?{width:1280,height:720}:{width:1440,height:900};
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
@@ -31,14 +31,18 @@ try{
   assert.ok(grid.visible>=(hd?10:12));
   assert.ok(Math.min(...grid.columns)>=120);
   assert.equal(grid.overflow,0);
-  await page.evaluate(async ({checkCues,phare})=>{
+  await page.evaluate(async ({checkCues,phare,essor})=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
-    const groups=phare?[0,12,24,36,48].map(i=>CQC_PHARE_ACTIONS.slice(i,i===48?66:i+12)):
+    // Mix two opponents to force a full exit and entrance for each outfit.
+    // The scout has ten variants, split between the last two pairs.
+    const groups=essor?[[0,5],[10,15],[20,25],[30,40],[35,45]].map(pair=>
+      pair.flatMap(i=>CQC_ESSOR_ACTIONS.slice(i,i+5))):
+      phare?[0,12,24,36,48].map(i=>CQC_PHARE_ACTIONS.slice(i,i===48?66:i+12)):
       checkCues?[0,12,24,36].map(offset=>CQC_VIGIE_ACTIONS.slice(offset,offset+12)):
       [CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)];
-    // Interleave opponents so changing a costume never triggers a short relay.
-    const lots=groups.map(rows=>rows.slice(0,6).flatMap((a,i)=>
-      rows.length===18?[a,rows[i+6],rows[i+12]]:[a,rows[i+6]]));
+    const block=essor?5:6;
+    const lots=groups.map(rows=>rows.slice(0,block).flatMap((a,i)=>
+      rows.length===3*block?[a,rows[i+block],rows[i+2*block]]:[a,rows[i+block]]));
     const bed={uid:'core__raiden_mgs4',id:'official--epilogue-human-shell'};
     const ready=async({uid,id})=>{
       for(const face of [1,-1])if(!await api.whenReady(uid,{face,costume:id}))throw Error(uid+' '+id);
@@ -92,7 +96,11 @@ try{
         top=Math.min(top,j);bottom=Math.max(bottom,j);
       }
       const belt=[];
-      for(let j=Math.round(top+(bottom-top)*.47);j<=Math.round(top+(bottom-top)*.65);j++){
+      // A biped's median can fall on either side of the gap between its
+      // legs. Track the continuous armoured shell on this particular model.
+      const shell=f.uid==='pass19__wanderer_survive'&&f.costume==='oc-metalgear-archive';
+      const [from,to]=shell?[.25,.40]:[.47,.65];
+      for(let j=Math.round(top+(bottom-top)*from);j<=Math.round(top+(bottom-top)*to);j++){
         const xs=[];
         for(let i=0;i<w;i++)if(data[(j*w+i)*4+3]>=64)xs.push(i);
         if(xs.length)belt.push(xs[Math.floor(xs.length/2)]);
@@ -132,13 +140,17 @@ try{
       history.clear();rest.clear();epilogue.clear();verified=0;
       return summary;
     };
-  },{checkCues,phare});
+  },{checkCues,phare,essor});
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
   // Every gesture must play on both sides, including the widest crouch and
   // guard. Maximum belt shifts are measured in pixels for each camera.
-  const expected=phare?[
+  const expected=essor?[
+    [0,'Armored et Big Mouth',60,18,90,10],[1,'Crawler et Frostbite',40,18,70,10],
+    [2,'Mortar et Tracker',40,18,70,10],[3,'Wanderer et Scout',50,18,80,10],
+    [4,'Bomber et Scout',50,18,70,10]
+  ]:phare?[
     [0,'Chico et Double Tripod',60,hd?2:4,108],[1,'Eli et Owl',48,hd?5:2,84],
     [2,'Parallaxe et Paz GZ',48,hd?5:7,84],[3,'Paz Phantom et Gálvez',48,hd?2:3,72],
     [4,'Skull Armure, Sunny et Tretij',84,hd?3:8,144,18]

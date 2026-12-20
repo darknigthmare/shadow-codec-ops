@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditDuels({catalog,rhythm,expected,circuit}){
+export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -18,7 +18,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
     await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const rooms=circuit?await circuit(page,base):null;
-    const report=await page.evaluate(async({catalog,rhythm,rooms})=>{
+    const report=await page.evaluate(async({catalog,rhythm,rooms,columns})=>{
       const game=window.__CQC055Versus,engine=game.engine,rows=window[catalog];
       const actions={a:'attack',g:'guard',c:'crouch',w:'walk'};
       const screen=document.getElementById('game').getContext('2d'),draw=screen.drawImage.bind(screen);
@@ -29,17 +29,17 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
         return draw(img,...args);
       };
       const stats={matches:0,commands:0,checks:0,active:0};
+      // Pair the same column across rows, including sets with an odd row count.
+      if(rows.length%columns)throw Error('Ligne incomplète');
+      const offset=columns*Math.floor(rows.length/(2*columns));
       for(let i=0;i<rows.length;i++){
-        // Keep six columns aligned even with an odd number of profiles.
-        // Every fighter must visit both sides and restore its own original.
-        const offset=6*Math.floor(rows.length/12);
         const pair=[rows[i],rows[(i+offset)%rows.length]];
         if(pair[0].uid===pair[1].uid)throw Error('Pair '+i);
         if(catalog==='CQC_RESSAC_ACTIONS'&&pair[0].id!==pair[1].id)throw Error('Family '+i);
         for(const [side,{uid,id}] of pair.entries()){
           if(!CQC_COSTUMES_PASS17.select(side,uid,id))throw Error('Selection '+uid+' '+id);
         }
-        const room=rooms?.[pair[1].uid];
+        const room=rooms?.[pair[1].uid+'/'+pair[1].id]??rooms?.[pair[1].uid];
         if(!await game.start(pair[0].uid,pair[1].uid,room?.stage??0,'local'))throw Error('Start '+i);
         const state=game.getState();
         if(rooms&&(!room||state.stage.id!==room.stageId))throw Error('Arena '+pair[1].uid);
@@ -78,7 +78,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
         }
         // At the end of each group check both versions of the original
         // after switching away from one of the new archive sheets.
-        if(i%6===5)await restoreOriginals(state);
+        if((i+1)%columns===0)await restoreOriginals(state);
       }
       async function restoreOriginals({a,b}){
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
@@ -128,7 +128,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
         }
       }
       return stats;
-    },{catalog,rhythm,rooms});
+    },{catalog,rhythm,rooms,columns});
     assert.deepEqual(errors,[]);
     assert.deepEqual(report,expected);
     console.log({browser:browser.version(),...report});

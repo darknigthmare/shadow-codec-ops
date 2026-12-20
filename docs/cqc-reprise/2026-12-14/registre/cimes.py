@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie and Phare."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare and Essor."""
 from collections import defaultdict
 import csv
 import json
@@ -73,7 +73,15 @@ PHARE_PROFILES=dict.fromkeys((
     'oc__parallaxe','npc53__paz_gz','npc53__paz_phantom_tpp','roster51__galvez_pw',
     'core__skull_armor','roster50__sunny_mgr','archive__tretij'),(2,8))
 COMPLETE_RIGS=FLUX_RIGS|{('pass19__dwarf_gekko_humanoid_mgr','original')}
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_VIGIE.items()} | PHARE_PROFILES
+THROUGH_PHARE=THROUGH_VIGIE | PHARE_PROFILES
+ESSOR_SURVIVE=dict.fromkeys((
+    'completion44__armored_wanderer_44','pass19__big_mouth_survive','pass19__crawler_survive',
+    'pass19__frostbite_survive','pass19__mortar_survive','pass19__tracker_survive',
+    'pass19__wanderer_survive','completion44__wanderer_bomber_44'),(1,6))
+SCOUT='completion44__diamond_dogs_scout_44'
+ESSOR_PROFILES=ESSOR_SURVIVE | {SCOUT:(3,13)}
+ESSOR_EXTRAS={(SCOUT,'official--tactical-vest')}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_PHARE.items()} | ESSOR_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -111,11 +119,13 @@ RESSAC_RESTS=reference('repos-cecf5f78.csv','c5f7ce29570f08b2fb4b44a370f299d7e9e
 BALISE_RESTS=reference('repos-7becf4ad.csv','d92c53e2678af7317a98cb26b8710f70f855ee6be7ecb7e56121779d805a7394',BALISE_PROFILES,24)
 VIGIE_RESTS=reference('repos-335809b0.csv','a1f54c596ec12f1314ea7b9cd3a52ba7c8002202b47bfa8fffb38034b127d1d7',VIGIE_PROFILES,48)
 PHARE_RESTS=reference('repos-67e7df92.csv','f2f404c19b89d501c7b81c8d4cc4b1c30f9dbd29266bda6643a1640f4a88dab0',PHARE_PROFILES,79)
+ESSOR_RESTS=reference('repos-6913eaea.csv','c9c3ab8968186118a9b7874c63bc52af24167a2ed3040e713c00c8d112b32176',ESSOR_PROFILES,50)
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
         'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
         'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS,'ressac':RESSAC_RESTS,'balise':BALISE_RESTS,
         'vigie':VIGIE_RESTS,
-        'phare':PHARE_RESTS}
+        'phare':PHARE_RESTS,
+        'essor':ESSOR_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -136,11 +146,14 @@ RESSAC=set(RESSAC_RESTS)
 BALISE=set(BALISE_RESTS)
 VIGIE=set(VIGIE_RESTS)
 PHARE=set(PHARE_RESTS)
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE
-# Keep the exact resting masks for Paz (bottom edge) and Solidus (left edge)
+ESSOR=set(ESSOR_RESTS)
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR
+# Keep the exact resting masks for Paz and the Scout (bottom edge) and Solidus (left edge)
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
     [0,0],[1,0],[1,1],[261/512,1],[261/512,501/512],[236/512,501/512],[236/512,1],[0,1]],
+    (SCOUT,'oc-metalgear-archive'):[
+        [0,0],[1,0],[1,1],[258/512,1],[258/512,499/512],[211/512,499/512],[211/512,1],[0,1]],
     ('core__solidus','oc-metalgear-archive'):[
         [0,0],[1,0],[1,1],[0,1],[0,394/465],[20/609,394/465],[20/609,370/465],[0,370/465]]}
 PAIRED={k for k,v in IDLES.items() if len(v)==2}
@@ -216,13 +229,13 @@ def add(table,options,events,assemblies):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_VIGIE.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_PHARE.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was']==(o['key'] not in PHARE)
+            assert o['was']==(o['key'] not in ESSOR)
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -234,7 +247,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 67e7df92. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 6913eaea. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -245,9 +258,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1225
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1286
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==PHARE
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ESSOR
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

@@ -89,7 +89,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
       canvas.width=1280;canvas.height=384;
       const c=canvas.getContext('2d',{willReadFrequently:true});
       // The original Delta export embedded its scene on the fighter.
-      const backdrop=prepare(data.scenes?.[look(0).scene]??actor(0).scene);
+      let backdrop=prepare(data.scenes?.[look(0).scene]??actor(0).scene);
       await backdrop.decode();
       function check(key,flip){
         const pic=prepare(look(1).pictures[key]);
@@ -100,14 +100,16 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         c.fillStyle='#0009';c.beginPath();c.ellipse(932,345,90,9,0,0,Math.PI*2);c.fill();
         const area=[680,0,560,384];
         const background=c.getImageData(...area).data;
-        c.save();c.translate(932,0);if(flip)c.scale(-1,1);c.drawImage(pic,-320,0);c.restore();
+        const scale=Math.min(1,(actor(0).zoom||1)/(actor(1).zoom||1));
+        c.save();c.translate(932,345);if(flip)c.scale(-1,1);
+        c.scale(scale,scale);c.drawImage(pic,-320,-345);c.restore();
         const expected=c.getImageData(...area).data,actual=ctx.getImageData(...area).data;
         let changed=0;
         for(let i=0;i<expected.length;i++){
           if(expected[i]!==actual[i])throw Error('J2 '+key+' '+actor(1).name+' '+i);
           if(expected[i]!==background[i])changed++;
         }
-        if(changed<6000)throw Error('Missing J2 silhouette');
+        if(changed<6000)throw Error('Missing J2 silhouette '+actor(1).name+' '+key);
       }
       for(let i=0;i<data.actors.length;i++){
         players[1].selectedIndex=i;options(1);
@@ -127,6 +129,19 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         }
       }
       if(left!==leftViews)throw Error('Repos gauche '+left);
+      // Check the away fighter under each shared zoom, not only at native size.
+      const cameras=new Map(data.actors.map((a,i)=>[a.zoom,i]));
+      if(cameras.size>1){
+        players[1].selectedIndex=cameras.get(Math.max(...cameras.keys()));options(1);
+        for(const i of cameras.values()){
+          players[0].selectedIndex=i;options(0);
+          backdrop=prepare(data.scenes[look(0).scene]);await backdrop.decode();
+          for(const key of ['idle','walk','attack','ko']){
+            compare(key);check(key,true);
+          }
+        }
+        compare(null);
+      }
     },{leftViews,expanded,complete});
     await page.click('#rituals');
     await page.click('#swap');

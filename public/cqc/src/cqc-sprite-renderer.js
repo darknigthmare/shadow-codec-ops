@@ -644,6 +644,26 @@
   // Independent left/right drawings with a span wide enough to affect
   // magnification. Scope each measurement to that exact garment.
   const pairedCostumeSpans = {
+    // Wide limbs on the Essor sheets need room on both sides from the
+    // first draw. Each span is relative to that sheet's standing height.
+    completion44__armored_wanderer_44: {
+      'oc-metalgear-archive': 479 / 421
+    },
+    pass19__big_mouth_survive: {
+      'oc-cyborg-archive': 495 / 275,
+      'oc-furry-archive': 537 / 279,
+      'oc-retro-archive': 492 / 272,
+      'oc-tuxedo-archive': 499 / 283
+    },
+    pass19__wanderer_survive: {
+      'oc-metalgear-archive': 609 / 440
+    },
+    pass19__tracker_survive: {
+      'oc-metalgear-archive': 499 / 426
+    },
+    pass19__frostbite_survive: {
+      'oc-metalgear-archive': 509 / 340
+    },
     archive__captain: {
       'survive-eva-jumpsuit-closed': 1.1579,
       'survive-naked-snake-fatigues': 1.18618,

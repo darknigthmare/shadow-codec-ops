@@ -147,14 +147,17 @@ for(const row of data.retouchesPrisme){
 }
 if(!horsP50 && parOrigine.OC===demandesP50){
  $('scope').textContent='Ces '+num(demandesP50)+' créations figurent au catalogue P50.';
-}else if(sourcesMixtes && outside.length===1 && outside[0][6]==='OF' && parOrigine.OC===demandesP50){
- $('scope').textContent='Les '+num(demandesP50)+' créations du projet figurent dans le catalogue P50. La tenue « '+
-  outside[0][2]+' » de '+outside[0][0]+' est hors catalogue.';
+}else if(sourcesMixtes && outside.length===1 && outside[0][6]==='OF'){
+ $('scope').textContent='Le catalogue P50 comprend '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
+   num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées de ce lot. La tenue « '+
+   outside[0][2]+' » de '+outside[0][0]+' est hors catalogue.';
 }else{
  $('scope').textContent=num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.';
 }
-$('scope').textContent+=' '+num(repos.tenuesDeuxVues)+' tenues conservent deux vues de repos distinctes. Les '+
- num(repos.tenuesAvecReflet)+' autres reprennent le repos en miroir.';
+$('scope').textContent+=repos.tenuesDeuxVues?
+ ' '+num(repos.tenuesDeuxVues)+' tenues conservent deux vues de repos distinctes. Les '+
+ num(repos.tenuesAvecReflet)+' autres reprennent le repos en miroir.':
+ ' Toutes les tenues du lot reprennent le repos en miroir à gauche.';
 const {corps,piecesSeules}=data.tenuesProfilsComplets;
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
  ' incarnations couvrent les dix séquences du match. '+num(corps)+' ont les six poses et les dix commandes. '+

@@ -83,6 +83,11 @@
     // Ground the rest frame at the silhouette, like all six action poses.
     if (row.uid==='archive__paz' && row.id==='oc-survive-archive' && frame.clipPolygon && frame.previewStatureBounds)
       frame.pivot[1]=frame.previewStatureBounds.bottom/h;
+    // The Scout's walker stops 34 rows above the end of its masked tile.
+    if (row.uid==='completion44__diamond_dogs_scout_44' && row.id==='oc-metalgear-archive' &&
+        file==='assets/wardrobe-archive/oc-030.png' && x===520 && y===1036 && h===512 &&
+        frame.clipPolygon && frame.previewStatureBounds?.bottom===478)
+      frame.pivot[1]=478/h;
     // On this Dité cell the last 25 rows belong to the translucent backdrop.
     // Measure both standing height and contact at the soles, not the atlas edge.
     if (row.uid==='roster50__naomi_mgs4' && row.id==='oc-survive-archive' &&
@@ -150,13 +155,17 @@
     const frames = {}, bounds = [];
     for (const action of slots) {
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
-      const {x,y,w,h,pivot} = cells[action];
+      // Some gestures carry a measured torso axis independent of the foot
+      // pivot. Older sheets continue using the renderer’s decoded image.
+      const {x,y,w,h,pivot,previewDatumX} = cells[action];
+      if (previewDatumX!==undefined &&
+          (!Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w)) return;
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
           x+w>width || y+h>height || !Array.isArray(pivot) || pivot.length!==2 ||
           ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
           bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
       bounds.push({left:x,top:y,right:x+w,bottom:y+h});
-      frames[action] = frameFor({file,sha256,x,y,w,h,pivot});
+      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX});
     }
     return frames;
   }
@@ -710,6 +719,15 @@
     ['core__skull_armor',766,['cyborg','survive','furry','metalgear','tuxedo','zombie'],['cyborg','survive','furry','metalgear','tuxedo','zombie']],
     ['roster50__sunny_mgr',772,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['archive__tretij',778,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['completion44__armored_wanderer_44',784,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__big_mouth_survive',789,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__crawler_survive',794,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__frostbite_survive',799,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__mortar_survive',804,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__tracker_survive',809,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__wanderer_survive',814,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['completion44__wanderer_bomber_44',819,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['completion44__diamond_dogs_scout_44',824,['official--battle-dress','official--tactical-vest','official--tactical-vest-archives','oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','official--sneaking-suit','oc-tuxedo-archive','zombie-archive']],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -965,6 +983,34 @@
     archive__tretij:fullBeats(
       [['crouch','walk'],['walk','guard'],['walk','guard'],['walk','crouch'],['attack','walk']],
       ['guard','crouch'],['guard','walk'],['crouch','guard'],['crouch','walk'],['crouch','guard']),
+    // Essor. The creatures brace and recover differently from the scout.
+    completion44__armored_wanderer_44:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard'],['attack','walk']],
+      ['guard','crouch'],['crouch','walk'],['walk','crouch'],['guard','walk'],['crouch','walk']),
+    pass19__big_mouth_survive:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['walk','crouch']],
+      ['walk','crouch'],['attack','guard'],['guard','walk'],['guard','crouch'],['crouch','guard']),
+    pass19__crawler_survive:fullBeats(
+      [['crouch','walk'],['guard','crouch'],['attack','walk'],['walk','guard'],['guard','attack']],
+      ['crouch','guard'],['walk','guard'],['walk','crouch'],['guard','crouch'],['guard','walk']),
+    pass19__frostbite_survive:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','attack'],['crouch','guard'],['attack','guard']],
+      ['crouch','walk'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']),
+    pass19__mortar_survive:fullBeats(
+      [['walk','guard'],['crouch','walk'],['attack','guard'],['walk','crouch'],['walk','guard']],
+      ['guard','walk'],['guard','walk'],['crouch','guard'],['crouch','guard'],['guard','crouch']),
+    pass19__tracker_survive:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','guard']],
+      ['crouch','walk'],['attack','walk'],['walk','guard'],['guard','crouch'],['guard','crouch']),
+    pass19__wanderer_survive:fullBeats(
+      [['guard','walk'],['walk','crouch'],['guard','attack'],['crouch','guard'],['attack','crouch']],
+      ['walk','guard'],['walk','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch']),
+    completion44__wanderer_bomber_44:fullBeats(
+      [['walk','crouch'],['guard','walk'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['crouch','walk'],['guard','attack'],['walk','guard'],['guard','walk'],['crouch','guard']),
+    completion44__diamond_dogs_scout_44:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','walk'],['attack','guard']],
+      ['guard','walk'],['crouch','guard'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -1105,7 +1151,8 @@
       outfit.index<634 ? root.CQC_SILLAGE_ACTIONS :
       outfit.index<646 ? root.CQC_RESSAC_ACTIONS :
       outfit.index<670 ? root.CQC_BALISE_ACTIONS :
-      outfit.index<718 ? root.CQC_VIGIE_ACTIONS : root.CQC_PHARE_ACTIONS;
+      outfit.index<718 ? root.CQC_VIGIE_ACTIONS :
+      outfit.index<784 ? root.CQC_PHARE_ACTIONS : root.CQC_ESSOR_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1185,6 +1232,14 @@
       core__skull_armor:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
       roster50__sunny_mgr:{special:'guard',super:'guard',utility:'crouch'},
       archive__tretij:{specialBack:'guard',utility:'crouch'},
+      completion44__armored_wanderer_44:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
+      pass19__big_mouth_survive:{specialForward:'attack'},
+      pass19__crawler_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__frostbite_survive:{special:'guard',specialForward:'attack',utility:'crouch'},
+      pass19__mortar_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__tracker_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__wanderer_survive:{specialForward:'attack'},
+      completion44__wanderer_bomber_44:{specialForward:'attack',specialBack:'crouch'},
       roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
@@ -1295,7 +1350,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=783) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=833) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

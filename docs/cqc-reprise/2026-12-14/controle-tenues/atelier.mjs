@@ -25,11 +25,15 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const techniques=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)techniques.unshift('light','heavy');
-      if(series==='PRISME')techniques.unshift('light','heavy','low','throw','utility');
+      if(series==='PRISME'||series==='ESSOR')techniques.unshift('light','heavy','low','throw','utility');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
       const actors=[],scenes=[],durations=kinds.map(k=>ritual.durations[k]);
       for(const [name,episode,place,stage,,costumes] of groups){
         const uid=rows[cursor].uid;
+        // Freeze the zoom across all seven poses and every costume. Big Mouth's
+        // attack reaches 535 px from its pivot. Frostbite's claws need 345 px.
+        const zoom=series!=='ESSOR'?1.27:
+          uid==='pass19__big_mouth_survive' ? .58 : uid==='pass19__frostbite_survive' ? .89 : 1.2;
         canvas.width=1280;canvas.height=384;
         await stages.preload(stage);
         ctx.save();
@@ -48,16 +52,16 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
           const pictures={};
           function capture(key,pose,face=1){
             ctx.clearRect(0,0,640,384);
-            if(!sprites.draw(ctx,actor,320,345,face,1.27,{...pose,inMatch:true}))throw Error(row.id+' '+key);
+            if(!sprites.draw(ctx,actor,320,345,face,zoom,{...pose,inMatch:true}))throw Error(row.id+' '+key);
             const pixels=ctx.getImageData(0,0,640,384).data;
             let count=0;
             for(let i=3;i<pixels.length;i+=4){
               if(pixels[i]<64)continue;
               const p=i>>2;
-              if(p<640||p>=640*383||p%640===0||p%640===639)throw Error('Cadrage '+row.id+' '+key);
+              if(p<640||p>=640*383||p%640===0||p%640===639)throw Error('Cadrage '+uid+' '+row.id+' '+key);
               count++;
             }
-            if(count<900)throw Error('Silhouette '+row.id);
+            if(count<900)throw Error('Silhouette '+uid+' '+row.id+' '+key);
             pictures[key]=canvas.toDataURL('image/webp',.87);
           }
           for(const key of ['idle','walk','guard','crouch','attack','hit','ko'])capture(key,{[key]:true});
@@ -99,7 +103,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
         scenes.push(scene);
         const existing=actors.find(a=>a.uid===uid);
         if(existing)existing.looks.push(...looks);
-        else actors.push({uid,name,episode,looks});
+        else actors.push({uid,name,episode,looks,zoom});
       }
       if(cursor!==expected)throw Error('Tenues manquantes');
       for(const a of actors){

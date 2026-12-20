@@ -133,11 +133,16 @@ function render(){
     if(stamp!==generation)return;
     ctx.clearRect(0,0,1280,384);ctx.drawImage(images[0],0,0);
     ctx.fillStyle='#00131133';ctx.fillRect(0,0,1280,384);
+    // Keep both fighters at one world scale. Shrink around the ground pivot,
+    // never around the changing outline of the current action.
+    const zoom=Math.min(actor(0).zoom,actor(1).zoom);
     for(let i=0;i<2;i++){
       ctx.save();ctx.translate(i?932:348,0);
       ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,345,90,9,0,0,Math.PI*2);ctx.fill();
       if(i&&!leftIdle)ctx.scale(-1,1);
-      ctx.drawImage(images[i+1],-320,0);ctx.restore();
+      const scale=zoom/actor(i).zoom;
+      ctx.drawImage(images[i+1],-320*scale,345*(1-scale),640*scale,384*scale);
+      ctx.restore();
       byId('a'+(i+1)).textContent=names[actions[i]];
       if(special()){
         const button=byId('details').children[i],active=pair[i].tracks[choice][1];

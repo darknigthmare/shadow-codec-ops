@@ -23,13 +23,13 @@ try {
       await panel.locator('summary').click();
     };
     await fit();
-    assert.equal(await p.locator('#release').innerText(),'Phare');
-    assert.equal(await p.locator('#batch').innerText(),'66 tenues de 11 incarnations');
+    assert.equal(await p.locator('#release').innerText(),'Essor');
+    assert.equal(await p.locator('#batch').innerText(),'50 tenues de 9 incarnations');
     assert.equal(await p.locator('#cards article').count(),4);
     assert.match(await p.locator('#cards article').first().textContent(),/100 %/);
-    assert.match(await p.locator('#cards article').nth(1).textContent(),/44,04/);
-    assert.match(await p.locator('#complete').textContent(),/1\s225 tenues.*1\s220 ont les six poses.*5 reposent sur des pièces/);
-    assert.equal(await p.locator('#full button').count(),132);
+    assert.match(await p.locator('#cards article').nth(1).textContent(),/45,49/);
+    assert.match(await p.locator('#complete').textContent(),/1\s286 tenues.*1\s281 ont les six poses.*5 reposent sur des pièces/);
+    assert.equal(await p.locator('#full button').count(),141);
     await p.locator('#completed summary').click();
     for(const b of await p.locator('#full button').all()){
       const size=Number((await b.textContent()).split('/').pop());
@@ -38,27 +38,27 @@ try {
       await fit();
     }
     const labels=await p.locator('#group option').allTextContents();
-    assert.equal(new Set(labels).size,133);
+    assert.equal(new Set(labels).size,142);
     assert.ok(labels.includes('OLGA — TANKER · MGS2')&&labels.includes('OLGA — NINJA · MGS2'));
-    assert.equal(await p.locator('#shortlist button').count(),1);
-    assert.match(await p.locator('#target').textContent(),/10 tenues.*DIAMOND DOGS SCOUT/);
+    assert.equal(await p.locator('#shortlist button').count(),15);
+    assert.match(await p.locator('#target').textContent(),/105 tenues.*15 prochains profils/);
     await p.locator('#priority summary').click();
     assert.equal(await p.locator('#full').isVisible(),false);
-    await tab('Voir les 10 tenues prioritaires');
-    await results(10);
-    assert.match(await p.locator('#who').innerText(),/DIAMOND DOGS SCOUT.*23,08 %/);
+    await tab('Voir les 105 tenues prioritaires');
+    await results(105);
+    assert.match(await p.locator('#who').innerText(),/15 profils à 22,22 %/);
     await p.selectOption('#group',{label:'OF'});
-    await results(4);
+    await results(5);
     await p.selectOption('#group',{label:'OC'});
-    await results(6);
-    await p.fill('#search','scout');
+    await results(100);
+    await p.fill('#search','core__ninja_mg2');
     await results(6);
     await tab('Effacer');
-    await results(10);
+    await results(105);
     await tab('Retour à la liste');
     assert.ok(await p.locator('#all-priorities').evaluate(b=>b===document.activeElement));
     const priorityFamilies=await p.locator('#priority-families .more').all();
-    assert.equal(priorityFamilies.length,7);
+    assert.equal(priorityFamilies.length,8);
     for(const button of priorityFamilies){
       const [family,size]=(await button.innerText()).split(' · ');
       await button.click();
@@ -84,34 +84,34 @@ try {
     await p.selectOption('#group',{label:'IA dédiée'});
     await results(85);
     await p.selectOption('#group',{label:'Gains de la passe'});
-    await results(11);
+    await results(9);
     await fit();
     await p.selectOption('#group',{label:'Plus proches de 100 %'});
-    assert.match(await p.locator('#rows tr').first().textContent(),/DIAMOND DOGS SCOUT.*23,08 %/);
+    assert.match(await p.locator('#rows tr').first().textContent(),/BLACK NINJA.*22,22 %/);
     await p.locator('#rows tr button').first().click();
-    await results(10);
-    assert.match(await p.locator('#who').innerText(),/MGSV/);
+    await results(7);
+    assert.match(await p.locator('#who').innerText(),/METAL GEAR 2/);
     await p.fill('#search','aucune');
     await results(0);
     await tab('Effacer');
-    await results(10);
+    await results(7);
     await tab('Retour à la liste');
     assert.equal(await p.locator('#group').inputValue(),'Plus proches de 100 %');
     assert.ok(await p.locator('#rows tr button').first().evaluate(b=>document.activeElement===b));
     await tab('À animer');
-    await results(1925);
+    await results(1875);
     await tab('Suivant');
     assert.match(await p.locator('#page').innerText(),/^2 /);
     await p.selectOption('#group',{label:'OC'});
-    await results(1679);
+    await results(1633);
     await p.selectOption('#family',{label:'Zombie'});
-    await results(242);
+    await results(241);
     await p.fill('#search','aucun-sprite-ici');
     await results(0);
     assert.equal(await p.locator('#empty').isVisible(),true);
     await tab('Effacer');
-    await p.fill('#search','completion44__diamond_dogs_scout_44');
-    await results(10);
+    await p.fill('#search','core__ninja_mg2');
+    await results(7);
     await fit();
     await p.getByText('Historique des techniques · Éclat').click();
     await tab('Comparer les techniques');
@@ -134,20 +134,20 @@ try {
       await fit();
       await row.locator('summary').click();
     }
-    await tab('Séquences Phare');
-    await results(66);
-    assert.match(await p.locator('#title').innerText(),/396 dessins.*660 commandes/);
+    await tab('Séquences Essor');
+    await results(50);
+    assert.match(await p.locator('#title').innerText(),/300 dessins.*500 commandes/);
     const sheets=()=>p.locator('#rows tr td:nth-child(2) small').allTextContents();
     const pages=await sheets();
     while(await p.locator('#next').isEnabled()){
       await tab('Suivant');
       pages.push(...await sheets());
-      assert.ok(pages.length<=66);
+      assert.ok(pages.length<=50);
     }
-    assert.deepEqual(pages,Array.from({length:66},(_,i)=>'Planche '+(718+i)));
-    await p.fill('#search','planche 783');
+    assert.deepEqual(pages,Array.from({length:50},(_,i)=>'Planche '+(784+i)));
+    await p.fill('#search','planche 833');
     await results(1);
-    assert.match(await p.locator('#rows').textContent(),/TRETij.*Zombie/i);
+    assert.match(await p.locator('#rows').textContent(),/SCOUT.*Zombie/i);
     await tab('Effacer');
     await checkGestures();
     const checkPhases=async expectedUtility=>{
@@ -165,49 +165,65 @@ try {
       }
     };
     await checkPhases('Garde');
-    for(const [rest,size] of [['Repos distincts',13],['Repos en miroir',53]]){
-      await p.fill('#search',rest);
-      await results(size);
-      const panel=p.locator('#rows details').first();
-      await panel.locator('summary').click();
-      assert.ok((await panel.innerText()).includes(rest));
+    await p.fill('#search','repos en miroir');
+    await results(50);
+    await tab('Effacer');
+    assert.match(await p.locator('#scope').textContent(),/P50.*46 créations.*3 tenues.*Casque et gilet.*Adaptation.*hors catalogue/);
+    assert.equal(await p.locator('#source').isVisible(),true);
+    for(const [value,count] of [['OC',46],['OF',4],['P50',49],['Hors P50',1]]){
+      await p.selectOption('#source',{value});
+      await results(count);
       await fit();
-      await tab('Effacer');
     }
-    assert.match(await p.locator('#scope').textContent(),/66 créations.*P50/);
-    assert.equal(await p.locator('#source').isVisible(),false);
-    for(const [label,move,utility] of [
-      ['CHICO','Repousser pour fuir','Garde'],['DOUBLE TRIPOD','Impulsion du Double Tripod','Garde'],
-      ['ELI','Frappe de couteau','Garde'],['MARIONETTE OWL','Marionnette articulée','Accroupi'],
-      ['PARALLAXE','Leurre local','Garde'],['PAZ — GROUND ZEROES','Respiration brève','Garde'],
-      ['PAZ — MEDICAL PLATFORM','Image rémanente','Garde'],['RAMÓN GÁLVEZ MENA','Arme dissimulée — Galvez','Accroupi'],
-      ['SKULLS — ARMOR','Lame blindée','Accroupi'],['SUNNY — REVENGEANCE','Reprendre la concentration — simulation','Accroupi'],
-      ['TRETij REBENOK','Objet arraché','Accroupi']]){
+    assert.match(await p.locator('#rows').textContent(),/SCOUT.*Casque et gilet.*Adaptation/);
+    await tab('Effacer');
+    await p.fill('#search','casque gilet');
+    await results(2);
+    await p.selectOption('#source',{value:'P50'});
+    await results(1);
+    assert.match(await p.locator('#rows').textContent(),/SCOUT.*Casque et gilet.*Archives/);
+    await tab('Effacer');
+    await p.fill('#search','Percussion cristalline');
+    await results(10);
+    await tab('Effacer');
+    for(const [label,move,utility,count] of [
+      ['ARMORED WANDERER','Percussion cristalline','Garde',5],
+      ['BIG MOUTH','Percussion du Big Mouth','Garde',5],
+      ['CRAWLER','Ruée du Crawler','Accroupi',5],
+      ['FROSTBITE','Souffle du Frostbite','Accroupi',5],
+      ['MORTAR','Salve cristalline','Accroupi',5],
+      ['TRACKER','Bond du Tracker','Accroupi',5],
+      ['WANDERER','Assaut','Garde',5],
+      ['WANDERER BOMBER','Percussion cristalline','Garde',5],
+      ['DIAMOND DOGS SCOUT','Fusil d’éclaireur','Accroupi',10]]){
+      await p.selectOption('#group',{label});
+      await results(count);
       await p.fill('#search',move);
-      await results(6);
+      await results(count);
       const slot=p.locator('#rows tr').first().locator('details').last();
       await slot.locator('summary').click();
       assert.equal(await slot.locator('strong').first().innerText(),'Spécial · '+move+' · J1 I');
+      if(label==='ARMORED WANDERER'||label==='WANDERER BOMBER'){
+        const back=slot.locator('p').filter({hasText:'Spécial arrière'});
+        assert.match(await back.textContent(),/Écrasement bas.*Garde · \d+ → Accroupi · \d+ → Marche · \d+/);
+      }
       await fit();
-      await tab('Effacer');
-      await p.selectOption('#group',{label});
-      await results(6);
+      await slot.locator('summary').click();
       await checkPhases(utility);
-      // A text search for « dite » also matches Gálvez’s « Renvoi de l’auditeur ».
-      await p.selectOption('#family',{label:'Dité'});
+      await p.selectOption('#family',{label:'Châssis cybernétique'});
       await results(1);
       assert.match(await p.locator('#rows').textContent(),new RegExp(label));
       await fit();
       await tab('Effacer');
     }
-    for(const [label,count] of [['Rétro',5],['Tenue de soirée',7],['Dité',11],['Zombie',11],
-      ['Furry',11],['Metal Gear',11],['Châssis cybernétique',10]]){
+    for(const [label,count] of [['Rétro',8],['Tenue de soirée',9],['Dité',1],['Zombie',1],
+      ['Furry',9],['Metal Gear',9],['Châssis cybernétique',9],['Officielle ou adaptée',4]]){
       await p.selectOption('#family',{label});
       await results(count);
       await fit();
     }
     await tab('Effacer');
-    await results(66);
+    await results(50);
     await p.locator('#revisions summary').click();
     const revised=await p.locator('#revised li').allTextContents();
     assert.equal(revised.length,2);
@@ -215,11 +231,11 @@ try {
     assert.ok(revised.some(t=>/Marche.*547/.test(t)));
     await fit();
     await tab('Profils complets');
-    await results(1225);
+    await results(1286);
     await checkGestures();
     for(const [uid,total,parts,status] of [
       ['completion__dwarf_gekko_mgs4',7,2,'déjà animée'],['completion__mk2_mgs4',7,2,'déjà animée'],
-      ['pass19__dwarf_gekko_humanoid_mgr',8,1,'nouveaux gestes']]){
+      ['pass19__dwarf_gekko_humanoid_mgr',8,1,'déjà animée']]){
       await p.fill('#search',uid);
       await results(total);
       const assembled=p.locator('#rows tr').filter({hasText:'Pièces articulées'});
@@ -237,10 +253,10 @@ try {
       await checkGestures();
     }
     await p.fill('#search','nouveaux gestes');
-    await results(66);
+    await results(50);
     await fit();
-    await tab('Voir les 66 gains de gestes');
-    await results(66);
+    await tab('Voir les 49 gains de gestes');
+    await results(49);
     assert.match(await p.locator('#rows tr').first().textContent(),/Nouveaux/);
     await fit();
     await tab('Voir les 3 adaptations de 2c1d2022');
@@ -249,7 +265,7 @@ try {
     await tab('Catalogue P50');
     await results(2987);
     await fit();
-    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',1096],['Adaptations',7],['Arsenal',1]]){
+    for(const [label,expected] of [['OC',2603],['OF',384],['Avec gestes',1145],['Adaptations',7],['Arsenal',1]]){
       await p.selectOption('#group',{label});
       await results(expected);
       await fit();
