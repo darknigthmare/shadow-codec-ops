@@ -675,13 +675,13 @@
       'retro-msx': 0.94937
     },
     core__crying_wolf: {
-      retro: 1.66384,
-      cyborg: 1.6262,
-      survive: 1.61084,
-      metalgear: 1.64354,
-      tuxedo: 1.35509,
-      zombie: 1.51267,
-      furry: 1.55607,
+      retro: 2.13127,
+      cyborg: 2.0476,
+      survive: 1.9969,
+      metalgear: 1.9922,
+      tuxedo: 1.77075,
+      zombie: 2.11845,
+      furry: 2.04676,
       'mgs4-nextgen': 1.54098
     },
     core__fury: {
@@ -719,12 +719,13 @@
       'oc-metalgear-archive': 538 / 451
     },
     core__raven: {
-      cyborg: 0.88955,
-      furry: 0.93428,
-      survive: 0.90547,
+      cyborg: 1.33612,
+      furry: 1.25156,
+      survive: 1.13662,
       metalgear: 1.29116,
-      retro: 0.94419,
-      tuxedo: 0.87623
+      retro: 1.25931,
+      tuxedo: 0.87623,
+      'zombie': 1.18651
     },
     core__redblaster_mg2: {
       // Sheet 685 extends both arms in guard. Reserve its full width from
@@ -750,6 +751,15 @@
       'mgr-phase2-closed-visor': 1,
       survive: 0.92721
     },
+    // Reserve room for the widest step or guard before the first idle draw.
+    core__ninja_mg2: { 'oc-metalgear-archive': 1.14461 },
+    archive__gustava_heffner: { 'oc-metalgear-archive': 1.07192 },
+    archive__ishmael: { 'oc-metalgear-archive': 1.11634 },
+    archive__laughing_beauty: { 'oc-metalgear-archive': 1.13083 },
+    core__laughing_octopus: { 'cyborg': 0.94077, 'zombie': 0.9544, 'retro': 0.93997, 'metalgear': 1.25577 },
+    archive__man_on_fire: { 'oc-survive-archive': 0.87905, 'oc-furry-archive': 0.87057, 'oc-metalgear-archive': 1.33781, 'zombie-archive': 0.86445 },
+    roster50__otacon_mgs1: { 'oc-metalgear-archive': 1.00221 },
+    archive__raging_beauty: { 'oc-metalgear-archive': 1.22378 },
   };
   // In short panels the highest attachment can limit the scale before
   // width does. Share the larger sole-to-tip / body ratio across both

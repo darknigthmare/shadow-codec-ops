@@ -37,7 +37,9 @@ RESSAC_REF='7becf4adf7b9725e839c19b6336dc609db40738c'
 BALISE_REF='335809b02571dc4e3077df843d03bac0de57b37d'
 VIGIE_REF='67e7df92861f5d345fc581b44fa53be26b0c1102'
 PHARE_REF='6913eaeaf92c3f2005561f4aea3cd44cb3ab4534'
-DIGESTS={PHARE_REF:'f946ed2ab7c4f8e53a5dd8792ffe90f8978c5b6d6e4a009d51662551b9ebe72a',
+ESSOR_REF='e89aadf2d1469543b39f8a99d6db4292eb8dcbaa'
+DIGESTS={ESSOR_REF:'5ca5213b9bd16ce9d233b552854b62be05799b07f2bb97f74381eef316ffaf1d',
+         PHARE_REF:'f946ed2ab7c4f8e53a5dd8792ffe90f8978c5b6d6e4a009d51662551b9ebe72a',
          VIGIE_REF:'4ecbe1f3a3d578d291f3ea49e02ab06ca18ff68d2f7d225ae3e3b08dcfa9524d',
          BALISE_REF:'36a103e7d2e63711bc985eedfa26875f6a6db9be975c234a022216b8f4ea5efe',
          RESSAC_REF:'fe0646521d7b5ae6837540f3ee41f66ce49fb53cf856639777f1a4f352193dc3',
@@ -62,7 +64,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=PHARE_REF):
+def read_before(path,revision=ESSOR_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -198,7 +200,8 @@ HISTORY_WITH_PHASES={
     RESSAC_REF:('Ressac',cimes.THROUGH_RESSAC,cimes.BALISE_PROFILES,cimes.BALISE),
     BALISE_REF:('Balise',cimes.THROUGH_BALISE,cimes.VIGIE_PROFILES,cimes.VIGIE),
     VIGIE_REF:('Vigie',cimes.THROUGH_VIGIE,cimes.PHARE_PROFILES,cimes.PHARE),
-    PHARE_REF:('Phare',cimes.THROUGH_PHARE,cimes.ESSOR_PROFILES,cimes.ESSOR)}
+    PHARE_REF:('Phare',cimes.THROUGH_PHARE,cimes.ESSOR_PROFILES,cimes.ESSOR),
+    ESSOR_REF:('Essor',cimes.THROUGH_ESSOR,cimes.ENVOL_PROFILES,cimes.ENVOL)}
 
 
 def compare_revisions(old,new,verify_sources):
@@ -245,7 +248,7 @@ def compare_revisions(old,new,verify_sources):
     print('Deux poses remplacées dans Prisme, sans gain de couverture')
 
 
-def compare(old,new,verify_sources,revision=PHARE_REF):
+def compare(old,new,verify_sources,revision=ESSOR_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -271,9 +274,9 @@ def compare(old,new,verify_sources,revision=PHARE_REF):
         retained.update(promoted)
         if revision==PRISME_REF:
             compare_revisions(old,new,verify_sources)
-        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF):
+        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF):
             retained['Retouches']='Retouches'
-        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF):
+        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF):
             retained['Éclat']='Éclat'
     elif revision==ELAN_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Élan','Phases Élan'}
@@ -301,6 +304,9 @@ def compare(old,new,verify_sources,revision=PHARE_REF):
         assert rows(old,sheet)==rows(new,sheet),sheet
     for current,prior in retained.items():
         assert rows(new,current)==rows(old,prior),current
+    # Envol shortens the in-game label only. Preserve the wording of the original request.
+    renamed={('archive__man_on_fire','official--extinguished'):
+             ('État non enflammé — pose statique de présentation','État non enflammé')} if revision==ESSOR_REF else {}
     batch=index(new,'Dernier lot')
     assert batch.keys()==expected
     old_slots=index(old,'Tenues')
@@ -336,6 +342,13 @@ def compare(old,new,verify_sources,revision=PHARE_REF):
         requested={k:r[2] for k,r in ledger.items()}
         if revision==POSES_REF:
             assert expected-requested.keys()=={('core__teliko','official--original-archives')}
+        elif revision==ESSOR_REF:
+            assert expected-requested.keys()==cimes.ENVOL_EXTRAS
+            assert Counter(requested[k] for k in expected & requested.keys())=={'OC':98,'OF':5}
+            profiles=rows(old,'Par profil')
+            assert {r[-1] for r in profiles if r[4:6]==(2,9)}==added.keys()
+            assert {r[-1] for r in profiles[:15]}==added.keys()
+            assert expected=={r[-2:] for r in rows(old,'À animer') if r[-2] in added}
         elif revision==PHARE_REF:
             assert expected-requested.keys()==cimes.ESSOR_EXTRAS
             assert Counter(requested[k] for k in expected & requested.keys())=={'OC':46,'OF':3}
@@ -373,7 +386,11 @@ def compare(old,new,verify_sources,revision=PHARE_REF):
         for k,r in ledger.items():
             if k in expected:
                 assert r[7:9]==('Repos seul','Non')
-                assert current[k]==r[:7]+('Poses multiples','Oui')+r[9:]
+                label=r[6]
+                if k in renamed:
+                    source,label=renamed[k]
+                    assert r[1]==r[6]==source
+                assert current[k]==r[:6]+(label,'Poses multiples','Oui')+r[9:]
             else:
                 assert current[k]==r
     else:
@@ -392,7 +409,11 @@ def compare(old,new,verify_sources,revision=PHARE_REF):
                                            ('core__raiden_mgs2','official--ninja-substance')}
     for key,r in batch.items():
         a,b=old_slots[key],new_slots[key]
-        assert a[:3]==b[:3]==r[:3]
+        assert a[:2]==b[:2] and b[:3]==r[:3]
+        if key in renamed:
+            assert (a[2],b[2])==renamed[key]
+        else:
+            assert a[2]==b[2]
         assert a[6]==b[6] and a[12]==b[12]
         assert a[5]==a[6] and a[7:10]==(0,0,0)
         drawings=6*len(cimes.paths(key))
@@ -532,8 +553,9 @@ if __name__=='__main__':
              '--sillage':(PRISME_REF,SILLAGE_REF),'--ressac':(SILLAGE_REF,RESSAC_REF),
              '--balise':(RESSAC_REF,BALISE_REF),
              '--vigie':(BALISE_REF,VIGIE_REF),
-             '--phare':(VIGIE_REF,PHARE_REF)}
-    revision,target=history.get(reference,(PHARE_REF,None))
+             '--phare':(VIGIE_REF,PHARE_REF),
+             '--essor':(PHARE_REF,ESSOR_REF)}
+    revision,target=history.get(reference,(ESSOR_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

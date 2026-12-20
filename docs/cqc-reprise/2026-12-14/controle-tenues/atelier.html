@@ -137,11 +137,12 @@ function render(){
     // never around the changing outline of the current action.
     const zoom=Math.min(actor(0).zoom,actor(1).zoom);
     for(let i=0;i<2;i++){
-      ctx.save();ctx.translate(i?932:348,0);
-      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,345,90,9,0,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.translate(i?932:348,345);
+      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,0,90,9,0,0,Math.PI*2);ctx.fill();
       if(i&&!leftIdle)ctx.scale(-1,1);
       const scale=zoom/actor(i).zoom;
-      ctx.drawImage(images[i+1],-320*scale,345*(1-scale),640*scale,384*scale);
+      ctx.scale(scale,scale);
+      ctx.drawImage(images[i+1],-320,-345);
       ctx.restore();
       byId('a'+(i+1)).textContent=names[actions[i]];
       if(special()){

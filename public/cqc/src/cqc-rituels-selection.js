@@ -92,9 +92,24 @@
   // locomotion by identity before consulting the individual score.
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
-  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog');
+  route('bound','core__blade_wolf','pass19__fenrir_mgr','archive__ddog');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('zanzi','core__ninja_mg2');
+  route('track','core__crying_wolf');
+  route('echo','archive__elisa');
+  route('duet','npc53__elsie_frances_acid');
+  route('glide','archive__gustava_heffner');
+  route('lieutenant','roster51__pliskin_mgs2');
+  route('guide','archive__ishmael');
+  route('embrace','archive__laughing_beauty');
+  route('mimic','core__laughing_octopus');
+  route('ember','archive__man_on_fire');
+  route('terminal','roster50__otacon_mgs1');
+  route('takeoff','archive__raging_beauty');
+  route('suspension','archive__screaming_beauty');
+  route('secretary','npc53__tatyana_mgs3');
+  route('vulcan','core__raven');
   route('plating','completion44__armored_wanderer_44');
   route('maw','pass19__big_mouth_survive');
   route('crawl','pass19__crawler_survive');
@@ -131,14 +146,14 @@
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
     'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
-    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
+    'core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
   route('hover','core__screaming_mantis','core__mantis');
   route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
-  route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
+  route('signal','core__skull_mist','core__skull_sniper','roster51__sorrow_mgs3',
     'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','archive__virgil_at9',
     'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
-  route('weight','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
+  route('weight','roster51__raven_tts','core__armstrong','core__sundowner',
     'core__khamsin','archive__golab','completion44__gru_heavy_44','archive__walker_gear');
   route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
     'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
@@ -164,6 +179,8 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
+      ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
       plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
       scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
       infiltrate:3,sprint:0,tripwire:5,thicket:4,draw:2,mask:3,double:4,mind:5,
@@ -191,6 +208,76 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'zanzi':
+        // Schneider changes level before planting his feet after the dodge.
+        x=-.76*(1-smooth(t/.23))-.16*(1-smooth((t-.39)/.22))+.057*pulse(.18,.4);
+        y=-.046*pulse(.02,.23)-.012*pulse(.4,.6);
+        if(out)x-=.065*pulse(.51,.89);break;
+      case 'track':
+        // Wolf runs low, stops to read the trail, then closes the last distance.
+        x=-.73*(1-smooth(t/.33))-.31*(1-smooth((t-.6)/.18));
+        y=-.029*pulse(.02,.17)-.019*pulse(.17,.33)-.021*pulse(.6,.78);
+        if(out)x+=.038*pulse(.35,.58);break;
+      case 'echo':
+        // Elisa and Ursula interrupt each other's step.
+        x=-.58*(1-smooth(t/.58))-.095*pulse(.37,.63)+.026*pulse(.64,.83);
+        alpha*=1-.32*pulse(.31,.54);
+        y=-.009*pulse(.12,.36)-.012*pulse(.56,.78);break;
+      case 'duet':
+        // A matched pair of steps, with a shorter response on the second beat.
+        x=-.45*(1-smooth(t/.29))-.35*(1-smooth((t-.38)/.3));
+        y=-.026*pulse(.02,.29)-.021*pulse(.38,.68);
+        if(out)x+=.035*pulse(.68,.92);break;
+      case 'glide':
+        // Gustava pushes off once and brakes on the long outside edge.
+        x=-.95*(1-smooth(t/.72))+.053*pulse(.43,.88);
+        y=-.018*pulse(.1,.45)-.006*pulse(.65,.82);
+        if(out)x-=.04*pulse(.32,.68);break;
+      case 'lieutenant':
+        // Pliskin checks the lane from cover and resumes a measured stride.
+        x=-.46*(1-smooth(t/.24))-.24*(1-smooth((t-.41)/.16))-.15*(1-smooth((t-.58)/.16));
+        y=-.008*pulse(0,.24)-.016*pulse(.41,.57)-.011*pulse(.58,.74);break;
+      case 'guide':
+        // Ishmael stops in the corridor and doubles back to signal his companion.
+        x=-.72*(1-smooth(t/.44))-.12*pulse(.43,.77);
+        y=-.012*pulse(.02,.22)-.009*pulse(.22,.44);
+        if(out)x+=.042*pulse(.54,.91);break;
+      case 'embrace':
+        // Two short shudders give way to a lunge for the embrace.
+        x=-.61*(1-smooth(t/.4))+.085*pulse(.5,.82);
+        y=-.012*pulse(.22,.35)-.016*pulse(.35,.48)-.021*pulse(.5,.73);
+        if(out)x-=.12*pulse(.41,.86);break;
+      case 'mimic':
+        // OctoCamo flickers once more when the suit contracts.
+        x=-.29*(1-smooth(t/.67))+.032*pulse(.49,.65)-.019*pulse(.66,.8);
+        alpha=smooth(t/.43)*(1-.57*pulse(.36,.6));
+        y=-.008*pulse(.44,.62)-.008*pulse(.63,.78);break;
+      case 'ember':
+        // Volgin stops, smoulders and drives forward on a second heavy step.
+        x=-.39*(1-smooth(t/.37))-.34*(1-smooth((t-.55)/.23));
+        y=-.011*pulse(.06,.36)-.014*pulse(.55,.78);
+        alpha*=1-.23*pulse(.39,.55)-.1*pulse(.58,.74);break;
+      case 'terminal':
+        // Otacon tests the edge of his cover before exposing himself.
+        x=-.49*(1-smooth(t/.32))-.22*(1-smooth((t-.53)/.22))-.045*pulse(.34,.52);
+        y=-.008*pulse(.08,.31)-.013*pulse(.53,.75);
+        if(out)x-=.18*pulse(.34,.81);break;
+      case 'takeoff':
+        // Without wings she can only turn the launch into a small leap.
+        x=-.68*(1-smooth(t/.55))+.025*pulse(.5,.74);
+        y=-.076*pulse(.17,.53)-.011*pulse(.54,.69);break;
+      case 'suspension':
+        // Three irregular pulls, followed by a release of tension.
+        x=-.26*(1-smooth(t/.18))-.32*(1-smooth((t-.28)/.14))-.15*(1-smooth((t-.57)/.16));
+        y=-.035*pulse(.05,.4)-.021*pulse(.41,.74);break;
+      case 'secretary':
+        // Tatyana walks in openly but retreats in a single evasive movement.
+        x=out?-.83*smooth((p-.18)/.5):-.44*(1-smooth(t/.38))-.19*(1-smooth((t-.43)/.29))+.022*pulse(.66,.84);
+        y=out?-.012*pulse(.32,.69):-.015*pulse(.02,.37)-.012*pulse(.43,.72);break;
+      case 'vulcan':
+        // Two heavy footfalls. Let the cannon settle after the second stop.
+        x=-.49*(1-smooth(t/.31))-.32*(1-smooth((t-.4)/.3))+.028*pulse(.69,.85);
+        y=-.015*pulse(.02,.31)-.013*pulse(.4,.7)-.004*pulse(.7,.82);break;
       case 'plating':
         // The armoured shoulder plants first. Release the stance before backing out.
         x=-.51*(1-smooth(t/.37))-.2*(1-smooth((t-.42)/.28))+.018*pulse(.68,.85);

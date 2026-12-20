@@ -1,8 +1,44 @@
 # Registre des animations du Versus
 
-[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../essor/Progression.html) · [Chiffres d’Essor](../essor/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
+[Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../envol/Progression.html) · [Chiffres d’Envol](../envol/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
 
-## Essor et les 141 profils complets
+## Envol et les 156 profils complets
+
+Les quinze profils prioritaires du [bilan d’Essor](../essor/Progression.html) passent de 2 à **9 apparences avec gestes sur 9**. Les sept tenues de chaque incarnation reprennent les commandes de cette incarnation. Dans le [bilan interactif](../envol/Progression.html), ouvrir **Séquences Envol** et chercher le nom d’une technique ou le numéro d’une planche.
+
+| Incarnation | Planches | Spécial de J1 sur la touche I |
+| --- | --- | --- |
+| Black Ninja · Metal Gear 2 | 834 à 840 | Étoile lancée à la main — adaptation |
+| Crying Wolf · MGS4 | 841 à 847 | Railgun dorsal |
+| Elisa / Ursula · Portable Ops | 848 à 854 | Impulsion d’Ursula |
+| Elsie & Frances · AC!D | 855 à 861 | Étincelle partagée |
+| Gustava Heffner · Metal Gear 2 | 862 à 868 | Pistolet de protection |
+| Iroquois Pliskin · MGS2 | 869 à 875 | M9 tranquillisant — Pliskin |
+| Ishmael · MGSV | 876 à 882 | Pistolet de l’hôpital |
+| Laughing Beauty · MGS4 | 883 à 889 | Étreinte — adaptation rapprochée |
+| Laughing Octopus · MGS4 | 890 à 896 | Tentacule de frappe |
+| Man on Fire · MGSV | 897 à 903 | Jet de feu |
+| Otacon · MGS1 | 904 à 910 | Électrode de secours |
+| Raging Beauty · MGS4 | 911 à 917 | Étreinte — adaptation rapprochée |
+| Screaming Beauty · MGS4 | 918 à 924 | Étreinte — adaptation rapprochée |
+| Tatyana · MGS3 | 925 à 931 | Trait sous couverture |
+| Vulcan Raven · MGS1 | 932 à 938 | Canon Vulcan |
+
+La feuille **Dernier lot** associe les 105 tenues à leurs [125 rectangles de repos](repos-e89aadf2.csv) issus de 79 PNG. Les sept tenues de Crying Wolf, les sept de Laughing Octopus et six de Vulcan Raven gardent des vues de repos distinctes à gauche et à droite. Les 85 autres utilisent un reflet. Les variantes Metal Gear de Gustava et de Man on Fire conservent les masques du bord inférieur de leur dessin de repos. Les six états supplémentaires de chaque tenue donnent **630 nouveaux dessins**. Le relevé atteint **32 837 dessins distincts sur 3 404 sources PNG** après déduction des reflets exacts.
+
+**Catalogue P50** relie 98 créations et cinq tenues officielles ou adaptées du lot. Pour la planche 903, la colonne **Demande** conserve « État non enflammé — pose statique de présentation ». Le jeu et les séquences affichent « État non enflammé ». Le filtre **Hors P50** isole les deux autres créations, *Atelier mobile* d’Otacon et *Expédition polaire* de Vulcan Raven. Chacun possède deux tenues Dité distinctes, dont une seule inscrite au catalogue.
+
+**Phases** vérifie la pose et la durée de chaque phase des [150 commandes de référence](commandes-envol.csv). Les trois Beauty partagent le nom « Étreinte » et gardent des enchaînements distincts. Pour les sept tenues d’Elisa / Ursula, la parade « Écran psychique » part de la position basse, maintient la garde pendant douze images et revient à la marche. Le contrôle des dix gestes de présentation et de match couvre 2 100 séquences dans les deux sens.
+
+| Commandes d’Envol | À trois poses | Actives d’une image | Durée cumulée par sens |
+| --- | ---: | ---: | ---: |
+| Léger, fort, bas, saisie et utilitaire | 525 | 105 | 22 484 images |
+| Quatre spéciales et super | 525 | 231 | 29 113 images |
+| Total | 1 050 | 336 | 51 597 images |
+
+À 60 images par seconde, chaque sens cumule 17 815 images de préparation, 4 788 de phase active et 28 994 de reprise. **Voir les 27 tenues prioritaires** regroupe les cinq créations et les 22 tenues officielles ou adaptées qui restent à animer pour Captain, à 7 sur 34.
+
+## Historique d’Essor et des 141 profils complets
 
 Les huit profils de *Survive* qui n’avaient de gestes que pour la tenue d’origine passent à **6 apparences couvertes sur 6**. Chaque série comprend un châssis cybernétique, les variantes Furry, Metal Gear et Rétro, puis la tenue de soirée. **Diamond Dogs Scout** passe de 3 à 13 tenues avec gestes sur 13. Il conserve son apparence d’origine, sa version Rétro et sa tenue *Quart de pluie*.
 
@@ -18,11 +54,11 @@ Les huit profils de *Survive* qui n’avaient de gestes que pour la tenue d’or
 | Wanderer Bomber · Survive | 819 à 823 | Percussion cristalline |
 | Diamond Dogs Scout · MGSV | 824 à 833 | Fusil d’éclaireur |
 
-Dans le [bilan interactif](../essor/Progression.html), ouvrir **Séquences Essor** et chercher « casque gilet ». La version *Archives* du Scout est rattachée au catalogue P50. La version *Adaptation* reste une tenue distincte, hors catalogue. Le filtre **Origine ou catalogue** sépare les 46 créations du projet des 4 tenues officielles ou adaptées. Les 49 tenues du lot associées à des demandes P50 se retrouvent aussi dans **Catalogue P50**.
+Dans le [bilan archivé d’Essor](../essor/Progression.html), ouvrir **Séquences Essor** et chercher « casque gilet ». La version *Archives* du Scout est rattachée au catalogue P50. La version *Adaptation* reste une tenue distincte, hors catalogue. Le filtre **Origine ou catalogue** sépare les 46 créations du projet des 4 tenues officielles ou adaptées. Les 49 tenues du lot associées à des demandes P50 se retrouvent aussi dans **Catalogue P50**.
 
-La feuille **Dernier lot** associe les 50 tenues à leurs [50 rectangles de repos](repos-6913eaea.csv) issus de 32 PNG. À gauche, le repos et les poses utilisent un reflet. Le Scout Metal Gear de la planche 830 conserve le masque du bord inférieur de sa vue de repos. Les six états supplémentaires par tenue donnent **300 dessins distincts**. Le relevé atteint **32 207 dessins sur 3 299 sources PNG** après déduction des reflets exacts.
+La feuille **Lot Essor** associe les 50 tenues à leurs [50 rectangles de repos](repos-6913eaea.csv) issus de 32 PNG. À gauche, le repos et les poses utilisent un reflet. Le Scout Metal Gear de la planche 830 conserve le masque du bord inférieur de sa vue de repos. Les six états supplémentaires par tenue donnent **300 dessins distincts**. Le relevé atteint **32 207 dessins sur 3 299 sources PNG** après déduction des reflets exacts.
 
-La feuille **Phases** vérifie la pose et la durée de chacune des trois phases des [90 commandes de référence](commandes-essor.csv). Armored Wanderer et Wanderer Bomber partagent le nom « Percussion cristalline » et gardent leurs propres enchaînements. Le premier prépare le geste en garde et le second en position basse. Pour leur spécial arrière *Écrasement bas*, les deux partent de la garde, frappent en position basse et reprennent appui en marchant. Les dix gestes de présentation et de match représentent 1 000 séquences dans les deux sens.
+La feuille **Phases Essor** vérifie la pose et la durée de chacune des trois phases des [90 commandes de référence](commandes-essor.csv). Armored Wanderer et Wanderer Bomber partagent le nom « Percussion cristalline » et gardent leurs propres enchaînements. Le premier prépare le geste en garde et le second en position basse. Pour leur spécial arrière *Écrasement bas*, les deux partent de la garde, frappent en position basse et reprennent appui en marchant. Les dix gestes de présentation et de match représentent 1 000 séquences dans les deux sens.
 
 | Commandes d’Essor | À trois poses | Actives d’une image | Durée cumulée par sens |
 | --- | ---: | ---: | ---: |
@@ -201,25 +237,25 @@ Les trois lignes encore ouvertes dans le [catalogue Dossiers du 13 décembre](..
 
 Dans **Catalogue P50**, les trois ajouts précèdent la ligne d’Arsenal. Cliquer sur un personnage de Versus mène directement à sa ligne dans **Tenues**. Les colonnes D et E distinguent l’état du 13 décembre et la correspondance actuelle. Pour les choix déjà liés, la colonne **Mode** reprend la mention de Core du classeur Dossiers. Le nouveau relevé vérifie Versus et le cas R-00 dans Arsenal. Utiliser les filtres pour conserver la position des liens. Sur le bilan interactif, sélectionner **Catalogue P50** puis **Adaptations de 2c1d2022**.
 
-**Demandes P50** indique séparément la couverture des demandes et le taux d’animation dans Versus. Sur les 2 986 correspondances du Versus, 1 145 ont des gestes, dont 984 OC et 161 OF. Essor ajoute 46 créations et trois tenues officielles ou adaptées du catalogue. Phare avait ajouté 66 créations après les 48 de Vigie et les 24 de Balise. Ressac et Sillage ajoutent chacun douze créations aux 119 déjà ajoutées par Prisme. Avec l’adaptation du Scout et la forme humaine MSF de Seth, le Versus couvre au total 173 tenues officielles ou adaptées, dont 12 hors P50. Flux avait ajouté 20 créations. Le lot Onde couvre 97 demandes P50 supplémentaires, dont 71 OC et 26 OF. Les neuf autres ajouts d’Onde figurent dans le bilan du Versus. Deux choix du lot Cap se trouvent hors P50, la cape d’arrivée de Quiet et la tenue d’archives ardoise et bandana bleu de Snake dans AC!D. Les adaptations *Nage Pacifique* et *Pilote de ZEKE* de Paz ont désormais six poses d’action. *X Raiden · Évasion VR* reste au repos. La tenue d’archives en camouflage désert de Teliko est hors P50. Les demandes historiques peuvent renvoyer à des dessins d’origine, des adaptations ou des options déjà équipables. Ainsi, l’adaptation Ninja des missions VR de Raiden et la Ruche mécanisée de The Pain sont présentes dans le jeu mais absentes des demandes P50. Les sept tenues de l’XOF de 1984 restent hors du total P50.
+**Demandes P50** indique séparément la couverture des demandes et le taux d’animation dans Versus. Sur les 2 986 correspondances du Versus, 1 248 ont des gestes, dont 1 082 OC et 166 OF. Envol ajoute 98 créations et cinq tenues officielles ou adaptées du catalogue. Essor avait ajouté 46 créations et trois tenues officielles ou adaptées. Phare avait ajouté 66 créations après les 48 de Vigie et les 24 de Balise. Ressac et Sillage ajoutent chacun douze créations aux 119 déjà ajoutées par Prisme. Avec l’adaptation du Scout et la forme humaine MSF de Seth, le Versus couvre au total 178 tenues officielles ou adaptées, dont 12 hors P50. Flux avait ajouté 20 créations. Le lot Onde couvre 97 demandes P50 supplémentaires, dont 71 OC et 26 OF. Les neuf autres ajouts d’Onde figurent dans le bilan du Versus. Deux choix du lot Cap se trouvent hors P50, la cape d’arrivée de Quiet et la tenue d’archives ardoise et bandana bleu de Snake dans AC!D. Les adaptations *Nage Pacifique* et *Pilote de ZEKE* de Paz ont désormais six poses d’action. *X Raiden · Évasion VR* reste au repos. La tenue d’archives en camouflage désert de Teliko est hors P50. Les demandes historiques peuvent renvoyer à des dessins d’origine, des adaptations ou des options déjà équipables. Ainsi, l’adaptation Ninja des missions VR de Raiden et la Ruche mécanisée de The Pain sont présentes dans le jeu mais absentes des demandes P50. Les sept tenues de l’XOF de 1984 restent hors du total P50.
 
 ## Avancement des animations
 
-**1 565 apparences sur 3 440** disposent de gestes du corps ou de consignes articulées, soit **45,49 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 1 539 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 1 875 options encore à animer ont uniquement le repos.
+**1 670 apparences sur 3 440** disposent de gestes du corps ou de consignes articulées, soit **48,55 %**. Les 382 apparences d’origine, les 23 variantes Nouvelle génération et les cinq classées Autre création sont couvertes. Le total comprend 1 644 apparences avec les six états du corps et 26 couvertes seulement par leurs pièces. Les 1 770 options encore à animer ont uniquement le repos.
 
-Essor complète les huit profils de Survive auxquels il manquait cinq apparences et le Scout, profil le plus proche de 100 % dans le [bilan précédent](../phare/Progression.html). Le total des apparences avec gestes passe de 1 515 à 1 565. Les six lots à la demande ont été relus et leurs 322 mesures restent inchangées.
+Envol complète les quinze profils à 2 apparences sur 9 du [bilan précédent](../essor/Progression.html). Le total des apparences avec gestes passe de 1 565 à 1 670. Les six lots à la demande ont été relus et leurs 322 mesures restent inchangées.
 
 Entre la [révision 29b9474f](https://github.com/darknigthmare/shadow-codec-ops/commit/29b9474f60758fd3708f4e183e2737d5827e2c8c) et 2c1d2022, les 3 437 choix précédents ont gardé les mêmes poses et commandes. Les trois adaptations emploient chacune un dessin de repos vers la droite et son reflet vers la gauche. Le contrôle des pixels compare chaque nouveau dessin au reste du vestiaire, y compris les poses d’action et les reflets. Le relevé de 2c1d2022 comptait **27 683 dessins distincts sur 2 545 sources PNG**.
 
 | Choix du Versus | Avec gestes avant | Ajout | Avec gestes après | Équipables | Reste |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Origine | 382 | 0 | 382 | 382 | 0 |
-| OC | 964 | 46 | 1 010 | 2 643 | 1 633 |
-| OF ou adaptation | 169 | 4 | 173 | 415 | 242 |
+| OC | 1 010 | 100 | 1 110 | 2 643 | 1 533 |
+| OF ou adaptation | 173 | 5 | 178 | 415 | 237 |
 
 **Avancement** mesure les gestes parmi les apparences équipables du Versus, avec Parallaxe activé. La ligne 4 donne l’ensemble. Chaque axe répartit ces mêmes apparences par type, famille, accès, menu, direction, support ou épisode. Additionner les lignes de plusieurs axes compterait les mêmes choix plusieurs fois.
 
-- **Avant** correspond à la [révision 6913eaea](https://github.com/darknigthmare/shadow-codec-ops/commit/6913eaeaf92c3f2005561f4aea3cd44cb3ab4534). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre. Les groupes **Direction** et **Support** suivent les choix selon leur classement actuel, y compris dans la colonne **Avant**.
+- **Avant** correspond à la [révision e89aadf2](https://github.com/darknigthmare/shadow-codec-ops/commit/e89aadf2d1469543b39f8a99d6db4292eb8dcbaa). **Actuel** compte une fois chaque option avec dix gestes composés du corps ou des consignes articulées. Le **taux** divise cet effectif par les options équipables de la ligne. Le **reste** dénombre les choix sans l’un ni l’autre. Les groupes **Direction** et **Support** suivent les choix selon leur classement actuel, y compris dans la colonne **Avant**.
 - **Poses 6/6**, **Poses partielles**, **Repos seul** et **Pièces seules** répartissent toutes les options selon leurs dessins. Un geste peut réutiliser une autre piste quand un état manque. À l’inverse, une planche complète peut servir au combat sans être raccordée aux gestes de présentation.
 - Les **OC** regroupent les créations et réinterprétations du vestiaire, dont les sept variantes Next Gen P17 et P18 identifiées par leur clé. Les **OF** regroupent les variantes classées `canonical` par le jeu, y compris les adaptations. Cette classification ne certifie pas la fidélité aux sources.
 - **Par profil** détaille les choix avec gestes sur les options équipables de chaque famille. **À animer** filtre les cas restants et indique le travail à prévoir. **Profils** décrit aussi la tenue d’origine de chaque incarnation. **Tenues** liste l’intégralité des choix des deux contrôles avant le chargement des variantes à la demande.
@@ -228,9 +264,9 @@ Entre la [révision 29b9474f](https://github.com/darknigthmare/shadow-codec-ops/
 
 **Par profil** affiche en premier les incarnations incomplètes par taux d’animation décroissant. En cas d’égalité, celles dont le reste est le plus faible arrivent en tête, puis le nom les départage. Les profils déjà complets sont regroupés à la fin. Cliquer sur le nom ouvre la première ligne de cette incarnation dans **À animer** ou **Profils complets**. Les noms dans ces feuilles permettent de revenir au profil. Les liens suivent les positions du classeur livré. Pour conserver les destinations, préférer les filtres à un nouveau tri manuel.
 
-**Profils complets** rassemble les 1 286 apparences des 141 incarnations entièrement couvertes. La colonne **Évolution** distingue les 50 tenues d’Essor des 1 236 autres. Le taux de 100 % concerne la couverture des tenues. Les six états partagés entre les commandes ne constituent pas une animation complète.
+**Profils complets** rassemble les 1 421 apparences des 156 incarnations entièrement couvertes. La colonne **Évolution** distingue les 105 tenues d’Envol des 1 316 autres. Le taux de 100 % concerne la couverture des tenues. Les six états partagés entre les commandes ne constituent pas une animation complète.
 
-- Les 1 281 apparences avec gestes du corps disposent des six états, de dix commandes utilisant un dessin hors repos et de dix gestes composés. Chaque geste indique le minimum de dessins distincts dans les deux sens.
+- Les 1 416 apparences avec gestes du corps disposent des six états, de dix commandes utilisant un dessin hors repos et de dix gestes composés. Chaque geste indique le minimum de dessins distincts dans les deux sens.
 - Pour Dwarf Gekko et Metal Gear Mk. II, la tenue d’origine et la version Rétro sont animées par pièces. Le Double Tripod utilise aussi ce mode pour sa tenue d’origine. Le détail de ces cinq apparences reprend les durées de la feuille **Pièces**. Par exemple, « 26 sur 26 » signifie que le moteur a envoyé une consigne à chaque image de la sélection. Ce nombre ne mesure ni les dessins distincts ni l’amplitude du mouvement.
 
 ## Éclat et les techniques de duel
@@ -560,7 +596,7 @@ Les 27 assemblages qui reçoivent ces consignes comprennent la plate-forme de Cu
 2. Dans **Rituels**, chercher la tenue précise. La piste utilitaire ou le mouvement de contact peuvent renvoyer à une autre pose suivant les dessins disponibles. Si la tenue est absente, consulter **Pièces** avant de conclure qu’elle est limitée au motif.
 3. Dans **Synthèse**, comparer la couverture des dix événements. Les partitions sont comptées par incarnation, les dessins disponibles par apparence. Une seule image indique une pose fixe. Les cas où une seule direction atteint deux dessins sont classés à part. Les sorties du perdant restent des poses de maintien.
 
-Les liens de **Synthèse** donnent accès aux 55 autres feuilles. La ligne 8 regroupe les huit derniers lots de couverture avant Essor. Sous le guide, **Archives des lots et des phases** permet de retrouver les lots et les phases antérieurs.
+Les liens de **Synthèse** donnent accès aux 57 autres feuilles. La ligne 8 regroupe les huit derniers lots de couverture avant Envol. Sous le guide, **Archives des lots et des phases** permet de retrouver les lots et les phases antérieurs.
 
 La colonne **Succession raccourcie** de **Rituels** indique les événements qui emploient moins de pistes successives que de temps écrits. Une même piste peut fournir plusieurs images. Par exemple, la défaite au temps de Venom dans sa tenue d’origine passe de la marche à la posture accroupie. Cette posture couvre deux temps consécutifs. La séquence montre six dessins distincts dans chaque sens.
 
@@ -598,8 +634,8 @@ La commande compare toutes les lignes après relecture, puis remplace le classeu
 Pour mettre à jour le bilan interactif et ses statistiques depuis le classeur vérifié, lancer ensuite les deux commandes suivantes. Le second contrôle vérifie les filtres et les liens à quatre largeurs de fenêtre, sans réseau.
 
 ```sh
-python3 -B ../relief/progression.py ../essor/Progression.html
-node ../relief/progression.mjs ../essor/Progression.html
+python3 -B ../relief/progression.py ../envol/Progression.html
+node ../relief/progression.mjs ../envol/Progression.html
 ```
 
 ### Réutiliser les mesures dans une même session
@@ -612,7 +648,7 @@ export CQC_REGISTRE_CACHE="$(mktemp -d "$TMPDIR/cqc-registre-XXXXXXXX")"
 bash reproduire.sh --check
 ```
 
-Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS`, `CQC_VESTIAIRE_ACTIONS`, `CQC_ELAN_ACTIONS`, `CQC_CAP_ACTIONS`, `CQC_RIVE_ACTIONS`, `CQC_ARC_ACTIONS`, `CQC_DELTA_ACTIONS`, `CQC_ONDE_ACTIONS`, `CQC_FLUX_ACTIONS`, `CQC_ECLAT_ACTIONS`, `CQC_PRISME_ACTIONS`, `CQC_SILLAGE_ACTIONS`, `CQC_RESSAC_ACTIONS`, `CQC_BALISE_ACTIONS`, `CQC_VIGIE_ACTIONS`, `CQC_PHARE_ACTIONS` et `CQC_ESSOR_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
+Si une correction ne concerne que les archives, relancer les commandes suivantes depuis le même dossier et le même terminal. Remplacer `archives` par `direct` pour les choix locaux. Si un catalogue parmi `CQC_CIMES_ACTIONS`, `CQC_ASCENSION_ACTIONS`, `CQC_CRETE_ACTIONS`, `CQC_FRONT_ACTIONS`, `CQC_VESTIAIRE_ACTIONS`, `CQC_ELAN_ACTIONS`, `CQC_CAP_ACTIONS`, `CQC_RIVE_ACTIONS`, `CQC_ARC_ACTIONS`, `CQC_DELTA_ACTIONS`, `CQC_ONDE_ACTIONS`, `CQC_FLUX_ACTIONS`, `CQC_ECLAT_ACTIONS`, `CQC_PRISME_ACTIONS`, `CQC_SILLAGE_ACTIONS`, `CQC_RESSAC_ACTIONS`, `CQC_BALISE_ACTIONS`, `CQC_VIGIE_ACTIONS`, `CQC_PHARE_ACTIONS`, `CQC_ESSOR_ACTIONS` et `CQC_ENVOL_ACTIONS` change, relancer les captures locales et celles des archives. Les pièces sont à contrôler en dernier. En cas de modification commune aux trois groupes, relancer la reproduction complète.
 
 ```sh
 node capture.mjs "$CQC_REGISTRE_CACHE" archives
@@ -627,13 +663,13 @@ Si seuls des rectangles du catalogue local ou des archives ont changé, conserve
 
 ### Contrôler les révisions précédentes
 
-La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Pour c4d54c62, il reprend les sept tenues à deux orientations de Rising et les 48 tenues en reflet d’Élan. Pour 9dd7e9b8, il ajoute les 33 tenues en reflet de Cap. Pour 2794e5f0, il ajoute les 30 tenues en reflet de Rive. Pour 18fea19f, il ajoute les 30 tenues en reflet d’Arc. Pour e21c711c, il ajoute les 80 tenues en reflet de Delta. Pour 5f578e69, il ajoute les 106 tenues en reflet d’Onde. Pour d68d9c11, il ajoute les 20 tenues en reflet de Flux. Pour 4f15d2ed, il ajoute six dessins hors repos à chacune des douze tenues d’Éclat. Pour 2d58224f, il ajoute les 120 tenues en reflet de Prisme. Pour cecf5f78, il ajoute les douze tenues en reflet de Sillage. Pour 7becf4ad, il applique les douze ajouts de Ressac. Pour 335809b0, il reprend les 24 créations de Balise. Pour 67e7df92, il ajoute les 48 créations de Vigie. Pour 6913eaea, il applique les 66 ajouts de Phare. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
+La référence [avant-531993f6.csv](avant-531993f6.csv) conserve les colonnes N, O, D, F, H, I, L et M de l’onglet **Tenues** de 531993f6. Les fichiers [ecarts-3cb5eeb0.csv](ecarts-3cb5eeb0.csv), [ecarts-7cb8debf.csv](ecarts-7cb8debf.csv), [ecarts-935082f3.csv](ecarts-935082f3.csv) et [ecarts-de58a90d.csv](ecarts-de58a90d.csv) enregistrent successivement 75, six, neuf puis 21 lignes modifiées. Les 21 lignes du lot Sommet comprennent 14 gains de gestes du corps et sept compléments de poses. Fenrir rejoint les pièces seules et ne change aucune de ces huit colonnes. [ecarts-d9a49547.csv](ecarts-d9a49547.csv) conserve les 13 lignes du lot Cimes et [ecarts-738f070a.csv](ecarts-738f070a.csv) les 30 lignes du lot Ascension. Pour 29b9474f, le script ajoute les six dessins hors repos aux 25 tenues de Crête. Pour 2c1d2022, il ajoute les trois poses de repos de Paz et de Raiden VR. Pour c4f24c4b, il ajoute les six dessins d’action aux 49 tenues de Front. Pour c4d54c62, il reprend les sept tenues à deux orientations de Rising et les 48 tenues en reflet d’Élan. Pour 9dd7e9b8, il ajoute les 33 tenues en reflet de Cap. Pour 2794e5f0, il ajoute les 30 tenues en reflet de Rive. Pour 18fea19f, il ajoute les 30 tenues en reflet d’Arc. Pour e21c711c, il ajoute les 80 tenues en reflet de Delta. Pour 5f578e69, il ajoute les 106 tenues en reflet d’Onde. Pour d68d9c11, il ajoute les 20 tenues en reflet de Flux. Pour 4f15d2ed, il ajoute six dessins hors repos à chacune des douze tenues d’Éclat. Pour 2d58224f, il ajoute les 120 tenues en reflet de Prisme. Pour cecf5f78, il ajoute les douze tenues en reflet de Sillage. Pour 7becf4ad, il applique les douze ajouts de Ressac. Pour 335809b0, il reprend les 24 créations de Balise. Pour 67e7df92, il ajoute les 48 créations de Vigie. Pour 6913eaea, il applique les 66 ajouts de Phare. Pour e89aadf2, il reprend les 50 gains d’Essor. Il contrôle les empreintes, puis applique ces changements par identifiant de personnage et de tenue. Les comparaisons restent reproductibles même en l’absence d’historique Git local.
 
-Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022, c4f24c4b, c4d54c62, 9dd7e9b8, 2794e5f0, 18fea19f, e21c711c, 5f578e69, d68d9c11, 4f15d2ed, 2d58224f, cecf5f78, 7becf4ad, 335809b0, 67e7df92 et 6913eaea aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le contrôle `--elan` vérifie les 55 gains de Rising et d’Élan. Le contrôle `--cap` vérifie les 33 gains de Cap. Le contrôle `--rive` vérifie les 30 gains de Rive. Le contrôle `--arc` vérifie les 30 gains d’Arc. Le contrôle `--delta` vérifie les 80 gains de Delta. Le contrôle `--onde` vérifie les 106 gains d’Onde. Le contrôle `--flux` vérifie que seules les 20 tenues prioritaires de Flux ont gagné des poses et des commandes depuis 5f578e69. Il compare aussi chacune des 2 987 correspondances P50. Le contrôle `--eclat` vérifie les 72 changements de phases depuis d68d9c11 et la stabilité des autres commandes, des gestes et des taux de couverture. Le contrôle `--prisme` vérifie les 120 gains de Prisme depuis 4f15d2ed et la conservation des poses dédiées d’Éclat. Le contrôle `--sillage` vérifie les douze gains de Sillage et les deux retouches depuis 2d58224f. Le contrôle `--ressac` vérifie les douze gains de Ressac depuis cecf5f78 et la conservation des retouches. Le contrôle `--balise` vérifie les 24 gains de Balise depuis 7becf4ad. Le contrôle `--vigie` vérifie les 48 gains de Vigie depuis 335809b0. Le contrôle `--phare` vérifie les 66 gains de Phare depuis 67e7df92. Le dernier contrôle vérifie les 50 gains d’Essor, dont 49 liés au catalogue P50, et la stabilité des autres apparences depuis 6913eaea.
+Ces commandes comparent les 3 437 lignes de chacune des huit premières révisions puis les 3 440 lignes de 2c1d2022, c4f24c4b, c4d54c62, 9dd7e9b8, 2794e5f0, 18fea19f, e21c711c, 5f578e69, d68d9c11, 4f15d2ed, 2d58224f, cecf5f78, 7becf4ad, 335809b0, 67e7df92, 6913eaea et e89aadf2 aux classeurs sources. Le contrôle `--poses` vérifie les trois adaptations et les associations du catalogue Dossiers. Le contrôle `--front` vérifie les 49 changements de Front. Le contrôle `--elan` vérifie les 55 gains de Rising et d’Élan. Le contrôle `--cap` vérifie les 33 gains de Cap. Le contrôle `--rive` vérifie les 30 gains de Rive. Le contrôle `--arc` vérifie les 30 gains d’Arc. Le contrôle `--delta` vérifie les 80 gains de Delta. Le contrôle `--onde` vérifie les 106 gains d’Onde. Le contrôle `--flux` vérifie que seules les 20 tenues prioritaires de Flux ont gagné des poses et des commandes depuis 5f578e69. Il compare aussi chacune des 2 987 correspondances P50. Le contrôle `--eclat` vérifie les 72 changements de phases depuis d68d9c11 et la stabilité des autres commandes, des gestes et des taux de couverture. Le contrôle `--prisme` vérifie les 120 gains de Prisme depuis 4f15d2ed et la conservation des poses dédiées d’Éclat. Le contrôle `--sillage` vérifie les douze gains de Sillage et les deux retouches depuis 2d58224f. Le contrôle `--ressac` vérifie les douze gains de Ressac depuis cecf5f78 et la conservation des retouches. Le contrôle `--balise` vérifie les 24 gains de Balise depuis 7becf4ad. Le contrôle `--vigie` vérifie les 48 gains de Vigie depuis 335809b0. Le contrôle `--phare` vérifie les 66 gains de Phare depuis 67e7df92. Le contrôle `--essor` vérifie les 50 gains d’Essor depuis 6913eaea. Le dernier contrôle vérifie les 105 gains d’Envol, dont 103 liés au catalogue P50, et la stabilité des autres apparences depuis e89aadf2.
 
 ```sh
 avant=$(mktemp)
-for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b c4d54c62 9dd7e9b8 2794e5f0 18fea19f e21c711c 5f578e69 d68d9c11 4f15d2ed 2d58224f cecf5f78 7becf4ad 335809b0 67e7df92 6913eaea
+for revision in 531993f6 3cb5eeb0 7cb8debf 935082f3 de58a90d d9a49547 738f070a 29b9474f 2c1d2022 c4f24c4b c4d54c62 9dd7e9b8 2794e5f0 18fea19f e21c711c 5f578e69 d68d9c11 4f15d2ed 2d58224f cecf5f78 7becf4ad 335809b0 67e7df92 6913eaea e89aadf2
 do
     git show "$revision:docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx" > "$avant"
     python3 -B registre.py --verifier-avant "$avant"
@@ -659,6 +695,7 @@ python3 -B comparaison.py --ressac
 python3 -B comparaison.py --balise
 python3 -B comparaison.py --vigie
 python3 -B comparaison.py --phare
+python3 -B comparaison.py --essor
 python3 -B comparaison.py
 ```
 

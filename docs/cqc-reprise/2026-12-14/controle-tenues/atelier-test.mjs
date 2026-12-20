@@ -137,7 +137,9 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
           players[0].selectedIndex=i;options(0);
           backdrop=prepare(data.scenes[look(0).scene]);await backdrop.decode();
           for(const key of ['idle','walk','attack','ko']){
-            compare(key);check(key,true);
+            compare(key);
+            const native=key==='idle'&&!!look(1).pictures.leftIdle;
+            check(native?'leftIdle':key,!native);
           }
         }
         compare(null);

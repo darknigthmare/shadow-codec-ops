@@ -61,6 +61,14 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    zanzi:['core__ninja_mg2'],track:['core__crying_wolf'],
+    echo:['archive__elisa'],duet:['npc53__elsie_frances_acid'],
+    glide:['archive__gustava_heffner'],lieutenant:['roster51__pliskin_mgs2'],
+    guide:['archive__ishmael'],embrace:['archive__laughing_beauty'],
+    mimic:['core__laughing_octopus'],ember:['archive__man_on_fire'],
+    terminal:['roster50__otacon_mgs1'],takeoff:['archive__raging_beauty'],
+    suspension:['archive__screaming_beauty'],secretary:['npc53__tatyana_mgs3'],
+    vulcan:['core__raven'],
     plating:['completion44__armored_wanderer_44'],maw:['pass19__big_mouth_survive'],
     crawl:['pass19__crawler_survive'],frost:['pass19__frostbite_survive'],
     artillery:['pass19__mortar_survive'],pursuit:['pass19__tracker_survive'],
@@ -80,8 +88,8 @@ try{
     thruster:['core__firetrooper'],boomerang:['core__dirtyduck'],
     pulse:['roster50__ames_mgs2'],escort:['roster50__johnson_mgs2'],
     cover:['core__wolf','roster51__wolf_tts','completion44__navy_seal_44','completion44__praying_mantis_pmc_44'],
-    bound:['core__blade_wolf','core__crying_wolf','archive__ddog'],
-    weight:['completion44__werewolf_pmc_44','core__raven'],
+    bound:['core__blade_wolf','archive__ddog'],
+    weight:['completion44__werewolf_pmc_44'],
     pause:['archive__skull_face','completion44__raven_sword_pmc_44','archive__scott_dolph'],
     hover:['core__mantis','core__screaming_mantis'],
     flight:['core__raging_raven','pass19__slider_mgr'],trot:['archive__dhorse'],

@@ -1,6 +1,7 @@
 // Verify selection adjustments in the native renderer. Capture the fighter
 // after its per-frame correction, removing only the choreographed travel.
-// --hd tests 1280 × 720, --vigie, --phare and --essor select their respective sets.
+// --compact runs the same Envol cues on a phone in portrait mode.
+// --hd tests 1280 × 720, --vigie, --phare, --essor and --envol select their respective sets.
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -11,8 +12,10 @@ try{
   browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
   const hd=process.argv.includes('--hd'),vigie=process.argv.includes('--vigie');
-  const phare=process.argv.includes('--phare'),essor=process.argv.includes('--essor'),checkCues=vigie||phare||essor;
-  const viewport=hd?{width:1280,height:720}:{width:1440,height:900};
+  const phare=process.argv.includes('--phare'),essor=process.argv.includes('--essor');
+  const envol=process.argv.includes('--envol'),checkCues=vigie||phare||essor||envol;
+  const compact=envol&&process.argv.includes('--compact');
+  const viewport=compact?{width:390,height:844}:hd?{width:1280,height:720}:{width:1440,height:900};
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
   const errors=[];
@@ -27,20 +30,28 @@ try{
       card.getBoundingClientRect().bottom<=roster.getBoundingClientRect().bottom).length,
     overflow:roster.scrollWidth-roster.clientWidth
   }));
-  assert.equal(grid.columns.length,hd?5:4);
-  assert.ok(grid.visible>=(hd?10:12));
-  assert.ok(Math.min(...grid.columns)>=120);
+  if(compact){
+    assert.equal(grid.columns.length,2);
+    assert.ok(grid.visible>=4);
+    const panels=await page.locator('#p1Portrait,#p2Portrait').evaluateAll(all=>all.map(c=>[c.width,c.height]));
+    assert.deepEqual(panels,[[55,82],[55,82]]);
+  }else{
+    assert.equal(grid.columns.length,hd?5:4);
+    assert.ok(grid.visible>=(hd?10:12));
+    assert.ok(Math.min(...grid.columns)>=120);
+  }
   assert.equal(grid.overflow,0);
-  await page.evaluate(async ({checkCues,phare,essor})=>{
+  await page.evaluate(async ({checkCues,phare,essor,envol})=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
     // Mix two opponents to force a full exit and entrance for each outfit.
     // The scout has ten variants, split between the last two pairs.
-    const groups=essor?[[0,5],[10,15],[20,25],[30,40],[35,45]].map(pair=>
+    const groups=envol?Array.from({length:5},(_,i)=>CQC_ENVOL_ACTIONS.slice(i*21,(i+1)*21)):
+      essor?[[0,5],[10,15],[20,25],[30,40],[35,45]].map(pair=>
       pair.flatMap(i=>CQC_ESSOR_ACTIONS.slice(i,i+5))):
       phare?[0,12,24,36,48].map(i=>CQC_PHARE_ACTIONS.slice(i,i===48?66:i+12)):
       checkCues?[0,12,24,36].map(offset=>CQC_VIGIE_ACTIONS.slice(offset,offset+12)):
       [CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)];
-    const block=essor?5:6;
+    const block=envol?7:essor?5:6;
     const lots=groups.map(rows=>rows.slice(0,block).flatMap((a,i)=>
       rows.length===3*block?[a,rows[i+block],rows[i+2*block]]:[a,rows[i+block]]));
     const bed={uid:'core__raiden_mgs4',id:'official--epilogue-human-shell'};
@@ -140,13 +151,19 @@ try{
       history.clear();rest.clear();epilogue.clear();verified=0;
       return summary;
     };
-  },{checkCues,phare,essor});
+  },{checkCues,phare,essor,envol});
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
   // Every gesture must play on both sides, including the widest crouch and
   // guard. Maximum belt shifts are measured in pixels for each camera.
-  const expected=essor?[
+  const expected=envol?[
+    [0,'Ninja, Wolf et Elisa',98,18,182,21],
+    [1,'Elsie et Frances, Gustava et Pliskin',98,18,168,21],
+    [2,'Ishmael, Beauty et Octopus',98,18,140,21],
+    [3,'Volgin, Otacon et Raging Beauty',112,18,182,21],
+    [4,'Screaming Beauty, Tatyana et Raven',112,18,154,21],
+  ]:essor?[
     [0,'Armored et Big Mouth',60,18,90,10],[1,'Crawler et Frostbite',40,18,70,10],
     [2,'Mortar et Tracker',40,18,70,10],[3,'Wanderer et Scout',50,18,80,10],
     [4,'Bomber et Scout',50,18,70,10]

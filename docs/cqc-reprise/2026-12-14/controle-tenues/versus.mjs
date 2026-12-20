@@ -9,7 +9,7 @@ const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
   CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
-  CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280
+  CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280,CQC_ENVOL_ACTIONS:672
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
@@ -46,7 +46,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
     if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS',
-        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS'].includes(catalog))
+        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -212,6 +212,14 @@ async function review({appearances,catalog,first,techniques,slots}){
       if(uid==='pass19__frostbite_survive'&&tag==='cold')return 'guard';
       if(uid==='pass19__mortar_survive'&&tag==='explosive')return 'attack';
     }
+    if(catalog==='CQC_ENVOL_ACTIONS'){
+      if(slot==='utility'&&['core__crying_wolf','npc53__elsie_frances_acid',
+          'roster51__pliskin_mgs2','archive__screaming_beauty'].includes(uid))return 'crouch';
+      if(uid==='core__laughing_octopus'){
+        if(kind==='mobility')return 'crouch';
+        if(tag==='stealth')return 'guard';
+      }
+    }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';
     if(kind==='observe'||['Mauser à genou — adaptation','Tir posé — adaptation'].includes(name))return 'crouch';
@@ -222,6 +230,7 @@ async function review({appearances,catalog,first,techniques,slots}){
     if(['melee','projectile'].includes(kind))return 'attack';
     throw Error('Commande inconnue '+name);
   }
+  const maskedFeet={completion44__diamond_dogs_scout_44:478,archive__gustava_heffner:481,archive__man_on_fire:469};
   if(sheets.length!==appearances.length)throw Error('Nombre de tenues');
   for(const [n,[uid,id,stature,right,rightRect,left,leftRect]] of appearances.entries()){
     // Big Mouth's reach exceeds the usual portrait test surface. Keep 1:1
@@ -260,7 +269,7 @@ async function review({appearances,catalog,first,techniques,slots}){
       assets[extra.file]=extra.sha256;
     }
     if((uid==='archive__paz'&&id==='oc-survive-archive')||
-        (['core__solidus','completion44__diamond_dogs_scout_44'].includes(uid)&&id==='oc-metalgear-archive')){
+        ((uid==='core__solidus'||maskedFeet[uid])&&id==='oc-metalgear-archive')){
       const mask=base.actions.idle.frames[0].clipPolygon;
       check(mask?.length===8&&entry.actions.idle.frames[0].clipPolygon===mask,'lost idle mask');
       check(actions.slice(1).every(k=>!entry.actions[k].frames[0].clipPolygon),'mask leaked to actions');
@@ -303,9 +312,9 @@ async function review({appearances,catalog,first,techniques,slots}){
       check(rest.pivot[1]===487/512&&rest.previewStatureBounds.bottom===487&&entry.baseFrameHeight===480,
         'Naomi Dité idle includes backdrop below boots');
     }
-    if(uid==='completion44__diamond_dogs_scout_44'&&id==='oc-metalgear-archive'){
-      check(rest.pivot[1]===478/512&&rest.previewStatureBounds.bottom===478,
-        'Scout rests above the floor inside the masked tile');
+    if(maskedFeet[uid]&&id==='oc-metalgear-archive'){
+      check(rest.pivot[1]===maskedFeet[uid]/512&&rest.previewStatureBounds.bottom===maskedFeet[uid],
+        'Armour rests above the floor inside the masked tile');
     }
     rests.add(right+':'+rightRect);
     if(left){
@@ -539,6 +548,11 @@ async function showcase({appearances,sizes,groups,height}){
   const titles={
     'Metal Gear 2':['METAL GEAR 2','SOLID SNAKE'],
     'Peace Walker':['METAL GEAR SOLID','PEACE WALKER'],
+    'Portable Ops':['METAL GEAR SOLID','PORTABLE OPS'],
+    MGS1:['METAL GEAR SOLID','SHADOW MOSES'],
+    MGS2:['METAL GEAR SOLID 2','SONS OF LIBERTY'],
+    MGS3:['METAL GEAR SOLID 3','SNAKE EATER'],
+    MGS4:['METAL GEAR SOLID 4','GUNS OF THE PATRIOTS'],
     'Revengeance':['METAL GEAR RISING','REVENGEANCE'],
     'Ground Zeroes':['METAL GEAR SOLID V','GROUND ZEROES'],
     'MGSV · TPP':['METAL GEAR SOLID V','THE PHANTOM PAIN'],
@@ -562,14 +576,14 @@ async function showcase({appearances,sizes,groups,height}){
     box(24,top,5,h+56,accent);
     const [series,subtitle]=titles[episode]||['METAL GEAR',episode.toUpperCase()];
     text(series,47,top+96,'bold 17px monospace',accent);
-    text(subtitle,47,top+123,subtitle.length>15?'bold 19px monospace':'bold 21px monospace',accent);
+    text(subtitle,47,top+123,subtitle.length>17?'bold 16px monospace':subtitle.length>15?'bold 19px monospace':'bold 21px monospace',accent);
     const names=name.split(' ');
     if(name.length>=15&&names.length===2){
       text(names[0],47,top+157,'bold 21px sans-serif','#f4f5eb');
       text(names[1],47,top+183,'bold 21px sans-serif','#f4f5eb');
     }else text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
     box(47,top+206,170,1,'#48635b');
-    text(place,47,top+239,'18px sans-serif','#b9d4c6');
+    text(place,47,top+239,place.length>21?'16px sans-serif':'18px sans-serif','#b9d4c6');
     const layer=draw=>{
       c.save();c.translate(x,floor-zoom*ground);c.scale(zoom,zoom);
       if(!draw.call(scenes,c,stage,opts))throw Error('Décor '+stage);

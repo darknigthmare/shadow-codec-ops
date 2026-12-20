@@ -87,13 +87,18 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6}){
           const tripod=uid==='pass19__dwarf_gekko_humanoid_mgr';
           const looks=rows.filter(row=>row.uid===uid);
           const look=looks.find(r=>['oc-tuxedo-archive','tuxedo'].includes(r.id))||
-            looks.find(r=>r.id==='oc-retro-archive');
+            looks.find(r=>['oc-retro-archive','retro'].includes(r.id));
           const {id}=look;
           const armor=looks.find(r=>['oc-metalgear-archive','metalgear'].includes(r.id));
-          const metalLabel=uid==='oc__parallaxe'?'Châssis blindé':
-            uid==='core__skull_armor'?'Unité blindée — Skulls Armure':'Metal Gear';
-          const suitLabel=uid==='core__skull_armor'?'Tenue de gala — Skulls Armure':
-            id==='oc-retro-archive'?'Rétro':'Tenue de soirée';
+          const metalLabel={
+            oc__parallaxe:'Châssis blindé',core__skull_armor:'Unité blindée — Skulls Armure',
+            core__crying_wolf:'Unité blindée Wolf',core__laughing_octopus:'Unité blindée Octopus',
+            core__raven:'Châssis d’artillerie — Corbeau'
+          }[uid]||'Metal Gear';
+          const suitLabel={
+            core__skull_armor:'Tenue de gala — Skulls Armure',
+            core__crying_wolf:'Gala · Wolf',core__laughing_octopus:'Gala · Octopus'
+          }[uid]||(id.includes('retro')?'Rétro':'Tenue de soirée');
           const options=wardrobe.availableFor(uid);
           const label=id=>CQC_COSTUMES_PASS17.displayLabel(options.find(o=>o.id===id));
           if(label(armor.id)!==metalLabel||label(id)!==suitLabel)throw Error('Libellé de tenue '+uid);

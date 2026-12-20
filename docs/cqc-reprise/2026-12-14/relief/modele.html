@@ -147,6 +147,10 @@ for(const row of data.retouchesPrisme){
 }
 if(!horsP50 && parOrigine.OC===demandesP50){
  $('scope').textContent='Ces '+num(demandesP50)+' créations figurent au catalogue P50.';
+}else if(outside.length===2 && outside.every(row=>row[11]==='Dité')){
+ $('scope').textContent='Le catalogue P50 couvre '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
+   num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées. Les deux autres versions Dité, « '+
+   outside[0][2]+' » et « '+outside[1][2]+' », sont hors catalogue.';
 }else if(sourcesMixtes && outside.length===1 && outside[0][6]==='OF'){
  $('scope').textContent='Le catalogue P50 comprend '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
    num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées de ce lot. La tenue « '+

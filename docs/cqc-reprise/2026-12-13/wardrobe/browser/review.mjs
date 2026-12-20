@@ -50,6 +50,13 @@ function instrument({batch,smoke,detailed,expected,retained}) {
     [...data[batch],...data.complement.filter(r => retained.includes(key(r)))];
   const pool = game?.fighters || Object.keys(CQC.roster).map(k => ({uid:'core__' + k}));
   const roster = new Map(pool.map(f => [f.uid, f]));
+  // Keep the original request in the archive and the playable title in both menus.
+  function menuLabel(r) {
+    if (r.uid!=='archive__man_on_fire' || r.id!=='official--extinguished') return r.label;
+    if (r.label!=='État non enflammé — pose statique de présentation')
+      throw Error('Unexpected archived title '+key(r));
+    return 'État non enflammé';
+  }
   const byKey = new Map();
   const files = new Set();
   const archived = new Set();
@@ -80,7 +87,7 @@ function instrument({batch,smoke,detailed,expected,retained}) {
         if (!catalogs.has(r.uid)) catalogs.set(r.uid,[ui.availableFor(r.uid),choices.optionsFor(r.uid)]);
         const option=CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,r.id);
         const frame=option?.sprite?.actions?.idle?.frames?.[0];
-        if (!roster.has(r.uid) || option?.label!==r.label || option.family!==r.family ||
+        if (!roster.has(r.uid) || option?.label!==menuLabel(r) || option.family!==r.family ||
             frame?.file!==r.file || frame.rect.join()!==[r.x,r.y,r.w,r.h].join() ||
             catalogs.get(r.uid).some(list=>list.filter(o=>o.id===r.id).length!==1))
           throw Error('Prior costume displaced '+key(r));
@@ -127,7 +134,7 @@ function instrument({batch,smoke,detailed,expected,retained}) {
       const k = key(r), page = byKey.get(k);
       if (!page || ['uid','id','label','family','origin'].some(field => page[field]!==r[field])) throw Error('Manifest mismatch '+k);
       const linked = CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,r.id);
-      if (!linked || linked.label!==r.label || linked.family!==r.family) throw Error('Registration '+k);
+      if (!linked || linked.label!==menuLabel(r) || linked.family!==r.family) throw Error('Registration '+k);
       if (detailed) {
         if (['dossiers','terrain'].includes(batch) && !retained.includes(k) &&
             (page.file!==r.file || page.sha256!==r.sha256 || page.x!==0 || page.y!==0 ||
@@ -138,9 +145,9 @@ function instrument({batch,smoke,detailed,expected,retained}) {
         if (batch==='portraits' && (choices.optionsFor(r.uid).filter(o=>o.id==='original').length!==1 ||
             CQC_ZOMBIE_ARCHIVE.optionFor(r.uid,'original')))
           throw Error('Base selection has been displaced '+k);
-        const exact = option => option.id===r.id && option.label===r.label;
+        const exact = option => option.id===r.id && option.label===menuLabel(r);
         for (const options of [choices.optionsFor(r.uid),ui.availableFor(r.uid),CQC_ZOMBIE_ARCHIVE.optionsFor(r.uid)]) {
-          if (options.filter(exact).length!==1 || options.filter(o=>o.label===r.label).length!==1)
+          if (options.filter(exact).length!==1 || options.filter(o=>o.label===menuLabel(r)).length!==1)
             throw Error('Missing or duplicate option '+k);
         }
         if (retained.includes(k) && linked.provenance.canonicalAppearanceAttested!==false)

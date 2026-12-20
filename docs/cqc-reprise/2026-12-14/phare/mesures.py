@@ -11,9 +11,13 @@ from openpyxl import load_workbook
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE.parent / 'registre'
-# Keep the console command and the historical sheet name for Phare.
-ESSOR = '--essor' in sys.argv[3:]
-SERIES, REFERENCE, COUNT = ('Essor', '6913eaea', 50) if ESSOR else ('Phare', '67e7df92', 66)
+# Preserve both earlier invocations and the corresponding worksheet names.
+batches = {
+    '--phare': ('Phare', '67e7df92', 66),
+    '--essor': ('Essor', '6913eaea', 50),
+    '--envol': ('Envol', 'e89aadf2', 105),
+}
+SERIES, REFERENCE, COUNT = batches[sys.argv[3] if len(sys.argv) > 3 else '--phare']
 
 
 def read_measurements(path, expected):
