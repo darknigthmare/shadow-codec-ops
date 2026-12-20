@@ -61,6 +61,12 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    scout:['archive__chico_pw'],tandem:['pass19__dwarf_gekko_humanoid_mgr'],
+    defy:['archive__eli'],strings:['core__owl'],
+    decoy:['oc__parallaxe'],breath:['npc53__paz_gz'],
+    memory:['npc53__paz_phantom_tpp'],salute:['roster51__galvez_pw'],
+    shell:['core__skull_armor'],launch:['roster50__sunny_mgr'],
+    trance:['archive__tretij'],
     infiltrate:['core__snake_mg1'],sprint:['core__runner_mg2'],
     tripwire:['core__redblaster_mg2'],thicket:['core__jungle_evil'],
     draw:['archive__snake_acid_mobile'],mask:['core__clown'],
@@ -70,11 +76,11 @@ try{
     pulse:['roster50__ames_mgs2'],escort:['roster50__johnson_mgs2'],
     cover:['core__wolf','roster51__wolf_tts','completion44__navy_seal_44','completion44__praying_mantis_pmc_44'],
     bound:['core__blade_wolf','core__crying_wolf','archive__ddog'],
-    weight:['completion44__werewolf_pmc_44','core__skull_armor','core__raven'],
+    weight:['completion44__werewolf_pmc_44','core__raven'],
     pause:['archive__skull_face','completion44__raven_sword_pmc_44','archive__scott_dolph'],
-    hover:['core__mantis','core__screaming_mantis','archive__tretij'],
+    hover:['core__mantis','core__screaming_mantis'],
     flight:['core__raging_raven','pass19__slider_mgr'],trot:['archive__dhorse'],
-    skid:['completion__dwarf_gekko_mgs4'],step:['pass19__dwarf_gekko_humanoid_mgr'],
+    skid:['completion__dwarf_gekko_mgs4'],step:['pass19__dwarf_gekko_trenchcoat_mgs4'],
     dash:['core__raiden_mgs4','core__fox'],signal:['roster51__sorrow_delta','core__skull_mist']
   })){
     for(const uid of uids)for(const tracks of [arrival,exit])assert.equal(tracks.get(uid),style,uid);

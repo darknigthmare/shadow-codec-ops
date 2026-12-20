@@ -8,7 +8,8 @@ import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs'
 const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
-  CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360
+  CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
+  CQC_PHARE_ACTIONS:432
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
@@ -38,12 +39,13 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
         error=>String(error)));
     });
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-    await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded'});
+    const query=catalog==='CQC_PHARE_ACTIONS'?'?original=parallaxe':'';
+    await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
     const slots=[];
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
-    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS','CQC_VIGIE_ACTIONS'].includes(catalog))
+    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS','CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -166,6 +168,21 @@ async function review({appearances,catalog,first,techniques,slots}){
       if(uid==='roster51__mantis_tts'&&tag==='bind')return 'guard';
       if(uid==='core__clown'&&tag==='decoy')return 'crouch';
       if(uid==='core__clown'&&kind==='buff')return 'guard';
+    }
+    if(catalog==='CQC_PHARE_ACTIONS'){
+      if(slot==='utility'&&['core__owl','roster51__galvez_pw','core__skull_armor',
+          'roster50__sunny_mgr','archive__tretij'].includes(uid))return 'crouch';
+      if(uid==='pass19__dwarf_gekko_humanoid_mgr'){
+        if(slot==='specialDown')return 'crouch';
+        if(slot==='specialBack')return 'walk';
+      }
+      if(uid==='core__owl'&&kind==='trap')return 'crouch';
+      if(uid==='roster51__galvez_pw'&&tag==='rocket')return 'guard';
+      if(uid==='oc__parallaxe'){
+        if(kind==='trap')return slot==='super'?'attack':'crouch';
+        if(kind==='recallTrap')return 'crouch';
+        if(kind==='observe')return 'guard';
+      }
     }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';
@@ -467,6 +484,14 @@ async function showcase({appearances,sizes,groups,height}){
   text('CQC',24,65,'900 46px sans-serif','#f1edd8');
   text('VERSUS',140,65,'900 46px sans-serif','#99d6b5');
   text('LES TENUES EN COMBAT',2040,61,'bold 25px monospace','#c6dbcc','right');
+  const titles={
+    'Metal Gear 2':['METAL GEAR 2','SOLID SNAKE'],
+    'Peace Walker':['METAL GEAR SOLID','PEACE WALKER'],
+    'Revengeance':['METAL GEAR RISING','REVENGEANCE'],
+    'Ground Zeroes':['METAL GEAR SOLID V','GROUND ZEROES'],
+    'MGSV · TPP':['METAL GEAR SOLID V','THE PHANTOM PAIN'],
+    'Station Méridien':['CQC · CRÉATION','STATION MÉRIDIEN']
+  };
   const w=1784,h=272,x=256,zoom=w/1280,ground=scenes.coordinates.ground;
   let offset=0;
   for(const [i,[name,episode,place,stage,accent,poses]] of groups.entries()){
@@ -483,9 +508,9 @@ async function showcase({appearances,sizes,groups,height}){
     await scenes.preload(stage);
     box(24,top,2016,h+56,'#142723');
     box(24,top,5,h+56,accent);
-    const [series,subtitle]=episode==='Metal Gear 2'?['METAL GEAR 2','SOLID SNAKE']:['METAL GEAR',episode.toUpperCase()];
+    const [series,subtitle]=titles[episode]||['METAL GEAR',episode.toUpperCase()];
     text(series,47,top+96,'bold 17px monospace',accent);
-    text(subtitle,47,top+123,'bold 21px monospace',accent);
+    text(subtitle,47,top+123,subtitle.length>15?'bold 19px monospace':'bold 21px monospace',accent);
     text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
     box(47,top+206,170,1,'#48635b');
     text(place,47,top+239,'18px sans-serif','#b9d4c6');

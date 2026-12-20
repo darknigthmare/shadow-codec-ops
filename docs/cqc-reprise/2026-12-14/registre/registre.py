@@ -61,6 +61,7 @@ SILLAGE=cimes.SILLAGE
 RESSAC=cimes.RESSAC
 BALISE=cimes.BALISE
 VIGIE=cimes.VIGIE
+PHARE=cimes.PHARE
 PRISME_EXTRAS={('archive__seth','official--original-archives')}
 # Active poses in the order of the five special commands, then utility.
 FLUX_COMMANDS=('special','specialDown','specialForward','specialBack','super','utility')
@@ -74,7 +75,7 @@ ONDE_EXTRAS={('roster50__mei_mgs1','oc-survive-collection'),('core__snake_gb','o
              ('roster50__sunny_mgs4','official--original-archives'),('core__venom','golden-tiger'),
              ('core__venom','olive-drab-scarf'),('core__venom','splitter'),('core__venom','wetwork')}
 CAP_EXTRAS={('core__snake_acid','official--original-archives'),('core__quiet','official--arrival-cloak')}
-WITH_CATALOGUE=(CAP,RIVE,ARC,DELTA,ONDE,FLUX,PRISME,SILLAGE,RESSAC,BALISE,VIGIE)
+WITH_CATALOGUE=(CAP,RIVE,ARC,DELTA,ONDE,FLUX,PRISME,SILLAGE,RESSAC,BALISE,VIGIE,PHARE)
 WITH_RECTANGLES=(CIMES,ASCENSION,CRETE,FRONT,ELAN,*WITH_CATALOGUE)
 POSES=dict(idle='Repos',walk='Marche',guard='Garde',crouch='Accroupi',attack='Attaque',hit='Impact',ko='K.-O.',
            jump='Saut',roll='Roulade',punch='Poing',heavy='Fort',low='Bas',throw='Saisie',charge='Charge',
@@ -86,7 +87,7 @@ SPECIALS={'special','specialDown','specialForward','specialBack','super'}
 
 
 def command_reference(filename,expected,profiles):
-    # Vigie also records the preparation and recovery poses in order.
+    # Each batch since Vigie also records the preparation and recovery poses in order.
     # Historical exports only include the active pose and three durations.
     raw=(HERE/filename).read_bytes()
     assert sha256(raw).hexdigest()==expected
@@ -97,7 +98,7 @@ def command_reference(filename,expected,profiles):
     return result
 
 
-THREE_POSES=PRISME|SILLAGE|RESSAC|BALISE|VIGIE
+THREE_POSES=PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE
 PHASE_COMMANDS=command_reference('commandes-prisme.csv',
     '410268403f097ca44c45dde2f362abde926bdba863da4410ecc98721a8f3c233',cimes.PRISME_PROFILES)
 PHASE_COMMANDS.update(command_reference('commandes-sillage.csv',
@@ -108,7 +109,10 @@ PHASE_COMMANDS.update(command_reference('commandes-balise.csv',
     '1e97bf29a208286231205ac19d06ef08cad5fb5a00dc6c0775cc702ea23fdf00',cimes.BALISE_PROFILES))
 PHASE_COMMANDS.update(command_reference('commandes-vigie.csv',
     '920607032b4f495c09adb3b3c1e313c2a134867a6bb90380e78c0c2569fcecfd',cimes.VIGIE_PROFILES))
-PARRIES={'core__runner_mg2','roster51__mantis_tts',
+PHASE_COMMANDS.update(command_reference('commandes-phare.csv',
+    'b001903aeef18e06f22c5920aa90d6b500e73bf1e93573042b83a2e7a25916eb',cimes.PHARE_PROFILES))
+PARRIES={'archive__eli','npc53__paz_phantom_tpp','archive__tretij',
+         'core__runner_mg2','roster51__mantis_tts',
          'core__sam','core__raiden','core__liquid_ocelot','core__monsoon','core__raiden_mgs4','core__solidus','core__gene',
          'core__fox_mg2','core__null_mpo','core__olga_ninja','core__snake_mpo','core__fox','archive__raiden_rising_proto','roster50__miller_mg2'}
 EVENTS=dict(selection='Sélection',retrait='Retrait',intro='Entrée',provocation='Provocation',victoire='Victoire',
@@ -350,7 +354,7 @@ def add_archived_poses(data,completed,expected,pending):
         data[key]=(MANY,old[1]+6,6,6,YES,old[5])
     assert sum(r[4]==YES for r in data.values())==expected
     for key in pending:
-        assert data[key]==(BASE,1,0,0,NO,'Archive')
+        assert data[key]==(BASE,len(cimes.IDLES[key]),0,0,NO,'Local' if key in cimes.PAIRED else 'Archive')
     return data
 
 
@@ -368,6 +372,10 @@ def before_balise():
 
 def before_vigie():
     return add_archived_poses(before_balise(),BALISE,1375,VIGIE)
+
+
+def before_phare():
+    return add_archived_poses(before_vigie(),VIGIE,1423,PHARE)
 
 
 def check_previous(filename):
@@ -396,6 +404,7 @@ def check_previous(filename):
         '323da8a38499f602578104470f1cbf305937e5926ad46112c83343c4226177e7':before_ressac,
         'fe0646521d7b5ae6837540f3ee41f66ce49fb53cf856639777f1a4f352193dc3':before_balise,
         '36a103e7d2e63711bc985eedfa26875f6a6db9be975c234a022216b8f4ea5efe':before_vigie,
+        '4ecbe1f3a3d578d291f3ea49e02ab06ca18ff68d2f7d225ae3e3b08dcfa9524d':before_phare,
     }
     stage=inputs[sha256(data).hexdigest()]
     ref=stage()
@@ -906,7 +915,7 @@ def build(cache):
         o['articulated']=any(side[event] for side in signals for event in EVENTS)
         assemblies.append([o['name'],o['ep'],o['label'],YES if o['eligible'] else NO,
                            YES if o['articulated'] else NO,full]+readings+[o['uid'],o['id']])
-    bilan.add(table,options,machine['families'],before_vigie())
+    bilan.add(table,options,machine['families'],before_phare())
     cimes.add(table,options,EVENTS,assemblies)
     eclat.add(table,options,techniques)
     completed.add(table,options,relief(),sheets)
@@ -942,7 +951,8 @@ def build(cache):
     table('Tenues','Les dessins incluent le repos. Les reflets exacts comptent une seule fois par tenue. Rituels décrit les gestes du corps. Les consignes articulées sont détaillées dans Pièces.',
           cols+['Support','Directions','Images','Repos','Hors repos','États sur 6','Commandes sur 10',
           'Jeux de poses','Rituels','Accès']+tail,widths+[25,30,13,13,15,14,17,16,14,20]+end,wardrobe)
-    for tab,ref,base,scope in [('Dernier lot','335809b0',before_vigie(),VIGIE),
+    for tab,ref,base,scope in [('Dernier lot','67e7df92',before_phare(),PHARE),
+                               ('Lot Vigie','335809b0',before_vigie(),VIGIE),
                                ('Lot Balise','7becf4ad',before_balise(),BALISE),
                                ('Lot Ressac','cecf5f78',before_ressac(),RESSAC),
                                ('Lot Sillage','2d58224f',before_sillage(),SILLAGE),
@@ -991,7 +1001,7 @@ def build(cache):
           cols+['Jeux de poses','Hors repos','Repos seul']+list(MOVES.values())+tail,
           widths+[16]*3+[19]*10+end,actions)
     for name,scope in [
-        ('Phases',VIGIE),('Phases Balise',BALISE),('Phases Ressac',RESSAC),('Phases Sillage',SILLAGE),
+        ('Phases',PHARE),('Phases Vigie',VIGIE),('Phases Balise',BALISE),('Phases Ressac',RESSAC),('Phases Sillage',SILLAGE),
         ('Phases Prisme',PRISME),('Phases Flux',FLUX),('Phases Onde',ONDE),('Phases Delta',DELTA),
         ('Phases Arc',ARC),('Phases Rive',RIVE),('Phases Cap',CAP),('Phases Élan',ELAN)
     ]:
@@ -1141,11 +1151,11 @@ def make_book(tables,stats,count,coverage):
     guide=[
         ('Périmètre',f'Le 20 décembre 2026, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
         ('Catalogue P50','Les deux adaptations de Paz ont gagné des gestes. X Raiden VR conserve un seul dessin de repos. Les 2 987 demandes sont reliées, dont 2 986 dans Versus et le corps R-00 dans Arsenal.'),
-        ('Phases','Dans Vigie, les 240 commandes de base et les 240 spéciales utilisent trois poses distinctes hors repos. Le relevé vérifie la pose et la durée de chaque phase, dans les deux sens.'),
+        ('Phases','Dans Phare, les 330 commandes de base et les 330 spéciales utilisent trois poses distinctes hors repos. Le relevé vérifie la pose et la durée de chaque phase, dans les deux sens.'),
         ('Éclat','Gray Fox et Raiden Prototype ont gagné six dessins dédiés sur chacune de douze tenues. Sept commandes sur dix utilisent trois dessins. Les gestes du match et le taux de couverture restent inchangés.'),
-        ('Dernier lot',f'Depuis 335809b0, {len(changes)} créations P50 ont gagné six états avec Vigie, soit {additions} dessins hors repos. La feuille Retouches distingue les deux corrections de Prisme.'),
+        ('Dernier lot',f'Depuis 67e7df92, {len(changes)} créations P50 ont gagné six états avec Phare, soit {additions} dessins hors repos. La feuille Retouches distingue les deux corrections de Prisme.'),
         ('Raiden · Épilogue','La tenue de MGS4 conserve le repos alité du menu et les six poses de la planche 214. Son dessin de repos debout, réservé au combat, est exclu du décompte des images du catalogue.'),
-        ('Profils complets',f'Huit incarnations passent de 2 à 8 tenues couvertes sur 8. Les 121 profils complets réunissent {len(tables["Profils complets"][3])} apparences, dont quatre avec des consignes de pièces seules pour les dix gestes.'),
+        ('Profils complets',f'Onze incarnations passent de 2 à 8 tenues couvertes sur 8. Les 132 profils complets réunissent {len(tables["Profils complets"][3])} apparences, dont cinq avec des consignes de pièces seules pour les dix gestes.'),
         ('Poses complétées',f'Le lot Sommet avait complété les pistes de sept apparences déjà animées en récupérant {restored} dessins dans les planches existantes. Le dernier lot les conserve.'),
         ('Utilitaires','Cinq tenues d’origine et quatre variantes de Raiden reprenaient le repos pour la dixième commande. Les deux directions mobilisent maintenant une case différente, déjà comptabilisée parmi les dessins accessibles.'),
         ('Évolution',f'Par rapport à la révision 531993f6, {gained} apparences supplémentaires disposent de gestes du corps. Le tableau Évolution permet de distinguer les dessins ajoutés des poses déjà disponibles.'),
@@ -1159,7 +1169,7 @@ def make_book(tables,stats,count,coverage):
         ('Intentions','Les dix partitions de chacun des 382 profils utilisent 24 motifs. Pour 356 profils, un trait du récit inspire les gestes. Les 26 autres sont des extrapolations libres. Le motif peut rester seul si la tenue manque de poses.'),
         ('Rituels','Le moteur assemble des poses existantes. Les durées se lisent en images à 60 images par seconde. Rituels indique les pistes obtenues et les dessins différents par côté. Aucune série de dessins dédiée à la chorégraphie n’est ajoutée.'),
         ('Aperçu et final','La sélection et le retrait dépendent aussi du cadre et des images déjà décodées. Le geste final accompagne l’entrée et la sortie du vainqueur dans la scène de finition. Les poses d’impact restent prioritaires.'),
-        ('À la demande','Les 322 variantes à la demande ont été vérifiées à nouveau en six lots pour Vigie. Les commandes et les rituels de chaque planche sont relevés dans le jeu. Les deux assemblages sont vérifiés dans la feuille Pièces.'),
+        ('À la demande','Les 322 variantes à la demande ont été vérifiées à nouveau en six lots pour Phare. Les commandes et les rituels de chaque planche sont relevés dans le jeu. Les deux assemblages sont vérifiés dans la feuille Pièces.'),
         ('Portée','Les poses viennent des catalogues actifs avec vérification locale des empreintes. Le registre ne certifie ni la disponibilité en ligne, ni la fidélité visuelle aux œuvres d’origine.'),
     ]
     for i,(label,body) in enumerate(guide,20):
@@ -1315,7 +1325,7 @@ def check(binary,tables,stats,coverage):
             assert tuple(row[4:16:2])==before[key]
         assert row[5:16:2]==[after[key][i] for i in (3,5,7,8,11,12)]
         assert (row[16]==0 if key not in expected else 0<=row[16]<=10)
-    reference=before_vigie()
+    reference=before_phare()
     assert reference.keys()==after.keys()
     assert {key for key,row in report.items() if row[3]=='Nouvelle option'}==bilan.ADDITIONS
     for key in bilan.ADDITIONS-ELAN:
@@ -1323,24 +1333,25 @@ def check(binary,tables,stats,coverage):
     assert bilan.ADDITIONS & ELAN=={key for key in bilan.ADDITIONS if key[0]=='archive__paz'}
     def changes_since(base):
         return {k for k in base if tuple(after[k][i] for i in (3,5,7,8,11,12))!=base[k]}
-    assert changes_since(before_eclat())==eclat.KEYS|PRISME|SILLAGE|RESSAC|BALISE|VIGIE
-    assert changes_since(before_prisme())==PRISME|SILLAGE|RESSAC|BALISE|VIGIE
-    assert changes_since(before_sillage())==SILLAGE|RESSAC|BALISE|VIGIE
-    assert changes_since(before_ressac())==RESSAC|BALISE|VIGIE
-    assert changes_since(before_balise())==BALISE|VIGIE
+    assert changes_since(before_eclat())==eclat.KEYS|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE
+    assert changes_since(before_prisme())==PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE
+    assert changes_since(before_sillage())==SILLAGE|RESSAC|BALISE|VIGIE|PHARE
+    assert changes_since(before_ressac())==RESSAC|BALISE|VIGIE|PHARE
+    assert changes_since(before_balise())==BALISE|VIGIE|PHARE
+    assert changes_since(before_vigie())==VIGIE|PHARE
     changed=changes_since(reference)
     batch={tuple(r[-2:]):r for r in tables['Dernier lot'][3]}
-    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==VIGIE
-    assert changed==VIGIE
+    assert len(batch)==len(tables['Dernier lot'][3]) and batch.keys()==PHARE
+    assert changed==PHARE
     catalogue={tuple(r[-2:]) for r in tables['Catalogue P50'][3]}
     assert CAP-catalogue==CAP_EXTRAS
     assert RIVE|ARC|DELTA<=catalogue
     assert ONDE-catalogue==ONDE_EXTRAS
     assert FLUX<=catalogue
     assert PRISME-catalogue==PRISME_EXTRAS
-    assert SILLAGE|RESSAC|BALISE|VIGIE<=catalogue
+    assert SILLAGE|RESSAC|BALISE|VIGIE|PHARE<=catalogue
     for sheet,scope,expected_files in [
-        ('Dernier lot',VIGIE,48),('Lot Balise',BALISE,24),('Lot Ressac',RESSAC,12),
+        ('Dernier lot',PHARE,66),('Lot Vigie',VIGIE,48),('Lot Balise',BALISE,24),('Lot Ressac',RESSAC,12),
         ('Lot Sillage',SILLAGE,12),('Lot Prisme',PRISME,120),('Lot Flux',FLUX,20),
         ('Lot Onde',ONDE,106),('Lot Delta',DELTA,80),('Lot Arc',ARC,30),
         ('Lot Rive',RIVE,30),('Lot Cap',CAP,33),('Lot Élan',ELAN,62)
@@ -1393,7 +1404,8 @@ def check(binary,tables,stats,coverage):
         ('Phases Delta',DELTA,10,185,22285,39455),('Phases Onde',ONDE,13,214,29179,51737),
         ('Phases Flux',FLUX,5,35,5210,9515),('Phases Prisme',PRISME,6,234,32868,58452),
         ('Phases Sillage',SILLAGE,0,36,3168,5760),('Phases Ressac',RESSAC,0,24,3300,5844),
-        ('Phases Balise',BALISE,0,78,7128,12276),('Phases',VIGIE,12,132,13098,23376)
+        ('Phases Balise',BALISE,0,78,7128,12276),('Phases Vigie',VIGIE,12,132,13098,23376),
+        ('Phases',PHARE,18,150,18162,32232)
     ]:
         phases_table=tables[sheet][3]
         seen={(tuple(r[-2:]),r[10]) for r in phases_table}
@@ -1422,7 +1434,7 @@ def check(binary,tables,stats,coverage):
                 ordered=[segment.rsplit(' · ',1) for segment in row[4:7]]
                 assert len({name for name,_ in ordered})==3 and row[8]==NO
                 track,prep,active,recovery,*outer=PHASE_COMMANDS[row[-2],row[10]]
-                if scope==VIGIE:
+                if scope in (VIGIE,PHARE):
                     assert [ordered[0][0],ordered[2][0]]==[POSES[v] for v in outer],row
                 assert ordered[1][0]==POSES[track] and [int(n) for _,n in ordered]==[prep,active,recovery]
                 patterns[tuple(row[-2:])][row[10]]=tuple(name for name,_ in ordered)
@@ -1436,16 +1448,16 @@ def check(binary,tables,stats,coverage):
         assert len(specials)==5*len(scope) and all(r[7:9]==[3,NO] for r in specials)
         assert sum(r[5].endswith(' · 1') for r in specials)==brief
         assert sum(r[9] for r in specials)==special_ticks and sum(r[9] for r in phases_table)==total_ticks
-    assert stats[-1][6]==1375+len(batch)
+    assert stats[-1][6]==1423+len(batch)
     completed.verify(tables,relief())
     cimes.verify(tables)
     assert sum(r[6] for r in tables['Éclat'][3])==72
-    assert stats[-1][-1]-31223==sum(r[5] for r in batch.values())==288
+    assert stats[-1][-1]-31511==sum(r[5] for r in batch.values())==396
     bilan.verify(tables,stats[-1][1])
     pieces=tables['Pièces'][3]
     assert {tuple(row[-2:]) for row in pieces if row[4]==YES}=={tuple(row[-2:]) for row in pieces}
     assert {tuple(row[-2:]) for row in pieces if row[3]==YES}=={('core__cunningham','original')}
-    assert tables['Avancement'][3][0][2:6]==[1401,len(batch),1401+len(batch),len(after)]
+    assert tables['Avancement'][3][0][2:6]==[1449,len(batch),1449+len(batch),len(after)]
     assert tables['Avancement'][3][0][8:10]==[stats[-1][6],0]
     assert tables['Avancement'][3][0][14]==stats[-1][6]
     assert len(pieces)==sum(row[3] in (PARTS,MIXED) for row in tables['Tenues'][3])
@@ -1477,9 +1489,9 @@ def main():
           sum(r[10] not in SPECIALS for r in phases_table),'commandes de base à trois poses')
     print(len(tables['Évolution'][3]),'comparaisons du corps,',
           sum(row[4]==YES for row in tables['Pièces'][3]),'assemblages avec consignes')
-    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 335809b0,',
-          len(tables['Profils complets'][3]),'apparences des cent vingt et une incarnations intégralement couvertes,',
-          stats[-1][-1]-31223,'dessins hors repos supplémentaires dans Vigie')
+    print(len(tables['Dernier lot'][3]),'apparences de plus avec gestes depuis 67e7df92,',
+          len(tables['Profils complets'][3]),'apparences des cent trente-deux incarnations intégralement couvertes,',
+          stats[-1][-1]-31511,'dessins hors repos supplémentaires dans Phare')
     for row in coverage:
         print(*row)
     if '--check' in sys.argv:

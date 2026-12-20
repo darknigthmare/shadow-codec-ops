@@ -13,7 +13,8 @@ export async function auditGestures({catalog,expected,crouchOnUtility}){
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-    await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded',timeout:120000});
+    const query=catalog==='CQC_PHARE_ACTIONS'?'?original=parallaxe':'';
+    await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const report=await page.evaluate(async({catalog,crouchOnUtility})=>{
       const game=__CQC055Versus,ritual=CQC_RITUELS_MATCH,rows=window[catalog];

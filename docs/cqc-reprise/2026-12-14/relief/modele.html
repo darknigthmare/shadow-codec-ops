@@ -138,7 +138,7 @@ function meter(now,total,gain){
 $('baseline').textContent=data.reference;
 $('release').textContent=data.lot.nom;
 $('batch').textContent=num(data.lot.tenues)+' tenues de '+num(data.lot.profils)+' incarnations';
-const {parOrigine,horsP50,demandesP50}=data.lot;
+const {parOrigine,horsP50,demandesP50,repos}=data.lot;
 const sourcesMixtes=!!(parOrigine.OC && parOrigine.OF || horsP50 && demandesP50);
 const outside=data.ajouts.filter(row=>row[5]==='Hors P50');
 for(const row of data.retouchesPrisme){
@@ -153,6 +153,8 @@ if(!horsP50 && parOrigine.OC===demandesP50){
 }else{
  $('scope').textContent=num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.';
 }
+$('scope').textContent+=' '+num(repos.tenuesDeuxVues)+' tenues conservent deux vues de repos distinctes. Les '+
+ num(repos.tenuesAvecReflet)+' autres reprennent le repos en miroir.';
 const {corps,piecesSeules}=data.tenuesProfilsComplets;
 $('complete').textContent=num(data.complets.length)+' tenues de '+num(Object.keys(data.profilsComplets).length)+
  ' incarnations couvrent les dix séquences du match. '+num(corps)+' ont les six poses et les dix commandes. '+
@@ -222,7 +224,9 @@ function gestureDetails(row,groupCount){
 }
 function newGestures(row){
  const cell=el('div');
- cell.append(gestureDetails(row,row[7]));
+ const gestures=gestureDetails(row,row[7]);
+ gestures.append(el('small',row[13]+'. Les six poses de combat sont réfléchies à gauche.'));
+ cell.append(gestures);
  row[10].forEach((commands,i)=>{
    const panel=el('details');
    const title=i?'5 spéciales':'5 commandes de base';
@@ -367,7 +371,10 @@ function render(){
  $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/limit);
 }
 const finished=data.profils.filter(p=>Object.hasOwn(data.profilsComplets,p[5]));
-function label(r){return r[0].split(' — ')[0]+' · '+r[1].split(' / ')[0]}
+function label(r){
+ const episode=r[1].split(' / ')[0];
+ return r[0].endsWith(' — '+episode)?r[0]:r[0]+' · '+episode;
+}
 finished.forEach((row,i)=>{
  const b=el('button',label(row)+'   '+row[2]+'/'+row[3],'more');
  b.onclick=()=>{

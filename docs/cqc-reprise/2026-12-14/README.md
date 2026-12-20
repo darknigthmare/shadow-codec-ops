@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Phare · Onze arrivées en Versus et 66 tenues](phare/README.md) · [Bilan des animations](phare/Progression.html)
+
 [Vigie · Huit entrées en scène et 48 tenues](vigie/README.md) · [Bilan des animations](vigie/Progression.html)
 
 [Balise · Les quatre gardiens d’Outer Heaven et leurs 24 tenues](balise/README.md) · [Bilan des animations](balise/Progression.html)

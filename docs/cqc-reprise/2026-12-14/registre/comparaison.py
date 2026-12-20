@@ -35,7 +35,9 @@ PRISME_REF='2d58224ffc4983cf72172b6ea020c0b0e72b99c8'
 SILLAGE_REF='cecf5f785457051fdf27c8d9e7a72dfd8cadd7fb'
 RESSAC_REF='7becf4adf7b9725e839c19b6336dc609db40738c'
 BALISE_REF='335809b02571dc4e3077df843d03bac0de57b37d'
-DIGESTS={BALISE_REF:'36a103e7d2e63711bc985eedfa26875f6a6db9be975c234a022216b8f4ea5efe',
+VIGIE_REF='67e7df92861f5d345fc581b44fa53be26b0c1102'
+DIGESTS={VIGIE_REF:'4ecbe1f3a3d578d291f3ea49e02ab06ca18ff68d2f7d225ae3e3b08dcfa9524d',
+         BALISE_REF:'36a103e7d2e63711bc985eedfa26875f6a6db9be975c234a022216b8f4ea5efe',
          RESSAC_REF:'fe0646521d7b5ae6837540f3ee41f66ce49fb53cf856639777f1a4f352193dc3',
          SILLAGE_REF:'323da8a38499f602578104470f1cbf305937e5926ad46112c83343c4226177e7',
          PRISME_REF:'65ad52498b9d7066027fbacac4fc36fa225d08edbeefa1640c7bc1f9148bec90',
@@ -58,7 +60,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=BALISE_REF):
+def read_before(path,revision=VIGIE_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -192,7 +194,8 @@ HISTORY_WITH_PHASES={
     PRISME_REF:('Prisme',cimes.THROUGH_PRISME,cimes.SILLAGE_PROFILES,cimes.SILLAGE),
     SILLAGE_REF:('Sillage',cimes.THROUGH_SILLAGE,cimes.RESSAC_PROFILES,cimes.RESSAC),
     RESSAC_REF:('Ressac',cimes.THROUGH_RESSAC,cimes.BALISE_PROFILES,cimes.BALISE),
-    BALISE_REF:('Balise',cimes.THROUGH_BALISE,cimes.VIGIE_PROFILES,cimes.VIGIE)}
+    BALISE_REF:('Balise',cimes.THROUGH_BALISE,cimes.VIGIE_PROFILES,cimes.VIGIE),
+    VIGIE_REF:('Vigie',cimes.THROUGH_VIGIE,cimes.PHARE_PROFILES,cimes.PHARE)}
 
 
 def compare_revisions(old,new,verify_sources):
@@ -239,7 +242,7 @@ def compare_revisions(old,new,verify_sources):
     print('Deux poses remplacées dans Prisme, sans gain de couverture')
 
 
-def compare(old,new,verify_sources,revision=BALISE_REF):
+def compare(old,new,verify_sources,revision=VIGIE_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -265,9 +268,9 @@ def compare(old,new,verify_sources,revision=BALISE_REF):
         retained.update(promoted)
         if revision==PRISME_REF:
             compare_revisions(old,new,verify_sources)
-        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF):
+        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF):
             retained['Retouches']='Retouches'
-        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF):
+        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF):
             retained['Éclat']='Éclat'
     elif revision==ELAN_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Élan','Phases Élan'}
@@ -330,10 +333,10 @@ def compare(old,new,verify_sources,revision=BALISE_REF):
         requested={k:r[2] for k,r in ledger.items()}
         if revision==POSES_REF:
             assert expected-requested.keys()=={('core__teliko','official--original-archives')}
-        elif revision in (PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF):
+        elif revision in (PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF):
             assert len(expected)==6*len(added) and all(requested[k]=='OC' for k in expected)
             prior={r[-1] for r in rows(old,'Par profil') if r[4:6]==(2,8)}
-            assert len(prior)=={PRISME_REF:27,SILLAGE_REF:25,RESSAC_REF:23,BALISE_REF:19}[revision] and {k[0] for k in expected}<=prior
+            assert len(prior)=={PRISME_REF:27,SILLAGE_REF:25,RESSAC_REF:23,BALISE_REF:19,VIGIE_REF:11}[revision] and {k[0] for k in expected}<=prior
             assert expected=={r[-2:] for r in rows(old,'À animer') if r[-2] in added}
         elif revision==ECLAT_REF:
             assert len(expected)==120 and expected-requested.keys()=={('archive__seth','official--original-archives')}
@@ -517,8 +520,9 @@ if __name__=='__main__':
              '--delta':(ARC_REF,DELTA_REF),'--onde':(DELTA_REF,ONDE_REF),'--flux':(ONDE_REF,FLUX_REF),
              '--eclat':(FLUX_REF,ECLAT_REF),'--prisme':(ECLAT_REF,PRISME_REF),
              '--sillage':(PRISME_REF,SILLAGE_REF),'--ressac':(SILLAGE_REF,RESSAC_REF),
-             '--balise':(RESSAC_REF,BALISE_REF)}
-    revision,target=history.get(reference,(BALISE_REF,None))
+             '--balise':(RESSAC_REF,BALISE_REF),
+             '--vigie':(BALISE_REF,VIGIE_REF)}
+    revision,target=history.get(reference,(VIGIE_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

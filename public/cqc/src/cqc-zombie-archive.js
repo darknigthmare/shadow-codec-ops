@@ -662,7 +662,7 @@
     ['archive__raiden_rising_proto:zombie-archive',{index:501,paired:false}],
   ]);
   // These six-slot runs are numbered independently of menu order.
-  for (const [uid,first,choices] of [
+  for (const [uid,first,choices,paired=[]] of [
     ['roster50__granin_mgs3',502,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['roster50__doktor_mgr',508,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['roster50__madnar_mg2',514,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
@@ -699,7 +699,18 @@
     ['core__clown',700,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['archive__lucy_acid2',706,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['roster51__mantis_tts',712,['oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','oc-retro-archive','zombie-archive']],
-  ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
+    ['archive__chico_pw',718,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['pass19__dwarf_gekko_humanoid_mgr',724,['oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','oc-retro-archive','zombie-archive']],
+    ['archive__eli',730,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__owl',736,['cyborg','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive'],['cyborg']],
+    ['oc__parallaxe',742,['cyborg','survive','furry','metalgear','tuxedo','zombie'],['cyborg','survive','furry','metalgear','tuxedo','zombie']],
+    ['npc53__paz_gz',748,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['npc53__paz_phantom_tpp',754,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster51__galvez_pw',760,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__skull_armor',766,['cyborg','survive','furry','metalgear','tuxedo','zombie'],['cyborg','survive','furry','metalgear','tuxedo','zombie']],
+    ['roster50__sunny_mgr',772,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['archive__tretij',778,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+  ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
     const frame=clip.frames[0];
@@ -920,6 +931,40 @@
     roster51__mantis_tts:fullBeats(
       [['crouch','guard'],['guard','crouch'],['walk','attack'],['guard','walk'],['walk','crouch']],
       ['walk','guard'],['attack','crouch'],['guard','crouch'],['crouch','walk'],['crouch','walk']),
+    // Phare. The two Paz appearances use different rhythms for cover and memory.
+    archive__chico_pw:fullBeats(
+      [['crouch','walk'],['walk','crouch'],['guard','walk'],['walk','guard'],['walk','crouch']],
+      ['guard','crouch'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    pass19__dwarf_gekko_humanoid_mgr:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['crouch','walk']],
+      ['guard','walk'],['attack','walk'],['crouch','guard'],['guard','crouch'],['walk','crouch']),
+    archive__eli:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['walk','attack'],['walk','guard'],['crouch','walk']],
+      ['crouch','guard'],['guard','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']),
+    core__owl:fullBeats(
+      [['walk','crouch'],['crouch','guard'],['guard','walk'],['guard','walk'],['guard','attack']],
+      ['attack','guard'],['walk','guard'],['walk','guard'],['crouch','guard'],['guard','crouch']),
+    oc__parallaxe:fullBeats(
+      [['crouch','guard'],['walk','crouch'],['guard','attack'],['walk','guard'],['attack','walk']],
+      ['attack','walk'],['walk','guard'],['guard','walk'],['guard','crouch'],['crouch','walk']),
+    npc53__paz_gz:fullBeats(
+      [['crouch','guard'],['guard','crouch'],['walk','attack'],['walk','guard'],['attack','crouch']],
+      ['walk','crouch'],['guard','walk'],['guard','crouch'],['crouch','guard'],['crouch','walk']),
+    npc53__paz_phantom_tpp:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['walk','guard'],['guard','walk'],['crouch','guard'],['walk','crouch'],['crouch','guard']),
+    roster51__galvez_pw:fullBeats(
+      [['walk','guard'],['guard','crouch'],['guard','walk'],['crouch','walk'],['walk','guard']],
+      ['crouch','guard'],['attack','walk'],['walk','crouch'],['guard','crouch'],['guard','walk']),
+    core__skull_armor:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','attack'],['crouch','guard'],['guard','walk']],
+      ['guard','walk'],['crouch','walk'],['walk','crouch'],['guard','crouch'],['crouch','walk']),
+    roster50__sunny_mgr:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['crouch','guard'],['attack','walk']],
+      ['crouch','walk'],['guard','walk'],['guard','crouch'],['crouch','guard'],['walk','crouch']),
+    archive__tretij:fullBeats(
+      [['crouch','walk'],['walk','guard'],['walk','guard'],['walk','crouch'],['attack','walk']],
+      ['guard','crouch'],['guard','walk'],['crouch','guard'],['crouch','walk'],['crouch','guard']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -1059,7 +1104,8 @@
       outfit.index<622 ? root.CQC_PRISME_ACTIONS :
       outfit.index<634 ? root.CQC_SILLAGE_ACTIONS :
       outfit.index<646 ? root.CQC_RESSAC_ACTIONS :
-      outfit.index<670 ? root.CQC_BALISE_ACTIONS : root.CQC_VIGIE_ACTIONS;
+      outfit.index<670 ? root.CQC_BALISE_ACTIONS :
+      outfit.index<718 ? root.CQC_VIGIE_ACTIONS : root.CQC_PHARE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1129,6 +1175,16 @@
       core__clown:{specialForward:'guard',specialBack:'guard'},
       archive__lucy_acid2:{specialDown:'guard'},
       roster51__mantis_tts:{specialDown:'guard',specialBack:'guard'},
+      archive__chico_pw:{specialDown:'guard'},
+      pass19__dwarf_gekko_humanoid_mgr:{specialForward:'attack'},
+      archive__eli:{specialForward:'attack',specialBack:'guard'},
+      core__owl:{special:'crouch',specialDown:'attack',specialForward:'crouch',utility:'crouch'},
+      npc53__paz_gz:{special:'guard',super:'guard'},
+      npc53__paz_phantom_tpp:{specialBack:'guard'},
+      roster51__galvez_pw:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
+      core__skull_armor:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
+      roster50__sunny_mgr:{special:'guard',super:'guard',utility:'crouch'},
+      archive__tretij:{specialBack:'guard',utility:'crouch'},
       roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
@@ -1239,7 +1295,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=717) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=783) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

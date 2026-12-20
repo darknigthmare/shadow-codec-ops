@@ -95,6 +95,17 @@
   route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('scout','archive__chico_pw');
+  route('tandem','pass19__dwarf_gekko_humanoid_mgr');
+  route('defy','archive__eli');
+  route('strings','core__owl');
+  route('decoy','oc__parallaxe');
+  route('breath','npc53__paz_gz');
+  route('memory','npc53__paz_phantom_tpp');
+  route('salute','roster51__galvez_pw');
+  route('shell','core__skull_armor');
+  route('launch','roster50__sunny_mgr');
+  route('trance','archive__tretij');
   route('infiltrate','core__snake_mg1');
   route('sprint','core__runner_mg2');
   route('tripwire','core__redblaster_mg2');
@@ -112,19 +123,19 @@
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
     'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
     'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
-  route('hover','core__screaming_mantis','core__mantis','archive__tretij');
+  route('hover','core__screaming_mantis','core__mantis');
   route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
   route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
-    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','npc53__paz_phantom_tpp','archive__virgil_at9',
+    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','archive__virgil_at9',
     'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
-  route('weight','core__skull_armor','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
+  route('weight','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
     'core__khamsin','archive__golab','pass19__big_mouth_survive','completion44__gru_heavy_44','archive__walker_gear');
   route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
     'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
     'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
   route('pause','archive__scott_dolph','archive__skull_face','npc53__skull_face_gz');
-  route('step','pass19__dwarf_gekko_trenchcoat_mgs4','pass19__dwarf_gekko_humanoid_mgr');
+  route('step','pass19__dwarf_gekko_trenchcoat_mgs4');
   route('weight','completion44__werewolf_pmc_44');
   route('cover','completion44__praying_mantis_pmc_44');
   route('pause','completion44__raven_sword_pmc_44');
@@ -144,6 +155,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
       infiltrate:3,sprint:0,tripwire:5,thicket:4,draw:2,mask:3,double:4,mind:5,
       sentry:4,burst:1,thruster:5,boomerang:2,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
@@ -169,6 +181,56 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'scout':
+        // Chico tests the clearing, shelters for a beat, then steps out.
+        x=-.38*(1-smooth(t/.25))-.35*(1-smooth((t-.47)/.24))-.06*pulse(.24,.49);
+        y=-.015*pulse(0,.25)-.026*pulse(.47,.71);break;
+      case 'tandem':
+        // Each Tripod counterbalances its partner as the pair stops.
+        x=-.58*(1-smooth(t/.38))-.21*(1-smooth((t-.39)/.27))
+          +.022*pulse(.32,.54)-.018*pulse(.64,.83);
+        y=-.028*pulse(.01,.38)-.016*pulse(.39,.66)-.006*pulse(.66,.83);break;
+      case 'defy':
+        // Eli steps into the opponent's space, even before breaking away.
+        x=out?.072*pulse(0,.39)-.96*smooth((p-.27)/.64):
+          -.93*(1-smooth(t/.34))+.085*pulse(.25,.55)+.028*pulse(.54,.76);
+        y=-.025*pulse(0,.34)-.012*pulse(.34,.55);break;
+      case 'strings':
+        // A short pull on the wire, a pause, then the delayed response.
+        x=-.33*(1-smooth(t/.27))-.31*(1-smooth((t-.49)/.19))+.019*pulse(.69,.85);
+        y=-.009*pulse(.03,.27)-.035*pulse(.46,.69)-.007*pulse(.69,.8);break;
+      case 'decoy':
+        // Parallaxe leaves a false opening before changing the distance.
+        x=-.74*(1-smooth(t/.32))+.051*pulse(.22,.44)-.16*pulse(.4,.72);
+        y=-.022*pulse(0,.32)-.014*pulse(.44,.67);
+        alpha*=1-.36*pulse(.36,.6);break;
+      case 'breath':
+        // Ground Zeroes. A cautious step and a long recovery in cover.
+        x=-.41*(1-smooth(t/.43))-.094*(1-smooth((t-.62)/.22));
+        alpha=smooth(t/.46);
+        y=-.008*pulse(0,.43)-.006*pulse(.42,.72)-.004*pulse(.72,.9);break;
+      case 'memory':
+        // The medical platform apparition fades in like a developing print.
+        x=-.075*(1-t0)+.017*pulse(.38,.81);
+        y=-.037*(1-t0)-.014*pulse(.24,.8);
+        alpha=smooth(t/.61)*(1-.21*pulse(.49,.76));break;
+      case 'salute':
+        // Gálvez finishes his greeting before making the last half-step.
+        x=-.5*(1-smooth(t/.39))-.16*(1-smooth((t-.58)/.24));
+        y=-.017*pulse(0,.39)-.005*pulse(.38,.56)-.012*pulse(.58,.82);break;
+      case 'shell':
+        // The parasite armour comes to rest in two heavy, locking steps.
+        x=-.63*(1-smooth(t/.32))-.22*(1-smooth((t-.48)/.25))-.014*pulse(.73,.83);
+        y=-.013*pulse(0,.32)-.006*pulse(.32,.41)-.012*pulse(.48,.73);break;
+      case 'launch':
+        // Three accelerating beats lead into Sunny's forward step at Solis.
+        x=-.31*(1-smooth(t/.29))-.19*(1-smooth((t-.29)/.22))-.17*(1-smooth((t-.51)/.16));
+        y=-.016*pulse(0,.29)-.012*pulse(.29,.51)-.01*pulse(.51,.67);break;
+      case 'trance':
+        // Tretij hangs still, then answers a sudden psychic impulse.
+        x=-.23*(1-smooth((t-.28)/.32))+.038*pulse(.48,.78);
+        y=-.14*(1-smooth((t-.4)/.4))-.046*pulse(.25,.59);
+        alpha=smooth(t/.38);break;
       case 'infiltrate':
         // MG1 Snake probes the opening, hesitates, then crosses to cover.
         x=-.44*(1-smooth(t/.28))-.33*(1-smooth((t-.42)/.24))-.032*pulse(.26,.46);
@@ -354,12 +416,26 @@
     const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
     const idle={time:0,actionTime:0,frame:0,action:'idle'};
     const duration=R.durations[type];
-    let start,width,height,colors,box,geometry;
+    let start,width,height,colors,box,geometry,restAxis;
+    function frameScale(frame){
+      return geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||frame.rect[3]);
+    }
     function fit(){
       width=layer.width=canvas.width;height=layer.height=canvas.height;
       box={x:0,y:0,width,height,padding:Math.min(width,height)*.055,selection:true};
       if(machine)box=machineBox(f,box);
-      else geometry=api.previewGeometry(f,box,face);
+      else{
+        geometry=api.previewGeometry(f,box,face);
+        restAxis=geometry?.bodyX;
+        // Two independent rests can share one mirrored set of gestures. Fit
+        // each transition to the visible torso on that side, keeping the
+        // artist's original idle framing and combat pivot intact.
+        if(geometry&&entry?.oppositeActions&&entry.archiveActionFrame&&!entry.archiveOppositeActionFrame){
+          const rest=direction.actions.idle.frames[0];
+          const axis=api.selectionGestureAxis(rest,true);
+          if(axis!=null)restAxis+=(axis-geometry.datum.sourceX)*frameScale(rest);
+        }
+      }
       colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
       colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
     }
@@ -369,7 +445,7 @@
       if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return null;
       const reflect=entry.facing!==face&&(!entry.oppositeActions||frame.reflected===true);
       const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=reflect?1-x:x;
-      const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
+      const scale=frameScale(frame);
       const min=px*w*scale,max=width-(1-px)*w*scale;
       const archive=frame.file===entry.archiveActionFrame?.file||frame.file===entry.archiveOppositeActionFrame?.file;
       const y=archive?geometry.floor:geometry.y;
@@ -379,7 +455,7 @@
       // The action sheet has its own support points. Anchor its torso to
       // the idle body axis and retain the whole tile at the original scale.
       const axis=api.selectionGestureAxis(frame)??x*w;
-      const target=geometry.bodyX-(axis-x*w)*(reflect?-1:1)*scale;
+      const target=restAxis-(axis-x*w)*(reflect?-1:1)*scale;
       return {x:Math.max(min,Math.min(max,target)),y};
     }
     function draw(){

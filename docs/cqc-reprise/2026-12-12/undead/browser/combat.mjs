@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -170,7 +170,13 @@ try{
           core__redblaster_mg2:['guard','687','619,22,285,481'],
           core__jungle_evil:['walk','693','92,11,335,485'],
           archive__snake_acid_mobile:['walk','699','88,8,367,492'],
-          roster51__mantis_tts:['guard','717','621,27,275,479']
+          roster51__mantis_tts:['guard','717','621,27,275,479'],
+          archive__chico_pw:['crouch','723','1122,147,299,362'],
+          pass19__dwarf_gekko_humanoid_mgr:['guard','729','599,11,302,467'],
+          archive__eli:['walk','735','102,4,295,500'],
+          npc53__paz_gz:['guard','753','648,14,222,487'],
+          npc53__paz_phantom_tpp:['utility','759','631,14,241,479'],
+          roster51__galvez_pw:['walk','765','81,6,360,487']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

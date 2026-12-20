@@ -14,7 +14,8 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-    await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded',timeout:120000});
+    const query=catalog==='CQC_PHARE_ACTIONS'?'?original=parallaxe':'';
+    await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const rooms=circuit?await circuit(page,base):null;
     const report=await page.evaluate(async({catalog,rhythm,rooms})=>{
@@ -29,9 +30,10 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
       };
       const stats={matches:0,commands:0,checks:0,active:0};
       for(let i=0;i<rows.length;i++){
-        // Match corresponding columns, then switch sides. Balise uses
-        // both Dité identifiers and replaces one dinner suit with a retro look.
-        const pair=[rows[i],rows[(i+rows.length/2)%rows.length]];
+        // Keep six columns aligned even with an odd number of profiles.
+        // Every fighter must visit both sides and restore its own original.
+        const offset=6*Math.floor(rows.length/12);
+        const pair=[rows[i],rows[(i+offset)%rows.length]];
         if(pair[0].uid===pair[1].uid)throw Error('Pair '+i);
         if(catalog==='CQC_RESSAC_ACTIONS'&&pair[0].id!==pair[1].id)throw Error('Family '+i);
         for(const [side,{uid,id}] of pair.entries()){
@@ -82,25 +84,44 @@ export async function auditDuels({catalog,rhythm,expected,circuit}){
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
-          const id=catalog==='CQC_RESSAC_ACTIONS'||uid==='core__firetrooper'?'oc-retro-archive':'oc-tuxedo-archive';
-          const look=rows.find(row=>row.uid===uid&&row.id===id);
+          const tripod=uid==='pass19__dwarf_gekko_humanoid_mgr';
+          const looks=rows.filter(row=>row.uid===uid);
+          const look=looks.find(r=>['oc-tuxedo-archive','tuxedo'].includes(r.id))||
+            looks.find(r=>r.id==='oc-retro-archive');
+          const {id}=look;
+          const armor=looks.find(r=>['oc-metalgear-archive','metalgear'].includes(r.id));
+          const metalLabel=uid==='oc__parallaxe'?'Châssis blindé':
+            uid==='core__skull_armor'?'Unité blindée — Skulls Armure':'Metal Gear';
+          const suitLabel=uid==='core__skull_armor'?'Tenue de gala — Skulls Armure':
+            id==='oc-retro-archive'?'Rétro':'Tenue de soirée';
           const options=wardrobe.availableFor(uid);
           const label=id=>CQC_COSTUMES_PASS17.displayLabel(options.find(o=>o.id===id));
-          if(label('oc-metalgear-archive')!=='Metal Gear'||label(id)!==(id==='oc-retro-archive'?'Rétro':'Tenue de soirée'))
-            throw Error('Libellé de tenue '+uid);
-          for(const costume of ['original',id,'original']){
-            if(costume==='original'){
+          if(label(armor.id)!==metalLabel||label(id)!==suitLabel)throw Error('Libellé de tenue '+uid);
+          const cycle=tripod?['original',id,'trenchcoat','original']:['original',id,'original'];
+          for(const costume of cycle){
+            if(costume==='original'||costume==='trenchcoat'){
               if(!CQC_COSTUMES_PASS17.select(side,uid,costume))throw Error('Retour '+uid);
             }else{
               const pick=await wardrobe.select(side,uid,costume,{getFighter:()=>fighter});
               if(!pick.committed)throw Error(uid+' '+costume+' '+pick.reason);
             }
             const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(fighter,side);
+            if((actor.costume||'original')!==costume)throw Error('Retour '+uid+' '+costume);
+            const machines=CQC_PASS18_MACHINES;
+            if(tripod&&costume==='original'){
+              const face=side?-1:1,ctx=document.createElement('canvas').getContext('2d');
+              if(!machines.hasComposite(actor)||!await machines.whenReadyComposite(actor,{face})||
+                  machines.physical(actor,face)!==uid+(side?'':'_right')||
+                  !machines.drawPlayable(ctx,actor,150,145,face,.6,{action:'idle'}))
+                throw Error('Modèle articulé '+uid+' '+side);
+              continue;
+            }
+            if(machines.hasComposite(actor))throw Error('Modèle inattendu '+uid+' '+costume);
             if(!await sprites.whenReady(uid,actor))throw Error('Chargement '+uid+' '+costume);
             const entry=sprites.getPlayableEntry(uid,actor);
             const page=costume===id?look.sheet.file:undefined;
-            if((actor.costume||'original')!==costume||entry?.coverage!=='action-frames'||
-                entry.archiveActionFrame?.file!==page)throw Error(uid+' '+costume);
+            if(entry?.coverage!=='action-frames'||entry.archiveActionFrame?.file!==page)
+              throw Error(uid+' '+costume);
             if(costume==='original'&&(entry.mirror||entry.actions.idle.frames[0].file===entry.oppositeActions.idle.frames[0].file))
               throw Error('Orientation d’origine '+uid);
           }

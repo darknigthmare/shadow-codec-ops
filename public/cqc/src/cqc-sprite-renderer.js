@@ -590,8 +590,8 @@
   // Source pixels are independent of side, portrait size and display density.
   // Cache even a denied read for this decoded image. A retry may replace it.
   const gestureAxes = new WeakMap();
-  function selectionGestureAxis(frame) {
-    if (finite(frame.previewDatumX)) return frame.previewDatumX;
+  function selectionGestureAxis(frame, measureInk = false) {
+    if (!measureInk && finite(frame.previewDatumX)) return frame.previewDatumX;
     const source = images.get(frame.file);
     if (source?.state !== 'ready') return null;
     let axes = gestureAxes.get(source);
@@ -692,6 +692,11 @@
       'white-armor': 0.9604,
       'inferno-armor': 0.9604,
       'commando-armor': 0.94737
+    },
+    core__owl: {
+      // The folded wing in guard reaches 269 px from the torso on sheet 739.
+      // Keep that space on either side from the first idle draw.
+      'oc-metalgear-archive': 538 / 451
     },
     core__raven: {
       cyborg: 0.88955,
