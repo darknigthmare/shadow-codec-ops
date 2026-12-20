@@ -691,6 +691,14 @@
     ['core__machinegun_kid',652,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['core__firetrooper',658,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['core__dirtyduck',664,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__snake_mg1',670,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__runner_mg2',676,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__redblaster_mg2',682,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__jungle_evil',688,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__snake_acid_mobile',694,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__clown',700,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__lucy_acid2',706,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['roster51__mantis_tts',712,['oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','oc-retro-archive','zombie-archive']],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -887,6 +895,31 @@
     core__dirtyduck:fullBeats(
       [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
       ['guard','crouch'],['attack','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    // Vigie. Separate the sprint and parry, each card turn and Mantis’s deflection.
+    core__snake_mg1:fullBeats(
+      [['guard','walk'],['walk','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','guard'],['crouch','walk']),
+    core__runner_mg2:fullBeats(
+      [['crouch','walk'],['walk','guard'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['crouch','guard'],['attack','walk'],['guard','walk'],['crouch','walk'],['crouch','guard']),
+    core__redblaster_mg2:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['crouch','guard'],['walk','guard'],['guard','walk'],['crouch','guard'],['guard','crouch']),
+    core__jungle_evil:fullBeats(
+      [['crouch','guard'],['walk','crouch'],['walk','attack'],['guard','walk'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['guard','walk'],['crouch','walk']),
+    archive__snake_acid_mobile:fullBeats(
+      [['guard','crouch'],['crouch','guard'],['walk','guard'],['walk','crouch'],['walk','crouch']],
+      ['guard','walk'],['attack','walk'],['attack','walk'],['crouch','guard'],['walk','guard']),
+    core__clown:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['walk','guard'],['attack','crouch']],
+      ['crouch','guard'],['walk','guard'],['crouch','walk'],['walk','crouch'],['guard','crouch']),
+    archive__lucy_acid2:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['attack','walk']],
+      ['walk','guard'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    roster51__mantis_tts:fullBeats(
+      [['crouch','guard'],['guard','crouch'],['walk','attack'],['guard','walk'],['walk','crouch']],
+      ['walk','guard'],['attack','crouch'],['guard','crouch'],['crouch','walk'],['crouch','walk']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -1025,7 +1058,8 @@
       outfit.index<502 ? root.CQC_FLUX_ACTIONS :
       outfit.index<622 ? root.CQC_PRISME_ACTIONS :
       outfit.index<634 ? root.CQC_SILLAGE_ACTIONS :
-      outfit.index<646 ? root.CQC_RESSAC_ACTIONS : root.CQC_BALISE_ACTIONS;
+      outfit.index<646 ? root.CQC_RESSAC_ACTIONS :
+      outfit.index<670 ? root.CQC_BALISE_ACTIONS : root.CQC_VIGIE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1087,6 +1121,14 @@
       core__shotmaker:{specialForward:'attack'},
       core__machinegun_kid:{specialForward:'attack'},
       core__firetrooper:{specialBack:'guard'},
+      core__snake_mg1:{specialForward:'attack'},
+      core__runner_mg2:{special:'walk',specialForward:'attack',specialBack:'guard'},
+      core__redblaster_mg2:{specialForward:'attack'},
+      core__jungle_evil:{specialForward:'attack',specialBack:'crouch'},
+      archive__snake_acid_mobile:{specialForward:'guard'},
+      core__clown:{specialForward:'guard',specialBack:'guard'},
+      archive__lucy_acid2:{specialDown:'guard'},
+      roster51__mantis_tts:{specialDown:'guard',specialBack:'guard'},
       roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
@@ -1197,7 +1239,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=669) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=717) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

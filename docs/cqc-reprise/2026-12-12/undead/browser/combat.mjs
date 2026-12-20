@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -164,7 +164,13 @@ try{
           core__shotmaker:['guard','651','622,6,297,491'],
           core__machinegun_kid:['walk','657','58,5,380,503'],
           core__firetrooper:['walk','663','74,21,360,464'],
-          core__dirtyduck:['crouch','669','1114,143,328,360']
+          core__dirtyduck:['crouch','669','1114,143,328,360'],
+          core__snake_mg1:['walk','675','72,13,381,479'],
+          core__runner_mg2:['walk','681','68,14,378,482'],
+          core__redblaster_mg2:['guard','687','619,22,285,481'],
+          core__jungle_evil:['walk','693','92,11,335,485'],
+          archive__snake_acid_mobile:['walk','699','88,8,367,492'],
+          roster51__mantis_tts:['guard','717','621,27,275,479']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

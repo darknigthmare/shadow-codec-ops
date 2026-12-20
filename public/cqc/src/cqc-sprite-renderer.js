@@ -608,7 +608,10 @@
     const { x, y, width, height } = box;
     const inset = Math.min(width, height) * .025;
     const floor = y + height * .944;
-    const unit = Math.min(height * .76, width * 1.035) / 220;
+    // Keep the compact camera through the original 270px card (two borders).
+    // On wider cards reserve lateral space for gestures at the same scale as idle.
+    const compact = Math.min(width, 268) * 1.035;
+    const unit = Math.min(height * .76, Math.max(compact, width * .92)) / 220;
     const target = pixels * unit;
     const limit = Math.min((width - 2 * inset) / aspect, (floor - y - inset) / above,
       below > 0 ? (y + height - inset - floor) / below : Infinity);
@@ -697,6 +700,11 @@
       metalgear: 1.29116,
       retro: 0.94419,
       tuxedo: 0.87623
+    },
+    core__redblaster_mg2: {
+      // Sheet 685 extends both arms in guard. Reserve its full width from
+      // the first idle draw, before the gesture sheet has finished loading.
+      'oc-metalgear-archive': 492 / 452
     },
     core__screaming_mantis: {
       'mgs4-nextgen': 0.92017,

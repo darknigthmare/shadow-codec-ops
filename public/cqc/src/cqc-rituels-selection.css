@@ -69,6 +69,48 @@
 @media(min-width:901px){
  #selectScreen .costume-mobile-pass17{display:none}
 }
+#selectScreen .dossier-pages{display:none}
+/* Leave room for crouches and extended weapons on both sides. Keep five
+   cards across at 1280 and at least four when the portraits grow at 1400. */
+@media(min-width:1280px){
+ #selectScreen.screen>.select-body{
+  --portrait-width:min(28vw,627px);
+  grid-template-columns:var(--portrait-width) minmax(0,1fr) var(--portrait-width);
+ }
+ /* Stop on whole operation names when paging through the narrower rail. */
+ #selectScreen .filters{container-type:inline-size}
+ #selectScreen .dossier-rail-pass16{
+  --columns:4;
+  grid-auto-columns:calc((100% + 5px) / var(--columns) - 5px);
+  scroll-snap-type:x mandatory;scroll-padding-inline:1px;
+ }
+ #selectScreen .dossier-rail-pass16 button{scroll-snap-align:start;padding-inline:5px}
+ @container (min-width:720px){#selectScreen .dossier-rail-pass16{--columns:5}}
+ @container (min-width:864px){#selectScreen .dossier-rail-pass16{--columns:6}}
+ @container (min-width:1008px){#selectScreen .dossier-rail-pass16{--columns:7}}
+ @container (min-width:1152px){#selectScreen .dossier-rail-pass16{--columns:8}}
+ @container (min-width:1296px){#selectScreen .dossier-rail-pass16{--columns:9}}
+ #selectScreen .dossier-pages:not([hidden]){display:flex;gap:4px;margin-right:auto}
+ #selectScreen .dossier-pages button{
+  width:34px;min-height:34px;padding:0 0 3px;color:var(--gold);font:700 23px/1 sans-serif;
+ }
+ #selectScreen .dossier-pages button:disabled{opacity:.42;cursor:default}
+ /* Keep the era visible when two roster entries have the same name. */
+ #selectScreen .fighter-card .copy{padding:4px 5px}
+ #selectScreen .fighter-card .copy b{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  white-space:normal;overflow-wrap:anywhere;line-height:1.1;text-wrap:balance;
+ }
+}
+@media(min-width:1280px) and (max-width:1399px){
+ #selectScreen.screen>.select-body{--portrait-width:calc(50vw - 350px)}
+ #selectScreen.screen .roster{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+}
+@media(min-width:1280px) and (max-height:900px){
+ /* Include both labels in the last visible row at 720p and 900p. */
+ #selectScreen .roster{grid-auto-rows:clamp(150px,50% - 4px,160px)}
+ #selectScreen .fighter-card{min-height:150px}
+}
 @media(max-width:900px){
  #selectScreen .center{display:flex;flex-direction:column;min-width:0;min-height:0;gap:7px}
  #selectScreen .roster-wrap{flex:1;min-height:0}

@@ -50,18 +50,21 @@ assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
 assert all(r[12] == 10 and len(r[25].splitlines())*6 == r[5] for r in new)
-assert Counter((r[27],r[5]) for r in new) == {('P50',6):24}
+assert Counter((r[27],r[5]) for r in new) == {('P50',6):48}
 assert Counter(r[-2] for r in new) == Counter({p[-1]:p[3] for p in profiles if p[3]})
 gained = {r[-2:] for r in new}
+pages={r[-2:]:int(Path(r[25]).stem.rsplit('-',1)[1]) for r in new}
+assert set(pages.values())==set(range(670,718))
+new.sort(key=lambda r:pages[r[-2:]])
 assert gained == {r[-2:] for r in complete if r[4]=='Nouveaux gestes'}
 linked_new = [r for r in catalogue if r[-2:] in gained]
-assert len(new)==len(linked_new)==24 and all(r[8]=='Oui' for r in linked_new)
-assert moving-len(linked_new)==958
+assert len(new)==len(linked_new)==48 and all(r[8]=='Oui' for r in linked_new)
+assert moving-len(linked_new)==982
 assert Counter(r[-2:] for r in commands)==Counter({key:10 for key in gained})
 specials = [r for r in commands if r[10].startswith('special') or r[10]=='super']
 assert Counter(r[-2:] for r in specials)==Counter({key:5 for key in gained})
 basics = [r for r in commands if r[10] in ('light','heavy','low','throw','utility')]
-assert len(basics)==len(specials)==120
+assert len(basics)==len(specials)==240
 assert Counter(r[-2:] for r in basics)==Counter({key:5 for key in gained})
 assert all(r[7:9]==(3,'Non') and len({v.split(' · ')[0] for v in r[4:7]})==3 for r in commands)
 # Join by fighter and command slot. Several incarnations share the same name.
@@ -81,15 +84,15 @@ def phase_detail(row):
 phase_details = {key:[[phase_detail(r) for r in group if r[-2:]==key] for group in (basics,specials)] for key in gained}
 durations={name:sum(int(r[i].rsplit(' · ',1)[1]) for r in commands)
            for i,name in enumerate(('preparation','active','reprise'),4)}
-assert list(durations.values())==[4536, 930, 6810] and sum(durations.values())==sum(r[9] for r in commands)
+assert list(durations.values())==[8346, 2040, 12990] and sum(durations.values())==sum(r[9] for r in commands)
 patterns={tuple(tuple(v.rsplit(' · ',1)[0] for v in row[1:]) for group in groups for row in group)
           for groups in phase_details.values()}
-assert len(patterns)==4 and all(r[11]==4 for r in new)
+assert len(patterns)==8 and all(r[11]==4 for r in new)
 full = {p[-1]:p[5] for p in profiles if not p[7]}
 assert Counter(r[-2] for r in complete) == Counter(full)
 rigs={r[-2:]:r for r in complete if r[8]=='Pièces'}
 parts={r[-2:]:r for r in records('Pièces')}
-assert len(complete)==1073 and len(full)==113 and len(rigs)==4
+assert len(complete)==1137 and len(full)==121 and len(rigs)==4
 assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete if r[-2:] not in rigs)
 for key,row in rigs.items():
     assert row[5:8]==('—',)*3 and parts[key][3:6]==('Non','Oui',10)
@@ -99,14 +102,14 @@ assert len(cue_names)==len(set(cue_names))==10
 counts = {r[-2:]:r[9:19] for r in complete}
 families_new={r[-2:]:r[3] for r in complete if r[-2:] in gained}
 assert Counter(families_new.values())=={
-    'Dité':4,'Furry':4,'Zombie':4,'Metal Gear':4,'Châssis cybernétique':4,'Rétro':1,'Tenue de soirée':3}
+    'Dité':8,'Furry':8,'Zombie':8,'Metal Gear':8,'Châssis cybernétique':7,'Rétro':1,'Tenue de soirée':8}
 # The wardrobe includes creations and adaptations not listed among the P50 requests.
 origin={key:('OF' if family=='Officielle ou adaptée' else 'OC') for key,family in families_new.items()}
 extras={r[-2:] for r in new if r[27]=='Hors P50'}
 assert not extras and gained=={r[-2:] for r in linked_new}
-assert Counter(origin.values())=={'OC':24}
+assert Counter(origin.values())=={'OC':48}
 assert all(origin[r[-2:]]==r[2] for r in linked_new)
-assert Counter(r[2] for r in linked_new)=={'OC':24}
+assert Counter(r[2] for r in linked_new)=={'OC':48}
 for r in new:
     minimum = tuple(min(map(int,str(v).split(' / '))) for v in r[13:23])
     assert minimum == counts[r[-2:]]
@@ -116,17 +119,17 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 incomplete=[p for p in profiles if p[7]]
 best=incomplete[0]
 priorities=[p for p in incomplete if p[4]*best[5]==best[4]*p[5]]
-assert len(priorities)==19 and all(p[4:6]==(2,8) for p in priorities)
+assert len(priorities)==11 and all(p[4:6]==(2,8) for p in priorities)
 priority_uids={p[-1] for p in priorities}
 priority_rows=[r for r in pending if r[-2] in priority_uids]
-assert len(priority_rows)==114 and Counter(r[3] for r in priority_rows)=={'OC':114}
+assert len(priority_rows)==66 and Counter(r[3] for r in priority_rows)=={'OC':66}
 families=Counter(r[4] for r in priority_rows)
-assert families=={'Dité':19,'Furry':19,'Zombie':19,'Metal Gear':19,'Tenue de soirée':15,'Rétro':6,
-                  'Châssis cybernétique':17}
+assert families=={'Dité':11,'Furry':11,'Zombie':11,'Metal Gear':11,'Tenue de soirée':7,'Rétro':5,
+                  'Châssis cybernétique':10}
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from 7becf4ad, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 335809b0, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
@@ -146,9 +149,9 @@ assert all(r[11]==3 for r in revised)
 assert sum(r[12] for r in revised)==sum(r[12] for r in techniques)==3408
 assert len(techniques)==12 and sum(r[6] for r in techniques)==len(revised)==72
 summary=list(book['Synthèse'].iter_rows(min_row=7,max_row=7,values_only=True))[0]
-assert summary[0]=='Ensemble' and summary[7]==31223
+assert summary[0]=='Ensemble' and summary[7]==31511
 current_groups={r[-2:]:r[8] for r in complete}
-data = {'reference':'7becf4ad','date':'2026-12-20','axes':stats,
+data = {'reference':'335809b0','date':'2026-12-20','axes':stats,
         'dessinsDistincts':summary[7],
         'retouchesPrisme':[{'nom':r[0],'tenue':r[2],'pose':r[3],'gain':r[4],'planche':r[5],
                             'uid':r[-2],'costume':r[-1]} for r in retouched],
@@ -160,7 +163,7 @@ data = {'reference':'7becf4ad','date':'2026-12-20','axes':stats,
                  'imagesCommandesDedieesParSens':sum(r[12] for r in techniques),
                  'nouvellesTenuesAvecGestes':0},
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'p50':{'reference':'7becf4ad','demandes':asked,'versus':versus,'arsenal':arsenal,
+        'p50':{'reference':'335809b0','demandes':asked,'versus':versus,'arsenal':arsenal,
                'sansPose':unresolved,'gestesVersus':moving,'adaptations2c1d2022':len(arrivals),
                'gainsGestes':len(linked_new),'gainsParOrigine':dict(Counter(r[2] for r in linked_new))},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full,
@@ -169,7 +172,7 @@ data = {'reference':'7becf4ad','date':'2026-12-20','axes':stats,
                             'parOrigine':dict(Counter(r[3] for r in priority_rows)),
                             'parFamille':dict(families.most_common()),
                             'identifiants':[p[-1] for p in priorities]},
-        'lot':{'nom':'Balise','tenues':len(new),'profils':len({r[-2] for r in new}),
+        'lot':{'nom':'Vigie','tenues':len(new),'profils':len({r[-2] for r in new}),
                'horsP50':len(extras),'demandesP50':len(linked_new),
                'parOrigine':dict(Counter(origin.values())),
                'parFamille':dict(Counter(families_new.values())),
@@ -189,7 +192,7 @@ def write_report(path,content):
     Path(fp.name).replace(path)
 
 
-write_report(here.parent/'balise/progression.json',json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+write_report(here.parent/'vigie/progression.json',json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 data.update(
     gestes=cue_names,
     duels=[[*row[:3],row[4],row[5],row[9],row[10],*row[-2:],
@@ -197,7 +200,8 @@ data.update(
     catalogue=[[*r,int(r[-2:] in gained)] for r in catalogue],
     profils=[[p[0],p[1],p[4],p[5],p[3],p[-1],int(p[-1] in cpu)] for p in profiles],
     restes=[[r[0],r[1],r[2],r[4],r[6],r[8],r[13],r[14],r[3]] for r in pending],
-    ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27],origin[r[-2:]],current_groups[r[-2:]],counts[r[-2:]],r[-1],phase_details[r[-2:]],families_new[r[-2:]]] for r in new],
+    ajouts=[[r[0],r[1],r[2],r[5],r[-2],r[27],origin[r[-2:]],current_groups[r[-2:]],counts[r[-2:]],r[-1],phase_details[r[-2:]],families_new[r[-2:]],
+             f'Planche {pages[r[-2:]]}'] for r in new],
     complets=[[r[0],r[1],r[2],r[3],r[4],r[5],r[8],r[-2],r[9:19],r[-1]] for r in complete]
 )
 book.close()

@@ -1,5 +1,6 @@
 // Verify selection adjustments in the native renderer. Capture the fighter
 // after its per-frame correction, removing only the choreographed travel.
+// --hd tests 1280 × 720, --vigie selects the 48 Vigie costumes.
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -9,7 +10,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
-  const hd=process.argv.includes('--hd');
+  const hd=process.argv.includes('--hd'),vigie=process.argv.includes('--vigie');
   const viewport=hd?{width:1280,height:720}:{width:1440,height:900};
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
@@ -18,9 +19,21 @@ try{
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.goto(base+'modules/unified-versus-v055.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-  await page.evaluate(async()=>{
+  const grid=await page.locator('#selectScreen .roster').evaluate(roster=>({
+    columns:getComputedStyle(roster).gridTemplateColumns.split(' ').map(parseFloat),
+    visible:[...roster.querySelectorAll('.fighter-card')].filter(card=>
+      card.getBoundingClientRect().bottom<=roster.getBoundingClientRect().bottom).length,
+    overflow:roster.scrollWidth-roster.clientWidth
+  }));
+  assert.equal(grid.columns.length,hd?5:4);
+  assert.ok(grid.visible>=(hd?10:12));
+  assert.ok(Math.min(...grid.columns)>=120);
+  assert.equal(grid.overflow,0);
+  await page.evaluate(async vigie=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
-    const lots=[CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)].map(rows=>
+    const groups=vigie?[0,12,24,36].map(offset=>CQC_VIGIE_ACTIONS.slice(offset,offset+12)):
+      [CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)];
+    const lots=groups.map(rows=>
       rows.slice(0,6).flatMap((a,i)=>[a,rows[i+6]]));
     const bed={uid:'core__raiden_mgs4',id:'official--epilogue-human-shell'};
     const ready=async({uid,id})=>{
@@ -34,8 +47,19 @@ try{
       }
     };
     await ready(bed);pair(bed);
+    // Vigie's utility cue uses the guard cell. An entrance and a departure
+    // may share that cell, so verify both actual appearances independently.
+    const pending=new Set(),actions={c:'crouch',g:'guard',u:'guard',w:'walk'};
+    let verified=0;
     window.nextPair=async ([lot,i])=>{
       const item=lots[lot][i]||bed;
+      if(vigie&&item!==bed){
+        for(const cue of ['selection','retrait'])for(const {code} of CQC_RITUELS_MATCH.beats(item,cue)){
+          if(code==='i')continue;
+          const {x,y,w,h}=item.sheet.cells[actions[code]];
+          for(const face of [1,-1])pending.add([item.uid,item.id,face,[x,y,w,h].join(),cue].join('/'));
+        }
+      }
       await ready(item);pair(item);
     };
     const history=new Map(),rest=new Map(),path=new WeakMap(),epilogue=new Set();
@@ -85,6 +109,7 @@ try{
       }
       if(frame.file!==entry.archiveActionFrame?.file)return drawn;
       const id=key+'/'+frame.rect.join();
+      if(vigie&&pending.delete(id+'/'+pose.entityKey.split('-')[0]))verified++;
       if(history.has(id))return drawn;
       const [dx,dy]=path.get(c),matrix=c.getTransform();
       if(matrix.a!==1||matrix.d!==1)throw Error('Agrandissement temporaire '+key);
@@ -96,28 +121,33 @@ try{
     window.overview=()=>{
       const rows=[...history.values()];
       const summary={faces:epilogue.size,appearances:rest.size,poses:rows.length,
+        ...(vigie?{verified,pending:[...pending]}:{}),
         meanX:rows.reduce((s,r)=>s+r.x,0)/rows.length,
         maxX:Math.max(...rows.map(r=>r.x)),maxY:Math.max(...rows.map(r=>r.y))};
-      history.clear();rest.clear();epilogue.clear();
+      history.clear();rest.clear();epilogue.clear();verified=0;
       return summary;
     };
-  });
+  },vigie);
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
-  // At 1440 × 900 four Sillage poses exceed the frame even when centred.
-  // Dirty Duck's machine needs 370 px in guard and has 358 here.
-  // Keep the original scale and test the same guard at a wider aspect ratio.
-  const expected=hd?[
-    [2,'Balise · Détention et poste de tir',60,13],[3,'Balise · Galerie et captifs',60,12]
+  // Every gesture must play on both sides, including the widest crouch and
+  // guard. Maximum belt shifts are measured in pixels for each camera.
+  const expected=vigie?[
+    [0,'Vigie · Snake et Running Man',72,hd?3:2,96],[1,'Vigie · Red Blaster et Jungle Evil',60,hd?11:15,96],
+    [2,'Vigie · Snake AC!D et Clown',72,hd?12:15,96],[3,'Vigie · Lucy et Mantis',36,hd?2:1,60]
   ]:[
-    [0,'Sillage',56,14],[1,'Ressac',48,16],
-    [2,'Balise · Détention et poste de tir',60,18],[3,'Balise · Galerie et captifs',58,19]
+    [0,'Sillage',60,hd?8:12],[1,'Ressac',48,hd?13:18],
+    [2,'Balise · Détention et poste de tir',60,hd?5:6],[3,'Balise · Galerie et captifs',60,hd?7:11]
   ];
-  for(const [lot,name,count,max] of expected){
+  for(const [lot,name,count,max,cues] of expected){
     for(let i=0;i<=12;i++){
       await page.evaluate(pair=>nextPair(pair),[lot,i]);
-      await page.clock.runFor(2500);
+      if(vigie){
+        // Even the shortest Vigie departure beat lasts over 120 ms.
+        // Sample every 64 ms and check the full cue list against the atlas.
+        for(let tick=0;tick<40;tick++)await page.clock.fastForward(64);
+      }else await page.clock.runFor(2500);
       assert.equal(await page.locator('.cqc-transition').count(),0);
     }
     const metrics=await page.evaluate(()=>overview());
@@ -125,6 +155,10 @@ try{
     assert.deepEqual(errors,[]);
     assert.equal(metrics.faces,2);
     assert.equal(metrics.appearances,24);
+    if(vigie){
+      assert.deepEqual(metrics.pending,[]);
+      assert.equal(metrics.verified,cues);
+    }
     assert.equal(metrics.poses,count);
     assert.ok(metrics.meanX<=3&&metrics.maxX<=max&&metrics.maxY<=2);
   }

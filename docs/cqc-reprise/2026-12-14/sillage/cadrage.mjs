@@ -95,7 +95,10 @@ try{
       if(!Number.isFinite(delta)||delta>.01)differences.push([label,a.standing,b.standing]);
     }
     const original=uid=>pairs[originals.indexOf(uid)];
+    // Wider gestures must not be obtained by shrinking the reference body.
+    const reference={'1280x720':267,'1440x900':370}[screen];
     for(const side of [0,1]){
+      if(reference)assert.ok(Math.abs(original('core__solid')[side].ink-reference)<=3,screen+' stature');
       assert.ok(Math.abs(original('core__solid')[side].ink-original('roster51__boss_delta')[side].ink)<5,screen);
       const coat=pairs[cases.findIndex(([,costume])=>costume==='trenchcoat')][side];
       assert.ok(Math.abs(original(tripod)[side].ink-coat.standing)<5,screen+' chassis');

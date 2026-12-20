@@ -8,7 +8,7 @@ import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs'
 const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
-  CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204
+  CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[]}){
@@ -43,7 +43,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     const slots=[];
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
-    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS'].includes(catalog))
+    if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS','CQC_VIGIE_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -156,6 +156,16 @@ async function review({appearances,catalog,first,techniques,slots}){
       if(name==='Approche basse'||tag==='snare')return 'crouch';
       if(uid==='core__raging_raven'&&tag==='explosive')return 'attack';
       if(uid==='core__screaming_mantis'&&['specialDown','specialBack'].includes(slot))return 'guard';
+    }
+    if(catalog==='CQC_VIGIE_ACTIONS'){
+      // Red Blaster throws his grenades by hand. Both jungle withdrawals
+      // stay below the grass line, while Mantis channels his low bind upright.
+      if(uid==='core__redblaster_mg2'&&slot==='specialDown')return 'crouch';
+      if(uid==='core__redblaster_mg2'&&tag==='explosive')return 'attack';
+      if(uid==='core__jungle_evil'&&kind==='mobility')return 'crouch';
+      if(uid==='roster51__mantis_tts'&&tag==='bind')return 'guard';
+      if(uid==='core__clown'&&tag==='decoy')return 'crouch';
+      if(uid==='core__clown'&&kind==='buff')return 'guard';
     }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';

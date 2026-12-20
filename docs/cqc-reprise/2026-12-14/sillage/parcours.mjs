@@ -61,6 +61,10 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    infiltrate:['core__snake_mg1'],sprint:['core__runner_mg2'],
+    tripwire:['core__redblaster_mg2'],thicket:['core__jungle_evil'],
+    draw:['archive__snake_acid_mobile'],mask:['core__clown'],
+    double:['archive__lucy_acid2'],mind:['roster51__mantis_tts'],
     sentry:['core__shotmaker'],burst:['core__machinegun_kid'],
     thruster:['core__firetrooper'],boomerang:['core__dirtyduck'],
     pulse:['roster50__ames_mgs2'],escort:['roster50__johnson_mgs2'],

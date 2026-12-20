@@ -95,6 +95,14 @@
   route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('infiltrate','core__snake_mg1');
+  route('sprint','core__runner_mg2');
+  route('tripwire','core__redblaster_mg2');
+  route('thicket','core__jungle_evil');
+  route('draw','archive__snake_acid_mobile');
+  route('mask','core__clown');
+  route('double','archive__lucy_acid2');
+  route('mind','roster51__mantis_tts');
   route('sentry','core__shotmaker');
   route('burst','core__machinegun_kid');
   route('thruster','core__firetrooper');
@@ -103,8 +111,8 @@
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
     'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
-    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__runner_mg2','core__vamp','core__vamp_mgs4');
-  route('hover','core__screaming_mantis','core__mantis','roster51__mantis_tts','archive__tretij');
+    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
+  route('hover','core__screaming_mantis','core__mantis','archive__tretij');
   route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
   route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
     'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','npc53__paz_phantom_tpp','archive__virgil_at9',
@@ -136,6 +144,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      infiltrate:3,sprint:0,tripwire:5,thicket:4,draw:2,mask:3,double:4,mind:5,
       sentry:4,burst:1,thruster:5,boomerang:2,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
     const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
@@ -160,6 +169,49 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'infiltrate':
+        // MG1 Snake probes the opening, hesitates, then crosses to cover.
+        x=-.44*(1-smooth(t/.28))-.33*(1-smooth((t-.42)/.24))-.032*pulse(.26,.46);
+        y=-.013*pulse(0,.28)-.021*pulse(.42,.66);break;
+      case 'sprint':
+        // The runner pushes off from a low start. On release he first
+        // leans into the turn, then clears the panel in a single stride.
+        if(out){
+          x=.042*pulse(0,.32)-1.04*smooth((p-.26)/.59);
+          y=-.019*pulse(.26,.52)-.03*pulse(.52,.85);
+        }else{
+          x=-1.01*(1-smooth((t-.08)/.37))+.063*pulse(.34,.58);
+          y=-.018*pulse(.08,.27)-.029*pulse(.27,.45)-.009*pulse(.45,.58);
+        }
+        break;
+      case 'tripwire':
+        // Red Blaster stops at the wire and steps over it deliberately.
+        x=-.45*(1-smooth(t/.31))-.24*(1-smooth((t-.52)/.25));
+        y=-.009*pulse(0,.31)-.043*pulse(.51,.77);break;
+      case 'thicket':
+        // Jungle Evil emerges in two low steps, staying concealed between them.
+        x=-.39*(1-smooth(t/.23))-.19*(1-smooth((t-.48)/.2));
+        alpha=smooth(t/.23)*(.46+.54*smooth((t-.44)/.28));
+        y=-.007*pulse(0,.23)-.009*pulse(.48,.68);break;
+      case 'draw':
+        // A short card turn precedes the second move on the grid.
+        x=-.38*(1-smooth(t/.22))-.35*(1-smooth((t-.39)/.23));
+        y=-.016*pulse(0,.22)-.016*pulse(.39,.62);
+        scan=smooth(t/.36);break;
+      case 'mask':
+        // Clown breaks the silhouette at the feint, then swaps stance.
+        x=-.61*(1-smooth(t/.35))+.056*pulse(.29,.51)-.07*pulse(.48,.73);
+        alpha*=1-.56*pulse(.36,.6);
+        y=-.015*pulse(0,.35)-.019*pulse(.49,.73);break;
+      case 'double':
+        // Lucy makes a false start before committing to the second step.
+        x=-.54*(1-smooth(t/.24))-.19*(1-smooth((t-.49)/.26))-.1*pulse(.24,.5);
+        y=-.013*pulse(0,.24)-.008*pulse(.26,.48)-.018*pulse(.49,.75);break;
+      case 'mind':
+        // The remake's Mantis briefly reverses his drift before landing.
+        x=-.26*(1-t0)+.047*pulse(.14,.47)-.035*pulse(.43,.79);
+        y=-.23*(1-t0)-.052*pulse(.34,.78)-.011*pulse(.75,.92);
+        alpha=smooth(t/.44);break;
       case 'sentry':
         // Shotmaker steps across the cell door and plants his weight at guard.
         x=-.68*(1-smooth(t/.32))-.14*(1-smooth((t-.38)/.18));
@@ -227,7 +279,7 @@
       const back=out?smooth((p-.67)/.33):0;
       const drift=out?1-back:1;
       const alpha=out?Math.max(back,step.alpha):step.alpha;
-      const mask=track.style==='signal'||track.style==='relay'?1-Math.max(back,step.scan):0;
+      const mask=track.style==='signal'||track.style==='relay'||track.style==='draw'?1-Math.max(back,step.scan):0;
       return {opacity:alpha,clipPath:'inset('+(mask*100)+'% 0 0)',
         transform:'translate('+(step.x*100*drift*sign)+'%,'+(step.y*100*drift)+'%)'};
     });
@@ -419,8 +471,39 @@
     }
     play(s,f,'selection',s.track);
   }
+  function dossierControls(){
+    const rail=screen.querySelector('.dossier-rail-pass16');
+    const heading=screen.querySelector('.dossier-heading-pass16');
+    if(!rail||!heading||heading.querySelector('.dossier-pages'))return;
+    const pages=document.createElement('div');
+    pages.className='dossier-pages';
+    const button=(direction,icon,label)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=icon;b.title=label;b.setAttribute('aria-label',label);
+      b.addEventListener('click',()=>{
+        const stride=rail.children[0]?.getBoundingClientRect().width+parseFloat(getComputedStyle(rail).columnGap);
+        if(!stride)return;
+        const columns=Math.max(1,Math.round(rail.clientWidth/stride));
+        rail.scrollBy({left:direction*columns*stride,behavior:enabled()?'smooth':'instant'});
+      });
+      pages.append(b);
+      return b;
+    };
+    const previous=button(-1,'‹','Dossiers précédents'),next=button(1,'›','Dossiers suivants');
+    heading.querySelector('input').before(pages);
+    const sync=()=>{
+      pages.hidden=rail.scrollWidth<=rail.clientWidth+1;
+      previous.disabled=rail.scrollLeft<=1;
+      next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+    };
+    rail.addEventListener('scroll',sync,{passive:true});
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  }
   function mount(hooks){
     options=hooks;screen=document.getElementById('selectScreen');
+    // The operation buttons are built immediately after mount.
+    queueMicrotask(dossierControls);
     // Reparent the existing portrait, so zoom, the chosen outfit and
     // decoder callbacks keep the same target across a rotation.
     const compact=matchMedia('(max-width:900px)');
