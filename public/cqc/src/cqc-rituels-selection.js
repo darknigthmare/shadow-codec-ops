@@ -92,25 +92,75 @@
   // locomotion by identity before consulting the individual score.
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
-  route('bound','core__blade_wolf','core__crying_wolf','pass19__fenrir_mgr','archive__ddog','pass19__crawler_survive');
+  route('bound','core__blade_wolf','pass19__fenrir_mgr','archive__ddog');
+  route('pulse','roster50__ames_mgs2');
+  route('escort','roster50__johnson_mgs2');
+  route('bivouac','archive__captain');
+  route('zanzi','core__ninja_mg2');
+  route('track','core__crying_wolf');
+  route('echo','archive__elisa');
+  route('duet','npc53__elsie_frances_acid');
+  route('glide','archive__gustava_heffner');
+  route('lieutenant','roster51__pliskin_mgs2');
+  route('guide','archive__ishmael');
+  route('embrace','archive__laughing_beauty');
+  route('mimic','core__laughing_octopus');
+  route('ember','archive__man_on_fire');
+  route('terminal','roster50__otacon_mgs1');
+  route('takeoff','archive__raging_beauty');
+  route('suspension','archive__screaming_beauty');
+  route('secretary','npc53__tatyana_mgs3');
+  route('vulcan','core__raven');
+  route('plating','completion44__armored_wanderer_44');
+  route('maw','pass19__big_mouth_survive');
+  route('crawl','pass19__crawler_survive');
+  route('frost','pass19__frostbite_survive');
+  route('artillery','pass19__mortar_survive');
+  route('pursuit','pass19__tracker_survive');
+  route('wander','pass19__wanderer_survive');
+  route('fuse','completion44__wanderer_bomber_44');
+  route('recon','completion44__diamond_dogs_scout_44');
+  route('scout','archive__chico_pw');
+  route('tandem','pass19__dwarf_gekko_humanoid_mgr');
+  route('defy','archive__eli');
+  route('strings','core__owl');
+  route('decoy','oc__parallaxe');
+  route('breath','npc53__paz_gz');
+  route('memory','npc53__paz_phantom_tpp');
+  route('salute','roster51__galvez_pw');
+  route('shell','core__skull_armor');
+  route('launch','roster50__sunny_mgr');
+  route('trance','archive__tretij');
+  route('infiltrate','core__snake_mg1');
+  route('sprint','core__runner_mg2');
+  route('tripwire','core__redblaster_mg2');
+  route('thicket','core__jungle_evil');
+  route('draw','archive__snake_acid_mobile');
+  route('mask','core__clown');
+  route('double','archive__lucy_acid2');
+  route('mind','roster51__mantis_tts');
+  route('sentry','core__shotmaker');
+  route('burst','core__machinegun_kid');
+  route('thruster','core__firetrooper');
+  route('boomerang','core__dirtyduck');
   route('trot','npc53__boss_horse_mgs3','archive__dhorse');
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
   route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
     'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
-    'core__ninja_mg2','core__null_mpo','archive__fox_plus','core__runner_mg2','core__vamp','core__vamp_mgs4');
-  route('hover','core__screaming_mantis','core__mantis','roster51__mantis_tts','archive__tretij');
+    'core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
+  route('hover','core__screaming_mantis','core__mantis');
   route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
-  route('signal','core__skull_mist','core__skull_sniper','core__laughing_octopus','roster51__sorrow_mgs3',
-    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','npc53__paz_phantom_tpp','archive__virgil_at9',
+  route('signal','core__skull_mist','core__skull_sniper','roster51__sorrow_mgs3',
+    'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','archive__virgil_at9',
     'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
-  route('weight','core__skull_armor','core__raven','roster51__raven_tts','core__armstrong','core__sundowner',
-    'core__khamsin','archive__golab','pass19__big_mouth_survive','completion44__gru_heavy_44','archive__walker_gear');
+  route('weight','roster51__raven_tts','core__armstrong','core__sundowner',
+    'core__khamsin','archive__golab','completion44__gru_heavy_44','archive__walker_gear');
   route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
     'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
     'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
   route('pause','archive__scott_dolph','archive__skull_face','npc53__skull_face_gz');
-  route('step','pass19__dwarf_gekko_trenchcoat_mgs4','pass19__dwarf_gekko_humanoid_mgr');
+  route('step','pass19__dwarf_gekko_trenchcoat_mgs4');
   route('weight','completion44__werewolf_pmc_44');
   route('cover','completion44__praying_mantis_pmc_44');
   route('pause','completion44__raven_sword_pmc_44');
@@ -129,7 +179,13 @@
     else if(first==='c'||['oeil','trace','cible','neige'].includes(motif))style='cover';
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
-    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,weight:5,stagger:5}[style]||0;
+    const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
+      ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
+      plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
+      scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
+      infiltrate:3,sprint:0,tripwire:5,thicket:4,draw:2,mask:3,double:4,mind:5,
+      sentry:4,burst:1,thruster:5,boomerang:2,weight:5,stagger:5}[style]||0;
     const out=type==='retrait';
     const duration=costume?(out?320:870):(out?650:1450)+weight*(out?30:80)+Math.min(4,beats.length)*(out?10:25);
     return {style,duration,beats};
@@ -145,6 +201,246 @@
     switch(track.style){
       case 'quick':
         x=-.07*(1-smooth(t/.65));alpha=.88+.12*smooth(t/.4);break;
+      case 'pulse':
+        // Two short, uneven beats as Ames checks himself among the hostages.
+        x=-.49*(1-smooth(t/.33))-.11*(1-smooth((t-.45)/.2));
+        y=-.012*pulse(.02,.31)-.009*pulse(.45,.56)-.005*pulse(.58,.68);break;
+      case 'escort':
+        // Johnson stops behind his guard, then steps into the light.
+        x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
+        y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'bivouac':
+        // Two strides into the dust, a low pause and one last push.
+        // On departure, the Captain ducks before breaking from cover.
+        if(out){
+          x=-.13*smooth(p/.28)-.81*smooth((p-.36)/.56);
+          y=-.012*pulse(.13,.58);
+        }else{
+          x=-.60*(1-smooth(t/.28))-.22*(1-smooth((t-.36)/.17))-.09*(1-smooth((t-.63)/.18));
+          y=-.02*pulse(.01,.27)-.013*pulse(.36,.53)-.007*pulse(.63,.81);
+        }
+        break;
+      case 'zanzi':
+        // Schneider changes level before planting his feet after the dodge.
+        x=-.76*(1-smooth(t/.23))-.16*(1-smooth((t-.39)/.22))+.057*pulse(.18,.4);
+        y=-.046*pulse(.02,.23)-.012*pulse(.4,.6);
+        if(out)x-=.065*pulse(.51,.89);break;
+      case 'track':
+        // Wolf runs low, stops to read the trail, then closes the last distance.
+        x=-.73*(1-smooth(t/.33))-.31*(1-smooth((t-.6)/.18));
+        y=-.029*pulse(.02,.17)-.019*pulse(.17,.33)-.021*pulse(.6,.78);
+        if(out)x+=.038*pulse(.35,.58);break;
+      case 'echo':
+        // Elisa and Ursula interrupt each other's step.
+        x=-.58*(1-smooth(t/.58))-.095*pulse(.37,.63)+.026*pulse(.64,.83);
+        alpha*=1-.32*pulse(.31,.54);
+        y=-.009*pulse(.12,.36)-.012*pulse(.56,.78);break;
+      case 'duet':
+        // A matched pair of steps, with a shorter response on the second beat.
+        x=-.45*(1-smooth(t/.29))-.35*(1-smooth((t-.38)/.3));
+        y=-.026*pulse(.02,.29)-.021*pulse(.38,.68);
+        if(out)x+=.035*pulse(.68,.92);break;
+      case 'glide':
+        // Gustava pushes off once and brakes on the long outside edge.
+        x=-.95*(1-smooth(t/.72))+.053*pulse(.43,.88);
+        y=-.018*pulse(.1,.45)-.006*pulse(.65,.82);
+        if(out)x-=.04*pulse(.32,.68);break;
+      case 'lieutenant':
+        // Pliskin checks the lane from cover and resumes a measured stride.
+        x=-.46*(1-smooth(t/.24))-.24*(1-smooth((t-.41)/.16))-.15*(1-smooth((t-.58)/.16));
+        y=-.008*pulse(0,.24)-.016*pulse(.41,.57)-.011*pulse(.58,.74);break;
+      case 'guide':
+        // Ishmael stops in the corridor and doubles back to signal his companion.
+        x=-.72*(1-smooth(t/.44))-.12*pulse(.43,.77);
+        y=-.012*pulse(.02,.22)-.009*pulse(.22,.44);
+        if(out)x+=.042*pulse(.54,.91);break;
+      case 'embrace':
+        // Two short shudders give way to a lunge for the embrace.
+        x=-.61*(1-smooth(t/.4))+.085*pulse(.5,.82);
+        y=-.012*pulse(.22,.35)-.016*pulse(.35,.48)-.021*pulse(.5,.73);
+        if(out)x-=.12*pulse(.41,.86);break;
+      case 'mimic':
+        // OctoCamo flickers once more when the suit contracts.
+        x=-.29*(1-smooth(t/.67))+.032*pulse(.49,.65)-.019*pulse(.66,.8);
+        alpha=smooth(t/.43)*(1-.57*pulse(.36,.6));
+        y=-.008*pulse(.44,.62)-.008*pulse(.63,.78);break;
+      case 'ember':
+        // Volgin stops, smoulders and drives forward on a second heavy step.
+        x=-.39*(1-smooth(t/.37))-.34*(1-smooth((t-.55)/.23));
+        y=-.011*pulse(.06,.36)-.014*pulse(.55,.78);
+        alpha*=1-.23*pulse(.39,.55)-.1*pulse(.58,.74);break;
+      case 'terminal':
+        // Otacon tests the edge of his cover before exposing himself.
+        x=-.49*(1-smooth(t/.32))-.22*(1-smooth((t-.53)/.22))-.045*pulse(.34,.52);
+        y=-.008*pulse(.08,.31)-.013*pulse(.53,.75);
+        if(out)x-=.18*pulse(.34,.81);break;
+      case 'takeoff':
+        // Without wings she can only turn the launch into a small leap.
+        x=-.68*(1-smooth(t/.55))+.025*pulse(.5,.74);
+        y=-.076*pulse(.17,.53)-.011*pulse(.54,.69);break;
+      case 'suspension':
+        // Three irregular pulls, followed by a release of tension.
+        x=-.26*(1-smooth(t/.18))-.32*(1-smooth((t-.28)/.14))-.15*(1-smooth((t-.57)/.16));
+        y=-.035*pulse(.05,.4)-.021*pulse(.41,.74);break;
+      case 'secretary':
+        // Tatyana walks in openly but retreats in a single evasive movement.
+        x=out?-.83*smooth((p-.18)/.5):-.44*(1-smooth(t/.38))-.19*(1-smooth((t-.43)/.29))+.022*pulse(.66,.84);
+        y=out?-.012*pulse(.32,.69):-.015*pulse(.02,.37)-.012*pulse(.43,.72);break;
+      case 'vulcan':
+        // Two heavy footfalls. Let the cannon settle after the second stop.
+        x=-.49*(1-smooth(t/.31))-.32*(1-smooth((t-.4)/.3))+.028*pulse(.69,.85);
+        y=-.015*pulse(.02,.31)-.013*pulse(.4,.7)-.004*pulse(.7,.82);break;
+      case 'plating':
+        // The armoured shoulder plants first. Release the stance before backing out.
+        x=-.51*(1-smooth(t/.37))-.2*(1-smooth((t-.42)/.28))+.018*pulse(.68,.85);
+        y=-.013*pulse(0,.37)-.007*pulse(.42,.7);
+        if(out)x-=.052*pulse(.68,1);break;
+      case 'maw':
+        // Hold the weight behind the jaws, then lunge and recoil.
+        x=-.71*(1-smooth(t/.44))-.12*pulse(.32,.54)+.077*pulse(.54,.82);
+        y=-.019*pulse(0,.44)-.027*pulse(.5,.71);
+        if(out)x-=.13*pulse(.45,.83);break;
+      case 'crawl':
+        // Three low pulls. The rear contracts between each one.
+        x=-.46*(1-smooth(t/.23))-.31*(1-smooth((t-.27)/.19))-.21*(1-smooth((t-.53)/.22));
+        y=-.006*pulse(0,.23)-.005*pulse(.27,.46)-.004*pulse(.53,.75);break;
+      case 'frost':
+        // The breath dissipates in two waves before the claws find purchase.
+        alpha=smooth(t/.52)*(1-.19*pulse(.43,.64));
+        x=-.4*(1-smooth(t/.59))+.036*pulse(.52,.76);
+        y=-.034*(1-smooth(t/.71));break;
+      case 'artillery':
+        // The base locks before the recoil. Unseat it before retreating.
+        x=-.63*(1-smooth(t/.43))+(out?-.08:-.031)*pulse(.47,.71);
+        y=-.009*pulse(0,.43)-.004*pulse(.48,.71);break;
+      case 'pursuit':
+        // A short hop locates the target. Cover the rest in one long bound.
+        x=-.33*(1-smooth(t/.22))-.74*(1-smooth((t-.29)/.32))+.039*pulse(.58,.8);
+        y=-.033*pulse(.02,.23)-.077*pulse(.29,.61)-.009*pulse(.61,.76);break;
+      case 'wander':
+        // One leg drags after the other. The last half-step catches the body.
+        x=-.37*(1-smooth(t/.41))-.43*(1-smooth((t-.56)/.21))-.025*pulse(.39,.55);
+        y=-.012*pulse(.06,.41)-.018*pulse(.56,.77);break;
+      case 'fuse':
+        // Accelerate in uneven bursts as the core pulses.
+        x=-.4*(1-smooth(t/.43))-.26*(1-smooth((t-.47)/.18))-.14*(1-smooth((t-.67)/.1));
+        y=-.008*pulse(.06,.43)-.012*pulse(.47,.65)-.019*pulse(.67,.77);
+        alpha*=1-.14*pulse(.51,.68)-.09*pulse(.7,.82);break;
+      case 'recon':
+        // Check the approach from cover, take a low step, withdraw behind the guard.
+        x=out?-.14*smooth(p/.24)-.83*smooth((p-.34)/.51):
+          -.47*(1-smooth(t/.25))-.49*(1-smooth((t-.46)/.28))+.028*pulse(.25,.44);
+        y=-.008*pulse(.02,.25)-.018*pulse(.46,.74);break;
+      case 'scout':
+        // Chico tests the clearing, shelters for a beat, then steps out.
+        x=-.38*(1-smooth(t/.25))-.35*(1-smooth((t-.47)/.24))-.06*pulse(.24,.49);
+        y=-.015*pulse(0,.25)-.026*pulse(.47,.71);break;
+      case 'tandem':
+        // Each Tripod counterbalances its partner as the pair stops.
+        x=-.58*(1-smooth(t/.38))-.21*(1-smooth((t-.39)/.27))
+          +.022*pulse(.32,.54)-.018*pulse(.64,.83);
+        y=-.028*pulse(.01,.38)-.016*pulse(.39,.66)-.006*pulse(.66,.83);break;
+      case 'defy':
+        // Eli steps into the opponent's space, even before breaking away.
+        x=out?.072*pulse(0,.39)-.96*smooth((p-.27)/.64):
+          -.93*(1-smooth(t/.34))+.085*pulse(.25,.55)+.028*pulse(.54,.76);
+        y=-.025*pulse(0,.34)-.012*pulse(.34,.55);break;
+      case 'strings':
+        // A short pull on the wire, a pause, then the delayed response.
+        x=-.33*(1-smooth(t/.27))-.31*(1-smooth((t-.49)/.19))+.019*pulse(.69,.85);
+        y=-.009*pulse(.03,.27)-.035*pulse(.46,.69)-.007*pulse(.69,.8);break;
+      case 'decoy':
+        // Parallaxe leaves a false opening before changing the distance.
+        x=-.74*(1-smooth(t/.32))+.051*pulse(.22,.44)-.16*pulse(.4,.72);
+        y=-.022*pulse(0,.32)-.014*pulse(.44,.67);
+        alpha*=1-.36*pulse(.36,.6);break;
+      case 'breath':
+        // Ground Zeroes. A cautious step and a long recovery in cover.
+        x=-.41*(1-smooth(t/.43))-.094*(1-smooth((t-.62)/.22));
+        alpha=smooth(t/.46);
+        y=-.008*pulse(0,.43)-.006*pulse(.42,.72)-.004*pulse(.72,.9);break;
+      case 'memory':
+        // The medical platform apparition fades in like a developing print.
+        x=-.075*(1-t0)+.017*pulse(.38,.81);
+        y=-.037*(1-t0)-.014*pulse(.24,.8);
+        alpha=smooth(t/.61)*(1-.21*pulse(.49,.76));break;
+      case 'salute':
+        // Gálvez finishes his greeting before making the last half-step.
+        x=-.5*(1-smooth(t/.39))-.16*(1-smooth((t-.58)/.24));
+        y=-.017*pulse(0,.39)-.005*pulse(.38,.56)-.012*pulse(.58,.82);break;
+      case 'shell':
+        // The parasite armour comes to rest in two heavy, locking steps.
+        x=-.63*(1-smooth(t/.32))-.22*(1-smooth((t-.48)/.25))-.014*pulse(.73,.83);
+        y=-.013*pulse(0,.32)-.006*pulse(.32,.41)-.012*pulse(.48,.73);break;
+      case 'launch':
+        // Three accelerating beats lead into Sunny's forward step at Solis.
+        x=-.31*(1-smooth(t/.29))-.19*(1-smooth((t-.29)/.22))-.17*(1-smooth((t-.51)/.16));
+        y=-.016*pulse(0,.29)-.012*pulse(.29,.51)-.01*pulse(.51,.67);break;
+      case 'trance':
+        // Tretij hangs still, then answers a sudden psychic impulse.
+        x=-.23*(1-smooth((t-.28)/.32))+.038*pulse(.48,.78);
+        y=-.14*(1-smooth((t-.4)/.4))-.046*pulse(.25,.59);
+        alpha=smooth(t/.38);break;
+      case 'infiltrate':
+        // MG1 Snake probes the opening, hesitates, then crosses to cover.
+        x=-.44*(1-smooth(t/.28))-.33*(1-smooth((t-.42)/.24))-.032*pulse(.26,.46);
+        y=-.013*pulse(0,.28)-.021*pulse(.42,.66);break;
+      case 'sprint':
+        // The runner pushes off from a low start. On release he first
+        // leans into the turn, then clears the panel in a single stride.
+        if(out){
+          x=.042*pulse(0,.32)-1.04*smooth((p-.26)/.59);
+          y=-.019*pulse(.26,.52)-.03*pulse(.52,.85);
+        }else{
+          x=-1.01*(1-smooth((t-.08)/.37))+.063*pulse(.34,.58);
+          y=-.018*pulse(.08,.27)-.029*pulse(.27,.45)-.009*pulse(.45,.58);
+        }
+        break;
+      case 'tripwire':
+        // Red Blaster stops at the wire and steps over it deliberately.
+        x=-.45*(1-smooth(t/.31))-.24*(1-smooth((t-.52)/.25));
+        y=-.009*pulse(0,.31)-.043*pulse(.51,.77);break;
+      case 'thicket':
+        // Jungle Evil emerges in two low steps, staying concealed between them.
+        x=-.39*(1-smooth(t/.23))-.19*(1-smooth((t-.48)/.2));
+        alpha=smooth(t/.23)*(.46+.54*smooth((t-.44)/.28));
+        y=-.007*pulse(0,.23)-.009*pulse(.48,.68);break;
+      case 'draw':
+        // A short card turn precedes the second move on the grid.
+        x=-.38*(1-smooth(t/.22))-.35*(1-smooth((t-.39)/.23));
+        y=-.016*pulse(0,.22)-.016*pulse(.39,.62);
+        scan=smooth(t/.36);break;
+      case 'mask':
+        // Clown breaks the silhouette at the feint, then swaps stance.
+        x=-.61*(1-smooth(t/.35))+.056*pulse(.29,.51)-.07*pulse(.48,.73);
+        alpha*=1-.56*pulse(.36,.6);
+        y=-.015*pulse(0,.35)-.019*pulse(.49,.73);break;
+      case 'double':
+        // Lucy makes a false start before committing to the second step.
+        x=-.54*(1-smooth(t/.24))-.19*(1-smooth((t-.49)/.26))-.1*pulse(.24,.5);
+        y=-.013*pulse(0,.24)-.008*pulse(.26,.48)-.018*pulse(.49,.75);break;
+      case 'mind':
+        // The remake's Mantis briefly reverses his drift before landing.
+        x=-.26*(1-t0)+.047*pulse(.14,.47)-.035*pulse(.43,.79);
+        y=-.23*(1-t0)-.052*pulse(.34,.78)-.011*pulse(.75,.92);
+        alpha=smooth(t/.44);break;
+      case 'sentry':
+        // Shotmaker steps across the cell door and plants his weight at guard.
+        x=-.68*(1-smooth(t/.32))-.14*(1-smooth((t-.38)/.18));
+        y=-.018*pulse(0,.32)-.006*pulse(.38,.56);break;
+      case 'burst':
+        // The Kid brakes in two quick steps and absorbs a short burst.
+        x=-.54*(1-smooth(t/.23))-.31*(1-smooth((t-.22)/.24))
+          -.022*pulse(.62,.72)-.016*pulse(.71,.81)-.011*pulse(.8,.9);
+        y=-.021*pulse(0,.23)-.016*pulse(.22,.46);break;
+      case 'thruster':
+        // A short assisted hop, followed by a slower transfer off the backpack.
+        x=-.73*(1-smooth(t/.48))-.09*(1-smooth((t-.59)/.22));
+        y=-.072*pulse(0,.48)-.008*pulse(.59,.81);break;
+      case 'boomerang':
+        // Dirty Duck leans past the mark and pulls back under cover.
+        x=-.72*(1-smooth(t/.37))+.066*pulse(.18,.59)-.045*pulse(.58,.88);
+        y=-.02*pulse(0,.37)-.012*pulse(.47,.67);break;
       case 'hover':
         x=-.18*(1-t0);y=-.3*(1-t0)-.048*pulse(.2,.82)-.009*pulse(.82,1);
         alpha=smooth(t/.48);break;
@@ -195,7 +491,7 @@
       const back=out?smooth((p-.67)/.33):0;
       const drift=out?1-back:1;
       const alpha=out?Math.max(back,step.alpha):step.alpha;
-      const mask=track.style==='signal'||track.style==='relay'?1-Math.max(back,step.scan):0;
+      const mask=track.style==='signal'||track.style==='relay'||track.style==='draw'?1-Math.max(back,step.scan):0;
       return {opacity:alpha,clipPath:'inset('+(mask*100)+'% 0 0)',
         transform:'translate('+(step.x*100*drift*sign)+'%,'+(step.y*100*drift)+'%)'};
     });
@@ -264,27 +560,53 @@
     const c=layer.getContext('2d'),machine=root.CQC_PASS18_MACHINES?.hasComposite(f);
     const entry=api.getPlayableEntry?.(f.uid,f)||api.getEntry(f.uid,f);
     const direction=entry?.facing!==face&&entry?.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;
-    const mirrored=entry&&entry.facing!==face&&!entry.oppositeActions&&entry.mirror;
+    // Keep an illustrated gallery rest (the hospital bed) distinct from
+    // the standing stance strictly reserved for combat.
+    const gestures=entry&&!entry.combatRest;
     const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
     const idle={time:0,actionTime:0,frame:0,action:'idle'};
     const duration=R.durations[type];
-    let start,width,height,colors,box,geometry;
+    let start,width,height,colors,box,geometry,restAxis;
+    function frameScale(frame){
+      return geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||frame.rect[3]);
+    }
     function fit(){
       width=layer.width=canvas.width;height=layer.height=canvas.height;
       box={x:0,y:0,width,height,padding:Math.min(width,height)*.055,selection:true};
       if(machine)box=machineBox(f,box);
-      else geometry=api.previewGeometry(f,box,face);
+      else{
+        geometry=api.previewGeometry(f,box,face);
+        restAxis=geometry?.bodyX;
+        // Two independent rests can share one mirrored set of gestures. Fit
+        // each transition to the visible torso on that side, keeping the
+        // artist's original idle framing and combat pivot intact.
+        if(geometry&&entry?.oppositeActions&&entry.archiveActionFrame&&!entry.archiveOppositeActionFrame){
+          const rest=direction.actions.idle.frames[0];
+          const axis=api.selectionGestureAxis(rest,true);
+          if(axis!=null)restAxis+=(axis-geometry.datum.sourceX)*frameScale(rest);
+        }
+      }
       colors=c.createRadialGradient(width*.5,height*.35,0,width*.5,height*.35,Math.max(width,height)*.8);
       colors.addColorStop(0,options.tone(f.color,.15));colors.addColorStop(1,'#07110d');
     }
-    function fits(pose){
-      if(!geometry||!direction||!pose)return false;
+    function place(pose){
+      if(!geometry||!direction||!pose)return null;
       const {action,frame}=api.selectFrame(direction,pose);
-      if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return false;
-      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=mirrored||frame.reflected?1-x:x;
-      const scale=geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
-      return geometry.x-px*w*scale>=0&&geometry.x+(1-px)*w*scale<=width&&
-        geometry.y-py*h*scale>=0&&geometry.y+(1-py)*h*scale<=height;
+      if(!frame||!api.status(f.uid,{action,face,costume:f.costume}).ready)return null;
+      const reflect=entry.facing!==face&&(!entry.oppositeActions||frame.reflected===true);
+      const [,,w,h]=frame.rect,[x,py]=frame.pivot,px=reflect?1-x:x;
+      const scale=frameScale(frame);
+      const min=px*w*scale,max=width-(1-px)*w*scale;
+      const archive=frame.file===entry.archiveActionFrame?.file||frame.file===entry.archiveOppositeActionFrame?.file;
+      const y=archive?geometry.floor:geometry.y;
+      if(min>max||y-py*h*scale<0||y+(1-py)*h*scale>height)return null;
+      if(!archive)return geometry.x>=min&&geometry.x<=max?geometry:null;
+
+      // The action sheet has its own support points. Anchor its torso to
+      // the idle body axis and retain the whole tile at the original scale.
+      const axis=api.selectionGestureAxis(frame)??x*w;
+      const target=restAxis-(axis-x*w)*(reflect?-1:1)*scale;
+      return {x:Math.max(min,Math.min(max,target)),y};
     }
     function draw(){
       if(!s.nodes.has(layer)||sides.get(s.side)!==s)return;
@@ -315,8 +637,12 @@
         if(!pose||!R.drawMachineFitted(c,f,box,face,pose))
           root.CQC_PASS18_MACHINES.drawFitted(c,f,box,face,idle);
       }else{
-        const pose=active&&R.pose(f,face,type,age);
-        api.drawFitted(c,f,box,face,{...(fits(pose)?pose:idle),entityKey:type+'-'+s.side});
+        const pose=active&&gestures&&R.pose(f,face,type,age);
+        const origin=place(pose);
+        c.save();
+        if(origin)c.translate(origin.x-geometry.x,origin.y-geometry.y);
+        api.drawFitted(c,f,box,face,{...(origin?pose:idle),entityKey:type+'-'+s.side});
+        c.restore();
       }
       if(active){
         c.globalAlpha*=smooth(p/.08)*smooth((1-p)/.13);
@@ -338,7 +664,7 @@
     s.incoming=layer;
     // Decode the handful of relevant pages concurrently with the departure.
     // Idle or slow network never blocks the menu or resurrects an old cue.
-    if(entry&&R.eligible(f,face)){
+    if(gestures&&R.eligible(f,face)){
       const needed=new Set();
       for(const cue of ['selection','retrait'])for(const beat of R.beats(f,cue)){
         const image=R.pose(f,face,cue,beat.start);
@@ -371,8 +697,39 @@
     }
     play(s,f,'selection',s.track);
   }
+  function dossierControls(){
+    const rail=screen.querySelector('.dossier-rail-pass16');
+    const heading=screen.querySelector('.dossier-heading-pass16');
+    if(!rail||!heading||heading.querySelector('.dossier-pages'))return;
+    const pages=document.createElement('div');
+    pages.className='dossier-pages';
+    const button=(direction,icon,label)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=icon;b.title=label;b.setAttribute('aria-label',label);
+      b.addEventListener('click',()=>{
+        const stride=rail.children[0]?.getBoundingClientRect().width+parseFloat(getComputedStyle(rail).columnGap);
+        if(!stride)return;
+        const columns=Math.max(1,Math.round(rail.clientWidth/stride));
+        rail.scrollBy({left:direction*columns*stride,behavior:enabled()?'smooth':'instant'});
+      });
+      pages.append(b);
+      return b;
+    };
+    const previous=button(-1,'‹','Dossiers précédents'),next=button(1,'›','Dossiers suivants');
+    heading.querySelector('input').before(pages);
+    const sync=()=>{
+      pages.hidden=rail.scrollWidth<=rail.clientWidth+1;
+      previous.disabled=rail.scrollLeft<=1;
+      next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+    };
+    rail.addEventListener('scroll',sync,{passive:true});
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  }
   function mount(hooks){
     options=hooks;screen=document.getElementById('selectScreen');
+    // The operation buttons are built immediately after mount.
+    queueMicrotask(dossierControls);
     // Reparent the existing portrait, so zoom, the chosen outfit and
     // decoder callbacks keep the same target across a rotation.
     const compact=matchMedia('(max-width:900px)');

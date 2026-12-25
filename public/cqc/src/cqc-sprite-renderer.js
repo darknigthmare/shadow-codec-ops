@@ -545,45 +545,61 @@
     if (reviewed) return result(reviewed.x, 'reviewed-source-chassis-datum', reviewed.band);
     const cached = previewDatumMeasurements.get(entry)?.get(face);
     if (cached) return cached;
+    const top = finite(body.top) ? body.top : body.bottom - body.height;
+    const axis = measureBodyAxis(frame, top, body.height);
+    if (!axis) return result(pivotX, 'preserved-source-pivot');
+    const measured = result(axis.x, 'native-alpha-body-band', axis.band);
+    let directions = previewDatumMeasurements.get(entry);
+    if (!directions) { directions = new Map(); previewDatumMeasurements.set(entry, directions); }
+    directions.set(face, measured); return measured;
+  }
+  // Read only the lower torso band. Both an idle and a separately drawn
+  // gesture use this landmark, without changing either frame's combat pivot.
+  function measureBodyAxis(frame, top, height) {
     const loaded = images.get(frame.file), [sx, sy, sw, sh] = frame.rect;
-    if (loaded?.state !== 'ready' || !root.document?.createElement
-      || !Number.isInteger(sw) || !Number.isInteger(sh) || sw * sh > 2097152)
-      return result(pivotX, 'preserved-source-pivot');
-    const canvas = root.document.createElement('canvas'); canvas.width = sw; canvas.height = sh;
-    let measured = null;
+    if (loaded?.state !== 'ready' || !root.document?.createElement ||
+      !Number.isInteger(sw) || !Number.isInteger(sh) || sw * sh > 2097152) return null;
+    const first = Math.max(0, Math.round(top + height * .47));
+    const last = Math.min(sh - 1, Math.round(top + height * .65));
+    const rows = last - first + 1;
+    if (rows < 3) return null;
+    const canvas = root.document.createElement('canvas'); canvas.width = sw; canvas.height = rows;
     try {
       const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) return result(pivotX, 'preserved-source-pivot');
+      if (!context) return null;
       if (frame.clipPolygon) {
         context.beginPath(); frame.clipPolygon.forEach((point, i) => {
-          if (i) context.lineTo(point[0] * sw, point[1] * sh);
-          else context.moveTo(point[0] * sw, point[1] * sh);
+          if (i) context.lineTo(point[0] * sw, point[1] * sh - first);
+          else context.moveTo(point[0] * sw, point[1] * sh - first);
         }); context.closePath(); context.clip();
       }
-      context.drawImage(loaded.image, sx, sy, sw, sh, 0, 0, sw, sh);
-      const data = context.getImageData(0, 0, sw, sh).data;
-      // Median occupied pixels in the lower torso/pelvis band avoid the total
-      // silhouette centre, shoulder armour and most thin weapon protrusions.
-      // Unusual anatomy can override this silhouette estimate with previewDatumX.
-      const top = finite(body.top) ? body.top : body.bottom - body.height;
-      const first = Math.max(0, Math.round(top + body.height * .47));
-      const last = Math.min(sh - 1, Math.round(top + body.height * .65));
+      context.drawImage(loaded.image, sx, sy + first, sw, rows, 0, 0, sw, rows);
+      const data = context.getImageData(0, 0, sw, rows).data;
       const centres = [];
-      for (let y = first; y <= last; y++) {
+      for (let y = 0; y < rows; y++) {
         const occupied = [];
         for (let x = 0; x < sw; x++) if (data[(y * sw + x) * 4 + 3] >= 16) occupied.push(x + .5);
         if (occupied.length >= 3) centres.push(occupied[Math.floor(occupied.length / 2)]);
       }
-      if (centres.length >= 3) {
-        centres.sort((a, b) => a - b);
-        measured = result(centres[Math.floor(centres.length / 2)], 'native-alpha-body-band', [first, last]);
-      }
-    } catch (_) { /* Restricted canvas readback preserves the authored pivot. */ }
+      if (centres.length < 3) return null;
+      centres.sort((a, b) => a - b);
+      return { x: centres[Math.floor(centres.length / 2)], band: [first, last] };
+    } catch (_) { return null; }
     finally { canvas.width = canvas.height = 1; }
-    if (!measured) return result(pivotX, 'preserved-source-pivot');
-    let directions = previewDatumMeasurements.get(entry);
-    if (!directions) { directions = new Map(); previewDatumMeasurements.set(entry, directions); }
-    directions.set(face, measured); return measured;
+  }
+  // Source pixels are independent of side, portrait size and display density.
+  // Cache even a denied read for this decoded image. A retry may replace it.
+  const gestureAxes = new WeakMap();
+  function selectionGestureAxis(frame, measureInk = false) {
+    if (!measureInk && finite(frame.previewDatumX)) return frame.previewDatumX;
+    const source = images.get(frame.file);
+    if (source?.state !== 'ready') return null;
+    let axes = gestureAxes.get(source);
+    if (!axes) { axes = new WeakMap(); gestureAxes.set(source, axes); }
+    if (axes.has(frame)) return axes.get(frame);
+    const x = measureBodyAxis(frame, 0, frame.rect[3])?.x ?? null;
+    axes.set(frame, x);
+    return x;
   }
   // The two large Versus portraits share a camera. A 220-unit fighter (1.82 m)
   // occupies up to 76% of the panel. Very narrow panels constrain both sides.
@@ -592,7 +608,10 @@
     const { x, y, width, height } = box;
     const inset = Math.min(width, height) * .025;
     const floor = y + height * .944;
-    const unit = Math.min(height * .76, width * 1.035) / 220;
+    // Keep the compact camera through the original 270px card (two borders).
+    // On wider cards reserve lateral space for gestures at the same scale as idle.
+    const compact = Math.min(width, 268) * 1.035;
+    const unit = Math.min(height * .76, Math.max(compact, width * .92)) / 220;
     const target = pixels * unit;
     const limit = Math.min((width - 2 * inset) / aspect, (floor - y - inset) / above,
       below > 0 ? (y + height - inset - floor) / below : Infinity);
@@ -625,24 +644,49 @@
   // Independent left/right drawings with a span wide enough to affect
   // magnification. Scope each measurement to that exact garment.
   const pairedCostumeSpans = {
+    // Wide limbs on the Essor sheets need room on both sides from the
+    // first draw. Each span is relative to that sheet's standing height.
+    completion44__armored_wanderer_44: {
+      'oc-metalgear-archive': 479 / 421
+    },
+    pass19__big_mouth_survive: {
+      'oc-cyborg-archive': 495 / 275,
+      'oc-furry-archive': 537 / 279,
+      'oc-retro-archive': 492 / 272,
+      'oc-tuxedo-archive': 499 / 283
+    },
+    pass19__wanderer_survive: {
+      'oc-metalgear-archive': 609 / 440
+    },
+    pass19__tracker_survive: {
+      'oc-metalgear-archive': 499 / 426
+    },
+    pass19__frostbite_survive: {
+      'oc-metalgear-archive': 509 / 340
+    },
     archive__captain: {
       'survive-eva-jumpsuit-closed': 1.1579,
       'survive-naked-snake-fatigues': 1.18618,
       'survive-naked-snake-sneaking-suit': 1.14779,
       'survive-the-boss-sneaking-suit-closed': 1.15803,
-      'survive-haven-trooper': 1.05926
+      'survive-haven-trooper': 1.05926,
+      'oc-cyborg-archive': 1.25175,
+      'oc-furry-archive': 1.01083,
+      'oc-metalgear-archive': 1.52695,
+      'oc-tuxedo-archive': 1.13423,
+      'zombie-archive': 1.27778
     },
     archive__golab: {
       'retro-msx': 0.94937
     },
     core__crying_wolf: {
-      retro: 1.66384,
-      cyborg: 1.6262,
-      survive: 1.61084,
-      metalgear: 1.64354,
-      tuxedo: 1.35509,
-      zombie: 1.51267,
-      furry: 1.55607,
+      retro: 2.13127,
+      cyborg: 2.0476,
+      survive: 1.9969,
+      metalgear: 1.9922,
+      tuxedo: 1.77075,
+      zombie: 2.11845,
+      furry: 2.04676,
       'mgs4-nextgen': 1.54098
     },
     core__fury: {
@@ -674,13 +718,24 @@
       'inferno-armor': 0.9604,
       'commando-armor': 0.94737
     },
+    core__owl: {
+      // The folded wing in guard reaches 269 px from the torso on sheet 739.
+      // Keep that space on either side from the first idle draw.
+      'oc-metalgear-archive': 538 / 451
+    },
     core__raven: {
-      cyborg: 0.88955,
-      furry: 0.93428,
-      survive: 0.90547,
+      cyborg: 1.33612,
+      furry: 1.25156,
+      survive: 1.13662,
       metalgear: 1.29116,
-      retro: 0.94419,
-      tuxedo: 0.87623
+      retro: 1.25931,
+      tuxedo: 0.87623,
+      'zombie': 1.18651
+    },
+    core__redblaster_mg2: {
+      // Sheet 685 extends both arms in guard. Reserve its full width from
+      // the first idle draw, before the gesture sheet has finished loading.
+      'oc-metalgear-archive': 492 / 452
     },
     core__screaming_mantis: {
       'mgs4-nextgen': 0.92017,
@@ -701,6 +756,15 @@
       'mgr-phase2-closed-visor': 1,
       survive: 0.92721
     },
+    // Reserve room for the widest step or guard before the first idle draw.
+    core__ninja_mg2: { 'oc-metalgear-archive': 1.14461 },
+    archive__gustava_heffner: { 'oc-metalgear-archive': 1.07192 },
+    archive__ishmael: { 'oc-metalgear-archive': 1.11634 },
+    archive__laughing_beauty: { 'oc-metalgear-archive': 1.13083 },
+    core__laughing_octopus: { 'cyborg': 0.94077, 'zombie': 0.9544, 'retro': 0.93997, 'metalgear': 1.25577 },
+    archive__man_on_fire: { 'oc-survive-archive': 0.87905, 'oc-furry-archive': 0.87057, 'oc-metalgear-archive': 1.33781, 'zombie-archive': 0.86445 },
+    roster50__otacon_mgs1: { 'oc-metalgear-archive': 1.00221 },
+    archive__raging_beauty: { 'oc-metalgear-archive': 1.22378 },
   };
   // In short panels the highest attachment can limit the scale before
   // width does. Share the larger sole-to-tip / body ratio across both
@@ -870,5 +934,5 @@
     } finally { c.restore(); }
     return true;
   }
-  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, selectionGestureAxis, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

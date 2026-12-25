@@ -19,6 +19,7 @@ button:hover,select:hover{background:#24433d}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 select{min-width:0;width:100%;text-overflow:ellipsis}
 .side{display:grid;grid-template-columns:auto 1.35fr 1fr;gap:8px;width:50%;align-items:center;min-width:0}
+.side.single{grid-template-columns:auto 1fr}
 .side b{font:700 17px monospace;letter-spacing:.1em}
 .a{color:var(--gold)}.b{color:var(--green)}
 figure{margin:14px 0 15px;background:#091313;border:1px solid var(--line);border-radius:5px;overflow:hidden}
@@ -53,7 +54,7 @@ button[aria-pressed=true],#play{color:#071914;background:var(--green);border-col
 .foot p{margin:0;font-size:13px;line-height:1.5;color:#b5c7c2}
 .foot select{max-width:180px}
 @media(max-width:680px){
-.side{grid-template-columns:1fr;gap:6px}
+.side,.side.single{grid-template-columns:1fr;gap:6px}
 #poses span{width:100%;margin:2px 0}
 #poses button{flex-basis:22%;font-size:13px}
 .side:last-child b{text-align:right}
@@ -124,7 +125,7 @@ function render(){
   const current=pair.map(item=>item.tracks[choice].find(s=>s.end>Math.floor(frame)));
   const actions=current.map(part=>fixed||part?.action||'idle');
   const leftIdle=actions[1]==='idle'&&pair[1].pictures.leftIdle;
-  // The only authored left view is the rest image. All techniques face right in the atlas.
+  // Drawings are exported facing right. Some outfits also have an independent left rest.
   const images=[prepare(data.scenes[look(0).scene]),...pair.map((item,i)=>{
     const key=fixed||current[i]?.technique||actions[i];
     return prepare(i&&leftIdle?leftIdle:item.pictures[key]);
@@ -133,11 +134,17 @@ function render(){
     if(stamp!==generation)return;
     ctx.clearRect(0,0,1280,384);ctx.drawImage(images[0],0,0);
     ctx.fillStyle='#00131133';ctx.fillRect(0,0,1280,384);
+    // Keep both fighters at one world scale. Shrink around the ground pivot,
+    // never around the changing outline of the current action.
+    const zoom=Math.min(actor(0).zoom,actor(1).zoom);
     for(let i=0;i<2;i++){
-      ctx.save();ctx.translate(i?932:348,0);
-      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,345,90,9,0,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.translate(i?932:348,345);
+      ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,0,90,9,0,0,Math.PI*2);ctx.fill();
       if(i&&!leftIdle)ctx.scale(-1,1);
-      ctx.drawImage(images[i+1],-320,0);ctx.restore();
+      const scale=zoom/actor(i).zoom;
+      ctx.scale(scale,scale);
+      ctx.drawImage(images[i+1],-320,-345);
+      ctx.restore();
       byId('a'+(i+1)).textContent=names[actions[i]];
       if(special()){
         const button=byId('details').children[i],active=pair[i].tracks[choice][1];
@@ -193,12 +200,27 @@ function select(n){
   render();
 }
 function options(i,index=0){
-  costumes[i].replaceChildren(...actor(i).looks.map(o=>new Option(o.label)));
+  const menu=costumes[i];
+  menu.replaceChildren();
+  let section=menu;
+  for(const look of actor(i).looks){
+    if(look.family&&section.label!==look.family){
+      section=document.createElement('optgroup');
+      section.label=look.family;
+      menu.append(section);
+    }
+    section.append(new Option(look.label));
+  }
   costumes[i].selectedIndex=index;
 }
 function init(){
   players.forEach((p,i)=>{
     p.replaceChildren(...data.actors.map(a=>new Option(a.displayName,a.uid)));
+    if(data.actors.length===1){
+      p.hidden=true;
+      p.parentElement.classList.add('single');
+      p.parentElement.querySelector('b').textContent='J'+(i+1)+' · '+data.actors[0].displayName;
+    }
     const [uid,costume]=data.initial[i];
     p.selectedIndex=uid;options(i,costume);
     p.onchange=()=>{options(i);render();};

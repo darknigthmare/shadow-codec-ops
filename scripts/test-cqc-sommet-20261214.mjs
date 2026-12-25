@@ -53,6 +53,8 @@ test('Twelve isolated action sheets expand the intended choices without changing
       }
     }
     assert.equal(Object.keys(entry.actionMap).length,10);
+    if(row.uid==='archive__screaming_beauty' && row.id==='mgs4-nextgen')
+      assert.equal(entry.actionMap.utility,'guard','The Sommet stance stays distinct from the seven Envol outfits');
     for(const name of Object.values(entry.actionMap))assert.ok(sheet.cells[name],name);
     assert.deepEqual(data,before);
   }

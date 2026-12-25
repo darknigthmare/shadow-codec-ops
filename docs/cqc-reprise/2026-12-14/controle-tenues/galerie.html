@@ -50,19 +50,20 @@ const el=id=>document.getElementById(id);
 let index=0,visible=pages;
 const filter=el('filter');
 const look=el('look'),poses=el('poses'),plate=el('plate'),detail=el('detail');
+const family=page=>page.family||page.costume;
 function list(){
-  visible=pages.filter(page=>!filter.value||page.costume===filter.value);
+  visible=pages.filter(page=>!filter.value||family(page)===filter.value);
   look.replaceChildren();
   for(const [i,page] of visible.entries())look.add(new Option(page.series+' · '+page.actor+' / '+page.costume,i));
 }
-if(pages.every(page=>page.series==='Prisme')){
+if(pages.every(page=>page.family||['Prisme','Essor','Envol'].includes(page.series))){
   filter.hidden=false;
   filter.add(new Option('Toutes les tenues',''));
-  for(const costume of new Set(pages.map(page=>page.costume)))filter.add(new Option(costume,costume));
+  for(const costume of new Set(pages.map(family)))filter.add(new Option(costume,costume));
   filter.onchange=()=>{
-    const actor=visible[index].uid;
+    const current=visible[index];
     list();
-    choose(Math.max(0,visible.findIndex(page=>page.uid===actor)));
+    choose(visible.includes(current)?visible.indexOf(current):Math.max(0,visible.findIndex(page=>page.uid===current.uid)));
   };
 }
 list();

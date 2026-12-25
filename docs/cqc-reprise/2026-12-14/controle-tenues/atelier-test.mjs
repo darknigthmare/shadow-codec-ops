@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {chromium} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function testWorkshop({actors,outfits,leftViews,variants,duel,expanded=false,complete=false},path=process.argv[2]){
+export async function testWorkshop({actors,outfits,leftViews,variants,duel,families,expanded=false,complete=false},path=process.argv[2]){
   if(!path)throw Error('Indiquer le fichier autonome produit par atelier.mjs.');
   const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
     args:['--disable-gpu','--disk-cache-size=1000000']});
@@ -56,11 +56,39 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
     },{actors,outfits,leftViews,expanded,complete});
     for(const [index,[uid,caption]] of variants.entries()){
       const id='#p'+(index+1);
-      await page.selectOption(id,uid);
+      if(actors===1){
+        assert.ok(await page.locator(id).isHidden());
+        assert.equal(await page.inputValue(id),uid);
+        assert.equal(await page.locator('.side b').nth(index).textContent(),'J'+(index+1)+' · '+caption);
+      }else await page.selectOption(id,uid);
       assert.equal(await page.locator(id+' option:checked').textContent(),caption);
     }
-    await page.selectOption('#p1',duel[0]);
-    await page.selectOption('#p2',duel[1]);
+    if(families){
+      for(const select of ['#c1','#c2']){
+        const labels=await page.locator(select+' optgroup').evaluateAll(groups=>groups.map(g=>[g.label,g.children.length]));
+        assert.deepEqual(labels,families);
+      }
+      await page.evaluate(outfits=>{
+        const looks=actor(0).looks;
+        if(!actor(0).zoom||new Set(looks.map(o=>o.label)).size!==outfits||
+            new Set(looks.flatMap(o=>Object.values(o.pictures))).size!==7*outfits)throw Error('Tenues répétées');
+        if(data.scenes.length!==4||new Set(looks.map(o=>o.scene)).size!==4)throw Error('Décors de Dité');
+      },outfits);
+      // Select and swap every pair by actual menu index, including optgroup boundaries.
+      for(let i=0;i<outfits;i++){
+        const j=(i+Math.floor(outfits/2))%outfits;
+        await page.selectOption('#c1',{index:i});
+        await page.selectOption('#c2',{index:j});
+        await page.click('#swap');
+        await page.waitForFunction(([j,i])=>costumes[0].selectedIndex===j&&costumes[1].selectedIndex===i&&
+          byId('place').textContent===look(0).place,[j,i]);
+      }
+    }
+    for(const [index,uid] of duel.entries()){
+      const id='#p'+(index+1);
+      if(actors===1)assert.equal(await page.inputValue(id),uid);
+      else await page.selectOption(id,uid);
+    }
     const short=complete||expanded?14:11;
     await page.click('#techniques');await page.click('#moves button:nth-child('+(short+1)+')');
     for(const width of [320,390,768,1280]){
@@ -89,7 +117,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
       canvas.width=1280;canvas.height=384;
       const c=canvas.getContext('2d',{willReadFrequently:true});
       // The original Delta export embedded its scene on the fighter.
-      const backdrop=prepare(data.scenes?.[look(0).scene]??actor(0).scene);
+      let backdrop=prepare(data.scenes?.[look(0).scene]??actor(0).scene);
       await backdrop.decode();
       function check(key,flip){
         const pic=prepare(look(1).pictures[key]);
@@ -100,14 +128,16 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         c.fillStyle='#0009';c.beginPath();c.ellipse(932,345,90,9,0,0,Math.PI*2);c.fill();
         const area=[680,0,560,384];
         const background=c.getImageData(...area).data;
-        c.save();c.translate(932,0);if(flip)c.scale(-1,1);c.drawImage(pic,-320,0);c.restore();
+        const scale=Math.min(1,(actor(0).zoom||1)/(actor(1).zoom||1));
+        c.save();c.translate(932,345);if(flip)c.scale(-1,1);
+        c.scale(scale,scale);c.drawImage(pic,-320,-345);c.restore();
         const expected=c.getImageData(...area).data,actual=ctx.getImageData(...area).data;
         let changed=0;
         for(let i=0;i<expected.length;i++){
           if(expected[i]!==actual[i])throw Error('J2 '+key+' '+actor(1).name+' '+i);
           if(expected[i]!==background[i])changed++;
         }
-        if(changed<6000)throw Error('Missing J2 silhouette');
+        if(changed<6000)throw Error('Missing J2 silhouette '+actor(1).name+' '+key);
       }
       for(let i=0;i<data.actors.length;i++){
         players[1].selectedIndex=i;options(1);
@@ -127,6 +157,21 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,expan
         }
       }
       if(left!==leftViews)throw Error('Repos gauche '+left);
+      // Check the away fighter under each shared zoom, not only at native size.
+      const cameras=new Map(data.actors.map((a,i)=>[a.zoom,i]));
+      if(cameras.size>1){
+        players[1].selectedIndex=cameras.get(Math.max(...cameras.keys()));options(1);
+        for(const i of cameras.values()){
+          players[0].selectedIndex=i;options(0);
+          backdrop=prepare(data.scenes[look(0).scene]);await backdrop.decode();
+          for(const key of ['idle','walk','attack','ko']){
+            compare(key);
+            const native=key==='idle'&&!!look(1).pictures.leftIdle;
+            check(native?'leftIdle':key,!native);
+          }
+        }
+        compare(null);
+      }
     },{leftViews,expanded,complete});
     await page.click('#rituals');
     await page.click('#swap');

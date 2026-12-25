@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {chromium, server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
+const bastion=process.argv.includes('--bastion');
 const sizes=[
   [1440,900],[1280,720],[1024,768],[1366,768],[1600,900],[1920,1080],
   [2560,1440],[1280,1024],[960,540],[1920,600],[2560,800]
 ];
+if(bastion)sizes.push([390,844],[430,932],[844,390]);
 const tripod='pass19__dwarf_gekko_humanoid_mgr';
 const originals=[
   'core__solid','roster51__boss_delta','core__laughing_octopus',tripod,
@@ -40,6 +42,11 @@ try{
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
   await page.evaluate(()=>window.__CQC055Versus.select('core__solid','roster51__boss_delta'));
+  const portraits=bastion?await page.evaluate(()=>CQC_BASTION_ACTIONS.map(({uid,id})=>[uid,id])):cases;
+  if(bastion){
+    assert.equal(new Set(portraits.map(([uid,id])=>uid+'/'+id)).size,27);
+    assert.ok(portraits.every(([uid])=>uid==='archive__captain'));
+  }
   const summary=[],differences=[];
   for(const [width,height] of sizes){
     await page.setViewportSize({width,height});
@@ -77,25 +84,36 @@ try{
       const pairs=[];
       for(const [uid,costume] of cases)pairs.push([await measure(uid,costume,1),await measure(uid,costume,-1)]);
       return pairs;
-    },cases);
+    },portraits);
     let maxBody=0,maxInk=0;
     const screen=width+'x'+height;
     for(const [i,[a,b]] of pairs.entries()){
-      const [uid,costume,tips]=cases[i],label=[screen,uid,costume].join(' ');
+      const [uid,costume,tips]=portraits[i],label=[screen,uid,costume].join(' ');
       assert.deepEqual([a.w,a.h],[b.w,b.h],label);
       for(const [side,row] of [a,b].entries()){
         assert.ok(row.ink>0&&row.margin>0,label+' contour');
         assert.ok(Math.abs(row.bottom+1-row.h*.944)<4,label+' floor');
         if(tips)assert.ok(Math.abs(row.ink*(1-tips[side])-row.standing)<4,label+' landmark');
       }
-      if(costume==='original')maxInk=Math.max(maxInk,Math.abs(a.ink-b.ink));
+      if(bastion||costume==='original')maxInk=Math.max(maxInk,Math.abs(a.ink-b.ink));
       if(uid===tripod&&costume==='original')continue; // The composite rig is measured through alpha only.
       const delta=Math.abs(a.standing-b.standing);
       maxBody=Math.max(maxBody,delta);
       if(!Number.isFinite(delta)||delta>.01)differences.push([label,a.standing,b.standing]);
     }
+    if(bastion){
+      // A transparent margin on the wolf's native idle frame can extend
+      // past the panel. Measure the painted contour on both sides.
+      const minMargin=Math.min(...pairs.flat().map(row=>row.margin));
+      assert.ok(maxInk<=2,screen+' reflected stature');
+      summary.push({screen,frame:[pairs[0][0].w,pairs[0][0].h],maxBody,maxInk,minMargin});
+      continue;
+    }
     const original=uid=>pairs[originals.indexOf(uid)];
+    // Wider gestures must not be obtained by shrinking the reference body.
+    const reference={'1280x720':267,'1440x900':370}[screen];
     for(const side of [0,1]){
+      if(reference)assert.ok(Math.abs(original('core__solid')[side].ink-reference)<=3,screen+' stature');
       assert.ok(Math.abs(original('core__solid')[side].ink-original('roster51__boss_delta')[side].ink)<5,screen);
       const coat=pairs[cases.findIndex(([,costume])=>costume==='trenchcoat')][side];
       assert.ok(Math.abs(original(tripod)[side].ink-coat.standing)<5,screen+' chassis');
@@ -103,7 +121,7 @@ try{
     assert.ok(maxInk<=4,screen+' original');
     summary.push({screen,frame:[pairs[0][0].w,pairs[0][0].h],maxBody,maxInk});
   }
-  console.log(JSON.stringify({views:cases.length*sizes.length*2,summary}));
+  console.log(JSON.stringify({views:portraits.length*sizes.length*2,summary}));
   assert.deepEqual(errors,[]);
   assert.deepEqual(differences,[]);
 }finally{

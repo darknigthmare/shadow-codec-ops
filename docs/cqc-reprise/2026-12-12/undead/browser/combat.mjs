@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -159,7 +159,34 @@ try{
           archive__haven_trooper:['crouch','609','1113,117,313,365'],
           completion44__pieuvre_armement_pmc_44:['walk','615','77,4,343,483'],
           completion44__xof_trooper_44:['crouch','621','1119,107,323,359'],
-          completion44__navy_seal_44:['crouch','627','1121,115,309,363']
+          completion44__navy_seal_44:['crouch','627','1121,115,309,363'],
+          roster50__ames_mgs2:['guard','639','617,23,281,463'],
+          core__shotmaker:['guard','651','622,6,297,491'],
+          core__machinegun_kid:['walk','657','58,5,380,503'],
+          core__firetrooper:['walk','663','74,21,360,464'],
+          core__dirtyduck:['crouch','669','1114,143,328,360'],
+          core__snake_mg1:['walk','675','72,13,381,479'],
+          core__runner_mg2:['walk','681','68,14,378,482'],
+          core__redblaster_mg2:['guard','687','619,22,285,481'],
+          core__jungle_evil:['walk','693','92,11,335,485'],
+          archive__snake_acid_mobile:['walk','699','88,8,367,492'],
+          roster51__mantis_tts:['guard','717','621,27,275,479'],
+          archive__chico_pw:['crouch','723','1122,147,299,362'],
+          pass19__dwarf_gekko_humanoid_mgr:['guard','729','599,11,302,467'],
+          archive__eli:['walk','735','102,4,295,500'],
+          npc53__paz_gz:['guard','753','648,14,222,487'],
+          npc53__paz_phantom_tpp:['utility','759','631,14,241,479'],
+          roster51__galvez_pw:['walk','765','81,6,360,487'],
+          completion44__diamond_dogs_scout_44:['walk','833','76,26,358,471'],
+          core__ninja_mg2:['walk','840','140,29,236,447'],
+          archive__elisa:['crouch','854','1100,157,295,342'],
+          roster51__pliskin_mgs2:['walk','875','103,5,307,500'],
+          archive__ishmael:['crouch','882','1124,169,303,336'],
+          archive__laughing_beauty:['walk','889','129,10,253,496'],
+          archive__man_on_fire:['walk','902','86,16,361,461'],
+          roster50__otacon_mgs1:['utility','910','635,9,266,486'],
+          archive__raging_beauty:['crouch','917','1163,170,226,335'],
+          archive__captain:['walk','965','69,54,371,445']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

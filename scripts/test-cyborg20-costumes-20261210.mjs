@@ -232,7 +232,7 @@ test('the registrar loads once after BB only in the two engines which own costum
     assert.equal(html.split(name).length - 1, 1);
     assert.ok(html.indexOf(name) > html.indexOf('../src/cqc-bb-nextgen-costumes-20261210.js'));
   }
-  assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-ui.js')), '4d62411674c9282073a93885cbe7a3a40edcb2d70c2400ea11ceda06e7a6a264');
+  assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-ui.js')), '1e981f809fc4d67fedf1f804e4148555dd7470e906b3cc664789edb6c55e59b4');
   assert.equal(sha(await readRuntime('src/cqc-pass19-native-wardrobe-binding.js')), 'c388805e612ab20f1c6c09734c32939715d498724afc522d994326273e15d9b4');
 });
 

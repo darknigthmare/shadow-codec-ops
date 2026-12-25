@@ -83,6 +83,16 @@
     // Ground the rest frame at the silhouette, like all six action poses.
     if (row.uid==='archive__paz' && row.id==='oc-survive-archive' && frame.clipPolygon && frame.previewStatureBounds)
       frame.pivot[1]=frame.previewStatureBounds.bottom/h;
+    // The support point for each masked walker is the bottom of its
+    // visible feet, even when the atlas stores another 17–43 rows below.
+    if (row.id==='oc-metalgear-archive' && frame.clipPolygon && h===512) {
+      const bottom=frame.previewStatureBounds?.bottom;
+      if ((row.uid==='completion44__diamond_dogs_scout_44' && file==='assets/wardrobe-archive/oc-030.png' && x===520 && y===1036 && bottom===478) ||
+          (row.uid==='archive__gustava_heffner' && file==='assets/wardrobe-archive/oc-027.png' && x===4 && y===520 && bottom===481) ||
+          (row.uid==='archive__man_on_fire' && file==='assets/wardrobe-archive/oc-028.png' && x===1036 && y===4 && bottom===469) ||
+          (row.uid==='archive__captain' && file==='assets/wardrobe-archive/oc-025.png' && x===338 && y===524 && bottom===495))
+        frame.pivot[1]=bottom/h;
+    }
     // On this Dité cell the last 25 rows belong to the translucent backdrop.
     // Measure both standing height and contact at the soles, not the atlas edge.
     if (row.uid==='roster50__naomi_mgs4' && row.id==='oc-survive-archive' &&
@@ -150,13 +160,17 @@
     const frames = {}, bounds = [];
     for (const action of slots) {
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
-      const {x,y,w,h,pivot} = cells[action];
+      // Some gestures carry a measured torso axis independent of the foot
+      // pivot. Older sheets continue using the renderer’s decoded image.
+      const {x,y,w,h,pivot,previewDatumX} = cells[action];
+      if (previewDatumX!==undefined &&
+          (!Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w)) return;
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
           x+w>width || y+h>height || !Array.isArray(pivot) || pivot.length!==2 ||
           ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
           bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
       bounds.push({left:x,top:y,right:x+w,bottom:y+h});
-      frames[action] = frameFor({file,sha256,x,y,w,h,pivot});
+      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX});
     }
     return frames;
   }
@@ -662,7 +676,7 @@
     ['archive__raiden_rising_proto:zombie-archive',{index:501,paired:false}],
   ]);
   // These six-slot runs are numbered independently of menu order.
-  for (const [uid,first,choices] of [
+  for (const [uid,first,choices,paired=[]] of [
     ['roster50__granin_mgs3',502,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['roster50__doktor_mgr',508,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['roster50__madnar_mg2',514,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
@@ -685,7 +699,67 @@
     ['completion44__xof_trooper_44',616,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
     ['completion44__navy_seal_44',622,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
     ['archive__scott_dolph',628,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
-  ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:false}));
+    ['roster50__ames_mgs2',634,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster50__johnson_mgs2',640,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__shotmaker',646,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__machinegun_kid',652,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__firetrooper',658,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__dirtyduck',664,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__snake_mg1',670,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__runner_mg2',676,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__redblaster_mg2',682,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__jungle_evil',688,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__snake_acid_mobile',694,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__clown',700,['oc-cyborg-archive','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__lucy_acid2',706,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['roster51__mantis_tts',712,['oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','oc-retro-archive','zombie-archive']],
+    ['archive__chico_pw',718,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['pass19__dwarf_gekko_humanoid_mgr',724,['oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','oc-retro-archive','zombie-archive']],
+    ['archive__eli',730,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__owl',736,['cyborg','dite-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive'],['cyborg']],
+    ['oc__parallaxe',742,['cyborg','survive','furry','metalgear','tuxedo','zombie'],['cyborg','survive','furry','metalgear','tuxedo','zombie']],
+    ['npc53__paz_gz',748,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['npc53__paz_phantom_tpp',754,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['roster51__galvez_pw',760,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['core__skull_armor',766,['cyborg','survive','furry','metalgear','tuxedo','zombie'],['cyborg','survive','furry','metalgear','tuxedo','zombie']],
+    ['roster50__sunny_mgr',772,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['archive__tretij',778,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['completion44__armored_wanderer_44',784,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__big_mouth_survive',789,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__crawler_survive',794,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__frostbite_survive',799,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__mortar_survive',804,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__tracker_survive',809,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['pass19__wanderer_survive',814,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['completion44__wanderer_bomber_44',819,['oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive']],
+    ['completion44__diamond_dogs_scout_44',824,['official--battle-dress','official--tactical-vest','official--tactical-vest-archives','oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','official--sneaking-suit','oc-tuxedo-archive','zombie-archive']],
+    ['core__ninja_mg2',834,['oc-cyborg-archive','official--marv-disguise','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__crying_wolf',841,['cyborg','survive','tuxedo','retro','furry','metalgear','zombie'],['cyborg','survive','tuxedo','retro','furry','metalgear','zombie']],
+    ['archive__elisa',848,['oc-cyborg-archive','official--elisa-playable-trousers','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['npc53__elsie_frances_acid',855,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__gustava_heffner',862,['oc-cyborg-archive','official--soldier-disguise','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['roster51__pliskin_mgs2',869,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__ishmael',876,['official--big-boss-leather-jacket','oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__laughing_beauty',883,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__laughing_octopus',890,['cyborg','survive','tuxedo','zombie','retro','furry','metalgear'],['cyborg','survive','tuxedo','zombie','retro','furry','metalgear']],
+    ['archive__man_on_fire',897,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-tuxedo-archive','zombie-archive','official--extinguished']],
+    ['roster50__otacon_mgs1',904,['oc-survive-collection','oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','zombie-archive']],
+    ['archive__raging_beauty',911,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['archive__screaming_beauty',918,['oc-cyborg-archive','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['npc53__tatyana_mgs3',925,['oc-cyborg-atelier','oc-survive-archive','oc-furry-archive','oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive','zombie-archive']],
+    ['core__raven',932,['cyborg','metalgear','survive','zombie','oc-survive-collection','retro','furry'],['cyborg','metalgear','survive','zombie','retro','furry']],
+    ['archive__captain',939,[
+      'official--boxman-diamond-dogs','oc-cyborg-archive','official--raiden-mgs4',
+      'official--crocodile-cap','official--cyborg-ninja-helmet','official--divine-equine',
+      'official--tgs2017-female','official--tgs2017-male','official--black-facepaint',
+      'official--oyama-facepaint','official--splitter-facepaint','official--woodland-facepaint',
+      'official--zombie-facepaint','official--green-facepaint','oc-furry-archive',
+      'oc-metalgear-archive','official--ocelot-unit-beret','official--ocelot-beret-balaclava',
+      'official--pilot-goggles','official--pyramid-head','official--ricky',
+      'official--ski-goggles','official--snorkel','official--stogie-bear',
+      'oc-tuxedo-archive','official--visitor','zombie-archive'
+    ]],
+  ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
     const frame=clip.frames[0];
@@ -788,6 +862,10 @@
     return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    // Captain braces to place the barricade and crouches for field care.
+    archive__captain:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['crouch','guard'],['walk','guard']],
+      ['walk','guard'],['attack','guard'],['crouch','attack'],['guard','walk'],['guard','crouch']),
     // Granin presents the model from a low stance. Doktor steps in to examine the chassis.
     roster50__granin_mgs3:fullBeats(
       [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']],
@@ -861,6 +939,159 @@
     archive__scott_dolph:fullBeats(
       [['guard','walk'],['walk','crouch'],['guard','walk'],['walk','guard'],['crouch','walk']],
       ['guard','walk'],['guard','walk'],['walk','guard'],['crouch','guard'],['crouch','guard']),
+    // Ames signals from cover. Johnson braces before calling his escort.
+    roster50__ames_mgs2:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']],
+      ['guard','walk'],['guard','walk'],['walk','guard'],['crouch','guard'],['crouch','guard']),
+    roster50__johnson_mgs2:fullBeats(
+      [['walk','guard'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['crouch','guard'],['crouch','walk'],['attack','crouch'],['crouch','guard'],['walk','guard']),
+    // Outer Heaven. Keep the two gunners' stocks distinct from the thermal charge and evasive jump.
+    core__shotmaker:fullBeats(
+      [['guard','walk'],['crouch','guard'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','guard'],['crouch','walk']),
+    core__machinegun_kid:fullBeats(
+      [['walk','guard'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['guard','walk'],['attack','walk'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
+    core__firetrooper:fullBeats(
+      [['guard','walk'],['walk','guard'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['crouch','guard'],['walk','guard'],['crouch','attack'],['walk','crouch'],['guard','crouch']),
+    core__dirtyduck:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['guard','crouch'],['attack','walk'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    // Vigie. Separate the sprint and parry, each card turn and Mantis’s deflection.
+    core__snake_mg1:fullBeats(
+      [['guard','walk'],['walk','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','guard'],['crouch','walk']),
+    core__runner_mg2:fullBeats(
+      [['crouch','walk'],['walk','guard'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['crouch','guard'],['attack','walk'],['guard','walk'],['crouch','walk'],['crouch','guard']),
+    core__redblaster_mg2:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['crouch','guard'],['walk','guard'],['guard','walk'],['crouch','guard'],['guard','crouch']),
+    core__jungle_evil:fullBeats(
+      [['crouch','guard'],['walk','crouch'],['walk','attack'],['guard','walk'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['walk','guard'],['guard','walk'],['crouch','walk']),
+    archive__snake_acid_mobile:fullBeats(
+      [['guard','crouch'],['crouch','guard'],['walk','guard'],['walk','crouch'],['walk','crouch']],
+      ['guard','walk'],['attack','walk'],['attack','walk'],['crouch','guard'],['walk','guard']),
+    core__clown:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['walk','guard'],['attack','crouch']],
+      ['crouch','guard'],['walk','guard'],['crouch','walk'],['walk','crouch'],['guard','crouch']),
+    archive__lucy_acid2:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['attack','walk']],
+      ['walk','guard'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    roster51__mantis_tts:fullBeats(
+      [['crouch','guard'],['guard','crouch'],['walk','attack'],['guard','walk'],['walk','crouch']],
+      ['walk','guard'],['attack','crouch'],['guard','crouch'],['crouch','walk'],['crouch','walk']),
+    // Phare. The two Paz appearances use different rhythms for cover and memory.
+    archive__chico_pw:fullBeats(
+      [['crouch','walk'],['walk','crouch'],['guard','walk'],['walk','guard'],['walk','crouch']],
+      ['guard','crouch'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    pass19__dwarf_gekko_humanoid_mgr:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['crouch','walk']],
+      ['guard','walk'],['attack','walk'],['crouch','guard'],['guard','crouch'],['walk','crouch']),
+    archive__eli:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['walk','attack'],['walk','guard'],['crouch','walk']],
+      ['crouch','guard'],['guard','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']),
+    core__owl:fullBeats(
+      [['walk','crouch'],['crouch','guard'],['guard','walk'],['guard','walk'],['guard','attack']],
+      ['attack','guard'],['walk','guard'],['walk','guard'],['crouch','guard'],['guard','crouch']),
+    oc__parallaxe:fullBeats(
+      [['crouch','guard'],['walk','crouch'],['guard','attack'],['walk','guard'],['attack','walk']],
+      ['attack','walk'],['walk','guard'],['guard','walk'],['guard','crouch'],['crouch','walk']),
+    npc53__paz_gz:fullBeats(
+      [['crouch','guard'],['guard','crouch'],['walk','attack'],['walk','guard'],['attack','crouch']],
+      ['walk','crouch'],['guard','walk'],['guard','crouch'],['crouch','guard'],['crouch','walk']),
+    npc53__paz_phantom_tpp:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['crouch','walk']],
+      ['walk','guard'],['guard','walk'],['crouch','guard'],['walk','crouch'],['crouch','guard']),
+    roster51__galvez_pw:fullBeats(
+      [['walk','guard'],['guard','crouch'],['guard','walk'],['crouch','walk'],['walk','guard']],
+      ['crouch','guard'],['attack','walk'],['walk','crouch'],['guard','crouch'],['guard','walk']),
+    core__skull_armor:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','attack'],['crouch','guard'],['guard','walk']],
+      ['guard','walk'],['crouch','walk'],['walk','crouch'],['guard','crouch'],['crouch','walk']),
+    roster50__sunny_mgr:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','attack'],['crouch','guard'],['attack','walk']],
+      ['crouch','walk'],['guard','walk'],['guard','crouch'],['crouch','guard'],['walk','crouch']),
+    archive__tretij:fullBeats(
+      [['crouch','walk'],['walk','guard'],['walk','guard'],['walk','crouch'],['attack','walk']],
+      ['guard','crouch'],['guard','walk'],['crouch','guard'],['crouch','walk'],['crouch','guard']),
+    // Essor. The creatures brace and recover differently from the scout.
+    completion44__armored_wanderer_44:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard'],['attack','walk']],
+      ['guard','crouch'],['crouch','walk'],['walk','crouch'],['guard','walk'],['crouch','walk']),
+    pass19__big_mouth_survive:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['walk','crouch']],
+      ['walk','crouch'],['attack','guard'],['guard','walk'],['guard','crouch'],['crouch','guard']),
+    pass19__crawler_survive:fullBeats(
+      [['crouch','walk'],['guard','crouch'],['attack','walk'],['walk','guard'],['guard','attack']],
+      ['crouch','guard'],['walk','guard'],['walk','crouch'],['guard','crouch'],['guard','walk']),
+    pass19__frostbite_survive:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','attack'],['crouch','guard'],['attack','guard']],
+      ['crouch','walk'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','crouch']),
+    pass19__mortar_survive:fullBeats(
+      [['walk','guard'],['crouch','walk'],['attack','guard'],['walk','crouch'],['walk','guard']],
+      ['guard','walk'],['guard','walk'],['crouch','guard'],['crouch','guard'],['guard','crouch']),
+    pass19__tracker_survive:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['walk','guard']],
+      ['crouch','walk'],['attack','walk'],['walk','guard'],['guard','crouch'],['guard','crouch']),
+    pass19__wanderer_survive:fullBeats(
+      [['guard','walk'],['walk','crouch'],['guard','attack'],['crouch','guard'],['attack','crouch']],
+      ['walk','guard'],['walk','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch']),
+    completion44__wanderer_bomber_44:fullBeats(
+      [['walk','crouch'],['guard','walk'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['crouch','walk'],['guard','attack'],['walk','guard'],['guard','walk'],['crouch','guard']),
+    completion44__diamond_dogs_scout_44:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','walk'],['attack','guard']],
+      ['guard','walk'],['crouch','guard'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
+    // Envol. Keep each preparation and recovery distinct from the active pose.
+    core__ninja_mg2:fullBeats(
+      [['walk','crouch'],['crouch','guard'],['attack','walk'],['guard','walk'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['crouch','attack'],['guard','crouch'],['crouch','walk']),
+    core__crying_wolf:fullBeats(
+      [['crouch','walk'],['walk','guard'],['guard','walk'],['walk','crouch'],['guard','attack']],
+      ['guard','crouch'],['crouch','guard'],['walk','crouch'],['crouch','guard'],['guard','walk']),
+    archive__elisa:fullBeats(
+      [['guard','crouch'],['crouch','guard'],['attack','guard'],['walk','crouch'],['walk','attack']],
+      ['crouch','walk'],['walk','guard'],['attack','crouch'],['crouch','walk'],['guard','walk']),
+    npc53__elsie_frances_acid:fullBeats(
+      [['walk','guard'],['guard','walk'],['walk','guard'],['guard','crouch'],['attack','walk']],
+      ['walk','crouch'],['crouch','attack'],['attack','guard'],['guard','crouch'],['crouch','guard']),
+    archive__gustava_heffner:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['crouch','guard'],['attack','crouch']],
+      ['walk','guard'],['walk','guard'],['crouch','walk'],['guard','crouch'],['guard','crouch']),
+    roster51__pliskin_mgs2:fullBeats(
+      [['guard','walk'],['walk','crouch'],['walk','guard'],['crouch','guard'],['guard','attack']],
+      ['guard','crouch'],['attack','walk'],['walk','guard'],['crouch','guard'],['crouch','walk']),
+    archive__ishmael:fullBeats(
+      [['crouch','guard'],['walk','crouch'],['attack','walk'],['guard','walk'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['crouch','walk'],['guard','walk'],['walk','guard']),
+    archive__laughing_beauty:fullBeats(
+      [['guard','walk'],['walk','guard'],['attack','guard'],['walk','crouch'],['attack','crouch']],
+      ['crouch','guard'],['walk','guard'],['attack','crouch'],['guard','crouch'],['crouch','walk']),
+    core__laughing_octopus:fullBeats(
+      [['crouch','walk'],['guard','crouch'],['guard','attack'],['walk','guard'],['attack','crouch']],
+      ['guard','walk'],['attack','guard'],['walk','guard'],['crouch','walk'],['walk','crouch']),
+    archive__man_on_fire:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['crouch','attack']],
+      ['guard','walk'],['attack','guard'],['walk','crouch'],['walk','crouch'],['crouch','guard']),
+    roster50__otacon_mgs1:fullBeats(
+      [['crouch','guard'],['guard','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['guard','crouch'],['attack','walk'],['crouch','attack'],['crouch','guard'],['walk','guard']),
+    archive__raging_beauty:fullBeats(
+      [['crouch','walk'],['walk','crouch'],['attack','guard'],['walk','guard'],['walk','crouch']],
+      ['guard','walk'],['guard','attack'],['attack','guard'],['crouch','guard'],['guard','crouch']),
+    archive__screaming_beauty:fullBeats(
+      [['guard','crouch'],['crouch','guard'],['walk','attack'],['guard','walk'],['walk','guard']],
+      ['walk','crouch'],['attack','guard'],['crouch','attack'],['guard','crouch'],['walk','guard']),
+    npc53__tatyana_mgs3:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['guard','crouch'],['walk','crouch']],
+      ['walk','crouch'],['attack','guard'],['crouch','guard'],['guard','crouch'],['walk','guard']),
+    core__raven:fullBeats(
+      [['walk','guard'],['guard','crouch'],['attack','guard'],['crouch','walk'],['attack','walk']],
+      ['guard','walk'],['crouch','guard'],['walk','guard'],['crouch','walk'],['walk','crouch']),
     // Brad braces before contact. His low stomp ends in a planted stance.
     core__bloody_brad:beats(['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['crouch','walk']),
     // The rolling chassis coils first on approach, then brakes low in reverse.
@@ -980,9 +1211,13 @@
     sprite.review.limits.push('Six gestes de duel supplémentaires, réfléchis à gauche.');
   }
   function supplement(entry,id) {
-    if (!entry || entry.facing!==1) return entry;
+    if (!entry) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
     const outfit=outfits.get(entry.uid+':'+id);
+    // Both TGS sheets follow the archived pose to the left. Reflect the
+    // whole sequence for player one, keeping the native rest and its pivot.
+    const leftNative=outfit?.index===945 || outfit?.index===946;
+    if (entry.facing!==(leftNative ? -1 : 1)) return entry;
     const target=outfit || additions.get(entry.uid);
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
       outfit.index<44 ? root.CQC_CIMES_ACTIONS :
@@ -997,7 +1232,14 @@
       outfit.index<376 ? root.CQC_DELTA_ACTIONS :
       outfit.index<482 ? root.CQC_ONDE_ACTIONS :
       outfit.index<502 ? root.CQC_FLUX_ACTIONS :
-      outfit.index<622 ? root.CQC_PRISME_ACTIONS : root.CQC_SILLAGE_ACTIONS;
+      outfit.index<622 ? root.CQC_PRISME_ACTIONS :
+      outfit.index<634 ? root.CQC_SILLAGE_ACTIONS :
+      outfit.index<646 ? root.CQC_RESSAC_ACTIONS :
+      outfit.index<670 ? root.CQC_BALISE_ACTIONS :
+      outfit.index<718 ? root.CQC_VIGIE_ACTIONS :
+      outfit.index<784 ? root.CQC_PHARE_ACTIONS :
+      outfit.index<834 ? root.CQC_ESSOR_ACTIONS :
+      outfit.index<939 ? root.CQC_ENVOL_ACTIONS : root.CQC_BASTION_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1006,7 +1248,7 @@
     if (rows.length!==1) return entry;
     const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet,oppositeSheet}=rows[0];
     const paired=outfit ? outfit.paired : target.index<=27;
-    if (sheet?.file!==file ||
+    if ((rows[0].sourceFacing ?? 1)!==entry.facing || sheet?.file!==file ||
         sheet.width!==1536 || sheet.height!==1024 ||
         !idleMatches(entry.actions?.idle,source,sourceSHA256,sourceRect,outfit) ||
         (paired ? entry.mirror===true ||
@@ -1055,6 +1297,47 @@
       completion44__xof_trooper_44:{specialForward:'attack'},
       completion44__navy_seal_44:{specialDown:'guard'},
       archive__scott_dolph:{specialForward:'attack'},
+      roster50__ames_mgs2:{specialForward:'attack'},
+      core__shotmaker:{specialForward:'attack'},
+      core__machinegun_kid:{specialForward:'attack'},
+      core__firetrooper:{specialBack:'guard'},
+      core__snake_mg1:{specialForward:'attack'},
+      core__runner_mg2:{special:'walk',specialForward:'attack',specialBack:'guard'},
+      core__redblaster_mg2:{specialForward:'attack'},
+      core__jungle_evil:{specialForward:'attack',specialBack:'crouch'},
+      archive__snake_acid_mobile:{specialForward:'guard'},
+      core__clown:{specialForward:'guard',specialBack:'guard'},
+      archive__lucy_acid2:{specialDown:'guard'},
+      roster51__mantis_tts:{specialDown:'guard',specialBack:'guard'},
+      archive__chico_pw:{specialDown:'guard'},
+      pass19__dwarf_gekko_humanoid_mgr:{specialForward:'attack'},
+      archive__eli:{specialForward:'attack',specialBack:'guard'},
+      core__owl:{special:'crouch',specialDown:'attack',specialForward:'crouch',utility:'crouch'},
+      npc53__paz_gz:{special:'guard',super:'guard'},
+      npc53__paz_phantom_tpp:{specialBack:'guard'},
+      roster51__galvez_pw:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
+      core__skull_armor:{specialDown:'guard',specialForward:'attack',utility:'crouch'},
+      roster50__sunny_mgr:{special:'guard',super:'guard',utility:'crouch'},
+      archive__tretij:{specialBack:'guard',utility:'crouch'},
+      completion44__armored_wanderer_44:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
+      pass19__big_mouth_survive:{specialForward:'attack'},
+      pass19__crawler_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__frostbite_survive:{special:'guard',specialForward:'attack',utility:'crouch'},
+      pass19__mortar_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__tracker_survive:{specialForward:'attack',utility:'crouch'},
+      pass19__wanderer_survive:{specialForward:'attack'},
+      completion44__wanderer_bomber_44:{specialForward:'attack',specialBack:'crouch'},
+      core__ninja_mg2:{specialDown:'attack'},
+      archive__elisa:{specialBack:'guard'},
+      npc53__elsie_frances_acid:{specialDown:'guard',utility:'crouch'},
+      archive__gustava_heffner:{specialForward:'attack'},
+      roster51__pliskin_mgs2:{specialForward:'attack',utility:'crouch'},
+      archive__ishmael:{specialForward:'attack',specialBack:'crouch'},
+      archive__man_on_fire:{specialForward:'attack',specialBack:'guard'},
+      roster50__otacon_mgs1:{specialDown:'guard'},
+      npc53__tatyana_mgs3:{specialForward:'attack'},
+      core__raven:{specialDown:'attack',specialForward:'crouch',specialBack:'guard'},
+      roster50__johnson_mgs2:{specialDown:'guard'},
       core__bloody_brad:{specialDown:'guard',specialForward:'attack',specialBack:'crouch'},
       completion__dwarf_gekko_mgs4:{specialDown:'guard'},
       completion__mk2_mgs4:{specialDown:'guard',specialForward:'crouch'},
@@ -1153,6 +1436,14 @@
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
     Object.assign(copy.actionMap,special[entry.uid]);
+    // Only the seven Envol outfits use a low utility pose. The earlier
+    // MGS4 next-gen drawing holds its guard through the same cue.
+    if(entry.uid==='archive__screaming_beauty' && outfit?.index>=918 && outfit.index<=924)
+      copy.actionMap.utility='crouch';
+    if (entry.uid==='archive__captain' && outfit?.index>=939 && outfit.index<=965) {
+      copy.actionMap.specialBack='crouch';
+      copy.actionMap.utility='crouch';
+    }
     // Null braces low after guarding. His selection score combines G and u.
     if(entry.uid==='core__null_mpo' && outfit?.index>=306 && outfit.index<=310)
       copy.actionMap.utility='crouch';
@@ -1164,7 +1455,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=633) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=965) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.
@@ -1189,6 +1480,7 @@
       'Repos historique et son reflet conservés. Six poses distinctes par direction, sans reflet des actions.',
       'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
       [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
+        leftNative?'Un repos et six poses à gauche avec reflet à droite.':
         'Un repos et six poses à droite avec reflet à gauche.'];
     attachTechniques(copy,id,outfit?.index,sheet.sha256);
     extras.set(entry,copy);
@@ -1260,7 +1552,9 @@
     if (row.family === 'metalgear') sprite.costumeConcept = {family: row.family};
     if (row.scale) sprite.archivePosture = row.scale;
     const survival = choice === 'dite-archive';
-    return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label:row.label || (survival?'Dité':'Zombie'), sprite,
+    const label=uid==='archive__man_on_fire' && choice==='official--extinguished'
+      ? 'État non enflammé' : row.label || (survival?'Dité':'Zombie');
+    return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label, sprite,
       provenance: {kind: sprite.archiveActionFrame ? 'archived-action-costume' : 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
         originalDesign: row.origin !== 'official', canonicalAppearanceAttested: false, mirrored: !left}});
   }
