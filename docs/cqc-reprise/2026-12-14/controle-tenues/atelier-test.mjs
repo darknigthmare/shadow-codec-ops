@@ -55,7 +55,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,famil
       if(cache.size<outfits*7+leftViews)throw Error('incomplete');
     },{actors,outfits,leftViews,expanded,complete});
     for(const [index,[uid,caption]] of variants.entries()){
-      const id='#p'+(index+1);
+      const id='#p'+(index%2+1);
       if(actors===1){
         assert.ok(await page.locator(id).isHidden());
         assert.equal(await page.inputValue(id),uid);
@@ -85,7 +85,7 @@ export async function testWorkshop({actors,outfits,leftViews,variants,duel,famil
       }
     }
     for(const [index,uid] of duel.entries()){
-      const id='#p'+(index+1);
+      const id='#p'+(index%2+1);
       if(actors===1)assert.equal(await page.inputValue(id),uid);
       else await page.selectOption(id,uid);
     }

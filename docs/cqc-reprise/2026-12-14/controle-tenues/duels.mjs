@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirror=false,leftFacing=[]}){
+export async function auditDuels({catalog,rhythm,timings,expected,circuit,columns=6,mirror=false,leftFacing=[],originalRigs={},range}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -18,7 +18,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
     await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const rooms=circuit?await circuit(page,base):null;
-    const report=await page.evaluate(async({catalog,rhythm,rooms,columns,mirror,leftFacing})=>{
+    const report=await page.evaluate(async({catalog,rhythm,timings,rooms,columns,mirror,leftFacing,originalRigs,range})=>{
       const game=window.__CQC055Versus,engine=game.engine,rows=window[catalog];
       const actions={a:'attack',g:'guard',c:'crouch',w:'walk'};
       const screen=document.getElementById('game').getContext('2d'),draw=screen.drawImage.bind(screen);
@@ -32,7 +32,9 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
       // Pair the same column across rows, including sets with an odd row count.
       if(rows.length%columns)throw Error('Ligne incomplète');
       const offset=columns*Math.floor(rows.length/(2*columns));
-      for(let i=0;i<rows.length;i++){
+      const [start,stop]=range??[0,rows.length];
+      if(start<0||stop>rows.length||start>=stop)throw Error('Plage de duels');
+      for(let i=start;i<stop;i++){
         const pair=[rows[i],rows[(i+offset)%rows.length]];
         if(mirror){
           if(pair[0].uid!==pair[1].uid||pair[0].id===pair[1].id||pair[0].sheet.file===pair[1].sheet.file)
@@ -60,6 +62,8 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
           if(!engine.start(state,p,slot))throw Error(key+' '+p.feedback);
           stats.commands++;
           const {startup,active,recovery}=p.attack.def,end=startup+active,done=end+recovery;
+          if(timings&&timings[uid]?.[slot]?.join()!==[startup,active,recovery].join())
+            throw Error(key+' durée '+[startup,active,recovery].join('/'));
           const times=new Set([1,startup-1,startup,end-1,end,done-1,done]);
           for(let t=1;t<=done;t++){
             engine.step(state);
@@ -87,6 +91,30 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
+          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS','CQC_SOIREE_ACTIONS','CQC_FURRY_ACTIONS','CQC_RETRO_ACTIONS'].includes(catalog)){
+            // Restore the original and switch back to the same equipped look
+            // via the menu so stale sheets cannot leak between the two costumes.
+            const look=rows.find(row=>row.uid===uid&&row.id===fighter.costume);
+            // Virgil, Kaz and Reeve each have two evening variants. Go
+            // directly from one to the other, then back, on both slots.
+            const other=catalog==='CQC_SOIREE_ACTIONS'&&rows.find(row=>row.uid===uid&&row.id!==look.id);
+            for(const choice of other?[null,other,look]:[null,look]){
+              const id=choice?.id||'original';
+              const pick=id==='original'?{committed:CQC_COSTUMES_PASS17.select(side,uid,id)}:
+                await wardrobe.select(side,uid,id,{getFighter:()=>fighter});
+              if(!pick.committed)throw Error(uid+' '+id+' '+pick.reason);
+              const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(fighter,side);
+              if((actor.costume||'original')!==id)throw Error('Retour '+uid+' '+id);
+              if(id==='original'&&CQC_PASS18_MACHINES.hasComposite(actor))continue;
+              if(!await sprites.whenReady(uid,actor))throw Error('Chargement '+uid+' '+id);
+              const entry=sprites.getPlayableEntry(uid,actor);
+              // The hospital soldier already has a separate original sheet in Sommet.
+              const original=uid==='archive__xof_hospital_1984'?'assets/wardrobe-archive/releve-actions-030.png':undefined;
+              if(!entry||entry.uid!==uid||entry.archiveActionFrame?.file!==(choice?.sheet.file??original))
+                throw Error('Planche '+uid+' '+id);
+            }
+            continue;
+          }
           const tripod=uid==='pass19__dwarf_gekko_humanoid_mgr';
           const looks=rows.filter(row=>row.uid===uid);
           const look=looks.find(r=>['oc-tuxedo-archive','tuxedo'].includes(r.id))||
@@ -94,6 +122,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
           const {id}=look;
           const armor=looks.find(r=>['oc-metalgear-archive','metalgear'].includes(r.id));
           const metalLabel={
+            pass40__raiden_r00:'Sentinelle du corps standard',
             oc__parallaxe:'Châssis blindé',core__skull_armor:'Unité blindée — Skulls Armure',
             core__crying_wolf:'Unité blindée Wolf',core__laughing_octopus:'Unité blindée Octopus',
             core__raven:'Châssis d’artillerie — Corbeau'
@@ -119,10 +148,11 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
             if(mirror&&opposite()!==retained)throw Error('Tenue adverse modifiée '+side+' '+costume);
             if((actor.costume||'original')!==costume)throw Error('Retour '+uid+' '+costume);
             const machines=CQC_PASS18_MACHINES;
-            if(tripod&&costume==='original'){
+            const rig=tripod?[uid+'_right',uid]:originalRigs[uid];
+            if(rig&&costume==='original'){
               const face=side?-1:1,ctx=document.createElement('canvas').getContext('2d');
               if(!machines.hasComposite(actor)||!await machines.whenReadyComposite(actor,{face})||
-                  machines.physical(actor,face)!==uid+(side?'':'_right')||
+                  machines.physical(actor,face)!==rig[side]||
                   !machines.drawPlayable(ctx,actor,150,145,face,.6,{action:'idle'}))
                 throw Error('Modèle articulé '+uid+' '+side);
               continue;
@@ -139,7 +169,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
         }
       }
       return stats;
-    },{catalog,rhythm,rooms,columns,mirror,leftFacing});
+    },{catalog,rhythm,timings,rooms,columns,mirror,leftFacing,originalRigs,range});
     assert.deepEqual(errors,[]);
     assert.deepEqual(report,expected);
     console.log({browser:browser.version(),...report});

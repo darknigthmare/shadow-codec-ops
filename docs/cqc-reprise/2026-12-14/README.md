@@ -1,5 +1,43 @@
 # CQC • Du choix du combattant au résultat
 
+[Rétro · 373 tenues animées](retro/README.md) · [Collection Excel et liste des 23 variantes Nouvelle génération](retro/Retro.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **187 dernières tenues Rétro** gagnent six poses chacune. VIRGIL AT-9 dispose désormais de gestes pour ses neuf apparences. Le vestiaire atteint **3 070 apparences animées sur 3 440**, soit 89,24 %. Les 370 tenues qui restent au repos se répartissent entre Dité (188) et Châssis cybernétique (182).
+
+## Historique des lots
+
+[Furry · 382 tenues animées](furry/README.md) · [Collection Excel](furry/Furry.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **189 tenues Furry** qui n’avaient qu’une vue de repos ou deux gagnent six poses d’action. Chaque incarnation dispose maintenant d’une tenue animée de cette famille.
+
+[Soirée · 387 tenues animées](soiree/README.md) · [Collection Excel](soiree/Soiree.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **191 tenues de soirée** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Les 382 profils ont au moins une tenue de cette famille. Le vestiaire comptait alors 2 694 apparences animées.
+
+[Armature · 385 tenues Metal Gear animées](armature/README.md) · [Collection Excel](armature/Armature.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **190 variantes Metal Gear** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Old Snake a désormais des gestes pour ses 49 tenues.
+
+[Insigne · 415 tenues officielles ou adaptées animées](insigne/README.md) · [Collection Excel](insigne/Insigne.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **202 tenues** qui restaient à animer dans cette famille disposent de six poses chacune.
+
+[Horde · 374 tenues Zombie animées](horde/README.md) · [Collection Zombie](horde/Zombie.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **190** tenues Zombie qui n’avaient qu’une pose de repos disposent maintenant de six gestes. Le maquillage de Captain et les huit créatures déjà infectées de *Survive* sont indiqués séparément.
+
+[Essaim · 21 profils et 126 tenues](essaim/README.md) · [Bilan des animations](essaim/Progression.html) · [Vidéo de sélection](essaim/selection.mp4)
+
+Les trois Gekko, les modules d’IA de *Peace Walker* et Raiden R-00 font partie des **21 profils** qui passent de 1 à 7 apparences animées sur 7. Le [registre](registre/README.md) présente les 126 planches d’Essaim et détaille les phases des commandes. Chaque tenue ajoute six poses que les techniques peuvent partager.
+
+À la clôture d’Essaim, le [classeur Suite](essaim/Suite.xlsx) recensait **1 141 variantes à animer pour 163 profils**, à raison de sept par profil. Son quatrième onglet est consacré à **Big Boss** dans *Peace Walker*. Six de ses 43 tenues ont des gestes. Il en reste 37 à animer. Le dernier onglet recense les 341 autres tenues de 26 profils. Le classeur couvre ainsi les 1 519 apparences qui n’ont qu’une pose de repos.
+
+[Escale · Huit membres du camp de Dité et 48 tenues](escale/README.md) · [Bilan des animations](escale/Progression.html)
+
+[Binôme · D-Dog et Solid Snake](binome/README.md) · [Bilan des animations](binome/Progression.html)
+
+[Relais · Quatre profils et 32 tenues](relais/README.md) · [Bilan des animations](relais/Progression.html)
+
 [Bastion · Les 27 dernières tenues de Captain](bastion/README.md) · [Bilan des animations](bastion/Progression.html)
 
 [Envol · Quinze profils et 105 tenues](envol/README.md) · [Bilan des animations](envol/Progression.html)
@@ -56,30 +94,30 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **830 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation. La feuille **Avancement** compare ces chiffres à la révision 738f070a. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **2 503 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation, soit **72,76 %**. Les 193 profils entièrement couverts comptent 1 769 apparences. La feuille **Avancement** compare ces chiffres à la révision 3a2e1aca. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
-| Poses du corps, Cunningham inclus | 358 | 446 | 804 |
+| Poses du corps, Cunningham inclus | 358 | 2 119 | 2 477 |
 | Pièces articulées seules | 24 | 2 | 26 |
-| Repos seul | 0 | 2 610 | 2 610 |
+| Repos seul | 0 | 937 | 937 |
 | Dessins ou pièces sans séquence raccordée | 0 | 0 | 0 |
 
-Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot précédent](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
+Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot Sommet](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.
 
 ## Les poses de repos
 
-Chaque choix du Versus dispose d’une apparence au repos. Les 3 414 choix avec corps utilisent un dessin. Les 26 autres reposent entièrement sur leurs pièces articulées. Le [relevé des poses](poses/README.md) distingue les dessins partagés entre plusieurs personnages des apparences qui manquaient dans le catalogue. Le vestiaire propose désormais trois adaptations supplémentaires pour Paz et Raiden VR. Leurs poses sont fixes.
+Chaque choix du Versus dispose d’une apparence au repos. Les 3 414 choix avec corps utilisent un dessin. Les 26 autres reposent entièrement sur leurs pièces articulées. Le [relevé des poses](poses/README.md) distingue les dessins partagés entre plusieurs personnages des apparences qui manquaient dans le catalogue. Les trois adaptations de Paz et de Raiden VR ont reçu six poses d’action chacune dans les lots Élan et Relais.
 
 ## Tenues et appuis
 
-Les 65 tenues supplémentaires chargées à la demande reprennent la séquence de leur propre incarnation. Le vestiaire vérifie les ressources de la tenue choisie. Sur les six tenues Next Gen de la série P17, le moteur lit désormais directement l’impact et la chute dans la quatrième rangée de chaque planche. D-Dog lève la patte en garde dans les deux orientations.
+Les 322 apparences chargées à la demande reprennent les gestes de leur incarnation. Parmi elles, 320 utilisent les poses du corps et deux font bouger leurs pièces articulées. Le vestiaire vérifie les ressources de la tenue choisie. Sur les six tenues Next Gen de la série P17, le moteur lit désormais directement l’impact et la chute dans la quatrième rangée de chaque planche. D-Dog lève la patte en garde dans les deux orientations.
 
 Le moteur conserve le portrait au repos pendant le décodage de la feuille d’action. Un redimensionnement retire la couche devenue trop petite sans annuler l’entrée suivante. En combat, les machines interprètent les mêmes dix événements dans leur propre système de pièces. Les pas sur place conservent leurs points d’appui horizontaux. Les modules de Peace Walker font varier la hauteur de leur capot. Les projections des Patriots et l’optique de Virgil modulent leur intensité. Ces commandes peuvent tenir une position pendant plusieurs images.
 
 Le marchepied de Cunningham accompagne le mouvement vertical du moteur. Le contrôle [des assemblages](rituels/assemblages.mjs) suit le contact du pilote sur les pixels affichés et vérifie les chevilles du Gekko de MGS4 tourné à droite. Les deux variantes rétro conservent leurs textures dédiées.
 
-## Cinquante-six tenues de terrain et de collection
+## Les premières tenues de terrain et de collection
 
 Les six premières tenues figurent ci-dessous. Les [six suivantes](signal/README.md) concernent The Boss, Naked Snake, Fortune, Vamp, Black Arts Viper et Solid Snake. Les [neuf planches du dojo](relief/README.md#neuf-tenues-en-mouvement) portent ce nombre à vingt et un. [Venus et le Scout Diamond Dogs](sommet/README.md) portent le total à vingt-trois. [Dix tenues des archives et trois tenues locales](cimes/README.md) ont ensuite reçu des planches pour les quatre premières incarnations dont toutes les tenues ont des séquences. [Neuf tenues des archives et vingt et une tenues locales](ascension/README.md) complètent celles de Naked Snake, Ocelot MGS2, Armstrong et Vamp. [Quatorze tenues des archives et onze tenues locales](crete/README.md) complètent les profils de Raiden MGS2, Olga du Tanker, Psycho Mantis, Revolver Ocelot MGS1, Sniper Wolf et The Pain.
 

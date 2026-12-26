@@ -38,7 +38,7 @@ def attach(options,families,before):
         typ={'original':'Origine','canonical':'OF'}.get(family,'OC')
         if oc is not None:
             assert (typ=='OC')==oc,o['key']
-        # All 26 pure assemblies receive movement signals at 0493bc77.
+        # All 26 pure assemblies receive movement signals at d51b1202.
         old=before[o['key']]
         was=old[4]=='Oui' or old[0]=='Pièces'
         body=o['eligible'] and all(v and min(v)>=2 for v in o['counts'].values())
@@ -47,7 +47,7 @@ def attach(options,families,before):
         assert not was or moving,o['key']
         o.update(family=FAMILIES[family],typ=typ,menu=CONTROLS[menu,dialog],access=ACCESS[o['kind']],
                  was=was,moving=moving,body=body)
-    assert sum(o['was'] for o in options)==1670
+    assert sum(o['was'] for o in options)==2883
 
 
 def summarize(items):
@@ -82,7 +82,7 @@ def add(table,options,families,before):
                      ('Direction','directions'),('Support','medium'),('Épisode','ep')]:
         for label,items in sorted(split(options,key).items()):
             rows.append([axis,label]+summarize(items))
-    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 0493bc77. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
+    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis d51b1202. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
           PROGRESS,[19,44,14,13,14,14,15,14,16,16,15,15,17,23,17,14,14,16],rows)
     profiles=[]
     for uid,items in split(options,'uid').items():
@@ -175,7 +175,7 @@ def dossier_tables(table,options):
 def verify(tables,options_count):
     summary=tables['Avancement'][3]
     total=summary[0]
-    assert total[2]==1670 and total[5]==options_count
+    assert total[2]==2883 and total[5]==options_count
     for r in summary:
         assert r[2]+r[3]==r[4]==r[5]-r[7]==r[12]+r[13]
         assert sum(r[8:12])==r[5] and min(r[8:12])>=0
@@ -198,10 +198,10 @@ def verify(tables,options_count):
     assert len(requests)==len({tuple(r[9:11]) for r in requests})==len({tuple(r[-2:]) for r in requests})==2987
     assert {tuple(r[9:11]):r[-1] for r in requests if r[3]!=r[4]}==REPLIES
     assert {tuple(r[-2:]) for r in requests[:3]}==ADDITIONS
-    assert ADDITIONS & missing=={('archive__raiden_vr','official--x-raiden-vr-adaptation')}
+    assert ADDITIONS<=body and ADDITIONS.isdisjoint(missing)
     for r in requests[:3]:
         assert r[3:6]==['Non résolu','Adaptation','Versus']
-        assert r[7:9]==(['Poses multiples','Oui'] if r[-2]=='archive__paz' else ['Repos seul','Non'])
+        assert r[7:9]==['Poses multiples','Oui']
     assert tuple(requests[3][-2:])==ARSENAL and requests[3][5]=='Arsenal'
     totals=tables['Demandes P50'][3]
     for row in totals:

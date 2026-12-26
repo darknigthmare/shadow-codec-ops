@@ -205,7 +205,10 @@ try{
         prisme:globalThis.CQC_PRISME_ACTIONS,sillage:globalThis.CQC_SILLAGE_ACTIONS,ressac:globalThis.CQC_RESSAC_ACTIONS,
         balise:globalThis.CQC_BALISE_ACTIONS,vigie:globalThis.CQC_VIGIE_ACTIONS,
         phare:globalThis.CQC_PHARE_ACTIONS,essor:globalThis.CQC_ESSOR_ACTIONS,
-        envol:globalThis.CQC_ENVOL_ACTIONS,bastion:globalThis.CQC_BASTION_ACTIONS}:{};
+        envol:globalThis.CQC_ENVOL_ACTIONS,bastion:globalThis.CQC_BASTION_ACTIONS,relais:globalThis.CQC_RELAIS_ACTIONS,
+        binome:globalThis.CQC_BINOME_ACTIONS,
+        escale:globalThis.CQC_ESCALE_ACTIONS,
+        essaim:globalThis.CQC_ESSAIM_ACTIONS,horde:globalThis.CQC_HORDE_ACTIONS,insigne:globalThis.CQC_INSIGNE_ACTIONS,armature:globalThis.CQC_ARMATURE_ACTIONS,soiree:globalThis.CQC_SOIREE_ACTIONS,furry:globalThis.CQC_FURRY_ACTIONS,retro:globalThis.CQC_RETRO_ACTIONS}:{};
     for(const [name,entries] of Object.entries(sheets)){
       if(!Array.isArray(entries))throw Error('Catalogue absent du Versus '+name);
     }
@@ -256,7 +259,7 @@ try{
           }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
-          const trackPhases=[sheets.elan,sheets.cap,sheets.rive,sheets.arc,sheets.delta,sheets.onde,sheets.flux,sheets.prisme,sheets.sillage,sheets.ressac,sheets.balise,sheets.vigie,sheets.phare,sheets.essor,sheets.envol,sheets.bastion].some(list=>list?.some(row=>row.uid===uid&&row.id===id));
+          const trackPhases=[sheets.elan,sheets.cap,sheets.rive,sheets.arc,sheets.delta,sheets.onde,sheets.flux,sheets.prisme,sheets.sillage,sheets.ressac,sheets.balise,sheets.vigie,sheets.phare,sheets.essor,sheets.envol,sheets.bastion,sheets.relais,sheets.binome,sheets.escale,sheets.essaim,sheets.horde,sheets.insigne,sheets.armature,sheets.soiree,sheets.furry,sheets.retro].some(list=>list?.some(row=>row.uid===uid&&row.id===id));
           record.dirs=[1,-1].map(face=>sample(entry,f,face,trackPhases));
         }else if(record.composite){
           record.rig=await machine.whenReadyComposite(uid);
@@ -266,7 +269,11 @@ try{
       rows.push(record);
       if(mode==='differe'&&rows.length%20===0)console.log('audit '+(offset+rows.length)+'/'+pending.length+' erreurs '+errors.length);
     }
-    const extra=mode==='pieces'?{families}:sheets;
+    // Read the presentation after source-aware corrections have run.
+    // The historical queue alone predates the current wardrobe.
+    const extra=mode==='pieces'?{families,presentations:Object.fromEntries(
+      fighters.map(({uid})=>[uid,CQC_PASS19_COSTUME_REQUEST_DATA.entries[uid].basePresentation])
+    )}:sheets;
     return {all,rows,scores,durations,...extra,frames,errors};
   },{mode,composites,offset,limit});
   // A single transfer of all polygon points can exhaust the browser or the

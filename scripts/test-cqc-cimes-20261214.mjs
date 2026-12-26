@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE','ARMATURE','SOIREE','FURRY','RETRO'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree,furry,retro]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -30,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol and Bastion has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée, Furry and Rétro has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -39,6 +39,42 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(insigne.length,202);
+  assert.equal(new Set(insigne.map(r=>r.uid)).size,29);
+  assert.equal(hash(JSON.stringify(insigne.map(r=>[r.uid,r.id]))),'47b9887945067ba5c606d90c8cb1f52d41a561bea6a4cce6bfd2cc98c687338f');
+  assert.ok(insigne.every(r=>[1,-1].includes(r.sourceFacing)&&!r.oppositeSheet));
+  assert.deepEqual(insigne.flatMap((r,i)=>r.sourceFacing===-1?[i+1380]:[]),[1394,1403,1406]);
+  assert.deepEqual(insigne.flatMap((r,i)=>r.oppositeSource?[i+1380]:[]),
+    [1422,1423,1425,1426,1428,1429,1430,1432,1435,1442,1443,1444,1445,1447,1448,1449,1451,1454,1455,1472,1493]);
+  assert.equal(insigne.filter(r=>r.id.startsWith('official--')&&!r.oppositeSource).length,181);
+  assert.equal(insigne.filter(r=>r.uid==='core__snake_pw'&&r.id.startsWith('pw-')&&r.oppositeSource).length,17);
+  assert.equal(insigne.filter(r=>r.uid==='core__old_snake'&&r.id.startsWith('mgs4-')&&r.oppositeSource).length,4);
+  assert.equal(horde.length,190);
+  assert.equal(new Set(horde.map(r=>r.uid)).size,190);
+  assert.equal(hash(JSON.stringify(horde.map(r=>[r.uid,r.id]))),'2fa61cd51584fd2577207b2b65cc8b2d63fcb74a173aa2dfc7e20cf8b6203240');
+  assert.ok(horde.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(horde.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['core__snake_pw','core__skull_mist','core__skull_sniper','roster50__kaz_mgsv'].map(uid=>[uid,'zombie']));
+  assert.equal(horde.filter(r=>r.id==='zombie-archive').length,185);
+  assert.deepEqual(horde.filter(r=>r.id==='oc-zombie-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  // The two Ghost Babel records intentionally share a source cell only.
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>horde.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/zombie-archive/p18.png',[618,4,172,332]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  assert.equal(essaim.length,126);
+  assert.equal(new Set(essaim.map(r=>r.uid)).size,21);
+  assert.ok(essaim.every(r=>r.sourceFacing===1));
+  assert.deepEqual(essaim.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['zombie','survive','metalgear'].map(id=>['pass40__raiden_r00',id]));
+  assert.equal(escale.length,48);
+  assert.equal(new Set(escale.map(r=>r.uid)).size,8);
+  assert.ok(escale.every(r=>r.sourceFacing===1&&!r.oppositeSource));
+  assert.equal(binome.length,18);
+  assert.equal(binome.filter(r=>r.id.startsWith('official--')).length,6);
+  assert.ok(binome.every(r=>r.sourceFacing===1&&!r.oppositeSource));
+  assert.equal(relais.length,32);
+  assert.equal(relais.filter(r=>r.id.startsWith('official--')).length,7);
+  assert.ok(relais.every(r=>r.sourceFacing===1&&!r.oppositeSource));
   assert.equal(bastion.length,27);
   assert.equal(bastion.filter(r=>r.id.startsWith('official--')).length,22);
   assert.deepEqual(bastion.filter(r=>r.sourceFacing===-1).map(r=>r.id),
@@ -106,7 +142,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r)||bastion.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r)||armature.includes(r)||soiree.includes(r)||furry.includes(r)||retro.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -119,6 +155,196 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
     if(modern.has(r)){
       // Existing options for these incarnations stay on their own tracks.
       const expected={
+        core__snake_pw:'acagag',
+        npc53__adam_mgs3:'acawag',
+        npc53__adam_prototype_mgs4:'acawag',
+        roster51__granin_delta:'agwwag',
+        roster50__alice_acid:'agwgag',
+        archive__arcade_operator:'acawag',
+        pass19__assassin_box_pw:'acwcac',
+        completion__augustine_eguabon:'acagag',
+        npc53__bb_acid2:'aawgag',
+        core__bigboss_sr:'agacac',
+        core__snake_gz:'acacac',
+        core__bigboss_mg1:'acawag',
+        core__bigboss_mg2:'acawag',
+        completion__big_boss_epilogue:'acagag',
+        completion44__black_chamber_soldier_44:'acawag',
+        roster50__boris_mgr:'acawag',
+        pass19__bomb_box_pw:'ccwcac',
+        pass19__smoke_box_pw:'ccwcag',
+        pass19__stun_box_pw:'ccwcac',
+        pass19__box_tank_pw:'acwcag',
+        pass19__box_tank_smoke_pw:'acwcac',
+        pass19__box_tank_stun_pw:'acwcag',
+        roster50__mcbride_gb:'acawac',
+        npc53__carlos_esmeralda_mgs1:'agwwag',
+        archive__carter_survive:'agwwag',
+        archive__chaigidiel:'acawag',
+        npc53__schmeiser_acid:'agwwag',
+        npc53__chico_gz:'agcwac',
+        roster50__codetalker_mgsv:'acgwag',
+        roster50__colonel_ai_mgs2:'agwgac',
+        npc53__daniel_quinn_mgs2:'agwgag',
+        archive__skowronski_mpo:'acawag',
+        npc53__consuela_acid2:'acawag',
+        roster50__courtney_mgr:'agwwag',
+        completion__dalton_acid2:'acawag',
+        npc53__dave_copeland_acid2:'acawag',
+        npc53__dead_cell_mystic_mgs2:'agwgag',
+        archive__decoy:'acgcag',
+        roster51__decoy_tts:'acgcac',
+        npc53__delgado_acid2:'aawgac',
+        roster50__diane_mg1:'acawag',
+        roster51__dolzaev_mgr:'agagag',
+        roster50__anderson_mgs1:'acawag',
+        npc53__dr_clark_mgs1:'agwwag',
+        roster50__marv_mg2:'agwwag',
+        roster50__madnar_mg1:'agwwag',
+        roster50__ellen_mg1:'agwwag',
+        npc53__escobar_acid2:'acgwag',
+        completion__eva_mpo:'acawag',
+        core__fatman:'acgwac',
+        completion__flemming_acid:'agwwag',
+        roster50__four_horsemen_mg2:'acagag',
+        archive__fox_plus:'acawag',
+        completion44__fox_trooper_mpo_44:'acawag',
+        completion__gekko_mgs4:'acagac',
+        archive__genome_mgo1:'acawag',
+        roster50__kasler_mg2:'acawag',
+        npc53__glaz_gz:'acgwac',
+        archive__gray_fox_mg1:'acawag',
+        roster51__guy_savage_delta:'acwgag',
+        npc53__hans_davis_acid:'acawag',
+        archive__harab:'acawac',
+        roster50__huey_pw:'agwwac',
+        roster51__raikov_delta:'acawag',
+        roster50__harks_gb:'agwwag',
+        npc53__jeff_jones_acid:'acawag',
+        roster50__jennifer_mg1:'acawag',
+        archive__jennifer_sr:'agwwag',
+        roster50__houseman_mgs1:'acawag',
+        roster50__jacobsen_mg2:'agwwag',
+        core__john_sr:'acawag',
+        roster50__johnny_sr_mgs3:'acawag',
+        roster51__johnny_delta:'acawag',
+        roster51__johnny_tts:'acawag',
+        core__jonathan_mpo:'acawag',
+        core__jonathan_mgs4:'acawag',
+        npc53__kaz_gz:'acawac',
+        roster50__baker_mgs1:'acawag',
+        roster50__kevin_mgr:'acawag',
+        npc53__lena_arrow_acid:'acawag',
+        completion__little_gray_mgs4:'acwwag',
+        pass19__love_box_pw:'gcwcag',
+        npc53__lucinda_acid2:'agwwag',
+        npc53__zero_2014_mgs4:'acawag',
+        roster51__zero_delta:'acawag',
+        npc53__zero_mpo:'acawag',
+        roster51__miller_mgs1:'acagag',
+        npc53__max_wark_mgs2:'agwgag',
+        roster50__meiling_gb:'agwwag',
+        roster50__takiyama_acid2:'acgwag',
+        npc53__minette_acid:'agwwag',
+        npc53__morpho_gz:'acwgag',
+        npc53__msf_medic_gz:'agwwag',
+        core__nick_sr:'acgwag',
+        core__night_fright:'acacag',
+        roster51__sokolov_delta:'agwwag',
+        npc53__sokolov_mpo:'agwwag',
+        completion44__ocelot_unit_soldier_44:'acawag',
+        roster51__ocelot_delta:'acwgag',
+        npc53__old_boy_mgs2:'aawgag',
+        npc53__old_snake_mpo_plus:'acawag',
+        archive__old_snake_touch:'acgwag',
+        npc53__vr_otacon_mobile:'agwgag',
+        roster50__otacon_mobile:'agwwag',
+        roster51__otacon_tts:'agwwag',
+        npc53__palitz_gz:'acgwag',
+        roster51__paramedic_delta:'agwwag',
+        npc53__paramedic_mpo:'agwwag',
+        completion44__parasite_camo_44:'acwcac',
+        roster50__stillman_mgs2:'acgwag',
+        completion44__praying_mantis_pmc_44:'acawag',
+        roster50__nmani_mgr:'agwwag',
+        roster51__ghost_mpo:'agwwag',
+        npc53__raiden_mpo_plus:'acawag',
+        completion__raikov_mpo:'acawag',
+        completion44__raven_sword_pmc_44:'acgwac',
+        archive__reeve:'acacac',
+        pass19__rescue_box_pw:'gcwcac',
+        npc53__roddy_louiz_acid2:'acawag',
+        npc53__rodzinski_acid2:'acawac',
+        roster50__mccoy_acid:'acgwag',
+        completion__ronald_lensen:'acawag',
+        roster50__campbell_gb:'acawag',
+        roster50__schneider_mg1:'acawag',
+        archive__sergei_gurlukovich:'acawag',
+        npc53__shabani_tpp:'agwwag',
+        roster51__sigint_delta:'acawag',
+        npc53__sigint_mpo:'agwwag',
+        npc53__skull_face_gz:'acawag',
+        core__skull_mist:'acawag',
+        core__skull_sniper:'acawac',
+        roster51__wolf_tts:'awgwac',
+        archive__social_agent:'acgwag',
+        archive__snake_mobile:'acawag',
+        core__snake_sr:'acawag',
+        archive__snake_vr:'acawag',
+        completion__sophie_ndram:'acawag',
+        roster50__steve_mg1:'acawag',
+        npc53__teliko_mpo:'acawag',
+        completion44__tengu_soldier_44:'aaagag',
+        npc53__boss_horse_mgs3:'aawwag',
+        roster50__commander_mobile:'aaagag',
+        roster51__end_delta:'agccac',
+        npc53__end_parrot_mgs3:'aagwag',
+        roster51__fear_delta:'acwcag',
+        roster51__fury_delta:'acwgag',
+        roster51__general_gb:'acagac',
+        roster51__pain_delta:'agawac',
+        roster51__sorrow_mgs3:'agwgag',
+        roster51__sorrow_delta:'agwgag',
+        npc53__viscount_tpp:'agwwag',
+        archive__koppelthorn:'agwwag',
+        archive__venus_acid2_mobile:'acgwac',
+        npc53__venus_mpo:'acawag',
+        npc53__victoria_reed_mobile:'agwwag',
+        npc53__viggo_hach_acid:'acawag',
+        archive__vince:'acggag',
+        roster51__raven_tts:'aacgag',
+        archive__weasel_gb:'acawag',
+        completion44__werewolf_pmc_44:'acawag',
+        npc53__doc_wilson_mgs2:'agwgag',
+        archive__xof_hospital_1984:'acawac',
+        completion44__zanzibar_mercenary_44:'acawag',
+        npc53__zero_cipher_tpp:'acawag',
+        core__old_snake:'acacag',
+        core__blade_wolf:'aawgag',
+        archive__dwalker:'aaagag',
+        roster51__eva_delta:'acawag',
+        roster50__george_mgr:'agwwag',
+        roster51__grayfox_tts:'aacgag',
+        roster50__huey_mgsv:'agwwag',
+        roster51__liquid_tts:'acagag',
+        npc53__malak_tpp:'agwwag',
+        npc53__mosquito_tpp:'acawag',
+        completion__ocelot_mpo:'acwgag',
+        archive__pmc_mgo2:'acgwag',
+        roster51__ocelot_tts:'acwgac',
+        archive__snake_nes:'acawag',
+        roster51__boss_delta:'aaagag',
+        archive__virgil_at9:'agcwac',
+        archive__walker_gear:'aaagac',
+        archive__dd_mgo3:'acawag',
+        roster50__kaz_mgsv:'acawag',
+        completion44__genome_soldier_44:'acawag',
+        roster51__meryl_tts:'acawag',
+        roster51__volgin_delta:'agagac',
+        archive__dhorse:'aawwac',
+        core__snake_acid2:'acgwag',
+        completion44__msf_soldier_44:'acacag',
+        archive__naked_delta:'acacac',
         roster50__granin_mgs3:'agwwag',roster50__doktor_mgr:'agwwac',roster50__madnar_mg2:'agwwag',
         roster50__sokolov_mgs3:'agwwag',roster50__cecile_pw:'agwwag',archive__coldman:'agwwag',
         roster50__miller_mg2:'aaagag',roster50__strangelove_pw:'agwwag',archive__seth:'agacag',
@@ -145,6 +371,41 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         pass19__mortar_survive:'acawac',pass19__tracker_survive:'acawac',
         pass19__wanderer_survive:'acawag',completion44__wanderer_bomber_44:'acacag',
         completion44__diamond_dogs_scout_44:'awgwac',
+        completion44__gurlukovich_merc_44:'acawag',
+        archive__raiden_vr:'aaagac',
+        completion44__saintlogic_guard_44:'acgwag',
+        core__snake_mg2:'acawac',
+        archive__ddog:'aagwac',
+        archive__snake_tts:'aaacag',
+        pass19__gekko_mgr:'acawag',
+        pass19__gekko_missile_mgs4:'acwwac',
+        pass19__gekko_suicide_mgs4:'acwwag',
+        pass19__dwarf_gekko_trenchcoat_mgs4:'acwcag',
+        completion__mk3_mgs4:'agcwac',
+        pass19__mastiff_mgr:'acwwag',
+        pass19__raptor_mgr:'acwwag',
+        pass19__fenrir_mgr:'agwwac',
+        pass19__hammerhead_mgr:'aawwag',
+        pass19__slider_mgr:'acawag',
+        core__khamsin:'agwaac',
+        npc53__arthropod_pod_pw:'acwgac',
+        npc53__avian_pod_pw:'acwgag',
+        npc53__mammal_pod_pw:'acwgac',
+        npc53__reptile_pod_pw:'acwgag',
+        npc53__al_ai_mgs4:'acwgag',
+        npc53__gw_ai_mgs4:'acwgag',
+        npc53__jd_ai_mgs4:'agwgac',
+        npc53__tj_ai_mgs4:'acwgac',
+        npc53__tr_ai_mgs4:'acwgac',
+        pass40__raiden_r00:'agwcac',
+        archive__chris_survive:'agwwac',
+        archive__dan_survive:'acacag',
+        archive__miranda_survive:'acwwag',
+        archive__nicholas_survive:'acacag',
+        archive__goodluck:'agwwag',
+        npc53__enrique_survive:'agwwag',
+        npc53__joseph_gruen_survive:'acawag',
+        npc53__chloe_dubois_survive:'agwwac',
         archive__captain:'acwcac',
         core__ninja_mg2:'aawwag',core__crying_wolf:'aagwac',
         archive__elisa:'acwgag',npc53__elsie_frances_acid:'agwwac',
@@ -193,8 +454,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,942);
-  assert.equal(rests.size,1102);
+  assert.equal(digests.size,2315);
+  assert.equal(rests.size,2508);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -246,7 +507,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol and Bastion separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée, Furry and Rétro separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -263,11 +524,14 @@ test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise,
       for(const attackPhase of ['startup','active','recovery']){
         const pose={moveSlot,attackPhase,animationActive:true};
         assert.equal(actionName(pose,entry),active);
-        const versus={...pose,moveKind:moveSlot==='specialBack'?'parry':'melee'};
+        // Khamsin fires his mounted launcher with the back special.
+        const launcher=moveSlot==='specialBack'&&row.uid==='core__khamsin';
+        const versus={...pose,moveKind:launcher?'projectile':moveSlot==='specialBack'?'parry':'melee'};
         const action=actionName(versus,entry);
         assert.ok(entry.actions[action]?.frames.length);
         if(attackPhase==='active')assert.equal(action,active);
-        if((moveSlot==='specialBack'&&row.uid!=='core__venom')||row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4')assert.notEqual(action,'attack');
+        if(launcher)assert.equal(action,({startup:'guard',active:'attack',recovery:'walk'})[attackPhase]);
+        if((moveSlot==='specialBack'&&!launcher&&row.uid!=='core__venom')||row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4')assert.notEqual(action,'attack');
         assert.equal(actionName({...versus,hit:true},entry),'hit');
         assert.equal(actionName({...versus,ko:true,hit:true},entry),'ko');
         poses.add(action);
@@ -346,3 +610,172 @@ test('Captain keeps both native TGS rests when the entry or the action sheet has
     assert.equal(stale(base,row.id),base);
   }
 });
+
+test('Horde keeps ten distinct gestures and four sets of three poses per incarnation',()=>{
+  const supplement=play(),ctx={};
+  runInNewContext(read('src/cqc-gestes.js').toString(),ctx);
+  const patterns=new Set(),keys=['light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility'];
+  for(const r of horde){
+    const {actionMap,versusBeats}=supplement(rest(r),r.id);
+    const tracks=keys.map(k=>[versusBeats[k].startup,actionMap[k],versusBeats[k].recovery]);
+    assert.equal(new Set(tracks.map(track=>[...track].sort().join())).size,4,r.uid);
+    patterns.add(JSON.stringify(tracks));
+    const words=ctx.CQC_GESTES[r.uid][3].toLowerCase().split(' ');
+    assert.equal(words.length,10);
+    for(const word of words)assert.ok(new Set(word.replaceAll('u',actionMap.utility[0])).size>=2,r.uid+' '+word);
+  }
+  assert.equal(patterns.size,190);
+});
+
+test('Armature binds each chassis to its own sheet, including four native pairs and two workshop keys',()=>{
+  assert.equal(armature.length,190);
+  assert.equal(hash(JSON.stringify(armature.map(r=>[r.uid,r.id]))),'555ab4699a97954ee7a748d834d0fb891b6deb26093ea6d1338ece600ddd20cf');
+  assert.ok(armature.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(armature.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['core__snake_pw','roster50__kaz_mgsv','core__skull_mist','core__skull_sniper'].map(uid=>[uid,'metalgear']));
+  assert.equal(armature.filter(r=>r.id==='oc-metalgear-archive').length,184);
+  assert.deepEqual(armature.filter(r=>r.id==='oc-metalgear-atelier').map(r=>r.uid),
+    ['roster51__end_delta','archive__xof_hospital_1984']);
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>armature.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-134.png',[1231,4,295,333]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+});
+
+test('Soirée preserves the two Skulls, the workshop outfit and the three pairs of independent suits',()=>{
+  assert.equal(soiree.length,191);
+  assert.equal(hash(JSON.stringify(soiree.map(r=>[r.uid,r.id]))),'1ea9cfd8d35dbfc27de22971b4ea423811c07458d460728099c25e91c5ab5474');
+  assert.ok(soiree.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(soiree.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['core__skull_mist','core__skull_sniper'].map(uid=>[uid,'tuxedo']));
+  assert.equal(soiree.filter(r=>r.id==='oc-tuxedo-archive').length,185);
+  assert.deepEqual(soiree.filter(r=>r.id==='oc-tuxedo-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>soiree.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-136.png',[349,674,167,331]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  const supplement=play();
+  for(const uid of ['archive__virgil_at9','roster50__kaz_mgsv','archive__reeve']){
+    const options=soiree.filter(r=>r.uid===uid);
+    assert.deepEqual(options.map(r=>r.id),['oc-tuxedo-collection','oc-tuxedo-archive']);
+    const [a,b]=options.map(r=>supplement(rest(r),r.id));
+    assert.notEqual(a.actions.idle.frames[0].file,b.actions.idle.frames[0].file);
+    assert.notEqual(a.actions.attack.frames[0].file,b.actions.attack.frames[0].file);
+    assert.deepEqual(a.versusBeats,b.versusBeats);
+    assert.notEqual(a.versusBeats,b.versusBeats);
+    const altered=structuredClone(soiree);
+    const [first,second]=altered.filter(r=>r.uid===uid);
+    first.sheet=second.sheet;
+    const fallback=play(groups.map(g=>g===soiree?altered:g));
+    const base=rest(first);
+    assert.equal(fallback(base,first.id),base);
+    assert.equal(fallback(rest(second),second.id).archiveActionFrame.file,second.sheet.file);
+  }
+});
+
+test('Furry keeps the three native pairs, the workshop costume and independent motions for a shared rest',()=>{
+  assert.equal(furry.length,189);
+  assert.equal(hash(JSON.stringify(furry.map(r=>[r.uid,r.id]))),'cac525e57ef83592022dbeecb3b80549579d5bac9264f96cd075bbb24aa44023');
+  assert.ok(furry.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(furry.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['roster50__kaz_mgsv','core__skull_mist','core__skull_sniper'].map(uid=>[uid,'furry']));
+  assert.equal(furry.filter(r=>r.id==='oc-furry-archive').length,185);
+  assert.deepEqual(furry.filter(r=>r.id==='oc-furry-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>furry.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-133.png',[426,342,206,334]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  const supplement=play();
+  const [a,b]=pair.map(r=>supplement(rest(r),r.id));
+  assert.notEqual(a.actions.attack.frames[0].file,b.actions.attack.frames[0].file);
+  assert.notDeepEqual([a.actionMap,a.versusBeats],[b.actionMap,b.versusBeats]);
+  const crossed=furry.map(r=>r===pair[0]?{...r,sheet:pair[1].sheet}:r);
+  const fallback=play(groups.map(g=>g===furry?crossed:g));
+  const base=rest(pair[0]);
+  assert.equal(fallback(base,pair[0].id),base);
+  assert.equal(fallback(rest(pair[1]),pair[1].id).archiveActionFrame.file,pair[1].sheet.file);
+});
+
+test('Rétro preserves the Mist Skull pair, two masked rests, the workshop costume and independent motions for a shared rest',()=>{
+  assert.equal(retro.length,187);
+  assert.equal(hash(JSON.stringify(retro.map(r=>[r.uid,r.id]))),'516ca6eca27f99934ce945f332caaff092c72984ac96a60c264357feeb01849c');
+  assert.ok(retro.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(retro.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),[['core__skull_mist','retro']]);
+  assert.equal(retro.filter(r=>r.id==='oc-retro-archive').length,185);
+  assert.deepEqual(retro.filter(r=>r.id==='oc-retro-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  assert.deepEqual(furry.filter(r=>!retro.some(x=>x.uid===r.uid)).map(r=>r.uid).sort(),['archive__naked_delta','core__snake_pw']);
+  const augment=play();
+  for(const row of retro){
+    const base=rest(row);
+    base.renderStyle=row.oppositeSource?'pixel':'painted';
+    const actual=augment(base,row.id);
+    assert.equal(actual.renderStyle,'pixel');
+    assert.equal(base.renderStyle,row.oppositeSource?'pixel':'painted');
+  }
+  for(const [uid,clipPolygon] of [["core__snake_gz",[[0,0],[1,0],[1,1],[0.3125,1],[0.3125,0.9912023460410557],[0.294921875,0.9912023460410557],[0.294921875,1],[0,1]]],["npc53__dr_clark_mgs1",[[0,0],[1,0],[1,1],[0.6907894736842105,1],[0.6907894736842105,0.9909365558912386],[0.618421052631579,0.9909365558912386],[0.618421052631579,1],[0,1]]]]){
+    const row=retro.find(r=>r.uid===uid),base=rest(row);
+    base.actions.idle.frames[0].clipPolygon=clipPolygon;
+    const actual=augment(base,row.id);
+    assert.equal(actual.actions.idle.frames[0].clipPolygon,clipPolygon);
+    assert.equal(actual.actions.attack.frames[0].clipPolygon,undefined);
+  }
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>retro.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-140.png',[1123,998,170,327]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  const [a,b]=pair.map(r=>augment(rest(r),r.id));
+  assert.notEqual(a.actions.attack.frames[0].file,b.actions.attack.frames[0].file);
+  assert.notDeepEqual([a.actionMap,a.versusBeats],[b.actionMap,b.versusBeats]);
+  const crossed=retro.map(r=>r===pair[0]?{...r,sheet:pair[1].sheet}:r);
+  const fallback=play(groups.map(g=>g===retro?crossed:g));
+  const base=rest(pair[0]);
+  assert.equal(fallback(base,pair[0].id),base);
+  assert.equal(fallback(rest(pair[1]),pair[1].id).archiveActionFrame.file,pair[1].sheet.file);
+});
+
+for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',armature,190],['Soirée',soiree,188],['Furry',furry,189],['Rétro',retro,187]]){
+  test(name+' keeps the choreography of each incarnation and isolates its wardrobe and direction',()=>{
+    const supplement=play(),programs=new Map();
+    for(const r of collection){
+      const same=horde.find(o=>o.uid===r.uid);
+      assert.ok(same,r.uid);
+      const original=supplement(rest(same),same.id);
+      const current=supplement(rest(r),r.id);
+      assert.deepEqual(current.actionMap,original.actionMap);
+      assert.deepEqual(current.versusBeats,original.versusBeats);
+      assert.notEqual(current.actionMap,original.actionMap);
+      assert.notEqual(current.versusBeats,original.versusBeats);
+      for(const slot of Object.keys(current.versusBeats))assert.notEqual(current.versusBeats[slot],original.versusBeats[slot]);
+      assert.notEqual(current.archiveActionFrame.file,original.archiveActionFrame.file);
+      assert.equal(current.facing,r.sourceFacing);
+      assert.equal(current.mirror,!r.oppositeSource);
+      const wrong={...rest(r),facing:-r.sourceFacing};
+      assert.equal(supplement(wrong,r.id),wrong);
+      programs.set(r.uid,JSON.stringify([current.actionMap,current.versusBeats]));
+    }
+    assert.equal(new Set(programs.values()).size,profileCount);
+  });
+
+  test(name+' falls back on a crossed orientation, missing left rest or extra sheet',()=>{
+    const linked=collection.filter(r=>r.oppositeSource);
+    const variants=[
+      r=>{delete r.sourceFacing;},
+      r=>{r.sourceFacing=-r.sourceFacing;},
+      r=>{r.oppositeSheet=r.sheet;},
+      r=>{delete r.oppositeSHA256;},
+      r=>{r.oppositeSourceRect=r.sourceRect;r.oppositeSource=r.source;},
+      r=>{
+        const next=linked.length===1 ? furry.find(x=>x.uid===r.uid&&x.oppositeSource) :
+          linked[(linked.findIndex(x=>x.uid===r.uid&&x.id===r.id)+1)%linked.length];
+        r.oppositeSourceRect=next.oppositeSourceRect;
+        r.oppositeSource=next.oppositeSource;
+      }
+    ];
+    for(const [i,change] of variants.entries()){
+      const altered=structuredClone(collection);
+      for(const row of altered)if(i<3||row.oppositeSource)change(row);
+      const fallback=play(groups.map(g=>g===collection?altered:g));
+      for(const row of collection){
+        const base=rest(row),entry=fallback(base,row.id);
+        if(i<3||row.oppositeSource)assert.equal(entry,base,row.uid+' '+row.id);
+        else assert.equal(entry.coverage,'action-frames');
+      }
+    }
+  });
+}

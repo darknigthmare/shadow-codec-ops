@@ -25,17 +25,18 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const techniques=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)techniques.unshift('light','heavy');
-      if(['PRISME','ESSOR','ENVOL','BASTION'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
+      if(['PRISME','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
       const actors=[],scenes=[],sceneByStage=new Map(),durations=kinds.map(k=>ritual.durations[k]);
       const poses=['idle','walk','guard','crouch','attack','hit','ko'];
       // Fit all outfits of one fighter together. Sampling the actual renderer
       // includes weapons, asymmetric rests and masked padding, at world scale.
-      async function fitGroup(outfits){
+      async function fitGroup(outfits,size=1){
         const surface=document.createElement('canvas');
-        surface.width=960;surface.height=576;
+        const width=960*size,height=576*size;
+        surface.width=width;surface.height=height;
         const c=surface.getContext('2d',{willReadFrequently:true});
-        const x=480,floor=500;
+        const x=width/2,floor=500*size;
         let reach=0,rise=0;
         sprites.retainFighters(outfits);
         for(const actor of outfits){
@@ -43,21 +44,25 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
           const entry=sprites.getPlayableEntry(actor.uid,actor);
           const frames=entry.oppositeActions?.idle?[...poses,'leftIdle']:poses;
           for(const key of frames){
-            c.clearRect(0,0,960,576);
+            c.clearRect(0,0,width,height);
             const left=key==='leftIdle',pose={[left?'idle':key]:true,inMatch:true};
             if(!sprites.draw(c,actor,x,floor,left?-1:1,1,pose))throw Error('Zoom '+key);
-            const data=c.getImageData(0,0,960,576).data;
+            const data=c.getImageData(0,0,width,height).data;
             for(let i=3;i<data.length;i+=4)if(data[i]>=64){
               const index=i>>2;
-              reach=Math.max(reach,Math.abs(index%960+.5-x));
-              rise=Math.max(rise,floor-Math.floor(index/960));
+              reach=Math.max(reach,Math.abs(index%width+.5-x));
+              rise=Math.max(rise,floor-Math.floor(index/width));
             }
+            // A Gekko can stand 508 px tall. Measure every outfit again on
+            // a larger surface if this pose touches the original boundary.
+            if(size===1&&(reach>=x-1||rise>=floor))return fitGroup(outfits,2);
           }
         }
-        if(!rise||!reach||reach>=479||rise>=floor)throw Error('Mesure '+outfits[0].uid);
+        if(!rise||!reach||reach>=x-1||rise>=floor)throw Error('Mesure '+outfits[0].uid);
         // Keep a small margin around the 640 × 384 export, anchored at (320,345).
         return Math.floor(100*Math.min(1.45,311/reach,335/rise))/100;
       }
+      const fitOutfits=['ENVOL','RELAIS','BINOME','ESCALE','ESSAIM'].includes(series);
       for(const [name,episode,place,stage,,costumes,family] of groups){
         const selected=costumes.map(([,,,n],i)=>rows[n??cursor+i]);
         const uid=selected[0].uid;
@@ -72,7 +77,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
         const existing=actors.find(a=>a.uid===uid);
         const zoom=existing?existing.zoom:
           family?await fitGroup(rows.filter(row=>row.uid===uid).map(actorFor)):
-          series==='ENVOL'?await fitGroup(outfits):series!=='ESSOR'?1.27:
+          fitOutfits?await fitGroup(outfits):series!=='ESSOR'?1.27:
           uid==='pass19__big_mouth_survive' ? .58 : uid==='pass19__frostbite_survive' ? .89 : 1.2;
         if(!sceneByStage.has(stage)){
           canvas.width=1280;canvas.height=384;
@@ -91,7 +96,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
           cursor++;
           if(row.uid!==uid)throw Error('Profil '+uid+' dans '+name);
           const actor=outfits[index];
-          if(series!=='ENVOL'&&!family)sprites.retainFighters([actor]);
+          if(!fitOutfits&&!family)sprites.retainFighters([actor]);
           if(!await sprites.whenReady(actor.uid,actor))throw Error(row.id);
           const entry=sprites.getPlayableEntry(actor.uid,actor);
           const pictures={};
