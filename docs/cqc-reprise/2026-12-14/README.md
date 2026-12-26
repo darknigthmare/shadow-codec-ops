@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Escale · Huit membres du camp de Dité et 48 tenues](escale/README.md) · [Bilan des animations](escale/Progression.html)
+
 [Binôme · D-Dog et Solid Snake](binome/README.md) · [Bilan des animations](binome/Progression.html)
 
 [Relais · Quatre profils et 32 tenues](relais/README.md) · [Bilan des animations](relais/Progression.html)

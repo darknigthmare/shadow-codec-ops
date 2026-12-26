@@ -789,6 +789,38 @@
       'oc-metalgear-archive','official--smoking','official--smoking-archives',
       'oc-tuxedo-archive','zombie-archive','official--torse-nu'
     ]],
+    ['archive__chris_survive',1016,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['archive__dan_survive',1022,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['archive__miranda_survive',1028,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['archive__nicholas_survive',1034,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['archive__goodluck',1040,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__enrique_survive',1046,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__joseph_gruen_survive',1052,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__chloe_dubois_survive',1058,[
+      'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -892,6 +924,30 @@
     return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    archive__chris_survive:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','guard']],
+      ['crouch','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
+    archive__dan_survive:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard'],['crouch','walk']],
+      ['guard','crouch'],['guard','walk'],['crouch','walk'],['walk','guard'],['walk','crouch']),
+    archive__miranda_survive:fullBeats(
+      [['crouch','guard'],['guard','walk'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['walk','guard'],['walk','guard'],['guard','crouch'],['crouch','guard'],['guard','crouch']),
+    archive__nicholas_survive:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['walk','crouch']],
+      ['guard','walk'],['walk','guard'],['crouch','guard'],['guard','walk'],['walk','crouch']),
+    archive__goodluck:fullBeats(
+      [['guard','crouch'],['walk','guard'],['walk','guard'],['crouch','walk'],['crouch','walk']],
+      ['guard','walk'],['walk','crouch'],['crouch','guard'],['guard','crouch'],['crouch','guard']),
+    npc53__enrique_survive:fullBeats(
+      [['crouch','walk'],['walk','guard'],['guard','walk'],['guard','walk'],['walk','crouch']],
+      ['guard','crouch'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['walk','crouch']),
+    npc53__joseph_gruen_survive:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['crouch','walk']],
+      ['guard','walk'],['guard','walk'],['crouch','guard'],['crouch','guard'],['walk','crouch']),
+    npc53__chloe_dubois_survive:fullBeats(
+      [['guard','walk'],['walk','crouch'],['guard','walk'],['crouch','guard'],['guard','walk']],
+      ['walk','guard'],['crouch','walk'],['guard','crouch'],['crouch','guard'],['guard','crouch']),
     archive__ddog:fullBeats(
       [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['walk','guard']],
       ['crouch','guard'],['walk','guard'],['walk','crouch'],['guard','crouch'],['walk','crouch']),
@@ -1289,7 +1345,8 @@
       outfit.index<834 ? root.CQC_ESSOR_ACTIONS :
       outfit.index<939 ? root.CQC_ENVOL_ACTIONS :
       outfit.index<966 ? root.CQC_BASTION_ACTIONS :
-      outfit.index<998 ? root.CQC_RELAIS_ACTIONS : root.CQC_BINOME_ACTIONS;
+      outfit.index<998 ? root.CQC_RELAIS_ACTIONS :
+      outfit.index<1016 ? root.CQC_BINOME_ACTIONS : root.CQC_ESCALE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1324,6 +1381,13 @@
       super:'attack',utility:'guard'
     };
     const special={
+      archive__chris_survive:{specialDown:'guard',utility:'crouch'},
+      archive__dan_survive:{specialForward:'attack',specialBack:'crouch'},
+      archive__nicholas_survive:{specialForward:'attack',specialBack:'crouch'},
+      archive__goodluck:{specialDown:'guard'},
+      npc53__enrique_survive:{specialDown:'guard'},
+      npc53__joseph_gruen_survive:{specialForward:'attack'},
+      npc53__chloe_dubois_survive:{specialDown:'guard',utility:'crouch'},
       archive__ddog:{specialDown:'attack',specialForward:'guard',utility:'crouch'},
       archive__snake_tts:{specialDown:'attack',specialForward:'attack',specialBack:'crouch'},
       completion44__gurlukovich_merc_44:{specialForward:'attack'},
@@ -1511,7 +1575,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=1015) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=1063) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

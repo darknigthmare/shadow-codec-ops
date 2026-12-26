@@ -93,6 +93,14 @@
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
   route('bound','core__blade_wolf','pass19__fenrir_mgr');
+  route('trail','archive__chris_survive');
+  route('patrol','archive__dan_survive');
+  route('aid','archive__miranda_survive');
+  route('brace','archive__nicholas_survive');
+  route('transmission','archive__goodluck');
+  route('workshop','npc53__enrique_survive');
+  route('porter','npc53__joseph_gruen_survive');
+  route('triage','npc53__chloe_dubois_survive');
   route('scent','archive__ddog');
   route('vault','archive__snake_tts');
   route('pulse','roster50__ames_mgs2');
@@ -186,6 +194,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      trail:2,patrol:3,aid:4,brace:5,transmission:5,workshop:2,porter:5,triage:3,
       scent:4,vault:1,catwalk:4,trial:0,checkpoint:5,marsh:3,bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
       ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
       plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
@@ -215,6 +224,46 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'trail':
+        // Chris checks the dust midway, then takes the clear path.
+        x=out?-.22*smooth(p/.24)-.65*smooth((p-.4)/.48):
+          -.52*(1-smooth(t/.32))-.34*(1-smooth((t-.52)/.25))-.034*pulse(.34,.52);
+        break;
+      case 'patrol':
+        // Dan strides to the line and holds it until the last moment.
+        x=out?.032*pulse(.65,.97)-.83*smooth((p-.34)/.58):
+          -.87*(1-smooth(t/.46))+.035*pulse(.4,.62)-.019*pulse(.64,.81);
+        y=-.012*pulse(.02,.23)-.012*pulse(.23,.46);break;
+      case 'aid':
+        // Miranda stops beside the stretcher before stepping to the front.
+        x=out?-.42*smooth(p/.45)-.32*smooth((p-.59)/.35):
+          -.29*(1-smooth(t/.27))-.45*(1-smooth((t-.48)/.32));
+        y=-.006*pulse(.04,.27)-.014*pulse(.48,.8);break;
+      case 'brace':
+        // Nicholas checks his barricade with a short, braced second step.
+        x=out?-.12*smooth(p/.32)-.71*smooth((p-.49)/.44):
+          -.66*(1-smooth(t/.43))-.17*(1-smooth((t-.6)/.17))+.025*pulse(.74,.87);
+        y=-.011*pulse(.1,.43)-.007*pulse(.6,.77);break;
+      case 'transmission':
+        // The second movement of Goodluck's transmission arrives late.
+        x=out?-.45*smooth(p/.35)-.14*smooth((p-.58)/.24):
+          -.44*(1-smooth(t/.34))-.15*(1-smooth((t-.62)/.2));
+        alpha*=1-.15*pulse(.36,.5)-.08*pulse(.51,.62);break;
+      case 'workshop':
+        // Enrique slides into a crouch and steadies himself against the wind.
+        x=out?-.31*smooth(p/.27)-.55*smooth((p-.3)/.45):
+          -.86*(1-smooth(t/.53))+.048*pulse(.44,.67)-.02*pulse(.68,.84);
+        y=-.009*pulse(.06,.32)-.008*pulse(.65,.83);break;
+      case 'porter':
+        // Joseph takes three progressively shorter steps under the load.
+        x=out?-.18*smooth(p/.26)-.26*smooth((p-.32)/.25)-.32*smooth((p-.66)/.29):
+          -.36*(1-smooth(t/.28))-.25*(1-smooth((t-.32)/.22))-.15*(1-smooth((t-.62)/.19));
+        y=-.012*pulse(.02,.28)-.009*pulse(.32,.54)-.006*pulse(.62,.81);break;
+      case 'triage':
+        // Chloé crosses quickly, pauses to assess and backs out carefully.
+        x=out?-.15*smooth(p/.32)-.63*smooth((p-.43)/.53):
+          -.6*(1-smooth(t/.29))-.18*(1-smooth((t-.55)/.28))+.023*pulse(.27,.49);
+        y=-.019*pulse(.01,.29)-.009*pulse(.55,.83);break;
       case 'scent':
         if(out){
           // Crouch at the signal, then bound backwards in one motion.

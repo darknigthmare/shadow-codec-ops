@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965,973,981,989,997,1006,1014].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965,973,981,989,997,1006,1014,1021,1027,1033,1039,1045,1051,1057,1063].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -192,7 +192,15 @@ try{
           completion44__saintlogic_guard_44:['walk','989','111,28,276,474'],
           core__snake_mg2:['walk','997','115,13,307,477'],
           archive__ddog:['walk','1006','30,53,469,401'],
-          archive__snake_tts:['walk','1014','104,14,311,487']
+          archive__snake_tts:['walk','1014','104,14,311,487'],
+          archive__chris_survive:['crouch','1021','1061,100,417,385'],
+          archive__dan_survive:['walk','1027','122,13,292,483'],
+          archive__miranda_survive:['walk','1033','59,7,429,491'],
+          archive__nicholas_survive:['guard','1039','579,28,353,457'],
+          archive__goodluck:['walk','1045','85,10,337,486'],
+          npc53__enrique_survive:['guard','1051','582,13,333,468'],
+          npc53__joseph_gruen_survive:['walk','1057','76,13,394,485'],
+          npc53__chloe_dubois_survive:['utility','1063','1109,135,310,368']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

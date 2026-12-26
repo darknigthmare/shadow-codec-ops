@@ -10,7 +10,7 @@ const shortMovesByCatalog={
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
   CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
   CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280,CQC_ENVOL_ACTIONS:672,CQC_BASTION_ACTIONS:162,
-  CQC_RELAIS_ACTIONS:224,CQC_BINOME_ACTIONS:108
+  CQC_RELAIS_ACTIONS:224,CQC_BINOME_ACTIONS:108,CQC_ESCALE_ACTIONS:240
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[],leftFacing=[]}){
@@ -47,7 +47,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
     if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS',
-        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS','CQC_RELAIS_ACTIONS','CQC_BINOME_ACTIONS'].includes(catalog))
+        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS','CQC_RELAIS_ACTIONS','CQC_BINOME_ACTIONS','CQC_ESCALE_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots,leftFacing});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -224,6 +224,10 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
     if(catalog==='CQC_BASTION_ACTIONS'){
       if(slot==='utility'||tag==='barricade')return 'crouch';
       if(slot==='specialForward')return 'walk';
+    }
+    if(catalog==='CQC_ESCALE_ACTIONS'){
+      if(tag==='barricade')return 'crouch';
+      if(slot==='utility'&&['archive__chris_survive','npc53__chloe_dubois_survive'].includes(uid))return 'crouch';
     }
     if(catalog==='CQC_BINOME_ACTIONS'){
       if(uid==='archive__ddog'&&slot==='utility')return 'crouch';
@@ -532,6 +536,10 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
         // the middle of the silhouette, even with its feet in the air.
         check(ko.centerAboveFloor<ko.height/2&&ko.centerAboveFloor+2<walk.centerAboveFloor,
           'inverted shell '+[ko.centerAboveFloor,ko.height,walk.centerAboveFloor]);
+      }else if(uid==='archive__chris_survive'&&id!=='oc-metalgear-archive'){
+        // Chris slumps in the chair. Its handles and wheels stay at full height.
+        check(Math.abs(ko.height-standing)<=6&&ko.centerAboveFloor<guard.centerAboveFloor,
+          'seated collapse '+[ko.height,standing,ko.centerAboveFloor,guard.centerAboveFloor]);
       }else check(ko.height<standing,'fall '+ko.height);
       pair.push(bounds);sides++;
     }
