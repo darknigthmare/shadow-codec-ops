@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQC Versus · Escale à Dité</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef3ec;--line:#364c47;--glow:#a7d6ca;--gold:#ffca96}
+body{margin:auto;max-width:1220px;padding:clamp(14px,3vw,42px);background:#0b1516;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,footer,.tab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header,footer{border-block:1px solid var(--line);padding:10px 0}
+header,small,time,.tab{font:600 14px/1.35 ui-monospace,monospace;letter-spacing:.07em;color:var(--glow)}
+header span,time{color:var(--gold)}
+h1{font-size:clamp(29px,4vw,48px);line-height:1.04;letter-spacing:-.03em;margin:28px 0 12px}
+p{margin:0 0 26px;color:#c0d0ce}
+main,nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,29%);gap:clamp(12px,2vw,24px)}
+video{width:100%;display:block;aspect-ratio:8/5;background:black;object-fit:contain}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+a:hover,button:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tab{padding:10px 0;font-weight:400;letter-spacing:0}
+.cast{font-size:14px;line-height:1.55;color:#b8c9c4;margin:0 0 22px}.cast b{color:var(--ink)}
+aside{display:grid;grid-template-rows:repeat(7,1fr);margin-bottom:38px;gap:3px}
+button{color:inherit;cursor:pointer;background:#102223;font:inherit;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-left:3px solid transparent;padding:8px 12px;min-height:44px}
+button[aria-current]{background:#2c3e3a;border-left-color:var(--gold)}
+nav{grid-template-columns:repeat(3,1fr);margin:14px 0 30px}
+nav a{border-top:1px solid var(--glow);padding:16px 0;text-decoration:none}
+nav b::after{content:"";display:inline-block;width:.37em;height:.37em;margin:0 0 .11em .5em;border:solid var(--glow);border-width:2px 2px 0 0;transform:rotate(45deg)}
+nav b{display:block;font-size:21px;margin:6px 0 4px;line-height:1.25}
+nav span{display:block;color:#b8c9c4}
+footer a{padding:10px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,1fr);grid-template-rows:auto;margin:0}button:last-child{grid-column:1/-1}nav{gap:16px}nav b{font-size:18px}}
+@media(max-width:660px){nav{grid-template-columns:1fr;gap:0}button{font-size:14px;gap:7px;padding:8px}time{font-size:12px}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){button{padding:7px 5px;gap:5px}header{font-size:13px}}
+</style>
+<header>CQC VERSUS　/　ESCALE <span>48 TENUES　·　288 POSES</span></header>
+<h1>Escale à Dité</h1>
+<p>Choisissez un chapitre pour voir les huit combattants de <i>Metal Gear Survive</i> entrer et sortir du cadre de sélection.</p>
+<main>
+<div>
+<video aria-label="Les tenues de Metal Gear Survive en mode Versus" src="Selection.mp4" poster="tenues.jpg" muted playsinline controls preload="metadata"></video>
+<div class="tab"><span>1 min 07 s　/　Sans son</span><a href="Selection.mp4">Ouvrir la vidéo</a></div>
+</div>
+<aside aria-label="Chapitres de la vidéo">
+<button data-start="0"><time datetime="PT0S">00:00</time>Châssis</button>
+<button data-start="11.12"><time datetime="PT11.12S">00:11</time>Furry</button>
+<button data-start="21.68"><time datetime="PT21.68S">00:22</time>Metal Gear</button>
+<button data-start="32.24"><time datetime="PT32.24S">00:32</time>Rétro</button>
+<button data-start="42.8"><time datetime="PT42.8S">00:43</time>Soirée</button>
+<button data-start="53.36"><time datetime="PT53.36S">00:53</time>Zombie</button>
+<button data-start="63.92"><time datetime="PT63.92S">01:04</time>Retour aux tenues d’origine</button>
+</aside>
+</main>
+<p class="cast"><b>Les duos</b>　 Chris et Goodluck　·　Dan et Enrique　·　Miranda et Joseph Gruen　·　Nicholas et Chloé Dubois</p>
+<nav aria-label="Explorer le lot">
+<a href="Atelier.html"><small>01　/　ATELIER</small><b>Comparer deux combattants</b><span>Choisir leurs tenues et rejouer chaque technique depuis sa préparation jusqu’à la reprise.</span></a>
+<a href="Galerie.html"><small>02　/　GALERIE</small><b>Examiner les dessins</b><span>Voir les six poses de chaque tenue et ouvrir sa planche PNG.</span></a>
+<a href="Progression.html"><small>03　/　REGISTRE</small><b>Suivre les animations</b><span>Filtrer les 3 440 apparences et repérer celles qui restent à animer.</span></a>
+</nav>
+<footer><a href="tenues.jpg">Planche des tenues</a><a href="CQC-Animations-Escale.xlsx">Registre Excel</a><a href="Cadrage.xlsx">Cadrage par tenue</a><a href="commandes-escale.csv">80 commandes</a><a href="Suite.xlsx">126 tenues à animer</a></footer>
+<script>
+const video=document.querySelector('video'),tabs=[...document.querySelectorAll('[data-start]')];
+function current(){
+ const selected=tabs.filter(b=>Number(b.dataset.start)<=video.currentTime).pop();
+ for(const button of tabs){
+   if(button===selected)button.setAttribute('aria-current','true');
+   else button.removeAttribute('aria-current');
+ }
+}
+for(const button of tabs)button.onclick=()=>{
+ video.currentTime=Number(button.dataset.start);
+ video.play().catch(error=>{
+  if(error.name!=='AbortError')location.href='Selection.mp4#t='+button.dataset.start;
+ });
+};
+video.addEventListener('timeupdate',current);
+video.addEventListener('seeked',current);
+current();
+</script>
+</html>

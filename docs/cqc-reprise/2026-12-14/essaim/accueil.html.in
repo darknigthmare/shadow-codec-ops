@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQC Versus · Essaim</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef3ec;--line:#364c47;--glow:#a7d6ca;--gold:#ffca96}
+body{margin:auto;max-width:1220px;padding:clamp(14px,3vw,42px);background:#0b1516;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,footer,.tab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+header,footer{border-block:1px solid var(--line);padding:10px 0}
+header,small,time,.tab{font:600 14px/1.35 ui-monospace,monospace;letter-spacing:.07em;color:var(--glow)}
+header span,time{color:var(--gold)}
+h1{font-size:clamp(29px,4vw,48px);line-height:1.04;letter-spacing:-.03em;margin:28px 0 12px}
+p{margin:0 0 26px;color:#c0d0ce}
+main,nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,29%);gap:clamp(12px,2vw,24px)}
+video{width:100%;display:block;aspect-ratio:8/5;background:black;object-fit:contain}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+a:hover,button:hover{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tab{padding:10px 0;font-weight:400;letter-spacing:0}
+main>div{min-width:0}
+.cast{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.cast label{font-size:14px;font-weight:600;color:var(--glow)}
+select{width:100%;min-height:44px;background:#102223;color:var(--ink);border:1px solid var(--line);font:inherit;padding:8px}
+aside{display:grid;grid-template-rows:repeat(7,1fr);margin-bottom:0;gap:3px}
+button{color:inherit;cursor:pointer;background:#102223;font:inherit;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-left:3px solid transparent;padding:8px 12px;min-height:44px}
+button[aria-current]{background:#2c3e3a;border-left-color:var(--gold)}
+nav{grid-template-columns:repeat(3,1fr);margin:28px 0 30px}
+nav a{border-top:1px solid var(--glow);padding:16px 0;text-decoration:none}
+nav b::after{content:"";display:inline-block;width:.37em;height:.37em;margin:0 0 .11em .5em;border:solid var(--glow);border-width:2px 2px 0 0;transform:rotate(45deg)}
+nav b{display:block;font-size:21px;margin:6px 0 4px;line-height:1.25}
+nav span{display:block;color:#b8c9c4}
+.suite{font-size:15px;margin-bottom:16px}
+.suite a{color:var(--glow)}
+footer a{padding:10px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,1fr);grid-template-rows:auto;margin:0}button:last-child{grid-column:1/-1}nav{gap:16px}nav b{font-size:18px}}
+@media(max-width:660px){.cast{grid-template-columns:minmax(0,1fr);gap:4px}select{font-size:14px}nav{grid-template-columns:1fr;gap:0}button{font-size:14px;gap:7px;padding:8px}time{font-size:12px}aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){button{padding:7px 5px;gap:5px}header{font-size:13px}}
+</style>
+<header>CQC VERSUS　/　ESSAIM <time datetime="2026-12-26">26/12/2026</time><span>126 TENUES　·　756 POSES</span></header>
+<h1>Essaim</h1>
+<p>Choisissez une famille de tenues, puis un duel pour voir les entrées et les retraits à l’écran de sélection. Les six familles réunissent chacune 21 profils en onze duels.</p>
+<main>
+<div>
+<video aria-label="Entrées et retraits des 21 profils d’Essaim dans le Versus" src="Selection.mp4" poster="tenues.jpg" muted playsinline controls preload="metadata"></video>
+<div class="tab"><span>2 min 57 s　/　Sans son</span><a href="Selection.mp4">Ouvrir la vidéo</a></div>
+<div class="cast">
+<label for="duo">Duel</label>
+<select id="duo">
+<option value="-1">Origine · Mastiff et Raiden R-00</option>
+<option value="0">Gekko · Desperado et lance-missiles</option>
+<option value="1">Gekko suicide et Tripods Infiltration</option>
+<option value="2">Metal Gear Mk. III et Mastiff</option>
+<option value="3">Raptor et LQ-84 Fenrir</option>
+<option value="4">Hammerhead et Slider</option>
+<option value="5">Khamsin et Raiden R-00</option>
+<option value="6">Arthropod Pod et Avian Pod</option>
+<option value="7">Mammal Pod et Reptile Pod</option>
+<option value="8">AL et GW</option>
+<option value="9">JD et TJ</option>
+<option value="10">TR et Metal Gear Mk. III</option>
+</select>
+</div>
+</div>
+<aside aria-label="Chapitres de la vidéo">
+<button data-start="0"><time datetime="PT0S">00:00</time>Dité</button>
+<button data-start="29.6"><time datetime="PT29.6S">00:30</time>Furry</button>
+<button data-start="58.64"><time datetime="PT58.64S">00:59</time>Metal Gear</button>
+<button data-start="87.68"><time datetime="PT87.68S">01:28</time>Rétro</button>
+<button data-start="116.72"><time datetime="PT116.72S">01:57</time>Soirée</button>
+<button data-start="145.76"><time datetime="PT145.76S">02:26</time>Zombie</button>
+<button data-start="174.8"><time datetime="PT174.8S">02:55</time>Retour aux tenues d’origine</button>
+</aside>
+</main>
+<nav aria-label="Explorer le lot">
+<a href="Atelier.html"><small>01　/　ATELIER</small><b>Comparer deux combattants</b><span>Choisir leurs tenues et rejouer chaque technique depuis sa préparation jusqu’à la reprise.</span></a>
+<a href="Galerie.html"><small>02　/　GALERIE</small><b>Examiner les dessins</b><span>Voir les six poses de chaque tenue et ouvrir sa planche PNG.</span></a>
+<a href="Progression.html"><small>03　/　REGISTRE</small><b>Suivre les animations</b><span>Filtrer les 3 440 apparences et repérer celles qui restent à animer.</span></a>
+</nav>
+<p class="suite"><a href="Suite.xlsx">1 519 tenues à animer</a> · Le classeur regroupe 1 141 variantes de 163 profils, les 37 tenues restantes de Big Boss dans <i>Peace Walker</i> et les 341 variantes de 26 autres profils.</p>
+<footer><a href="tenues.jpg">Planche des tenues</a><a href="CQC-Animations-Essaim.xlsx">Registre Excel</a><a href="Cadrage.xlsx">Cadrage par tenue</a><a href="commandes-essaim.csv">210 commandes</a></footer>
+<script>
+const video=document.querySelector('video'),tabs=[...document.querySelectorAll('[data-start]')];
+const duo=document.querySelector('#duo');
+const opponents=['Metal Gear Mk. III','Mastiff','Raptor','LQ-84 Fenrir','Hammerhead','Slider'];
+const opening=560,step=2640,rounds=11;
+const starts=tabs.map(b=>Math.round(Number(b.dataset.start)*1000));
+function chapter(ms){
+ return starts.filter(t=>t<=ms).length-1;
+}
+function current(){
+ const ms=Math.round(video.currentTime*1000),index=chapter(ms);
+ for(const button of tabs){
+   if(button===tabs[index])button.setAttribute('aria-current','true');
+   else button.removeAttribute('aria-current');
+ }
+ const first=starts[index]||opening;
+ const pair=ms<opening||index===opponents.length ? -1 : Math.min(rounds-1,Math.floor((ms-first)/step));
+ const last='TR et '+(opponents[index]||opponents[0]);
+ if(duo.options[rounds].text!==last)duo.options[rounds].text=last;
+ if(Number(duo.value)!==pair)duo.value=String(pair);
+}
+function playAt(ms){
+ video.currentTime=ms/1000;
+ video.play().catch(error=>{
+  if(error.name!=='AbortError')location.href='Selection.mp4#t='+ms/1000;
+ });
+}
+for(const [i,button] of tabs.entries())button.onclick=()=>playAt(starts[i]);
+duo.addEventListener('pointerdown',()=>video.pause());
+duo.addEventListener('keydown',event=>{
+ if([' ', 'Enter','ArrowUp','ArrowDown'].includes(event.key))video.pause();
+});
+duo.onchange=()=>{
+ const index=chapter(Math.round(video.currentTime*1000));
+ const first=index===opponents.length ? opening : starts[index]||opening;
+ playAt(duo.value==='-1' ? starts.at(-1) : first+Number(duo.value)*step);
+};
+video.addEventListener('timeupdate',current);
+video.addEventListener('seeked',current);
+current();
+</script>
+</html>

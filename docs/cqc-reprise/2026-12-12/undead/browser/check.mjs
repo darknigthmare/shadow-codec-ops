@@ -284,25 +284,26 @@ async function battle(page,mode,pair=leads,shot=mode+'-fight'){
     await page.evaluate(()=>{CQC.start();});
     await page.waitForFunction(()=>CQC.playing&&CQC.match?.fighters?.length===2&&CQC.match.phase==='fight');
   }
-  // Inspect the actual match canvas, not just its player state.
-  await page.waitForFunction(pair=>{
+  // Core replaces the stamps every frame. Snapshot the actors and the
+  // validated draws together before another frame can change the receipt.
+  const snapshot=await page.waitForFunction(pair=>{
     const stamps=window.__undeadSeen(document.getElementById('game'));
     const sources=[...CQC_ZOMBIE_PAGES,...(window.CQC_ZOMBIE_CORE_PAGES||[]),...(window.CQC_ZOMBIE_CORE_IDLES||[])];
-    return pair.every((uid,i)=>{
+    if(!pair.every((uid,i)=>{
       const pose=sources.find(r=>r.uid===uid);
       const row=i&&pose.left||pose;
       return stamps.some(s=>s.file===row.file&&s.rect.join()===[row.x,row.y,row.w,row.h].join()&&
         s.face===(i&&!pose.left?-1:1));
-    });
-  },pair);
-  const observed=await page.evaluate(()=>{
+    }))return false;
     const vs=window.__CQC055Versus,state=vs?vs.getState():CQC.match;
     const actors=vs?[state.a,state.b]:state.fighters;
     const players=actors.map(p=>vs?[p.f.uid,p.f.costume,p.face]:['core__'+p.id,p.costume,p.facing]);
     const teams=state.teams?.map(t=>t.members.map(p=>[p.f.uid,p.f.costume]))??null;
-    const stamps=window.__undeadSeen(document.getElementById('game'));
     return {players,teams,drawn:[...new Map(stamps.map(s=>[s.file+'#'+s.rect,s])).values()]};
-  });
+  },pair);
+  const observed=await snapshot.jsonValue();
+  await snapshot.dispose();
+  assert.ok(observed.drawn.length>=pair.length);
   assert.deepEqual(observed.players,pair.map((uid,i)=>[uid,choice,i?-1:1]));
   if(mode==='versus')assert.deepEqual(observed.teams,leads.map((uid,i)=>[[uid,choice],[reserves[i],choice]]));
   if(capture)await page.screenshot({path:here(shot+'.jpg').pathname,quality:84});

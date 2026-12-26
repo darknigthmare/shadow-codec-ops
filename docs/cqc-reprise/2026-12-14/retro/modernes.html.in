@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Nouvelle génération · CQC Versus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f2f4ff;background:#0d1022;font-family:system-ui,sans-serif}
+main{width:min(1060px,95vw);margin:auto;padding:clamp(16px,4vh,44px) 0}
+header{display:flex;justify-content:space-between;color:#78f3f6;letter-spacing:2px;font:700 13px monospace;border-top:4px solid #78f3f6;padding-top:14px}
+h1{font-size:clamp(24px,5vw,46px);margin:18px 0 7px;line-height:1.04;letter-spacing:-.04em}
+p{color:#c6cbe5;margin:0 0 20px;line-height:1.55;font-size:clamp(13px,2.4vw,16px)}
+select,button{background:#242947;color:#edf2ff;min-height:44px;font:600 14px system-ui;border:1px solid #4b527a;border-radius:5px;padding:8px;cursor:pointer}
+select{max-width:100%;width:100%;min-width:0}button:hover,select:hover{border-color:#78f3f6}
+button[aria-pressed=true]{background:#78f3f6;color:#0d1022;border-color:transparent}
+:focus-visible{outline:2px solid #ff93b7;outline-offset:3px}
+nav{display:grid;grid-template-columns:1fr 44px minmax(0,2fr) 44px;gap:8px}
+#caption{display:flex;flex-wrap:wrap;gap:4px 15px;justify-content:space-between;color:#d4d7ed;font:600 13px monospace;margin:17px 0 9px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+article{--ink:#ff9eba;background:#1a2038;border-top:3px solid var(--ink);border-radius:3px;overflow:hidden}
+article+article{--ink:#78f3f6}
+h2{font-size:clamp(12px,2.1vw,17px);margin:14px 0;color:var(--ink);text-align:center}
+.stage{display:grid;place-items:end center;height:clamp(190px,42vh,375px);margin:0 8%;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(#a6bbe50e 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#a6bbe50e 0 1px,transparent 1px 24px),radial-gradient(ellipse at 50% 70%,#414865,transparent 74%)}
+img{image-rendering:pixelated;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.label{padding:10px 6px;text-align:center;min-height:56px;font-size:clamp(12px,2vw,15px)}
+#choices{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}#choices button{flex:1}
+footer{color:#a7afce;font-size:12px;line-height:1.5}
+@media(max-width:650px){nav{grid-template-columns:44px minmax(0,1fr) 44px}#scope{grid-column:1/-1}header{font-size:11px}section{gap:5px}.stage{height:clamp(150px,54vw,300px);margin:0 4%}#choices button{font-size:13px}}
+</style></head>
+<body><main>
+<header><b>CQC / VERSUS</b><span>VESTIAIRE</span></header>
+<h1>Nouvelle génération</h1>
+<p>Les 11 profils rétro d’origine ont tous une tenue moderne. Douze profils déjà modernes en ont une autre, soit 23 variantes à comparer.</p>
+<nav aria-label="Choisir une incarnation"><select id="scope" aria-label="Style d’origine"><option value="">Tous les profils · 23</option><option value="retro">Origine rétro · 11</option><option value="nextgen">Origine moderne · 12</option></select>
+<button id="prev" aria-label="Profil précédent">←</button><select id="actor" aria-label="Personnage"></select><button id="next" aria-label="Profil suivant">→</button></nav>
+<div id="caption" aria-live="polite"><span id="ep"></span><span id="pos"></span></div>
+<section>
+<article><h2 id="from"></h2><div class="stage"><img id="base" alt=""></div><div class="label">Tenue d’origine</div></article>
+<article><h2>Nouvelle génération</h2><div class="stage"><img id="alt" alt=""></div><div class="label" id="label"></div></article>
+</section>
+<div id="choices" role="group" aria-label="Pose"></div>
+<footer>Première image de chaque pose du jeu, orientée à droite. Chaque dessin est ajusté à son cadre pour comparer les détails. Les tailles affichées ne représentent pas l’échelle du combat.</footer>
+</main><script>
+'use strict';
+const data=/*MODERNES*/,get=id=>document.getElementById(id);
+const poses=['Repos','Marche','Garde','Accroupi','Attaque','Impact','K.-O.'];
+let filtered,pose=0;
+function show(){
+ const index=get('actor').selectedIndex,actor=filtered[index],type=actor.style==='retro'?'rétro':'moderne';
+ get('from').textContent='Origine '+type;
+ get('label').textContent=actor.alt.label;
+ get('ep').textContent=actor.ep;
+ get('pos').textContent=(index+1)+' / '+filtered.length;
+ for(const key of ['base','alt']){
+  const img=get(key);
+  img.alt=actor.name+' · '+(key==='base'?'Origine':actor.alt.label)+' · '+poses[pose];
+  img.src='data:image/webp;base64,'+actor[key].images[pose];
+ }
+ Array.from(get('choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pose)));
+}
+function refresh(){
+ filtered=data.filter(a=>!get('scope').value||a.style===get('scope').value);
+ get('actor').replaceChildren(...filtered.map(a=>new Option(a.name,a.uid)));
+ show();
+}
+poses.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{pose=i;show()};get('choices').append(b)});
+get('scope').onchange=refresh;get('actor').onchange=show;
+for(const [id,d]of [['prev',-1],['next',1]])get(id).onclick=()=>{const a=get('actor');a.selectedIndex=(a.selectedIndex+d+filtered.length)%filtered.length;show()};
+refresh();
+</script></body></html>

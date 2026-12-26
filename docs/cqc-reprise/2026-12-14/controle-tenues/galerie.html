@@ -56,7 +56,7 @@ function list(){
   look.replaceChildren();
   for(const [i,page] of visible.entries())look.add(new Option(page.series+' · '+page.actor+' / '+page.costume,i));
 }
-if(pages.every(page=>page.family||['Prisme','Essor','Envol'].includes(page.series))){
+if(pages.every(page=>page.family||['Prisme','Essor','Envol','Relais','Binôme','Escale','Essaim'].includes(page.series))){
   filter.hidden=false;
   filter.add(new Option('Toutes les tenues',''));
   for(const costume of new Set(pages.map(family)))filter.add(new Option(costume,costume));

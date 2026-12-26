@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditGestures({catalog,expected,crouchOnUtility,leftFacing=[],stages}){
+export async function auditGestures({catalog,expected,crouchOnUtility,leftFacing=[],stages,opponentOffset=Math.floor(expected/2)}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -16,7 +16,7 @@ export async function auditGestures({catalog,expected,crouchOnUtility,leftFacing
     const query=catalog==='CQC_PHARE_ACTIONS'?'?original=parallaxe':'';
     await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
-    const report=await page.evaluate(async({catalog,crouchOnUtility,leftFacing,stages})=>{
+    const report=await page.evaluate(async({catalog,crouchOnUtility,leftFacing,stages,opponentOffset})=>{
       const game=__CQC055Versus,ritual=CQC_RITUELS_MATCH,rows=window[catalog];
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const report={matches:0,firstFrames:0,gestures:0,reduced:0,draws:0};
@@ -47,7 +47,7 @@ export async function auditGestures({catalog,expected,crouchOnUtility,leftFacing
       }
       for(let i=0;i<rows.length;i++){
         // Pair distinct outfits. Every outfit gets one match on each side.
-        const pair=[rows[i],rows[(i+Math.floor(rows.length/2))%rows.length]];
+        const pair=[rows[i],rows[(i+opponentOffset)%rows.length]];
         if(pair[0].uid===pair[1].uid&&pair[0].id===pair[1].id)throw Error('Doublon '+i);
         for(const [slot,{uid,id}] of pair.entries()){
           if(!CQC_COSTUMES_PASS17.select(slot,uid,id))throw Error('Selection '+uid+' '+id);
@@ -89,7 +89,7 @@ export async function auditGestures({catalog,expected,crouchOnUtility,leftFacing
         }
       }
       return report;
-    },{catalog,crouchOnUtility,leftFacing,stages});
+    },{catalog,crouchOnUtility,leftFacing,stages,opponentOffset});
     assert.deepEqual(errors,[]);
     assert.equal(report.matches,expected);
     assert.equal(report.firstFrames,2*expected);
