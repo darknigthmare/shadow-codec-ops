@@ -15,6 +15,7 @@ REGISTRY = HERE.parent / 'registre'
 batches = {
     '--phare': ('Phare', '67e7df92', 66),
     '--essor': ('Essor', '6913eaea', 50),
+    '--binome': ('Binôme', '8dda7013', 18),
     '--relais': ('Relais', '2b65bb75', 32),
     '--bastion': ('Bastion', '0493bc77', 27),
     '--envol': ('Envol', 'e89aadf2', 105),
@@ -120,7 +121,7 @@ def export(records):
     book = load_workbook(BytesIO(output.getvalue()), read_only=True)
     assert [s.max_row - 4 for s in book] == [COUNT, 382, 3440]
     book.close()
-    (HERE.parent / SERIES.lower() / 'Cadrage.xlsx').write_bytes(output.getvalue())
+    (HERE.parent / SERIES.lower().replace('ô','o') / 'Cadrage.xlsx').write_bytes(output.getvalue())
 
 
 if __name__ == '__main__':

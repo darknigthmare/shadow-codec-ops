@@ -92,7 +92,9 @@
   // locomotion by identity before consulting the individual score.
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
-  route('bound','core__blade_wolf','pass19__fenrir_mgr','archive__ddog');
+  route('bound','core__blade_wolf','pass19__fenrir_mgr');
+  route('scent','archive__ddog');
+  route('vault','archive__snake_tts');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
   route('catwalk','completion44__gurlukovich_merc_44');
@@ -184,7 +186,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
-      catwalk:4,trial:0,checkpoint:5,marsh:3,bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
+      scent:4,vault:1,catwalk:4,trial:0,checkpoint:5,marsh:3,bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
       ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
       plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
       scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
@@ -213,6 +215,28 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'scent':
+        if(out){
+          // Crouch at the signal, then bound backwards in one motion.
+          x=.026*pulse(.62,.95)-.88*smooth((p-.31)/.62);
+          y=-.043*pulse(.12,.65);
+          break;
+        }
+        // Follow the trail, check the scent and spring the last short distance.
+        x=-.49*(1-smooth(t/.32))-.34*(1-smooth((t-.53)/.29))+.022*pulse(.32,.54);
+        y=-.013*pulse(.06,.3)-.033*pulse(.54,.82);
+        break;
+      case 'vault':
+        if(out){
+          // One check step, then slip away under cover.
+          x=-.17*smooth(p/.26)-.69*smooth((p-.38)/.52);
+          y=-.015*pulse(.72,.99);
+          break;
+        }
+        // A low approach followed by a fast rise and a checked landing.
+        x=-.26*(1-smooth(t/.2))-.63*(1-smooth((t-.19)/.39))+.042*pulse(.5,.8);
+        y=-.048*pulse(.18,.56)-.007*pulse(.57,.74);
+        break;
       case 'catwalk':
         // Heavy boots on a steel grating. Listen between steps, then brace.
         x=-.51*(1-smooth(t/.32))-.34*(1-smooth((t-.52)/.29));

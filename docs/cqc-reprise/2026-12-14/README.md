@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Binôme · D-Dog et Solid Snake](binome/README.md) · [Bilan des animations](binome/Progression.html)
+
 [Relais · Quatre profils et 32 tenues](relais/README.md) · [Bilan des animations](relais/Progression.html)
 
 [Bastion · Les 27 dernières tenues de Captain](bastion/README.md) · [Bilan des animations](bastion/Progression.html)

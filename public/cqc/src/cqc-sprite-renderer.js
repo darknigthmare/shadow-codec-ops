@@ -770,6 +770,9 @@
     archive__raiden_vr: { 'oc-cyborg-archive': 0.96645, 'oc-survive-archive': 0.92779, 'oc-furry-archive': 1.01743, 'oc-metalgear-archive': 1.34856, 'zombie-archive': 0.94659 },
     completion44__saintlogic_guard_44: { 'oc-survive-archive': 0.94542, 'oc-metalgear-archive': 1.16264 },
     core__snake_mg2: { 'oc-metalgear-archive': 1.24655 },
+    // Reserve room for the widest step or guard before the first idle draw.
+    archive__ddog: { 'official--battle-dress': 1.3162, 'oc-cyborg-archive': 1.36915, 'oc-survive-archive': 1.38859, 'oc-furry-archive': 1.37106, 'oc-metalgear-archive': 1.17318, 'official--sneaking-suit-stun': 1.39848, 'official--tactical-fulton': 1.28644, 'oc-tuxedo-archive': 1.30629, 'zombie-archive': 1.31714 },
+    archive__snake_tts: { 'oc-furry-archive': 0.98077, 'oc-metalgear-archive': 1.11456 },
   };
   // In short panels the highest attachment can limit the scale before
   // width does. Share the larger sole-to-tip / body ratio across both

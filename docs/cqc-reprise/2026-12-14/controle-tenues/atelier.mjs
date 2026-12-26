@@ -25,7 +25,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
       const kinds=['selection','retrait','intro','provocation','victoire','defaite','nul','ko','resultat','final'];
       const techniques=['special','specialDown','specialForward','specialBack','super'];
       if(expanded)techniques.unshift('light','heavy');
-      if(['PRISME','ESSOR','ENVOL','BASTION','RELAIS'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
+      if(['PRISME','ESSOR','ENVOL','BASTION','RELAIS','BINOME'].includes(series))techniques.unshift('light','heavy','low','throw','utility');
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
       const actors=[],scenes=[],sceneByStage=new Map(),durations=kinds.map(k=>ritual.durations[k]);
       const poses=['idle','walk','guard','crouch','attack','hit','ko'];
@@ -58,7 +58,7 @@ export async function buildWorkshop({groups,series,initial,expected,expanded=fal
         // Keep a small margin around the 640 × 384 export, anchored at (320,345).
         return Math.floor(100*Math.min(1.45,311/reach,335/rise))/100;
       }
-      const fitOutfits=['ENVOL','RELAIS'].includes(series);
+      const fitOutfits=['ENVOL','RELAIS','BINOME'].includes(series);
       for(const [name,episode,place,stage,,costumes,family] of groups){
         const selected=costumes.map(([,,,n],i)=>rows[n??cursor+i]);
         const uid=selected[0].uid;

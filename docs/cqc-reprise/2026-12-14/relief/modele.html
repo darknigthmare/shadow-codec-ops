@@ -25,7 +25,7 @@ small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8
 .meter{height:6px;background:#314349;border-radius:4px;width:100%;display:flex;overflow:hidden}
 .meter i{background:var(--green)}.meter em{background:var(--amber)}
 em{font-style:normal;color:var(--amber);font-size:14px}
-#full button,#shortlist button,#priority-families button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
+#recent button,#full button,#shortlist button,#priority-families button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
 #shortlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));margin-bottom:26px}
 #shortlist button{font-size:13px;color:var(--amber);border-color:#62543c}
 #priority{margin-top:12px;margin-bottom:24px}
@@ -71,6 +71,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>{{DATE}}</span></header>
 <h1>État du jeu</h1>
 <p>Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Les dix commandes par tenue enchaînent désormais trois poses issues de ces six dessins. Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
+<nav id="recent" aria-label="Séquences des nouvelles tenues"></nav>
 <div class="cards" id="cards"></div>
 <details id="completed" name="raccourcis"><summary>Profils dont toutes les tenues ont des gestes<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
@@ -355,7 +356,9 @@ function render(){
    if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
    if(tab===2 && selected && !selected.has(r[6]))return false;
    if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
-   const text=norm(r.join(' '));
+   // The custom tuxedo is labelled “Tenue de soirée”. Keep it searchable
+   // alongside the official smokings without folding their identities together.
+   const text=norm(r.join(' '))+(r.includes('oc-tuxedo-archive')?' smoking':'');
    return tokens.every(t=>text.includes(t));
  });
  if(tab===1 && $('group').selectedIndex===4)
@@ -388,6 +391,17 @@ function render(){
  $('prev').disabled=page===0;
  $('next').disabled=(page+1)*limit>=rows.length;
  $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/limit);
+}
+for(const name of new Set(data.ajouts.map(r=>r[0]))){
+ const b=el('button','Séquences · '+name,'more');
+ b.onclick=()=>{
+   switchTo(3);
+   $('group').value=name;
+   render();
+   $('group').focus({preventScroll:true});
+   $('title').scrollIntoView({block:'start'});
+ };
+ $('recent').append(b);
 }
 const finished=data.profils.filter(p=>Object.hasOwn(data.profilsComplets,p[5]));
 function label(r){

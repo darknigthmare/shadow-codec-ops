@@ -5,7 +5,8 @@ import {chromium, server} from '../../2026-12-12/scale/archive/local-browser.mjs
 
 const bastion=process.argv.includes('--bastion');
 const relais=process.argv.includes('--relais');
-const batch=bastion||relais;
+const binome=process.argv.includes('--binome');
+const batch=bastion||relais||binome;
 const sizes=[
   [1440,900],[1280,720],[1024,768],[1366,768],[1600,900],[1920,1080],
   [2560,1440],[1280,1024],[960,540],[1920,600],[2560,800]
@@ -44,7 +45,12 @@ try{
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
   await page.evaluate(()=>window.__CQC055Versus.select('core__solid','roster51__boss_delta'));
-  const portraits=relais?await page.evaluate(()=>CQC_RELAIS_ACTIONS.map(({uid,id})=>[uid,id])):bastion?await page.evaluate(()=>CQC_BASTION_ACTIONS.map(({uid,id})=>[uid,id])):cases;
+  const portraits=binome?await page.evaluate(()=>CQC_BINOME_ACTIONS.map(({uid,id})=>[uid,id])):
+    relais?await page.evaluate(()=>CQC_RELAIS_ACTIONS.map(({uid,id})=>[uid,id])):bastion?await page.evaluate(()=>CQC_BASTION_ACTIONS.map(({uid,id})=>[uid,id])):cases;
+  if(binome){
+    assert.equal(new Set(portraits.map(([uid,id])=>uid+'/'+id)).size,18);
+    assert.equal(new Set(portraits.map(([uid])=>uid)).size,2);
+  }
   if(relais){
     assert.equal(new Set(portraits.map(([uid,id])=>uid+'/'+id)).size,32);
     assert.equal(new Set(portraits.map(([uid])=>uid)).size,4);

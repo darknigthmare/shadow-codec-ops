@@ -1,7 +1,7 @@
 // Verify selection adjustments in the native renderer. Capture the fighter
 // after its per-frame correction, removing only the choreographed travel.
-// --compact runs the same Envol, Bastion or Relais cues on a phone in portrait mode.
-// --hd tests 1280 × 720, --vigie, --phare, --essor, --envol, --bastion and --relais select their respective sets.
+// --compact runs the same Envol, Bastion, Relais or Binôme cues on a phone in portrait mode.
+// --hd tests 1280 × 720, --vigie, --phare, --essor, --envol, --bastion, --relais and --binome select their respective sets.
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -15,8 +15,9 @@ try{
   const phare=process.argv.includes('--phare'),essor=process.argv.includes('--essor');
   const envol=process.argv.includes('--envol'),bastion=process.argv.includes('--bastion');
   const relais=process.argv.includes('--relais');
-  const checkCues=vigie||phare||essor||envol||bastion||relais;
-  const compact=(envol||bastion||relais)&&process.argv.includes('--compact');
+  const binome=process.argv.includes('--binome');
+  const checkCues=vigie||phare||essor||envol||bastion||relais||binome;
+  const compact=(envol||bastion||relais||binome)&&process.argv.includes('--compact');
   const viewport=compact?{width:390,height:844}:hd?{width:1280,height:720}:{width:1440,height:900};
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
@@ -43,17 +44,17 @@ try{
     assert.ok(Math.min(...grid.columns)>=120);
   }
   assert.equal(grid.overflow,0);
-  await page.evaluate(async ({checkCues,phare,essor,envol,bastion,relais})=>{
+  await page.evaluate(async ({checkCues,phare,essor,envol,bastion,relais,binome})=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
     // Mix two opponents to force a full exit and entrance for each outfit.
     // The scout has ten variants, split between the last two pairs.
-    const groups=relais?[CQC_RELAIS_ACTIONS]:bastion?[CQC_BASTION_ACTIONS]:envol?Array.from({length:5},(_,i)=>CQC_ENVOL_ACTIONS.slice(i*21,(i+1)*21)):
+    const groups=binome?[CQC_BINOME_ACTIONS]:relais?[CQC_RELAIS_ACTIONS]:bastion?[CQC_BASTION_ACTIONS]:envol?Array.from({length:5},(_,i)=>CQC_ENVOL_ACTIONS.slice(i*21,(i+1)*21)):
       essor?[[0,5],[10,15],[20,25],[30,40],[35,45]].map(pair=>
       pair.flatMap(i=>CQC_ESSOR_ACTIONS.slice(i,i+5))):
       phare?[0,12,24,36,48].map(i=>CQC_PHARE_ACTIONS.slice(i,i===48?66:i+12)):
       checkCues?[0,12,24,36].map(offset=>CQC_VIGIE_ACTIONS.slice(offset,offset+12)):
       [CQC_SILLAGE_ACTIONS,CQC_RESSAC_ACTIONS,CQC_BALISE_ACTIONS.slice(0,12),CQC_BALISE_ACTIONS.slice(12)];
-    const block=envol?7:essor?5:6;
+    const block=binome?9:envol?7:essor?5:6;
     // Between two Captain outfits, draw the epilogue portrait to exercise
     // both complete transitions, rather than the short wardrobe crossfade.
     const lots=relais?[Array.from({length:8},(_,i)=>[0,8,16,24].map(offset=>groups[0][i+offset])).flat()]:
@@ -156,13 +157,15 @@ try{
       history.clear();rest.clear();epilogue.clear();verified=0;
       return summary;
     };
-  },{checkCues,phare,essor,envol,bastion,relais});
+  },{checkCues,phare,essor,envol,bastion,relais,binome});
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
   // Every gesture must play on both sides, including the widest crouch and
   // guard. Maximum belt shifts are measured in pixels for each camera.
-  const expected=relais?[
+  const expected=binome?[
+    [0,'D-Dog et Snake',72,18,144,18]
+  ]:relais?[
     [0,'Big Shell, VR, SaintLogic et Zanzibar',192,18,272,32]
   ]:bastion?[
     [0,'Captain',108,18,162,27]
