@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
-[Soirée · 387 tenues animées](soiree/README.md) · [Collection Excel](soiree/Soiree.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+[Furry · 382 tenues animées](furry/README.md) · [Collection Excel](furry/Furry.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
-Les **191 tenues de soirée** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Les 382 profils ont au moins une tenue de cette famille. Le vestiaire atteint **2 694 apparences animées sur 3 440**, soit 78,31 %. La feuille **À animer** recense les 746 apparences restantes.
+Les **189 tenues Furry** qui n’avaient qu’une vue de repos ou deux gagnent six poses d’action. Chaque incarnation dispose maintenant d’une tenue animée de cette famille. Le vestiaire atteint **2 883 apparences animées sur 3 440**, soit 83,81 %. La feuille **À animer** recense les 557 apparences restantes.
 
 ## Historique des lots
+
+[Soirée · 387 tenues animées](soiree/README.md) · [Collection Excel](soiree/Soiree.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **191 tenues de soirée** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Les 382 profils ont au moins une tenue de cette famille. Le vestiaire comptait alors 2 694 apparences animées.
 
 [Armature · 385 tenues Metal Gear animées](armature/README.md) · [Collection Excel](armature/Armature.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
 

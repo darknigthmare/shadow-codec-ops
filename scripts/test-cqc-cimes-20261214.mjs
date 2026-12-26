@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE','ARMATURE','SOIREE'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE','ARMATURE','SOIREE','FURRY'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree,furry]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -30,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature and Soirée has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée and Furry has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -142,7 +142,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r)||armature.includes(r)||soiree.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r)||armature.includes(r)||soiree.includes(r)||furry.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -454,8 +454,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,1939);
-  assert.equal(rests.size,2130);
+  assert.equal(digests.size,2128);
+  assert.equal(rests.size,2321);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -507,7 +507,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature and Soirée separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée and Furry separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -671,7 +671,29 @@ test('Soirée preserves the two Skulls, the workshop outfit and the three pairs 
   }
 });
 
-for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',armature,190],['Soirée',soiree,188]]){
+test('Furry keeps the three native pairs, the workshop costume and independent motions for a shared rest',()=>{
+  assert.equal(furry.length,189);
+  assert.equal(hash(JSON.stringify(furry.map(r=>[r.uid,r.id]))),'cac525e57ef83592022dbeecb3b80549579d5bac9264f96cd075bbb24aa44023');
+  assert.ok(furry.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(furry.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['roster50__kaz_mgsv','core__skull_mist','core__skull_sniper'].map(uid=>[uid,'furry']));
+  assert.equal(furry.filter(r=>r.id==='oc-furry-archive').length,185);
+  assert.deepEqual(furry.filter(r=>r.id==='oc-furry-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>furry.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-133.png',[426,342,206,334]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  const supplement=play();
+  const [a,b]=pair.map(r=>supplement(rest(r),r.id));
+  assert.notEqual(a.actions.attack.frames[0].file,b.actions.attack.frames[0].file);
+  assert.notDeepEqual([a.actionMap,a.versusBeats],[b.actionMap,b.versusBeats]);
+  const crossed=furry.map(r=>r===pair[0]?{...r,sheet:pair[1].sheet}:r);
+  const fallback=play(groups.map(g=>g===furry?crossed:g));
+  const base=rest(pair[0]);
+  assert.equal(fallback(base,pair[0].id),base);
+  assert.equal(fallback(rest(pair[1]),pair[1].id).archiveActionFrame.file,pair[1].sheet.file);
+});
+
+for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',armature,190],['Soirée',soiree,188],['Furry',furry,189]]){
   test(name+' keeps the choreography of each incarnation and isolates its wardrobe and direction',()=>{
     const supplement=play(),programs=new Map();
     for(const r of collection){
