@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale and Essaim."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde and Insigne."""
 from collections import defaultdict
 import csv
 import json
@@ -91,7 +91,10 @@ THROUGH_ENVOL=THROUGH_ESSOR | ENVOL_PROFILES
 BASTION_PROFILES={'archive__captain':(7,34)}
 BASTION_EXTRAS={('archive__captain','official--tgs2017-'+gender) for gender in ('female','male')}
 # Both 2017 demo drawings face left. Every other single view starts on the right.
-LEFT_IDLE=BASTION_EXTRAS
+INSIGNE_LEFT={('archive__pmc_mgo2','official--white-beret'),
+              ('archive__dd_mgo3','official--patrol-cap'),
+              ('completion44__genome_soldier_44','official--light-radio')}
+LEFT_IDLE=BASTION_EXTRAS|INSIGNE_LEFT
 THROUGH_BASTION=THROUGH_ENVOL | BASTION_PROFILES
 RELAIS_PROFILES=dict.fromkeys(('completion44__gurlukovich_merc_44','archive__raiden_vr',
                                'completion44__saintlogic_guard_44','core__snake_mg2'),(2,10))
@@ -142,6 +145,11 @@ def reference(filename,expected,profiles,views):
             assert side==('D' if not pair else 'G') and len(pair)<2
         pair.append([file,digest,list(map(int,rect))])
     assert sum(map(len,result.values()))==views
+    if filename=='repos-7264f42a.csv':
+        assert len(result)==202 and len({uid for uid,_ in result})==29
+        assert all(k[1].startswith(('official--','pw-','mgs4-')) for k in result)
+        assert sorted(uid for (uid,_),v in result.items() if len(v)==2)==['core__old_snake']*4+['core__snake_pw']*17
+        return dict(result)
     if profiles is None:
         assert len(result)==len({uid for uid,_ in result})==190
         assert {k for k in result if k[1]=='oc-zombie-atelier'}=={('archive__xof_hospital_1984','oc-zombie-atelier')}
@@ -181,6 +189,23 @@ BINOME_RESTS=reference('repos-8dda7013.csv','9c24ee08aa91e982d47e0b0e7ec7c5eb946
 ESCALE_RESTS=reference('repos-1f9f4465.csv','0b92c450ab41e794dca52103519ef8f8ef89c74457e722c8df5d9ae1553d3f3a',ESCALE_PROFILES,48)
 ESSAIM_RESTS=reference('repos-00674e5d.csv','152fa2f0022b5ca39c142bef3ee9b81a870b5f5489002a662e5d099cb27cf1a8',ESSAIM_PROFILES,129)
 HORDE_RESTS=reference('repos-219211f4.csv','3c3f03d4ee74c721e96393541839ac6d6238c395dce80421d6a1d69b231f5060',None,194)
+INSIGNE_RESTS=reference('repos-7264f42a.csv','dccdd39b6c258be0735b6a8478f551a3b71d67327efedd0ec6e16073d17f327b',None,223)
+INSIGNE_EXTRAS={
+    ('archive__dd_mgo3', 'official--patrol-cap'),
+    ('archive__naked_delta', 'official--one-eyed-crocodile-cap'),
+    ('archive__naked_delta', 'official--prisoner-bandaged'),
+    ('archive__pmc_mgo2', 'official--white-beret'),
+    ('archive__snake_nes', 'official--infrared-goggles'),
+    ('archive__virgil_at9', 'official--deployed'),
+    ('completion44__genome_soldier_44', 'official--light-radio'),
+    ('completion44__msf_soldier_44', 'official--guard-versus'),
+    ('completion44__msf_soldier_44', 'official--scout-versus'),
+    ('completion__gekko_mgs4', 'official--original-archives'),
+    ('core__old_snake', 'official--octocamo-digital-red'),
+    ('core__old_snake', 'official--octocamo-laughing'),
+    ('core__old_snake', 'official--octocamo-snake'),
+    ('core__snake_acid2', 'official--epilogue-bandages'),
+    ('roster51__volgin_delta', 'official--red-combat-suit-archives')}
 HORDE_EXTRAS={('archive__xof_hospital_1984','oc-zombie-atelier')}
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
         'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
@@ -188,7 +213,7 @@ SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':
         'vigie':VIGIE_RESTS,
         'phare':PHARE_RESTS,
         'essor':ESSOR_RESTS,
-        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS}
+        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS,'insigne':INSIGNE_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -217,8 +242,9 @@ BINOME=set(BINOME_RESTS)
 ESCALE=set(ESCALE_RESTS)
 ESSAIM=set(ESSAIM_RESTS)
 HORDE=set(HORDE_RESTS)
-assert LEFT_IDLE<BASTION
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE
+INSIGNE=set(INSIGNE_RESTS)
+assert BASTION_EXTRAS<BASTION and INSIGNE_LEFT<INSIGNE_EXTRAS<INSIGNE
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE
 # Keep the exact resting masks along the edges
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -279,7 +305,7 @@ RISING_SOURCES=rising_sources()
 
 def evidence(key,dirs,frames,manifest,durations,resources):
     row=manifest[key]
-    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE:
+    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE:
         assert row['sourceFacing']==(-1 if key in LEFT_IDLE else 1),key
     primary,*opposite=IDLES[key]
     assert [row['source'],row['sourceSHA256'],row['sourceRect']]==primary,key
@@ -328,7 +354,7 @@ def add(table,options,events,assemblies):
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was'] and o['key'] not in HORDE
+            assert o['was'] and o['key'] not in HORDE|INSIGNE
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -340,7 +366,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 219211f4. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 7264f42a. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)

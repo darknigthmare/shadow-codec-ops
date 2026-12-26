@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
+[Insigne · 415 tenues officielles ou adaptées animées](insigne/README.md) · [Collection Excel](insigne/Insigne.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **202 tenues** qui restaient à animer dans cette famille disposent de six poses chacune. Le vestiaire atteint **2 313 apparences animées sur 3 440**, soit 67,24 %. Les 1 127 apparences restantes figurent dans la feuille **À animer**.
+
+## Historique des lots
+
 [Horde · 374 tenues Zombie animées](horde/README.md) · [Collection Zombie](horde/Zombie.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
 
 Les **190** tenues Zombie qui n’avaient qu’une pose de repos disposent maintenant de six gestes. Le maquillage de Captain et les huit créatures déjà infectées de *Survive* sont indiqués séparément.
-
-## Historique des lots
 
 [Essaim · 21 profils et 126 tenues](essaim/README.md) · [Bilan des animations](essaim/Progression.html) · [Vidéo de sélection](essaim/selection.mp4)
 

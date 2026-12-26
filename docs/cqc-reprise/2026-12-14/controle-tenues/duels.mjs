@@ -89,10 +89,10 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
-          if(catalog==='CQC_HORDE_ACTIONS'){
-            // A single costume per fighter. Restore the original and switch back
+          if(catalog==='CQC_HORDE_ACTIONS'||catalog==='CQC_INSIGNE_ACTIONS'){
+            // Restore the original and switch back to the same equipped look
             // via the menu so stale sheets cannot leak between the two costumes.
-            const look=rows.find(row=>row.uid===uid);
+            const look=rows.find(row=>row.uid===uid&&row.id===fighter.costume);
             for(const id of ['original',look.id]){
               const pick=id==='original'?{committed:CQC_COSTUMES_PASS17.select(side,uid,id)}:
                 await wardrobe.select(side,uid,id,{getFighter:()=>fighter});

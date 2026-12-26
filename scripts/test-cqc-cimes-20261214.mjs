@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -30,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim and Horde has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde and Insigne has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -39,6 +39,16 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(insigne.length,202);
+  assert.equal(new Set(insigne.map(r=>r.uid)).size,29);
+  assert.equal(hash(JSON.stringify(insigne.map(r=>[r.uid,r.id]))),'47b9887945067ba5c606d90c8cb1f52d41a561bea6a4cce6bfd2cc98c687338f');
+  assert.ok(insigne.every(r=>[1,-1].includes(r.sourceFacing)&&!r.oppositeSheet));
+  assert.deepEqual(insigne.flatMap((r,i)=>r.sourceFacing===-1?[i+1380]:[]),[1394,1403,1406]);
+  assert.deepEqual(insigne.flatMap((r,i)=>r.oppositeSource?[i+1380]:[]),
+    [1422,1423,1425,1426,1428,1429,1430,1432,1435,1442,1443,1444,1445,1447,1448,1449,1451,1454,1455,1472,1493]);
+  assert.equal(insigne.filter(r=>r.id.startsWith('official--')&&!r.oppositeSource).length,181);
+  assert.equal(insigne.filter(r=>r.uid==='core__snake_pw'&&r.id.startsWith('pw-')&&r.oppositeSource).length,17);
+  assert.equal(insigne.filter(r=>r.uid==='core__old_snake'&&r.id.startsWith('mgs4-')&&r.oppositeSource).length,4);
   assert.equal(horde.length,190);
   assert.equal(new Set(horde.map(r=>r.uid)).size,190);
   assert.equal(hash(JSON.stringify(horde.map(r=>[r.uid,r.id]))),'2fa61cd51584fd2577207b2b65cc8b2d63fcb74a173aa2dfc7e20cf8b6203240');
@@ -132,7 +142,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -444,8 +454,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,1356);
-  assert.equal(rests.size,1522);
+  assert.equal(digests.size,1558);
+  assert.equal(rests.size,1745);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -497,7 +507,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim and Horde separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde and Insigne separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -615,4 +625,46 @@ test('Horde keeps ten distinct gestures and four sets of three poses per incarna
     for(const word of words)assert.ok(new Set(word.replaceAll('u',actionMap.utility[0])).size>=2,r.uid+' '+word);
   }
   assert.equal(patterns.size,190);
+});
+
+test('Insigne keeps the choreography of each incarnation and isolates its wardrobe and direction',()=>{
+  const supplement=play(),programs=new Map();
+  for(const r of insigne){
+    const same=horde.find(o=>o.uid===r.uid);
+    assert.ok(same,r.uid);
+    const original=supplement(rest(same),same.id);
+    const current=supplement(rest(r),r.id);
+    assert.deepEqual(current.actionMap,original.actionMap);
+    assert.deepEqual(current.versusBeats,original.versusBeats);
+    assert.notEqual(current.versusBeats,original.versusBeats);
+    assert.notEqual(current.archiveActionFrame.file,original.archiveActionFrame.file);
+    assert.equal(current.facing,r.sourceFacing);
+    assert.equal(current.mirror,!r.oppositeSource);
+    const wrong={...rest(r),facing:-r.sourceFacing};
+    assert.equal(supplement(wrong,r.id),wrong);
+    programs.set(r.uid,JSON.stringify([current.actionMap,current.versusBeats]));
+  }
+  assert.equal(new Set(programs.values()).size,29);
+});
+
+test('Insigne falls back on a crossed orientation, missing left rest or extra sheet',()=>{
+  const linked=insigne.filter(r=>r.oppositeSource);
+  const variants=[
+    r=>{delete r.sourceFacing;},
+    r=>{r.sourceFacing=-r.sourceFacing;},
+    r=>{r.oppositeSheet=r.sheet;},
+    r=>{delete r.oppositeSHA256;},
+    r=>{r.oppositeSourceRect=linked[(linked.findIndex(x=>x.id===r.id)+1)%linked.length].oppositeSourceRect;
+      r.oppositeSource=linked[(linked.findIndex(x=>x.id===r.id)+1)%linked.length].oppositeSource;}
+  ];
+  for(const [i,change] of variants.entries()){
+    const altered=structuredClone(insigne);
+    for(const row of altered)if(i<3||row.oppositeSource)change(row);
+    const fallback=play(groups.map(g=>g===insigne?altered:g));
+    for(const row of insigne){
+      const base=rest(row),entry=fallback(base,row.id);
+      if(i<3||row.oppositeSource)assert.equal(entry,base,row.uid+' '+row.id);
+      else assert.equal(entry.coverage,'action-frames');
+    }
+  }
 });

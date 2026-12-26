@@ -910,6 +910,7 @@
   // signed local variants retain their separate right and left rests.
   // Each triplet selects preparation, contact and recovery. The existing
   // fighter clock supplies the durations. Core only uses the contact.
+  const fighterScores=new Map();
   const hordeSlots=['light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility'];
   const hordePoses={w:'walk',g:'guard',c:'crouch',a:'attack'};
   for(const [index,uid,id,score] of [
@@ -1110,8 +1111,119 @@
       actionMap[key]=hordePoses[active];
       versusBeats[key]={startup:hordePoses[start],recovery:hordePoses[end]};
     });
-    outfits.set(uid+':'+id,{index,paired:id==='zombie',horde:{actionMap,versusBeats}});
+    const track={actionMap,versusBeats};
+    fighterScores.set(uid,track);
+    outfits.set(uid+':'+id,{index,paired:id==='zombie',track});
   }
+  // Insigne shares only the ten-command choreography of each incarnation.
+  // Its exact costume keys, source directions and sheets remain independent
+  // of the availability of the Horde catalog and its idle drawings.
+  for(const [uid,first,choices] of [
+    ['core__bigboss_sr',1380,['official--pre-transformation']],
+    ['completion__gekko_mgs4',1381,['official--original-archives']],
+    ['core__blade_wolf',1382,['official--rebuilt-by-doktor']],
+    ['archive__dwalker',1383,['official--fulton-ballista','official--flamethrower']],
+    ['roster51__eva_delta',1385,['official--tatyana-disguise']],
+    ['roster50__george_mgr',1386,['official--epilogue-cybernetic']],
+    ['roster51__grayfox_tts',1387,['official--canon-bras','official--visiere-ouverte']],
+    ['roster50__huey_mgsv',1389,['official--without-exoskeleton']],
+    ['roster51__liquid_tts',1390,['official--torse-nu-duel']],
+    ['npc53__malak_tpp',1391,['official--captive']],
+    ['npc53__mosquito_tpp',1392,['official--msf-mutineer']],
+    ['completion__ocelot_mpo',1393,['official--epilogue-civilian-coat']],
+    ['archive__pmc_mgo2',1394,['official--white-beret']],
+    ['roster51__ocelot_tts',1395,['official--sans-manteau']],
+    ['archive__snake_nes',1396,['official--infrared-goggles']],
+    ['roster51__boss_delta',1397,['official--poncho']],
+    ['archive__virgil_at9',1398,['official--deployed-archives','official--deployed']],
+    ['archive__walker_gear',1400,['official--pf-slate-rocket','official--pf-tan-rocket']],
+    ['archive__dd_mgo3',1402,['official--scout-ghillie','official--patrol-cap']],
+    ['roster50__kaz_mgsv',1404,['official--rescued-captive']],
+    ['completion44__genome_soldier_44',1405,[
+      'official--combinaison-masque-gaz','official--light-radio','official--tenue-hiver'
+    ]],
+    ['roster51__meryl_tts',1408,[
+      'official--deguisement-genome','official--sneaking-suit','official--veste-fin'
+    ]],
+    ['roster51__volgin_delta',1411,[
+      'official--shirtless-battle','official--red-combat-suit-archives','official--red-combat-suit'
+    ]],
+    ['archive__dhorse',1414,[
+      'official--battle-dress','official--furicorn','official--parade-tack',
+      'official--western-tack'
+    ]],
+    ['core__snake_acid2',1418,[
+      'official--epilogue-bandages','official--epilogue-bandages-archives','official--link-battle-color-b',
+      'official--link-battle-white'
+    ]],
+    ['core__snake_pw',1422,[
+      'pw-jungle-fatigues-auscam','pw-jungle-fatigues-black','official--jungle-fatigues-choco-chip',
+      'pw-jungle-fatigues-comrade','pw-jungle-fatigues-dpm','official--jungle-fatigues-gear-rex',
+      'pw-jungle-fatigues-green','pw-jungle-fatigues-g-and-j','pw-jungle-fatigues-khaki',
+      'official--jungle-fatigues-leaf','pw-jungle-fatigues-navy-blue','official--jungle-fatigues-neo-moss',
+      'official--jungle-fatigues-rathalos','pw-jungle-fatigues-red','official--jungle-fatigues-snake-camo',
+      'official--jungle-fatigues-splitter','official--jungle-fatigues-squares','official--jungle-fatigues-stench',
+      'official--jungle-fatigues-tiger-stripe','official--jungle-fatigues-tigrex','pw-jungle-fatigues-tree-bark',
+      'pw-jungle-fatigues-water','pw-jungle-fatigues-white','pw-jungle-fatigues-yellow',
+      'official--miller-uniform','pw-naked','pw-sneaking-suit',
+      'pw-swim-trunks','official--plain-tshirt','pw-tuxedo',
+      'official--ut-n425l','official--ut-big-boss-tshirt'
+    ]],
+    ['core__old_snake',1454,[
+      'mgs4-altair','mgs4-civilian-disguise','official--formal-suit',
+      'official--microwave-damaged-octocamo','official--facecamo-big-boss','official--facecamo-crying-beauty',
+      'official--facecamo-drebin','official--facecamo-blank','official--facecamo-young-snake',
+      'official--facecamo-young-snake-bandana','official--facecamo-laughing-beauty','official--facecamo-otacon',
+      'official--facecamo-raging-beauty','official--facecamo-raiden-a','official--facecamo-raiden-b',
+      'official--facecamo-campbell','official--facecamo-screaming-beauty','official--facecamo-mgs1',
+      'mgs4-middle-east-militia','official--octocamo-digital-red','official--octocamo-digital-red-archives',
+      'official--octocamo-laughing','official--octocamo-laughing-archives','official--octocamo-snake',
+      'official--octocamo-snake-archives','official--octocamo-three-color-desert','official--octocamo-beauty',
+      'official--octocamo-crying','official--octocamo-digital-blue','official--octocamo-fly',
+      'official--octocamo-gear','official--octocamo-haven','official--octocamo-metal',
+      'official--octocamo-olive-drab','official--octocamo-raging','official--octocamo-screaming',
+      'official--octocamo-tiger-stripe','official--octocamo-urban-marpat','official--octocamo-woodland',
+      'mgs4-south-american-rebel','official--nomad-briefing'
+    ]],
+    ['completion44__msf_soldier_44',1495,[
+      'official--battle-dress','official--battle-dress-helmet','official--commando-versus',
+      'official--escort-versus','official--guard-versus','official--guard-versus-archives',
+      'official--mechanic-versus','official--miller-uniform','official--naked-leaf',
+      'official--patrolman-versus','official--pow-versus','official--russian-commando',
+      'official--russian-soldier','official--sneaking-suit','official--swim-trunks',
+      'official--plain-tshirt','official--tuxedo','official--scout-versus',
+      'official--scout-versus-archives'
+    ]],
+    ['archive__naked_delta',1514,[
+      'official--animals','official--anubis','official--auscam',
+      'official--banana','official--barracuda','official--battle-dress-pw',
+      'official--black','official--chameleon','official--choco-chip',
+      'official--cold-war','official--one-eyed-crocodile-cap','official--one-eyed-crocodile-cap-archives',
+      'official--crocodile-cap','official--crocodile-suit','official--desert-tiger',
+      'official--dododo','official--dpm','official--festival',
+      'official--fire','official--flecktarn','official--flower',
+      'official--fly','official--former-east-germany','official--former-west-germany',
+      'official--ga-ko','official--ga-ko-mask','official--gold',
+      'official--grenade','official--hornet-stripe','official--kerotan-mask',
+      'official--klmk','official--leaf','official--moss',
+      'official--mummy','official--naked-ammunition-belt','official--naked-woodland',
+      'official--naked','official--night-desert','official--virtuous-mission-medical',
+      'official--prisoner-bandaged','official--prisoner-bandaged-archives','official--rainbow',
+      'official--raindrop','official--rock','official--santa-claus',
+      'official--scientist-disguise','official--white-tuxedo','official--tuxedo',
+      'official--snake','official--sneaking-suit','official--sneaking-suit-pw',
+      'official--snow','official--soviet-woodland','official--spider',
+      'official--spirit','official--splitter','official--squares',
+      'official--st-valentine','official--sunglasses','official--swamp',
+      'official--tiger-stripe','official--tree-bark','official--maintenance-uniform',
+      'official--officer-disguise','official--urban-tiger','official--water',
+      'official--watersnake','official--halo-equipment'
+    ]]
+  ]) choices.forEach((id,offset)=>{
+    const index=first+offset;
+    const paired=id.startsWith('pw-')||id.startsWith('mgs4-');
+    outfits.set(uid+':'+id,{index,paired,track:fighterScores.get(uid)});
+  });
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
     const frame=clip.frames[0];
@@ -1671,9 +1783,9 @@
     if (!entry) return entry;
     if (entry.coverage!=='static-pose') return restoreCells(entry,id);
     const outfit=outfits.get(entry.uid+':'+id);
-    // Both TGS sheets follow the archived pose to the left. Reflect the
+    // Two TGS and three Insigne sheets face left. Reflect the
     // whole sequence for player one, keeping the native rest and its pivot.
-    const leftNative=outfit?.index===945 || outfit?.index===946;
+    const leftNative=[945,946,1394,1403,1406].includes(outfit?.index);
     if (entry.facing!==(leftNative ? -1 : 1)) return entry;
     const target=outfit || additions.get(entry.uid);
     const catalog=!outfit ? root.CQC_SOMMET_ACTIONS :
@@ -1701,7 +1813,8 @@
       outfit.index<998 ? root.CQC_RELAIS_ACTIONS :
       outfit.index<1016 ? root.CQC_BINOME_ACTIONS :
       outfit.index<1064 ? root.CQC_ESCALE_ACTIONS :
-      outfit.index<1190 ? root.CQC_ESSAIM_ACTIONS : root.CQC_HORDE_ACTIONS;
+      outfit.index<1190 ? root.CQC_ESSAIM_ACTIONS :
+      outfit.index<1380 ? root.CQC_HORDE_ACTIONS : root.CQC_INSIGNE_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1710,6 +1823,7 @@
     if (rows.length!==1) return entry;
     const {source,sourceSHA256,sourceRect,oppositeSource,oppositeSHA256,oppositeSourceRect,sheet,oppositeSheet}=rows[0];
     const paired=outfit ? outfit.paired : target.index<=27;
+    if (outfit?.index>=1380 && (!outfit.track || oppositeSheet || rows[0].sourceFacing!==entry.facing)) return entry;
     if ((rows[0].sourceFacing ?? 1)!==entry.facing || sheet?.file!==file ||
         sheet.width!==1536 || sheet.height!==1024 ||
         !idleMatches(entry.actions?.idle,source,sourceSHA256,sourceRect,outfit) ||
@@ -1949,9 +2063,9 @@
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
     if (outfit?.index>=148 && outfit.index<=1189) copy.versusBeats=versusBeats[entry.uid];
-    if (outfit?.horde) {
-      copy.actionMap={...outfit.horde.actionMap};
-      copy.versusBeats=outfit.horde.versusBeats;
+    if (outfit?.track) {
+      copy.actionMap={...outfit.track.actionMap};
+      copy.versusBeats=Object.fromEntries(hordeSlots.map(k=>[k,{...outfit.track.versusBeats[k]}]));
     }
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
