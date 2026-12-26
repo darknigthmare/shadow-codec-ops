@@ -119,7 +119,9 @@ ESSAIM_PROFILES=dict.fromkeys((
     'npc53__gw_ai_mgs4','npc53__jd_ai_mgs4',
     'npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'pass40__raiden_r00'),(1,7))
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ESCALE.items()} | ESSAIM_PROFILES
+THROUGH_ESSAIM=THROUGH_ESCALE | ESSAIM_PROFILES
+# Horde adds a single variant per incarnation. No wardrobe becomes complete.
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ESSAIM.items()}
 ESSAIM_RIGS={(uid,'original') for uid in ESSAIM_PROFILES if uid not in (
     'pass19__mastiff_mgr','pass19__raptor_mgr','pass19__slider_mgr','pass40__raiden_r00')}
 COMPLETE_RIGS=FLUX_RIGS|ESSAIM_RIGS|{('pass19__dwarf_gekko_humanoid_mgr','original')}
@@ -140,6 +142,14 @@ def reference(filename,expected,profiles,views):
             assert side==('D' if not pair else 'G') and len(pair)<2
         pair.append([file,digest,list(map(int,rect))])
     assert sum(map(len,result.values()))==views
+    if profiles is None:
+        assert len(result)==len({uid for uid,_ in result})==190
+        assert {k for k in result if k[1]=='oc-zombie-atelier'}=={('archive__xof_hospital_1984','oc-zombie-atelier')}
+        assert {uid for (uid,skin),v in result.items() if len(v)==2}=={
+            'core__snake_pw','core__skull_mist','core__skull_sniper','roster50__kaz_mgsv'}
+        assert all((skin=='zombie' if len(v)==2 else skin in ('zombie-archive','oc-zombie-atelier'))
+                   for (_,skin),v in result.items())
+        return dict(result)
     assert {uid for uid,_ in result}==profiles.keys()
     for uid,(before,total) in profiles.items():
         assert sum(k[0]==uid for k in result)==total-before
@@ -170,13 +180,15 @@ RELAIS_RESTS=reference('repos-2b65bb75.csv','5b8d11ef555fc76933199a42d3b56b1fc70
 BINOME_RESTS=reference('repos-8dda7013.csv','9c24ee08aa91e982d47e0b0e7ec7c5eb946ef38b149edee0a78efe2c21410699',BINOME_PROFILES,18)
 ESCALE_RESTS=reference('repos-1f9f4465.csv','0b92c450ab41e794dca52103519ef8f8ef89c74457e722c8df5d9ae1553d3f3a',ESCALE_PROFILES,48)
 ESSAIM_RESTS=reference('repos-00674e5d.csv','152fa2f0022b5ca39c142bef3ee9b81a870b5f5489002a662e5d099cb27cf1a8',ESSAIM_PROFILES,129)
+HORDE_RESTS=reference('repos-219211f4.csv','3c3f03d4ee74c721e96393541839ac6d6238c395dce80421d6a1d69b231f5060',None,194)
+HORDE_EXTRAS={('archive__xof_hospital_1984','oc-zombie-atelier')}
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
         'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
         'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS,'ressac':RESSAC_RESTS,'balise':BALISE_RESTS,
         'vigie':VIGIE_RESTS,
         'phare':PHARE_RESTS,
         'essor':ESSOR_RESTS,
-        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS}
+        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -204,8 +216,9 @@ RELAIS=set(RELAIS_RESTS)
 BINOME=set(BINOME_RESTS)
 ESCALE=set(ESCALE_RESTS)
 ESSAIM=set(ESSAIM_RESTS)
+HORDE=set(HORDE_RESTS)
 assert LEFT_IDLE<BASTION
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE
 # Keep the exact resting masks along the edges
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -266,7 +279,7 @@ RISING_SOURCES=rising_sources()
 
 def evidence(key,dirs,frames,manifest,durations,resources):
     row=manifest[key]
-    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM:
+    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE:
         assert row['sourceFacing']==(-1 if key in LEFT_IDLE else 1),key
     primary,*opposite=IDLES[key]
     assert [row['source'],row['sourceSHA256'],row['sourceRect']]==primary,key
@@ -309,13 +322,13 @@ def add(table,options,events,assemblies):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ESCALE.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ESSAIM.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was']==(o['key'] not in ESSAIM)
+            assert o['was'] and o['key'] not in HORDE
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -327,7 +340,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 00674e5d. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 219211f4. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -340,7 +353,7 @@ def verify(tables):
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
     assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1720
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==ESSAIM
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==set()
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

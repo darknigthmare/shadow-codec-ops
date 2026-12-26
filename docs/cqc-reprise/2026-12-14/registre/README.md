@@ -1,5 +1,15 @@
 # Registre des animations du Versus
 
+[Registre complet](CQC-Animations-20261214.xlsx) · [Collection Zombie](../horde/Zombie.xlsx) · [Essais et galerie](../horde/README.md)
+
+## Horde · 26 décembre 2026
+
+**374 tenues Zombie sur 374 ont leurs gestes.** Les 190 nouvelles tenues de la feuille **Dernier lot** correspondent aux 190 lignes Zombie de la liste **À animer** d’Essaim. **Phases** décrit leurs 1 900 commandes. Les vues de repos sont conservées dans [le relevé avant Horde](repos-219211f4.csv).
+
+L’ensemble du vestiaire passe de 1 921 à 2 111 apparences animées sur 3 440. Les 1 329 apparences qui restent au repos appartiennent toutes à d’autres familles. Les graphiques et classeurs des lots précédents décrivent la situation à leur date de publication.
+
+## Archives
+
 [Ouvrir le classeur](CQC-Animations-20261214.xlsx) · [Bilan interactif](../essaim/Progression.html) · [Chiffres d’Essaim](../essaim/progression.json) · [Techniques et signatures](../../2026-12-13/techniques/README.md)
 
 ## Essaim et les 192 profils complets

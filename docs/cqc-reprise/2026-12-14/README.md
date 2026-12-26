@@ -1,10 +1,16 @@
 # CQC • Du choix du combattant au résultat
 
+[Horde · 374 tenues Zombie animées](horde/README.md) · [Collection Zombie](horde/Zombie.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **190** tenues Zombie qui n’avaient qu’une pose de repos disposent maintenant de six gestes. Le maquillage de Captain et les huit créatures déjà infectées de *Survive* sont indiqués séparément.
+
+## Historique des lots
+
 [Essaim · 21 profils et 126 tenues](essaim/README.md) · [Bilan des animations](essaim/Progression.html) · [Vidéo de sélection](essaim/selection.mp4)
 
 Les trois Gekko, les modules d’IA de *Peace Walker* et Raiden R-00 font partie des **21 profils** qui passent de 1 à 7 apparences animées sur 7. Le [registre](registre/README.md) présente les 126 planches d’Essaim et détaille les phases des commandes. Chaque tenue ajoute six poses que les techniques peuvent partager.
 
-Le [classeur Suite](essaim/Suite.xlsx) recense **1 141 variantes à animer pour 163 profils**, à raison de sept par profil. Son quatrième onglet est consacré à **Big Boss** dans *Peace Walker*. Six de ses 43 tenues ont des gestes. Il en reste 37 à animer. Le dernier onglet recense les 341 autres tenues de 26 profils. Le classeur couvre ainsi les 1 519 apparences qui n’ont qu’une pose de repos.
+À la clôture d’Essaim, le [classeur Suite](essaim/Suite.xlsx) recensait **1 141 variantes à animer pour 163 profils**, à raison de sept par profil. Son quatrième onglet est consacré à **Big Boss** dans *Peace Walker*. Six de ses 43 tenues ont des gestes. Il en reste 37 à animer. Le dernier onglet recense les 341 autres tenues de 26 profils. Le classeur couvre ainsi les 1 519 apparences qui n’ont qu’une pose de repos.
 
 [Escale · Huit membres du camp de Dité et 48 tenues](escale/README.md) · [Bilan des animations](escale/Progression.html)
 
