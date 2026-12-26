@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -30,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme and Escale has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale and Essaim has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -39,6 +39,11 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
   assert.equal(rising.length,7);
   assert.equal(elan.length,48);
   assert.equal(cap.length,33);
+  assert.equal(essaim.length,126);
+  assert.equal(new Set(essaim.map(r=>r.uid)).size,21);
+  assert.ok(essaim.every(r=>r.sourceFacing===1));
+  assert.deepEqual(essaim.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),
+    ['zombie','survive','metalgear'].map(id=>['pass40__raiden_r00',id]));
   assert.equal(escale.length,48);
   assert.equal(new Set(escale.map(r=>r.uid)).size,8);
   assert.ok(escale.every(r=>r.sourceFacing===1&&!r.oppositeSource));
@@ -115,7 +120,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -160,6 +165,27 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         core__snake_mg2:'acawac',
         archive__ddog:'aagwac',
         archive__snake_tts:'aaacag',
+        pass19__gekko_mgr:'acawag',
+        pass19__gekko_missile_mgs4:'acwwac',
+        pass19__gekko_suicide_mgs4:'acwwag',
+        pass19__dwarf_gekko_trenchcoat_mgs4:'acwcag',
+        completion__mk3_mgs4:'agcwac',
+        pass19__mastiff_mgr:'acwwag',
+        pass19__raptor_mgr:'acwwag',
+        pass19__fenrir_mgr:'agwwac',
+        pass19__hammerhead_mgr:'aawwag',
+        pass19__slider_mgr:'acawag',
+        core__khamsin:'agwaac',
+        npc53__arthropod_pod_pw:'acwgac',
+        npc53__avian_pod_pw:'acwgag',
+        npc53__mammal_pod_pw:'acwgac',
+        npc53__reptile_pod_pw:'acwgag',
+        npc53__al_ai_mgs4:'acwgag',
+        npc53__gw_ai_mgs4:'acwgag',
+        npc53__jd_ai_mgs4:'agwgac',
+        npc53__tj_ai_mgs4:'acwgac',
+        npc53__tr_ai_mgs4:'acwgac',
+        pass40__raiden_r00:'agwcac',
         archive__chris_survive:'agwwac',
         archive__dan_survive:'acacag',
         archive__miranda_survive:'acwwag',
@@ -216,8 +242,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,1040);
-  assert.equal(rests.size,1200);
+  assert.equal(digests.size,1166);
+  assert.equal(rests.size,1329);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -269,7 +295,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme and Escale separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale and Essaim separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -286,11 +312,14 @@ test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise,
       for(const attackPhase of ['startup','active','recovery']){
         const pose={moveSlot,attackPhase,animationActive:true};
         assert.equal(actionName(pose,entry),active);
-        const versus={...pose,moveKind:moveSlot==='specialBack'?'parry':'melee'};
+        // Khamsin fires his mounted launcher with the back special.
+        const launcher=moveSlot==='specialBack'&&row.uid==='core__khamsin';
+        const versus={...pose,moveKind:launcher?'projectile':moveSlot==='specialBack'?'parry':'melee'};
         const action=actionName(versus,entry);
         assert.ok(entry.actions[action]?.frames.length);
         if(attackPhase==='active')assert.equal(action,active);
-        if((moveSlot==='specialBack'&&row.uid!=='core__venom')||row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4')assert.notEqual(action,'attack');
+        if(launcher)assert.equal(action,({startup:'guard',active:'attack',recovery:'walk'})[attackPhase]);
+        if((moveSlot==='specialBack'&&!launcher&&row.uid!=='core__venom')||row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4')assert.notEqual(action,'attack');
         assert.equal(actionName({...versus,hit:true},entry),'hit');
         assert.equal(actionName({...versus,ko:true,hit:true},entry),'ko');
         poses.add(action);

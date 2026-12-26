@@ -780,11 +780,36 @@
     archive__goodluck: { 'oc-metalgear-archive': 0.92576 },
     npc53__joseph_gruen_survive: { 'oc-furry-archive': 0.92485, 'oc-metalgear-archive': 1.19003 },
     npc53__chloe_dubois_survive: { 'oc-metalgear-archive': 1.02928 },
+    // Reserve room for the widest step or guard before the first idle draw.
+    pass19__gekko_mgr: { 'oc-survive-archive': 0.80883, 'oc-furry-archive': 0.81858, 'oc-metalgear-archive': 1.10384, 'oc-retro-archive': 0.836, 'oc-tuxedo-archive': 0.85746, 'zombie-archive': 0.9141 },
+    pass19__gekko_missile_mgs4: { 'oc-survive-archive': 0.97917, 'oc-furry-archive': 1.00444, 'oc-metalgear-archive': 1.02278, 'oc-retro-archive': 0.91396, 'oc-tuxedo-archive': 0.88572, 'zombie-archive': 0.96437 },
+    pass19__gekko_suicide_mgs4: { 'oc-survive-archive': 0.75693, 'oc-furry-archive': 0.76201, 'oc-metalgear-archive': 0.76806, 'oc-retro-archive': 0.67756, 'oc-tuxedo-archive': 0.75372, 'zombie-archive': 0.76459 },
+    pass19__dwarf_gekko_trenchcoat_mgs4: { 'oc-survive-archive': 0.96272, 'oc-furry-archive': 0.96399, 'oc-metalgear-archive': 0.84362, 'oc-retro-archive': 0.82183, 'oc-tuxedo-archive': 0.94081, 'zombie-archive': 0.83756 },
+    completion__mk3_mgs4: { 'oc-survive-archive': 0.77755, 'oc-furry-archive': 0.86821, 'oc-metalgear-archive': 0.88337, 'oc-retro-archive': 0.77106, 'oc-tuxedo-archive': 0.82213, 'zombie-archive': 0.77828 },
+    pass19__mastiff_mgr: { 'oc-survive-archive': 0.88506, 'oc-furry-archive': 0.91096, 'oc-metalgear-archive': 0.88915, 'oc-retro-archive': 0.90488, 'oc-tuxedo-archive': 0.99064, 'zombie-archive': 0.97177 },
+    pass19__raptor_mgr: { 'oc-survive-archive': 1.08707, 'oc-furry-archive': 1.12562, 'oc-metalgear-archive': 1.14394, 'oc-retro-archive': 1.0642, 'oc-tuxedo-archive': 1.04196, 'zombie-archive': 1.02673 },
+    pass19__fenrir_mgr: { 'oc-survive-archive': 1.61825, 'oc-furry-archive': 1.71097, 'oc-metalgear-archive': 1.5095, 'oc-retro-archive': 1.5627, 'oc-tuxedo-archive': 1.55219, 'zombie-archive': 1.53243 },
+    pass19__hammerhead_mgr: { 'oc-survive-archive': 2.00396, 'oc-furry-archive': 1.53871, 'oc-metalgear-archive': 1.54192, 'oc-retro-archive': 2.27953, 'oc-tuxedo-archive': 1.89531, 'zombie-archive': 1.94056 },
+    pass19__slider_mgr: { 'oc-survive-archive': 2.49351, 'oc-furry-archive': 1.99582, 'oc-metalgear-archive': 1.33242, 'oc-retro-archive': 2.56123, 'oc-tuxedo-archive': 2.42728, 'zombie-archive': 2.20536 },
+    core__khamsin: { 'dite-archive': 1.46814, 'oc-furry-archive': 1.49743, 'oc-metalgear-archive': 1.66125, 'oc-retro-archive': 1.49351, 'oc-tuxedo-archive': 1.47118, 'zombie-archive': 1.39163 },
+    npc53__arthropod_pod_pw: { 'oc-survive-archive': 0.76552, 'oc-furry-archive': 0.78139, 'oc-metalgear-archive': 0.87634, 'oc-retro-archive': 0.69932, 'oc-tuxedo-archive': 0.80139, 'zombie-archive': 0.72384 },
+    npc53__avian_pod_pw: { 'oc-survive-archive': 0.77075, 'oc-furry-archive': 1.02814, 'oc-metalgear-archive': 0.88076, 'oc-retro-archive': 0.66443, 'oc-tuxedo-archive': 0.67473, 'zombie-archive': 0.86929 },
+    npc53__mammal_pod_pw: { 'oc-survive-archive': 1.05708, 'oc-furry-archive': 1.17932, 'oc-metalgear-archive': 1.01069, 'oc-retro-archive': 1.05812, 'oc-tuxedo-archive': 1.09286, 'zombie-archive': 1.05275 },
+    npc53__reptile_pod_pw: { 'oc-survive-archive': 0.69824, 'oc-furry-archive': 0.77305, 'oc-metalgear-archive': 0.83259, 'oc-retro-archive': 0.62827, 'oc-tuxedo-archive': 0.6088, 'zombie-archive': 0.59534 },
+    npc53__al_ai_mgs4: { 'oc-survive-archive': 0.77556, 'oc-furry-archive': 1.08201, 'oc-metalgear-archive': 0.96484, 'oc-retro-archive': 0.82202, 'oc-tuxedo-archive': 0.77427, 'zombie-archive': 0.78086 },
+    npc53__gw_ai_mgs4: { 'oc-survive-archive': 0.86606, 'oc-furry-archive': 0.82506, 'oc-metalgear-archive': 0.83489, 'oc-retro-archive': 0.81599, 'oc-tuxedo-archive': 0.79033, 'zombie-archive': 0.86543 },
+    npc53__jd_ai_mgs4: { 'oc-survive-archive': 1.05073, 'oc-furry-archive': 1.02084, 'oc-metalgear-archive': 1.02798, 'oc-retro-archive': 1.04196, 'oc-tuxedo-archive': 1.02583, 'zombie-archive': 1.05204 },
+    npc53__tj_ai_mgs4: { 'oc-survive-archive': 0.96484, 'oc-furry-archive': 1.05148, 'oc-metalgear-archive': 0.82183, 'oc-retro-archive': 1.10142, 'oc-tuxedo-archive': 0.95824, 'zombie-archive': 1.03645 },
+    npc53__tr_ai_mgs4: { 'oc-survive-archive': 0.99532, 'oc-furry-archive': 1.00456, 'oc-metalgear-archive': 0.879, 'oc-retro-archive': 1.04051, 'oc-tuxedo-archive': 1.00465, 'zombie-archive': 1.0595 },
+    pass40__raiden_r00: { 'zombie': 0.76552, 'survive': 0.98101, 'oc-furry-archive': 0.98904, 'oc-retro-archive': 0.89451, 'metalgear': 0.9199, 'oc-tuxedo-archive': 1.01542 },
   };
   // In short panels the highest attachment can limit the scale before
   // width does. Share the larger sole-to-tip / body ratio across both
   // drawings, including when only the first one has decoded.
   const pairedCostumeUpperExtents = {
+    pass19__hammerhead_mgr: { 'oc-tuxedo-archive': 1.04694 },
+    pass19__slider_mgr: { 'zombie-archive': 1.02679 },
+    pass40__raiden_r00: { 'metalgear': 1.04232 },
     archive__golab: { 'retro-msx': 269 / 227 },
     core__raven: { metalgear: 767 / 656 },
     core__screaming_mantis: { tuxedo: 575 / 526 },

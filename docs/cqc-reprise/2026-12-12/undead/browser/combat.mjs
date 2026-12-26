@@ -8,7 +8,7 @@ const queue=await readFile(local('../../kinetics/archive/queue.csv'),'utf8');
 const ids=queue.split(/\r?\n/).filter(r=>r.split(',')[1]==='zombie').map(r=>r.split(',')[0]).sort();
 assert.equal(ids.length,333);
 const sources=['src/cqc-releve-actions.js','src/cqc-rituels-match.js','src/cqc-gestes.js',
-  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965,973,981,989,997,1006,1014,1021,1027,1033,1039,1045,1051,1057,1063].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
+  ...[102,106,110,127,142,179,188,195,226,240,245,250,255,260,270,275,280,285,290,295,300,305,315,320,325,330,335,340,355,360,365,370,382,388,394,400,406,412,430,436,486,491,496,501,507,513,525,543,549,561,573,579,585,597,603,609,615,621,627,639,651,657,663,669,675,681,687,693,699,717,723,729,735,753,759,765,833,840,854,875,882,889,902,910,917,965,973,981,989,997,1006,1014,1021,1027,1033,1039,1045,1051,1057,1063,1069,1075,1087,1093,1099,1105,1111,1123,1129,1135,1141,1147,1159,1165,1177,1183].map(n=>'assets/wardrobe-archive/releve-actions-'+n+'.png'),
   'assets/wardrobe-archive/releve-actions-090.png','assets/wardrobe-archive/releve-actions-098.png',
   'assets/wardrobe-archive/releve-actions-043.png','src/cqc-zombie-pages.js','src/cqc-zombie-archive.js','modules/unified-versus-v055.html',
   'src/cqc-sprite-renderer.js','src/cqc-pass18-machine-bridge.js','src/cqc-pass40-fenrir-native-v1.js'];
@@ -200,7 +200,23 @@ try{
           archive__goodluck:['walk','1045','85,10,337,486'],
           npc53__enrique_survive:['guard','1051','582,13,333,468'],
           npc53__joseph_gruen_survive:['walk','1057','76,13,394,485'],
-          npc53__chloe_dubois_survive:['utility','1063','1109,135,310,368']
+          npc53__chloe_dubois_survive:['utility','1063','1109,135,310,368'],
+          pass19__gekko_mgr:['guard','1069','611,5,348,462'],
+          pass19__gekko_missile_mgs4:['guard','1075','594,7,352,458'],
+          pass19__dwarf_gekko_trenchcoat_mgs4:['walk','1087','81,7,360,484'],
+          completion__mk3_mgs4:['walk','1093','99,36,307,434'],
+          pass19__mastiff_mgr:['walk','1099','51,75,466,401'],
+          pass19__raptor_mgr:['crouch','1105','1057,128,423,338'],
+          pass19__fenrir_mgr:['walk','1111','40,92,430,304'],
+          pass19__slider_mgr:['walk','1123','26,123,473,235'],
+          core__khamsin:['walk','1129','68,94,428,366'],
+          npc53__arthropod_pod_pw:['walk','1135','131,26,290,460'],
+          npc53__avian_pod_pw:['walk','1141','77,10,373,469'],
+          npc53__mammal_pod_pw:['utility','1147','1025,94,468,348'],
+          npc53__al_ai_mgs4:['walk','1159','98,25,366,462'],
+          npc53__gw_ai_mgs4:['utility','1165','585,23,366,428'],
+          npc53__tj_ai_mgs4:['guard','1177','574,34,390,436'],
+          npc53__tr_ai_mgs4:['guard','1183','567,22,409,448']
         }[uid];
         if(first){
           const cue=CQC_RITUELS_MATCH.pose(p.f,face,'intro',0);

@@ -1,5 +1,6 @@
 """Produce an offline summary and a per-incarnation index from verified records."""
 from pathlib import Path
+import csv
 import json
 from subprocess import check_output
 import sys
@@ -50,25 +51,30 @@ assert len(cpu) == len(set(cpu)) and set(cpu) <= uids
 assert len(profiles) == len(uids)
 assert len(new) == stats[0][3] and len(pending) == stats[0][7]
 assert all(r[12] == 10 and len(r[25].splitlines())*6 == r[5] for r in new)
-assert Counter((r[27],r[5]) for r in new) == {('P50',6):48}
+assert Counter((r[27],r[5]) for r in new) == {('P50',6):126}
 assert Counter(r[-2] for r in new) == Counter({p[-1]:p[3] for p in profiles if p[3]})
 gained = {r[-2:] for r in new}
 pages={r[-2:]:int(Path(r[25]).stem.rsplit('-',1)[1]) for r in new}
-assert set(pages.values())==set(range(1016,1064))
+assert set(pages.values())==set(range(1064,1190))
 new.sort(key=lambda r:pages[r[-2:]])
-directions = {'Droite + reflet':'Repos vers la droite','Gauche + reflet':'Repos vers la gauche'}
+directions = {'Droite + reflet':'Repos vers la droite',
+              'Deux repos, actions en reflet':'Deux repos distincts, à droite et à gauche'}
 assert Counter((r[3],r[4],r[6]) for r in new)=={
-    (1,7,'Droite + reflet'):48}
+    (1,7,'Droite + reflet'):123, (2,8,'Deux repos, actions en reflet'):3}
 assert all(len(r[col].splitlines())==r[3] for r in new for col in (23,24,29))
 rests = {'vues':sum(r[3] for r in new),'sources':len({f for r in new for f in r[23].splitlines()}),
          'tenuesDeuxVues':sum(r[3]==2 for r in new),'tenuesAvecReflet':sum(r[3]==1 for r in new)}
 rests['sourceGauche']=sum(r[6]=='Gauche + reflet' for r in new)
 rests['sourceDroite']=sum(r[6]=='Droite + reflet' for r in new)
-assert list(rests.values())==[48,32,0,48,0,48]
+# R-00 uses two different rectangles of the same sheet behind two paths for Dité.
+rests['empreintesDistinctes']=len({sha for r in new for sha in r[24].splitlines()})
+assert list(rests.values())==[129,57,3,123,0,123,56]
+assert {r[-2:] for r in new if r[3]==2}=={
+    ('pass40__raiden_r00',name) for name in ('survive','metalgear','zombie')}
 assert gained == {r[-2:] for r in complete if r[4]=='Nouveaux gestes'}
 linked_new = [r for r in catalogue if r[-2:] in gained]
-assert len(new)==len(linked_new)==48 and all(r[8]=='Oui' for r in linked_new)
-assert moving-len(linked_new)==1320
+assert len(new)==len(linked_new)==126 and all(r[8]=='Oui' for r in linked_new)
+assert moving-len(linked_new)==1368
 extinguished,=[r for r in catalogue if r[-2:]==('archive__man_on_fire','official--extinguished')]
 assert extinguished[1]=='État non enflammé — pose statique de présentation'
 assert extinguished[6]=='État non enflammé' and extinguished[8]=='Oui'
@@ -76,9 +82,9 @@ assert Counter(r[-2:] for r in commands)==Counter({key:10 for key in gained})
 specials = [r for r in commands if r[10].startswith('special') or r[10]=='super']
 assert Counter(r[-2:] for r in specials)==Counter({key:5 for key in gained})
 basics = [r for r in commands if r[10] in ('light','heavy','low','throw','utility')]
-assert len(basics)==len(specials)==240
-assert [sum(r[9] for r in group) for group in (basics,specials)]==[10224,13950]
-assert [sum(r[5].endswith(' · 1') for r in group) for group in (basics,specials)]==[48,72]
+assert len(basics)==len(specials)==630
+assert [sum(r[9] for r in group) for group in (basics,specials)]==[28806,37746]
+assert [sum(r[5].endswith(' · 1') for r in group) for group in (basics,specials)]==[126,354]
 assert Counter(r[-2:] for r in basics)==Counter({key:5 for key in gained})
 assert all(r[7:9]==(3,'Non') and len({v.split(' · ')[0] for v in r[4:7]})==3 for r in commands)
 # Join by fighter and command slot. Several incarnations share the same name.
@@ -98,15 +104,15 @@ def phase_detail(row):
 phase_details = {key:[[phase_detail(r) for r in group if r[-2:]==key] for group in (basics,specials)] for key in gained}
 durations={name:sum(int(r[i].rsplit(' · ',1)[1]) for r in commands)
            for i,name in enumerate(('preparation','active','reprise'),4)}
-assert list(durations.values())==[8190, 2634, 13350] and sum(durations.values())==sum(r[9] for r in commands)
+assert list(durations.values())==[25032, 4962, 36558] and sum(durations.values())==sum(r[9] for r in commands)
 patterns={tuple(tuple(v.rsplit(' · ',1)[0] for v in row[1:]) for group in groups for row in group)
           for groups in phase_details.values()}
-assert len(patterns)==8 and all(r[11]==4 for r in new)
+assert len(patterns)==21 and all(r[11]==4 for r in new)
 full = {p[-1]:p[5] for p in profiles if not p[7]}
 assert Counter(r[-2] for r in complete) == Counter(full)
 rigs={r[-2:]:r for r in complete if r[8]=='Pièces'}
 parts={r[-2:]:r for r in records('Pièces')}
-assert len(complete)==1573 and len(full)==171 and len(rigs)==5
+assert len(complete)==1720 and len(full)==192 and len(rigs)==22
 assert ('pass19__dwarf_gekko_humanoid_mgr','original') in rigs
 assert all(r[6:8] == (6,10) and min(r[9:19]) >= 2 for r in complete if r[-2:] not in rigs)
 for key,row in rigs.items():
@@ -116,12 +122,15 @@ cue_names = next(book['Profils complets'].iter_rows(min_row=3,max_row=3,values_o
 assert len(cue_names)==len(set(cue_names))==10
 counts = {r[-2:]:r[9:19] for r in complete}
 families_new={r[-2:]:r[3] for r in complete if r[-2:] in gained}
-survivors=['archive__chris_survive','archive__dan_survive','archive__miranda_survive',
-           'archive__nicholas_survive','archive__goodluck','npc53__enrique_survive',
-           'npc53__joseph_gruen_survive','npc53__chloe_dubois_survive']
-families_order=['Châssis cybernétique','Furry','Metal Gear','Rétro','Tenue de soirée','Zombie']
-assert [(r[-2],families_new[r[-2:]]) for r in new]==[(uid,name) for uid in survivors for name in families_order]
-assert all(full[uid]==7 for uid in survivors)
+# Match each action sheet to its source inventory entry, including R-00’s different order.
+with (here.parent/'registre/repos-00674e5d.csv').open(encoding='utf-8') as fp:
+    expected=[(r['UID'],r['Tenue']) for r in csv.DictReader(fp) if r['Sens']=='D']
+assert [r[-2:] for r in new]==expected
+batch_uids={uid for uid,_ in expected}
+assert len(batch_uids)==21 and all(full[uid]==7 for uid in batch_uids)
+families_expected={'Dité','Furry','Metal Gear','Rétro','Tenue de soirée','Zombie'}
+assert all({name for (fighter,_),name in families_new.items() if fighter==uid}==families_expected
+           for uid in batch_uids)
 assert not {r[-2:] for r in arrivals}&gained
 origin={r[-2:]:r[2] for r in linked_new}
 extras={r[-2:] for r in new if r[27]=='Hors P50'}
@@ -135,16 +144,17 @@ assert Counter(r[13] for r in pending) == Counter({p[-1]:p[7] for p in profiles 
 incomplete=[p for p in profiles if p[7]]
 best=incomplete[0]
 priorities=[p for p in incomplete if p[4]*best[5]==best[4]*p[5]]
-assert len(priorities)==21 and all(p[4:6]==(1,7) for p in priorities)
+assert priorities==[best] and best[-1]=='core__snake_pw' and best[4:6]==(6,43)
 priority_uids={p[-1] for p in priorities}
 priority_rows=[r for r in pending if r[-2] in priority_uids]
-assert len(priority_rows)==126 and Counter(r[3] for r in priority_rows)=={'OC':126}
+assert len(priority_rows)==37 and Counter(r[3] for r in priority_rows)=={'OF':32,'OC':5}
 families=Counter(r[4] for r in priority_rows)
-assert families=={'Furry':21,'Zombie':21,'Metal Gear':21,'Tenue de soirée':21,'Rétro':21,'Dité':21}
+assert families=={'Officielle ou adaptée':32,'Châssis cybernétique':1,'Dité':1,
+                  'Furry':1,'Zombie':1,'Metal Gear':1}
 assert story['fullyPainted'] * 6 == story['art']
 assert story['composedStories'] * 6 == story['compositions']
 assert 'oc__parallaxe' in cpu
-# Baselines from 1f9f4465, checked by ia.mjs and story/audit.mjs in that revision.
+# Baselines from 00674e5d, checked by ia.mjs and story/audit.mjs in that revision.
 for name, before, now, total in [
         ('IA de duel dédiée', 85, len(cpu), len(profiles)),
         ('Chroniques illustrées intégralement', 96, story['fullyPainted'], story['authoredStories']),
@@ -164,9 +174,9 @@ assert all(r[11]==3 for r in revised)
 assert sum(r[12] for r in revised)==sum(r[12] for r in techniques)==3408
 assert len(techniques)==12 and sum(r[6] for r in techniques)==len(revised)==72
 summary=list(book['Synthèse'].iter_rows(min_row=7,max_row=7,values_only=True))[0]
-assert summary[0]=='Ensemble' and summary[7]==33587
+assert summary[0]=='Ensemble' and summary[7]==34343
 current_groups={r[-2:]:r[8] for r in complete}
-data = {'reference':'1f9f4465','date':book.properties.created.date().isoformat(),'axes':stats,
+data = {'reference':'00674e5d','date':book.properties.created.date().isoformat(),'axes':stats,
         'dessinsDistincts':summary[7],
         'retouchesPrisme':[{'nom':r[0],'tenue':r[2],'pose':r[3],'gain':r[4],'planche':r[5],
                             'uid':r[-2],'costume':r[-1]} for r in retouched],
@@ -178,7 +188,7 @@ data = {'reference':'1f9f4465','date':book.properties.created.date().isoformat()
                  'imagesCommandesDedieesParSens':sum(r[12] for r in techniques),
                  'nouvellesTenuesAvecGestes':0},
         'corps':overall[8], 'pieces':overall[11], 'commandes':overall[14],
-        'p50':{'reference':'1f9f4465','demandes':asked,'versus':versus,'arsenal':arsenal,
+        'p50':{'reference':'00674e5d','demandes':asked,'versus':versus,'arsenal':arsenal,
                'sansPose':unresolved,'gestesVersus':moving,'adaptations2c1d2022':len(arrivals),
                'gainsGestes':len(linked_new),'gainsParOrigine':dict(Counter(r[2] for r in linked_new))},
         'dessins':sum(r[5] for r in new), 'profilsComplets':full,
@@ -187,7 +197,7 @@ data = {'reference':'1f9f4465','date':book.properties.created.date().isoformat()
                             'parOrigine':dict(Counter(r[3] for r in priority_rows)),
                             'parFamille':dict(families.most_common()),
                             'identifiants':[p[-1] for p in priorities]},
-        'lot':{'nom':'Escale','tenues':len(new),'profils':len({r[-2] for r in new}),
+        'lot':{'nom':'Essaim','tenues':len(new),'profils':len({r[-2] for r in new}),
                'horsP50':len(extras),'demandesP50':len(linked_new),
                'parOrigine':dict(Counter(origin.values())),
                'parFamille':dict(Counter(families_new.values())),
@@ -207,7 +217,7 @@ def write_report(path,content):
     Path(fp.name).replace(path)
 
 
-write_report(here.parent/'escale/progression.json',json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+write_report(here.parent/'essaim/progression.json',json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 data.update(
     gestes=cue_names,
     duels=[[*row[:3],row[4],row[5],row[9],row[10],*row[-2:],

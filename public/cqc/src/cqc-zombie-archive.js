@@ -821,6 +821,90 @@
       'oc-cyborg-archive','oc-furry-archive','oc-metalgear-archive',
       'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
     ]],
+    ['pass19__gekko_mgr',1064,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__gekko_missile_mgs4',1070,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__gekko_suicide_mgs4',1076,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__dwarf_gekko_trenchcoat_mgs4',1082,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['completion__mk3_mgs4',1088,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__mastiff_mgr',1094,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__raptor_mgr',1100,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__fenrir_mgr',1106,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__hammerhead_mgr',1112,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass19__slider_mgr',1118,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['core__khamsin',1124,[
+      'dite-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__arthropod_pod_pw',1130,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__avian_pod_pw',1136,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__mammal_pod_pw',1142,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__reptile_pod_pw',1148,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__al_ai_mgs4',1154,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__gw_ai_mgs4',1160,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__jd_ai_mgs4',1166,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__tj_ai_mgs4',1172,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['npc53__tr_ai_mgs4',1178,[
+      'oc-survive-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-retro-archive','oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['pass40__raiden_r00',1184,[
+      'zombie','survive','oc-furry-archive',
+      'oc-retro-archive','metalgear','oc-tuxedo-archive'
+    ],['zombie','survive','metalgear']],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -924,6 +1008,69 @@
     return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    pass19__gekko_mgr:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','crouch']],
+      ['crouch','guard'],['walk','guard'],['guard','walk'],['guard','crouch'],['guard','crouch']),
+    pass19__gekko_missile_mgs4:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard'],['walk','guard']],
+      ['guard','crouch'],['guard','walk'],['crouch','guard'],['guard','crouch'],['walk','crouch']),
+    pass19__gekko_suicide_mgs4:fullBeats(
+      [['crouch','walk'],['walk','guard'],['guard','walk'],['guard','walk'],['walk','crouch']],
+      ['walk','crouch'],['walk','guard'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    pass19__dwarf_gekko_trenchcoat_mgs4:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['walk','crouch']],
+      ['guard','walk'],['guard','walk'],['crouch','guard'],['walk','guard'],['walk','guard']),
+    completion__mk3_mgs4:fullBeats(
+      [['guard','crouch'],['walk','guard'],['guard','walk'],['walk','crouch'],['guard','walk']],
+      ['guard','walk'],['walk','crouch'],['walk','guard'],['guard','crouch'],['crouch','guard']),
+    pass19__mastiff_mgr:fullBeats(
+      [['guard','walk'],['crouch','walk'],['walk','guard'],['walk','guard'],['walk','crouch']],
+      ['guard','crouch'],['walk','guard'],['guard','crouch'],['crouch','guard'],['crouch','guard']),
+    pass19__raptor_mgr:fullBeats(
+      [['crouch','guard'],['guard','walk'],['guard','walk'],['walk','crouch'],['crouch','walk']],
+      ['walk','guard'],['walk','guard'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
+    pass19__fenrir_mgr:fullBeats(
+      [['walk','guard'],['walk','crouch'],['guard','walk'],['guard','crouch'],['walk','guard']],
+      ['crouch','guard'],['walk','crouch'],['guard','crouch'],['crouch','guard'],['guard','walk']),
+    pass19__hammerhead_mgr:fullBeats(
+      [['walk','guard'],['crouch','guard'],['walk','guard'],['guard','walk'],['crouch','walk']],
+      ['guard','crouch'],['walk','crouch'],['guard','crouch'],['crouch','guard'],['walk','guard']),
+    pass19__slider_mgr:fullBeats(
+      [['walk','crouch'],['guard','walk'],['guard','walk'],['walk','guard'],['walk','crouch']],
+      ['crouch','guard'],['walk','guard'],['guard','crouch'],['crouch','guard'],['walk','guard']),
+    core__khamsin:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['walk','guard'],['walk','guard'],['guard','walk']],
+      ['crouch','guard'],['walk','crouch'],['crouch','guard'],['guard','walk'],['walk','crouch']),
+    npc53__arthropod_pod_pw:fullBeats(
+      [['crouch','walk'],['guard','crouch'],['walk','guard'],['guard','walk'],['walk','guard']],
+      ['crouch','guard'],['guard','walk'],['crouch','guard'],['walk','crouch'],['walk','guard']),
+    npc53__avian_pod_pw:fullBeats(
+      [['walk','guard'],['walk','crouch'],['guard','walk'],['crouch','walk'],['walk','crouch']],
+      ['guard','walk'],['walk','guard'],['guard','crouch'],['crouch','walk'],['crouch','guard']),
+    npc53__mammal_pod_pw:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','guard'],['walk','crouch'],['guard','walk']],
+      ['guard','crouch'],['guard','walk'],['crouch','guard'],['walk','crouch'],['walk','guard']),
+    npc53__reptile_pod_pw:fullBeats(
+      [['crouch','guard'],['walk','guard'],['walk','guard'],['guard','walk'],['walk','crouch']],
+      ['walk','crouch'],['guard','walk'],['guard','crouch'],['crouch','walk'],['guard','crouch']),
+    npc53__al_ai_mgs4:fullBeats(
+      [['walk','crouch'],['guard','walk'],['walk','guard'],['crouch','walk'],['crouch','walk']],
+      ['walk','guard'],['guard','walk'],['guard','crouch'],['walk','crouch'],['crouch','guard']),
+    npc53__gw_ai_mgs4:fullBeats(
+      [['walk','guard'],['crouch','walk'],['guard','walk'],['guard','crouch'],['walk','crouch']],
+      ['walk','crouch'],['walk','guard'],['crouch','guard'],['crouch','walk'],['guard','walk']),
+    npc53__jd_ai_mgs4:fullBeats(
+      [['guard','crouch'],['crouch','walk'],['guard','walk'],['walk','guard'],['walk','guard']],
+      ['crouch','guard'],['walk','crouch'],['guard','crouch'],['crouch','walk'],['guard','walk']),
+    npc53__tj_ai_mgs4:fullBeats(
+      [['crouch','walk'],['walk','guard'],['walk','guard'],['guard','crouch'],['walk','guard']],
+      ['guard','walk'],['guard','walk'],['crouch','guard'],['crouch','walk'],['walk','crouch']),
+    npc53__tr_ai_mgs4:fullBeats(
+      [['guard','walk'],['guard','crouch'],['guard','walk'],['crouch','walk'],['guard','walk']],
+      ['crouch','guard'],['walk','guard'],['guard','crouch'],['walk','crouch'],['walk','crouch']),
+    pass40__raiden_r00:fullBeats(
+      [['walk','guard'],['crouch','guard'],['guard','walk'],['walk','crouch'],['guard','walk']],
+      ['guard','walk'],['crouch','walk'],['guard','crouch'],['walk','guard'],['guard','crouch']),
     archive__chris_survive:fullBeats(
       [['walk','guard'],['crouch','walk'],['guard','walk'],['walk','crouch'],['walk','guard']],
       ['crouch','guard'],['crouch','walk'],['crouch','guard'],['guard','crouch'],['guard','crouch']),
@@ -1346,7 +1493,8 @@
       outfit.index<939 ? root.CQC_ENVOL_ACTIONS :
       outfit.index<966 ? root.CQC_BASTION_ACTIONS :
       outfit.index<998 ? root.CQC_RELAIS_ACTIONS :
-      outfit.index<1016 ? root.CQC_BINOME_ACTIONS : root.CQC_ESCALE_ACTIONS;
+      outfit.index<1016 ? root.CQC_BINOME_ACTIONS :
+      outfit.index<1064 ? root.CQC_ESCALE_ACTIONS : root.CQC_ESSAIM_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1381,6 +1529,24 @@
       super:'attack',utility:'guard'
     };
     const special={
+      pass19__gekko_mgr:{specialForward:'attack'},
+      pass19__gekko_missile_mgs4:{utility:'crouch'},
+      pass19__dwarf_gekko_trenchcoat_mgs4:{specialBack:'crouch'},
+      completion__mk3_mgs4:{specialDown:'guard',specialForward:'crouch',utility:'crouch'},
+      pass19__fenrir_mgr:{specialDown:'guard',utility:'crouch'},
+      pass19__hammerhead_mgr:{specialDown:'attack'},
+      pass19__slider_mgr:{specialForward:'attack'},
+      core__khamsin:{specialDown:'guard',specialBack:'attack',utility:'crouch'},
+      npc53__arthropod_pod_pw:{specialBack:'guard',utility:'crouch'},
+      npc53__avian_pod_pw:{specialBack:'guard'},
+      npc53__mammal_pod_pw:{specialBack:'guard',utility:'crouch'},
+      npc53__reptile_pod_pw:{specialBack:'guard'},
+      npc53__al_ai_mgs4:{specialBack:'guard'},
+      npc53__gw_ai_mgs4:{specialBack:'guard'},
+      npc53__jd_ai_mgs4:{specialDown:'guard',specialBack:'guard',utility:'crouch'},
+      npc53__tj_ai_mgs4:{specialBack:'guard',utility:'crouch'},
+      npc53__tr_ai_mgs4:{specialBack:'guard',utility:'crouch'},
+      pass40__raiden_r00:{specialDown:'guard',specialBack:'crouch',utility:'crouch'},
       archive__chris_survive:{specialDown:'guard',utility:'crouch'},
       archive__dan_survive:{specialForward:'attack',specialBack:'crouch'},
       archive__nicholas_survive:{specialForward:'attack',specialBack:'crouch'},
@@ -1575,7 +1741,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=1063) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=1189) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.

@@ -92,7 +92,7 @@
   // locomotion by identity before consulting the individual score.
   const routes=new Map();
   function route(style,...uids){for(const uid of uids)routes.set(uid,style)}
-  route('bound','core__blade_wolf','pass19__fenrir_mgr');
+  route('bound','core__blade_wolf');
   route('trail','archive__chris_survive');
   route('patrol','archive__dan_survive');
   route('aid','archive__miranda_survive');
@@ -159,22 +159,41 @@
   route('boomerang','core__dirtyduck');
   route('trot','npc53__boss_horse_mgs3','archive__dhorse');
   route('cover','core__wolf','roster51__wolf_tts','core__quiet','core__end','completion44__navy_seal_44');
-  route('dash','core__raiden','core__raiden_mgs4','pass40__raiden_r00','archive__raiden_rising_proto',
+  route('dash','core__raiden','core__raiden_mgs4','archive__raiden_rising_proto',
     'core__fox','roster51__grayfox_tts','core__sam','core__monsoon','core__olga_ninja',
     'core__null_mpo','archive__fox_plus','core__vamp','core__vamp_mgs4');
   route('hover','core__screaming_mantis','core__mantis');
-  route('flight','core__raging_raven','core__cunningham','pass19__hammerhead_mgr','pass19__slider_mgr','npc53__end_parrot_mgs3');
+  route('flight','core__raging_raven','core__cunningham','npc53__end_parrot_mgs3');
   route('signal','core__skull_mist','core__skull_sniper','roster51__sorrow_mgs3',
     'roster51__sorrow_delta','archive__decoy','roster51__decoy_tts','archive__virgil_at9',
-    'roster50__colonel_ai_mgs2','npc53__jd_ai_mgs4','npc53__gw_ai_mgs4','npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
-    'npc53__al_ai_mgs4','npc53__reptile_pod_pw','npc53__avian_pod_pw','npc53__arthropod_pod_pw','npc53__mammal_pod_pw');
+    'roster50__colonel_ai_mgs2');
   route('weight','roster51__raven_tts','core__armstrong','core__sundowner',
-    'core__khamsin','archive__golab','completion44__gru_heavy_44','archive__walker_gear');
-  route('skid','core__fatman','completion__mk2_mgs4','completion__mk3_mgs4','completion__dwarf_gekko_mgs4',
+    'archive__golab','completion44__gru_heavy_44','archive__walker_gear');
+  route('skid','core__fatman','completion__mk2_mgs4','completion__dwarf_gekko_mgs4',
     'pass19__love_box_pw','pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw',
     'pass19__bomb_box_pw','pass19__stun_box_pw','pass19__smoke_box_pw','pass19__assassin_box_pw','pass19__rescue_box_pw');
   route('pause','archive__scott_dolph','archive__skull_face','npc53__skull_face_gz');
-  route('step','pass19__dwarf_gekko_trenchcoat_mgs4');
+  route('hindStep','pass19__gekko_mgr');
+  route('silo','pass19__gekko_missile_mgs4');
+  route('breach','pass19__gekko_suicide_mgs4');
+  route('overcoat','pass19__dwarf_gekko_trenchcoat_mgs4');
+  route('probe','completion__mk3_mgs4');
+  route('knuckle','pass19__mastiff_mgr');
+  route('talon','pass19__raptor_mgr');
+  route('rail','pass19__fenrir_mgr');
+  route('rotor','pass19__hammerhead_mgr');
+  route('bank','pass19__slider_mgr');
+  route('piston','core__khamsin');
+  route('siege','npc53__arthropod_pod_pw');
+  route('updraft','npc53__avian_pod_pw');
+  route('verdict','npc53__mammal_pod_pw');
+  route('coil','npc53__reptile_pod_pw');
+  route('replica','npc53__al_ai_mgs4');
+  route('static','npc53__gw_ai_mgs4');
+  route('hub','npc53__jd_ai_mgs4');
+  route('sonar','npc53__tj_ai_mgs4');
+  route('gate','npc53__tr_ai_mgs4');
+  route('sheath','pass40__raiden_r00');
   route('weight','completion44__werewolf_pmc_44');
   route('cover','completion44__praying_mantis_pmc_44');
   route('pause','completion44__raven_sword_pmc_44');
@@ -194,6 +213,8 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
+      hindStep:3,silo:5,breach:1,overcoat:4,probe:2,knuckle:4,talon:1,rail:2,rotor:5,bank:1,piston:5,
+      siege:5,updraft:3,verdict:5,coil:1,replica:3,static:2,hub:5,sonar:4,gate:3,sheath:0,
       trail:2,patrol:3,aid:4,brace:5,transmission:5,workshop:2,porter:5,triage:3,
       scent:4,vault:1,catwalk:4,trial:0,checkpoint:5,marsh:3,bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
       ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
@@ -224,6 +245,84 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      // The three bipeds transfer their weight before lifting a foot. Only
+      // the breaching model commits to a continuous forward charge.
+      case 'hindStep':
+        x=out?-.22*smooth(p/.32)-.72*smooth((p-.38)/.57):
+          -.55*(1-smooth(t/.35))-.34*(1-smooth((t-.37)/.31))+.03*pulse(.62,.87);
+        y=-.037*pulse(.01,.32)-.022*pulse(.38,.67);break;
+      case 'silo':
+        x=out?.018*pulse(.74,.97)-.86*smooth((p-.34)/.63):
+          -.71*(1-smooth(t/.48))-.12*(1-smooth((t-.58)/.19));
+        y=-.021*pulse(.05,.46)-.008*pulse(.59,.77);break;
+      case 'breach':
+        x=out?-.91*smooth(p/.57):-.98*(1-smooth(t/.48))+.055*pulse(.43,.64);
+        y=-.02*(pulse(.01,.17)+pulse(.17,.33)+pulse(.33,.48));break;
+      case 'overcoat':
+        x=out?-.19*smooth(p/.29)-.57*smooth((p-.43)/.5):
+          -.31*(1-smooth(t/.22))-.17*(1-smooth((t-.34)/.23))-.28*(1-smooth((t-.6)/.2));
+        y=-.014*pulse(.13,.25)-.018*pulse(.5,.63);break;
+      case 'probe':
+        x=out?.034*pulse(.82,.98)-.92*smooth((p-.15)/.55):
+          -.88*(1-smooth(t/.43))+.072*pulse(.39,.6)-.018*pulse(.62,.81);
+        alpha*=1-.24*pulse(.41,.6);break;
+      case 'knuckle':
+        x=out?-.13*smooth(p/.3)-.77*smooth((p-.35)/.48):
+          -.64*(1-smooth(t/.38))-.26*(1-smooth((t-.47)/.29));
+        y=-.062*pulse(.04,.34)-.019*pulse(.52,.73);break;
+      case 'talon':
+        x=out?-.74*smooth((p-.1)/.48)-.21*smooth((p-.63)/.25):
+          -.22*(1-smooth(t/.24))-.73*(1-smooth((t-.25)/.45));
+        y=out?-.096*pulse(.43,.9):-.087*pulse(.27,.65);break;
+      case 'rail':
+        x=out?.052*pulse(.68,.94)-.91*smooth((p-.28)/.48):
+          -.77*(1-smooth(t/.36))-.18*(1-smooth((t-.48)/.25));
+        y=-.052*pulse(.02,.33)-.012*pulse(.48,.72);break;
+      case 'rotor':
+        x=out?-.92*smooth((p-.25)/.68):-.87*(1-smooth(t/.57))+.04*pulse(.48,.81);
+        y=out?-.09*smooth(p/.35):-.11*(1-smooth((t-.2)/.48))-.018*pulse(.65,.94);break;
+      case 'bank':
+        x=out?-.94*smooth(p/.68):-.99*(1-smooth(t/.46))+.067*pulse(.44,.67);
+        y=out?-.15*smooth(p/.59):-.13*(1-smooth(t/.32))-.04*pulse(.31,.77);break;
+      case 'piston':
+        x=out?-.34*smooth(p/.46)-.51*smooth((p-.53)/.44):
+          -.59*(1-smooth(t/.41))-.26*(1-smooth((t-.5)/.32))+.019*pulse(.77,.91);
+        y=-.013*pulse(.04,.38)-.009*pulse(.52,.81);break;
+      // Four AI pods. The trajectory follows the platform that carried it.
+      case 'siege':
+        x=out?-.76*smooth((p-.24)/.76):-.8*(1-smooth(t/.66))+.029*pulse(.59,.81);
+        y=-.006*(pulse(.02,.16)+pulse(.16,.3)+pulse(.3,.44)+pulse(.44,.59));break;
+      case 'updraft':
+        x=out?-.82*smooth(p/.78):-.68*(1-smooth(t/.63))-.16*(1-smooth((t-.63)/.21));
+        y=out?-.13*smooth(p/.51):-.12*pulse(.01,.67)-.021*pulse(.67,.92);break;
+      case 'verdict':
+        x=out?-.78*smooth((p-.42)/.55):
+          -.53*(1-smooth(t/.39))-.22*(1-smooth((t-.61)/.25));
+        scan=smooth(t/.68);alpha*=1-.16*pulse(.39,.61);break;
+      case 'coil':
+        x=out?-.24*smooth(p/.2)-.62*smooth((p-.27)/.43):
+          -.93*(1-smooth(t/.41))+.058*pulse(.36,.57)-.032*pulse(.57,.76);
+        y=-.053*pulse(.17,.4);break;
+      // The five network projections lock on, break up or echo at different times.
+      case 'replica':
+        x=-.41*(1-smooth(t/.43))-.083*pulse(.41,.56)-.038*pulse(.56,.74);
+        scan=smooth(t/.46);alpha*=1-.36*pulse(.4,.55);break;
+      case 'static':
+        x=-.27*(1-smooth(t/.56))+.044*pulse(.24,.37)-.024*pulse(.38,.55);
+        scan=smooth(t/.57);alpha*=1-.31*pulse(.29,.41)-.19*pulse(.44,.54);break;
+      case 'hub':
+        x=-.055*(1-smooth(t/.65));y=-.085*(1-smooth((t-.15)/.57));
+        scan=smooth(t/.71);alpha=smooth(t/.51);break;
+      case 'sonar':
+        x=-.32*(1-smooth(t/.34))-.09*(1-smooth((t-.53)/.24));
+        scan=smooth(t/.38);y=-.032*pulse(.27,.54)-.016*pulse(.54,.81);break;
+      case 'gate':
+        x=-.43*(1-smooth(t/.37))-.21*(1-smooth((t-.43)/.22));
+        scan=smooth(t/.62);alpha=smooth(t/.47);break;
+      case 'sheath':
+        x=out?.025*pulse(.69,.94)-.96*smooth((p-.29)/.37):
+          -.23*(1-smooth(t/.21))-.76*(1-smooth((t-.22)/.23))+.04*pulse(.41,.65);
+        y=-.024*pulse(.24,.43);break;
       case 'trail':
         // Chris checks the dust midway, then takes the clear path.
         x=out?-.22*smooth(p/.24)-.65*smooth((p-.4)/.48):
@@ -696,6 +795,10 @@
       const scale=frameScale(frame);
       const min=px*w*scale,max=width-(1-px)*w*scale;
       const archive=frame.file===entry.archiveActionFrame?.file||frame.file===entry.archiveOppositeActionFrame?.file;
+      // A wide aircraft can occupy only a narrow band of its square tile.
+      // Its idle geometry already fits the visible hull. Padding outside
+      // the portrait must not cancel the idle beat of a transition.
+      if(action==='idle'&&entry.archiveActionFrame&&frame===direction.actions.idle.frames[0])return geometry;
       const y=archive?geometry.floor:geometry.y;
       if(min>max||y-py*h*scale<0||y+(1-py)*h*scale>height)return null;
       if(!archive)return geometry.x>=min&&geometry.x<=max?geometry:null;

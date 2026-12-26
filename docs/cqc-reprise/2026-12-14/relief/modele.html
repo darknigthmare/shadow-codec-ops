@@ -26,7 +26,10 @@ small{display:block}article small{margin-top:auto}article .meter{margin:16px 0 8
 .meter i{background:var(--green)}.meter em{background:var(--amber)}
 em{font-style:normal;color:var(--amber);font-size:14px}
 #recent button,#full button,#shortlist button,#priority-families button{white-space:normal;flex:auto;padding:11px 9px;font-size:14px}
-#recent{display:grid;grid-template-columns:repeat(4,1fr);margin:7px 0 18px}
+#recent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:7px 0 18px}
+#recent button{overflow-wrap:anywhere;height:100%}
+#recent-panel{margin-bottom:18px}
+#recent-panel summary span{max-width:83ch}
 #shortlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));margin-bottom:26px}
 #shortlist button{font-size:13px;color:var(--amber);border-color:#62543c}
 #priority{margin-top:12px;margin-bottom:24px}
@@ -44,6 +47,7 @@ button,select{cursor:pointer}
 #picked{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0}button:hover{background:#244045}button[aria-pressed=true]{background:var(--green);color:#0b2320;font-weight:bold;border-color:var(--green)}
 button:disabled{opacity:.5;cursor:auto}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .head{margin-bottom:12px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.filters input{flex:2 1 240px}.filters select{flex:1 1 170px}
+#group{flex-basis:270px}#family{flex-basis:225px}
 [hidden]{display:none!important}
 table{border-collapse:collapse;width:100%;text-align:right;font-size:15px}
 th,td{padding:13px 8px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
@@ -58,7 +62,7 @@ tr:hover{background:#172e32}.pages{padding-top:14px}
 footer{color:var(--dim);font-size:14px;line-height:1.5;margin-top:18px}footer p{max-width:99ch;margin-bottom:12px}
 @media(max-width:1020px){.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
-#recent{grid-template-columns:repeat(2,1fr)}
+#recent{grid-template-columns:repeat(2,minmax(0,1fr))}
 main{padding-top:16px}.cards{grid-template-columns:1fr;gap:8px;margin-bottom:22px}
 article{padding:14px}section{padding:14px}
 nav button{flex:1 1 43%;padding:9px 3px;font-size:14px}
@@ -73,9 +77,11 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>{{DATE}}</span></header>
 <h1>État du jeu</h1>
 <p>Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Les dix commandes par tenue enchaînent désormais trois poses issues de ces six dessins. Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
-<div class="eyebrow" id="recent-title">Séquences des nouvelles tenues</div>
-<nav id="recent" aria-labelledby="recent-title"></nav>
 <div class="cards" id="cards"></div>
+<details id="recent-panel" name="raccourcis">
+<summary id="recent-title">Séquences des nouvelles tenues<span id="recent-note"></span></summary>
+<nav id="recent" aria-labelledby="recent-title"></nav>
+</details>
 <details id="completed" name="raccourcis"><summary>Profils dont toutes les tenues ont des gestes<span id="complete"></span></summary>
 <nav id="full" aria-label="Voir les tenues des personnages terminés"></nav>
 </details>
@@ -102,6 +108,11 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <input type="search" id="search" aria-label="Rechercher" placeholder="Nom, épisode, tenue ou identifiant">
 <select aria-label="Groupe" id="group"></select>
 <select aria-label="Famille de tenue" id="family"></select>
+<select aria-label="Vues au repos" id="rest" hidden>
+<option value="">Tous les repos</option>
+<option>Vue et reflet</option>
+<option>Deux vues</option>
+</select>
 <select aria-label="Origine ou catalogue" id="source" hidden>
 <option value="">Toutes les provenances</option>
 <option value="OC">Créations du projet</option>
@@ -117,7 +128,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 </section>
 <footer>
 <p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Les six états du corps ne constituent pas une animation complète. Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. Relais complète la troisième adaptation avec X Raiden VR. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
-<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Séquences <span id="release-tab"></span> » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Pour les pièces seules, le détail indique la durée des consignes. La vérification des 322 tenues à la demande confirme les mesures précédentes. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
+<p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Séquences <span id="release-tab"></span> » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Pour les pièces seules, le détail indique la durée des consignes. Les 322 tenues à la demande ont été vérifiées dans le jeu. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
 </footer>
 </main>
 <script>
@@ -144,6 +155,8 @@ $('release').textContent=data.lot.nom;
 $('batch').textContent=num(data.lot.tenues)+' tenues de '+(data.lot.profils===1?
  data.ajouts[0][0]+' · '+data.ajouts[0][1]:num(data.lot.profils)+' incarnations');
 const {parOrigine,horsP50,demandesP50,repos}=data.lot;
+$('recent-note').textContent='Choisissez un profil pour voir la préparation, la phase active et la reprise de ses attaques. '+
+ num(data.lot.commandes)+' commandes réparties entre '+num(data.lot.profils)+' profils.';
 const sourcesMixtes=!!(parOrigine.OC && parOrigine.OF || horsP50 && demandesP50);
 const outside=data.ajouts.filter(row=>row[5]==='Hors P50');
 for(const row of data.retouchesPrisme){
@@ -171,9 +184,9 @@ if(!horsP50 && parOrigine.OC===demandesP50){
  $('scope').textContent=num(demandesP50)+' tenues figurent dans le catalogue P50 et '+num(horsP50)+' sont hors catalogue.';
 }
 $('scope').textContent+=repos.sourceGauche?
- ' Les planches 945 et 946 sont dessinées vers la gauche. Les '+num(repos.sourceDroite)+' autres le sont vers la droite.' :
+ ' Le repos est dessiné vers la gauche pour '+num(repos.sourceGauche)+' tenues et vers la droite pour '+num(repos.sourceDroite)+'.' :
  repos.tenuesDeuxVues?
- ' '+num(repos.tenuesDeuxVues)+' tenues conservent deux vues de repos distinctes. Les '+
+ ' Pour '+num(repos.tenuesDeuxVues)+' tenues, le repos change selon le côté. Les '+
  num(repos.tenuesAvecReflet)+' autres reprennent le repos en miroir.':
  ' Toutes les tenues du lot reprennent le repos en miroir à gauche.';
 const {corps,piecesSeules}=data.tenuesProfilsComplets;
@@ -228,6 +241,7 @@ const labels=[
 ];
 let tab=0,page=0,limit=24;
 const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const restLabels=[...new Set(data.ajouts.map(r=>r[13]))];
 const cpu=new Set(data.profils.filter(p=>p[6]).map(p=>p[5]));
 const ai=uid=>cpu.has(uid)?'Dédiée':'Commune';
 const gains=n=>n?el('em','+'+n):'—';
@@ -324,12 +338,13 @@ function switchTo(index,profile=null){
  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
  $('title').textContent=['Progression par groupe','Gestes et IA','Apparences sans séquence','Six poses par tenue · '+num(data.dessins)+' dessins · '+num(data.lot.commandes)+' commandes','Tenues des profils complets','Demandes P50 et tenues en jeu','Techniques Éclat · '+num(data.eclat.dessins)+' dessins'][tab];
  $('filters').hidden=!tab;
- $('search').placeholder=tab===3?'Nom, tenue, technique ou planche':'Nom, épisode, tenue ou identifiant';
+ $('search').placeholder=tab===3?'Nom, tenue ou technique':'Nom ou identifiant';
  $('group').hidden=false;
  if(tab===5)selectOptions('group',['Toutes les demandes','Adaptations de 2c1d2022','OC','OF','Adaptations','Arsenal','Avec gestes','Repos seul','Gains de la passe']);
  if(tab===6)selectOptions('group',['Tous les personnages',...new Set(data.duels.map(r=>r[0]))]);
  if(tab===4)selectOptions('group',['Tous les profils',...finished.map(label)]);
  $('family').hidden=tab!==2&&tab!==3;
+ $('rest').hidden=tab!==3||!(repos.tenuesAvecReflet&&repos.tenuesDeuxVues);
  $('source').hidden=tab!==3||!sourcesMixtes;
  $('source').selectedIndex=0;
  $('family').setAttribute('aria-label','Famille de tenue');
@@ -337,6 +352,7 @@ function switchTo(index,profile=null){
  if(tab===3){
    selectOptions('group',['Tous les personnages',...new Set(data.ajouts.map(r=>r[0]))]);
    $('group').hidden=data.lot.profils===1;
+   $('rest').selectedIndex=0;
    selectOptions('family',['Toutes les familles',...Object.keys(data.lot.parFamille).sort((a,b)=>a.localeCompare(b,'fr'))]);
  }
  if(tab===1)selectOptions('group',['Toutes les incarnations','IA commune','IA dédiée','Gains de la passe','Plus proches de 100 %','Terminés']);
@@ -347,19 +363,25 @@ function switchTo(index,profile=null){
  render();
 }
 function render(){
- const tokens=norm($('search').value).split(/\s+/);
+ const tokens=norm($('search').value).trim().split(/\s+/);
+ // Keep a rest label together so « vers » cannot match the technique « Revers ».
+ const restQuery=tab===3 && restLabels.find(label=>norm(label)===tokens.join(' '));
  let rows=[data.axes,data.profils,data.restes,data.ajouts,data.complets,data.catalogue,data.duels][tab];
  if(tab)rows=rows.filter(r=>{
    if(tab===1 && ![true,!r[6],!!r[6],r[4]>0,r[2]<r[3],r[2]===r[3]][$('group').selectedIndex])return false;
    if(tab===5 && ![true,r[3]==='Non résolu',r[2]==='OC',r[2]==='OF',r[4]==='Adaptation',
       r[5]==='Arsenal',r[8]==='Oui',r[7]==='Repos seul',r[13]][$('group').selectedIndex])return false;
    if((tab===3||tab===6) && $('group').value && $('group').value!==r[0])return false;
+   if(tab===3 && $('rest').selectedIndex){
+     const paired=r[14]==='Deux repos, actions en reflet';
+     if(paired!==($('rest').selectedIndex===2))return false;
+   }
    if(tab===3 && $('family').value && $('family').value!==r[11])return false;
    if(tab===3 && $('source').value && ![r[5],r[6]].includes($('source').value))return false;
    if(tab===4 && $('group').selectedIndex && r[7]!==finished[$('group').selectedIndex-1][5])return false;
    if(tab===2 && selected && !selected.has(r[6]))return false;
    if(tab===2 && (($('group').value && $('group').value!==r[8])||($('family').value && $('family').value!==r[3])))return false;
-   // Include the custom evening outfit when searching for a smoking.
+   if(restQuery)return restQuery===r[13];
    const text=norm(r.join(' '))+(r.includes('oc-tuxedo-archive')?' smoking':'');
    return tokens.every(t=>text.includes(t));
  });
@@ -468,7 +490,7 @@ views.forEach((v,i)=>{
  b.addEventListener('click',()=>switchTo(i));
  $('tabs').append(b);
 });
-for(const id of ['search','group','family','source'])$(id).addEventListener('input',()=>{page=0;render()});
+for(const id of ['search','group','family','source','rest'])$(id).addEventListener('input',()=>{page=0;render()});
 $('reset').onclick=()=>switchTo(tab,selected);
 for(const [id,step] of [['next',1],['prev',-1]])$(id).onclick=()=>{
  page+=step;

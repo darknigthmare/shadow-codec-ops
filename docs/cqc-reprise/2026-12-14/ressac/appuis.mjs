@@ -1,7 +1,7 @@
 // Verify selection adjustments in the native renderer. Capture the fighter
 // after its per-frame correction, removing only the choreographed travel.
-// --compact runs the same Envol, Bastion, Relais, Binôme or Escale cues on a phone in portrait mode.
-// --hd tests 1280 × 720, --vigie, --phare, --essor, --envol, --bastion, --relais , --binome and --escale select their respective sets.
+// --compact runs the same Envol, Bastion, Relais, Binôme, Escale or Essaim cues on a phone in portrait mode.
+// --hd tests 1280 × 720, --vigie, --phare, --essor, --envol, --bastion, --relais, --binome, --escale and --essaim select their respective sets.
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
@@ -17,8 +17,9 @@ try{
   const relais=process.argv.includes('--relais');
   const binome=process.argv.includes('--binome');
   const escale=process.argv.includes('--escale');
-  const checkCues=vigie||phare||essor||envol||bastion||relais||binome||escale;
-  const compact=(envol||bastion||relais||binome||escale)&&process.argv.includes('--compact');
+  const essaim=process.argv.includes('--essaim');
+  const checkCues=vigie||phare||essor||envol||bastion||relais||binome||escale||essaim;
+  const compact=(envol||bastion||relais||binome||escale||essaim)&&process.argv.includes('--compact');
   const viewport=compact?{width:390,height:844}:hd?{width:1280,height:720}:{width:1440,height:900};
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   page.setDefaultTimeout(120000);
@@ -45,11 +46,11 @@ try{
     assert.ok(Math.min(...grid.columns)>=120);
   }
   assert.equal(grid.overflow,0);
-  await page.evaluate(async ({checkCues,phare,essor,envol,bastion,relais,binome,escale})=>{
+  await page.evaluate(async ({checkCues,phare,essor,envol,bastion,relais,binome,escale,essaim})=>{
     const api=CQC_COMBAT_SPRITES,game=__CQC055Versus;
     // Mix two opponents to force a full exit and entrance for each outfit.
     // The scout has ten variants, split between the last two pairs.
-    const groups=escale?[CQC_ESCALE_ACTIONS]:binome?[CQC_BINOME_ACTIONS]:relais?[CQC_RELAIS_ACTIONS]:bastion?[CQC_BASTION_ACTIONS]:envol?Array.from({length:5},(_,i)=>CQC_ENVOL_ACTIONS.slice(i*21,(i+1)*21)):
+    const groups=essaim?[CQC_ESSAIM_ACTIONS]:escale?[CQC_ESCALE_ACTIONS]:binome?[CQC_BINOME_ACTIONS]:relais?[CQC_RELAIS_ACTIONS]:bastion?[CQC_BASTION_ACTIONS]:envol?Array.from({length:5},(_,i)=>CQC_ENVOL_ACTIONS.slice(i*21,(i+1)*21)):
       essor?[[0,5],[10,15],[20,25],[30,40],[35,45]].map(pair=>
       pair.flatMap(i=>CQC_ESSOR_ACTIONS.slice(i,i+5))):
       phare?[0,12,24,36,48].map(i=>CQC_PHARE_ACTIONS.slice(i,i===48?66:i+12)):
@@ -58,7 +59,7 @@ try{
     const block=binome?9:envol?7:essor?5:6;
     // Between two Captain outfits, draw the epilogue portrait to exercise
     // both complete transitions, rather than the short wardrobe crossfade.
-    const lots=escale?[Array.from({length:6},(_,i)=>Array.from({length:8},(_,actor)=>groups[0][i+6*actor])).flat()]:
+    const lots=(essaim||escale)?[Array.from({length:6},(_,i)=>Array.from({length:groups[0].length/6},(_,actor)=>groups[0][i+6*actor])).flat()]:
       relais?[Array.from({length:8},(_,i)=>[0,8,16,24].map(offset=>groups[0][i+offset])).flat()]:
       bastion?groups:groups.map(rows=>rows.slice(0,block).flatMap((a,i)=>
       rows.length===3*block?[a,rows[i+block],rows[i+2*block]]:[a,rows[i+block]]));
@@ -102,16 +103,32 @@ try{
     };
     const sample=document.createElement('canvas'),context=sample.getContext('2d',{willReadFrequently:true});
     const paint=api.drawFitted;
+    const touches=new Set();
     function measure(f,box,face,pose,x,y){
       const {width:w,height:h}=box;
-      sample.width=w;sample.height=h;
-      context.translate(x,y);
+      // At 55 px, a fully visible wing can reach the outermost column.
+      // Render beyond the viewport to detect actual clipping on all sides.
+      const pad=essaim&&w===55?8:0;
+      sample.width=w+2*pad;sample.height=h+2*pad;
+      context.translate(x+pad,y+pad);
       if(!paint(context,f,box,face,pose))throw Error('Pose absente '+f.uid);
-      const {data}=context.getImageData(0,0,w,h);
+      if(pad){
+        const {width,height}=sample;
+        const pixels=context.getImageData(0,0,width,height).data;
+        for(let row=0;row<height;row++)for(let col=0;col<width;col++){
+          if(col>=pad&&row>=pad&&col<pad+w&&row<pad+h)continue;
+          if(pixels[(row*width+col)*4+3]>=64)
+            throw Error(['Contour hors cadre',f.uid,f.costume,face,pose.action,col-pad,row-pad].join(' '));
+        }
+      }
+      const {data}=context.getImageData(pad,pad,w,h);
       let top=h,bottom=-1;
       for(let j=0;j<h;j++)for(let i=0;i<w;i++){
         if(data[(j*w+i)*4+3]<64)continue;
-        if(!i||!j||i===w-1||j===h-1)throw Error('Contour rogné '+f.uid+' '+f.costume);
+        if(!i||!j||i===w-1||j===h-1){
+          if(!pad)throw Error('Contour rogné '+f.uid+' '+f.costume);
+          touches.add([f.uid,f.costume,face,pose.action].join('/'));
+        }
         top=Math.min(top,j);bottom=Math.max(bottom,j);
       }
       const belt=[];
@@ -152,20 +169,22 @@ try{
     };
     window.overview=()=>{
       const rows=[...history.values()];
-      const summary={faces:epilogue.size,appearances:rest.size,poses:rows.length,
+      const summary={...(essaim?{edgeContacts:[...touches]}:{}),faces:epilogue.size,appearances:rest.size,poses:rows.length,
         ...(checkCues?{verified,pending:[...pending]}:{}),
         meanX:rows.reduce((s,r)=>s+r.x,0)/rows.length,
         maxX:Math.max(...rows.map(r=>r.x)),maxY:Math.max(...rows.map(r=>r.y))};
       history.clear();rest.clear();epilogue.clear();verified=0;
       return summary;
     };
-  },{checkCues,phare,essor,envol,bastion,relais,binome,escale});
+  },{checkCues,phare,essor,envol,bastion,relais,binome,escale,essaim});
   await page.clock.install({time:new Date('2026-12-20T12:00:00Z')});
   await page.clock.pauseAt(new Date('2026-12-20T12:00:02Z'));
   await page.emulateMedia({reducedMotion:'no-preference'});
   // Every gesture must play on both sides, including the widest crouch and
   // guard. Maximum belt shifts are measured in pixels for each camera.
-  const expected=escale?[
+  const expected=essaim?[
+    [0,'Essaim',576,18,972,126]
+  ]:escale?[
     [0,'Camp de Dité',216,18,360,48]
   ]:binome?[
     [0,'D-Dog et Snake',72,18,144,18]

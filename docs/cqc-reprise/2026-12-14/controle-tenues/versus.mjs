@@ -10,7 +10,7 @@ const shortMovesByCatalog={
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
   CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
   CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280,CQC_ENVOL_ACTIONS:672,CQC_BASTION_ACTIONS:162,
-  CQC_RELAIS_ACTIONS:224,CQC_BINOME_ACTIONS:108,CQC_ESCALE_ACTIONS:240
+  CQC_RELAIS_ACTIONS:224,CQC_BINOME_ACTIONS:108,CQC_ESCALE_ACTIONS:240,CQC_ESSAIM_ACTIONS:960
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[],leftFacing=[]}){
@@ -47,7 +47,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
     if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS',
-        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS','CQC_RELAIS_ACTIONS','CQC_BINOME_ACTIONS','CQC_ESCALE_ACTIONS'].includes(catalog))
+        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS','CQC_RELAIS_ACTIONS','CQC_BINOME_ACTIONS','CQC_ESCALE_ACTIONS','CQC_ESSAIM_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots,leftFacing});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -137,13 +137,14 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
     return nativeDraw(img,sx,sy,sw,sh,dx,dy,dw,dh);
   };
   function measure(pixels){
-    let l=canvas.width,t=canvas.height,r=-1,b=-1,area=0,sum=0;
+    let l=canvas.width,t=canvas.height,r=-1,b=-1,area=0,sum=0,light=0;
     for(let i=3;i<pixels.length;i+=4){
       if(pixels[i]<64)continue;
       const index=i>>2,u=index%canvas.width,v=Math.floor(index/canvas.width);
       l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v);area++;sum+=v;
+      if(pixels[i-3]>235&&pixels[i-2]>72&&pixels[i-3]>pixels[i-1]+75)light++;
     }
-    return {l:l-x,r:r-x,t:t-floor,b:b-floor,height:b-t+1,width:r-l+1,area,centerAboveFloor:floor-sum/area-.5};
+    return {l:l-x,r:r-x,t:t-floor,b:b-floor,height:b-t+1,width:r-l+1,area,light,centerAboveFloor:floor-sum/area-.5};
   }
   // A Crawler can raise its legs above its shell. Read the unscaled
   // silhouette directly from the decoded PNG, excluding the gutter.
@@ -225,6 +226,33 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
       if(slot==='utility'||tag==='barricade')return 'crouch';
       if(slot==='specialForward')return 'walk';
     }
+    if(catalog==='CQC_ESSAIM_ACTIONS'){
+      const active={
+        pass19__gekko_mgr:'aacaacawag',
+        pass19__gekko_missile_mgs4:'aacaacwwac',
+        pass19__gekko_suicide_mgs4:'aacaacwwag',
+        pass19__dwarf_gekko_trenchcoat_mgs4:'aacaacwcag',
+        completion__mk3_mgs4:'aacaagcwac',
+        pass19__mastiff_mgr:'aacaacwwag',
+        pass19__raptor_mgr:'aacaacwwag',
+        pass19__fenrir_mgr:'aacaagwwac',
+        pass19__hammerhead_mgr:'aacaaawwag',
+        pass19__slider_mgr:'aacaacawag',
+        core__khamsin:'aacaagwaac',
+        npc53__arthropod_pod_pw:'aacaacwgac',
+        npc53__avian_pod_pw:'aacaacwgag',
+        npc53__mammal_pod_pw:'aacaacwgac',
+        npc53__reptile_pod_pw:'aacaacwgag',
+        npc53__al_ai_mgs4:'aacaacwgag',
+        npc53__gw_ai_mgs4:'aacaacwgag',
+        npc53__jd_ai_mgs4:'aacaagwgac',
+        npc53__tj_ai_mgs4:'aacaacwgac',
+        npc53__tr_ai_mgs4:'aacaacwgac',
+        pass40__raiden_r00:'aacaagwcac',
+      };
+      const index=['light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility'].indexOf(slot);
+      return {a:'attack',c:'crouch',g:'guard',w:'walk'}[active[uid][index]];
+    }
     if(catalog==='CQC_ESCALE_ACTIONS'){
       if(tag==='barricade')return 'crouch';
       if(slot==='utility'&&['archive__chris_survive','npc53__chloe_dubois_survive'].includes(uid))return 'crouch';
@@ -250,9 +278,10 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
   const maskedFeet={completion44__diamond_dogs_scout_44:478,archive__gustava_heffner:481,archive__man_on_fire:469,archive__captain:495};
   if(sheets.length!==appearances.length)throw Error('Nombre de tenues');
   for(const [n,[uid,id,stature,right,rightRect,left,leftRect]] of appearances.entries()){
-    // Big Mouth's reach exceeds the usual portrait test surface. Keep 1:1
+    // Big Mouth, Gekko and aircraft can overrun the usual surface. Keep 1:1
     // measurements and provide room on both sides of the body's own axis.
-    const large=uid==='pass19__big_mouth_survive',crawler=uid==='pass19__crawler_survive';
+    const large=uid==='pass19__big_mouth_survive'||/^pass19__(gekko_|hammerhead_|slider_)/.test(uid);
+    const crawler=uid==='pass19__crawler_survive';
     if(canvas.width!==(large?2048:960)){
       canvas.width=large?2048:960;
       canvas.height=large?768:576;
@@ -536,6 +565,11 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
         // the middle of the silhouette, even with its feet in the air.
         check(ko.centerAboveFloor<ko.height/2&&ko.centerAboveFloor+2<walk.centerAboveFloor,
           'inverted shell '+[ko.centerAboveFloor,ko.height,walk.centerAboveFloor]);
+      }else if(uid==='npc53__mammal_pod_pw'&&id!=='oc-metalgear-archive'){
+        // A spherical module rolls to a stop. Its optical core goes dark
+        // while the housing keeps its diameter.
+        check(Math.abs(ko.height-standing)<standing*.16&&ko.light<walk.light*.25,
+          'module shutdown '+[ko.height,standing,ko.light,walk.light]);
       }else if(uid==='archive__chris_survive'&&id!=='oc-metalgear-archive'){
         // Chris slumps in the chair. Its handles and wheels stay at full height.
         check(Math.abs(ko.height-standing)<=6&&ko.centerAboveFloor<guard.centerAboveFloor,
@@ -585,6 +619,9 @@ async function showcase({appearances,sizes,groups,height}){
     'AC!D 2':['METAL GEAR','AC!D 2'],
     MGS3:['METAL GEAR SOLID 3','SNAKE EATER'],
     MGS4:['METAL GEAR SOLID 4','GUNS OF THE PATRIOTS'],
+    'MGR':['METAL GEAR RISING','REVENGEANCE'],
+    'MGR / RENFORTS':['METAL GEAR RISING','RENFORTS'],
+    'PEACE WALKER':['METAL GEAR SOLID','PEACE WALKER'],
     'Revengeance':['METAL GEAR RISING','REVENGEANCE'],
     'Ground Zeroes':['METAL GEAR SOLID V','GROUND ZEROES'],
     'MGSV · TPP':['METAL GEAR SOLID V','THE PHANTOM PAIN'],
@@ -617,7 +654,14 @@ async function showcase({appearances,sizes,groups,height}){
     text(subtitle,47,top+123,subtitle.length>17?'bold 16px monospace':subtitle.length>15?'bold 19px monospace':'bold 21px monospace',accent);
     const names=name.split(' ');
     if(family)text(family.toUpperCase(),47,top+178,'bold 21px sans-serif','#f4f5eb');
-    else if(name.length>=15&&names.length===2){
+    else if(name.length>=15&&names.length>2){
+      const parts=name.includes(' — ')?name.split(' — '):name.includes(' / ')?name.split(' / '):
+        [names.slice(0,2).join(' '),names.slice(2).join(' ')];
+      for(const [j,label] of parts.entries()){
+        c.font='bold 21px sans-serif';c.fillStyle='#f4f5eb';
+        c.fillText(label,47,top+157+j*26,192);
+      }
+    }else if(name.length>=15&&names.length===2){
       text(names[0],47,top+157,'bold 21px sans-serif','#f4f5eb');
       text(names[1],47,top+183,'bold 21px sans-serif','#f4f5eb');
     }else text(name,47,top+178,name.length>10?'bold 21px sans-serif':'bold 25px sans-serif','#f4f5eb');
