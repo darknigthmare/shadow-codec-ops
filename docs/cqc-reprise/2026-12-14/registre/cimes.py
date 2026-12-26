@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol and Bastion."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion and Relais."""
 from collections import defaultdict
 import csv
 import json
@@ -93,7 +93,12 @@ BASTION_PROFILES={'archive__captain':(7,34)}
 BASTION_EXTRAS={('archive__captain','official--tgs2017-'+gender) for gender in ('female','male')}
 # Both 2017 demo drawings face left. Every other single view starts on the right.
 LEFT_IDLE=BASTION_EXTRAS
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ENVOL.items()} | BASTION_PROFILES
+THROUGH_BASTION=THROUGH_ENVOL | BASTION_PROFILES
+RELAIS_PROFILES=dict.fromkeys(('completion44__gurlukovich_merc_44','archive__raiden_vr',
+                               'completion44__saintlogic_guard_44','core__snake_mg2'),(2,10))
+RELAIS_EXTRAS={('core__snake_mg2','official--oxygen-cylinder'),
+               ('completion44__saintlogic_guard_44','official--shield-guard')}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_BASTION.items()} | RELAIS_PROFILES
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -137,13 +142,14 @@ PHARE_RESTS=reference('repos-67e7df92.csv','f2f404c19b89d501c7b81c8d4cc4b1c30f9d
 ESSOR_RESTS=reference('repos-6913eaea.csv','c9c3ab8968186118a9b7874c63bc52af24167a2ed3040e713c00c8d112b32176',ESSOR_PROFILES,50)
 ENVOL_RESTS=reference('repos-e89aadf2.csv','c7c38bb3e31764a3ac46c8abcc84eddfd9f9966b9c70049f226f2a6112bba797',ENVOL_PROFILES,125)
 BASTION_RESTS=reference('repos-0493bc77.csv','d06176ac112547999ed3e5753e3d2d68a556698c93916bf9490d6dd320fce5ba',BASTION_PROFILES,27)
+RELAIS_RESTS=reference('repos-2b65bb75.csv','5b8d11ef555fc76933199a42d3b56b1fc70529d0da6aaaef7ba2b45dbbe54ed6',RELAIS_PROFILES,32)
 SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':ELAN_RESTS,
         'cap':CAP_RESTS,'rive':RIVE_RESTS,'arc':ARC_RESTS,'delta':DELTA_RESTS,'onde':ONDE_RESTS,'flux':FLUX_RESTS,
         'prisme':PRISME_RESTS,'sillage':SILLAGE_RESTS,'ressac':RESSAC_RESTS,'balise':BALISE_RESTS,
         'vigie':VIGIE_RESTS,
         'phare':PHARE_RESTS,
         'essor':ESSOR_RESTS,
-        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS}
+        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -167,8 +173,9 @@ PHARE=set(PHARE_RESTS)
 ESSOR=set(ESSOR_RESTS)
 ENVOL=set(ENVOL_RESTS)
 BASTION=set(BASTION_RESTS)
+RELAIS=set(RELAIS_RESTS)
 assert LEFT_IDLE<BASTION
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS
 # Keep the exact resting masks along the bottom or left edge
 # when their cropped sheets are used alongside the new actions.
 MASKS={('archive__paz','oc-survive-archive'):[
@@ -215,7 +222,7 @@ RISING_SOURCES=rising_sources()
 
 def evidence(key,dirs,frames,manifest,durations,resources):
     row=manifest[key]
-    if key in BASTION:
+    if key in BASTION|RELAIS:
         assert row['sourceFacing']==(-1 if key in LEFT_IDLE else 1),key
     primary,*opposite=IDLES[key]
     assert [row['source'],row['sourceSHA256'],row['sourceRect']]==primary,key
@@ -258,13 +265,13 @@ def add(table,options,events,assemblies):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ENVOL.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_BASTION.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was']==(o['key'] not in BASTION)
+            assert o['was']==(o['key'] not in RELAIS)
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -276,7 +283,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 0493bc77. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 2b65bb75. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -287,9 +294,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1455
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1495
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==BASTION
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==RELAIS
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():

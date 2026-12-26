@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CQC • État du jeu au 20 décembre 2026</title>
+<title>CQC • État du jeu au {{DATE}}</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#eff1ec;--dim:#a6bbbc;--green:#91f4c5;--edge:#2a4045;--amber:#ffcb88}
@@ -68,7 +68,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 }
 </style>
 <main>
-<header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>20 décembre 2026</span></header>
+<header><b>CQC &nbsp; / &nbsp; Versus Legacy</b><span>{{DATE}}</span></header>
 <h1>État du jeu</h1>
 <p>Depuis <strong id="baseline"></strong>, le lot <span id="release"></span> apporte six poses de combat à <strong id="batch"></strong>. <span id="scope"></span> Les dix commandes par tenue enchaînent désormais trois poses issues de ces six dessins. Le taux de couverture ne mesure pas la fluidité de l’animation.</p>
 <div class="cards" id="cards"></div>
@@ -112,7 +112,7 @@ td:has(details){display:block;text-align:left}td details{margin-top:5px}td .mete
 <div class="pages" id="pager"><button id="prev">Précédent</button><span id="page"></span><button id="next">Suivant</button></div>
 </section>
 <footer>
-<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Les six états du corps ne constituent pas une animation complète. Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. X Raiden VR conserve un seul dessin de repos. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
+<p><strong>Lecture du bilan.</strong> OC indique une création du projet et OF une tenue officielle ou adaptée. Une tenue est comptée dès que le corps ou les pièces disposent de gestes pour les dix temps du match. <span id="details"></span> Les six états du corps ne constituent pas une animation complète. Le catalogue P50 inclut les adaptations et le corps R-00 dans Arsenal. La couleur <em>ambre</em> signale les nouveaux gestes et les trois adaptations P50 de la révision 2c1d2022. Les deux tenues de Paz ont des gestes depuis Élan. Relais complète la troisième adaptation avec X Raiden VR. Cette couverture ne certifie pas la fidélité aux modèles d’origine.</p>
 <p><strong>Périmètre.</strong> Les 297 combattants sans IA dédiée utilisent le comportement commun. Les 258 autres chroniques ont des scènes composées avec les décors du jeu. Dans « Séquences <span id="release-tab"></span> » et « Profils complets », ouvrir le détail des gestes pour voir combien de jeux de poses se partagent les dix commandes et combien de dessins composent chaque geste. Pour les pièces seules, le détail indique la durée des consignes. La vérification des 322 tenues à la demande confirme les mesures précédentes. Le relevé du catalogue distingue les poses des commandes et les séquences de présentation. Le repos debout de Raiden dans l’épilogue de MGS4, réservé au combat, est exclu du décompte des dessins du catalogue.</p>
 </footer>
 </main>
@@ -155,6 +155,10 @@ if(!horsP50 && parOrigine.OC===demandesP50){
  $('scope').textContent='Le catalogue P50 couvre '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
    num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées. Les deux autres versions Dité, « '+
    outside[0][2]+' » et « '+outside[1][2]+' », sont hors catalogue.';
+}else if(sourcesMixtes && outside.length===2 && outside.every(row=>row[6]==='OF')){
+ $('scope').textContent='Le catalogue P50 couvre '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
+   num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées. Deux tenues sont hors catalogue, « '+
+   outside[0][2]+' » de '+outside[0][0]+' et « '+outside[1][2]+' » de '+outside[1][0]+'.';
 }else if(sourcesMixtes && outside.length===1 && outside[0][6]==='OF'){
  $('scope').textContent='Le catalogue P50 comprend '+num(data.p50.gainsParOrigine.OC)+' créations du projet et '+
    num(data.p50.gainsParOrigine.OF)+' tenues officielles ou adaptées de ce lot. La tenue « '+

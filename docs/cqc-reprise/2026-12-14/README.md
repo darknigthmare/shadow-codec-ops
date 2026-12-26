@@ -1,5 +1,7 @@
 # CQC • Du choix du combattant au résultat
 
+[Relais · Quatre profils et 32 tenues](relais/README.md) · [Bilan des animations](relais/Progression.html)
+
 [Bastion · Les 27 dernières tenues de Captain](bastion/README.md) · [Bilan des animations](bastion/Progression.html)
 
 [Envol · Quinze profils et 105 tenues](envol/README.md) · [Bilan des animations](envol/Progression.html)

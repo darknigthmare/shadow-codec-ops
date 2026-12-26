@@ -61,6 +61,10 @@ try{
   }
   assert.equal(arrival.size,382);assert.equal(exit.size,382);
   for(const [style,uids] of Object.entries({
+    catwalk:['completion44__gurlukovich_merc_44'],
+    trial:['archive__raiden_vr'],
+    checkpoint:['completion44__saintlogic_guard_44'],
+    marsh:['core__snake_mg2'],
     bivouac:['archive__captain'],
     zanzi:['core__ninja_mg2'],track:['core__crying_wolf'],
     echo:['archive__elisa'],duet:['npc53__elsie_frances_acid'],

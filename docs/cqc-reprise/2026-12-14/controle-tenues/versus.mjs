@@ -9,7 +9,8 @@ const shortMovesByCatalog={
   CQC_ELAN_ACTIONS:186,CQC_CAP_ACTIONS:174,CQC_RIVE_ACTIONS:160,CQC_ARC_ACTIONS:170,
   CQC_DELTA_ACTIONS:370,CQC_ONDE_ACTIONS:428,CQC_FLUX_ACTIONS:70,CQC_PRISME_ACTIONS:708,
   CQC_SILLAGE_ACTIONS:96,CQC_RESSAC_ACTIONS:72,CQC_BALISE_ACTIONS:204,CQC_VIGIE_ACTIONS:360,
-  CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280,CQC_ENVOL_ACTIONS:672,CQC_BASTION_ACTIONS:162
+  CQC_PHARE_ACTIONS:432,CQC_ESSOR_ACTIONS:280,CQC_ENVOL_ACTIONS:672,CQC_BASTION_ACTIONS:162,
+  CQC_RELAIS_ACTIONS:224
 };
 
 export async function auditVersus({appearances,groups,catalog,first,files,cells,output,techniques=[],leftFacing=[]}){
@@ -46,7 +47,7 @@ export async function auditVersus({appearances,groups,catalog,first,files,cells,
     if(Object.hasOwn(shortMovesByCatalog,catalog))
       slots.push('special','specialDown','specialForward','specialBack','super');
     if(['CQC_PRISME_ACTIONS','CQC_SILLAGE_ACTIONS','CQC_RESSAC_ACTIONS','CQC_BALISE_ACTIONS',
-        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS'].includes(catalog))
+        'CQC_VIGIE_ACTIONS','CQC_PHARE_ACTIONS','CQC_ESSOR_ACTIONS','CQC_ENVOL_ACTIONS','CQC_BASTION_ACTIONS','CQC_RELAIS_ACTIONS'].includes(catalog))
       slots.push('light','heavy','low','throw','utility');
     const report=await page.evaluate(review,{appearances,catalog,first,techniques,slots,leftFacing});
     for(const [file,hash] of Object.entries(report.assets)){
@@ -223,6 +224,10 @@ async function review({appearances,catalog,first,techniques,slots,leftFacing}){
     if(catalog==='CQC_BASTION_ACTIONS'){
       if(slot==='utility'||tag==='barricade')return 'crouch';
       if(slot==='specialForward')return 'walk';
+    }
+    if(catalog==='CQC_RELAIS_ACTIONS'){
+      if(slot==='utility'&&['archive__raiden_vr','core__snake_mg2'].includes(uid))return 'crouch';
+      if(uid==='archive__raiden_vr'&&slot==='specialBack')return 'guard';
     }
     if(kind==='trap'&&tag==='fire')return 'crouch';
     if(tag==='wire')return 'attack';
@@ -563,6 +568,8 @@ async function showcase({appearances,sizes,groups,height}){
     'Portable Ops':['METAL GEAR SOLID','PORTABLE OPS'],
     MGS1:['METAL GEAR SOLID','SHADOW MOSES'],
     MGS2:['METAL GEAR SOLID 2','SONS OF LIBERTY'],
+    'MGS2 VR':['METAL GEAR SOLID 2','VR MISSIONS'],
+    'AC!D 2':['METAL GEAR','AC!D 2'],
     MGS3:['METAL GEAR SOLID 3','SNAKE EATER'],
     MGS4:['METAL GEAR SOLID 4','GUNS OF THE PATRIOTS'],
     'Revengeance':['METAL GEAR RISING','REVENGEANCE'],
@@ -579,7 +586,8 @@ async function showcase({appearances,sizes,groups,height}){
   let offset=0;
   for(const [i,[name,episode,place,stage,accent,poses,family]] of groups.entries()){
     const top=96+342*i,floor=top+h-19,stride=w/poses.length;
-    const row=poses.map(([label,action,face,index=offset+j],j)=>{
+    const row=poses.map(([label,action,face,ordinal],j)=>{
+      const index=ordinal??offset+j;
       const [uid,id]=appearances[index],box=sizes[index][face===1?0:1][action];
       const f=__CQC055Versus.fighters.find(fighter=>fighter.uid===uid);
       const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(f,face===1?0:1,id);

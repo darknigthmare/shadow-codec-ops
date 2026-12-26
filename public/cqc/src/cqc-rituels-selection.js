@@ -95,6 +95,10 @@
   route('bound','core__blade_wolf','pass19__fenrir_mgr','archive__ddog');
   route('pulse','roster50__ames_mgs2');
   route('escort','roster50__johnson_mgs2');
+  route('catwalk','completion44__gurlukovich_merc_44');
+  route('trial','archive__raiden_vr');
+  route('checkpoint','completion44__saintlogic_guard_44');
+  route('marsh','core__snake_mg2');
   route('bivouac','archive__captain');
   route('zanzi','core__ninja_mg2');
   route('track','core__crying_wolf');
@@ -180,7 +184,7 @@
     else if(first==='i'||['carte','note','cadran','fleur'].includes(motif))style='pause';
     else style='step';
     const weight={dash:0,skid:1,bound:1,trot:2,step:2,cover:3,signal:3,flight:3,pause:4,hover:4,pulse:4,escort:5,
-      bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
+      catwalk:4,trial:0,checkpoint:5,marsh:3,bivouac:4,zanzi:0,track:2,echo:4,duet:2,glide:3,lieutenant:2,guide:4,embrace:3,mimic:4,
       ember:5,terminal:4,takeoff:1,suspension:4,secretary:2,vulcan:5,
       plating:4,maw:5,crawl:1,frost:4,artillery:5,pursuit:1,wander:4,fuse:3,recon:2,
       scout:3,tandem:2,defy:1,strings:4,decoy:2,breath:5,memory:5,salute:4,shell:5,launch:2,trance:4,
@@ -209,6 +213,27 @@
         // Johnson stops behind his guard, then steps into the light.
         x=-.48*(1-smooth(t/.35))-.3*(1-smooth((t-.51)/.28));
         y=-.016*pulse(.04,.35)-.014*pulse(.51,.79);break;
+      case 'catwalk':
+        // Heavy boots on a steel grating. Listen between steps, then brace.
+        x=-.51*(1-smooth(t/.32))-.34*(1-smooth((t-.52)/.29));
+        y=-.024*pulse(.02,.31)-.016*pulse(.52,.81);
+        break;
+      case 'trial':
+        // From a low start, the trainee checks the dash just past the mark.
+        x=-.88*(1-smooth((t-.13)/.41))+.047*pulse(.44,.77);
+        y=-.023*pulse(.17,.5);
+        scan=smooth(t/.25);
+        break;
+      case 'checkpoint':
+        // Stop at the reader and take one short step through the gate.
+        x=-.65*(1-smooth(t/.39))-.14*(1-smooth((t-.64)/.2));
+        y=-.011*pulse(.02,.38)-.009*pulse(.63,.84);
+        break;
+      case 'marsh':
+        // Probe the ground at Zanzibar, draw back, then cross in one stride.
+        x=-.27*(1-smooth(t/.24))-.55*(1-smooth((t-.44)/.36))-.05*pulse(.24,.51);
+        y=-.008*pulse(0,.24)-.019*pulse(.45,.8);
+        break;
       case 'bivouac':
         // Two strides into the dust, a low pause and one last push.
         // On departure, the Captain ducks before breaking from cover.

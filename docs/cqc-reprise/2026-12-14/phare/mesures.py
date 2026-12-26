@@ -15,6 +15,7 @@ REGISTRY = HERE.parent / 'registre'
 batches = {
     '--phare': ('Phare', '67e7df92', 66),
     '--essor': ('Essor', '6913eaea', 50),
+    '--relais': ('Relais', '2b65bb75', 32),
     '--bastion': ('Bastion', '0493bc77', 27),
     '--envol': ('Envol', 'e89aadf2', 105),
 }

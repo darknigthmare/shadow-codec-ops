@@ -759,6 +759,26 @@
       'official--ski-goggles','official--snorkel','official--stogie-bear',
       'oc-tuxedo-archive','official--visitor','zombie-archive'
     ]],
+    ['completion44__gurlukovich_merc_44',966,[
+      'official--assaut-bouclier','oc-cyborg-archive','oc-survive-archive',
+      'oc-furry-archive','oc-metalgear-archive','oc-retro-archive',
+      'official--uniforme-tanker','zombie-archive'
+    ]],
+    ['archive__raiden_vr',974,[
+      'oc-cyborg-archive','oc-survive-archive','oc-furry-archive',
+      'oc-metalgear-archive','oc-retro-archive','oc-tuxedo-archive',
+      'official--x-raiden-vr-adaptation','zombie-archive'
+    ]],
+    ['completion44__saintlogic_guard_44',982,[
+      'oc-cyborg-archive','oc-survive-archive','official--security-division-unmasked',
+      'oc-furry-archive','official--shield-guard','oc-metalgear-archive',
+      'oc-tuxedo-archive','zombie-archive'
+    ]],
+    ['core__snake_mg2',990,[
+      'official--oxygen-cylinder','official--bucket-cover','oc-cyborg-archive',
+      'dite-archive','oc-furry-archive','oc-metalgear-archive',
+      'oc-tuxedo-archive','zombie-archive'
+    ]],
   ]) choices.forEach((id,offset)=>outfits.set(uid+':'+id,{index:first+offset,paired:paired.includes(id)}));
   function idleMatches(clip,path,sha,rect,checkRect) {
     if (clip?.frames?.length!==1 || !/^[a-f0-9]{64}$/.test(sha)) return false;
@@ -862,6 +882,18 @@
     return {...transitions(['light','heavy','low','throw','utility'],basics),...beats(...specials)};
   }
   const versusBeats={
+    completion44__gurlukovich_merc_44:fullBeats(
+      [['walk','guard'],['guard','crouch'],['walk','guard'],['crouch','walk'],['walk','crouch']],
+      ['guard','walk'],['guard','walk'],['walk','crouch'],['crouch','guard'],['crouch','guard']),
+    archive__raiden_vr:fullBeats(
+      [['guard','walk'],['crouch','guard'],['walk','attack'],['guard','crouch'],['guard','walk']],
+      ['walk','crouch'],['crouch','walk'],['walk','guard'],['crouch','walk'],['guard','crouch']),
+    completion44__saintlogic_guard_44:fullBeats(
+      [['guard','crouch'],['walk','guard'],['guard','walk'],['crouch','walk'],['crouch','walk']],
+      ['guard','walk'],['attack','guard'],['walk','crouch'],['guard','crouch'],['crouch','guard']),
+    core__snake_mg2:fullBeats(
+      [['crouch','walk'],['walk','guard'],['guard','attack'],['guard','crouch'],['guard','walk']],
+      ['crouch','guard'],['walk','guard'],['guard','walk'],['guard','crouch'],['walk','crouch']),
     // Captain braces to place the barricade and crouches for field care.
     archive__captain:fullBeats(
       [['walk','crouch'],['guard','walk'],['guard','attack'],['crouch','guard'],['walk','guard']],
@@ -1239,7 +1271,8 @@
       outfit.index<718 ? root.CQC_VIGIE_ACTIONS :
       outfit.index<784 ? root.CQC_PHARE_ACTIONS :
       outfit.index<834 ? root.CQC_ESSOR_ACTIONS :
-      outfit.index<939 ? root.CQC_ENVOL_ACTIONS : root.CQC_BASTION_ACTIONS;
+      outfit.index<939 ? root.CQC_ENVOL_ACTIONS :
+      outfit.index<966 ? root.CQC_BASTION_ACTIONS : root.CQC_RELAIS_ACTIONS;
     if (!target || (!outfit && target.id!==id) || !Array.isArray(catalog)) return entry;
     const file='assets/wardrobe-archive/releve-actions-'+String(target.index).padStart(3,'0')+'.png';
     const cached=extras.get(entry);
@@ -1274,6 +1307,10 @@
       super:'attack',utility:'guard'
     };
     const special={
+      completion44__gurlukovich_merc_44:{specialForward:'attack'},
+      archive__raiden_vr:{specialDown:'attack',specialForward:'attack',specialBack:'guard',utility:'crouch'},
+      completion44__saintlogic_guard_44:{specialForward:'guard'},
+      core__snake_mg2:{specialForward:'attack',utility:'crouch'},
       // Doktor bends over the controls after bracing during deselection.
       roster50__granin_mgs3:{specialDown:'guard'},
       roster50__doktor_mgr:{specialDown:'guard',utility:'crouch'},
@@ -1455,7 +1492,7 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=965) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.index>=148 && outfit.index<=997) copy.versusBeats=versusBeats[entry.uid];
     if (opposite) {
       // Three older costumes have only one rest drawing. Its existing left
       // reflection stays exact; none of the twelve new action drawings reflect.
