@@ -91,11 +91,15 @@ export async function auditDuels({catalog,rhythm,timings,expected,circuit,column
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
-          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS'].includes(catalog)){
+          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS','CQC_SOIREE_ACTIONS'].includes(catalog)){
             // Restore the original and switch back to the same equipped look
             // via the menu so stale sheets cannot leak between the two costumes.
             const look=rows.find(row=>row.uid===uid&&row.id===fighter.costume);
-            for(const id of ['original',look.id]){
+            // Virgil, Kaz and Reeve each have two evening variants. Go
+            // directly from one to the other, then back, on both slots.
+            const other=catalog==='CQC_SOIREE_ACTIONS'&&rows.find(row=>row.uid===uid&&row.id!==look.id);
+            for(const choice of other?[null,other,look]:[null,look]){
+              const id=choice?.id||'original';
               const pick=id==='original'?{committed:CQC_COSTUMES_PASS17.select(side,uid,id)}:
                 await wardrobe.select(side,uid,id,{getFighter:()=>fighter});
               if(!pick.committed)throw Error(uid+' '+id+' '+pick.reason);
@@ -106,7 +110,7 @@ export async function auditDuels({catalog,rhythm,timings,expected,circuit,column
               const entry=sprites.getPlayableEntry(uid,actor);
               // The hospital soldier already has a separate original sheet in Sommet.
               const original=uid==='archive__xof_hospital_1984'?'assets/wardrobe-archive/releve-actions-030.png':undefined;
-              if(!entry||entry.archiveActionFrame?.file!==(id===look.id?look.sheet.file:original))
+              if(!entry||entry.uid!==uid||entry.archiveActionFrame?.file!==(choice?.sheet.file??original))
                 throw Error('Planche '+uid+' '+id);
             }
             continue;

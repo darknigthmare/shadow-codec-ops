@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
-[Armature · 385 tenues Metal Gear animées](armature/README.md) · [Collection Excel](armature/Armature.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+[Soirée · 387 tenues animées](soiree/README.md) · [Collection Excel](soiree/Soiree.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
-Les **190 variantes Metal Gear** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Old Snake a désormais des gestes pour ses 49 tenues. Le vestiaire atteint **2 503 apparences animées sur 3 440**, soit 72,76 %. La feuille **À animer** recense les 937 apparences restantes.
+Les **191 tenues de soirée** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Les 382 profils ont au moins une tenue de cette famille. Le vestiaire atteint **2 694 apparences animées sur 3 440**, soit 78,31 %. La feuille **À animer** recense les 746 apparences restantes.
 
 ## Historique des lots
+
+[Armature · 385 tenues Metal Gear animées](armature/README.md) · [Collection Excel](armature/Armature.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **190 variantes Metal Gear** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Old Snake a désormais des gestes pour ses 49 tenues.
 
 [Insigne · 415 tenues officielles ou adaptées animées](insigne/README.md) · [Collection Excel](insigne/Insigne.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
 
