@@ -45,7 +45,9 @@ BINOME_REF='1f9f446584977ed8f054fd0e9f4d3013e6608076'
 ESCALE_REF='00674e5dbae908784d250c9d3fe008931d2bb4e4'
 ESSAIM_REF='219211f4a5935719ab8116d19992edecadfdfc75'
 HORDE_REF='7264f42ad8f1af3b08a524a9d5ef3f6fb12d9d79'
-DIGESTS={HORDE_REF:'100afd9007abd68db057542fe5256fd89202e643f5ca68aae228bc6c571930de',
+INSIGNE_REF='3a2e1aca8ca3b05ae77d776c539a04d5f212aec3'
+DIGESTS={INSIGNE_REF:'4c24f92846b245906fb771b630d4cb30db8af612666ed9ad7e7b3e79612cdbc1',
+         HORDE_REF:'100afd9007abd68db057542fe5256fd89202e643f5ca68aae228bc6c571930de',
          ESSAIM_REF:'57357a3a6813f04126efa0bb8d984b99b3472c99dd78e1c9593de8cfd4c29488',
          ESCALE_REF:'0eb99da7952526598f69bc6b40ae03496f2719e2490fc81cdf7814e8c6d2d9bd',
          BINOME_REF:'8712508f79e16bcf79a2fcf25c59ea3856ea0104b30df9170d682f608f76ca81',
@@ -78,7 +80,7 @@ BOOK='docs/cqc-reprise/2026-12-14/registre/CQC-Animations-20261214.xlsx'
 ROOT=OUT.parents[4]
 
 
-def read_before(path,revision=HORDE_REF):
+def read_before(path,revision=INSIGNE_REF):
     data=Path(path).read_bytes() if path else git_file(BOOK,revision)
     assert sha256(data).hexdigest()==DIGESTS[revision]
     return load_workbook(BytesIO(data),read_only=True,data_only=True)
@@ -222,7 +224,8 @@ HISTORY_WITH_PHASES={
     BINOME_REF:('Binôme',cimes.THROUGH_BINOME,cimes.ESCALE_PROFILES,cimes.ESCALE),
     ESCALE_REF:('Escale',cimes.THROUGH_ESCALE,cimes.ESSAIM_PROFILES,cimes.ESSAIM),
     ESSAIM_REF:('Essaim',cimes.THROUGH_ESSAIM,{},cimes.HORDE),
-    HORDE_REF:('Horde',cimes.THROUGH_ESSAIM,{},cimes.INSIGNE)}
+    HORDE_REF:('Horde',cimes.THROUGH_ESSAIM,{},cimes.INSIGNE),
+    INSIGNE_REF:('Insigne',cimes.THROUGH_ESSAIM,cimes.ARMATURE_PROFILES,cimes.ARMATURE)}
 
 
 def compare_revisions(old,new,verify_sources):
@@ -269,7 +272,7 @@ def compare_revisions(old,new,verify_sources):
     print('Deux poses remplacées dans Prisme, sans gain de couverture')
 
 
-def compare(old,new,verify_sources,revision=HORDE_REF):
+def compare(old,new,verify_sources,revision=INSIGNE_REF):
     if revision==SOMMET_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Relief','Profils complets'}
         retained={'Lot Relief':'Lot précédent','Lot précédent':'Dernier lot'}
@@ -295,9 +298,9 @@ def compare(old,new,verify_sources,revision=HORDE_REF):
         retained.update(promoted)
         if revision==PRISME_REF:
             compare_revisions(old,new,verify_sources)
-        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF,ENVOL_REF,BASTION_REF,RELAIS_REF,BINOME_REF,ESCALE_REF,ESSAIM_REF,HORDE_REF):
+        if revision in (SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF,ENVOL_REF,BASTION_REF,RELAIS_REF,BINOME_REF,ESCALE_REF,ESSAIM_REF,HORDE_REF,INSIGNE_REF):
             retained['Retouches']='Retouches'
-        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF,ENVOL_REF,BASTION_REF,RELAIS_REF,BINOME_REF,ESCALE_REF,ESSAIM_REF,HORDE_REF):
+        if revision in (ECLAT_REF,PRISME_REF,SILLAGE_REF,RESSAC_REF,BALISE_REF,VIGIE_REF,PHARE_REF,ESSOR_REF,ENVOL_REF,BASTION_REF,RELAIS_REF,BINOME_REF,ESCALE_REF,ESSAIM_REF,HORDE_REF,INSIGNE_REF):
             retained['Éclat']='Éclat'
     elif revision==ELAN_REF:
         assert set(new.sheetnames)==set(old.sheetnames)|{'Lot Élan','Phases Élan'}
@@ -363,6 +366,13 @@ def compare(old,new,verify_sources,revision=HORDE_REF):
         requested={k:r[2] for k,r in ledger.items()}
         if revision==POSES_REF:
             assert expected-requested.keys()=={('core__teliko','official--original-archives')}
+        elif revision==INSIGNE_REF:
+            assert len(expected)==len({uid for uid,_ in expected})==190
+            assert expected-requested.keys()==cimes.ARMATURE_EXTRAS
+            assert all(requested[k]=='OC' for k in expected-cimes.ARMATURE_EXTRAS)
+            assert expected=={r[-2:] for r in rows(old,'À animer') if r[4]=='Metal Gear'}
+            assert Counter(old_slots[k][4] for k in expected)=={'D et G':4,'Droite + reflet':186}
+            assert not any(r[4] in ('Metal Gear','Zombie','Officielle ou adaptée') for r in rows(new,'À animer'))
         elif revision==HORDE_REF:
             assert len(expected)==202 and len({uid for uid,_ in expected})==29
             assert expected-requested.keys()==cimes.INSIGNE_EXTRAS
@@ -633,8 +643,9 @@ if __name__=='__main__':
              '--binome':(RELAIS_REF,BINOME_REF),
              '--escale':(BINOME_REF,ESCALE_REF),
              '--essaim':(ESCALE_REF,ESSAIM_REF),
-             '--horde':(ESSAIM_REF,HORDE_REF)}
-    revision,target=history.get(reference,(HORDE_REF,None))
+             '--horde':(ESSAIM_REF,HORDE_REF),
+             '--insigne':(HORDE_REF,INSIGNE_REF)}
+    revision,target=history.get(reference,(INSIGNE_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:

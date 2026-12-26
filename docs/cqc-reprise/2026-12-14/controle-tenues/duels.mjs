@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirror=false,leftFacing=[],originalRigs={},range}){
+export async function auditDuels({catalog,rhythm,timings,expected,circuit,columns=6,mirror=false,leftFacing=[],originalRigs={},range}){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port+'/';
   let browser;
@@ -18,7 +18,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
     await page.goto(base+'modules/unified-versus-v055.html'+query,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
     const rooms=circuit?await circuit(page,base):null;
-    const report=await page.evaluate(async({catalog,rhythm,rooms,columns,mirror,leftFacing,originalRigs,range})=>{
+    const report=await page.evaluate(async({catalog,rhythm,timings,rooms,columns,mirror,leftFacing,originalRigs,range})=>{
       const game=window.__CQC055Versus,engine=game.engine,rows=window[catalog];
       const actions={a:'attack',g:'guard',c:'crouch',w:'walk'};
       const screen=document.getElementById('game').getContext('2d'),draw=screen.drawImage.bind(screen);
@@ -62,6 +62,8 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
           if(!engine.start(state,p,slot))throw Error(key+' '+p.feedback);
           stats.commands++;
           const {startup,active,recovery}=p.attack.def,end=startup+active,done=end+recovery;
+          if(timings&&timings[uid]?.[slot]?.join()!==[startup,active,recovery].join())
+            throw Error(key+' durée '+[startup,active,recovery].join('/'));
           const times=new Set([1,startup-1,startup,end-1,end,done-1,done]);
           for(let t=1;t<=done;t++){
             engine.step(state);
@@ -89,7 +91,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
-          if(catalog==='CQC_HORDE_ACTIONS'||catalog==='CQC_INSIGNE_ACTIONS'){
+          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS'].includes(catalog)){
             // Restore the original and switch back to the same equipped look
             // via the menu so stale sheets cannot leak between the two costumes.
             const look=rows.find(row=>row.uid===uid&&row.id===fighter.costume);
@@ -163,7 +165,7 @@ export async function auditDuels({catalog,rhythm,expected,circuit,columns=6,mirr
         }
       }
       return stats;
-    },{catalog,rhythm,rooms,columns,mirror,leftFacing,originalRigs,range});
+    },{catalog,rhythm,timings,rooms,columns,mirror,leftFacing,originalRigs,range});
     assert.deepEqual(errors,[]);
     assert.deepEqual(report,expected);
     console.log({browser:browser.version(),...report});

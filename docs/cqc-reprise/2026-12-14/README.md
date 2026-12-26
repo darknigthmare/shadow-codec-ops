@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
-[Insigne · 415 tenues officielles ou adaptées animées](insigne/README.md) · [Collection Excel](insigne/Insigne.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+[Armature · 385 tenues Metal Gear animées](armature/README.md) · [Collection Excel](armature/Armature.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
 
-Les **202 tenues** qui restaient à animer dans cette famille disposent de six poses chacune. Le vestiaire atteint **2 313 apparences animées sur 3 440**, soit 67,24 %. Les 1 127 apparences restantes figurent dans la feuille **À animer**.
+Les **190 variantes Metal Gear** qui n’avaient qu’une pose de repos gagnent six poses d’action chacune. Old Snake a désormais des gestes pour ses 49 tenues. Le vestiaire atteint **2 503 apparences animées sur 3 440**, soit 72,76 %. La feuille **À animer** recense les 937 apparences restantes.
 
 ## Historique des lots
+
+[Insigne · 415 tenues officielles ou adaptées animées](insigne/README.md) · [Collection Excel](insigne/Insigne.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
+
+Les **202 tenues** qui restaient à animer dans cette famille disposent de six poses chacune.
 
 [Horde · 374 tenues Zombie animées](horde/README.md) · [Collection Zombie](horde/Zombie.xlsx) · [Registre](registre/CQC-Animations-20261214.xlsx)
 
@@ -78,13 +82,13 @@ Les [382 fiches](../../../public/cqc/src/cqc-gestes.js) distinguent 356 attitude
 
 Le [lecteur de séquences](../../../public/cqc/src/cqc-rituels-match.js) répartit les poses à 60 images par seconde. Les minuscules durent deux unités et les majuscules cinq. La lettre désigne le repos (`i`), la garde (`g`), la position basse (`c`), un pas (`w`), un geste de contact (`a`), l’action utilitaire (`u`), une réaction au choc (`h`) ou la chute (`k`). Le moteur lit les dessins de la tenue et du côté actifs. Il réduit la succession de poses aux dessins disponibles. Le réglage des mouvements réduits fige les postures et désactive les [24 effets](../../../public/cqc/src/cqc-motifs.js).
 
-Avec Parallaxe, **1 921 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation, soit **55,84 %**. Les 192 profils entièrement couverts comptent 1 720 apparences. La feuille **Avancement** compare ces chiffres à la révision 00674e5d. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
+Avec Parallaxe, **2 503 apparences sur 3 440** disposent de séquences de poses ou de commandes d’articulation, soit **72,76 %**. Les 193 profils entièrement couverts comptent 1 769 apparences. La feuille **Avancement** compare ces chiffres à la révision 3a2e1aca. La feuille **Évolution** du classeur compare la couverture à la révision 531993f6. Les décomptes par type de support se recoupent pour Cunningham, dont le corps et la plateforme sont rendus ensemble.
 
 | Support du geste | Apparences de base | Tenues supplémentaires | Total |
 | --- | ---: | ---: | ---: |
-| Poses du corps, Cunningham inclus | 358 | 1 537 | 1 895 |
+| Poses du corps, Cunningham inclus | 358 | 2 119 | 2 477 |
 | Pièces articulées seules | 24 | 2 | 26 |
-| Repos seul | 0 | 1 519 | 1 519 |
+| Repos seul | 0 | 937 | 937 |
 | Dessins ou pièces sans séquence raccordée | 0 | 0 | 0 |
 
 Le Versus standard propose 357 corps et 24 assemblages seuls pour 381 combattants de base. Les apparences à pose fixe gardent leur motif et leur réplique. Le [contrôle de provenance](rituels/p38.json) réunit les fichiers de référence et les résultats pour les 100 apparences qui possédaient déjà plusieurs dessins ou des pièces sans ces séquences. Le [contrôle du lot Sommet](sommet/sources.md) retrace aussi les ressources du dépôt qui complètent les archives. Raiden R-00 et Raptor utilisent leurs propres planches. Les pièces de Fenrir prennent en charge les dix moments du match.

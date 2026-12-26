@@ -38,7 +38,7 @@ def attach(options,families,before):
         typ={'original':'Origine','canonical':'OF'}.get(family,'OC')
         if oc is not None:
             assert (typ=='OC')==oc,o['key']
-        # All 26 pure assemblies receive movement signals at 7264f42a.
+        # All 26 pure assemblies receive movement signals at 3a2e1aca.
         old=before[o['key']]
         was=old[4]=='Oui' or old[0]=='Pièces'
         body=o['eligible'] and all(v and min(v)>=2 for v in o['counts'].values())
@@ -47,7 +47,7 @@ def attach(options,families,before):
         assert not was or moving,o['key']
         o.update(family=FAMILIES[family],typ=typ,menu=CONTROLS[menu,dialog],access=ACCESS[o['kind']],
                  was=was,moving=moving,body=body)
-    assert sum(o['was'] for o in options)==2111
+    assert sum(o['was'] for o in options)==2313
 
 
 def summarize(items):
@@ -82,7 +82,7 @@ def add(table,options,families,before):
                      ('Direction','directions'),('Support','medium'),('Épisode','ep')]:
         for label,items in sorted(split(options,key).items()):
             rows.append([axis,label]+summarize(items))
-    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 7264f42a. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
+    table('Avancement','Avant et actuel comptent les apparences avec dix gestes du corps ou des consignes articulées depuis 3a2e1aca. Chaque axe reprend tout le vestiaire. Les axes se recoupent.',
           PROGRESS,[19,44,14,13,14,14,15,14,16,16,15,15,17,23,17,14,14,16],rows)
     profiles=[]
     for uid,items in split(options,'uid').items():
@@ -175,7 +175,7 @@ def dossier_tables(table,options):
 def verify(tables,options_count):
     summary=tables['Avancement'][3]
     total=summary[0]
-    assert total[2]==2111 and total[5]==options_count
+    assert total[2]==2313 and total[5]==options_count
     for r in summary:
         assert r[2]+r[3]==r[4]==r[5]-r[7]==r[12]+r[13]
         assert sum(r[8:12])==r[5] and min(r[8:12])>=0

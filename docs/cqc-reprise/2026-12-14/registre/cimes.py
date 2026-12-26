@@ -1,4 +1,4 @@
-"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde and Insigne."""
+"""Compare the neutral cells and playable sheets for Cimes, Ascension, Crête, Front, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne and Armature."""
 from collections import defaultdict
 import csv
 import json
@@ -123,8 +123,9 @@ ESSAIM_PROFILES=dict.fromkeys((
     'npc53__tj_ai_mgs4','npc53__tr_ai_mgs4',
     'pass40__raiden_r00'),(1,7))
 THROUGH_ESSAIM=THROUGH_ESCALE | ESSAIM_PROFILES
-# Horde adds a single variant per incarnation. No wardrobe becomes complete.
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ESSAIM.items()}
+# Armature completes Old Snake. The other Metal Gear variants advance partial wardrobes.
+ARMATURE_PROFILES={'core__old_snake':(48,49)}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ESSAIM.items()} | ARMATURE_PROFILES
 ESSAIM_RIGS={(uid,'original') for uid in ESSAIM_PROFILES if uid not in (
     'pass19__mastiff_mgr','pass19__raptor_mgr','pass19__slider_mgr','pass40__raiden_r00')}
 COMPLETE_RIGS=FLUX_RIGS|ESSAIM_RIGS|{('pass19__dwarf_gekko_humanoid_mgr','original')}
@@ -149,6 +150,15 @@ def reference(filename,expected,profiles,views):
         assert len(result)==202 and len({uid for uid,_ in result})==29
         assert all(k[1].startswith(('official--','pw-','mgs4-')) for k in result)
         assert sorted(uid for (uid,_),v in result.items() if len(v)==2)==['core__old_snake']*4+['core__snake_pw']*17
+        return dict(result)
+    if filename=='repos-3a2e1aca.csv':
+        assert len(result)==len({uid for uid,_ in result})==190
+        assert {k for k in result if k[1]=='oc-metalgear-atelier'}=={
+            ('archive__xof_hospital_1984','oc-metalgear-atelier'),('roster51__end_delta','oc-metalgear-atelier')}
+        assert {uid for (uid,skin),v in result.items() if len(v)==2}=={
+            'core__snake_pw','core__skull_mist','core__skull_sniper','roster50__kaz_mgsv'}
+        assert all((skin=='metalgear' if len(v)==2 else skin in ('oc-metalgear-archive','oc-metalgear-atelier'))
+                   for (_,skin),v in result.items())
         return dict(result)
     if profiles is None:
         assert len(result)==len({uid for uid,_ in result})==190
@@ -190,6 +200,8 @@ ESCALE_RESTS=reference('repos-1f9f4465.csv','0b92c450ab41e794dca52103519ef8f8ef8
 ESSAIM_RESTS=reference('repos-00674e5d.csv','152fa2f0022b5ca39c142bef3ee9b81a870b5f5489002a662e5d099cb27cf1a8',ESSAIM_PROFILES,129)
 HORDE_RESTS=reference('repos-219211f4.csv','3c3f03d4ee74c721e96393541839ac6d6238c395dce80421d6a1d69b231f5060',None,194)
 INSIGNE_RESTS=reference('repos-7264f42a.csv','dccdd39b6c258be0735b6a8478f551a3b71d67327efedd0ec6e16073d17f327b',None,223)
+ARMATURE_RESTS=reference('repos-3a2e1aca.csv','1f1149e2a6c37541f0c1b2aa28b902cdaea44ef4051e96770035210a1af5a134',None,194)
+ARMATURE_EXTRAS={('archive__xof_hospital_1984','oc-metalgear-atelier')}
 INSIGNE_EXTRAS={
     ('archive__dd_mgo3', 'official--patrol-cap'),
     ('archive__naked_delta', 'official--one-eyed-crocodile-cap'),
@@ -213,7 +225,7 @@ SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':
         'vigie':VIGIE_RESTS,
         'phare':PHARE_RESTS,
         'essor':ESSOR_RESTS,
-        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS,'insigne':INSIGNE_RESTS}
+        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS,'insigne':INSIGNE_RESTS,'armature':ARMATURE_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -243,11 +255,22 @@ ESCALE=set(ESCALE_RESTS)
 ESSAIM=set(ESSAIM_RESTS)
 HORDE=set(HORDE_RESTS)
 INSIGNE=set(INSIGNE_RESTS)
+ARMATURE=set(ARMATURE_RESTS)
+assert ARMATURE_EXTRAS<ARMATURE
 assert BASTION_EXTRAS<BASTION and INSIGNE_LEFT<INSIGNE_EXTRAS<INSIGNE
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE
 # Keep the exact resting masks along the edges
 # when their cropped sheets are used alongside the new actions.
-MASKS={('archive__paz','oc-survive-archive'):[
+MASKS={
+    ('roster51__ocelot_tts', 'oc-metalgear-archive'):
+        [[0,0],[1,0],[1,1],[302/512,1],[302/512,336/341],[261/512,336/341],[261/512,1],[0,1]],
+    ('npc53__chico_gz', 'oc-metalgear-archive'):
+        [[0,0],[99/311,0],[99/311,2/360],[144/311,2/360],[144/311,0],[1,0],[1,1],[0,1]],
+    ('npc53__dr_clark_mgs1', 'oc-metalgear-archive'):
+        [[0,0],[133/354,0],[133/354,2/336],[152/354,2/336],[152/354,0],[1,0],[1,1],[0,1]],
+    ('npc53__venus_mpo', 'oc-metalgear-archive'):
+        [[0,0],[1,0],[1,1],[277/512,1],[277/512,335/341],[264/512,335/341],[264/512,1],[0,1]],
+    ('archive__paz','oc-survive-archive'):[
     [0,0],[1,0],[1,1],[261/512,1],[261/512,501/512],[236/512,501/512],[236/512,1],[0,1]],
     (SCOUT,'oc-metalgear-archive'):[
         [0,0],[1,0],[1,1],[258/512,1],[258/512,499/512],[211/512,499/512],[211/512,1],[0,1]],
@@ -305,7 +328,7 @@ RISING_SOURCES=rising_sources()
 
 def evidence(key,dirs,frames,manifest,durations,resources):
     row=manifest[key]
-    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE:
+    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE:
         assert row['sourceFacing']==(-1 if key in LEFT_IDLE else 1),key
     primary,*opposite=IDLES[key]
     assert [row['source'],row['sourceSHA256'],row['sourceRect']]==primary,key
@@ -354,7 +377,7 @@ def add(table,options,events,assemblies):
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was'] and o['key'] not in HORDE|INSIGNE
+            assert o['was']==(o['key'] not in ARMATURE)
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -366,7 +389,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis 7264f42a. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 3a2e1aca. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -377,9 +400,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1720
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1769
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==set()
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}=={('core__old_snake','oc-metalgear-archive')}
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():
