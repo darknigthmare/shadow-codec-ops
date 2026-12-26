@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
-[Furry · 382 tenues animées](furry/README.md) · [Collection Excel](furry/Furry.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+[Rétro · 373 tenues animées](retro/README.md) · [Collection Excel et liste des 23 variantes Nouvelle génération](retro/Retro.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
-Les **189 tenues Furry** qui n’avaient qu’une vue de repos ou deux gagnent six poses d’action. Chaque incarnation dispose maintenant d’une tenue animée de cette famille. Le vestiaire atteint **2 883 apparences animées sur 3 440**, soit 83,81 %. La feuille **À animer** recense les 557 apparences restantes.
+Les **187 dernières tenues Rétro** gagnent six poses chacune. VIRGIL AT-9 dispose désormais de gestes pour ses neuf apparences. Le vestiaire atteint **3 070 apparences animées sur 3 440**, soit 89,24 %. Les 370 tenues qui restent au repos se répartissent entre Dité (188) et Châssis cybernétique (182).
 
 ## Historique des lots
+
+[Furry · 382 tenues animées](furry/README.md) · [Collection Excel](furry/Furry.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **189 tenues Furry** qui n’avaient qu’une vue de repos ou deux gagnent six poses d’action. Chaque incarnation dispose maintenant d’une tenue animée de cette famille.
 
 [Soirée · 387 tenues animées](soiree/README.md) · [Collection Excel](soiree/Soiree.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 

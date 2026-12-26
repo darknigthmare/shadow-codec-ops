@@ -10,9 +10,9 @@ const sandbox={};
 sandbox.window=sandbox;
 runInNewContext(read('src/cqc-releve-actions.js').toString(),sandbox);
 const names=['CIMES','ASCENSION','CRETE','FRONT','VESTIAIRE','ELAN','CAP','RIVE','ARC',
-  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE','ARMATURE','SOIREE','FURRY'].map(name=>'CQC_'+name+'_ACTIONS');
+  'DELTA','ONDE','FLUX','PRISME','SILLAGE','RESSAC','BALISE','VIGIE','PHARE','ESSOR','ENVOL','BASTION','RELAIS','BINOME','ESCALE','ESSAIM','HORDE','INSIGNE','ARMATURE','SOIREE','FURRY','RETRO'].map(name=>'CQC_'+name+'_ACTIONS');
 const groups=names.map(key=>structuredClone(sandbox[key]));
-const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree,furry]=groups;
+const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree,furry,retro]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
 const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
@@ -30,7 +30,7 @@ function rest(r){
     ...(r.oppositeSource?{oppositeActions:poses(r.oppositeSource,r.oppositeSHA256,r.oppositeSourceRect)}:{})};
 }
 
-test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée and Furry has six separate poses and keeps its own original views',()=>{
+test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée, Furry and Rétro has six separate poses and keeps its own original views',()=>{
   const supplement=play(),digests=new Set(),rests=new Set();
   assert.equal(cimes.length,13);
   assert.equal(ascension.length,30);
@@ -142,7 +142,7 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
         assert.deepEqual([...f.rect],[cell.x,cell.y,cell.w,cell.h]);
         assert.deepEqual([...f.pivot],cell.pivot);
         assert.equal(f.file,page.file);
-        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r)||armature.includes(r)||soiree.includes(r)||furry.includes(r))&&['walk','guard','crouch'].includes(name)){
+        if((essor.includes(r)||envol.includes(r)||bastion.includes(r)||relais.includes(r)||binome.includes(r)||escale.includes(r)||essaim.includes(r)||horde.includes(r)||insigne.includes(r)||armature.includes(r)||soiree.includes(r)||furry.includes(r)||retro.includes(r))&&['walk','guard','crouch'].includes(name)){
           assert.ok(cell.previewDatumX>0&&cell.previewDatumX<cell.w);
           assert.equal(f.previewDatumX,cell.previewDatumX);
         }
@@ -454,8 +454,8 @@ test('Each outfit in Cimes, Ascension, Crête, Front, Rising, Élan, Cap, Rive, 
       core__fortune:'guard',roster50__otacon_mgs4:'guard',core__wolf:'walk',core__sundowner:'guard',
       core__armstrong:'guard',core__pain:'guard',core__end:'guard',core__volgin:'guard',core__boss:'attack'})[r.uid]||'crouch');
   }
-  assert.equal(digests.size,2128);
-  assert.equal(rests.size,2321);
+  assert.equal(digests.size,2315);
+  assert.equal(rests.size,2508);
 });
 
 test('An atlas digest alone never admits the adjacent outfit, even on the same fighter',()=>{
@@ -507,7 +507,7 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée and Furry separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
+test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée, Furry and Rétro separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
   const ctx={},supplement=play();
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
@@ -693,7 +693,43 @@ test('Furry keeps the three native pairs, the workshop costume and independent m
   assert.equal(fallback(rest(pair[1]),pair[1].id).archiveActionFrame.file,pair[1].sheet.file);
 });
 
-for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',armature,190],['Soirée',soiree,188],['Furry',furry,189]]){
+test('Rétro preserves the Mist Skull pair, two masked rests, the workshop costume and independent motions for a shared rest',()=>{
+  assert.equal(retro.length,187);
+  assert.equal(hash(JSON.stringify(retro.map(r=>[r.uid,r.id]))),'516ca6eca27f99934ce945f332caaff092c72984ac96a60c264357feeb01849c');
+  assert.ok(retro.every(r=>r.sourceFacing===1&&!r.oppositeSheet));
+  assert.deepEqual(retro.filter(r=>r.oppositeSource).map(r=>[r.uid,r.id]),[['core__skull_mist','retro']]);
+  assert.equal(retro.filter(r=>r.id==='oc-retro-archive').length,185);
+  assert.deepEqual(retro.filter(r=>r.id==='oc-retro-atelier').map(r=>r.uid),['archive__xof_hospital_1984']);
+  assert.deepEqual(furry.filter(r=>!retro.some(x=>x.uid===r.uid)).map(r=>r.uid).sort(),['archive__naked_delta','core__snake_pw']);
+  const augment=play();
+  for(const row of retro){
+    const base=rest(row);
+    base.renderStyle=row.oppositeSource?'pixel':'painted';
+    const actual=augment(base,row.id);
+    assert.equal(actual.renderStyle,'pixel');
+    assert.equal(base.renderStyle,row.oppositeSource?'pixel':'painted');
+  }
+  for(const [uid,clipPolygon] of [["core__snake_gz",[[0,0],[1,0],[1,1],[0.3125,1],[0.3125,0.9912023460410557],[0.294921875,0.9912023460410557],[0.294921875,1],[0,1]]],["npc53__dr_clark_mgs1",[[0,0],[1,0],[1,1],[0.6907894736842105,1],[0.6907894736842105,0.9909365558912386],[0.618421052631579,0.9909365558912386],[0.618421052631579,1],[0,1]]]]){
+    const row=retro.find(r=>r.uid===uid),base=rest(row);
+    base.actions.idle.frames[0].clipPolygon=clipPolygon;
+    const actual=augment(base,row.id);
+    assert.equal(actual.actions.idle.frames[0].clipPolygon,clipPolygon);
+    assert.equal(actual.actions.attack.frames[0].clipPolygon,undefined);
+  }
+  const pair=['completion__augustine_eguabon','roster51__general_gb'].map(uid=>retro.find(r=>r.uid===uid));
+  assert.deepEqual(pair.map(r=>[r.source,r.sourceRect]),Array(2).fill(['assets/wardrobe-archive/oc-140.png',[1123,998,170,327]]));
+  assert.notEqual(pair[0].sheet.sha256,pair[1].sheet.sha256);
+  const [a,b]=pair.map(r=>augment(rest(r),r.id));
+  assert.notEqual(a.actions.attack.frames[0].file,b.actions.attack.frames[0].file);
+  assert.notDeepEqual([a.actionMap,a.versusBeats],[b.actionMap,b.versusBeats]);
+  const crossed=retro.map(r=>r===pair[0]?{...r,sheet:pair[1].sheet}:r);
+  const fallback=play(groups.map(g=>g===retro?crossed:g));
+  const base=rest(pair[0]);
+  assert.equal(fallback(base,pair[0].id),base);
+  assert.equal(fallback(rest(pair[1]),pair[1].id).archiveActionFrame.file,pair[1].sheet.file);
+});
+
+for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',armature,190],['Soirée',soiree,188],['Furry',furry,189],['Rétro',retro,187]]){
   test(name+' keeps the choreography of each incarnation and isolates its wardrobe and direction',()=>{
     const supplement=play(),programs=new Map();
     for(const r of collection){
@@ -725,7 +761,8 @@ for(const [name,collection,profileCount] of [['Insigne',insigne,29],['Armature',
       r=>{delete r.oppositeSHA256;},
       r=>{r.oppositeSourceRect=r.sourceRect;r.oppositeSource=r.source;},
       r=>{
-        const next=linked[(linked.findIndex(x=>x.uid===r.uid&&x.id===r.id)+1)%linked.length];
+        const next=linked.length===1 ? furry.find(x=>x.uid===r.uid&&x.oppositeSource) :
+          linked[(linked.findIndex(x=>x.uid===r.uid&&x.id===r.id)+1)%linked.length];
         r.oppositeSourceRect=next.oppositeSourceRect;
         r.oppositeSource=next.oppositeSource;
       }
