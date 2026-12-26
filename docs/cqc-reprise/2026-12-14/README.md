@@ -1,10 +1,14 @@
 # CQC • Du choix du combattant au résultat
 
+[Dité et châssis · 714 tenues](dite/README.md) · [Comparer les variantes](dite/Dite.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **188 dernières tenues Dité et les 182 derniers châssis cybernétiques** gagnent chacun six poses. Les **3 440 apparences des 382 profils** ont désormais des gestes dans le Versus. Les 3 414 apparences dessinées utilisent des poses partagées entre les commandes. Les 26 autres bougent par pièces.
+
+## Historique des lots
+
 [Rétro · 373 tenues animées](retro/README.md) · [Collection Excel et liste des 23 variantes Nouvelle génération](retro/Retro.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
 Les **187 dernières tenues Rétro** gagnent six poses chacune. VIRGIL AT-9 dispose désormais de gestes pour ses neuf apparences. Le vestiaire atteint **3 070 apparences animées sur 3 440**, soit 89,24 %. Les 370 tenues qui restent au repos se répartissent entre Dité (188) et Châssis cybernétique (182).
-
-## Historique des lots
 
 [Furry · 382 tenues animées](furry/README.md) · [Collection Excel](furry/Furry.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 

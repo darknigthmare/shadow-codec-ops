@@ -91,13 +91,14 @@ export async function auditDuels({catalog,rhythm,timings,expected,circuit,column
         const wardrobe=CQC_NATIVE_WARDROBE_UI.createSource(),sprites=CQC_COMBAT_SPRITES;
         for(const [side,{f:fighter}] of [a,b].entries()){
           const uid=fighter.uid;
-          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS','CQC_SOIREE_ACTIONS','CQC_FURRY_ACTIONS','CQC_RETRO_ACTIONS'].includes(catalog)){
+          if(['CQC_HORDE_ACTIONS','CQC_INSIGNE_ACTIONS','CQC_ARMATURE_ACTIONS','CQC_SOIREE_ACTIONS','CQC_FURRY_ACTIONS','CQC_RETRO_ACTIONS','CQC_DITE_ACTIONS'].includes(catalog)){
             // Restore the original and switch back to the same equipped look
             // via the menu so stale sheets cannot leak between the two costumes.
             const look=rows.find(row=>row.uid===uid&&row.id===fighter.costume);
-            // Virgil, Kaz and Reeve each have two evening variants. Go
-            // directly from one to the other, then back, on both slots.
-            const other=catalog==='CQC_SOIREE_ACTIONS'&&rows.find(row=>row.uid===uid&&row.id!==look.id);
+            // Exercise the alternate look on both sides when this batch
+            // supplies two sheets, including Blade Wolf's two Dité outfits.
+            const other=['CQC_SOIREE_ACTIONS','CQC_DITE_ACTIONS'].includes(catalog)&&
+              rows.find(row=>row.uid===uid&&row.id!==look.id);
             for(const choice of other?[null,other,look]:[null,look]){
               const id=choice?.id||'original';
               const pick=id==='original'?{committed:CQC_COSTUMES_PASS17.select(side,uid,id)}:

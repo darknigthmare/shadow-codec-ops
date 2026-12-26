@@ -127,10 +127,204 @@ THROUGH_ESSAIM=THROUGH_ESCALE | ESSAIM_PROFILES
 ARMATURE_PROFILES={'core__old_snake':(48,49)}
 THROUGH_ARMATURE=THROUGH_ESSAIM | ARMATURE_PROFILES
 RETRO_PROFILES={'archive__virgil_at9':(8,9)}
-PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_ARMATURE.items()} | RETRO_PROFILES
+THROUGH_RETRO=THROUGH_ARMATURE | RETRO_PROFILES
+DITE_PROFILES={
+    'archive__arcade_operator':(6, 8),
+    'archive__carter_survive':(6, 8),
+    'archive__chaigidiel':(6, 8),
+    'archive__dd_mgo3':(8, 10),
+    'archive__decoy':(6, 8),
+    'archive__dhorse':(10, 12),
+    'archive__dwalker':(8, 9),
+    'archive__fox_plus':(6, 8),
+    'archive__genome_mgo1':(6, 8),
+    'archive__gray_fox_mg1':(6, 8),
+    'archive__harab':(6, 8),
+    'archive__jennifer_sr':(6, 8),
+    'archive__koppelthorn':(6, 8),
+    'archive__naked_delta':(74, 76),
+    'archive__old_snake_touch':(6, 8),
+    'archive__pmc_mgo2':(7, 9),
+    'archive__reeve':(7, 8),
+    'archive__sergei_gurlukovich':(6, 8),
+    'archive__skowronski_mpo':(6, 8),
+    'archive__snake_mobile':(6, 8),
+    'archive__snake_nes':(7, 9),
+    'archive__snake_vr':(6, 8),
+    'archive__social_agent':(6, 8),
+    'archive__venus_acid2_mobile':(6, 8),
+    'archive__vince':(6, 8),
+    'archive__walker_gear':(8, 9),
+    'archive__weasel_gb':(6, 8),
+    'archive__xof_hospital_1984':(6, 8),
+    'completion44__black_chamber_soldier_44':(6, 8),
+    'completion44__fox_trooper_mpo_44':(6, 8),
+    'completion44__genome_soldier_44':(9, 11),
+    'completion44__msf_soldier_44':(25, 27),
+    'completion44__ocelot_unit_soldier_44':(6, 8),
+    'completion44__parasite_camo_44':(6, 8),
+    'completion44__praying_mantis_pmc_44':(6, 8),
+    'completion44__raven_sword_pmc_44':(6, 8),
+    'completion44__tengu_soldier_44':(6, 8),
+    'completion44__werewolf_pmc_44':(6, 8),
+    'completion44__zanzibar_mercenary_44':(6, 8),
+    'completion__augustine_eguabon':(6, 8),
+    'completion__big_boss_epilogue':(6, 8),
+    'completion__dalton_acid2':(6, 8),
+    'completion__eva_mpo':(6, 8),
+    'completion__flemming_acid':(6, 8),
+    'completion__gekko_mgs4':(7, 8),
+    'completion__little_gray_mgs4':(6, 8),
+    'completion__ocelot_mpo':(7, 9),
+    'completion__raikov_mpo':(6, 8),
+    'completion__ronald_lensen':(6, 8),
+    'completion__sophie_ndram':(6, 8),
+    'core__bigboss_mg1':(6, 8),
+    'core__bigboss_mg2':(6, 8),
+    'core__bigboss_sr':(7, 8),
+    'core__blade_wolf':(7, 9),
+    'core__fatman':(6, 8),
+    'core__john_sr':(6, 8),
+    'core__jonathan_mgs4':(6, 8),
+    'core__jonathan_mpo':(6, 8),
+    'core__nick_sr':(6, 8),
+    'core__night_fright':(6, 8),
+    'core__skull_mist':(6, 8),
+    'core__skull_sniper':(6, 8),
+    'core__snake_acid2':(10, 12),
+    'core__snake_gz':(6, 8),
+    'core__snake_pw':(41, 43),
+    'core__snake_sr':(6, 8),
+    'npc53__adam_mgs3':(6, 8),
+    'npc53__adam_prototype_mgs4':(6, 8),
+    'npc53__bb_acid2':(6, 8),
+    'npc53__boss_horse_mgs3':(6, 8),
+    'npc53__carlos_esmeralda_mgs1':(6, 8),
+    'npc53__chico_gz':(6, 8),
+    'npc53__consuela_acid2':(6, 8),
+    'npc53__daniel_quinn_mgs2':(6, 8),
+    'npc53__dave_copeland_acid2':(6, 8),
+    'npc53__dead_cell_mystic_mgs2':(6, 8),
+    'npc53__delgado_acid2':(6, 8),
+    'npc53__doc_wilson_mgs2':(6, 8),
+    'npc53__dr_clark_mgs1':(6, 8),
+    'npc53__end_parrot_mgs3':(6, 8),
+    'npc53__escobar_acid2':(6, 8),
+    'npc53__glaz_gz':(6, 8),
+    'npc53__hans_davis_acid':(6, 8),
+    'npc53__jeff_jones_acid':(6, 8),
+    'npc53__kaz_gz':(6, 8),
+    'npc53__lena_arrow_acid':(6, 8),
+    'npc53__lucinda_acid2':(6, 8),
+    'npc53__malak_tpp':(7, 9),
+    'npc53__max_wark_mgs2':(6, 8),
+    'npc53__minette_acid':(6, 8),
+    'npc53__morpho_gz':(6, 8),
+    'npc53__mosquito_tpp':(7, 9),
+    'npc53__msf_medic_gz':(6, 8),
+    'npc53__old_boy_mgs2':(6, 8),
+    'npc53__old_snake_mpo_plus':(6, 8),
+    'npc53__palitz_gz':(6, 8),
+    'npc53__paramedic_mpo':(6, 8),
+    'npc53__raiden_mpo_plus':(6, 8),
+    'npc53__roddy_louiz_acid2':(6, 8),
+    'npc53__rodzinski_acid2':(6, 8),
+    'npc53__schmeiser_acid':(6, 8),
+    'npc53__shabani_tpp':(6, 8),
+    'npc53__sigint_mpo':(6, 8),
+    'npc53__skull_face_gz':(6, 8),
+    'npc53__sokolov_mpo':(6, 8),
+    'npc53__teliko_mpo':(6, 8),
+    'npc53__venus_mpo':(6, 8),
+    'npc53__victoria_reed_mobile':(6, 8),
+    'npc53__viggo_hach_acid':(6, 8),
+    'npc53__viscount_tpp':(6, 8),
+    'npc53__vr_otacon_mobile':(6, 8),
+    'npc53__zero_2014_mgs4':(6, 8),
+    'npc53__zero_cipher_tpp':(6, 8),
+    'npc53__zero_mpo':(6, 8),
+    'pass19__assassin_box_pw':(6, 8),
+    'pass19__bomb_box_pw':(6, 8),
+    'pass19__box_tank_pw':(6, 8),
+    'pass19__box_tank_smoke_pw':(6, 8),
+    'pass19__box_tank_stun_pw':(6, 8),
+    'pass19__love_box_pw':(6, 8),
+    'pass19__rescue_box_pw':(6, 8),
+    'pass19__smoke_box_pw':(6, 8),
+    'pass19__stun_box_pw':(6, 8),
+    'roster50__alice_acid':(6, 8),
+    'roster50__anderson_mgs1':(6, 8),
+    'roster50__baker_mgs1':(6, 8),
+    'roster50__boris_mgr':(6, 8),
+    'roster50__campbell_gb':(6, 8),
+    'roster50__codetalker_mgsv':(6, 8),
+    'roster50__colonel_ai_mgs2':(6, 8),
+    'roster50__commander_mobile':(6, 8),
+    'roster50__courtney_mgr':(6, 8),
+    'roster50__diane_mg1':(6, 8),
+    'roster50__ellen_mg1':(6, 8),
+    'roster50__four_horsemen_mg2':(6, 8),
+    'roster50__george_mgr':(7, 9),
+    'roster50__harks_gb':(6, 8),
+    'roster50__houseman_mgs1':(6, 8),
+    'roster50__huey_mgsv':(7, 9),
+    'roster50__huey_pw':(6, 8),
+    'roster50__jacobsen_mg2':(6, 8),
+    'roster50__jennifer_mg1':(6, 8),
+    'roster50__johnny_sr_mgs3':(6, 8),
+    'roster50__kasler_mg2':(6, 8),
+    'roster50__kaz_mgsv':(8, 10),
+    'roster50__kevin_mgr':(6, 8),
+    'roster50__madnar_mg1':(6, 8),
+    'roster50__marv_mg2':(6, 8),
+    'roster50__mcbride_gb':(6, 8),
+    'roster50__mccoy_acid':(6, 8),
+    'roster50__meiling_gb':(6, 8),
+    'roster50__nmani_mgr':(6, 8),
+    'roster50__otacon_mobile':(6, 8),
+    'roster50__schneider_mg1':(6, 8),
+    'roster50__steve_mg1':(6, 8),
+    'roster50__stillman_mgs2':(6, 8),
+    'roster50__takiyama_acid2':(6, 8),
+    'roster51__boss_delta':(7, 9),
+    'roster51__decoy_tts':(6, 8),
+    'roster51__dolzaev_mgr':(6, 8),
+    'roster51__end_delta':(6, 8),
+    'roster51__eva_delta':(7, 9),
+    'roster51__fear_delta':(6, 8),
+    'roster51__fury_delta':(6, 8),
+    'roster51__general_gb':(6, 8),
+    'roster51__ghost_mpo':(6, 8),
+    'roster51__granin_delta':(6, 8),
+    'roster51__grayfox_tts':(8, 9),
+    'roster51__guy_savage_delta':(6, 8),
+    'roster51__johnny_delta':(6, 8),
+    'roster51__johnny_tts':(6, 8),
+    'roster51__liquid_tts':(7, 9),
+    'roster51__meryl_tts':(9, 11),
+    'roster51__miller_mgs1':(6, 8),
+    'roster51__ocelot_delta':(6, 8),
+    'roster51__ocelot_tts':(7, 9),
+    'roster51__otacon_tts':(6, 8),
+    'roster51__pain_delta':(6, 8),
+    'roster51__paramedic_delta':(6, 8),
+    'roster51__raikov_delta':(6, 8),
+    'roster51__raven_tts':(6, 8),
+    'roster51__sigint_delta':(6, 8),
+    'roster51__sokolov_delta':(6, 8),
+    'roster51__sorrow_delta':(6, 8),
+    'roster51__sorrow_mgs3':(6, 8),
+    'roster51__volgin_delta':(9, 11),
+    'roster51__wolf_tts':(6, 8),
+    'roster51__zero_delta':(6, 8),
+}
+PROFILES={uid:(total,total) for uid,(_,total) in THROUGH_RETRO.items()} | DITE_PROFILES
+assert len(PROFILES)==382 and len(DITE_PROFILES)==188
 ESSAIM_RIGS={(uid,'original') for uid in ESSAIM_PROFILES if uid not in (
     'pass19__mastiff_mgr','pass19__raptor_mgr','pass19__slider_mgr','pass40__raiden_r00')}
-COMPLETE_RIGS=FLUX_RIGS|ESSAIM_RIGS|{('archive__virgil_at9','original'),('pass19__dwarf_gekko_humanoid_mgr','original')}
+COMPLETE_RIGS=FLUX_RIGS|ESSAIM_RIGS|{
+    ('archive__walker_gear','original'),('archive__dwalker','original'),('completion__gekko_mgs4','original'),
+    ('archive__virgil_at9','original'),('pass19__dwarf_gekko_humanoid_mgr','original')}
 TRACKS=('walk','guard','crouch','attack','hit','ko')
 
 
@@ -188,6 +382,12 @@ def reference(filename,expected,profiles,views):
         assert all((skin=='retro' if len(v)==2 else skin in ('oc-retro-archive','oc-retro-atelier'))
                    for (_,skin),v in result.items())
         return dict(result)
+    if filename=='repos-5d1cca12.csv':
+        assert len(result)==370 and {uid for uid,_ in result}==DITE_PROFILES.keys()
+        assert sum(len(v)==2 for v in result.values())==11
+        for uid,(before,total) in DITE_PROFILES.items():
+            assert sum(k[0]==uid for k in result)==total-before
+        return dict(result)
     if profiles is None:
         assert len(result)==len({uid for uid,_ in result})==190
         assert {k for k in result if k[1]=='oc-zombie-atelier'}=={('archive__xof_hospital_1984','oc-zombie-atelier')}
@@ -232,6 +432,13 @@ ARMATURE_RESTS=reference('repos-3a2e1aca.csv','1f1149e2a6c37541f0c1b2aa28b902cda
 SOIREE_RESTS=reference('repos-78cfc137.csv','31b19950150436aa7187b6101a843cfef3b36dd33fb1444929d3d5b07767754b',None,193)
 FURRY_RESTS=reference('repos-ca3fd0f6.csv','583839f324b5de6b32adaf77483de707f2bd82163a13f5507bb27f5d936ffcc6',None,192)
 RETRO_RESTS=reference('repos-d51b1202.csv','413e01190646749ce5cf0f92dc8928bf0aa740cc68e5696d60517dc9e0d924af',None,188)
+DITE_RESTS=reference('repos-5d1cca12.csv','fe6fd2b6ddae9a19336823aac96aea507641170d86b8a3adf74bc23532ab6b3b',None,381)
+DITE_EXTRAS={
+    ('archive__carter_survive', 'oc-survive-collection'),
+    ('archive__xof_hospital_1984', 'oc-cyborg-atelier'),
+    ('archive__xof_hospital_1984', 'oc-survive-atelier'),
+    ('core__blade_wolf', 'oc-survive-collection'),
+}
 RETRO_EXTRAS={k for k in RETRO_RESTS if k[1]=='oc-retro-atelier'}
 FURRY_EXTRAS={k for k in FURRY_RESTS if k[1]=='oc-furry-atelier'}
 SOIREE_EXTRAS={k for k in SOIREE_RESTS if k[1] in ('oc-tuxedo-collection','oc-tuxedo-atelier')}
@@ -259,7 +466,7 @@ SERIES={'cimes':HISTORY,'ascension':SECOND,'crete':CURRENT,'front':BATCH,'elan':
         'vigie':VIGIE_RESTS,
         'phare':PHARE_RESTS,
         'essor':ESSOR_RESTS,
-        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS,'insigne':INSIGNE_RESTS,'armature':ARMATURE_RESTS,'soiree':SOIREE_RESTS,'furry':FURRY_RESTS,'retro':RETRO_RESTS}
+        'envol':ENVOL_RESTS,'bastion':BASTION_RESTS,'relais':RELAIS_RESTS,'binome':BINOME_RESTS,'escale':ESCALE_RESTS,'essaim':ESSAIM_RESTS,'horde':HORDE_RESTS,'insigne':INSIGNE_RESTS,'armature':ARMATURE_RESTS,'soiree':SOIREE_RESTS,'furry':FURRY_RESTS,'retro':RETRO_RESTS,'dite':DITE_RESTS}
 IDLES={key:views for group in SERIES.values() for key,views in group.items()}
 SERIES_FOR={key:name for name,group in SERIES.items() for key in group}
 assert len(IDLES)==sum(map(len,SERIES.values()))
@@ -293,12 +500,14 @@ ARMATURE=set(ARMATURE_RESTS)
 SOIREE=set(SOIREE_RESTS)
 FURRY=set(FURRY_RESTS)
 RETRO=set(RETRO_RESTS)
+DITE=set(DITE_RESTS)
+assert DITE_EXTRAS<DITE
 assert len(RETRO_EXTRAS)==1
 assert len(FURRY_EXTRAS)==1
 assert len(SOIREE_EXTRAS)==4
 assert ARMATURE_EXTRAS<ARMATURE
 assert BASTION_EXTRAS<BASTION and INSIGNE_LEFT<INSIGNE_EXTRAS<INSIGNE
-PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE|SOIREE|FURRY|RETRO
+PHASED=ELAN|CAP|RIVE|ARC|DELTA|ONDE|FLUX|PRISME|SILLAGE|RESSAC|BALISE|VIGIE|PHARE|ESSOR|ENVOL|BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE|SOIREE|FURRY|RETRO|DITE
 # Keep the exact resting masks along the edges
 # when their cropped sheets are used alongside the new actions.
 MASKS={
@@ -372,7 +581,7 @@ RISING_SOURCES=rising_sources()
 
 def evidence(key,dirs,frames,manifest,durations,resources):
     row=manifest[key]
-    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE|SOIREE|FURRY|RETRO:
+    if key in BASTION|RELAIS|BINOME|ESCALE|ESSAIM|HORDE|INSIGNE|ARMATURE|SOIREE|FURRY|RETRO|DITE:
         assert row['sourceFacing']==(-1 if key in LEFT_IDLE else 1),key
     primary,*opposite=IDLES[key]
     assert [row['source'],row['sourceSHA256'],row['sourceRect']]==primary,key
@@ -415,13 +624,13 @@ def add(table,options,events,assemblies):
     for o in options:
         groups[o['uid']].append(o)
     assert {u for u,g in groups.items() if all(o['moving'] for o in g)}==PROFILES.keys()
-    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_ARMATURE.keys()
+    assert {u for u,g in groups.items() if all(o['was'] for o in g)}==THROUGH_RETRO.keys()
     rows=[]
     for uid,(before,total) in PROFILES.items():
         items=groups[uid]
         assert len(items)==total and sum(o['was'] for o in items)==before
         for o in items:
-            assert o['was'] == (o['key'] not in RETRO)
+            assert o['was'] == (o['key'] not in DITE)
             if o['key'] in COMPLETE_RIGS:
                 assert not o['body'] and o['articulated'] and not o['total']
                 assert parts[o['key']][3:6]==['Non','Oui',len(events)]
@@ -433,7 +642,7 @@ def add(table,options,events,assemblies):
                 counts=[min(o['counts'][e]) for e in events]
             rows.append([o['name'],o['ep'],o['label'],o['family'],'Déjà animée' if o['was'] else 'Nouveaux gestes',
                          *summary,*counts,o['uid'],o['id']])
-    table('Profils complets','Depuis d51b1202. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
+    table('Profils complets','Depuis 5d1cca12. Gestes du corps en dessins distincts, repos compris, minimum des deux sens. Pièces en images avec consigne sur la durée. Le nom renvoie au profil.',
           ['Personnage','Épisode','Tenue','Famille','Évolution','Dessins','États sur 6','Commandes sur 10','Jeux de poses',
            *events.values(),'UID','Identifiant de tenue'],
           [34,27,43,24,23,13,15,16,16]+[20]*len(events)+[50,48],rows)
@@ -444,9 +653,9 @@ def verify(tables):
     family={tuple(r[-2:]):r for r in rows}
     all_rows={tuple(r[-2:]):r for r in tables['Tenues'][3]}
     rituals={tuple(r[-2:]):r for r in tables['Rituels'][3]}
-    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==1778
+    assert len(rows)==len(family)==sum(total for _,total in PROFILES.values())==3440
     assert family.keys()=={k for k in all_rows if k[0] in PROFILES}
-    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}=={('archive__virgil_at9','oc-retro-archive')}
+    assert {k for k,r in family.items() if r[4]=='Nouveaux gestes'}==DITE
     complete={r[-1]:r for r in tables['Par profil'][3] if r[7]==0}
     assert complete.keys()==PROFILES.keys()
     for uid,(old,total) in PROFILES.items():
