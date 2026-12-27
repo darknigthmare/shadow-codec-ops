@@ -249,11 +249,37 @@ async function plates(battle){
         const point=[];
         const move=c.translate,draw=c.drawImage;
         let fragments=0;
-        for(const slot of ['heavy','low','light'])
-          CQC_PASS19_VERSUS_SPATIAL.recordDamage(s,p,{slot},3000);
         const box=[Math.floor(origin-width),Math.floor(feet-height),Math.ceil(2*width),Math.ceil(height)];
         const pixels=()=>c.getImageData(...box).data;
         const before=pixels();
+        const slots=['heavy','low','light'],limits=[2400,2200,2600],layers=[];
+        const armor=CQC_OPTIQUE_BLINDAGE;
+        let previous=0;
+        for(const wear of [.08,.21,.38,.53,.73,.89,1]){
+          s.frame+=3;
+          for(let index=0;index<slots.length;index++){
+            const amount=Math.round(limits[index]*(wear-previous));
+            CQC_PASS19_VERSUS_SPATIAL.recordDamage(s,p,{slot:slots[index],tag:'blade'},amount);
+            p.life-=amount;
+          }
+          previous=wear;
+          drawBody();
+          const still={...info,view:{...view,reducedMotion:true}};
+          CQC_MACHINES_DEGATS.draw(c,still);
+          if(armor.paint(c,still,{damage:true}))throw Error('moving particles under reduced motion');
+          const areas=armor.status(p);
+          if(areas.length!==3||!areas.every(z=>z.level===layers.length+1))
+            throw Error(f.id+' missing mount at '+wear+' '+JSON.stringify(areas));
+          const current=pixels();
+          let delta=0;
+          for(let j=0;j<before.length;j+=4){
+            if(current[j+3]!==before[j+3])throw Error('Alpha changed on '+f.id);
+            if(current[j]!==before[j]||current[j+1]!==before[j+1]||current[j+2]!==before[j+2])delta++;
+          }
+          if(!delta)throw Error('Invisible pressure on '+f.id);
+          layers.push(delta);
+        }
+        drawBody();
         c.translate=function(x,y){point.push([x,y]);return move.call(this,x,y);};
         try{CQC_MACHINES_DEGATS.draw(c,{...info,view:{...view,reducedMotion:true}});}
         finally{c.translate=move;}
@@ -267,14 +293,14 @@ async function plates(battle){
         c.drawImage=function(...args){fragments++;return draw.apply(this,args);};
         try{CQC_MACHINES_DEGATS.draw(c,info);}finally{c.drawImage=draw;}
         const unique=new Set(point.map(([x,y])=>Math.round(x)+','+Math.round(y)));
-        rows.push({id:f.id,face,distinct:unique.size,fragments,delta});
+        rows.push({id:f.id,face,distinct:unique.size,fragments,delta,layers});
       }
     }
     return rows;
   });
   assert.equal(summary.length,38);
-  for(const row of summary)assert.ok(row.delta>0&&row.distinct===3&&row.fragments===3,JSON.stringify(row));
-  console.log('Veilbreak plate sockets',summary.length,'poses,',summary.length*3,'fragments');
+  for(const row of summary)assert.ok(row.delta>0&&row.distinct===3&&row.fragments===3&&row.layers.length===7,JSON.stringify(row));
+  console.log('Veilbreak plate sockets',summary.length,'poses,',summary.length*3,'fragments,',summary.length*3*7,'material checks');
 }
 
 

@@ -271,12 +271,14 @@ test('Released armor bounces in world space, follows camera only, and respects r
   const {root,sys,spatial,create}=load(true);
   const s=create({},machines.find(f=>f.id==='vb_boss_drydock_goliath')),actor=s.b;
   actor.x=650;
-  const calls=[];
-  let last;
+  for(const file of ['rig-joints','goliath-rig','battle-machines'])
+    vm.runInContext(read('originals/veilbreak/'+file+'.js'),root);
+  const calls=[],angles=[];
+  let last,zone;
   const ctx=new Proxy({
     canvas:{width:1280,height:720},
     getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(4*w*h).fill(255)}),
-    translate:(x,y)=>{last={x,y};},
+    translate:(x,y)=>{last={x,y};},rotate:a=>angles.push(a),
     drawImage:()=>calls.push(last)
   },{get:(o,k)=>k in o?o[k]:(()=>{})});
   root.document={createElement:()=>({getContext:()=>({drawImage(){}})})};
@@ -284,14 +286,21 @@ test('Released armor bounces in world space, follows camera only, and respects r
   function paint(frame,zoom=1,reducedMotion=false){
     s.frame=frame;
     const view={zoom,toX:x=>zoom*x+20,toY:y=>568+(y-568)*zoom,reducedMotion};
-    calls.length=0;
-    sys.draw(ctx,{actor,state:s,fighter:actor.f,face:actor.face,width:240*zoom,height:160*zoom,
-      x:view.toX(actor.x),y:view.toY(actor.y),view});
+    calls.length=angles.length=0;
+    const info={actor,state:s,fighter:actor.f,face:actor.face,width:240*zoom,height:160*zoom,
+      x:view.toX(actor.x),y:view.toY(actor.y),view};
+    sys.draw(ctx,info);
+    zone=sys.hull(info)[0];
     return calls[0];
   }
   assert.equal(paint(0,1,true),undefined);
-  assert.ok(paint(0));
+  const launch=paint(0),start=zone.angle;
+  assert.ok(Math.abs(start)>.2);
+  assert.deepEqual(angles.slice(1,4),[start,-start,start]);
+  assert.ok(Math.hypot(launch.x-zone.socket.x,launch.y-zone.socket.y)<1e-8);
   const point=paint(19);
+  assert.equal(angles[1],start,'a flying plate keeps its original mounting angle');
+  assert.notEqual(zone.angle,start,'the arm continues to pivot after release');
   actor.x+=310;actor.y-=80;actor.face*=-1;
   assert.deepEqual(paint(19),point);
   const scaled=paint(19,.5);
@@ -302,4 +311,51 @@ test('Released armor bounces in world space, follows camera only, and respects r
   assert.ok(ys.slice(21).some((y,i)=>y<ys[20+i]),'the panel should rebound');
   assert.equal(ys[88],ys[81]);
   assert.equal(paint(90),undefined);
+});
+
+test('All nineteen rigs expose three independent material and contact snapshots, including repaired rounds',()=>{
+  const {sys,spatial,create,combat}=load(true);
+  for(const f of machines){
+    const s=create({},f),a={actor:s.b,state:s,width:420,height:240};
+    const original=sys.hull(a);
+    assert.deepEqual([...original].map(z=>z.key),parts);
+    assert.ok(original.every(z=>z.material&&z.wear===0&&!z.broken&&!z.hit),f.id);
+    spatial.recordDamage(s,s.b,{slot:'heavy',tag:'blade'},1200);
+    spatial.recordDamage(s,s.b,{slot:'specialDown',tag:'rail'},550);
+    const middle=sys.hull(a);
+    assert.deepEqual([...middle].map(z=>z.wear),[.5,.25,0]);
+    assert.deepEqual([...middle].map(z=>z.hit?.tag),['blade','rail',undefined]);
+    middle[0].wear=1;middle[0].hit.amount=0;
+    assert.equal(sys.hull(a)[0].hit.amount,1200);
+    assert.equal(sys.hull(a)[0].wear,.5);
+    spatial.recordDamage(s,s.b,{slot:'heavy',tag:'rail'},1200);
+    s.frame=16;
+    spatial.recordDamage(s,s.b,{slot:'heavy',tag:'blade'},500);
+    assert.equal(sys.hull(a)[0].hit.frame,16);
+    assert.equal(s.metrics.machineWeaponLost,1);
+    combat.reset(s);
+    assert.ok(sys.hull({...a,actor:s.b}).every(z=>z.wear===0&&!z.hit));
+    const off=create({machineDamage:false},f);
+    spatial.recordDamage(off,off.b,{slot:'heavy'},3000);
+    assert.ok(sys.hull({...a,actor:off.b,state:off}).every(z=>z.wear===null&&!z.hit));
+  }
+});
+
+test('The three articulated boss surfaces inherit actual joint placement and angle during an attack',()=>{
+  const {root,sys,create}=load(true);
+  for(const file of ['rig-joints','stilt-rig','custodian-rig','goliath-rig','battle-machines'])
+    vm.runInContext(read('originals/veilbreak/'+file+'.js'),root);
+  for(const id of ['stilt_04','custodian_k8','drydock_goliath']){
+    const s=create({},machines.find(f=>f.id==='vb_boss_'+id)),actor=s.b;
+    const a={actor,state:s,width:508,height:287};
+    const before=sys.hull(a);
+    const def=actor.f.combat.moves.special;
+    actor.attack={name:'special',def,t:def.startup};
+    s.frame+=def.startup;
+    const after=sys.hull(a);
+    assert.ok(before[0].angle!==after[0].angle,id);
+    assert.ok(before[0].u!==after[0].u||before[0].v!==after[0].v,id);
+    assert.ok([...before,...after].every(z=>Number.isFinite(z.u+z.v+z.angle)));
+    assert.deepEqual(sys.hull(a),after);
+  }
 });

@@ -106,9 +106,10 @@
   for(const event of ['resize','cqc-optique-change','pageshow','orientationchange','focus'])
     root.addEventListener?.(event,invalidate);
 
-  let context;
+  let context,water;
+  const wakes=[];
   function begin(ctx,stage,options,cam=0,zoom=1,lights=[],frame={}){
-    scene=null;sources=null;context=frame;
+    scene=null;sources=null;context=frame;water=null;wakes.length=0;
     if(!stage||loading(ctx))return ctx;
     if(!options.shadows&&!options.materials&&!options.reflections&&!options.subsurface&&
         !options.occlusion&&!options.volumes&&!options.accessories&&!options.sceneryDamage&&
@@ -159,7 +160,10 @@
       layer.restore();
     }
     ctx.drawImage(layer.canvas,0,0);
-    if(contact)root.CQC_OPTIQUE_METEO.emit(ctx,contact);
+    if(contact){
+      if(contact.wet)wakes.push(contact);
+      root.CQC_OPTIQUE_METEO.emit(ctx,contact);
+    }
     if(damage)root.CQC_OPTIQUE_BLINDAGE.emit(ctx,damage);
   }
 
@@ -420,7 +424,12 @@
   function finish(ctx,stageData,options){
     if(ctx!==action)return ctx;
     stage(screen,stageData,options,pan,scale,!!options.shadows);
-    if(options.reflections&&scene.wet)root.CQC_OPTIQUE_MATIERES.water(screen,sources);
+    if(scene.wet){
+      const weather=root.CQC_OPTIQUE_METEO;
+      if(options.weather)water=weather?.puddles?.(screen,scene,context,options,wakes);
+      if(options.reflections)root.CQC_OPTIQUE_MATIERES.water(screen,sources,water,options.quality);
+      if(water)weather.ripple(screen,water);
+    }
     if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
     if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData,sources,action.canvas);
     if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.finish(screen);
@@ -430,6 +439,6 @@
   root.CQC_OPTIQUE=Object.freeze({
     stage,adapt,begin,actor,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
-      quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
+      water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });
 })(globalThis);

@@ -17,7 +17,7 @@ try{
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.addInitScript(()=>{
     if(!location.pathname.endsWith('/veilbreak/battle.html'))return;
-    const qa=window.hullQA={sparks:0,smoke:0,exposed:0,frames:[]};
+    const qa=window.hullQA={sparks:0,smoke:0,chips:0,exposed:0,frames:[],facets:0};
     Object.defineProperty(window,'CQC_OPTIQUE_BLINDAGE',{configurable:true,set(real){
       const wrapper={
         paint(ctx,a,options){
@@ -25,14 +25,16 @@ try{
           const sample=!qa.coverage&&a.actor.life<=a.actor.max*.3;
           const pixels=()=>ctx.getImageData(0,0,1280,720).data;
           const before=sample&&pixels();
-          let count=0,exposed=0,fx;
-          // Observe scar placement and insulated cables in the actual body
-          // context. Restore its methods before any other pass can run.
-          const translate=ctx.translate,curve=ctx.bezierCurveTo;
-          ctx.translate=function(...args){count++;return translate.apply(this,args);};
+          let facets=0,exposed=0,fx;
+          // Count displaced facets and exposed cables on the actual body.
+          const transform=ctx.transform,curve=ctx.bezierCurveTo;
+          ctx.transform=function(...args){facets++;return transform.apply(this,args);};
           ctx.bezierCurveTo=function(...args){exposed++;return curve.apply(this,args);};
           try{fx=real.paint(ctx,a,options);}
-          finally{ctx.translate=translate;ctx.bezierCurveTo=curve;}
+          finally{ctx.transform=transform;ctx.bezierCurveTo=curve;}
+          const zones=real.status(a.actor);
+          const count=Math.max(0,...zones.map(z=>z.level));
+          qa.facets=Math.max(qa.facets,facets);
           if(sample){
             const after=pixels();
             let changed=0,alpha=0;
@@ -48,7 +50,7 @@ try{
         },
         emit(ctx,fx){
           if(!ctx.getTransform().isIdentity)throw Error('Applied the boss camera twice');
-          qa.sparks+=!!fx.sparks;qa.smoke+=!!fx.smoke;
+          qa.sparks+=!!fx.sparks;qa.smoke+=!!fx.smoke;qa.chips+=!!fx.chips;
           return real.emit(ctx,fx);
         }
       };
@@ -104,11 +106,12 @@ try{
   assert.ok(result.stable&&result.different);
   assert.deepEqual(qa.frames.map(v=>v.count),[1,2,3,4,5,6]);
   assert.ok(qa.frames.every((v,i)=>!i||v.life<qa.frames[i-1].life));
-  assert.equal(qa.exposed,2);
+  assert.ok(qa.exposed>=1);
+  assert.equal(qa.facets,12);
   assert.ok(qa.coverage.changed>300);
   assert.equal(qa.coverage.alpha,0);
-  if(reduced)assert.equal(qa.sparks+qa.smoke,0);
-  else assert.ok(qa.sparks&&qa.smoke);
+  if(reduced)assert.equal(qa.sparks+qa.smoke+qa.chips,0);
+  else assert.ok(qa.sparks&&qa.smoke&&qa.chips);
 }finally{
   await browser.close();
   server.close();

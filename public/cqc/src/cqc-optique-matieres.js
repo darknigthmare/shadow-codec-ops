@@ -4,9 +4,9 @@
   'use strict';
   const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
   const maxBytes=12*1024*1024,maxEntries=12,poses=[];
-  let bytes=0,hits=0,misses=0,evictions=0,quality=0,skinPixels=0;
+  let bytes=0,hits=0,relit=0,misses=0,evictions=0,quality=0,skinPixels=0;
   let heights=new Uint8Array(0),irradiance=new Uint8ClampedArray(0);
-  const status=()=>({hits,misses,entries:poses.length,bytes,maxBytes,maxEntries,evictions,quality,skinPixels});
+  const status=()=>({hits,relit,misses,entries:poses.length,bytes,maxBytes,maxEntries,evictions,quality,skinPixels});
 
   // Trim the transparent margins. Integer translation can reuse a pose, but
   // clipping, subpixel resampling, a turn or a new silhouette cannot.
@@ -149,6 +149,33 @@
     }
   }
 
+  // Only the CPU path reaches this cache. Raw pose matching already verified
+  // every pixel. Screen position and all lighting inputs must also agree.
+  // Never reuse a frame under moving lights or across a palette change.
+  function reuse(p,stamp,env,image,width,area){
+    if(!p.shaded||p.stamp!==stamp)return false;
+    if(env)for(let i=0;i<env.length;i++)if(env[i]!==p.colors[i])return false;
+    const dest=new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
+    for(let i=0;i<area.h;i++)
+      dest.set(p.shaded.subarray(i*area.w,(i+1)*area.w),(area.top+i)*width+area.left);
+    relit++;
+    return true;
+  }
+  function retain(p,stamp,env,image,width,area){
+    const len=env?.length||0;
+    const more=(p.shaded?0:p.raw.byteLength)+len-(p.colors?.length||0);
+    if(bytes+more>maxBytes||p.size>maxBytes)return;
+    if(p.colors?.length!==len)p.colors=new Uint8Array(len);
+    if(env)p.colors.set(env);
+    p.shaded??=new Uint32Array(p.raw.length);
+    p.stamp=stamp;bytes+=more;p.size+=more;
+    const source=new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
+    for(let i=0;i<area.h;i++){
+      const offset=(area.top+i)*width+area.left;
+      p.shaded.set(source.subarray(offset,offset+area.w),i*area.w);
+    }
+  }
+
   // Read only the actor layer. A translucent cloak keeps its exact alpha.
   function shade(ctx,actor,scene,options,lights=[]){
     quality=options.quality===2?2:options.quality===1?1:0;
@@ -190,8 +217,20 @@
     }
     if(p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
       height,[lightX,lightY,lightZ],scene,options,lights,skinPixels,direct))return;
+    const env=options.reflections?scene.environment:null;
+    // A translated pose can reuse the normal map, but must be relit.
+    // Avoid copying a result that is already moving out of the cache key.
+    const moving=p.lastX!==undefined&&(p.lastX!==x||p.lastY!==y);
+    p.lastX=x;p.lastY=y;
+    const stamp=!moving&&!lights.length&&p.size<=maxBytes&&(!env||env.BYTES_PER_ELEMENT===1)?
+      [left+area.left,top+area.top,w,h,lightX,lightY,lightZ,...scene.sunlight,...(scene.tint||[]),
+        env?.length||0,quality,!!options.materials,!!options.reflections,skinPixels].join('/'):null;
+    if(stamp&&reuse(p,stamp,env,image,width,area)){
+      ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
+      return;
+    }
     if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
-    const env=scene.environment,probeWidth=1<<quality;
+    const probeWidth=1<<quality;
     let probe=-1,nextProbe=0;
     for(let j=0;j<area.h;j++)for(let i=0;i<area.w;i++){
       const index=j*area.w+i,m=index*4,n=4*((j+area.top)*width+i+area.left);
@@ -254,6 +293,7 @@
       data[n]=data[n]*gain+red;data[n+1]=data[n+1]*gain+green;data[n+2]=data[n+2]*gain+blue;
     }
     if(skinPixels)diffuse(data,width,area,p,height);
+    if(stamp)retain(p,stamp,env,image,width,area);
     ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
   }
 
@@ -279,7 +319,7 @@
     mirror.drawImage(layer.canvas,0,0);
     mirror.restore();
   }
-  function water(ctx,lights){
+  function water(ctx,lights,surface,quality=0){
     if(!mirror)return;
     mirror.save();
     for(const light of lights){
@@ -299,10 +339,28 @@
     fade.addColorStop(.58,'rgba(0,0,0,.22)');
     fade.addColorStop(1,'transparent');
     mirror.fillStyle=fade;mirror.fillRect(0,0,1280,depth);mirror.restore();
-    // Stable ripples. Movement is driven by the reflected bodies, not a clock.
-    for(let y=0;y<depth;y+=4){
+    // Disturb only the part of the reflected image touched by a wake.
+    // The undisturbed shoulders of a strip retain their original projection.
+    const step=quality===2?8:4;
+    for(let y=0;y<depth;y+=step){
       const dx=(Math.sin(y*1.72)+Math.cos(y*.49))*y/72;
-      ctx.drawImage(mirror.canvas,0,y,1280,4,dx,floor+y,1280,4);
+      ctx.drawImage(mirror.canvas,0,y,1280,step,dx,floor+y,1280,step);
+    }
+    if(surface&&quality!==2){
+      ctx.save();
+      for(const {kind,x,y,r,power} of surface.rings){
+        if(kind==='rain'||r<5||power<.05)continue;
+        const left=Math.max(0,Math.floor(x-r)),right=Math.min(1280,Math.ceil(x+r));
+        const shift=Math.round(4*power);
+        if(!shift||left>=right)continue;
+        for(const sign of [-1,1]){
+          const row=Math.round(y-floor+sign*r*.16);
+          if(row<shift||row+shift+2>depth)continue;
+          ctx.globalAlpha=.58*power;
+          ctx.drawImage(mirror.canvas,left,row-sign*shift,right-left,2,left,floor+row,right-left,2);
+        }
+      }
+      ctx.restore();
     }
     mirror.clearRect(0,0,1280,depth);
   }

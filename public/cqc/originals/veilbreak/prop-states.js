@@ -326,6 +326,7 @@
       if(art){
         const w=limit((t.def.reach||60)*.85,28,80),h=w*art.bounds.h/art.bounds.w;
         paint(c,art,id,phase,{x:t.x-w/2,y:t.y-h,w,h},{...view,age});
+        root.VeilbreakFlight?.device(c,t,w,h,age,tail,view);
       }else{
         c.fillStyle=t.age<t.arm?'#cf986b':'#c6d9a8';c.strokeStyle=ink;c.lineWidth=3;
         c.beginPath();c.moveTo(t.x-13,t.y);c.lineTo(t.x,t.y-17);c.lineTo(t.x+13,t.y);

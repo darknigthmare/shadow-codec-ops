@@ -19,14 +19,18 @@ try{
     const real=window.CQC_OPTIQUE_BLINDAGE;
     const rows=new Map();
     window.CQC_OPTIQUE_BLINDAGE={...real,paint(ctx,f,o){
-      const translate=ctx.translate;
-      let count=0;
-      ctx.translate=function(...args){count++;return translate.apply(this,args);};
-      try{
-        const fx=real.paint(ctx,f,o);
-        if(f.actor.life===f.actor.max*.125)rows.set(f.fighter.uid,[count,!!fx?.sparks,!!fx?.smoke]);
-        return fx;
-      }finally{ctx.translate=translate;}
+      const sample=f.actor.life===f.actor.max*.125;
+      if(!sample)return real.paint(ctx,f,o);
+      const pixels=()=>ctx.getImageData(0,0,1280,720).data;
+      const before=pixels(),fx=real.paint(ctx,f,o),after=pixels();
+      let changed=0,alpha=0;
+      for(let i=0;i<before.length;i+=4){
+        if(before[i+3]!==after[i+3])alpha++;
+        if(before[i]!==after[i]||before[i+1]!==after[i+1]||before[i+2]!==after[i+2])changed++;
+      }
+      const zones=real.status(f.actor);
+      rows.set(f.actor.f.uid,{zones,changed,alpha,sparks:!!fx?.sparks,smoke:!!fx?.smoke,chips:!!fx?.chips});
+      return fx;
     }};
     CQC_OPTIQUE_OPTIONS.set({damage:true});
     for(let i=0;i<machines.length;i+=2){
@@ -44,6 +48,16 @@ try{
   });
   assert.deepEqual(errors,[]);
   assert.ok(result.ids.length>=33);
-  for(const uid of result.ids)assert.deepEqual(result.rows[uid],[6,true,true],uid);
-  console.log(result.ids.length,'machines in',Math.ceil(result.ids.length/2),'Versus duels');
+  const issues=[],materials=new Set();
+  for(const uid of result.ids){
+    const row=result.rows[uid];
+    const projected=row?.zones.every(z=>z.material==='projection');
+    if(!row||row.alpha||!row.changed||row.zones.length!==3||!row.zones.every(z=>z.level===6)||
+      !row.sparks||row.smoke===projected||row.chips===projected)issues.push([uid,row]);
+    for(const z of row.zones)materials.add(z.material);
+  }
+  assert.deepEqual(issues,[]);
+  assert.equal(materials.size,5);
+  console.log(result.ids.length,'machines in',Math.ceil(result.ids.length/2),'Versus duels,',
+    materials.size,'materials,',result.ids.length*3,'zones');
 }finally{await browser.close();server.close();}

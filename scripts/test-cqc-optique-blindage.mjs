@@ -141,3 +141,100 @@ test('Impact height is local to the hit target and resets on repair, rewind and 
   const other=y();
   assert.ok(high<other&&other<low);
 });
+
+function rig(material='steel'){
+  let coating=material,wear=.71,impact='blade',u=.7;
+  const root=vm.createContext({
+    CQC_MACHINES_DEGATS:{hull(){return [{key:'weapon',material:coating,u,v:.6,angle:-.27,
+      wear,broken:wear===1,hit:{frame:75,x:780,y:568,face:-1,tag:impact,amount:900}}];}},
+    document:{createElement(){return {getContext:()=>({setTransform(){},drawImage(){},clearRect(){}})};}}
+  });
+  vm.runInContext(source,root);
+  const a=setup().a;
+  Object.assign(a.actor,{x:880,y:568});
+  Object.assign(a.view,{toX:x=>x,toY:y=>y,zoom:1});
+  function render(){
+    const c=layer();
+    c.transform=(...m)=>c.calls.push(['matrix',...m]);c.drawImage=()=>c.calls.push(['patch']);
+    const fx=root.CQC_OPTIQUE_BLINDAGE.paint(c,a,enabled);
+    return {fx,c,zone:root.CQC_OPTIQUE_BLINDAGE.status(a.actor)[0]};
+  }
+  return {a,render,change(values){
+    coating=values.material??coating;wear=values.wear??wear;impact=values.tag??impact;u=values.u??u;
+  },...root.CQC_OPTIQUE_BLINDAGE};
+}
+
+test('All four facets share a displaced centre without moving outer edges or changing the actor',()=>{
+  const {render,a,change}=rig();
+  const before=JSON.stringify(a),{c}=render();
+  assert.equal(JSON.stringify(a),before);
+  const matrices=c.calls.filter(v=>v[0]==='matrix');
+  assert.equal(matrices.length,4);
+  assert.equal(c.calls.filter(v=>v[0]==='patch').length,4);
+  for(const [i,[,m,n,o,p,dx,dy]] of matrices.entries()){
+    const [x,y]=[[0,1],[1,0],[0,-1],[-1,0]][i];
+    assert.ok(Math.abs(m*x+o*y+dx-x)<1e-8);
+    assert.ok(Math.abs(n*x+p*y+dy-y)<1e-8);
+    assert.ok(m*p-n*o>0);
+    assert.deepEqual([dx,dy],matrices[0].slice(5));
+  }
+  change({wear:1});
+  const exposed=render();
+  assert.equal(exposed.zone.phase,'break');
+  assert.ok(!exposed.c.calls.some(v=>v[0]==='patch'));
+});
+
+test('Local receipts drive six stages and failure independently from global health',()=>{
+  const {render,change,a,status}=rig();
+  a.view.reducedMotion=true;
+  const samples=new Set();
+  for(const [i,wear] of [.07,.2,.4,.52,.71,.85,1].entries()){
+    change({wear});
+    const {c,zone,fx}=render();
+    assert.equal(zone.level,i+1);
+    assert.equal(zone.amount,wear);
+    assert.equal(fx,undefined);
+    samples.add(JSON.stringify(c.calls));
+    zone.amount=0;
+    assert.equal(status(a.actor)[0].amount,wear);
+  }
+  assert.equal(samples.size,7);
+  a.actor.life=a.actor.max;
+  assert.equal(render().zone,undefined);
+});
+
+test('Five surface responses distinguish lenses, projections and three structural coatings',()=>{
+  const {render,change}=rig();
+  const marks=new Set();
+  for(const material of ['steel','alloy','composite','lens','projection']){
+    change({material});
+    const {c,zone,fx}=render();
+    assert.equal(zone.material,material);
+    assert.equal(!!fx.smoke,!['lens','projection'].includes(material));
+    assert.equal(!!fx.chips,material!=='projection');
+    assert.equal(!!fx.sparks,true);
+    marks.add(JSON.stringify(c.calls));
+  }
+  assert.equal(marks.size,5);
+});
+
+test('Flying chips stay in arena space while an articulated, smoking mount turns and retreats',()=>{
+  const {render,change,a,emit}=rig();
+  const call=render(),first=call.fx;
+  change({u:.53});
+  a.x+=115;a.actor.x+=115;a.face=1;
+  const second=render().fx;
+  assert.deepEqual(first.chips,second.chips);
+  assert.equal(second.face,-1);
+  assert.notDeepEqual(first.smoke,second.smoke);
+  a.view.toX=x=>x*.75+21;a.view.zoom=.75;
+  a.view.noFlash=true;
+  const moved=render().fx;
+  assert.equal(moved.chips.x,first.chips.x*.75+21);
+  assert.equal(moved.sparks,null);
+  const one=layer(),two=layer();
+  emit(one,moved);emit(two,moved);
+  assert.deepEqual(one.calls,two.calls);
+  a.state.frame+=28;
+  assert.ok(!render().fx.chips);
+});

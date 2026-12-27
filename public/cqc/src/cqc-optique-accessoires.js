@@ -194,6 +194,174 @@
     }
   }
 
+  // Walking drawings have their own silhouette. The first eight cycles
+  // have several footfalls. Archives provide one dedicated stride drawing
+  // each, reflected for the opposite direction. Keep its feet and support
+  // arm in place and use ground travel only for the loose part.
+  function step(key,single,a,b,inside,outside=-6){
+    const kind=bindings.get(key)[0].kind;
+    const zone=kind==='ribbon'?{anchor:a,limit:b}:{top:a,bottom:b,inside,outside};
+    stance(key,'walk',{kind,single,...zone});
+  }
+  for(const [key,...zone] of [
+    ['archive__raging_beauty:original',8,36,31],['roster50__ellen_mg1:original',13,39,29],
+    ['completion__sophie_ndram:original',12,37,29],['archive__jennifer_sr:original',8,27,42,18],
+    ['roster50__alice_acid:original',16,47,24],['roster51__liquid_tts:original',55,71,23],
+    ['roster50__kaz_mgsv:original',52,75,15],['roster50__codetalker_mgsv:original',52,74,20]
+  ])step(key,false,...zone);
+  for(const [key,...zone] of [
+    ['core__snake_pw:official--miller-uniform',45,19],
+    ['archive__old_snake_touch:oc-survive-archive',41,19],
+    ['archive__snake_mobile:oc-survive-archive',46,18],
+    ['archive__snake_acid_mobile:oc-survive-archive',42,17],
+    ['archive__snake_tts:oc-survive-archive',46,15],
+    ['archive__snake_vr:oc-survive-archive',41,19],
+    ['core__snake_acid2:oc-survive-archive',49,16],
+    ['npc53__old_snake_mpo_plus:oc-survive-archive',42,16],
+    ['core__liquid:official--manteau-ouvert',55,79,31],
+    ['core__snake_mgs2:official--poncho-intro',46,74,25],
+    ['core__solidus:official--cape-avant-blessure',42,84,29],
+    ['core__vamp_mgs4:official--long-coat',55,81,28],
+    ['roster51__boss_delta:official--poncho',41,74,28],
+    ['completion__big_boss_epilogue:oc-survive-archive',54,74,24],
+    ['core__liquid_ocelot:oc-survive-archive',57,80,28],
+    ['archive__elisa:official--elisa-playable-trousers',9,28,38,19],
+    ['archive__crying_beauty:oc-tuxedo-archive',9,27,42,19],
+    ['archive__elisa:oc-tuxedo-archive',9,30,36,17],
+    ['archive__jennifer_sr:oc-survive-archive',6,17,55,26],
+    ['archive__jennifer_sr:oc-tuxedo-archive',8,30,35,10],
+    ['archive__raging_beauty:oc-survive-archive',8,34,32,5],
+    ['archive__raging_beauty:oc-tuxedo-archive',8,34,31,9],
+    ['completion__eva_mpo:oc-tuxedo-archive',7,23,41,20],
+    ['completion__sophie_ndram:oc-survive-archive',10,40,28,6],
+    ['completion__sophie_ndram:oc-tuxedo-archive',9,37,29],
+    ['npc53__chloe_dubois_survive:oc-tuxedo-archive',5,18,40,17],
+    ['roster50__alice_acid:oc-survive-archive',27,59,20],
+    ['roster50__alice_acid:oc-tuxedo-archive',16,47,27],
+    ['roster50__ellen_mg1:oc-tuxedo-archive',11,39,34,6],
+    ['roster50__naomi_mgs1:oc-survive-archive',10,28,39,18],
+    ['roster51__eva_delta:oc-tuxedo-archive',5,20,45,19],
+    ['archive__big_mama:oc-survive-archive',53,77,29],
+    ['archive__raiden_rising_proto:oc-tuxedo-archive',54,77,32],
+    ['npc53__escobar_acid2:oc-survive-archive',56,73,30],
+    ['roster50__strangelove_pw:oc-survive-archive',54,77,29],
+    ['roster50__sunny_mgs4:oc-survive-archive',58,75,38,9],
+    ['roster50__takiyama_acid2:oc-survive-archive',56,79,24],
+    ['roster51__wolf_tts:oc-survive-archive',50,70,26],
+    ['roster51__wolf_tts:oc-tuxedo-archive',46,69,32]
+  ])step(key,true,...zone);
+
+  // The brush is above the leg on some drawings, curled behind it on
+  // others. Pin the root where the tail or feathers emerge in the stride.
+  for(const [id,...zone] of [
+    ['archive__old_snake_touch',53,86,26],['archive__raiden_rising_proto',47,93,26],
+    ['archive__raiden_vr',54,79,22],['archive__snake_acid_mobile',51,77,30],
+    ['archive__snake_mobile',54,90,29],['archive__snake_nes',56,84,29],
+    ['archive__snake_tts',52,82,27],['archive__snake_vr',52,76,26],
+    ['completion44__werewolf_pmc_44',48,80,28],['completion__big_boss_epilogue',53,80,27],
+    ['completion__eva_mpo',60,78,23],['core__bigboss_mg1',56,83,27],
+    ['core__bigboss_mg2',54,82,27],['core__liquid_ocelot',58,85,24],
+    ['core__ocelot',55,80,25],['core__raiden_mgs2',50,78,23],
+    ['core__snake_acid2',54,80,23],['core__snake_gb',54,78,25],
+    ['core__snake_gz',51,75,27],['core__snake_mg1',49,81,27],
+    ['core__snake_mg2',48,74,26],['core__snake_mpo',39,63,29],
+    ['core__snake_pw',52,75,24],['core__snake_sr',54,76,24],
+    ['npc53__old_snake_mpo_plus',56,79,28],['roster50__miller_mg2',52,83,26],
+    ['roster50__otacon_mgs1',49,88,23],['roster50__otacon_mgs4',50,86,23],
+    ['roster50__otacon_mobile',53,88,23],['roster51__eva_delta',51,79,29],
+    ['roster51__meryl_tts',46,77,27],['roster51__miller_mgs1',56,80,28],
+    ['roster51__ocelot_delta',56,80,27],['roster51__otacon_tts',51,85,22],
+    ['roster51__wolf_tts',48,74,30],['core__amanda_pw',50,81,26],
+    ['core__campbell_mpo',48,66,33],['core__ed_mgs4',56,70,23],
+    ['core__firetrooper',54,88,26],['core__fox_mg2',48,80,29],
+    ['core__hawk',56,87,23],['core__john_sr',54,77,25],
+    ['core__jonathan_mpo',44,76,27],['core__jungle_evil',50,82,24],
+    ['core__kaz_pw',52,79,29],['core__monsoon',62,94,29],
+    ['core__nick_sr',53,85,25],['core__null_mpo',55,85,27],
+    ['core__olga_ninja',36,74,21],['core__python_mpo',70,92,26],
+    ['core__raikov_mgs3',52,83,27],['core__redblaster_mg2',55,80,28],
+    ['core__runner_mg2',54,80,25],['core__teliko',47,73,28],
+    ['core__venus',52,78,27],['archive__gustava_heffner',42,82,24],
+    ['archive__koppelthorn',52,81,28],['archive__screaming_beauty',52,83,27],
+    ['npc53__morpho_gz',50,70,23],['npc53__rodzinski_acid2',52,83,29],
+    ['npc53__skull_face_gz',51,90,27],['npc53__sokolov_mpo',53,82,22],
+    ['npc53__zero_cipher_tpp',60,82,22],['roster50__cecile_pw',61,86,26],
+    ['roster50__ellen_mg1',48,73,20],['roster50__houseman_mgs1',56,80,23],
+    ['roster50__johnson_mgs2',55,83,22],['roster50__madnar_mg1',52,88,28],
+    ['roster50__mcbride_gb',54,78,26],['roster50__mccoy_acid',55,78,24],
+    ['roster50__mei_mgs1',41,78,18],['roster50__sokolov_mgs3',50,84,22],
+    ['roster51__end_delta',37,78,29],['roster51__raven_tts',53,83,24],
+    ['roster51__sorrow_delta',49,74,28],['roster51__sorrow_mgs3',50,74,27],
+    ['archive__arcade_operator',61,83,25],['archive__drebin',57,82,21],
+    ['archive__eli',61,77,29],['archive__golab',55,74,19],
+    ['archive__haven_trooper',55,82,24],['archive__johnny_mgs1',54,77,29],
+    ['archive__man_on_fire',57,81,24],['archive__naked_delta',55,78,28],
+    ['archive__pmc_mgo2',56,79,28],['archive__venus_acid2_mobile',49,79,28],
+    ['completion44__diamond_dogs_scout_44',54,75,20],['completion44__msf_soldier_44',54,83,23],
+    ['completion44__ocelot_unit_soldier_44',49,78,23],['completion44__raven_sword_pmc_44',55,84,27],
+    ['completion44__tengu_soldier_44',53,79,25],['completion44__zanzibar_mercenary_44',54,77,25],
+    ['completion__augustine_eguabon',58,78,25],['completion__raikov_mpo',56,84,28],
+    ['completion__ronald_lensen',58,83,31],['core__viper',59,88,33],
+    ['npc53__bb_acid2',51,90,25],['npc53__boss_horse_mgs3',57,82,30],
+    ['npc53__chico_gz',51,87,27],['npc53__chloe_dubois_survive',51,83,26],
+    ['npc53__consuela_acid2',57,83,24],['npc53__dead_cell_mystic_mgs2',51,90,28],
+    ['npc53__delgado_acid2',58,77,23],['npc53__dr_clark_mgs1',63,80,25],
+    ['npc53__lena_arrow_acid',52,68,24],['npc53__lucinda_acid2',55,87,24],
+    ['npc53__mosquito_tpp',55,79,25],['npc53__palitz_gz',49,68,21],
+    ['npc53__paramedic_mpo',55,80,23],['npc53__teliko_mpo',47,64,28],
+    ['roster50__ames_mgs2',59,75,22],['roster50__campbell_gb',62,84,24],
+    ['roster50__campbell_mg2',57,79,26],['roster50__colonel_ai_mgs2',56,77,25],
+    ['roster50__commander_mobile',55,79,30],['roster50__doktor_mgr',48,76,26],
+    ['roster50__kevin_mgr',56,83,28],['roster50__madnar_mg2',56,78,16],
+    ['roster50__nmani_mgr',65,84,24],['roster50__sigint_mgs3',54,81,24],
+    ['roster50__steve_mg1',53,82,28],['roster51__dolzaev_mgr',55,81,23],
+    ['roster51__fear_delta',49,78,28],['roster51__ghost_mpo',57,86,24],
+    ['roster51__granin_delta',59,79,20],['roster51__ocelot_tts',45,68,22],
+    ['roster51__pain_delta',55,76,23],['roster51__paramedic_delta',56,87,26],
+    ['roster51__pliskin_mgs2',53,78,28],['roster51__raikov_delta',58,78,29],
+    ['roster51__zero_delta',56,88,25],['archive__big_mama',51,80,27],
+    ['archive__chico_pw',53,87,28],['archive__dhorse',52,88,28],
+    ['archive__elisa',54,80,27],['archive__laughing_beauty',55,86,29],
+    ['archive__lucy_acid2',53,90,28],['archive__miranda_survive',56,82,25],
+    ['archive__raging_beauty',48,80,26],['archive__tretij',54,77,23],
+    ['archive__weasel_gb',54,80,28],['completion44__black_chamber_soldier_44',57,84,29],
+    ['completion44__navy_seal_44',55,79,27],['completion__gary_murray',49,76,22],
+    ['completion__ocelot_mpo',57,80,26],['npc53__adam_prototype_mgs4',58,80,32],
+    ['npc53__escobar_acid2',56,77,27],['npc53__roddy_louiz_acid2',62,87,26],
+    ['npc53__schmeiser_acid',59,84,21],['npc53__tatyana_mgs3',51,84,27],
+    ['pass19__tracker_survive',54,83,23],['roster50__alice_acid',55,77,28],
+    ['roster50__george_mgr',59,84,28],['roster50__meiling_gb',54,84,26],
+    ['roster50__meiling_mgs4',55,83,29],['roster50__naomi_mgs1',59,78,24],
+    ['roster50__naomi_mgs4',49,78,25],['roster50__nastasha_mgs1',54,81,24],
+    ['roster50__takiyama_acid2',48,84,22],['roster51__sigint_delta',59,89,27],
+    ['roster51__sokolov_delta',64,85,16],['archive__crying_beauty',52,82,22],
+    ['archive__dan_survive',55,78,26],['archive__dd_mgo3',49,76,23],
+    ['archive__fox_plus',55,80,27],['archive__genome_mgo1',57,85,28],
+    ['archive__goodluck',54,80,29],['archive__gray_fox_mg1',54,75,28],
+    ['archive__ishmael',58,87,27],['archive__jennifer_sr',56,81,24],
+    ['archive__seth',57,85,24],['archive__social_agent',56,81,26],
+    ['completion44__fox_trooper_mpo_44',58,82,26],['completion44__genome_soldier_44',54,79,23],
+    ['completion44__gurlukovich_merc_44',53,77,24],['completion44__xof_trooper_44',54,80,26],
+    ['completion__dalton_acid2',56,82,22],['completion__sophie_ndram',54,75,22],
+    ['npc53__adam_mgs3',53,84,27],['npc53__enrique_survive',61,78,25],
+    ['npc53__glaz_gz',54,81,24],['npc53__hans_davis_acid',57,84,26],
+    ['npc53__jeff_jones_acid',58,87,25],['npc53__joseph_gruen_survive',56,77,25],
+    ['npc53__kaz_gz',53,84,26],['npc53__minette_acid',54,82,23],
+    ['npc53__paz_gz',53,84,30],['npc53__raiden_mpo_plus',49,82,25],
+    ['npc53__shabani_tpp',59,77,29],['npc53__victoria_reed_mobile',54,80,25],
+    ['npc53__viggo_hach_acid',55,74,26],['npc53__zero_mpo',53,80,29],
+    ['pass19__wanderer_survive',59,77,26],['roster50__campbell_mgs1',58,79,25],
+    ['roster50__campbell_mgs4',57,80,26],['roster50__courtney_mgr',52,89,27],
+    ['roster50__emma_mgs2',62,84,22],['roster50__harks_gb',54,79,28],
+    ['roster50__huey_mgsv',52,89,27],['roster50__kasler_mg2',58,80,25],
+    ['roster50__marv_mg2',55,80,19],['roster50__paramedic_mgs3',54,80,28],
+    ['roster50__rose_mgs2',52,85,29],['roster50__rose_mgs4',62,81,27],
+    ['roster50__schneider_mg1',57,78,28],['roster51__general_gb',60,76,19],
+    ['roster51__grayfox_tts',56,88,25],['roster51__guy_savage_delta',57,77,20],
+    ['roster51__johnny_tts',56,84,25],['roster51__liquid_tts',56,73,23],
+    ['roster51__mantis_tts',57,81,28]
+  ])step(id+':oc-furry-archive',true,...zone);
+
   // The service walk has eight drawings. Other sheets reuse odd phases.
   // Keep the pivot of each cel, including when a leg passes in front.
   function stride(id,suit,kind,coords){
@@ -231,8 +399,15 @@
   }
   stride('redline','derive','sash',[[55,72,29,3],[57,70,29,5],[54,72,28,1],[55,69,33,5]]);
   stride('stillwell','derive','hem',[[57,76,23],[59,74,33,6],[55,74,24],[56,75,25]]);
+  stride('morrow_6','retro','sash',[[48,66,40,16],[49,67,48,24],[53,69,39,17],[53,72,37,10]]);
+  stride('morrow_6','chassis','sash',[[48,68,42,21],[49,68,87,68],[50,68,54,31],[47,65,33,12]]);
+  stride('morrow_6','derive','sash',[[52,77,53,30],[54,69,33],[50,78,56,33],[53,69,30]]);
+  stride('latch','derive','hem',[[55,67,41,20],[54,65,43,12],[53,65,45,19],[53,64,42,15]]);
+  stride('breakwater','derive','sash',[[57,76,45,10],[57,70,42,8],[56,72,44,12],[54,70,36,5]]);
+  stride('pale_current','derive','sash',[[49,65,44,18],[51,66,65,20],[49,66,48,17],[52,66,63,14]]);
   const catalogue=Object.freeze(Array.from(bindings,([key,parts])=>Object.freeze({
-    key,parts:Object.freeze(parts),poses:Object.freeze(Object.keys(stances.get(key)||{}))
+    key,parts:Object.freeze(parts),poses:Object.freeze(Object.keys(stances.get(key)||{})),
+    walkSource:stances.get(key)?.walk?.[0].single?'single':'cycle'
   })));
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t));
@@ -240,6 +415,18 @@
   // and propagation delay from attachment to tip.
   const cloth={ribbon:[41,.031,7],hair:[58,.014,5],hem:[93,.018,10],sash:[54,.021,8],tail:[76,.021,9],plume:[65,.015,8]};
   const wind={storm:-1,rain:-.64,spray:-.7,dust:.66,sand:.81,snow:.43,petals:.4,ash:.3,embers:.22};
+  // For a single painted stride, flexion follows travel in world units.
+  // No wall clock, camera position, zoom or accumulated state is involved.
+  function stepImpulse(part,t,info){
+    if(!part.single)return 0;
+    const m=info.nativePose?.nativeSpriteMotion;
+    if(!m||!Number.isFinite(m.worldX)||!Number.isFinite(m.velocityX)||
+      !Number.isFinite(m.nativeWorldScale)||m.nativeWorldScale<=0)return 0;
+    const direction=Math.sign(m.velocityX);
+    const phase=m.worldX/m.nativeWorldScale*(Math.PI*2/128)-direction*t*1.1;
+    const beat=part.kind==='ribbon'?Math.sin(phase*2):Math.sin(phase)+.25*Math.sin(phase*2);
+    return .52*beat*smooth(Math.abs(m.velocityX)/5);
+  }
   function sway(part,t,info,weather,h){
     const {state,actor:p,face}=info;
     const [period,range,lag]=cloth[part.kind],frame=state.frame-t*lag;
@@ -249,7 +436,7 @@
     const age=frame-p.lastHit;
     const kick=age>=0&&age<54?Math.sin(age*.31)*Math.exp(-age/19)*smooth((54-age)/8):0;
     const gravity=clamp((p.vy||0)*.045,-.55,.55);
-    const flutter=(.36+.5*Math.abs(localAir))*(Math.sin(phase)+.22*Math.sin(phase*1.87));
+    const flutter=(.36+.5*Math.abs(localAir))*(Math.sin(phase)+.22*Math.sin(phase*1.87))+stepImpulse(part,t,info);
     const drive=part.kind==='ribbon'?flutter+kick-gravity+localAir*face*.35:
       (flutter+kick-gravity*.22)*face+localAir*.78;
     return h*range*clamp(drive,-1.5,1.5)*t*t*(1.5-.5*t);

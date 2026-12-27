@@ -5,7 +5,7 @@ const Engine=window.CQCCombat048Pass8,Teams=window.CQC_P74_TEAMS,$=id=>document.
 const sound=window.VeilbreakAudio.create($('soundButton'));
 const cadence=window.VeilbreakCadence.create(sound);
 const music=window.VeilbreakMusic.create($('musicButton'));
-const fx=window.VeilbreakFX, space=window.VeilbreakSpace;
+const fx=window.VeilbreakFX, space=window.VeilbreakSpace,flight=window.VeilbreakFlight;
 const image=window.CQC_OPTIQUE_OPTIONS, optics=window.CQC_OPTIQUE;
 const systems=window.CQC_MACHINES_DEGATS;
 systems.install(window.CQC_PASS19_VERSUS_SPATIAL);
@@ -461,7 +461,9 @@ function draw(){
  ctx.save();
  ctx.translate(0,Engine.FLOOR*(1-zoom));
  ctx.scale(zoom,zoom);
- fx.behind(ctx,state);
+ // Trap cues are attached to the illustrated devices, after the dash layer.
+ fx.behind(ctx,state.traps.length?{...state,traps:[]}:state);
+ flight.behind(ctx,state,stage.id,view);
  window.VeilbreakProps.drawTraps(ctx,state,objectArt,view);
  const actors=[...Engine.onField(state)].sort((a,b)=>Number(space.shape(b).solid)-Number(space.shape(a).solid)||a.y-b.y);
  // Debris belongs to the stage, even when its owner turns away or tags out.
@@ -474,10 +476,11 @@ function draw(){
  for(const q of state.projectiles){
   // The simulation decrements delay to zero one frame before actual emission.
   if(q.dead||q.delay>0||!(q.age>0))continue;
-  fx.trail(ctx,q,actors);
-  drawProjectile(q,ctx);
+  if(!flight.trail(ctx,q,view))fx.trail(ctx,q,actors);
+  if(!flight.body(ctx,q,objectArt.get(q.def.asset_id),view))drawProjectile(q,ctx);
  }
  fx.impacts(ctx,state);
+ flight.impacts(ctx,state,view);
  if(showBoxes){ctx.strokeStyle='#d5c18580';ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,568);ctx.lineTo(width,568);ctx.stroke();}
  ctx.restore();
  if(options.spray)window.CQC_OPTIQUE_PARTICULES.draw(ctx,state,view);

@@ -68,3 +68,25 @@ test('Weather follows simulation time, responds to speed, and freezes under redu
   a.state.frame+=150;a.actor.vx=-5;
   assert.deepEqual(draw('rain',true),still);
 });
+
+test('Deck water is deterministic and respects dry decks, still mode, density and tick rewind',()=>{
+  const {api}=fixture();
+  const c={save(){},restore(){},clip(){},beginPath(){},closePath(){},fill(){},stroke(){},rect(){},moveTo(){},lineTo(){},ellipse(){},createLinearGradient:()=>({addColorStop(){}})};
+  const scene={wet:true,weather:'storm'};
+  const state={frame:199,fx:[{kind:'hit',x:200,y:396,t:4,max:9},{kind:'blast',x:380,y:515,t:8,max:15}]};
+  const view={zoom:1,toX:x=>x+5};
+  const draw=(s=scene,options={weather:true})=>api.puddles(c,s,{state,view},options,[{speed:3,radius:20,strength:.8,x:526}]);
+  assert.equal(draw({...scene,wet:false}),null);
+  assert.equal(draw(scene,{}),null);
+  const high=draw(),low=draw(scene,{weather:true,quality:2});
+  assert.ok(high.counts.rain>low.counts.rain&&high.counts.pools>0);
+  assert.equal(high.counts.steps,3);assert.equal(high.counts.impacts,1);
+  assert.equal(high.rings.at(-1).x,385);
+  assert.equal(draw({...scene,weather:'none'}).counts.rain,0);
+  api.ripple(c,high);
+  state.frame++;assert.notDeepEqual(draw(),high);
+  state.frame--;assert.deepEqual(draw(),high);
+  view.reducedMotion=true;
+  const still=draw();assert.equal(still.rings.length,0);assert.ok(still.counts.pools>0);
+  state.frame+=50;assert.deepEqual(draw(),still);
+});

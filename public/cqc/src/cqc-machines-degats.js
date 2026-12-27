@@ -93,6 +93,52 @@
     pass19__hammerhead_mgr:mount('Viseur','D','guidance',0,'Rotor',36,'Moteur',12,[65,25,49,79,41,55]),
     pass40__raiden_r00:mount('Lame','HSX','reach',20,'Vérins',28,'Plastron',12,[36,43,38,25,49,71])
   };
+  // Surface responses are art direction, not extra hit-point modifiers.
+  // Weapon cover, drive housing and hull in that order. Steel folds, alloy
+  // tears, composite layers split, lenses craze, projection nodes lose sync.
+  const surfaces={S:'steel',A:'alloy',C:'composite',L:'lens',P:'projection'};
+  const skins={
+    vb_enemy_tripod_tug:'SSA',vb_enemy_ceiling_crawler:'ASC',vb_enemy_hover_lens:'LAL',
+    vb_enemy_tracked_shield:'SSS',vb_enemy_countermine_beetle:'SCA',vb_enemy_harpoon_drone:'SAA',
+    vb_enemy_fixed_sentry:'SAS',vb_enemy_courier_scanner:'LAC',
+    vb_boss_stilt_04:'SSS',vb_boss_umbra_r1:'ASC',vb_boss_cinder_pump:'SSA',
+    vb_boss_rail_warden:'SSS',vb_boss_aerie_09:'SCA',vb_boss_counterweight:'SSA',
+    vb_boss_rime_cask:'ASS',vb_boss_drydock_goliath:'ASS',vb_boss_spanbreaker:'SSS',
+    vb_boss_bellwether_vt6:'ACA',vb_boss_custodian_k8:'SCS',
+    core__crying_wolf:'SCC',core__cunningham:'LAA',core__blade_wolf:'SCA',
+    core__khamsin:'SSL',core__bloody_brad:'SCC',core__bigboss_sr:'SAS',
+    archive__dwalker:'SAA',archive__walker_gear:'SSA',archive__virgil_at9:'LAS',
+    completion__mk2_mgs4:'LAC',completion__mk3_mgs4:'AAC',completion__gekko_mgs4:'SCS',
+    completion__dwarf_gekko_mgs4:'ACL',
+    npc53__jd_ai_mgs4:'PPP',npc53__gw_ai_mgs4:'PPP',npc53__tj_ai_mgs4:'PPP',
+    npc53__tr_ai_mgs4:'PPP',npc53__al_ai_mgs4:'PPP',npc53__reptile_pod_pw:'LAS',
+    npc53__avian_pod_pw:'LAC',npc53__arthropod_pod_pw:'LAS',npc53__mammal_pod_pw:'LAA',
+    pass19__gekko_suicide_mgs4:'ACA',pass19__gekko_missile_mgs4:'SCS',pass19__gekko_mgr:'SCS',
+    pass19__dwarf_gekko_trenchcoat_mgs4:'ACC',pass19__dwarf_gekko_humanoid_mgr:'ACA',
+    pass19__fenrir_mgr:'SCA',pass19__raptor_mgr:'SCL',pass19__mastiff_mgr:'SCC',
+    pass19__slider_mgr:'ACA',pass19__hammerhead_mgr:'LCA',pass40__raiden_r00:'SCC'
+  };
+  // Also available for cosmetic wear in a match without subsystem failures.
+  // Returning snapshots keeps the stored contacts private to the solver.
+  function hull(a){
+    const p=a.actor,f=p?.f;
+    if(!f)return null;
+    const id=Object.hasOwn(skins,f.uid)?f.uid:f.id;
+    if(!Object.hasOwn(skins,id))return null;
+    const record=workshop.get(p);
+    const active=record&&record.owner===a.state&&enabled(record.owner)&&record.round===a.state.round;
+    const locations=anchors(a,rigs[id]);
+    return keys.map((key,i)=>{
+      const [u,v,angle=0]=locations[i],part=active&&record.parts[key];
+      const hit=part?.impact;
+      const at=part?.loss&&fragments.get(part.loss)?.sockets.get(poseKey(a));
+      const socket=at?{x:a.x+(a.face*(u-(a.pivot??.5))+at.dx)*a.width,
+        y:a.y+(at.dy-v)*a.height}:null;
+      return {key,u,v,angle,socket,material:surfaces[skins[id][i]],name:rigs[id].labels[key].name,
+        wear:part?1-part.hp/part.max:null,broken:!!part?.loss,
+        hit:hit?{...hit}:null};
+    });
+  }
   function profile(s,p){
     // v1 and unversioned replays retain the old, uniform rules.
     if((s.options.machineDamageVersion??(s.options.replay?1:2))!==2)return null;
@@ -170,6 +216,7 @@
     if(!enabled(s)||!eligible(p.f)||!(n>0))return;
     const r=workshop.get(p)||reset(s,p);
     const key=target(move),part=r.parts[key];
+    part.impact={frame:s.frame,tag:move.tag,amount:n,face:p.face,x:p.x,y:p.y};
     if(!part.hp)return;
     part.hp=Math.max(0,part.hp-n);
     r.view=null;r.damaged=true;
@@ -272,12 +319,12 @@
     if(id==='vb_boss_drydock_goliath'&&root.VeilbreakGoliath){
       const {tip,base,legs,y}=root.VeilbreakGoliath.layout(pose());
       w=1756;h=879;
-      joints=[{x:base.x*.35+tip.x*.65,y:base.y*.35+tip.y*.65},
+      joints=[{x:base.x*.35+tip.x*.65,y:base.y*.35+tip.y*.65,angle:Math.atan2(tip.y-base.y,tip.x-base.x)},
         legs[3].root,{x:808,y:387+y}];
     }else if(id==='vb_boss_custodian_k8'&&root.VeilbreakCustodian){
-      const {wrist,legs,y,shift}=root.VeilbreakCustodian.layout(pose());
+      const {wrist,legs,y,shift,theta}=root.VeilbreakCustodian.layout(pose());
       w=1519;h=972;
-      joints=[wrist,legs[1].bend,{x:640+shift,y:379+y}];
+      joints=[{...wrist,angle:theta},legs[1].bend,{x:640+shift,y:379+y}];
     }else if(id==='vb_boss_stilt_04'&&root.VeilbreakStilt){
       const {core,starboard,near}=root.VeilbreakStilt.layout(pose());
       w=1000*a.width/a.height;h=1000;
@@ -287,10 +334,10 @@
           y:core.y+dx*Math.sin(core.angle)+dy*Math.cos(core.angle)};
       };
       const arm=pin(1044,647);
-      joints=[{x:arm.x+112*Math.cos(starboard),y:arm.y+112*Math.sin(starboard)},
+      joints=[{x:arm.x+112*Math.cos(starboard),y:arm.y+112*Math.sin(starboard),angle:starboard},
         {x:w*.47-386+near.dx,y:880-near.lift},pin(550,961)];
     }
-    return joints?joints.map(j=>[j.x/w,1-j.y/h]):fallback;
+    return joints?joints.map(j=>[j.x/w,1-j.y/h,j.angle||0]):fallback;
   }
   // Restrict each plate to a solid patch of this actual pose. The matcher
   // reads no simulation values and never feeds its result back into combat.
@@ -357,7 +404,7 @@
   }
   // Capture the released piece once. Launch and bounce are analytic in world
   // units so frame skips, camera changes and the actor's retreat cannot drag it.
-  function release(ctx,a,i,loss,x,y,radius){
+  function release(ctx,a,i,loss,x,y,radius,angle){
     const art=root.document.createElement('canvas'),z=a.view.zoom||1;
     art.width=art.height=2*Math.ceil(radius);
     art.getContext('2d').drawImage(ctx.canvas,x-radius,y-radius,2*radius,2*radius,0,0,art.width,art.height);
@@ -365,7 +412,7 @@
     const sign=loss.face*(i===0?1:-1);
     const speed=[4.3,3.8,2.7][i]/weight;
     return {
-      art,size,sign,weight,
+      art,size,sign,weight,angle,face:loss.face,sourceFace:a.face,
       x:loss.x+(x-a.x)/z*a.face*loss.face,
       y:loss.y+(y-a.view.toY(a.actor.y))/z,
       vx:sign*speed+clip(loss.vx,-7,7)*.23,vy:-(i===1?4:6)/weight+clip(loss.vy,-8,8)*.3
@@ -385,9 +432,17 @@
     c.translate(view.toX(x),view.toY(Math.min(floor,y)));
     c.rotate((t+.6*roll)*f.sign*.15/f.weight);
     c.globalAlpha=clip((90-age)/21,0,1);
+    // Match the exact outline of the exposed socket at separation. The
+    // sampled paint already contains the limb angle, so rotate only the mask.
+    c.scale(f.face,1);c.rotate(f.angle);
     shape(c,radius,style);c.strokeStyle='#241e15';c.lineWidth=2;c.stroke();c.clip();
+    c.rotate(-f.angle);c.scale(f.sourceFace,1);
     c.drawImage(f.art,-radius,-radius,2*radius,2*radius);
     c.restore();
+  }
+  function poseKey(a){
+    const p=a.actor,pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
+    return pose+':'+a.face;
   }
   function draw(ctx,a){
     const p=a.actor,r=workshop.get(p);
@@ -396,19 +451,18 @@
     const {view={},state}=a;
     const radius=clip(Math.min(a.height,a.width)*.085,4,36);
     const positions=anchors(a,r.rig);
-    const pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
+    const key=poseKey(a);
     for(let i=0;i<keys.length;i++){
       const loss=r.parts[keys[i]].loss;
       if(!loss)continue;
       const style=i===1?'hub':i===2?'core':r.rig?.fault==='burst'?'box':'rail';
-      const [u,v]=positions[i];
+      const [u,v,angle=0]=positions[i];
       const x0=a.x+a.face*(u-(a.pivot??.5))*a.width,y0=a.y-v*a.height;
       let fragment=fragments.get(loss);
       if(!fragment){
         fragment={sockets:new Map()};
         fragments.set(loss,fragment);
       }
-      const key=pose+':'+a.face;
       let offset=fragment.sockets.get(key);
       if(!offset){
         const at=socket(ctx,a,x0,y0,radius);
@@ -420,13 +474,13 @@
       const x=x0+(offset?.dx||0)*a.width,y=y0+(offset?.dy||0)*a.height;
       const age=state.frame-loss.frame;
       if(!view.reducedMotion&&age>=0&&age<90&&view.toX&&view.toY){
-        if(!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius);
+        if(!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius,angle);
         if(fragment.flight)fly(ctx,fragment.flight,view,age,style);
       }
       if(offset){
-        ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);exposed(ctx,radius,style);ctx.restore();
+        ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);ctx.rotate(angle);exposed(ctx,radius,style);ctx.restore();
       }
     }
   }
-  root.CQC_MACHINES_DEGATS=Object.freeze({install,prepare,condition,draw});
+  root.CQC_MACHINES_DEGATS=Object.freeze({install,prepare,condition,draw,hull});
 })(globalThis);

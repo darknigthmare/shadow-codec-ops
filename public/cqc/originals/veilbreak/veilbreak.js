@@ -325,6 +325,7 @@ function details(id){
  body+='</div></div>';$('dossierContent').innerHTML=body;
  if(playable)victoryGallery(x);
  if(data.props.includes(x))window.VeilbreakProps.mount($('dossierContent'),x,selection.reduced);
+ if(data.projectiles.includes(x))window.VeilbreakFlight.mount($('dossierContent'),x);
  $('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
 }
 function showAbout(){

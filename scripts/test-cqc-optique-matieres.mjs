@@ -207,3 +207,24 @@ test('Water projection mirrors only actor canvases at the shared baseline and cl
   assert.equal(ops[2],568);
   assert.equal(ops.at(-1),'clear');
 });
+
+test('Reuse only the exact shaded CPU crop, invalidating changed probes, sun, options and flashes',()=>{
+  const api=renderer(),env={...scene,environment:new Uint8ClampedArray(32*14*4).fill(68)};
+  const options={materials:true,reflections:true,subsurface:true};
+  const paint=(model=api,sun=env,opts=options,lights=[])=>sample(undefined,{armored:true},opts,lights,sun,model)(2,5);
+  const a=paint();
+  assert.deepEqual(paint(),a);assert.equal(api.status().relit,1);
+  env.environment.fill(150);
+  const b=paint();
+  assert.deepEqual(b,paint(renderer()));
+  assert.notDeepEqual(b,a);
+  const sun={...env,sx:.9};
+  assert.deepEqual(paint(api,sun),paint(renderer(),sun));
+  const low={...options,quality:2,reflections:false};
+  assert.deepEqual(paint(api,sun,low),paint(renderer(),sun,low));
+  const lamps=[{x:3,y:6,radius:14,intensity:1,color:[1,0,0]}];
+  assert.deepEqual(paint(api,sun,low,lamps),paint(renderer(),sun,low,lamps));
+  assert.equal(api.status().relit,1);
+  assert.deepEqual(paint(api,sun,low),paint(renderer(),sun,low));
+  assert.equal(api.status().relit,2);
+});

@@ -98,5 +98,87 @@
     }
     ctx.restore();
   }
-  root.CQC_OPTIQUE_METEO=Object.freeze({climate,paint,emit});
+  // Evaluate water directly from world coordinates and the simulation frame.
+  // An ellipse stays on its patch of ground while the lens pans or zooms.
+  function puddles(ctx,scene,{state,view}={},settings={},contacts=[]){
+    if(!scene.wet||!state||!view||!settings.weather)return null;
+    const floor=568,depth=152;
+    const zoom=Math.max(.15,view.zoom||1),offset=view.toX(0),frame=state.frame||0;
+    const quality=settings.quality||0;
+    const density=scene.weather==='storm'?38:scene.weather==='rain'?23:scene.weather==='spray'?11:0;
+    const rings=[],counts={pools:0,rain:0,steps:0,impacts:0};
+    const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+    function wave(kind,x,y,radius,progress,intensity){
+      if(progress<0||progress>=1||!Number.isFinite(x+y))return;
+      const r=radius*(.12+.88*Math.sqrt(progress));
+      if(x+r<=0||x-r>=1280)return;
+      rings.push({kind,x,y,r,power:intensity*(1-progress)});
+      counts[kind]++;
+    }
+    ctx.save();ctx.beginPath();ctx.rect(0,floor,1280,depth);ctx.clip();
+    // Offset, irregular overlapping shorelines with a darker bed and a lit lip.
+    const spacing=clamp(345*zoom,130,480);
+    for(let i=Math.floor(-offset/spacing)-1;i<=(1280-offset)/spacing+1;i++){
+      const origin=offset+(i+.16+.63*hash(i))*spacing;
+      const y=floor+26+hash(i+37)*95,w=spacing*(.33+.31*hash(i-37)),h=11+hash(i+73)*18;
+      if(origin+w<0||origin-w>1280)continue;
+      ctx.beginPath();
+      for(let j=0;j<24;j++){
+        const a=j*Math.PI/12;
+        const d=.71+.17*Math.sin(a*3+i)+.1*hash(i*24+j);
+        const x=origin+Math.cos(a)*w*d,Y=y+Math.sin(a)*h*d;
+        if(!j)ctx.moveTo(x,Y);else ctx.lineTo(x,Y);
+      }
+      ctx.closePath();
+      const bed=ctx.createLinearGradient(0,y-h,0,y+h);
+      bed.addColorStop(0,'#0009115c');bed.addColorStop(.55,'#5490a317');bed.addColorStop(1,'#c8eff534');
+      ctx.fillStyle=bed;ctx.fill();ctx.lineWidth=.85;ctx.strokeStyle='#c9e6f039';ctx.stroke();
+      counts.pools++;
+    }
+    if(!view.reducedMotion){
+      // Generate one ring per drop, with a different position on each cycle.
+      for(let i=0;i<Math.ceil(density/(1+.85*quality));i++){
+        const period=24+i%11,t=frame+i*17,k=i+67*Math.floor(t/period);
+        const x=((offset+hash(k)*1360)%1360+1360)%1360-40;
+        wave('rain',x,floor+5+hash(k+847)*142,9+hash(k+29)*24,t%period/period,.67);
+      }
+      for(const foot of contacts){
+        const {x,speed,radius,strength}=foot;
+        for(let i=0;i<(quality===2?1:3);i++){
+          const age=frame%9+9*i;
+          wave('steps',x-speed*age,floor+8+((Math.floor(frame/9)-i)&1)*5,
+            24+Math.min(radius,52),age/27,strength);
+        }
+      }
+      const effects=state.fx||[];
+      for(let i=effects.length-1;i>=0&&counts.impacts<4;i--){
+        const hit=effects[i],age=hit.max-hit.t;
+        if(!['blast','hit','guard'].includes(hit.kind)||hit.t<=0||!Number.isFinite(age))continue;
+        const blast=hit.kind==='blast';
+        if(Math.abs(hit.y-floor)>(blast?110:26))continue;
+        wave('impacts',view.toX(hit.x),floor+17,clamp((blast?165:63)*zoom,22,214),
+          age/Math.min(hit.max,24),blast?1:.64);
+      }
+    }
+    ctx.restore();
+    return {rings,counts,quality};
+  }
+
+  function ripple(ctx,surface){
+    if(!surface?.rings.length)return;
+    ctx.save();ctx.beginPath();ctx.rect(0,568,1280,152);ctx.clip();
+    for(const {kind,x,y,r,power} of surface.rings){
+      const large=kind!=='rain';
+      ctx.lineWidth=large?1.65:1;
+      ctx.globalAlpha=clamp(power,0,1);
+      const h=Math.max(.55,r*.18);
+      ctx.strokeStyle='#071828ad';ctx.beginPath();ctx.ellipse(x,y+1,r,h,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#caf4ffbd';ctx.beginPath();ctx.ellipse(x,y,r,h,0,.12,2.7);ctx.stroke();
+      if(large&&surface.quality!==2){
+        ctx.globalAlpha*=.54;ctx.beginPath();ctx.ellipse(x,y,r*.69,h*.69,0,2.5,6.1);ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  root.CQC_OPTIQUE_METEO=Object.freeze({climate,paint,emit,puddles,ripple});
 })(globalThis);

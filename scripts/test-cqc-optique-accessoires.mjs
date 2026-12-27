@@ -130,3 +130,39 @@ test('Only registered clips can move a hanging part',()=>{
   assert.ok(render({nativePose:{crouch:true}}).touched);
   assert.ok(render({nativePose:{guard:true}}).touched);
 });
+
+test('All 300 outfits have a reviewed stride or a walking cycle',()=>{
+  assert.ok(catalogue.filter(row=>row.walkSource==='cycle').length>=50);
+  for(const {key,poses,walkSource} of catalogue){
+    const walking=poses.filter(p=>p.startsWith('walk'));
+    if(key.startsWith('oc__vb_')){
+      assert.equal(walkSource,'cycle');
+      assert.deepEqual(walking,key.endsWith('_service')?
+        [1,2,3,4,5,6,7,8].map(n=>'walk-'+n):[1,3,5,7].map(n=>'walk-'+n));
+    }else{
+      assert.deepEqual(walking,['walk'],key);
+      assert.ok(['cycle','single'].includes(walkSource));
+    }
+  }
+});
+
+test('On a single illustrated step the same ground travel gives the same motion',()=>{
+  const fighter={uid:'core__snake_pw',costume:'official--miller-uniform'};
+  const walk=(worldX,nativeWorldScale=1,velocityX=5,options={})=>render({
+    fighter,weather:'clear',lastHit:-999,vx:velocityX,
+    nativePose:{walk:true,nativeSpriteMotion:{worldX,nativeWorldScale,velocityX}},...options
+  });
+  const start=walk(32);
+  assert.ok(start.touched);
+  assert.notDeepEqual(start.pixels,walk(48).pixels);
+  assert.deepEqual(start.pixels,walk(64,2).pixels);
+  assert.deepEqual(start.pixels,walk(32).pixels);
+  assert.deepEqual(walk(32,1,0).pixels,walk(65,1,0).pixels);
+  assert.deepEqual(walk(32,0).pixels,walk(43,0).pixels);
+  for(const override of [{options:false},{reducedMotion:true},{nativePose:{walk:true,attack:true}},
+    {nativePose:{walk:true,jump:true}},{nativePose:{walk:true,crouch:true}}]){
+    const result=walk(32,1,5,override);
+    assert.equal(result.touched,0);
+    assert.deepEqual(result.pixels,result.before);
+  }
+});
