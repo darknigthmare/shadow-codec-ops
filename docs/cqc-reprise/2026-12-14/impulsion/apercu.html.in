@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallaxe · Comparaison des gestes</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--signal:#cdf57b;--steel:#98a89f;--line:#36433e}
+body{margin:0;background:#0a100f;color:#edf1e9;font:16px/1.45 system-ui,sans-serif}
+main{width:min(980px,94%);margin:clamp(15px,4vh,50px) auto}
+header,nav,.bar,.phase,.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.status{justify-content:space-between}
+header,.mono,output,small,.count{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase}
+header{color:var(--steel);border-bottom:1px solid var(--line);padding-bottom:12px}
+strong{color:var(--signal)}
+h1{font-size:clamp(27px,4vw,48px);letter-spacing:-.05em;line-height:1.08;margin:18px 0 6px}
+p{margin:0;color:#b9c9bf}
+nav{margin:18px 0;gap:6px}
+button,select{background:#17211e;border:1px solid var(--line);color:inherit;border-radius:4px;padding:10px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--signal)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+nav button[aria-pressed=true],#run{color:#15210e;background:var(--signal);border-color:transparent;font-weight:650}
+nav button{flex:1 1 auto;font-size:14px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:7px;overflow:hidden}
+article{background:linear-gradient(90deg,transparent 49.8%,#adcfad10 50%,transparent 50.2%),repeating-linear-gradient(#90baa507 0 1px,transparent 1px 24px),radial-gradient(ellipse at 50% 62%,#37443d 2%,#14201d 70%);position:relative}
+article+article{border-left:1px solid var(--line);background-color:#223225}
+.status{padding:10px 15px;gap:4px;border-bottom:1px solid var(--line);background:#121c19}
+article:after{content:'';position:absolute;bottom:0;left:8%;width:84%;height:1px;background:var(--steel);opacity:.45}
+img{display:block;width:100%;height:min(40vh,42vw);object-fit:contain;object-position:bottom}
+small{color:var(--steel)}
+.phase{gap:4px;margin:17px 0 0}
+.phase button{flex:1;font-size:14px;padding:9px 0;background:none;color:#b7c8be;border:none;border-block-start:3px solid var(--line);border-radius:0}
+.phase button.current{border-color:var(--signal);color:var(--signal)}
+input{width:100%;accent-color:var(--signal);cursor:pointer;min-height:26px;margin:0}
+.bar{margin:6px 0 17px;gap:8px}
+.bar button,.bar select{height:44px;font-size:14px}
+#run{min-width:105px}
+output{margin-left:auto;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+@media(max-width:650px){nav button{flex:1 1 43%;padding:7px 4px;line-height:1.2;min-height:48px}header,.mono,output,small,.count{font-size:10px}.status{padding:8px}.bar{gap:4px}.bar button,.bar select{padding:8px}#run{min-width:76px}.phase button{font-size:12px}.phase span{display:block}footer,p{font-size:13px}select{font-size:13px;padding:6px}}
+</style>
+<main>
+<header><span><strong>CQC</strong> &nbsp; / &nbsp; Versus</span><span>Station Méridien</span><select id="side" aria-label="Orientation"><option value="1">Vers la droite →</option><option value="-1">Vers la gauche ←</option></select></header>
+<h1>Parallaxe</h1>
+<p id="note"></p>
+<nav aria-label="Technique"></nav>
+<section aria-label="Deux versions à la même image">
+<article><div class="status"><small>Avant</small><span class="count">2 poses</span></div><img id="old" alt="Geste précédent"></article>
+<article><div class="status"><strong class="mono">Maintenant</strong><strong class="count">3 poses</strong></div><img id="now" alt="Geste actuel"></article>
+</section>
+<div class="phase" aria-label="Choisir le début d’une phase"></div>
+<input type="range" id="time" min="1" value="1" aria-label="Image de la commande">
+<div class="bar"><button id="run">Lecture</button><button id="prev" aria-label="Image précédente">−1</button><button id="next" aria-label="Image suivante">+1</button>
+<select aria-label="Vitesse" id="speed"><option value=".25">× 0,25</option><option value=".5" selected>× 0,5</option><option value="1">× 1</option></select>
+<output for="time"></output></div>
+<footer><p>Choisissez une phase pour vous y arrêter. Les deux vues suivent la même horloge de 60 images par seconde. Seule la pose de retour change. Les sprites sont affichés sans décor ni effets de combat.</p></footer>
+</main>
+<script>
+const {clips,images}=__CAPTURE__;
+const notes=['Après la pose du leurre, Parallaxe remonte sa garde.','Il se baisse en rappelant son leurre.','Il reprend sa marche une fois la cible repérée.','Il contrôle les deux trajectoires à travers son optique.'];
+const $=q=>document.querySelector(q);
+const side=$('#side'),time=$('#time'),speed=$('#speed'),play=$('#run');
+let chosen=0,frame=1,start,request;
+const current=()=>clips[chosen+(side.value==='1'?0:4)];
+function buttons(query,labels,choose){
+  return labels.map((text,i)=>{
+    const b=document.createElement('button');b.textContent=text;
+    b.onclick=()=>choose(i);$(query).append(b);return b;
+  });
+}
+const actions=buttons('nav',clips.slice(0,4).map(c=>c.name),i=>{chosen=i;refresh()});
+const phases=buttons('.phase',['Préparation','Effet','Retour'],i=>seek(1+current().ticks.slice(0,i).reduce((a,b)=>a+b,0)));
+function draw(n){
+  const c=current(),[a,b]=c.ticks,i=n<=a?0:n<=a+b?1:2;
+  frame=n;time.value=n;
+  $('output').textContent='Image '+n+' / '+time.max;
+  for(const [selector,track] of [['#old',c.before],['#now',c.after]]){
+    const img=$(selector),id=track[i];
+    if(img.dataset.id!==String(id)){img.dataset.id=id;img.src=images[id]}
+  }
+  phases.forEach((b,j)=>b.classList.toggle('current',i===j));
+}
+function stop(){if(request)cancelAnimationFrame(request);request=0;play.textContent='Lecture'}
+function seek(n){stop();draw(Math.min(+time.max,Math.max(1,n)))}
+function refresh(){
+  $('#note').textContent=notes[chosen];
+  actions.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
+  const c=current();
+  phases.forEach((b,i)=>{const label=b.firstChild.textContent;b.textContent=label;
+    const span=document.createElement('span');span.textContent=' · '+c.ticks[i];b.append(span)});
+  time.max=c.ticks.reduce((a,b)=>a+b);
+  seek(c.ticks[0]+c.ticks[1]+1);
+}
+function tick(t){
+  if(start==null)start=t;
+  const n=1+Math.floor((t-start)*.06*Number(speed.value))%Number(time.max);
+  if(n!==frame)draw(n);
+  request=requestAnimationFrame(tick);
+}
+play.onclick=()=>{
+  if(request)return stop();
+  play.textContent='Pause';start=null;request=requestAnimationFrame(tick);
+};
+speed.onchange=()=>{if(request)start=performance.now()-(frame-1)/(.06*Number(speed.value))};
+side.onchange=refresh;
+time.oninput=()=>seek(+time.value);
+$('#prev').onclick=()=>seek(frame-1);
+$('#next').onclick=()=>seek(frame+1);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+refresh();
+</script>
+</html>

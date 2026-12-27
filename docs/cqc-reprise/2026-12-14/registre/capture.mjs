@@ -84,7 +84,7 @@ try{
       memo.set(f,id);
       return id;
     };
-    function sample(entry,f,face,trackPhases){
+    function sample(entry,f,face){
       const opposite=face!==entry.facing&&entry.oppositeActions;
       if(!opposite&&face!==entry.facing&&!entry.mirror)return null;
       const e=opposite?{...entry,actions:opposite}:entry;
@@ -95,7 +95,7 @@ try{
         throw Error('Reflet de technique incohérent');
       const techniques=e.techniqueFrames&&Object.fromEntries(Object.entries(e.techniqueFrames).map(([slot,frame])=>
         [slot,frameID(frame)]));
-      const phases=trackPhases?{}:undefined;
+      const phases={};
       let utilitySource;
       const choose=pose=>{
         if(entry.fallbackMissingActions===true&&!e.actions[S.actionName(pose,entry)])return -1;
@@ -110,7 +110,7 @@ try{
             throw Error('Dessin dédié hors phase active '+slot);
           }
         }
-        if(pose.moveSlot==='utility'){
+        if(pose.moveSlot==='utility'&&pose.attackPhase==='active'){
           utilityTracks.add(selected.action);
           const {file,sha256,rect,physicalPoseIndex}=selected.frame;
           utilitySource??=[file,sha256,rect,physicalPoseIndex??null];
@@ -119,23 +119,21 @@ try{
       };
       for(const [name,def] of Object.entries(f.combat.moves)){
         const tiles=new Set();
-        if(trackPhases)phases[name]={startup:[],active:[],recovery:[]};
+        phases[name]={startup:[],active:[],recovery:[]};
         // A stationary, uninterrupted attack. t=0 and the terminal tick never render.
         for(let t=1;t<def.startup+def.active+def.recovery;t++){
           const active=t>=def.startup&&t<def.startup+def.active,windup=t<def.startup;
-          const pose={animationActive:true,moveSlot:name,moveKind:def.kind,moveTag:def.tag,attackTime:t/60,
+          const pose={animationActive:true,moveSlot:name,versusMove:def,moveKind:def.kind,moveTag:def.tag,attackTime:t/60,
             attack:active||(windup&&t>def.startup*.6),walk:def.kind==='mobility',crouch:!!def.lowProfile,
             guard:def.kind==='parry',attackPhase:windup?'startup':active?'active':'recovery',
             phaseProgress:windup?t/def.startup:active?(t-def.startup)/def.active:(t-def.startup-def.active)/def.recovery};
           const tile=choose(pose);
           tiles.add(tile);
-          if(trackPhases){
-            const runs=phases[name][pose.attackPhase];
-            if(runs.at(-1)?.[0]===tile)runs.at(-1)[1]++;
-            else runs.push([tile,1]);
-          }
+          const runs=phases[name][pose.attackPhase];
+          if(runs.at(-1)?.[0]===tile)runs.at(-1)[1]++;
+          else runs.push([tile,1]);
         }
-        if(trackPhases){
+        {
           const startup=Math.max(0,def.startup-1);
           const contact=Math.max(0,def.startup+def.active-1);
           const expected=[startup,contact-startup,def.recovery];
@@ -166,7 +164,7 @@ try{
         }
       }
       return {actions,techniques,moves,cues,groups,eligible,sampled,phases,utilityTracks:[...utilityTracks],utilitySource,
-        nominalMap:trackPhases?e.actionMap:undefined,nominalUtility:e.actionMap?.utility||null};
+        nominalMap:e.actionMap,nominalUtility:e.actionMap?.utility||null};
     }
     // Freeze the list before lazy publication changes the private controls.
     const pending=[],families=[];
@@ -259,8 +257,7 @@ try{
           }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
-          const trackPhases=!!entry.archiveActionFrame;
-          record.dirs=[1,-1].map(face=>sample(entry,f,face,trackPhases));
+          record.dirs=[1,-1].map(face=>sample(entry,f,face));
         }else if(record.composite){
           record.rig=await machine.whenReadyComposite(uid);
           if(!record.rig)throw Error('Machine indisponible');

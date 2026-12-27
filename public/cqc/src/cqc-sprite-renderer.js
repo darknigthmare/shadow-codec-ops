@@ -386,9 +386,129 @@
     if (pose.jump && entry?.actions?.jump) return 'jump';
     return pose.attack ? 'attack' : pose.crouch ? 'crouch' : pose.walk ? 'walk' : pose.guard ? 'guard' : 'idle';
   }
+  // Versus uses the actual move clock. A clip may alias an idle tile, repeat a
+  // drawing under another action name, or show different cells on the left.
+  const transitions = new WeakMap(), cellKeys = new WeakMap();
+  function cellKey(frame) {
+    if (!cellKeys.has(frame)) cellKeys.set(frame, JSON.stringify([frame.file,frame.rect,frame.clipPolygon]));
+    return cellKeys.get(frame);
+  }
+  function frameIndex(entry, requested, clip, phase, progress, time) {
+    const mapped=entry.phaseMap?.[requested]?.[phase];
+    if (mapped) return mapped[Math.min(mapped.length-1,Math.floor(progress*mapped.length))];
+    const raw=Math.floor(time*clip.fps);
+    return clip.loop ? raw%clip.frames.length : Math.min(raw,clip.frames.length-1);
+  }
+
+  // The first stance sets the weight before contact. The second catches it.
+  // Leave the weapon, projectile socket and damage window to the authored clip.
+  const personalSteps={
+    core__firetrooper:{specialBack:'gc'},       // brace, then sink under the suit
+    core__redblaster_mg2:{specialDown:'cg'},    // rise to check the wires
+    core__runner_mg2:{specialBack:'cw'},       // step out of the feint
+    core__screaming_mantis:{specialForward:'gc'},
+    core__wolf:{specialDown:'co'},              // return to the scope
+    core__solidus:{specialBack:'gw'},
+    core__sam:{specialForward:'wg'},
+    core__vamp:{specialForward:'cg'},           // compress before the leap
+    core__venom:{utility:'cw'},
+    roster50__kaz_mgsv:{specialBack:'rc'},
+    // Set the decoy, crouch to recall it, step out after a scan and watch
+    // both lines after crossing them. The decoy itself stays on deploy.
+    oc__parallaxe:{special:'cg',specialDown:'gc',utility:'ow',super:'co'}
+  };
+  const stances={w:'walk',c:'crouch',g:'guard',o:'optic',r:'roll'};
+  function footwork(uid,slot,move) {
+    const custom=personalSteps[uid]?.[slot];
+    if (custom) return custom;
+    // Keep the stance of this incarnation's opening animation for techniques
+    // without a more specific cue. No random assignment or costume-based seed.
+    const score=root.CQC_GESTES?.[uid]?.[3]?.toLowerCase().split(' ');
+    const opening=score?.[2]?.match(/[wcg]/)?.[0]||'g';
+    const parting=score?.[1]?.match(/[wcg]/)?.[0]||'g';
+    const {kind,tag}=move;
+    if (kind==='projectile') {
+      if (['precision','tranq','rail'].includes(tag)) return 'cg';
+      if (['explosive','rocket','fire'].includes(tag)) return 'gc';
+      if (['knife','blade','boomerang','shuriken'].includes(tag)) return 'wc';
+      return opening+parting;
+    }
+    if (kind==='parry') return opening+'w';
+    if (kind==='trap'||kind==='stationaryMine') return 'cg';
+    if (kind==='reload'||kind==='heal') return 'cg';
+    if (kind==='observe'||kind==='mark') return 'og';
+    if (kind==='recover'||kind==='buff') return 'c'+parting;
+    if (kind==='mobility') return slot==='specialBack'?'gw':'cg';
+    if (slot==='throw'||tag==='grapple') return 'wc';
+    if (slot==='heavy'||slot==='low') return 'cg';
+    return opening+parting;
+  }
+  function nativeTransitions(entry,requested,pose,presentation) {
+    const {actions,uid}=entry, {versusMove:move,moveSlot:slot}=pose;
+    const {startup,active,recovery}=move;
+    let cache=transitions.get(actions);
+    if (!cache) { cache=new Map(); transitions.set(actions,cache); }
+    const key=[uid,slot,requested,move.kind,move.tag,startup,active,recovery,presentation].join('/');
+    if (cache.has(key)) return cache.get(key);
+    const clip=actions[requested],plan={};
+    const idle=new Set(actions.idle.frames.map(cellKey));
+    const cells=clip.frames.map(cellKey);
+    // Only ticks actually shown by the simulation count. In particular t=0
+    // is never presented, and a one-tick active phase uses only its first cell.
+    function sample(phase,start,length) {
+      const shown=new Set();
+      for (let t=Math.max(1,start);t<start+length;t++) {
+        // P44 pins an unmapped phase to index zero even for walking.
+        const pinned=presentation==='reviewed-pass44-exact-visual-slot' && !entry.phaseMap?.[requested]?.[phase];
+        const cell=cells[pinned?0:frameIndex(entry,requested,clip,phase,(t-start)/length,t/60)];
+        if (!idle.has(cell)) shown.add(cell);
+      }
+      return shown;
+    }
+    const prep=sample('startup',0,startup),hit=sample('active',startup,active);
+    const end=sample('recovery',startup+active,recovery);
+    const used=new Set([...prep,...hit,...end]);
+    if (used.size<3) {
+      // A few long utility clips ended on their idle before the effect fired.
+      // Bring the clip's own first working frame back for that single tick.
+      if (!hit.size && slot==='utility' && active===1) {
+        const index=cells.findIndex(cell=>used.has(cell));
+        if (index>=0) {
+          plan.active={frame:clip.frames[index],action:requested,requested,index,phase:'active'};
+          hit.add(cells[index]);
+        }
+      }
+      const steps=footwork(uid,slot,move);
+      function add(phase,preferred) {
+        // A short phase can skip a hand-drawn intermediate cell (e.g. the
+        // four-frame retro deploy clip). Use that cell before borrowing a stance.
+        for (const action of [requested,...[...preferred+'gcwro'].map(code=>stances[code])]) {
+          const frames=actions[action]?.frames;
+          if (!frames) continue;
+          const index=frames.findIndex(f=>!idle.has(cellKey(f))&&!used.has(cellKey(f)));
+          if (index<0) continue;
+          const frame=frames[index];
+          used.add(cellKey(frame));
+          plan[phase]={frame,action,requested,index,phase};
+          return;
+        }
+      }
+      // Preserve unique outer drawings. When both sides repeat the same
+      // preparation, change the recovery and keep the original wind-up.
+      if ([...prep].every(c=>hit.has(c))) add('startup',steps[0]);
+      if (used.size<3 && [...end].every(c=>hit.has(c)||prep.has(c))) add('recovery',steps[1]);
+    }
+    cache.set(key,plan);
+    return plan;
+  }
   function selectFrame(entry, pose = {}) {
-    const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);if(reviewedBurst)return reviewedBurst;
-    const requested = actionName(pose, entry), action = entry.actions[requested] || entry.actions.idle;
+    const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);
+    // Keep timed bursts on their reviewed source. An exact visual slot also
+    // validates its clip upstream, but may need a stance outside contact.
+    const focus=reviewedBurst?.presentation==='reviewed-pass43-sam-focus-source-frame';
+    if (reviewedBurst && ((!reviewedBurst.presentation?.endsWith('-exact-visual-slot') && !focus) ||
+        !pose.versusMove || pose.attackPhase==='active')) return reviewedBurst;
+    const requested = reviewedBurst?.requested || actionName(pose, entry), action = entry.actions[requested] || entry.actions.idle;
     if (pose.attackPhase==='active' && (requested==='attack'||requested==='guard')) {
       const frame=techniqueFor(entry,pose);
       if (frame) return {frame,requested,action:requested,technique:pose.moveSlot,index:0,phase:'active'};
@@ -396,16 +516,31 @@
     if (requested==='idle' && entry.combatRest && (pose.inMatch || pose.nativeSpriteMotion)) {
       return {frame:entry.combatRest,requested,action:'idle',index:0};
     }
-    const mapped = entry.phaseMap?.[requested]?.[pose.attackPhase];
-    if (mapped) {
-      const progress = Math.max(0, Math.min(1, finite(pose.phaseProgress) ? pose.phaseProgress : 0));
-      const index = mapped[Math.min(mapped.length - 1, Math.floor(progress * mapped.length))];
-      return { frame: action.frames[index], requested, action: requested, index, phase: pose.attackPhase };
+    const move=pose.versusMove;
+    let changedPrep=false;
+    if (move && !entry.archiveActionFrame && !entry.versusBeats && pose.animationActive===true &&
+        !pose.hit && !pose.ko && !pose.getup && move.kind===pose.moveKind && move.tag===pose.moveTag &&
+        entry.actionMap?.[pose.moveSlot] && entry.actions[requested] && move.startup>1 && move.active>0 && move.recovery>0) {
+      const plan=nativeTransitions(entry,requested,pose,reviewedBurst?.presentation);
+      const beat=plan[pose.attackPhase];
+      changedPrep=!!plan.startup && pose.attackPhase==='recovery';
+      // A telegraphed shot raises the weapon as soon as Versus enters its
+      // aiming pose. The first part of the wind-up is still free to brace.
+      const aiming=move.telegraph===true && move.kind==='projectile' && pose.attackPhase==='startup'
+        && pose.phaseProgress>0.6 && requested==='shoot';
+      // A short step into Sam's taunt preserves the approved charge for
+      // most of the wind-up. The focus is never replaced with a sword hit.
+      if (beat && !aiming && (!focus || pose.phaseProgress<0.35)) return {...beat,transition:true};
     }
+    if (reviewedBurst) return changedPrep?{...reviewedBurst,transition:true}:reviewedBurst;
     const time = Math.max(0, finite(pose.actionTime) ? pose.actionTime : pose.animationActive && finite(pose.attackTime) ? pose.attackTime : pose.hit && finite(pose.hitTime) ? pose.hitTime : finite(pose.time) ? pose.time : 0);
-    const raw = Math.floor(time * action.fps);
-    const index = action.loop ? raw % action.frames.length : Math.min(raw, action.frames.length - 1);
-    return { frame: action.frames[index], requested, action: entry.actions[requested] ? requested : 'idle', index };
+    const phase=pose.attackPhase;
+    const progress=Math.max(0,Math.min(1,finite(pose.phaseProgress)?pose.phaseProgress:0));
+    const index=frameIndex(entry,requested,action,phase,progress,time);
+    const result={frame:action.frames[index],requested,action:entry.actions[requested]?requested:'idle',index};
+    if (entry.phaseMap?.[requested]?.[phase]) result.phase=phase;
+    if (changedPrep) result.transition=true;
+    return result;
   }
   function has(uid, options = {}) { return !!entryFor(uid, options); }
   function framesFor(entry, options = {}) {
@@ -1123,6 +1258,9 @@
     return {...pose, machineMotion: actual,
       boxMotion: {...motion, worldTravelX: actual.travelX, source: actual.source}};
   }
+  // At 30 Hz a paint can jump straight over a one-tick effect. Only delay a
+  // new recovery stance, never a reviewed burst, hit reaction or existing beat.
+  const paintedContacts=new WeakSet();
   function draw(c, fighter, x, y, face = 1, scale = 1, pose = {}) {
     const entry = getPlayableEntry(fighter && fighter.uid, fighter || {});
     if (!entry || !c || ![x, y, scale].every(finite) || scale <= 0 || ![1, -1].includes(face)) return false;
@@ -1140,11 +1278,26 @@
     while (clocks.size > clockLimit) clocks.delete(clocks.keys().next().value);
     clock.lastTime = time;
     const relative = finite(pose.actionTime) ? pose.actionTime : requested === 'hit' && finite(pose.hitTime) ? pose.hitTime : requested !== 'ko' && pose.animationActive && finite(pose.attackTime) ? pose.attackTime : time - clock.start;
-    const selected = selectFrame(directionalEntry, { ...pose, actionTime: relative }), frame = selected.frame, loaded = getImage(frame);
+    let selected = selectFrame(directionalEntry, { ...pose, actionTime: relative });
+    const attack=pose.versusAttack,move=pose.versusMove;
+    const single=attack && attack.def===move && move?.active===1 && attack.name===pose.moveSlot;
+    if (single) {
+      if (pose.hit || pose.ko || pose.getup) paintedContacts.add(attack);
+      else if (attack.activated===true && attack.t>move.startup && pose.attackPhase==='recovery' &&
+               selected.transition && !paintedContacts.has(attack)) {
+        const time=move.startup/60;
+        pose={...pose,attack:true,attackPhase:'active',phaseProgress:0,attackTime:time,actionTime:time};
+        selected=selectFrame(directionalEntry,pose);
+      }
+    }
+    const frame = selected.frame, loaded = getImage(frame);
     if (loaded.state !== 'ready') return false;
     if(entry.costumeParts && (root.CQC_PASS19_COSTUME_PARTS?.sources?.(entry)||[]).some(source=>{const loadedSource=getImage(source);return loadedSource.state!=='ready'||loadedSource.image.naturalWidth!==source.width||loadedSource.image.naturalHeight!==source.height;}))return false;
     const image = loaded.image, [sx, sy, sw, sh] = frame.rect;
     if (sx + sw > image.naturalWidth || sy + sh > image.naturalHeight) return false;
+    if (single && (pose.attackPhase==='active' || selected.presentation?.endsWith('-delayed-burst-source-frame'))) {
+      paintedContacts.add(attack);
+    }
     // Independently authored sheets can use different native pixel scales. Keep every pose
     // in one source at its observed upright scale; crouch/roll/KO never stretch to full height.
     const factor = entry.displayHeight / (entry.sourceFrameHeights?.[frame.file] || entry.baseFrameHeight || sh), w = sw * factor, h = sh * factor;

@@ -16,7 +16,9 @@ En combat, Parallaxe en tenue Nouvelle génération tenait la pose de frappe pen
 
 Les 95 incarnations de ce lot utilisent 103 enchaînements de dix commandes. Huit incarnations ont des poses actives différentes selon la tenue. Les 72 dessins spéciaux d’Éclat restent réservés au contact. La préparation et la reprise utilisent les dessins déjà disponibles. Plusieurs commandes peuvent partager les mêmes trois dessins dans des ordres et à des vitesses différents.
 
-## Lecture du registre
+## Lecture du registre au moment du lot Rythmes
+
+Les 678 tenues alors recensées dans **À enrichir** figurent désormais dans **Enchaînements**. [Voir les résultats du lot suivant](../impulsion/README.md).
 
 **Rythmes** ouvre le relevé des deux sens pour chaque tenue modifiée. La colonne « Jeux de poses » regroupe les mêmes dessins quel que soit leur ordre. Ainsi, sur les douze tenues Éclat, les dix commandes passent de sept à dix séquences à trois poses, réparties en huit ensembles de dessins. Le décompte de trois poses ne mesure ni la fluidité entre les poses, ni la présence d’une animation dessinée spécialement pour chaque technique.
 
@@ -37,7 +39,7 @@ node rythmes/duels.mjs
 python3 -B rythmes/apercu.py /tmp/Parallaxe.html
 cd registre
 bash reproduire.sh --check
-python3 -B comparaison.py
+python3 -B comparaison.py --rythmes
 ```
 
 Le contrôle mobile utilise des pages de 390 × 844 pixels, par groupes de 21 duels. Pour le partager en deux, lancer `node rythmes/duels.mjs 0 252` et `node rythmes/duels.mjs 252 504` depuis ce même dossier. Le deuxième joueur est décalé de 252 entrées. Chaque tenue passe donc une fois de chaque côté. Le contrôle observe la planche, le rectangle et le sens du dessin à la fin de la préparation, au contact et à la reprise. Le quatrième contrôle porte sur la fin de la commande et la disparition de son dessin d’action. Zandatsu passe d’abord par une frappe légère confirmée.

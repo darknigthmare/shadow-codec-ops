@@ -1,9 +1,11 @@
 """Compare the timing and contact of every six-state sheet with 7bf6c0a1."""
-from collections import Counter
+from collections import Counter, defaultdict
+import csv
 from hashlib import sha256
 import json
 
 import eclat
+from sources import HERE
 
 # Both directions were captured independently. The reference keeps one after
 # checking equality. It includes the three poses and three durations, not just
@@ -62,22 +64,72 @@ def add(table,options,opening,early,specials,poses):
     return groups
 
 
+def baseline(moves):
+    """Minimum across directions in the 703 native rows of bf053264, excluding rigs."""
+    raw=(HERE/'commandes-bf053264.csv').read_bytes()
+    assert sha256(raw).hexdigest()=='b26b48331d8e59a15ac26787b0f3cbbb4aa2fd3396a9042c7681dc4f243d93b0'
+    headers,*rows=csv.reader(raw.decode().splitlines())
+    assert headers[3:]==list(moves)
+    result={(uid,skin):(int(groups),list(map(int,values))) for uid,skin,groups,*values in rows}
+    assert len(result)==len(rows)==703
+    assert Counter(n for _,values in result.values() for n in values)=={1:1669,2:2394,3:2871,4:96}
+    return result
+
+
 def remaining(table,options,moves):
-    """Count distinct non-idle images per command on the weaker side."""
-    rows=[]
-    counts=Counter()
+    """Report each improvement against the weakest side, without rounding away missing moves."""
+    previous=baseline(moves)
+    assert previous.keys()=={o['key'] for o in options if o['minimum'] and not o['phases']}
+    pending=[]
+    history=[]
+    # Number of commands at the threshold before, now, and in the whole group.
+    totals=defaultdict(Counter)
     for obj in options:
-        if not obj['minimum']:
+        current=obj['minimum']
+        if not current:
             continue
-        counts.update(obj['minimum'])
-        missing=[name for name,n in zip(moves.values(),obj['minimum'],strict=True) if n<3]
+        key=obj['key']
+        groups,before=previous.get(key,(obj['groups'],current))
+        gains=[]
+        missing=[]
+        for name,old,n in zip(moves.values(),before,current,strict=True):
+            assert n>=old,(key,name,old,n)
+            if old<3<=n:
+                gains.append(name)
+            if n<3:
+                missing.append(name)
+            for axis in (('Ensemble','Toutes les commandes'),('Type',obj['typ']),
+                         ('Famille',obj['family']),('Commande',name)):
+                totals[axis]['total']+=1
+                totals[axis]['before']+=old>=3
+                totals[axis]['now']+=n>=3
+        meta=[obj['name'],obj['ep'],obj['label'],obj['typ'],obj['family']]
+        ready=len(moves)-len(missing)
         if missing:
-            rows.append([obj['name'],obj['ep'],obj['label'],obj['typ'],obj['family'],
-                         10-len(missing),len(missing),' · '.join(missing),*obj['key']])
-    rows.sort(key=lambda r:(r[6],r[0].casefold(),r[1],r[2]))
-    assert counts=={1:1669,2:2394,3:29981,4:96}
-    assert len(rows)==678 and sum(r[6] for r in rows)==4063
-    table('À enrichir','Au moins trois dessins hors repos par commande et par côté. Les 26 assemblages seuls sont exclus. Clique sur un nom pour voir les dix décomptes.',
-          ['Personnage','Épisode','Tenue','Type','Famille','À 3 dessins ou plus','À enrichir',
-           'Commandes à un ou deux dessins','UID','Identifiant de tenue'],
-          [35,28,45,13,28,18,14,76,52,55],rows)
+            pending.append(meta+[ready,len(missing),' · '.join(missing),*key])
+        if gains or missing:
+            history.append(meta+[ready-len(gains),len(gains),ready,len(missing),
+                                 ' · '.join(gains) or '—',groups,obj['groups'],*key])
+    assert len(history)==678 and len({row[-2] for row in history})==350
+    assert sum(r[6]+r[8] for r in history)==4063
+    history.sort(key=lambda r:(-r[5],r[0].casefold(),r[1],r[2]))
+    pending.sort(key=lambda r:(r[6],r[0].casefold(),r[1],r[2]))
+    summary=[]
+    for (axis,label),values in totals.items():
+        old,now,total=(values[k] for k in ('before','now','total'))
+        summary.append([axis,label,old,now-old,now,total,round(now/total,10),total-now])
+    assert summary[0][2:6]==[30077,sum(r[6] for r in history),34140-sum(r[6] for r in pending),34140]
+    table('Par commande','Au moins trois dessins hors repos dans chaque sens. Chaque axe reprend les 34 140 commandes des 3 414 apparences dessinées. Les 26 assemblages seuls sont exclus.',
+          ['Axe','Groupe','Avant','Gain','Actuel','Total','Taux','Reste'],
+          [28,40,17,15,17,17,17,15],summary)
+    headers=['Personnage','Épisode','Tenue','Type','Famille']
+    table('Enchaînements','Les 678 tenues sous le seuil avant cette passe. Cliquer sur un nom pour ouvrir les dix commandes. Un gain compte une commande passée à trois dessins ou plus par côté depuis bf053264.',
+          headers+['Avant sur 10','Gain','Actuel sur 10','Reste','Commandes passées au seuil',
+                   'Jeux de poses avant','Jeux de poses après','UID','Identifiant de tenue'],
+          [35,28,45,13,28,15,13,15,13,76,18,18,52,55],history)
+    note=('Cliquer sur un nom pour examiner les commandes à un ou deux dessins hors repos sur au moins un côté.'
+          if pending else 'Toutes les commandes des 3 414 apparences dessinées ont au moins trois dessins hors repos par côté. Voir Enchaînements pour les gains.')
+    table('À enrichir',note,
+          headers+['À 3 dessins ou plus','À enrichir','Commandes à un ou deux dessins','UID','Identifiant de tenue'],
+          [35,28,45,13,28,18,14,76,52,55],pending)
+    return {key:groups for key,(groups,_) in previous.items()}

@@ -21,6 +21,7 @@ import bilan
 import cimes
 import eclat
 import rythmes
+import contacts
 import poses as completed
 
 RELEASE=datetime(2026,12,27)
@@ -527,6 +528,7 @@ def check_previous(filename):
         '0db04289f76887eac1f970c79130b8de9c5e9a24aee5b92fa83aeb256f8ba21a':before_retro,
         'd4540a26df0c58a0a9a9ec79c6ef0017e0df73046e9cc49a4e26454807c60738':before_dite,
         '54dd114d1fb91e57ef96aa6745d56af09953bdd87f59c7d835fa1f2f9cffa7df':before_rythmes,
+        '9be3cf05782f98c40f3d7f10041fec88948388b13c2b5f667be5e63d461135a4':before_rythmes,
     }
     stage=inputs[sha256(data).hexdigest()]
     ref=stage()
@@ -833,6 +835,8 @@ def score(row,scores,durations):
 
 
 def build(cache):
+    previous=rythmes.baseline(MOVES)
+    timelines=[]
     resources,controls,all_rgba=set(),None,set()
     neutral_groups={name:set() for name in cimes.SERIES}
     options=[]
@@ -882,6 +886,8 @@ def build(cache):
             assert record['type']==kind
             key=record['uid'],record['id']
             dirs=record.get('dirs',[])
+            if key in previous:
+                timelines.extend(contacts.measure(key,dirs,previous[key][1],MOVES))
             distinct=views(record,keys,durations)
             assert len(distinct)==(1 if record.get('mirror') else 2 if dirs else 0)
             if not dirs:
@@ -974,6 +980,7 @@ def build(cache):
                                 merged=merged_tracks(valid,scores[record['uid']]['steps']),
                                 phases=list(phases(key,dirs)) if key in MEASURED else [],
                                 images=frozenset(all_images)))
+    contacts.verify(timelines)
     assert len(options)==len(controls)==len({o['key'] for o in options})
     # New resting poses must be new visible drawings, even after horizontal reversal.
     poses_added={o['key']:o for o in options if o['key'] in bilan.ADDITIONS}
@@ -1067,7 +1074,7 @@ def build(cache):
     bilan.add(table,options,machine['families'],before_dite())
     cimes.add(table,options,EVENTS,assemblies)
     previous_groups=rythmes.add(table,options,OPENING,EARLY,SPECIALS,POSES)
-    rythmes.remaining(table,options,MOVES)
+    previous_groups.update(rythmes.remaining(table,options,MOVES))
     eclat.add(table,options,techniques)
     completed.add(table,options,relief(),sheets)
     profiles=[]
@@ -1240,8 +1247,9 @@ def profile_links(tables):
     for i,row in enumerate(tables['Rythmes'][3],4):
         links['Rythmes'][i]=phases[tuple(row[-2:])]
     actions={tuple(r[-2:]):i for i,r in enumerate(tables['Commandes'][3],4)}
-    for i,row in enumerate(tables['À enrichir'][3],4):
-        links['À enrichir'][i]=f"'Commandes'!A{actions[tuple(row[-2:])]}"
+    for name in ('À enrichir','Enchaînements'):
+        for i,row in enumerate(tables[name][3],4):
+            links[name][i]=f"'Commandes'!A{actions[tuple(row[-2:])]}"
     return links
 
 
@@ -1283,10 +1291,9 @@ def make_book(tables,stats,count,coverage):
     ws=sheets['Synthèse']
     ws.set_portrait()
     ws.fit_to_pages(1,1)
-    top=['Avancement','Rythmes','À enrichir','Par profil','À animer','Dernier lot','Phases','Profils complets']
-    # Keep the eight most recent lots and all working sheets above the figures.
-    # Older lot and phase links can continue below the guide as the register grows.
-    history=[k for k in tables if k.startswith('Lot ')][:8]
+    top=['Avancement','Par commande','Enchaînements','À enrichir','Rythmes','Par profil','À animer','Profils complets']
+    # Reserve one row for the latest sheets and another for previous deliveries.
+    history=['Dernier lot','Phases']+[k for k in tables if k.startswith('Lot ')][:6]
     index=[k for k in tables if k not in top and k not in history]
     archives=[k for k in index if k.startswith(('Lot ','Phases '))]
     overflow=max(0,len(index)-16)
@@ -1325,11 +1332,15 @@ def make_book(tables,stats,count,coverage):
     changes=tables['Dernier lot'][3]
     additions=sum(r[5] for r in changes)
     restored=sum(r[8] for r in tables['Poses complétées'][3])
+    _,_,old,added,now,commands_count,_,remaining=tables['Par commande'][3][0]
+    balance=(f'Il reste {remaining:,} commandes sur {len(tables["À enrichir"][3])} tenues sous ce seuil.'
+             if remaining else 'Toutes les tenues dessinées atteignent ce seuil pour leurs dix commandes.')
     guide=[
         ('Périmètre',f'Au {RELEASE:%d/%m/%Y}, le Versus comprend 382 incarnations avec Parallaxe. Les colonnes D à G du bilan des gestes répartissent les {total:,} apparences selon les dessins accessibles pour chaque événement.'.replace(',',' ')),
         ('Catalogue P50','Les deux adaptations de Paz et X Raiden VR disposent désormais de gestes. Les 2 987 demandes sont reliées, dont 2 986 dans Versus et le corps R-00 dans Arsenal.'),
         ('Rythmes','Sur les 2 711 tenues à six poses, 27 110 commandes utilisent trois dessins distincts, contre 23 864 avant. La feuille Rythmes détaille les 504 tenues concernées. Les durées et les contacts sont conservés.'),
-        ('À enrichir','Toutes planches du corps réunies, 30 077 commandes sur 34 140 ont au moins trois dessins hors repos par côté. Les 4 063 autres se répartissent sur 678 tenues. Cliquer sur le nom pour examiner chaque commande.'),
+        ('Par commande',f'{now:,} commandes sur {commands_count:,} utilisent au moins trois dessins hors repos par côté. Le précédent relevé en comptait {old:,}. La feuille distingue les familles de tenues et les commandes.'.replace(',',' ')),
+        ('Enchaînements',f'Depuis bf053264 le nombre de commandes à trois dessins ou plus a augmenté de {added:,}. Les liens ouvrent le détail par tenue. {balance}'.replace(',',' ')),
         ('Éclat','Gray Fox et Raiden Prototype ont gagné six dessins dédiés sur chacune de douze tenues. Les dix commandes utilisent trois dessins chacune. Les gestes du match et le taux de couverture restent inchangés.'),
         ('Dernier lot',f'Depuis 5d1cca12, {len(changes)} tenues Dité et châssis ont gagné six états, soit {additions} dessins hors repos. La feuille Retouches distingue les deux corrections de Prisme.'),
         ('Raiden · Épilogue','La tenue de MGS4 conserve le repos alité du menu et les six poses de la planche 214. Son dessin de repos debout, réservé au combat, est exclu du décompte des images du catalogue.'),
@@ -1388,9 +1399,9 @@ def make_book(tables,stats,count,coverage):
                     style=warn
                 elif v==YES:
                     style=accent
-                elif (name in ('Avancement','Par profil') and j==6) or (name=='Demandes P50' and j in (7,8)):
+                elif (name in ('Avancement','Par profil','Par commande') and j==6) or (name=='Demandes P50' and j in (7,8)):
                     style=percent[i%2]
-                elif name=='Avancement' and i==3:
+                elif name in ('Avancement','Par commande') and i==3:
                     style=accent
                 elif isinstance(v,int):
                     style=figures[i%2]
@@ -1443,15 +1454,22 @@ def check(binary,tables,stats,coverage):
                     lines=tables[sheet][3][offset:offset+10]
                     assert [line[10] for line in lines]==list(MOVES)
                     assert all(line[-2:]==entry[-2:] for line in lines)
-            elif name=='À enrichir':
-                assert len(targets)==len(rows)==678
+            elif name in ('À enrichir','Enchaînements'):
+                assert len(targets)==len(rows)
+                if name=='Enchaînements':
+                    assert len(rows)==678
                 for nrow,entry in enumerate(rows,4):
                     tab,start=targets[f'A{nrow}'].rsplit('!A',1)
                     assert tab=="'Commandes'"
                     line=tables['Commandes'][3][int(start)-4]
                     assert line[-2:]==entry[-2:]
                     values=[min(int(n.split()[0]) for n in v.split(' · ')[-1].split(' / ')) for v in line[6:16]]
-                    assert sum(n<3 for n in values)==entry[6]
+                    count=sum(n<3 for n in values)
+                    if name=='Enchaînements':
+                        assert entry[5]+entry[6]==entry[7]==10-count
+                        assert entry[8]==count and entry[11]==line[3]
+                    else:
+                        assert count==entry[6]>0
             elif name=='Catalogue P50':
                 assert len(targets)==2986
                 for nrow,request in enumerate(rows,4):
@@ -1726,10 +1744,12 @@ def main():
         return
     tables,stats,count,coverage=build(Path(sys.argv[1]))
     data=make_book(tables,stats,count,coverage)
-    # Includes the 1,500 initial commands and the 504 outfit comparisons.
+    # Includes command coverage and the historical appearance comparisons.
     assert len(data)<3_700_000, len(data)
     check(data,tables,stats,coverage)
     print(stats,count,'PNG',len(data),'octets',flush=True)
+    _,_,_,gain,now,total,_,rest=tables['Par commande'][3][0]
+    print(now,'/',total,'commandes à trois dessins ou plus,',gain,'gains et',rest,'commandes à enrichir')
     phases_table=tables['Phases'][3]
     print(len(phases_table),'commandes mesurées pendant',sum(r[9] for r in phases_table),'images par sens,',
           sum(r[10] in SPECIALS for r in phases_table),'spéciales et',

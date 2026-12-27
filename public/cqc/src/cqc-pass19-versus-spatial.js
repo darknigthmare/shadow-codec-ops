@@ -13,7 +13,11 @@
  function bodyY(p,height){return p.y-height*ratio(p);}
  function bodyPoint(p,forward,height){return{x:p.x+(p.face||1)*forward*ratio(p),y:bodyY(p,height)};}
  function poseFor(p,frame=0){const a=p.attack,m=a?.def,active=a&&a.t>=m.startup&&a.t<m.startup+m.active,windup=a&&a.t<m.startup;const pose={time:frame/60,frame,machineMotion:root.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:root.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame})?.machineAim,jump:p.y<567,walk:Math.abs(p.vx||0)>.5||m?.kind==='mobility',crouch:!!(p.crouch||m?.lowProfile),guard:!!(p.block||m?.kind==='parry'),attack:!!(active||windup&&a.t>m.startup*.6),animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,ko:p.life<=0,hit:p.hit>0,hitTime:(frame-finite(p.lastHit))/60,weaponAim:root.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame})??0};return root.CQC_PASS40_VS_DELAYED_BURSTS?.poseFor?.(p,pose,frame)||pose;}
- function selectedSource(p,frame=0){const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getEntry(p?.f?.uid,p?.f||{});if(!entry)return null;const face=p.face||1,directional=face!==entry.facing&&entry.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;try{return{entry,frame:sprites.selectFrame(directional,poseFor(p,frame)).frame};}catch(_){return null;}}
+ function selectedSource(p,frame=0,visual=false){const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getEntry(p?.f?.uid,p?.f||{});if(!entry)return null;const face=p.face||1,directional=face!==entry.facing&&entry.oppositeActions?{...entry,actions:entry.oppositeActions}:entry;try{
+   const pose=poseFor(p,frame);
+   const screen=visual&&p.attack?{...pose,versusMove:p.attack.def}:pose;
+   return{entry,frame:sprites.selectFrame(directional,screen).frame};
+  }catch(_){return null;}}
  function reviewedOrigin(p,m){const point=root.CQC_PASS18_VISUAL_MUZZLES?.origins?.[p?.f?.uid]?.[p.face||1],selected=selectedSource(p);if(!point||!selected||!p.attack)return null;const f=selected.frame;if(f.file!==point.file||f.sha256!==point.sha256||JSON.stringify(f.rect)!==JSON.stringify(point.rect))return null;const r=root.CQC_PASS19_WORLD_SCALE?.height(p.f).ratio||1;return{forward:point.forward*1.12*r,height:point.height*1.12*r,evidence:'selected-source-pixel',sourceFile:point.file};}
  function legacyMachineOrigin(p,m){if(m.tag!=='ballistic')return null;const id=root.CQC_PASS18_MACHINES?.physical?.(p.f,p.face||1),anchor=gunAnchors[id],parts=root.CQC_MACHINE_PARTS,w=root.CQC_PASS19_WORLD_SCALE;if(!anchor||!parts||!w)return null;const machine=parts.normalizeCatalog(root.CQC_MACHINE_PARTS_CATALOG).get(id),part=machine?.parts.find(part=>part.id==='gun'),source=part&&machine.sources.get(part.source),b=w.neutralBounds(id);if(!part||!b||source?.file!==anchor.file||source.sha256!==anchor.sha256||JSON.stringify(part.rect)!==JSON.stringify(anchor.rect)||JSON.stringify(part.pivot)!==JSON.stringify(anchor.pivot))return null;const pose=parts.pose(machine,{origin:[0,0],channels:{weaponAim:0},flags:{},reducedMotion:true}).get('gun');if(!pose?.visible)return null;const localX=(anchor.point[0]-part.rect[0]-part.pivot[0])*pose.imageScale,localY=(anchor.point[1]-part.rect[1]-part.pivot[1])*pose.imageScale,t=pose.matrix,x=t[0]*localX+t[2]*localY+t[4],y=t[1]*localX+t[3]*localY+t[5],scale=w.height(p.f).pixels*1.12/b.height;return{forward:(p.face||1)*(x-b.left-b.width/2)*scale,height:(b.top+b.height-y)*scale,evidence:'guarded-native-machine-gun-source-pixel',sourceFile:source.file,sourceSHA256:source.sha256,coordinateSpace:'world',sourceScaleAppliedOnce:true};}
  const nativeRigs=new WeakMap();
@@ -42,8 +46,8 @@
  function projectileOrigin(p,m,baseBody,options={}){const nativeMachine=machineSource(p,m,options);if(nativeMachine&&!nativeMachine.unsupportedFacing)return nativeMachine;const hooked=nativeMachine?.unsupportedFacing?null:root.CQC_PASS19_NATIVE_ORIGINS?.projectile?.(p,m,options);if(hooked&&Number.isFinite(hooked.forward)&&Number.isFinite(hooked.height)&&hooked.height>=0){const sourceRatio=root.CQC_PASS19_WORLD_SCALE?.height(p.f).ratio||1;return{...hooked,forward:hooked.forward*1.12*sourceRatio,height:hooked.height*1.12*sourceRatio,evidence:hooked.evidence||'guarded-source-display-anchor',coordinateSpace:'world',sourceScaleAppliedOnce:true};}const reviewed=reviewedOrigin(p,m);if(reviewed)return reviewed;const o=m.projectileOrigin?.[p.face||1],native=o&&Number.isFinite(o.forward)&&o.forward>=0&&o.forward<=220&&Number.isFinite(o.height)&&o.height>0&&o.height<=330,r=ratio(p);return{forward:(native?o.forward:52)*r,height:(native?o.height:m.height||Math.min(145,finite(baseBody?.h,230)*.75))*r,evidence:native?'authored-origin-scaled':'historical-origin-scaled'};}
  function projectilePoint(p,m,baseBody,options={}){const o=projectileOrigin(p,m,baseBody,options);return{x:p.x+(p.face||1)*o.forward,y:p.y-o.height,origin:o};}
  function machineBounds(p,multiplier=1.12){if(root.CQC_PASS19_MACHINE_COSTUME_ROUTING?.native?.(p.f)===true)return null;const machine=root.CQC_PASS18_MACHINES?.physical?.(p.f,p.face||1),b=machine&&root.CQC_PASS18_MACHINES.bounds(machine),h=(root.CQC_PASS19_WORLD_SCALE?.height(p.f).pixels||288)*multiplier;if(!b)return null;const scale=h/b.height;return{left:p.x-b.width*scale/2,right:p.x+b.width*scale/2,top:p.y-h,bottom:p.y,machine};}
- function frameBounds(p,frame=0,multiplier=1.12){const w=root.CQC_PASS19_WORLD_SCALE,machine=machineBounds(p,multiplier);if(machine)return machine;
-  const source=selectedSource(p,frame);if(source){const{entry,frame:f}=source,k=(w?.height(p.f).pixels||entry.displayHeight)*multiplier/(entry.sourceFrameHeights?.[f.file]||entry.baseFrameHeight||f.rect[3]),width=f.rect[2]*k,height=f.rect[3]*k,mirror=(p.face!==entry.facing&&!entry.oppositeActions);const a=-f.pivot[0]*width,b=(1-f.pivot[0])*width;return{left:p.x+(mirror?-b:a),right:p.x+(mirror?-a:b),top:p.y-f.pivot[1]*height,bottom:p.y+(1-f.pivot[1])*height};}
+ function frameBounds(p,frame=0,multiplier=1.12,visual=true){const w=root.CQC_PASS19_WORLD_SCALE,machine=machineBounds(p,multiplier);if(machine)return machine;
+  const source=selectedSource(p,frame,visual);if(source){const{entry,frame:f}=source,k=(w?.height(p.f).pixels||entry.displayHeight)*multiplier/(entry.sourceFrameHeights?.[f.file]||entry.baseFrameHeight||f.rect[3]),width=f.rect[2]*k,height=f.rect[3]*k,mirror=(p.face!==entry.facing&&!entry.oppositeActions);const a=-f.pivot[0]*width,b=(1-f.pivot[0])*width;return{left:p.x+(mirror?-b:a),right:p.x+(mirror?-a:b),top:p.y-f.pivot[1]*height,bottom:p.y+(1-f.pivot[1])*height};}
   const b=w?.worldBounds(p.f,{x:p.x,y:p.y},p.face||1);return b?{left:p.x+(b.left-p.x)*multiplier,right:p.x+(b.right-p.x)*multiplier,top:p.y+(b.top-p.y)*multiplier,bottom:p.y+(b.bottom-p.y)*multiplier}:{left:p.x-90,right:p.x+90,top:p.y-260,bottom:p.y};}
 
  // A stable arena is chosen from both source facings before the round starts.
@@ -61,13 +65,16 @@
  function bodyDistance(p,o){const a=mechanicalBody(p),b=mechanicalBody(o);if(!a&&!b)return Math.abs(o.x-p.x)/ratio(p);const direction=o.x>=p.x?1:-1,from=a?(direction>0?a.x+a.w:a.x):p.x,to=b?(direction>0?b.x:b.x+b.w):o.x;return Math.max(0,(to-from)*direction)/ratio(p);}
  function extended(s){return s?.spatialArena?.extended===true;}
  function arena(s){return s?.spatialArena||{left:65,right:1215,extended:false};}
- function actorLimits(s,p){const area=arena(s);if(!extended(s))return{left:65,right:1215};const envelope=machineEnvelope(p),b=envelope?{left:-envelope.width/2,right:envelope.width/2}:frameBounds({...p,x:0},0);return{left:area.left-Math.min(0,b.left),right:area.right-Math.max(0,b.right)};}
+ // Arena limits, spawn points and the ceiling are simulation inputs. Visual
+ // footwork can change the silhouette but must never displace either actor.
+ function simulationBounds(p,frame=0){return frameBounds(p,frame,1.12,false);}
+ function actorLimits(s,p){const area=arena(s);if(!extended(s))return{left:65,right:1215};const envelope=machineEnvelope(p),b=envelope?{left:-envelope.width/2,right:envelope.width/2}:simulationBounds({...p,x:0});return{left:area.left-Math.min(0,b.left),right:area.right-Math.max(0,b.right)};}
  function clampActor(s,p,x){const range=actorLimits(s,p);return clamp(x,range.left,range.right);}
  function placeRound(s){
   const env=[machineEnvelope(s.a),machineEnvelope(s.b)];if(!env.some(e=>e&&(e.width>450||e.height>400))){delete s.spatialArena;return s;}
-  const footprints=[s.a,s.b].map((p,i)=>env[i]?{left:-env[i].width/2,right:env[i].width/2}:frameBounds({...p,x:0},0));
+  const footprints=[s.a,s.b].map((p,i)=>env[i]?{left:-env[i].width/2,right:env[i].width/2}:simulationBounds({...p,x:0}));
   const margin=120,clearance=300,width=Math.max(1150,footprints.reduce((n,b)=>n+b.right-b.left,0)+2*margin+clearance),area={left:640-width/2,right:640+width/2,extended:true,source:'native-facing-envelope',clearance};s.spatialArena=area;
-  const a=frameBounds({...s.a,x:0},0),b=frameBounds({...s.b,x:0},0),distance=Math.max(520,a.right-b.left+clearance),centerOffset=(a.left+distance+b.right)/2;
+  const a=simulationBounds({...s.a,x:0}),b=simulationBounds({...s.b,x:0}),distance=Math.max(520,a.right-b.left+clearance),centerOffset=(a.left+distance+b.right)/2;
   s.a.x=clampActor(s,s.a,640-centerOffset);s.b.x=clampActor(s,s.b,640+distance-centerOffset);return s;
  }
  // Contact with a machine cancels the actor's own incoming travel. It never
@@ -94,7 +101,7 @@
   const left=a.x<=b.x?a:b,right=left===a?b:a,needed=nativeA||nativeB?overlapWidth:minGap-gap,limitsLeft=actorLimits(s,left),limitsRight=actorLimits(s,right),moveLeft=Math.min(needed/2,left.x-limitsLeft.left),moveRight=Math.min(needed-moveLeft,limitsRight.right-right.x),extraLeft=Math.min(needed-moveLeft-moveRight,left.x-moveLeft-limitsLeft.left);
   left.x-=moveLeft+extraLeft;right.x+=moveRight;
  }
- function worldCeiling(s){let y=-140;for(const p of [s.a,s.b])y=Math.min(y,frameBounds(p,s.frame).top-160,bodyY(p,330)-160);return y;}
+ function worldCeiling(s){let y=-140;for(const p of [s.a,s.b])y=Math.min(y,simulationBounds(p,s.frame).top-160,bodyY(p,330)-160);return y;}
  const giantArenaCameras=new WeakMap();
  function camera(s,requested=1,cam=0,options={}){
   if(extended(s)){

@@ -51,7 +51,9 @@ SOIREE_REF='ca3fd0f63b6f4de03bae4687848d92c9de0822ae'
 FURRY_REF='d51b1202999f6bb6b3824c74582e6003ea06b7bb'
 RETRO_REF='5d1cca1240a902b0c3f9fff166875984790bbde7'
 DITE_REF='7bf6c0a171a8451511f4a3ef23c01e1936b789b8'
-DIGESTS={DITE_REF:'54dd114d1fb91e57ef96aa6745d56af09953bdd87f59c7d835fa1f2f9cffa7df',
+RYTHMES_REF='bf05326441471e9dbc1fa4b0bcd11eeb7b0603d9'
+DIGESTS={RYTHMES_REF:'9be3cf05782f98c40f3d7f10041fec88948388b13c2b5f667be5e63d461135a4',
+         DITE_REF:'54dd114d1fb91e57ef96aa6745d56af09953bdd87f59c7d835fa1f2f9cffa7df',
          RETRO_REF:'d4540a26df0c58a0a9a9ec79c6ef0017e0df73046e9cc49a4e26454807c60738',
          FURRY_REF:'0db04289f76887eac1f970c79130b8de9c5e9a24aee5b92fa83aeb256f8ba21a',
          SOIREE_REF:'315ed9428f179c97fe6042eaee1286afc3d4f2b8399cf0840ccbee3e168d2adc',
@@ -725,6 +727,76 @@ def compare_rythmes(old,new):
     print(len(audit),'commandes à trois poses dont',len(changed),'complétées sur',len(summary),'tenues')
 
 
+def compare_native(old,new):
+    """Recount gains from the two workbooks, without using the static command snapshot."""
+    assert set(new.sheetnames)==set(old.sheetnames)|{'Par commande','Enchaînements'}
+    commands=index(old,'Commandes')
+    current=index(new,'Commandes')
+    assert commands.keys()==current.keys() and len(current)==3440
+    before=index(old,'À enrichir')
+    history=index(new,'Enchaînements')
+    remaining=index(new,'À enrichir')
+    assert before.keys()==history.keys() and len(history)==678
+    assert remaining.keys()<=history.keys()
+    labels=next(old['Commandes'].iter_rows(min_row=3,values_only=True))[6:16]
+    totals=Counter()
+    for key,line in current.items():
+        first=commands[key]
+        if key not in history:
+            assert first==line,key
+            continue
+        def counts(label):
+            return [int(value.split()[0]) for value in label.split(' · ')[-1].split(' / ')]
+        assert first[:3]==line[:3] and first[4:6]==line[4:6]==(10,0)
+        gained=[]
+        missing=[]
+        for name,a,b in zip(labels,first[6:16],line[6:16],strict=True):
+            left=counts(a)
+            right=counts(b)
+            if len(left)==1:
+                left*=2
+            if len(right)==1:
+                right*=2
+            assert all(y>=x for x,y in zip(left,right,strict=True)),(key,name,left,right)
+            if min(left)<3<=min(right):
+                gained.append(name)
+            if min(right)<3:
+                missing.append(name)
+        row=history[key]
+        assert row[:6]==before[key][:6] and row[10:12]==(first[3],line[3])
+        assert row[6:10]==(len(gained),10-len(missing),len(missing),' · '.join(gained) or '—')
+        assert row[5]+len(gained)+len(missing)==10
+        assert (key in remaining)==bool(missing)
+        if missing:
+            assert remaining[key][:8]==(*row[:5],row[7],row[8],' · '.join(missing))
+        totals.update(gained)
+    summary=rows(new,'Par commande')
+    assert summary[0][2:6]==(30077,totals.total(),30077+totals.total(),34140)
+    assert sum(row[6] for row in remaining.values())==summary[0][7]==4063-totals.total()
+    assert {r[1]:r[3] for r in summary if r[0]=='Commande'}=={name:totals[name] for name in labels}
+    for axis in ('Type','Famille','Commande'):
+        subset=[r for r in summary if r[0]==axis]
+        for j in (2,3,4,5,7):
+            assert sum(r[j] for r in subset)==summary[0][j]
+    # Only the counts of image sets and utility labels can move in these rows.
+    for name,start,end in [('Tenues',10,11),('Profils complets',8,9),('Utilitaires',8,10)]:
+        previous=index(old,name)
+        after=index(new,name)
+        assert previous.keys()==after.keys()
+        for key,row in previous.items():
+            if key not in history:
+                assert row==after[key],(name,key)
+                continue
+            assert row[:start]+row[end:]==after[key][:start]+after[key][end:],(name,key)
+            assert after[key][end-1]==current[key][3],(name,key)
+    for name in old.sheetnames:
+        if name.startswith(('Lot ','Phases')) or name in ('Rythmes','Poses','Pièces','Rituels',
+                'Intentions','Réemplois','Catalogue P50','Dernier lot','Poses complétées'):
+            assert rows(old,name)==rows(new,name),name
+    print(summary[0][4],'commandes à trois dessins ou plus,',totals.total(),'gains,',
+          len(remaining),'tenues encore à enrichir et',len(rows(new,'Rythmes')),'tenues de Rythmes conservées')
+
+
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
@@ -749,12 +821,15 @@ if __name__=='__main__':
              '--armature':(INSIGNE_REF,ARMATURE_REF),
              '--soiree':(ARMATURE_REF,SOIREE_REF),
              '--furry':(SOIREE_REF,FURRY_REF),
-             '--retro':(FURRY_REF,RETRO_REF),'--dite':(RETRO_REF,DITE_REF)}
-    revision,target=history.get(reference,(DITE_REF,None))
+             '--retro':(FURRY_REF,RETRO_REF),'--dite':(RETRO_REF,DITE_REF),
+             '--rythmes':(DITE_REF,RYTHMES_REF)}
+    revision,target=history.get(reference,(RYTHMES_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        if revision==DITE_REF:
+        if revision==RYTHMES_REF:
+            compare_native(before,after)
+        elif revision==DITE_REF:
             compare_rythmes(before,after)
         elif revision==FLUX_REF:
             compare_eclat(before,after)

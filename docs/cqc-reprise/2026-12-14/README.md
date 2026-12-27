@@ -1,10 +1,18 @@
 # CQC • Du choix du combattant au résultat
 
+[Impulsion · 678 tenues](impulsion/README.md) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Les **34 140 commandes des 3 414 apparences dessinées** montrent au moins trois dessins distincts du repos dans chaque sens. Les 4 063 dernières commandes améliorées concernent 350 profils. Sur les 23 apparences Nouvelle génération, les 13 qui avaient encore des gestes à un ou deux dessins rejoignent les 10 déjà au seuil. Les 26 corps animés par pièces sont suivis séparément.
+
+Dans le classeur, **Par commande** donne les chiffres par famille et par geste. **Enchaînements** ouvre les dix commandes de chaque tenue améliorée. [Impulsion](impulsion/README.md) détaille les essais sur mobile, les visées et les effets d’une seule image.
+
+## Étape précédente
+
 [Rythmes · 504 tenues](rythmes/README.md) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
 Dans le Versus, **3 246 commandes supplémentaires** utilisent trois poses distinctes. Sur la planche de Parallaxe, par exemple, le coup léger enchaîne six images en position basse, trois au contact, puis treize en garde. Le geste conserve ses 22 images. Dans la sélection, la tenue qui entre rejoint désormais celle qui sort au même pixel.
 
-Le registre distingue les **27 110 commandes sur 27 110** des planches de cette série et le total des commandes des apparences dessinées. Dans ce second périmètre, **30 077 sur 34 140** ont au moins trois dessins hors repos par côté. La feuille **À enrichir** permet de retrouver les autres.
+Le registre distingue les **27 110 commandes sur 27 110** des planches de cette série et le total des commandes des apparences dessinées. Dans ce second périmètre, **30 077 sur 34 140** ont au moins trois dessins hors repos par côté. Les tenues alors inscrites dans **À enrichir** sont détaillées dans **Enchaînements**.
 
 ## Historique des lots
 

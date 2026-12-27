@@ -19,7 +19,10 @@ def utility(key,dirs,resources,keys):
         assert d['nominalUtility']=='recover' and d['utilityTracks']==[current],key
         actions=d['actions']
         assert actions[original]==actions['idle'],key
-        assert d['moves']['utility']==actions[current] and len(actions[current])==1,key
+        # The source identifies the active phase. Preparation and recovery
+        # can use other cells from the same sheet without changing the contact.
+        tile,=actions[current]
+        assert tile in d['moves']['utility'],key
         assert min(keys[actions[current][0]])!=min(keys[actions['idle'][0]])
         file,digest,bounds,pose_index=d['utilitySource']
         assert digest in resources and len(bounds)==4
@@ -74,7 +77,7 @@ def add(table,options,before,files):
         assert o['access']==('À la demande' if key in RAIDEN else 'Local')
         rows.append([o['name'],o['ep'],o['label'],o['access'],9,o['used'],old+' · repos',new,
                      o['labels'][-1],o['groups'],*files[key],*key])
-    table('Utilitaires','La dixième commande utilisait le repos. Les deux sens emploient maintenant une autre case existante de la même planche. Les nombres de commandes et de jeux de poses se lisent hors repos.',
+    table('Utilitaires','La dixième commande utilisait le repos. Les rectangles identifient le contact dans les deux sens. Les décomptes incluent aussi la préparation et la reprise, hors repos.',
           ['Personnage','Épisode','Tenue','Accès','Avant sur 10','Après sur 10','Piste avant','Piste après',
            'Groupe · dessins','Jeux de poses','Source droite','SHA-256 droite','Rectangle D',
            'Source gauche','SHA-256 gauche','Rectangle G','UID','Identifiant de tenue'],
@@ -110,7 +113,8 @@ def verify(tables,reference):
     for key,r in utility_rows.items():
         command=commands[key]
         assert r[4:6]==[9,10] and command[4:6]==[10,0]
-        assert r[8:10]==[command[15],command[3]] and command[15].endswith(' · 1')
+        assert r[8:10]==[command[15],command[3]]
+        assert all(int(side.split()[0])>=1 for side in command[15].split(' · ')[-1].split(' / '))
         assert r[10]!=r[13] and len(r[11])==len(r[14])==64
         assert key in rituals and wardrobe[key][9]==10
         assert wardrobe[key][5]==reference[key][1]
