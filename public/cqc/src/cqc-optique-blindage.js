@@ -20,9 +20,10 @@
   }
   // Recover the visible hull near a candidate, avoiding windows, joint gaps
   // and empty spaces between supports. One bounded read per new scar only.
-  function seat(ctx,a,u,v,marks){
+  function seat(ctx,a,u,v,marks,broad=false){
     const {x,y}=point(a,{u,v}),w=ctx.canvas.width,h=ctx.canvas.height;
-    const rx=clamp(Math.round(.28*a.width),12,164),ry=clamp(Math.round(.27*a.height),12,126);
+    const rx=clamp(Math.round((broad?.6:.28)*a.width),12,broad?260:164);
+    const ry=clamp(Math.round((broad?.6:.27)*a.height),12,broad?240:126);
     const l=Math.max(0,Math.floor(x-rx)),t=Math.max(0,Math.floor(y-ry));
     const cols=Math.min(w,Math.ceil(x+rx))-l,rows=Math.min(h,Math.ceil(y+ry))-t;
     if(cols<3||rows<3)return null;
@@ -258,11 +259,12 @@
     const pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
     const key=part.key+':'+pose+':'+a.face+':'+Number(part.broken);
     let offset=record.seats.get(key);
+    if(offset&&!visible(c,point(a,{u:offset.u+part.u,v:offset.v+part.v})))offset=null;
     if(!offset){
-      const at=seat(c,a,part.u,part.v,prior);
+      const at=seat(c,a,part.u,part.v,prior)||seat(c,a,part.u,part.v,prior,true);
       if(!at)return;
       offset={u:at.u-part.u,v:at.v-part.v};
-      record.seats.set(key,offset);
+      if(!record.seats.has(key))record.seats.set(key,offset);
     }
     const mark={u:offset.u+part.u,v:offset.v+part.v};
     prior.push(mark);
@@ -284,6 +286,41 @@
     }
     return {x:view.toX(record.launch.x),y:view.toY(record.launch.y)};
   }
+  // A vent, an optical fracture and a ruptured magazine have different
+  // silhouettes. Retain at most one short-lived release per subsystem.
+  // The permanent opening follows the limb, the ejecta stay in arena space.
+  function release(a,record,part,pt,radius){
+    const p=a.actor,frame=a.state.frame,view=a.view||{},zoom=view.zoom||1;
+    const broken=part.loss&&frame-part.loss.frame<52;
+    const final=p.life<=0&&part.hit?.frame===p.lastHit;
+    const hot=/^(rocket|explosive|rail|fire)$/.test(part.hit?.tag);
+    const event=broken?part.loss:part.hit;
+    if(!event||(!broken&&!hot&&!final)||!(frame>=event.frame&&frame-event.frame<52))return;
+    record.bursts??=new Map();
+    const previous=record.bursts.get(part.key);
+    if(previous?.start===event.frame)return;
+    const dir=event.face||a.face;
+    const world=!!(view.toX&&view.toY&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+    const x=world?event.origin?.x??(event.x??p.x)+(pt.x-view.toX(p.x))/zoom*dir*a.face:pt.x;
+    const y=world?event.origin?.y??(event.y??p.y)+(pt.y-view.toY(p.y))/zoom:pt.y;
+    record.bursts.set(part.key,{world,x,y,start:event.frame,key:part.key,material:part.material,
+      radius:clamp(radius*(broken||final?1.12:.72),6,46)/(world?zoom:1),dir,
+      angle:event.origin?.angle??part.angle??0,severe:!!(broken||final)});
+  }
+  function debris(record,frame,view){
+    if(!record.bursts?.size)return;
+    const bursts=[];
+    for(const [key,b] of record.bursts){
+      const age=frame-b.start;
+      if(age<0||age>=52){record.bursts.delete(key);continue;}
+      if(b.world&&(!view.toX||!view.toY))continue;
+      const z=b.world?view.zoom||1:1;
+      bursts.push({...b,age,x:b.world?view.toX(b.x):b.x,y:b.world?view.toY(b.y):b.y,
+        floor:(b.world?view.toY(root.CQCCombat048Pass8?.FLOOR??568):568)-3*z,
+        radius:b.radius*z,lit:!view.noFlash});
+    }
+    return bursts.length?bursts:null;
+  }
   function paintHull(c,a,parts,record,wear){
     const {actor:p,state:s,view={}}=a,frame=s.frame;
     route(parts,p,s,wear);
@@ -302,19 +339,22 @@
       faceplate(c,pt,radius,part,amount,a.face,age,view.reducedMotion);
       zones.push({key:part.key,material:part.material,phase:phases[phase(amount)],level:phase(amount),...pt,radius,amount});
       if(view.reducedMotion)continue;
-      if(age>=0&&age<28&&(!origin||age<origin.age)&&visible(c,pt))origin={pt,part,age};
+      release(a,record,part,pt,radius);
+      if(age>=0&&age<28&&(!origin||age<origin.age))origin={pt,part,age};
       if(amount>=.55&&part.material!=='projection'&&part.material!=='lens'&&
-          (!vent||vent.amount<amount)&&visible(c,pt))vent={pt,amount};
+          (!vent||vent.amount<amount))vent={pt,amount};
     }
     c.restore();
     record.zones=zones;
-    if(view.reducedMotion||(!vent&&!origin))return;
+    if(view.reducedMotion)return;
+    const bursts=debris(record,frame,view);
+    if(!vent&&!origin&&!bursts)return;
     const source=origin&&launch(a,record,origin.part,origin.pt);
     const age=origin?.age??-1,material=origin?.part.material;
     const sparks=age>=0&&age<16&&!view.noFlash?source:null;
     const chips=origin&&origin.part.wear>=.34&&material!=='projection'?source:null;
-    if(vent||sparks||chips)return {frame,age,wear,face:origin?.part.hit.face||a.face,radius:scale,
-      smoke:vent?.pt,sparks,chips,material};
+    if(vent||sparks||chips||bursts)return {frame,age,wear,face:origin?.part.hit.face||a.face,radius:scale,
+      floor:view.toY?.(root.CQCCombat048Pass8?.FLOOR??568)??568,smoke:vent?.pt,sparks,chips,material,bursts};
   }
 
   function paint(ctx,a,settings){
@@ -372,7 +412,74 @@
     if(smoke||sparks)return {frame,age,wear,face:a.face,radius,smoke,sparks};
   }
 
-  function emit(c,{frame,age,wear,face,radius,smoke,sparks,chips,material}){
+  // Analytic flight and a single damped bounce. A fragment cannot travel
+  // below the deck, even if a replay skips straight to its resting pose.
+  function fall(t,vy,gravity,floor){
+    const impact=Math.sqrt(vy*vy+2*gravity*Math.max(0,floor));
+    const contact=(impact-vy)/gravity;
+    if(t<contact)return [t,vy*t+.5*gravity*t*t];
+    const v=.23*impact,bounce=Math.min(t-contact,2*v/gravity);
+    return [contact+.47*bounce,floor-v*bounce+.5*gravity*bounce*bounce];
+  }
+  function burst(c,b){
+    const {x,y,age,radius:r,dir,material,key,severe,lit}=b;
+    const metal=coatings[material],lens=material==='lens',drive=key==='drive',weapon=key==='weapon';
+    const delay=key==='core'?1:0,t=age+1,fade=clamp((52-age)/16,0,1);
+    c.save();c.translate(x,y);c.scale(r*dir,r);
+    if(material==='projection'){
+      // An interrupted signal dissolves in scan lines, without physical soot.
+      c.globalAlpha=clamp(1-age/30,0,1)*(lit?.78:.38);
+      for(let j=0;j<9;j++){
+        const dx=Math.cos(j*2.7)*(.3+.032*t),dy=(j-4)*.16-.017*t;
+        line(c,dx-.21,dy,dx+.14,dy,lit?metal.lip:metal.cut,.048);
+      }
+      c.restore();return;
+    }
+    if(!lens&&age<40){
+      const u=age/40;
+      // Soot expands along the affected port, then rises and cools.
+      for(let i=0;i<5;i++){
+        const a=i*2.51+delay,k=(.14+.88*u)*(1+i*.12);
+        const dx=Math.cos(a)*k+(weapon?.9*u:0),dy=Math.sin(a)*k*.52-u*(drive?.58:1.55);
+        const cloud=c.createRadialGradient(dx,dy,0,dx,dy,k);
+        cloud.addColorStop(0,'#262125');cloud.addColorStop(.52,'#534940d9');cloud.addColorStop(1,'#61554e00');
+        c.globalAlpha=(severe?.52:.32)*(1-u);c.fillStyle=cloud;c.fillRect(dx-k,dy-k,2*k,2*k);
+      }
+    }
+    if(lit&&age<16){
+      c.save();c.rotate(b.angle);
+      const u=(age+.5)/16,k=(.24+1.24*Math.sqrt(u))*(weapon?1.13:1);
+      const dx=weapon?k*.42:0;
+      c.scale(weapon?1.23:1,drive?.72:1);
+      const glow=c.createRadialGradient(dx,0,0,dx,0,k);
+      glow.addColorStop(0,lens?'#aaf4ff':'#ffdc90');
+      glow.addColorStop(.34,lens?'#71d2e6':'#ff8b38');
+      glow.addColorStop(.7,lens?'#3b9cbb72':'#d0391375');glow.addColorStop(1,'#92310a00');
+      c.globalAlpha=Math.sin(Math.PI*Math.sqrt(u))*.83;
+      c.fillStyle=glow;c.fillRect(dx-k,-k,2*k,2*k);
+      for(let i=0;i<6;i++){
+        const a=i*2.4+delay,dx=Math.cos(a),dy=Math.sin(a),l=(i%2?.83:1.13)*k;
+        line(c,dx*l*.72,dy*l*.72,dx*l,dy*l,metal.lip,.048);
+      }
+      c.restore();
+    }
+    const floor=Math.max(0,(b.floor-y)/r-.065);
+    c.globalAlpha=fade;
+    for(let i=0;i<(severe?8:4);i++){
+      const n=i*2.399+delay;
+      const [travel,py]=fall(t,-.12-.14*(.5+.5*Math.sin(n)),.019,floor);
+      const px=travel*(.13*Math.cos(n)+(weapon?.061:0));
+      const size=(lens?.065:.092)*(1+.23*(i%3));
+      c.save();c.translate(px,py);c.rotate(n+travel*(.16+.027*i));c.scale(size,size);
+      c.fillStyle=metal.cut;c.beginPath();c.moveTo(-1,-.38);c.lineTo(.64,-.75);
+      c.lineTo(1,.24);c.lineTo(-.47,.65);c.closePath();c.fill();
+      line(c,-1,-.38,.64,-.75,metal.chip,.47);
+      if(lit)line(c,.64,-.75,1,.24,metal.lip,.23);
+      c.restore();
+    }
+    c.restore();
+  }
+  function emit(c,{frame,age,wear,face,radius,smoke,sparks,chips,material,bursts,floor=568}){
     c.save();
     const scale=clamp(radius*.085,.44,1.55);
     if(smoke){
@@ -386,11 +493,13 @@
         c.fillStyle=haze;c.fillRect(x-r,y-r,r*2,r*2);
       }
     }
+    if(bursts)for(const plume of bursts)burst(c,plume);
     if(chips){
       c.globalAlpha=clamp((28-age)/12,0,1);
       for(let i=0;i<5;i++){
         const t=age+1,dx=face*(1.15+1.94*Math.cos(i*2.7)),dy=2.1+Math.sin(i*1.76)*2.1;
-        const x=chips.x+t*scale*dx,y=chips.y+scale*t*(.18*t-dy);
+        const [travel,drop]=fall(t,-dy,.36,Math.max(0,(floor-chips.y)/scale-2));
+        const x=chips.x+travel*scale*dx,y=chips.y+scale*drop;
         c.save();c.translate(x,y);c.rotate(i+face*age*.31);c.scale(scale,scale);
         c.beginPath();c.moveTo(-2.2,-1);c.lineTo(1,-1.7);c.lineTo(2,.84);c.lineTo(-1,1.3);
         c.closePath();c.fillStyle=coatings[material].chip;c.fill();

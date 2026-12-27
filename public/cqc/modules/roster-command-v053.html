@@ -75,7 +75,7 @@ window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s
       <span id="tenue-phase"></span>
     </section>
     <section class="tn-info">
-      <div class="tn-id"><canvas id="tenue-head" width="424" height="424" role="img"></canvas><div><h2 id="tenue-title">Tenues et gestes</h2><p id="tenue-role"></p></div></div>
+      <div class="tn-id"><button id="tenue-enlarge" type="button" aria-label="Agrandir le portrait" title="Agrandir le portrait" disabled><canvas id="tenue-head" width="424" height="424" role="img"></canvas></button><div><h2 id="tenue-title">Tenues et gestes</h2><p id="tenue-role"></p></div></div>
       <label>Rechercher un combattant<input type="search" id="tenue-search" autocomplete="off" placeholder="Nom, jeu ou époque"></label>
       <label>Incarnation<select id="tenue-fighter"></select></label>
       <label>Tenue<select id="tenue-look"></select></label>
@@ -90,6 +90,11 @@ window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s
       <input id="tenue-tick" type="range" min="0" max="60" value="0" aria-label="Image du mouvement">
     </section>
   </div>
+</dialog>
+<dialog id="tenue-print" aria-labelledby="tenue-caption">
+  <button type="button" id="tenue-restore" aria-label="Fermer le portrait">×</button>
+  <canvas id="tenue-detail" width="424" height="424" aria-hidden="true"></canvas>
+  <p id="tenue-caption"></p>
 </dialog>
 <script src="../src/cqc-codex-tenues.js"></script>
 </body></html>

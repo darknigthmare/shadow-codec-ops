@@ -131,11 +131,14 @@
     return keys.map((key,i)=>{
       const [u,v,angle=0]=locations[i],part=active&&record.parts[key];
       const hit=part?.impact;
-      const at=part?.loss&&fragments.get(part.loss)?.sockets.get(poseKey(a));
+      const segment=part?.loss&&fragments.get(part.loss);
+      const latest=segment?.latest,flight=segment?.flight;
+      const at=latest&&latest.frame===a.state.frame&&latest.key===poseKey(a)&&latest.offset;
       const socket=at?{x:a.x+(a.face*(u-(a.pivot??.5))+at.dx)*a.width,
         y:a.y+(at.dy-v)*a.height}:null;
       return {key,u,v,angle,socket,material:surfaces[skins[id][i]],name:rigs[id].labels[key].name,
-        wear:part?1-part.hp/part.max:null,broken:!!part?.loss,
+        wear:part?1-part.hp/part.max:null,broken:!!part?.loss,loss:part?.loss?{...part.loss,
+          origin:flight?{x:flight.x,y:flight.y,angle:flight.angle}:null}:null,
         hit:hit?{...hit}:null};
     });
   }
@@ -307,11 +310,66 @@
   const defaults=[[.68,.61],[.41,.29],[.43,.57]];
   const fragments=new WeakMap();
   const clip=(n,a,b)=>Math.max(a,Math.min(n,b));
+  // Follow the same joint matrices and native camera used to paint a rig.
+  // Source pixels are never edited. The remaining actors use pose silhouettes.
+  const mounts={
+    archive__dwalker:['gun','near_lower','hull'],
+    archive__walker_gear:['gun','near_lower','hull'],
+    archive__virgil_at9:['top_cap','pedestal','body'],
+    completion__mk2_mgs4:['camera','near_lower','hull'],
+    completion__mk3_mgs4:['camera','near_lower','hull'],
+    completion__gekko_mgs4:['gun','near_upper','hull'],
+    completion__dwarf_gekko_mgs4:['arm0_forearm','arm1_forearm','sphere'],
+    core__khamsin:['chainsaw_axe_head','near_upper','hull'],
+    pass19__gekko_suicide_mgs4:['optic','near_upper','hull'],
+    pass19__gekko_missile_mgs4:['paired_missile_pod','near_upper','hull'],
+    pass19__gekko_mgr:['machinegun','near_upper','hull'],
+    pass19__dwarf_gekko_trenchcoat_mgs4:['near_forearm','near_lower','coat'],
+    pass19__dwarf_gekko_humanoid_mgr:['near_forearm','near_lower','upper_unit'],
+    pass19__hammerhead_mgr:['gun','near_engine','fuselage']
+  };
+  const bones=new Map(),placed=new WeakMap();
+  function articulated(a,layout){
+    const api=root.CQC_PASS18_MACHINES,solver=root.CQC_MACHINE_PARTS;
+    const uid=a.actor.f.uid,names=mounts[uid],face=a.face;
+    if(!names||!a.nativePose||!api?.inspectPlayablePose||!solver?.pose||!a.height||!a.width)return layout;
+    const prior=placed.get(a);
+    if(prior?.pose===a.nativePose&&prior.frame===a.state.frame&&prior.face===face)return prior.points;
+    const id=api.physical(a.actor.f,face),box=id&&api.bounds(id);
+    if(!box?.height)return layout;
+    // Keep only the reference pose, once per authored camera. No image handles.
+    let reference=bones.get(id);
+    if(!reference){
+      const camera=api.originalRigSnapshot(uid)?.cameras.find(cam=>cam.sourceRigID===id);
+      if(!camera)return layout;
+      const def=camera.definition,byId=new Map(def.parts.map(part=>[part.id,part]));
+      const rig={...def,order:def.order.map(name=>byId.get(name))};
+      reference={rig,rest:solver.pose(rig,{origin:[0,0]})};
+      bones.set(id,reference);
+    }
+    const pose=api.inspectPlayablePose(a.actor.f,face,1,a.nativePose);
+    if(!pose)return layout;
+    const live=solver.pose(reference.rig,pose),size=a.height/box.height;
+    const points=layout.map(([u,v],i)=>{
+      const key=names[i],m=reference.rest.get(key)?.matrix,n=live.get(key);
+      if(!m||!n?.visible||n.opacity<.65)return [u,v];
+      const det=m[0]*m[3]-m[1]*m[2];
+      if(Math.abs(det)<1e-8)return [u,v];
+      const x=box.left+box.width*.5+face*(u-.5)*a.width/size-m[4];
+      const y=box.top+box.height*(1-v)-m[5];
+      const dx=(x*m[3]-y*m[2])/det,dy=(y*m[0]-x*m[1])/det,b=n.matrix;
+      const tx=dx*b[0]+dy*b[2]+b[4],ty=dx*b[1]+dy*b[3]+b[5];
+      const angle=Math.atan2(b[1]*m[0]-b[0]*m[1],b[0]*m[0]+b[1]*m[1]);
+      return [.5+face*(tx-box.left-box.width*.5)*size/a.width,(box.top+box.height-ty)/box.height,face*angle];
+    });
+    placed.set(a,{pose:a.nativePose,frame:a.state.frame,face,points});
+    return points;
+  }
   // These three machines expose joint transforms. Reuse the solver's actual
   // anchors so a damaged socket rides its limb during attacks and collapse.
   function anchors(a,rig){
     const id=a.actor.f.id;
-    if(rig?.layout)return [0,2,4].map(i=>[rig.layout[i]/100,rig.layout[i+1]/100]);
+    if(rig?.layout)return articulated(a,[0,2,4].map(i=>[rig.layout[i]/100,rig.layout[i+1]/100]));
     const fallback=layouts[id]||defaults;
     if(!root.VeilbreakMachinery?.pose||!rig)return fallback;
     let joints,w,h;
@@ -334,25 +392,30 @@
           y:core.y+dx*Math.sin(core.angle)+dy*Math.cos(core.angle)};
       };
       const arm=pin(1044,647);
-      joints=[{x:arm.x+112*Math.cos(starboard),y:arm.y+112*Math.sin(starboard),angle:starboard},
+      // The centre of the painted beam is at (633,250) on starboard.png.
+      // Its pin is (112,168). Rotate both local axes, not just its length.
+      const along=(633-112)*.215,drop=(250-168)*.215;
+      joints=[{x:arm.x+along*Math.cos(starboard)-drop*Math.sin(starboard),
+        y:arm.y+along*Math.sin(starboard)+drop*Math.cos(starboard),angle:starboard},
         {x:w*.47-386+near.dx,y:880-near.lift},pin(550,961)];
     }
     return joints?joints.map(j=>[j.x/w,1-j.y/h,j.angle||0]):fallback;
   }
   // Restrict each plate to a solid patch of this actual pose. The matcher
   // reads no simulation values and never feeds its result back into combat.
-  function socket(ctx,a,x,y,radius){
-    const dx=Math.round(clip(a.width*.22,10,110)),dy=Math.round(clip(a.height*.22,10,90));
+  function socket(ctx,a,x,y,radius,used,broad=false){
+    const dx=Math.round(broad?clip(a.width*.62,28,260):clip(a.width*.22,10,110));
+    const dy=Math.round(broad?clip(a.height*.62,28,240):clip(a.height*.22,10,90));
     const l=Math.max(0,Math.floor(x-dx)),t=Math.max(0,Math.floor(y-dy));
     const w=Math.min(ctx.canvas.width,Math.ceil(x+dx))-l,h=Math.min(ctx.canvas.height,Math.ceil(y+dy))-t;
     if(w<3||h<3)return null;
     let data;
     try{data=ctx.getImageData(l,t,w,h).data;}catch{return null;}
-    const step=Math.max(1,Math.ceil(radius*.4));
+    const step=Math.max(1,Math.ceil(radius*(broad?.18:.4)));
     let best=Infinity,at=null;
     for(let j=step;j<h-step;j+=step)for(let k=step;k<w-step;k+=step){
       const p=4*(j*w+k)+3;
-      if(data[p]<175)continue;
+      if(data[p]<175||used.some(pt=>(pt.x-l-k-.5)**2+(pt.y-t-j-.5)**2<radius*radius*.81))continue;
       let score=(j+t-y)**2+(k+l-x)**2;
       if(score>=best)continue;
       for(const off of [step,-step,w*step,-w*step])if(data[p+4*off]<175)score+=radius*radius*4;
@@ -379,7 +442,12 @@
     shape(c,r,style);c.strokeStyle='#281e13';c.lineWidth=.25*r;c.stroke();
     c.strokeStyle='#bba074';c.lineWidth=.08*r;c.stroke();c.clip();
     c.fillStyle='#101618';c.fillRect(-r,-r,2*r,2*r);
-    if(style==='hub'){
+    if(style==='signal'){
+      for(let j=-3;j<=3;j++){
+        c.fillStyle=j%2?'#184437':'#408361';
+        c.fillRect(-r*.76,j*r*.19,r*(.62+.14*(3-j)),.06*r);
+      }
+    }else if(style==='hub'){
       for(let j=0;j<7;j++){
         c.fillStyle='#756656';c.fillRect(-r*.1,r*.14,r*.2,r*.57);
         c.rotate(Math.PI*2/7);
@@ -419,6 +487,19 @@
     };
   }
   function fly(c,f,view,age,style){
+    if(style==='signal'){
+      // A projection sheds a fading copy of its interrupted scan lines. It
+      // does not acquire mass, cast sparks or bounce on the deck.
+      if(age>=30)return;
+      const t=age/30,r=f.size*(view.zoom||1);
+      c.save();c.translate(view.toX(f.x)+r*t*f.sign,view.toY(f.y)-r*2*t);
+      c.scale(f.face*f.sourceFace,1);
+      c.globalAlpha=(1-t)*.78;
+      c.beginPath();
+      for(let j=-4;j<4;j++)c.rect(-r,j*r*.25,r*2,r*.22*(1-t));
+      c.clip();c.drawImage(f.art,-r,-r,r*2,r*2);c.restore();
+      return;
+    }
     const gravity=.68,floor=(root.CQCCombat048Pass8?.FLOOR??568)-f.size*.75;
     const y0=Math.min(floor,f.y);
     const impact=Math.sqrt(f.vy*f.vy+2*gravity*(floor-y0));
@@ -451,11 +532,12 @@
     const {view={},state}=a;
     const radius=clip(Math.min(a.height,a.width)*.085,4,36);
     const positions=anchors(a,r.rig);
-    const key=poseKey(a);
+    const key=poseKey(a),used=[],pending=[];
+    const digital=skins[p.f.uid]==='PPP';
     for(let i=0;i<keys.length;i++){
       const loss=r.parts[keys[i]].loss;
       if(!loss)continue;
-      const style=i===1?'hub':i===2?'core':r.rig?.fault==='burst'?'box':'rail';
+      const style=digital?'signal':i===1?'hub':i===2?'core':r.rig?.fault==='burst'?'box':'rail';
       const [u,v,angle=0]=positions[i];
       const x0=a.x+a.face*(u-(a.pivot??.5))*a.width,y0=a.y-v*a.height;
       let fragment=fragments.get(loss);
@@ -464,19 +546,35 @@
         fragments.set(loss,fragment);
       }
       let offset=fragment.sockets.get(key);
+      // A cached seat can leave its plate during recoil, a step, a folding
+      // weapon or a costume change. Check the actual painted pixel and keep
+      // the original reference seat for when that motion reverses.
+      if(offset){
+        const x=x0+offset.dx*a.width,y=y0+offset.dy*a.height;
+        try{
+          if(ctx.getImageData(Math.floor(x),Math.floor(y),1,1).data[3]<175||
+            used.some(pt=>(pt.x-x)**2+(pt.y-y)**2<radius*radius*.81))offset=null;
+        }catch{offset=null;}
+      }
       if(!offset){
-        const at=socket(ctx,a,x0,y0,radius);
+        const at=socket(ctx,a,x0,y0,radius,used)||socket(ctx,a,x0,y0,radius,used,true);
         if(at){
           offset={dx:(at.x-x0)/a.width,dy:(at.y-y0)/a.height};
-          fragment.sockets.set(key,offset);
+          if(!fragment.sockets.has(key))fragment.sockets.set(key,offset);
         }
       }
+      fragment.latest={frame:state.frame,key,offset};
       const x=x0+(offset?.dx||0)*a.width,y=y0+(offset?.dy||0)*a.height;
+      if(offset)used.push({x,y});
       const age=state.frame-loss.frame;
-      if(!view.reducedMotion&&age>=0&&age<90&&view.toX&&view.toY){
-        if(!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius,angle);
-        if(fragment.flight)fly(ctx,fragment.flight,view,age,style);
-      }
+      const flying=!view.reducedMotion&&age>=0&&age<(digital?30:90)&&view.toX&&view.toY;
+      if(flying&&!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius,angle);
+      pending.push({x,y,angle,offset,style,flight:flying&&fragment.flight,age});
+    }
+    // Read every attachment from the clean silhouette before an ejected
+    // cover can overlap the next socket or contaminate its source sample.
+    for(const {x,y,angle,offset,style,flight,age} of pending){
+      if(flight)fly(ctx,flight,view,age,style);
       if(offset){
         ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);ctx.rotate(angle);exposed(ctx,radius,style);ctx.restore();
       }

@@ -90,3 +90,16 @@ test('Deck water is deterministic and respects dry decks, still mode, density an
   const still=draw();assert.equal(still.rings.length,0);assert.ok(still.counts.pools>0);
   state.frame+=50;assert.deepEqual(draw(),still);
 });
+
+test('Scenery waves require a wet ground and both effects, and follow the camera',()=>{
+  const root={CQC_DEGATS_DECOR:{splashes:()=>[{x:520,age:4,duration:20,radius:36}]}};
+  runInNewContext(readFileSync(new URL('../public/cqc/src/cqc-optique-meteo.js',import.meta.url),'utf8'),root);
+  const c=new Proxy({},{get:(_,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{}});
+  const settings={sceneryDamage:true,weather:true},scene={wet:true,weather:'none'},view={zoom:.8,toX:x=>x*.8-10};
+  const paint=()=>root.CQC_OPTIQUE_METEO.puddles(c,scene,{state:{frame:99},view},settings);
+  const w=paint();assert.equal(w.counts.debris,1);assert.equal(w.rings[0].x,406);
+  view.reducedMotion=true;assert.equal(paint().rings.length,0);
+  view.reducedMotion=false;settings.sceneryDamage=false;assert.equal(paint().rings.length,0);
+  settings.weather=false;assert.equal(paint(),null);
+  settings.weather=true;scene.wet=false;assert.equal(paint(),null);
+});

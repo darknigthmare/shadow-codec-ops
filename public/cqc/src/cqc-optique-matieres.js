@@ -5,8 +5,9 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
   const maxBytes=12*1024*1024,maxEntries=12,poses=[];
   let bytes=0,hits=0,relit=0,misses=0,evictions=0,quality=0,skinPixels=0;
+  let rejected=0,submitted=0,reusedRows=0;
   let heights=new Uint8Array(0),irradiance=new Uint8ClampedArray(0);
-  const status=()=>({hits,relit,misses,entries:poses.length,bytes,maxBytes,maxEntries,evictions,quality,skinPixels});
+  const status=()=>({hits,relit,misses,entries:poses.length,bytes,maxBytes,maxEntries,evictions,quality,skinPixels,rejected,submitted,reusedRows});
 
   // Trim the transparent margins. Integer translation can reuse a pose, but
   // clipping, subpixel resampling, a turn or a new silhouette cannot.
@@ -55,7 +56,7 @@
     }
     const p=maps(new Uint8ClampedArray(raw.buffer),w,h,actor,x0,y0,height,profile,surfaces);
     p.key=key;p.raw=raw;
-    p.size=raw.byteLength+p.map.byteLength+p.rough.byteLength+p.thickness.byteLength+p.skin.byteLength;
+    p.size=raw.byteLength+p.map.byteLength+p.rough.byteLength+p.thickness.byteLength+p.skin.byteLength+p.rows.byteLength;
     if(p.size<=maxBytes){
       while(poses.length>=maxEntries||bytes+p.size>maxBytes){
         const old=poses.shift();
@@ -75,6 +76,7 @@
     const sample=surfaces?.sample;
     if(heights.length<w*h)heights=new Uint8Array(w*h);
     const map=new Uint8ClampedArray(w*h*4),rough=new Uint8Array(w*h),thickness=new Uint8Array(w*h);
+    const rows=new Uint16Array(h*4);
     let count=0;
     const machine=actor.machine;
     const armed=/gun|pistol|rifle|sniper|rail|blade|knife|sword|cannon|rocket|rod|firearm|lance|spear|smg|hammer|baton/i.test(actor.weapon);
@@ -101,6 +103,13 @@
           neutral&&g>122?110:b>r+6&&b>g&&g>58?70:14;
         rough[i]=128;
       }
+      const row=y*4;
+      if(!rows[row+1])rows[row]=x;
+      rows[row+1]=x+1;
+      if(metal>25){
+        if(!rows[row+3])rows[row+2]=x;
+        rows[row+3]=x+1;
+      }
       const strength=(skin?.0023:.003+metal*.000009)*relief/128;
       const dx=((x?heights[i-1]:0)-(x+1<w?heights[i+1]:0))*strength;
       const dy=((y?heights[i-w]:0)-(y+1<h?heights[i+w]:0))*strength;
@@ -120,7 +129,7 @@
       thickness[i]=Math.min(thickness[i],1+(i%w<w-1?thickness[i+1]:0),1+(i+w<w*h?thickness[i+w]:0));
       skin[--count]=i;
     }
-    return {map,rough,thickness,skin};
+    return {map,rough,thickness,skin,rows};
   }
 
   // Diffuse current incident light inside the skin mask, never the atlas.
@@ -151,15 +160,16 @@
 
   // Only the CPU path reaches this cache. Raw pose matching already verified
   // every pixel. Screen position and all lighting inputs must also agree.
-  // Never reuse a frame under moving lights or across a palette change.
-  function reuse(p,stamp,env,image,width,area){
-    if(!p.shaded||p.stamp!==stamp)return false;
-    if(env)for(let i=0;i<env.length;i++)if(env[i]!==p.colors[i])return false;
-    const dest=new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
+  // A changing palette invalidates even the sections outside local lights.
+  function baseline(p,stamp,env,image){
+    if(!stamp||!p.shaded||p.stamp!==stamp)return null;
+    if(env)for(let i=0;i<env.length;i++)if(env[i]!==p.colors[i])return null;
+    return new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
+  }
+  function reuse(p,dest,width,area){
     for(let i=0;i<area.h;i++)
       dest.set(p.shaded.subarray(i*area.w,(i+1)*area.w),(area.top+i)*width+area.left);
     relit++;
-    return true;
   }
   function retain(p,stamp,env,image,width,area){
     const len=env?.length||0;
@@ -174,6 +184,55 @@
       const offset=(area.top+i)*width+area.left;
       p.shaded.set(source.subarray(offset,offset+area.w),i*area.w);
     }
+  }
+
+  // Each cached row stores half-open spans for opaque pixels and metal.
+  // Leave one texel of guard space around the light disk for float uniforms.
+  // This is a conservative rejection test, never a new visibility threshold.
+  function touches(light,rows,x,y,h,metal){
+    const r=light.radius+1,cx=light.x-x,cy=light.y-y;
+    const start=Math.max(0,Math.floor(cy-r)),end=Math.min(h,Math.ceil(cy+r));
+    const offset=metal?2:0;
+    for(let j=start;j<end;j++){
+      const n=j*4+offset,right=rows[n+1];
+      if(!right)continue;
+      const dx=Math.max(rows[n]-cx,cx-right+1,0),dy=cy-j;
+      if(dx*dx+dy*dy<r*r)return true;
+    }
+    return false;
+  }
+
+  // Local lights are radial. For the Canvas path the horizontal distances
+  // repeat down a column, and the vertical distance repeats across a row.
+  // Keep the original division and subtraction order at the light boundary.
+  let distances=new Float64Array(0);
+  const sources=[],active=[];
+  function prepareLights(lights,direct,x,y,w){
+    const count=lights.length;
+    if(distances.length<count*w*2)distances=new Float64Array(count*w*2);
+    for(let l=0;l<count;l++){
+      const light=lights[l],r=light.radius;
+      const s=sources[l]??={};
+      s.x=Math.max(0,Math.floor(light.x-r-x));s.end=Math.min(w,Math.ceil(light.x+r-x));
+      s.r=r;s.y=light.y;s.top=y;s.offset=2*w*l;
+      s.color=light.color;s.intensity=light.intensity;s.direct=l<direct;
+      for(let i=s.x;i<s.end;i++){
+        const dx=(light.x-(x+i))/r,k=s.offset+i*2;
+        distances[k]=dx;distances[k+1]=1-dx*dx;
+      }
+    }
+  }
+  function selectLights(count,row,rows,k){
+    let n=0;
+    for(let l=0;l<count;l++){
+      const s=sources[l],span=s.direct?k:k+2;
+      if(!rows[span+1]||s.x>=rows[span+1]||s.end<=rows[span])continue;
+      const dy=(s.y-(s.top+row))/s.r;
+      if(dy<=-1||dy>=1)continue;
+      s.dy=dy;s.dy2=dy*dy;
+      active[n++]=s;
+    }
+    return n;
   }
 
   // Read only the actor layer. A translucent cloak keeps its exact alpha.
@@ -205,7 +264,7 @@
     const lightX=sunX*inv,lightY=sunY*inv,lightZ=.62*inv;
     // Keep reflected emitters separate from the direct lighting budget.
     // Cull with the exact visible crop before entering either pixel loop.
-    const direct=lights.length;
+    let direct=lights.length;
     if(options.reflections&&options.sceneryDamage&&actor.state&&actor.view){
       const local=root.CQC_DEGATS_DECOR?.reflectors(actor.state,actor.view);
       if(local?.length){
@@ -215,6 +274,20 @@
         if(visible.length)lights=lights.concat(visible);
       }
     }
+    // Keep the original CPU fallback for requests over the shader limit.
+    // Preserve the order of the two light groups and all their intensities.
+    if(lights.length&&lights.length<=10){
+      const x0=left+area.left,y0=top+area.top;
+      let kept=0;
+      const visible=lights.filter((light,l)=>{
+        if(!touches(light,p.rows,x0,y0,area.h,l>=direct))return false;
+        if(l<direct)kept++;
+        return true;
+      });
+      rejected+=lights.length-visible.length;
+      direct=kept;lights=visible;
+    }
+    submitted+=lights.length;
     if(p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
       height,[lightX,lightY,lightZ],scene,options,lights,skinPixels,direct))return;
     const env=options.reflections?scene.environment:null;
@@ -222,78 +295,97 @@
     // Avoid copying a result that is already moving out of the cache key.
     const moving=p.lastX!==undefined&&(p.lastX!==x||p.lastY!==y);
     p.lastX=x;p.lastY=y;
-    const stamp=!moving&&!lights.length&&p.size<=maxBytes&&(!env||env.BYTES_PER_ELEMENT===1)?
+    const stamp=!moving&&(!lights.length||(!skinPixels&&p.shaded))&&p.size<=maxBytes&&(!env||env.BYTES_PER_ELEMENT===1)?
       [left+area.left,top+area.top,w,h,lightX,lightY,lightZ,...scene.sunlight,...(scene.tint||[]),
         env?.length||0,quality,!!options.materials,!!options.reflections,skinPixels].join('/'):null;
-    if(stamp&&reuse(p,stamp,env,image,width,area)){
+    const clean=baseline(p,stamp,env,image);
+    if(clean&&!lights.length){
+      reuse(p,clean,width,area);
       ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
       return;
     }
     if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const probeWidth=1<<quality;
     let probe=-1,nextProbe=0;
-    for(let j=0;j<area.h;j++)for(let i=0;i<area.w;i++){
-      const index=j*area.w+i,m=index*4,n=4*((j+area.top)*width+i+area.left);
-      if(!data[n+3]||(!lit&&!surface[m+3]))continue;
-      const px=left+area.left+i,py=top+area.top+j;
-      const nx=(surface[m]-128)/127,ny=(surface[m+1]-128)/127;
-      const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
-      const metal=surface[m+2]/255,skin=surface[m+3]/255;
-      const polish=(256-p.rough[index])/128;
-      const cosine=nx*lightX+ny*lightY+nz*lightZ;
-      let red=0,green=0,blue=0,gain=1;
-      if(options.materials){
-        const diffuse=cosine-lightZ;
-        gain+=diffuse*(.45+.32*metal-.22*skin);
-        const sheen=clamp((cosine-.7)*3.33,0,1);
-        const specular=sheen*sheen*(7+40*metal)*polish;
-        red=specular*scene.sunlight[0];green=specular*scene.sunlight[1];blue=specular*scene.sunlight[2];
+    const rows=p.rows;
+    if(lights.length)prepareLights(lights,direct,left+area.left,top+area.top,area.w);
+    for(let j=0;j<area.h;j++){
+      const row=j*4,end=rows[row+1];
+      if(!end)continue;
+      const count=lights.length?selectLights(lights.length,j,rows,row):0;
+      // The ambient image contains no transient emitters. Reuse an entire
+      // scanline only if no source can reach it and skin cannot scatter from
+      // an adjoining row. Reflection probe groups never span two rows.
+      if(clean&&!count){
+        clean.set(p.shaded.subarray(j*area.w,(j+1)*area.w),(j+area.top)*width+area.left);
+        reusedRows++;
+        continue;
       }
-      if(options.reflections&&metal>.1){
-        // Reflect the stage, never the HUD, in a view-facing polished surface.
-        // Screen position and normal change independently as a joint rotates.
-        if(index>=nextProbe){
-          const u=clamp(Math.floor((px/w+nx*nz)*32),0,31);
-          const v=clamp(Math.floor((py/h+ny*nz)*14),0,13);
-          probe=4*(v*32+u);
-          nextProbe=index+Math.min(probeWidth,area.w-i);
-        }
-        const k=probe,amount=metal*(.14+.32*(1-nz))*polish;
-        gain-=amount*.64;
-        red+=amount*(env?.[k]??scene.tint[0]*255);
-        green+=amount*(env?.[k+1]??scene.tint[1]*255);
-        blue+=amount*(env?.[k+2]??scene.tint[2]*255);
-      }
-      for(let l=0;l<lights.length;l++){
-        if(l>=direct&&metal<=.1)break;
-        const light=lights[l],dx=(light.x-px)/light.radius,dy=(light.y-py)/light.radius;
-        const falloff=1-dx*dx-dy*dy;
-        if(falloff<=0)continue;
-        let response=0;
-        if(l<direct){
-          const incidence=options.materials?Math.max(0,(nx*dx+ny*dy+nz*.32)/Math.sqrt(1.1024-falloff)):.7;
-          response=27+incidence*(65+metal*62*polish);
+      for(let i=rows[row];i<end;i++){
+        const index=j*area.w+i,m=index*4,n=4*((j+area.top)*width+i+area.left);
+        if(!data[n+3]||(!lit&&!surface[m+3]))continue;
+        const px=left+area.left+i,py=top+area.top+j;
+        const nx=(surface[m]-128)/127,ny=(surface[m+1]-128)/127;
+        const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+        const metal=surface[m+2]/255,skin=surface[m+3]/255;
+        const polish=(256-p.rough[index])/128;
+        const cosine=nx*lightX+ny*lightY+nz*lightZ;
+        let red=0,green=0,blue=0,gain=1;
+        if(options.materials){
+          const diffuse=cosine-lightZ;
+          gain+=diffuse*(.45+.32*metal-.22*skin);
+          const sheen=clamp((cosine-.7)*3.33,0,1);
+          const specular=sheen*sheen*(7+40*metal)*polish;
+          red=specular*scene.sunlight[0];green=specular*scene.sunlight[1];blue=specular*scene.sunlight[2];
         }
         if(options.reflections&&metal>.1){
-          // Specular lobe about the half-vector to an orthographic viewer.
-          const hz=.32+Math.sqrt(1.1024-falloff);
-          const cosine=(nx*dx+ny*dy+nz*hz)/Math.sqrt(dx*dx+dy*dy+hz*hz);
-          const glint=clamp((cosine-.82)/.18,0,1);
-          response+=glint*glint*glint*metal*polish*77;
+          // Reflect the stage, never the HUD, in a view-facing polished surface.
+          // Screen position and normal change independently as a joint rotates.
+          if(index>=nextProbe){
+            const u=clamp(Math.floor((px/w+nx*nz)*32),0,31);
+            const v=clamp(Math.floor((py/h+ny*nz)*14),0,13);
+            probe=4*(v*32+u);
+            nextProbe=index+Math.min(probeWidth,area.w-i);
+          }
+          const k=probe,amount=metal*(.14+.32*(1-nz))*polish;
+          gain-=amount*.64;
+          red+=amount*(env?.[k]??scene.tint[0]*255);
+          green+=amount*(env?.[k+1]??scene.tint[1]*255);
+          blue+=amount*(env?.[k+2]??scene.tint[2]*255);
         }
-        const power=light.intensity*falloff*falloff*response;
-        red+=power*light.color[0];green+=power*light.color[1];blue+=power*light.color[2];
+        for(let l=0;l<count;l++){
+          const light=active[l];
+          if(!light.direct&&metal<=.1)break;
+          if(i<light.x||i>=light.end)continue;
+          const k=light.offset+2*i,falloff=distances[k+1]-light.dy2;
+          if(falloff<=0)continue;
+          const dx=distances[k],dy=light.dy,length=Math.sqrt(1.1024-falloff);
+          let response=0;
+          if(light.direct){
+            const incidence=options.materials?Math.max(0,(nx*dx+ny*dy+nz*.32)/length):.7;
+            response=27+incidence*(65+metal*62*polish);
+          }
+          if(options.reflections&&metal>.1){
+            // Specular lobe about the half-vector to an orthographic viewer.
+            const hz=.32+length;
+            const cosine=(nx*dx+ny*dy+nz*hz)/Math.sqrt(dx*dx+dy*dy+hz*hz);
+            const glint=clamp((cosine-.82)/.18,0,1);
+            response+=glint*glint*glint*metal*polish*77;
+          }
+          const power=light.intensity*falloff*falloff*response;
+          red+=power*light.color[0];green+=power*light.color[1];blue+=power*light.color[2];
+        }
+        if(skinPixels&&skin){
+          const wrap=clamp((cosine+.4)/1.4,0,1),k=3*index;
+          irradiance[k]=data[n]*wrap*scene.sunlight[0]+red;
+          irradiance[k+1]=data[n+1]*wrap*scene.sunlight[1]+green;
+          irradiance[k+2]=data[n+2]*wrap*scene.sunlight[2]+blue;
+        }
+        data[n]=data[n]*gain+red;data[n+1]=data[n+1]*gain+green;data[n+2]=data[n+2]*gain+blue;
       }
-      if(skinPixels&&skin){
-        const wrap=clamp((cosine+.4)/1.4,0,1),k=3*index;
-        irradiance[k]=data[n]*wrap*scene.sunlight[0]+red;
-        irradiance[k+1]=data[n+1]*wrap*scene.sunlight[1]+green;
-        irradiance[k+2]=data[n+2]*wrap*scene.sunlight[2]+blue;
-      }
-      data[n]=data[n]*gain+red;data[n+1]=data[n+1]*gain+green;data[n+2]=data[n+2]*gain+blue;
     }
     if(skinPixels)diffuse(data,width,area,p,height);
-    if(stamp)retain(p,stamp,env,image,width,area);
+    if(stamp&&!lights.length)retain(p,stamp,env,image,width,area);
     ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
   }
 

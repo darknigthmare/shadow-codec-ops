@@ -21,7 +21,7 @@ try {
     total:r.__CQC055Versus.fighters.reduce((n,f)=>n+new Set(['original',...r.CQC_COSTUMES_PASS17.optionsFor(f.uid).map(o=>o.id),...r.CQC_NATIVE_WARDROBE.availableFor(f.uid).map(o=>o.id)]).size,0)};
  });
  console.log(inspect);
- assert.deepEqual(inspect,{dossiers:382,fighters:382,total:3440});
+ assert.deepEqual(inspect,{dossiers:382,fighters:382,total:3441});
  const ready=async()=>{
    await p.waitForSelector('#tenue-plan[data-ready=true], #tenue-retry:not([hidden])',{state:'attached'});
    const info=await p.evaluate(()=>{
@@ -77,7 +77,7 @@ try {
    }
    if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,'registre.json.gz'),gzipSync(JSON.stringify(rows)));
    console.log('Covered',rows.length,rows.flatMap(r=>r.items).length,rows.flatMap(r=>r.commands).length);
-   assert.equal(rows.flatMap(r=>r.items).length,3440);
+   assert.equal(rows.flatMap(r=>r.items).length,3441);
    assert.deepEqual(rows.flatMap(r=>r.issues),[]);
    assert.equal(rows.flatMap(r=>r.commands).length,3820);
  }
@@ -87,7 +87,7 @@ try {
  await p.waitForSelector('#tenue-head[data-kind=painting]');
  const looks=await p.locator('#tenue-look').evaluate(e=>Array.from(e.options,o=>o.value));
  console.log(looks);
- assert.equal(looks.length,8);
+ assert.equal(looks.length,9);
  for(const id of looks){
    await p.selectOption('#tenue-look',id);await ready();
    await p.selectOption('#tenue-move','specialForward');
@@ -96,14 +96,32 @@ try {
    await p.click('#tenue-next');const c=await ready();
    assert.notEqual(a.x,b.x);assert.equal(a.x,c.x);
    await p.click('#tenue-face');await ready();
-   if(id==='survive')await capture('dossier');
+   if(id==='ressac'){
+     await p.waitForSelector('#tenue-head[data-kind=painting]');
+     await p.click('#tenue-enlarge');
+     await p.waitForSelector('#tenue-print[open]');
+     assert.match(await p.textContent('#tenue-caption'),/Ressac/);
+     await p.keyboard.press('Escape');
+     assert.ok(await p.isVisible('#tenues'));
+     await capture('ressac-carabine');
+     for(const move of ['light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility']){
+       await p.selectOption('#tenue-move',move);
+       const result=await ready();assert.equal(result.pose,'active');
+       if(move==='utility')await capture('ressac-terminal');
+     }
+   }
    console.log(id,a.count);
  }
  for(const uid of ['core__khamsin','core__cunningham','completion__dwarf_gekko_mgs4','core__snake','core__meryl_mgs1']){
    console.log(uid);await p.selectOption('#tenue-fighter',uid);await ready();
    await p.selectOption('#tenue-move','special');await ready();
    if(uid==='completion__dwarf_gekko_mgs4'){await p.selectOption('#tenue-look','retro-msx');await ready();}
-   if(uid==='core__snake'){await p.selectOption('#tenue-look','nextgen');await ready();}
+   if(uid==='core__snake'){
+     await p.selectOption('#tenue-look','nextgen');await ready();
+     await p.waitForSelector('#tenue-head[data-kind=scene]');
+     await p.click('#tenue-enlarge');await p.waitForSelector('#tenue-print[open]');
+     await capture('incarnation');await p.click('#tenue-restore');
+   }
  }
  await p.setViewportSize({width:390,height:844});
  await p.fill('#tenue-search','zzzzzz');

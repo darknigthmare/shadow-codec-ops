@@ -507,8 +507,17 @@
       top=Math.min(top,row);bottom=row;left=Math.min(left,a);right=Math.max(right,b);
     }
     // A clipped silhouette would put the attachment at the wrong place.
-    const W=right-left+1,H=bottom-top+1;
+    let W=right-left+1,H=bottom-top+1;
     if(left<2||right>=w-2||top<2||bottom>=h-2||W<14||H<40)return 0;
+    // The leg cycle can halve the occupied width on a passing step.
+    // Ribbons and hair remain tied to the original upper-body coordinates.
+    const rest=root.CQC_COMBAT_SPRITES?.strideBounds?.(info.nativePose?.nativeSpriteMotion);
+    if(rest&&rest.height>0){
+      left=Math.min(rest.left,rest.right)-l;
+      right=Math.max(rest.left,rest.right)-l;
+      W=right-left;top=Math.round(rest.top-u);H=rest.height;
+      if(left<1||right>=w-1||top<1||W<14)return 0;
+    }
     const X=n=>Math.round((face===1?left:right)+n*.01*W*face);
     const Y=n=>Math.round(top+n*.01*H);
     let changed=0;

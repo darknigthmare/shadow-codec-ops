@@ -13,7 +13,7 @@ try {
  await p.route('https://**',r=>r.abort());
  await p.goto('http://127.0.0.1:'+server.address().port+'/modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
  await p.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
- const {shot,...result}=await p.evaluate(async()=>{
+ const {shot,shards,...result}=await p.evaluate(async()=>{
    const g=__CQC055Versus,o=CQC_OPTIQUE_OPTIONS,id='oc__parallaxe';
    g.select(id,id);
    if(!await g.start(id,id,3,'local'))throw Error('Missing stage');
@@ -41,11 +41,26 @@ try {
    o.set({reflections:true,weather:false});const b=draw();
    const off=CQC_OPTIQUE.status().water;
    o.preset('classic');const restored=diff(classic,draw());
-   return {oldState:old===state(),status:status.water,weather:status.weather,same,rewind,off,restored,
+   const oldState=old===state();
+   o.set({reflections:true,weather:true,sceneryDamage:true});
+   const damage=CQC_DEGATS_DECOR;
+   s.frame=200;s.fx=[{t:24,max:24,kind:'blast',tag:'explosive',x:873,y:530}];
+   damage.record(s);
+   s.frame+=23;s.fx=[];damage.record(s);
+   const broken=damage.status(s).broken;
+   draw();
+   const debris=CQC_OPTIQUE.status().water.debris;
+   const shards=copy.toDataURL('image/webp',.9).split(',')[1];
+   o.set({reflections:true,weather:true,sceneryDamage:false});draw();
+   const clean=CQC_OPTIQUE.status().water.debris;
+   return {oldState,status:status.water,weather:status.weather,same,rewind,off,restored,broken,debris,clean,shards,
      floor:diff(a.subarray(568*1280),b.subarray(568*1280)),shot};
  });
  console.log(result);
  if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,'pluie.webp'),Buffer.from(shot,'base64'));
+ if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,'embruns.webp'),Buffer.from(shards,'base64'));
+ assert.ok(result.broken>=2&&result.debris>0);
+ assert.equal(result.clean,0);
  assert.ok(result.status.pools>0&&result.status.rain>0&&result.floor>1000);
  assert.equal(result.status.steps,3);assert.equal(result.status.impacts,1);
  assert.equal(result.off,null);assert.ok(result.oldState);

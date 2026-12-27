@@ -341,26 +341,91 @@
     }
     c.restore();
   }
-  function debris(c,p,d,moving,quality){
+  // One ballistic model for the fragments and their first contact with
+  // water. Evaluate from the destruction tick even after skipped frames.
+  function fragment(p,i,age){
+    const sign=i%2?1:-1,start=p.type==='lamp'?158:p.h*(.28+(i%6)*.12);
+    const vy=1.5+(i*7%11)*.54+(p.fuel?1.4:0),vx=sign*(.56+(i*5%9)*.3);
+    const land=(vy+Math.sqrt(vy*vy+1.14*start))/.57;
+    const t=Math.min(land,age),u=clamp(age-land,0,8);
+    return {x:vx*t+sign*u*.6,y:-start-vy*t+.285*t*t-.14*u*(8-u),
+      turn:(age<land?t*.15+i:Math.PI*.06*(i%3-1))*sign,land,impact:vx*land};
+  }
+  function splashes(s,quality){
+    const d=matches.get(s),out=[];
+    if(!d||d.frame!==s.frame)return out;
+    for(const p of d.props){
+      if(p.hp||p.material==='grid')continue;
+      const age=d.frame-p.brokenAt;
+      if(age<0||age>84)continue;
+      if(p.fuel&&age<30)out.push({x:p.x,age,duration:30,radius:155});
+      for(let i=0;i<(quality===2?2:5);i++){
+        const f=fragment(p,i,age);
+        if(age>=f.land&&age<f.land+18)out.push({x:p.x+f.impact,age:age-f.land,duration:18,radius:18+4*i});
+      }
+    }
+    return out;
+  }
+  function debris(c,p,d,moving,quality,climate){
     const wood=p.material==='wood',lamp=p.type==='lamp';
-    const age=moving?d.frame-p.brokenAt:60;
+    const age=moving?d.frame-p.brokenAt:90;
     for(let i=0;i<(quality===2?9:15);i++){
-      const sign=i%2?1:-1,start=lamp?158:p.h*(.28+(i%6)*.12);
-      const vy=1.5+(i*7%11)*.54,t0=(vy+Math.sqrt(vy*vy+1.14*start))/.57;
-      const t=Math.min(t0,age),u=clamp(age-t0,0,8);
-      const y=-start-vy*t+.285*t*t-.14*u*(8-u);
-      c.save();c.translate(sign*(t*(.56+(i*5%9)*.3)+u*.6),y-3);
-      c.rotate((t<t0?t*.15+i:Math.PI*.06*(i%3-1))*sign);
-      c.fillStyle=wood?'#86582d':lamp&&i%3===0?'#84a4a8':'#263336';
+      const f=fragment(p,i,age);
+      c.save();c.translate(f.x,f.y-3);c.rotate(f.turn);
       const w=4+i%5*2;
-      c.fillRect(-w,-4,w*2,7);
-      line(c,-w,-4,w,-4,wood?'#ca9961':'#788586',1.4);c.restore();
+      if(wood||lamp&&i%3===0){
+        c.fillStyle=wood?'#86582d':'#83c3d6c0';
+        c.beginPath();c.moveTo(-w,-3);c.lineTo(w,wood?-1:2);
+        c.lineTo(wood?w*.42:-w,4);c.closePath();c.fill();
+        line(c,-w,-3,w,wood?-1:2,wood?'#dbb374':'#b8ecfc',1.25);
+      }else{
+        c.fillStyle='#263336';c.fillRect(-w,-4,w*2,7);
+        line(c,-w,-4,w,-4,'#788586',1.4);
+      }
+      c.restore();
+      if(!moving||!climate||i>=(quality===2?2:5))continue;
+      const t=age-f.land;
+      if(t<0||t>=14)continue;
+      c.save();c.globalAlpha=.78*(1-t/14);
+      if(climate==='wet'){
+        for(const sign of [-1,1]){
+          const x=f.impact+sign*t*1.6,y=t*(.3*t-4.1);
+          line(c,x,y,x-sign*1.6,y+3,'#b1daee',1.5);
+        }
+      }else{
+        shadow(c,f.impact+t*.8,-2-t*.82,3+t,2+t*.44,climate==='snow'?'#dcebf9':'#b99b78');
+      }
+      c.restore();
     }
   }
-  function draw(c,s,view,settings={},stage=s?.stage,sources=[],action){
+  function environment(scene){
+    if(scene?.wet)return 'wet';
+    if(scene?.weather==='snow')return 'snow';
+    if(['dust','sand','ash'].includes(scene?.weather))return 'dust';
+  }
+  function spray(c,p,age,climate,quality){
+    if(age<0||age>=33||p.material==='grid')return;
+    c.save();
+    // Snow, sand and spray have different weight, colour and spread.
+    const wet=climate==='wet',snow=climate==='snow',t=age/33;
+    c.globalAlpha=.6*(1-t);
+    for(let i=0;i<(quality===2?6:14);i++){
+      const sign=i%2?1:-1,x=sign*(p.w*.23+age*(1.15+(i*3%7)*.53));
+      const y=age*(.19*age-(2+(i*11%9)*.42));
+      if(wet){
+        if(y<0)line(c,x,y,x-sign*2,y+5,'#c7e8f4',1.8);
+      }else{
+        const r=(snow?2.2:5)+t*(snow?6:15);
+        shadow(c,x,Math.min(-3,y)*.46,r,r*.79,snow?'#e7f2ff':'#b89a77');
+      }
+    }
+    c.restore();
+  }
+  function draw(c,s,view,settings={},stage=s?.stage,sources=[],action,scene){
     if(!s||!view)return;
     const d=world(s,stage),z=view.zoom||1;
     const muted=view.noFlash||view.reducedMotion;
+    const climate=settings.weather&&environment(scene);
     const r=settings.reflections?{view,action,lights:muted?[]:sources.concat(reflectors(s,view))}:null;
     c.save();
     try{
@@ -379,7 +444,10 @@
           c.fillStyle='#302f27';c.fillRect(-p.w*.46,-12,p.w*.92,12);
         }
         combustion(c,p,d,view,settings.quality);
-        if(!p.hp)debris(c,p,d,!view.reducedMotion,settings.quality);
+        if(!p.hp){
+          if(climate&&!view.reducedMotion)spray(c,p,d.frame-p.brokenAt,climate,settings.quality);
+          debris(c,p,d,!view.reducedMotion,settings.quality,climate);
+        }
         else for(const hit of p.hits){
           if(!view.reducedMotion&&d.frame-hit.frame<16)chips(c,p,hit,d.frame-hit.frame,muted,settings.quality);
           shadow(c,hit.x,hit.y,7,5,'#12100ee8');
@@ -389,5 +457,5 @@
       }
     }finally{c.restore();}
   }
-  root.CQC_DEGATS_DECOR=Object.freeze({record,draw,lamps,reflectors,status});
+  root.CQC_DEGATS_DECOR=Object.freeze({record,draw,lamps,reflectors,status,splashes});
 })(globalThis);

@@ -106,7 +106,7 @@
     const zoom=Math.max(.15,view.zoom||1),offset=view.toX(0),frame=state.frame||0;
     const quality=settings.quality||0;
     const density=scene.weather==='storm'?38:scene.weather==='rain'?23:scene.weather==='spray'?11:0;
-    const rings=[],counts={pools:0,rain:0,steps:0,impacts:0};
+    const rings=[],counts={pools:0,rain:0,steps:0,impacts:0,debris:0};
     const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
     function wave(kind,x,y,radius,progress,intensity){
       if(progress<0||progress>=1||!Number.isFinite(x+y))return;
@@ -148,6 +148,12 @@
           const age=frame%9+9*i;
           wave('steps',x-speed*age,floor+8+((Math.floor(frame/9)-i)&1)*5,
             24+Math.min(radius,52),age/27,strength);
+        }
+      }
+      if(settings.sceneryDamage){
+        const splashes=root.CQC_DEGATS_DECOR?.splashes?.(state,quality)||[];
+        for(const {x,age,duration,radius} of splashes){
+          wave('debris',view.toX(x),floor+9,radius*zoom,age/duration,radius>100?1:.77);
         }
       }
       const effects=state.fx||[];

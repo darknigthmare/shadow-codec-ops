@@ -8,7 +8,9 @@
   const timeline=el('tick'),play=el('play'),notice=el('notice'),phase=el('phase');
   const portrait=el('head'),head=portrait.getContext('2d'),canvas=el('plan'),c=canvas.getContext('2d');
   const ids=['original','nextgen','cyborg','survive','metalgear','tuxedo','zombie','furry'];
-  const sheet=new Image();
+  const sheet=new Image(),sea=new Image(),sites=new Image();
+  const cutout=document.createElement('canvas');
+  cutout.width=cutout.height=424;
   const labels={light:'Frappe rapide',heavy:'Frappe lourde',low:'Frappe basse',throw:'Prise',
     special:'Spécial',specialDown:'Spécial bas',specialForward:'Spécial avant',
     specialBack:'Spécial arrière',super:'Ultime',utility:'Soutien'};
@@ -17,7 +19,7 @@
   let runtime,roster=[],fighter,ready=false,face=1,request,raf=0,stamp=0,playing=false,progress=0;
   let rig=false;
   function enable(active){
-    for(const id of ['face','move','speed','prev','next','tick','play'])el(id).disabled=!active;
+    for(const id of ['enlarge','face','move','speed','prev','next','tick','play'])el(id).disabled=!active;
   }
   function stop(){
     cancelAnimationFrame(raf);playing=false;play.textContent='Lire';
@@ -25,7 +27,7 @@
   function clear(){
     stop();request?.abort();ready=false;
     enable(false);el('retry').hidden=true;
-    canvas.dataset.ready='false';portrait.dataset.ready='false';
+    canvas.dataset.ready='false';portrait.dataset.ready='false';delete portrait.dataset.kind;
     c.clearRect(0,0,canvas.width,canvas.height);head.clearRect(0,0,424,424);
     phase.textContent='';notice.textContent='';
   }
@@ -61,14 +63,65 @@
     clear();notice.textContent='Illustration indisponible pour cette tenue.';
     el('retry').hidden=false;
   }
-  function drawPortrait(){
-    head.clearRect(0,0,424,424);
+  // These are illustrated settings. The figure itself comes from the
+  // selected costume, including the correct incarnation and equipment.
+  function site(f,full){
+    const ep=f.ep.toUpperCase();
+    if(/survive|zombie/.test(f.costume)||ep.includes('SURVIVE'))return 8;
+    if(/metalgear/.test(f.costume)||rig||full&&f.visual?.kind==='machine')return 10;
+    if(/cyborg/.test(f.costume)||/MGR|REVENGEANCE/.test(ep))return 7;
+    if(/AC!D|VR |TRAINING/.test(ep))return 9;
+    if(/MGS1|TWIN SNAKES/.test(ep))return 0;
+    if(/MGS3|DELTA|PORTABLE OPS|MPO/.test(ep))return 1;
+    if(/TANKER|GROUND ZEROES|^GZ/.test(ep))return 3;
+    if(/MGS2/.test(ep))return 2;
+    if(/MGSV|TPP/.test(ep))return 4;
+    if(/MGS4/.test(ep))return 5;
+    if(/PEACE WALKER|^PW/.test(ep))return 6;
+    return 11;
+  }
+  let locationIndex;
+  function compose(){
+    if(!ready||!dialog.open)return;
     const i=fighter.uid==='oc__parallaxe'?ids.indexOf(fighter.costume):-1;
-    if(i>=0&&sheet.naturalWidth){
+    head.clearRect(0,0,424,424);
+    if(fighter.uid==='oc__parallaxe'&&fighter.costume==='ressac'&&sea.naturalWidth){
+      head.drawImage(sea,0,0,424,424);portrait.dataset.kind='painting';
+    }else if(i>=0&&sheet.naturalWidth){
       const w=sheet.naturalWidth/4,h=sheet.naturalHeight/2;
       head.drawImage(sheet,i%4*w+3,Math.floor(i/4)*h+3,w-6,h-6,0,0,424,424);
       portrait.dataset.kind='painting';
     }else{
+      if(sites.naturalWidth){
+        const w=sites.naturalWidth/4,h=sites.naturalHeight/3;
+        head.drawImage(sites,(locationIndex%4)*w+2,Math.floor(locationIndex/4)*h+2,w-4,h-4,0,0,424,424);
+      }
+      const shade=head.createLinearGradient(0,0,0,424);
+      shade.addColorStop(0,'#050e1744');shade.addColorStop(1,'#051017d9');
+      head.fillStyle=shade;head.fillRect(0,0,424,424);
+      head.save();head.shadowColor='#080c11df';head.shadowBlur=14;head.shadowOffsetY=6;
+      head.drawImage(cutout,0,0);head.restore();
+      portrait.dataset.kind=sites.naturalWidth?'scene':'uniform';
+    }
+    portrait.dataset.ready='true';
+    portrait.setAttribute('aria-label',fighter.name+' · '+look.selectedOptions[0].textContent);
+    if(el('print').open)detail();
+  }
+  function detail(){
+    el('detail').getContext('2d').drawImage(portrait,0,0);
+    el('caption').textContent=portrait.getAttribute('aria-label');
+  }
+  el('enlarge').onclick=()=>{
+    stop();detail();el('print').showModal();
+  };
+  el('restore').onclick=()=>el('print').close();
+  el('print').onclick=e=>{if(e.target===el('print'))el('print').close();};
+  function drawPortrait(){
+    const crop=cutout.getContext('2d');
+    crop.clearRect(0,0,424,424);
+    locationIndex=site(fighter,false);
+    if(fighter.uid!=='oc__parallaxe'||(!sheet.naturalWidth&&fighter.costume!=='ressac')||
+        (fighter.costume==='ressac'&&!sea.naturalWidth)){
       // Frame the head and shoulders from the actual outfit at rest. Keep
       // the whole silhouette for machines, vehicles and low-profile units.
       const pixels=c.getImageData(0,0,840,780).data;
@@ -90,12 +143,11 @@
           }
           if(total)center=mass/total;
         }
-        head.drawImage(canvas,center-size/2,full?(top+bottom-size)/2:top-size*.08,size,size,0,0,424,424);
+        locationIndex=site(fighter,full);
+        crop.drawImage(canvas,center-size/2,full?(top+bottom-size)/2:top-size*.08,size,size,0,0,424,424);
       }
-      portrait.dataset.kind='uniform';
     }
-    portrait.dataset.ready='true';
-    portrait.setAttribute('aria-label',fighter.name+' · '+look.selectedOptions[0].textContent);
+    compose();
   }
   function advance(now){
     if(!ready||!playing||!dialog.open)return;
@@ -139,7 +191,11 @@
     rig=costume==='original'&&parts.hasComposite(uid);
     const loading=setTimeout(()=>{if(!own.signal.aborted)notice.textContent='Ouverture du dossier…';},220);
     try{
-      if(uid==='oc__parallaxe'&&!sheet.src)sheet.src='../assets/costumes-parallaxe-20261203/portraits.webp';
+      if(uid==='oc__parallaxe'&&costume==='ressac'){
+        if(!sea.src)sea.src='../assets/ressac/portrait.webp';
+      }else if(uid!=='oc__parallaxe'){
+        if(!sites.src)sites.src='../assets/ressac/lieux.webp';
+      }else if(!sheet.src)sheet.src='../assets/costumes-parallaxe-20261203/portraits.webp';
       const library=runtime.CQC_NATIVE_WARDROBE;
       if(rig){
         if(!await parts.whenReadyComposite(uid,{retry:true})||!parts.ready(uid,{face}))throw Error('Machine indisponible');
@@ -157,7 +213,7 @@
     }catch{if(!own.signal.aborted)failed();}
     finally{clearTimeout(loading);}
   }
-  sheet.onload=()=>{if(dialog.open&&ready&&fighter.uid==='oc__parallaxe')drawPortrait();};
+  sheet.onload=sea.onload=sites.onload=compose;
   function show(){
     const f=roster.find(f=>f.uid===list.value);
     look.disabled=!f;list.disabled=!f;

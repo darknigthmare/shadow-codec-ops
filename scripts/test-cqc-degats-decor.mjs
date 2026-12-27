@@ -238,3 +238,45 @@ test('The action layer is reflected in the lamp, steel crate and drums only when
   images.length=0;s.stage={id:'flower_field'};render(true);
   assert.equal(images.length,0);
 });
+
+test('Shrapnel hits the wet floor at its ballistic landing tick, even when frames are skipped',()=>{
+  function landed(skip){
+    const api=renderer(),s=state();
+    s.fx=[{...blast(),x:873,y:530}];api.record(s);
+    assert.deepEqual(Array.from(api.splashes(s,0),e=>e.radius),[155]);
+    s.fx=[];
+    for(const frame of skip?[68]:Array.from({length:23},(_,i)=>46+i)){
+      s.frame=frame;api.record(s);
+    }
+    const rings=api.splashes(s,0);
+    assert.ok(rings.some(e=>e.radius<100&&e.age>0&&e.age<18));
+    assert.ok(rings.some(e=>e.x===1035&&e.radius===155&&e.age===3));
+    assert.ok(api.splashes(s,2).length<rings.length);
+    assert.ok(!api.splashes({...s},0).length);
+    s.frame=220;api.record(s);
+    assert.equal(api.splashes(s,0).length,0);
+    return JSON.stringify(rings);
+  }
+  assert.equal(landed(true),landed(false));
+});
+
+test('Weather controls spray, snow and dust without changing damage, flash reduction or frozen debris',()=>{
+  const api=renderer(),s=state('storage');
+  s.fx=[{...blast(),x:1035,y:498}];api.record(s);
+  s.fx=[];s.frame+=7;api.record(s);
+  function draw(weather,wet,enabled=true,reducedMotion=false){
+    const ops=[];
+    const c=new Proxy({},{get:(_,key)=>key.startsWith('create')?()=>({addColorStop(){}}):(...args)=>ops.push([key,...args])});
+    api.draw(c,s,{...view,reducedMotion,noFlash:true},{weather:enabled},s.stage,[],null,{weather,wet});
+    return ops;
+  }
+  const initial=api.status(s);
+  const control=draw('none',false);
+  for(const climate of ['snow','sand','rain']){
+    const wet=climate==='rain';
+    assert.notDeepEqual(draw(climate,wet),control);
+    assert.deepEqual(draw(climate,wet,false),control);
+    assert.deepEqual(draw(climate,wet,true,true),draw('none',false,false,true));
+  }
+  assert.deepEqual(api.status(s),initial);
+});

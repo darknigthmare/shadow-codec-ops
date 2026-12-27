@@ -431,7 +431,7 @@
       if(water)weather.ripple(screen,water);
     }
     if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
-    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData,sources,action.canvas);
+    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData,sources,action.canvas,scene);
     if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.finish(screen);
     screen.drawImage(action.canvas,0,0);
     return screen;

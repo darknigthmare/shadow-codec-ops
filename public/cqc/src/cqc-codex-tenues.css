@@ -50,3 +50,11 @@
  .top:has(#tenue-open) .brand b{font-size:11px;letter-spacing:0}
  #tenue-open{margin-right:0}
 }
+#tenues #tenue-enlarge{padding:0;position:relative;flex:none;cursor:zoom-in}
+#tenue-head,#tenue-detail{display:block}
+#tenue-enlarge::after{content:"⤢";position:absolute;bottom:0;right:0;font:17px/1 system-ui;padding:3px;color:#edffef;background:#061510cb}
+#tenue-print{margin:auto;padding:0;width:min(92vw,65dvh,426px);color:#eafeef;border:1px solid #729982;background:#0b1c16}
+#tenue-print::backdrop{background:#000d}
+#tenue-detail{width:100%;height:auto}
+#tenue-caption{padding:12px 16px;margin:0;font:600 16px/1.35 system-ui}
+#tenue-restore{position:absolute;right:8px;top:8px;cursor:pointer;background:#061510dd;color:white;border:1px solid #9cb3a4;font:24px/1 system-ui;width:42px;height:42px}

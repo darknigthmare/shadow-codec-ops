@@ -146,7 +146,7 @@ function rig(material='steel'){
   let coating=material,wear=.71,impact='blade',u=.7;
   const root=vm.createContext({
     CQC_MACHINES_DEGATS:{hull(){return [{key:'weapon',material:coating,u,v:.6,angle:-.27,
-      wear,broken:wear===1,hit:{frame:75,x:780,y:568,face:-1,tag:impact,amount:900}}];}},
+      wear,broken:wear===1,loss:wear===1?{frame:75,x:780,y:568,face:-1}:null,hit:{frame:75,x:780,y:568,face:-1,tag:impact,amount:900}}];}},
     document:{createElement(){return {getContext:()=>({setTransform(){},drawImage(){},clearRect(){}})};}}
   });
   vm.runInContext(source,root);
@@ -237,4 +237,80 @@ test('Flying chips stay in arena space while an articulated, smoking mount turns
   assert.deepEqual(one.calls,two.calls);
   a.state.frame+=28;
   assert.ok(!render().fx.chips);
+});
+
+test('Local ruptures follow the launch position, independently of later recoil, zoom and rendering cadence',()=>{
+  const {render,change,a,emit}=rig();
+  assert.equal(render().fx.bursts,undefined);
+  change({wear:1});
+  const first=render().fx.bursts;
+  assert.equal(first.length,1);
+  assert.equal(first[0].age,3);
+  assert.equal(first[0].severe,true);
+  const c=layer(),other=layer(),fx=render().fx;
+  emit(c,fx);emit(other,fx);
+  assert.deepEqual(c.calls,other.calls);
+  a.actor.x+=112;a.x+=112;a.face*=-1;
+  change({u:.38});
+  assert.deepEqual(render().fx.bursts,first);
+  a.view.zoom=.5;a.view.toX=x=>x*.5+22;
+  const half=render().fx.bursts[0];
+  assert.equal(half.x,first[0].x*.5+22);
+  assert.equal(half.radius,first[0].radius*.5);
+  a.state.frame=126;
+  assert.ok(render().fx.bursts);
+  a.state.frame++;
+  assert.equal(render().fx.bursts,null);
+  a.state.frame=73;
+  assert.equal(render().fx.bursts,undefined,'rewind before the release');
+});
+
+test('Thermal impacts, fracture and signal loss remain separate, localized and accessible',()=>{
+  const signatures=new Set();
+  for(const material of ['lens','projection','alloy','steel','composite']){
+    const {render,change,a,emit}=rig(material);
+    change({tag:'rocket'});
+    const fx=render().fx,first=fx.bursts[0];
+    assert.equal(first.severe,false);
+    assert.equal(first.material,material);
+    const renderOnly=burst=>{
+      const c=layer();emit(c,{...fx,bursts:[burst],smoke:null,sparks:null,chips:null});
+      assert.equal(c.globalAlpha,1);assert.equal(c.globalCompositeOperation,'source-over');
+      return c.calls;
+    };
+    const full=renderOnly(first);
+    signatures.add(JSON.stringify(full));
+    assert.deepEqual(full.find(([op])=>op==='translate').slice(1,3),[first.x,first.y]);
+    a.view.noFlash=true;
+    const quiet=render().fx;
+    assert.equal(quiet.sparks,null);assert.equal(quiet.bursts[0].lit,false);
+    const dark=renderOnly(quiet.bursts[0]);
+    const gradients=ops=>ops.filter(([op])=>op==='gradient').length;
+    assert.equal(gradients(full)-gradients(dark),material==='projection'?0:1);
+    a.view.reducedMotion=true;
+    assert.equal(render().fx,undefined);
+  }
+  // Coating colours are assigned on the context. Paths distinguish a digital
+  // breakup, a cold lens fracture and structural plates.
+  assert.equal(signatures.size,3);
+});
+
+test('Three simultaneous failures retain their own origin and survive a skipped frame',()=>{
+  const root=vm.createContext({CQC_MACHINES_DEGATS:{hull:()=>['weapon','drive','core'].map((key,i)=>({
+    key,u:[.7,.3,.5][i],v:[.8,.24,.51][i],material:'steel',angle:i*.2,
+    wear:1,broken:true,loss:{frame:75-i,x:880,y:568,face:-1},hit:{frame:75-i,face:-1}
+  }))}});
+  vm.runInContext(source,root);
+  const {a}=setup();
+  const api=root.CQC_OPTIQUE_BLINDAGE;
+  const snapshot=()=>api.paint(layer(),a,enabled);
+  const fx=snapshot();
+  assert.deepEqual(Array.from(fx.bursts,b=>b.age),[3,4,5]);
+  assert.equal(new Set(fx.bursts.map(b=>b.x)).size,3);
+  a.state.frame=126;
+  const late=snapshot();
+  assert.deepEqual(Array.from(late.bursts,b=>b.key),['weapon']);
+  const c=layer();api.emit(c,late);
+  const t=positions(c).slice(-9),origin=t.shift();
+  assert.ok(t.every(([,y])=>origin[1]+y*late.bursts[0].radius<568));
 });

@@ -1258,6 +1258,143 @@
     return {...pose, machineMotion: actual,
       boxMotion: {...motion, worldTravelX: actual.travelX, source: actual.source}};
   }
+  // Calibrated against the supplied, right-facing step cells. A reflection
+  // is the same rig. Refuse an updated drawing until its joints are checked.
+  // At 383 units high each cell is centred at x=141. Rows store the belt,
+  // leg seam, hand margins, hand depth, half-step and the two leg chains.
+  // Per leg: hip, knee, ankle, pitch of the sole in degrees, contact depth.
+  const strides = new Map([
+    ['core__snake_pw:official--miller-uniform', '7399df592200c20505ef0df6e55a4abc9e60e2afb9aceda72abc42ca78d6379d', [111,45,299,440],
+      [205,136,82,196,217,44,[121,216,99,269,46,325,-56,33],[152,213,181,267,208,349,13,31]]],
+    ['archive__elisa:official--elisa-playable-trousers', 'ce15d89d81b06d97d70967e02971bf680ab66c8652697229dd53f7272743e170', [129,7,273,495],
+      [182,136,96,183,220,48,[123,192,109,263,66,341,-22,33],[147,192,160,262,193,344,25,33]]],
+    ['archive__crying_beauty:oc-tuxedo-archive', 'b4da6902198e45d1acc60164d01c2aa5a95b04289feeb6ff3ed0eb48389f6ef2', [123,12,298,485],
+      [185,131,96,178,225,50,[120,196,106,261,53,343,-30,27],[134,196,163,256,198,350,15,29]]],
+    ['archive__elisa:oc-tuxedo-archive', '4d01a0e6b3ca2c46281ee2a8a20f74a022e37886cebc1668351567c24d43e793', [118,6,279,487],
+      [200,138,94,189,228,45,[122,208,115,262,58,324,-57,23],[144,208,163,265,190,355,2,24]]],
+    ['archive__jennifer_sr:oc-tuxedo-archive', 'dcec378d6940499db18e65a43366e2a5e297b87851af7e63f40bdf05d38a79c9', [130,20,289,460],
+      [197,135,86,188,234,48,[119,205,97,262,50,341,-29,26],[148,205,167,256,196,330,33,47]]],
+    ['archive__raging_beauty:oc-tuxedo-archive', '8710c45ce9062bd848c4dd6b725e3cd4224730215db7ed2fed93fb000d622905', [106,16,336,472],
+      [185,127,81,192,228,62,[122,197,93,260,39,338,-37,31],[135,197,174,265,209,347,23,35]]],
+    ['npc53__chloe_dubois_survive:oc-tuxedo-archive', '6a46e679df257eb610caf6a97471259c52ec26d0fb8e9bbec68f10b496ccdaff', [85,9,355,489],
+      [194,139,92,196,224,53,[123,201,97,262,37,327,-57,30],[150,202,178,260,222,347,25,30]]],
+    ['roster50__ellen_mg1:oc-tuxedo-archive', '38d6fbf3ff7d35e4d1c5f20c8d0071011278efae334b242ed5257800054943f3', [146,29,262,460],
+      [194,131,94,203,230,46,[122,205,100,266,61,350,-12,24],[146,205,166,267,191,345,35,33]]]
+  ].map(([id,sha,rect,rig])=>[id,{sha,rect,rig}]));
+  const strideBounds = new WeakMap();
+  function strideProfile(fighter,frame) {
+    const profile=strides.get(fighter.uid+':'+fighter.costume);
+    if (!profile || profile.sha!==frame?.sha256 ||
+        !profile.rect.every((n,i)=>n===frame.rect[i])) return null;
+    return profile.rig;
+  }
+  function hasStride(fighter,frame) { return !!strideProfile(fighter,frame); }
+  function walkEnabled() {
+    if(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+    try {
+      const settings=JSON.parse(root.localStorage?.getItem('cqc-v044-profile')||'{}').settings;
+      return settings?.motion!==false&&!settings?.reducedMotion;
+    } catch {return true;}
+  }
+
+  // Solve the two rigid links to the ankle. During stance, world travel
+  // cancels out at the planted sole. The other foot swings past it and
+  // matches the same horizontal velocity at touchdown. A common pelvis
+  // keeps both feet in reach without stretching either painted segment.
+  function walkBones(rig,phase,ground){
+    const span=rig[5],legs=rig.slice(6);
+    const u=phase-Math.floor(phase);
+    let body=-12;
+    const joints=legs.map(([hx,hy,kx,ky,ax,ay,shoe,sole],i)=>{
+      const a=Math.hypot(kx-hx,ky-hy),b=Math.hypot(ax-kx,ay-ky);
+      const p=(u+(i?0:.5))%1;
+      const lift=p<.5?0:Math.sin((p-.5)*Math.PI*2);
+      const dx=(p<.5?span*(1-4*p):span*(4*p-3)-2*span/Math.PI*Math.sin((p-.5)*Math.PI*4))+(legs[1-i][0]-hx)*.24;
+      const dy=ground-sole-hy-34*lift*lift;
+      body=Math.max(body,dy-Math.sqrt((a+b-1)**2-dx**2));
+      return {a,b,hx,hy,kx,ky,ax,ay,dx,dy,pitch:shoe*Math.PI/180+.18*lift};
+    });
+    for(const leg of joints){
+      const {hx,hy,kx,ky,ax,ay,dx,a,b}=leg,dy=leg.dy-body;
+      const d=Math.hypot(dx,dy);
+      const alpha=Math.atan2(dy,dx)-Math.acos(Math.min(1,(a*a+d*d-b*b)/(2*a*d)));
+      const qx=Math.cos(alpha)*a,qy=Math.sin(alpha)*a;
+      leg.upper=alpha-Math.atan2(ky-hy,kx-hx);
+      leg.lower=Math.atan2(dy-qy,dx-qx)-Math.atan2(ay-ky,ax-kx);
+      leg.tx=hx+dx;leg.ty=hy+dy;leg.jx=hx+qx;leg.jy=hy+qy;
+    }
+    return {body,joints};
+  }
+  function walkDraw(c,img,frame,rig,phase,factor,motion){
+    const [x,y,w,h]=frame.rect,scale=h/383,width=w/scale,left=(282-width)*.5;
+    const [cut,split,hand,lead,reach]=rig;
+    const [px,py]=frame.pivot;
+    const {body,joints}=walkBones(rig,phase,383*py);
+    c.save();
+    c.scale(scale*factor,scale*factor);c.translate(-left-px*width,body-383*py);
+    if(motion&&c.getTransform){
+      const m=c.getTransform();
+      // The accessory anchors refer to the unbent cell, not to the changing
+      // width of a passing stride. Carry the original datum with the torso.
+      strideBounds.set(motion,{left:m.e+m.a*left,right:m.e+m.a*(left+width),
+        top:m.f,height:383*m.d});
+    }
+    const piece=()=>c.drawImage(img,x,y,w,h,left,0,width,383);
+    for(let i=0;i<2;i++){
+      const {hx,hy,kx,ky,ax,ay,upper,lower,pitch,tx,ty,jx,jy}=joints[i];
+      function segment(name,dx,dy,angle,rx,ry,top,bottom){
+        c.save();c.translate(dx,dy);c.rotate(angle);c.translate(-rx,-ry);
+        c.beginPath();
+        c.rect(i?split:0,top,i?282-split:split,bottom-top);
+        c.clip();
+        if(top<reach){
+          c.beginPath();
+          c.rect(hand,0,lead-hand,reach);
+          c.rect(0,reach,282,383-reach);
+          c.clip();
+        }
+        function limb(x1,y1,r1,x2,y2,r2){
+          const q=Math.atan2(y2-y1,x2-x1)-Math.PI/2;
+          c.beginPath();c.arc(x2,y2,r2,q,q+Math.PI);c.arc(x1,y1,r1,q+Math.PI,q+Math.PI*2);c.closePath();c.clip();
+        }
+        if(name==='thigh')limb(hx,hy,19,kx,ky,19);
+        else if(name==='shin')limb(kx,ky,20,ax,ay,17);
+        else{
+          const q=-rig[6+i][6]*Math.PI/180;
+          limb(ax,ay,16,ax+55*Math.cos(q)+17*Math.sin(-q),ay+55*Math.sin(q)+17*Math.cos(q),48);
+          c.translate(ax,ay);c.rotate(q);c.beginPath();c.rect(-31,-2,109,80);c.clip();c.rotate(-q);c.translate(-ax,-ay);
+        }
+        piece();c.restore();
+      }
+      segment('foot',tx,ty,pitch,ax,ay,ay-19,383);
+      segment('shin',jx,jy,lower,kx,ky,ky-20,ay+17);
+      segment('thigh',hx,hy,upper,hx,hy,cut-2,ky+19);
+    }
+    // Lay the jacket and hands over the rotating hips, never over the floor.
+    const [rear,front]=joints,x1=rear.hx-24,x2=front.hx+22;
+    c.beginPath();c.moveTo(0,0);c.lineTo(282,0);c.lineTo(282,reach);
+    c.lineTo(lead,reach);c.lineTo(lead,cut);c.lineTo(x2,cut);
+    c.bezierCurveTo(x2,cut+28,x1,cut+28,x1,cut);
+    c.lineTo(hand,cut);c.lineTo(hand,reach);c.lineTo(0,reach);c.closePath();
+    c.clip();piece();c.restore();
+  }
+  function drawStride(c,image,fighter,frame,pose,face,factor) {
+    if(!pose.walk || pose.attack || pose.animationActive || pose.moveSlot ||
+      pose.ko || pose.hit || pose.jump || pose.crouch || pose.getup || pose.reducedMotion)return false;
+    const rig=strideProfile(fighter,frame),motion=pose.nativeSpriteMotion;
+    if(!rig||!walkEnabled())return false;
+    let phase=pose.stridePhase;
+    if(motion){
+      if(!finite(motion.worldX)||!finite(motion.velocityX)||!finite(motion.nativeWorldScale)||
+        motion.nativeWorldScale<=0||Math.abs(motion.velocityX)<.01)return false;
+      const units=motion.nativeWorldScale*factor*frame.rect[3]/383;
+      phase=face*motion.worldX/(4*rig[5]*units);
+    }
+    if(!finite(phase))return false;
+    walkDraw(c,image,frame,rig,phase,factor,motion);
+    return true;
+  }
+
   // At 30 Hz a paint can jump straight over a one-tick effect. Only delay a
   // new recovery stance, never a reviewed burst, hit reaction or existing beat.
   const paintedContacts=new WeakSet();
@@ -1307,6 +1444,7 @@
       const reflect=face!==entry.facing && (!opposite || frame.reflected===true);
       c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
+      if(requested==='walk' && drawStride(c,image,fighter,frame,pose,face,factor))return true;
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
@@ -1323,5 +1461,6 @@
     } finally { c.restore(); }
     return true;
   }
-  return { nativeFramePose, configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, selectionGestureAxis, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+  return { nativeFramePose, hasStride, strideBounds: motion=>strideBounds.get(motion),
+    configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, selectionGestureAxis, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

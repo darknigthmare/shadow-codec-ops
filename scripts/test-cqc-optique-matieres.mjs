@@ -228,3 +228,80 @@ test('Reuse only the exact shaded CPU crop, invalidating changed probes, sun, op
   assert.deepEqual(paint(api,sun,low),paint(renderer(),sun,low));
   assert.equal(api.status().relit,2);
 });
+
+test('Direct and reflected lights reach WebGL in original order only where the silhouette responds',()=>{
+  let lights,cut;
+  const light=(x,y,radius=.75)=>({x,y,radius,intensity:.97,color:[.4,1,.7]});
+  const direct=[light(40,8),light(3,1),light(1,7),light(4,5)];
+  const reflected=[light(3,1),light(4,5),light(0,7)];
+  const root={
+    CQC_OPTIQUE_GPU:{shade(...args){lights=args[10];cut=args[12];return true;}},
+    CQC_DEGATS_DECOR:{reflectors:()=>reflected},
+    CQC_OPTIQUE_SURFACES:{profile:()=>({key:'metal'}),sample:(_,x,y)=>128<<24|128<<16|(y<.5?26:25)}
+  };
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE_MATIERES,data=new Uint8ClampedArray(8*8*4);
+  // One fabric pixel and one metal pixel at the exact 25/26 threshold.
+  data.set([86,91,95,255],(1*8+3)*4);data.set([86,91,95,255],(5*8+4)*4);
+  const ctx={canvas:{width:8,height:8},getImageData:()=>({data})};
+  const paint=list=>api.shade(ctx,{...actor,state:{},view:{}},scene,
+    {gpuMaterials:true,materials:true,sceneryDamage:true,reflections:true},list);
+  paint(direct);
+  assert.deepEqual([...lights],[direct[1],direct[3],reflected[1]]);
+  assert.equal(cut,2);
+  assert.equal(api.status().submitted,3);
+  assert.equal(api.status().rejected,3);
+  assert.equal(direct.length,4);
+  // A larger request keeps the existing software fallback, even when some
+  // lights do not reach the current actor.
+  paint(Array(11).fill(direct[0]));
+  assert.equal(cut,11);
+});
+
+test('Moving lights reuse only untouched ambient rows and never bleed into later illumination',()=>{
+  const actor={machine:true};
+  const probe=new Uint8ClampedArray(32*14*4).fill(107);
+  const env={...scene,environment:probe};
+  const api=renderer();
+  function draw(model,lights=[],quality=0){
+    const read=sample([85,83,81,192],actor,{materials:true,reflections:true,quality},lights,env,model);
+    return Array.from({length:64},(_,i)=>read(i%8,Math.floor(i/8)));
+  }
+  const lamp={x:2.55,y:3.25,radius:1.75,color:[1,.34,.18],intensity:.95};
+  for(const quality of [0,1,2]){
+    const plain=draw(api,[],quality);
+    for(const y of [2.4,5.3,1.05,3,7.99]){
+      const lights=[{...lamp,y}];
+      const old=api.status();
+      const shaded=draw(api,lights,quality);
+      assert.deepEqual(shaded,draw(renderer(),lights,quality));
+      assert.ok(api.status().reusedRows>old.reusedRows);
+      assert.deepEqual(draw(api,[],quality),plain);
+    }
+    probe.fill(probe[0]+38);
+    const old=api.status();
+    assert.deepEqual(draw(api,[lamp],quality),draw(renderer(),[lamp],quality));
+    assert.equal(api.status().reusedRows,old.reusedRows);
+  }
+  const skin=renderer(),opts={materials:true,subsurface:true};
+  sample([190,130,78,251],{},opts,[],env,skin);
+  sample([190,130,78,251],{},opts,[lamp],env,skin);
+  assert.ok(skin.status().skinPixels>0);
+  assert.equal(skin.status().reusedRows,0);
+});
+
+test('Remote shots reuse ambient light without brightening gaps, clipped edges or cloaked silhouettes',()=>{
+  const api=renderer(),options={materials:true,reflections:true},actor={machine:true};
+  const base=[143,98,65,123],ambient=sample(base,actor,options,[],scene,api);
+  const shots=Array.from({length:6},(_,i)=>({x:25+i*6,y:5,radius:7,color:[1,.5,.75],intensity:1}));
+  const distant=sample(base,actor,options,shots,scene,api);
+  assert.deepEqual(distant(7,5),ambient(7,5));
+  assert.equal(api.status().rejected,6);
+  assert.equal(api.status().submitted,0);
+  assert.equal(api.status().relit,1);
+  shots.at(-1).x=9.95;
+  const edge=sample(base,actor,options,shots,scene,api);
+  assert.notDeepEqual(edge(7,5),ambient(7,5));
+  assert.equal(edge(7,5)[3],base[3]);
+  assert.equal(api.status().submitted,1);
+});

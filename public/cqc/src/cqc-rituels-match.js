@@ -174,6 +174,20 @@
     const clips=sheet(fighter,face);
     if(!clips)return null;
     const {code,start,end}=reduced?beats(fighter,type).at(-1):beat;
+    // Only the verified single-cell costumes have an articulated stride.
+    // Keep an existing walk beat, or lead in briefly if the score opens
+    // on a stationary gesture. The selection camera has no world travel.
+    if(!reduced&&(type==='selection'||type==='retrait')){
+      const step=clips.choices.w;
+      if(step?.action==='walk'&&root.CQC_COMBAT_SPRITES.hasStride?.(fighter,step.clip.frames[0])){
+        const lead=type==='selection'&&age<7&&!beats(fighter,type).some(b=>b.code==='w');
+        if(lead||code==='w'){
+          const t=lead?age/7:(age-start)/(end-start);
+          return {...step.pose,time:0,motion:false,frame:0,actionTime:0,
+            stridePhase:type==='selection'?t:1-t};
+        }
+      }
+    }
     const selected=clips.choices[code];
     if(!selected)return null;
     const {clip,action}=selected;

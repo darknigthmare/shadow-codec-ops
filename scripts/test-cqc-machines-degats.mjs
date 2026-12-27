@@ -359,3 +359,78 @@ test('The three articulated boss surfaces inherit actual joint placement and ang
     assert.deepEqual(sys.hull(a),after);
   }
 });
+
+test('Versus plates use the live matrix relative to their native camera, once per pose',()=>{
+  const {root,sys,create}=load();
+  const s=create({},{...machines[0],uid:'completion__mk2_mgs4'});
+  let reads=0,solves=0;
+  root.CQC_PASS18_MACHINES={
+    physical:()=> 'camera_rig',bounds:()=>({left:0,top:0,width:100,height:100}),
+    inspectPlayablePose:(_f,_face,_scale,pose)=>pose,
+    originalRigSnapshot(){reads++;return {cameras:[{sourceRigID:'camera_rig',
+      definition:{parts:[{id:'camera'}],order:['camera']}}]};}
+  };
+  root.CQC_MACHINE_PARTS={pose:(rig,pose)=>{
+    assert.equal(rig.order[0].id,'camera');
+    solves++;
+    return new Map([['camera',{visible:true,opacity:1,
+      matrix:pose.live?[0,1,-1,0,66,21]:[1,0,0,1,57,15]}]]);
+  }};
+  const a={actor:s.b,state:s,width:100,height:100,face:1,nativePose:{live:true}};
+  const before=JSON.stringify(s),[weapon]=sys.hull(a);
+  assert.ok(Math.abs(weapon.u-.66)<1e-8);
+  assert.ok(Math.abs(weapon.v-.79)<1e-8);
+  assert.equal(weapon.angle,Math.PI/2);
+  assert.deepEqual(sys.hull(a)[0],weapon);
+  assert.equal(solves,2,'one reference and one current pose');
+  assert.equal(JSON.stringify(s),before);
+  s.frame++;a.nativePose={live:false};
+  const held=sys.hull(a)[0];
+  assert.ok(Math.abs(held.u-.57)<1e-8);
+  assert.ok(Math.abs(held.v-.85)<1e-8);
+  assert.equal(reads,1);
+});
+
+test('Moving silhouettes reject stale anchors, reacquire solid pixels and restore the original seat',()=>{
+  const {sys,create,spatial}=load();
+  const s=create(),p=s.b;
+  spatial.recordDamage(s,p,{slot:'heavy'},3000);
+  let edge=0;
+  const c=new Proxy({canvas:{width:1280,height:720},
+    getImageData(x,y,w,h){
+      const data=new Uint8ClampedArray(4*w*h);
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++)data[(j*w+i)*4+3]=x+i>=edge?255:0;
+      return {data};
+    }},{get:(target,key)=>target[key]||(()=>{})});
+  const a={actor:p,state:s,view:{reducedMotion:true},x:630,y:568,width:230,height:177,face:1};
+  const seat=()=>{s.frame++;sys.draw(c,a);return sys.hull(a)[0].socket;};
+  const home=seat();
+  edge=home.x+17;const away=seat();
+  assert.ok(away.x>edge);
+  edge=2000;assert.equal(seat(),null,'a hidden socket emits nothing in empty space');
+  edge=0;assert.deepEqual(seat(),home);
+});
+
+test('Signal projections fade in scan lines, without physical bounce or extension by a second hit',()=>{
+  const {root,sys,spatial,create}=load();
+  const s=create({},{...machines[0],uid:'npc53__jd_ai_mgs4'}),actor=s.b;
+  spatial.recordDamage(s,actor,{slot:'low'},3000);
+  const a={actor,state:s,x:650,y:568,height:200,width:260,face:actor.face,view:{zoom:1,toX:x=>x,toY:y=>y}};
+  const slices=[],copies=[];
+  const c=new Proxy({canvas:{width:1280,height:720},
+    getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),
+    rect(...points){slices.push(points);},drawImage(){copies.push(this.globalAlpha);}
+  },{get:(o,k)=>k in o?o[k]:(()=>{})});
+  root.document={createElement:()=>({getContext:()=>({drawImage(){}})})};
+  sys.draw(c,a);
+  const start=sys.hull(a)[1].loss;
+  assert.equal(slices.length,8);
+  s.frame=18;actor.x+=87;
+  spatial.recordDamage(s,actor,{slot:'low'},200);
+  sys.draw(c,a);
+  assert.equal(slices.length,16);
+  assert.ok(copies[1]<copies[0]);
+  assert.deepEqual(sys.hull(a)[1].loss,start);
+  s.frame=30;
+  sys.draw(c,a);assert.equal(copies.length,2);
+});
