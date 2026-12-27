@@ -70,6 +70,7 @@
       const check = doc.createElement('input'); check.id = id; check.type = 'checkbox'; wrap.append(check, doc.createTextNode(label)); fields.append(wrap); return check;
     }
     const captions = checkField('matchCaptionsPass17', 'LÉGENDES DES FINISHERS'), noFlash = checkField('matchNoFlashPass17', 'ATTÉNUER LES FLASHES');
+    const image = root.CQC_OPTIQUE_OPTIONS?.mountMatch(dialog);
     doc.body.append(dialog);
     const gear = doc.createElement('button'); gear.id = 'matchSettingsButtonPass17'; gear.type = 'button'; gear.className = 'match-gear-pass17';
     gear.setAttribute('aria-label', 'Réglages du match'); gear.setAttribute('aria-haspopup', 'dialog'); gear.setAttribute('aria-controls', dialog.id); gear.title = 'Réglages du match';
@@ -124,11 +125,12 @@
     function openSettings() {
       if (!selectScreen.classList.contains('hidden') && machine.phase === 'fighting') machine.transition('selection');
       if (!machine.transition('settings')) return false;
-      saved = normaliseSettings(hooks.getSettings(), saved); previousFocus = doc.activeElement; writeFields(saved); dialog.showModal(); doc.getElementById('mode').focus(); return true;
+      saved = normaliseSettings(hooks.getSettings(), saved); previousFocus = doc.activeElement; writeFields(saved); image?.open(); dialog.showModal(); doc.getElementById('mode').focus(); return true;
     }
     function closeSettings(apply) {
       if (machine.phase !== 'settings') return;
       const value = apply ? readFields() : saved; hooks.commitSettings(value); saved = value;
+      if (apply) image?.apply();
       if (apply) try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) { /* Current match still receives settings. */ }
       writeFields(saved); machine.transition('close'); dialog.close(); updateSummary(); restoreFocus();
     }

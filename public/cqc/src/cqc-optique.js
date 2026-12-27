@@ -1,0 +1,359 @@
+/* Versus lighting. The game owns a 1280 × 720 Canvas2D and the simulation.
+ * This module only consumes finished paintings and rendered silhouettes. */
+(function(root){
+  'use strict';
+  const W=1280,H=720,FLOOR=568,MAP_W=640,MAP_H=284;
+  const palettes=new WeakMap();
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  function surface(w,h,read=false){
+    const canvas=root.document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    return canvas.getContext('2d',{willReadFrequently:read});
+  }
+  let meter;
+  // Measure the light source once per loaded painting, before weather, UI or
+  // fighters. Convert it back to the far plane so it follows the camera.
+  function light(canvas,stage,cam,zoom){
+    let scene=palettes.get(stage);
+    if(!scene){
+      const art=root.CQC_STAGE_LAYER_DATA?.stages?.find(row=>row.id===stage.id);
+      const depth=art?.layers?.[0]?.parallax??.18;
+      const info=art?.legacyVisualDefinition||stage.legacyVisualDefinition||stage;
+      const climate=[info.family,info.weather,art?.weather?.type,stage.weather?.type].join(' ');
+      const indoor=/indoor|industrial|hangar|corridor|interior|lab|bunker|facility|tunnel|_room|^vr/.test(climate+' '+stage.id);
+      const snow=/snow|ice|arctic/.test(climate),sand=!indoor&&/desert|city_dust|wreck/.test(climate);
+      const mist=/fog|mist|rain|spray|storm|swamp/.test(climate);
+      const base=info.sky?.[1]||'#607987';
+      const sky=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16)/255||0);
+      const air=snow?[.75,.85,.96]:sand?[.92,.74,.5]:[.53,.68,.74];
+      const tint=air.map((v,i)=>.67*v+.33*sky[i]);
+      const sunlight=snow?[.83,.92,1]:sand?[1,.8,.55]:indoor?[.78,.9,.95]:[1,.9,.74];
+      let sx=.34,sy=.16,beam=.65;
+      try{
+        meter??=surface(32,14,true);
+        meter.drawImage(canvas,0,0,canvas.width,canvas.height*.58,0,0,32,14);
+        const pixels=meter.getImageData(0,0,32,14).data;
+        // Dark interiors keep the palette of their lamps. Dust in a room
+        // does not imply desert sunlight, nor should it lift the black point.
+        const mean=[0,0,0];
+        for(let i=0;i<pixels.length;i+=4)for(let k=0;k<3;k++)mean[k]+=pixels[i+k];
+        for(let k=0;k<3;k++)tint[k]=.62*tint[k]+.38*mean[k]/(32*14*255);
+
+        let best=-1,brightest=0;
+        for(let y=0;y<11;y++)for(let x=1;x<31;x++){
+          const i=4*(32*y+x);
+          const luma=j=>(pixels[j]*.2126+pixels[j+1]*.7152+pixels[j+2]*.0722)/255;
+          const power=(luma(i)*2+luma(i-4)+luma(i+4)+luma(i+128))/5;
+          const score=power-.018*y;
+          if(score<=best)continue;
+          best=score;sx=(x+.5)/32;sy=(y+.5)*.58/14;
+          beam=.36+.64*power;
+          brightest=i;
+        }
+        for(let k=0;k<3;k++)sunlight[k]=(sunlight[k]+pixels[brightest+k]/255)*.5;
+      }catch{ /* Origin-restricted canvases still have an authored palette. */ }
+      scene={depth,x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
+        tint,sunlight,beam:beam*(indoor?.48:1),density:indoor?.08:mist?.24:snow||sand?.17:.135};
+      palettes.set(stage,scene);
+    }
+    return {...scene,sx:clamp(.5+(scene.x-.5-cam*scene.depth/W)*zoom,-.15,1.15),
+      sy:clamp(FLOOR/H+(scene.y-FLOOR/H)*zoom,-.15,.62)};
+  }
+
+  // Orthographic light-space map for upright 2.5D cutouts. Its vertical
+  // coordinate is the height above the floor, including jumps. Do not copy
+  // hitboxes, text, aim lines or other character UI into the caster map.
+  let action,body,casters,screen,scene;
+  const loading=ctx=>ctx.canvas.dataset?.stageArtState && ctx.canvas.dataset.stageArtState!=='ready';
+  function begin(ctx,stage,options,cam=0,zoom=1){
+    if(!options.shadows||!stage||loading(ctx))return ctx;
+    action??=surface(W,H);body??=surface(W,H);casters??=surface(MAP_W,MAP_H);
+    screen=ctx;
+    scene=light(ctx.canvas,stage,cam,zoom);
+    action.clearRect(0,0,W,H);casters.clearRect(0,0,MAP_W,MAP_H);
+    return action;
+  }
+  function actor(ctx){
+    if(ctx!==action)return ctx;
+    body.clearRect(0,0,W,H);
+    return body;
+  }
+  function place(ctx,layer,flash){
+    if(layer===ctx)return;
+    const shear=clamp((.5-scene.sx)*1.12,-.57,.57);
+    casters.save();
+    casters.setTransform(.5,0,-shear*.5,-.5,shear*FLOOR*.5,FLOOR*.5);
+    casters.drawImage(layer.canvas,0,0);
+    casters.restore();
+    // Screen needs the opaque background. On this transparent layer, brighten
+    // the actor only, preserving the original alpha for cloaking and shadows.
+    if(flash){
+      layer.save();
+      layer.globalCompositeOperation='source-atop';
+      layer.fillStyle='rgba(255,246,225,.42)';
+      layer.fillRect(0,0,W,H);
+      layer.restore();
+    }
+    ctx.drawImage(layer.canvas,0,0);
+  }
+
+  const vertex=`#version 300 es
+    out vec2 uv;
+    void main(){
+      vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+      uv=p;gl_Position=vec4(p*2.-1.,0.,1.);
+    }`;
+  const depth=`#version 300 es
+    precision highp float;
+    uniform sampler2D silhouette;
+    in vec2 uv;
+    out vec4 mask;
+    void main(){
+      float opacity=texture(silhouette,uv).a;
+      if(opacity<.01)discard;
+      gl_FragDepth=.97-.90*uv.y;
+      mask=vec4(opacity,0.,0.,1.);
+    }`;
+  const fragment=`#version 300 es
+    precision highp float;
+    uniform sampler2D painting;
+    uniform sampler2D mask;
+    uniform highp sampler2DShadow depthMap;
+    uniform vec3 tint,sun;
+    uniform vec2 source;
+    uniform float density,beam;
+    uniform bool lighting,atmosphere,shadows,filmic,rays;
+    in vec2 uv;
+    out vec4 result;
+
+    // Uncharted-style rational film curve with a normalized white point.
+    vec3 curve(vec3 x){
+      return (x*(.15*x+.05)+.004)/(x*(.15*x+.50)+.06)-.02/.30;
+    }
+    float shade(vec2 p){
+      // A receiver on the floor lies just behind any non-empty caster.
+      return (1.-texture(depthMap,vec3(p,.99)))*texture(mask,p).r;
+    }
+    void main(){
+      vec2 p=vec2(uv.x,1.-uv.y);
+      vec3 albedo=texture(painting,p).rgb;
+      vec3 color=pow(albedo,vec3(2.2));
+      vec2 dir=(p-source)*vec2(1.77778,1.);
+      float intensity=exp(-2.2*dot(dir,dir));
+      if(lighting)color*=.78+.22*tint+.42*intensity*sun;
+      // The ground is the near plane. The painted horizon is furthest away.
+      if(atmosphere){
+        float range=(1.-smoothstep(.37,.80,p.y))*(.48+.52*smoothstep(.04,.40,p.y));
+        float transmission=exp(-density*range*(1.-.55*abs(2.*p.x-1.)));
+        color=mix(pow(tint,vec3(2.2)),color,transmission);
+      }
+      if(rays){
+        // Integrate light through bright openings. Dark silhouettes occlude it.
+        vec2 delta=(source-p)*.068;
+        vec2 sampleAt=p;
+        float scatter=0.,weight=1.;
+        for(int i=0;i<13;i++){
+          sampleAt+=delta;
+          float y=dot(texture(painting,sampleAt).rgb,vec3(.2126,.7152,.0722));
+          scatter+=weight*smoothstep(.37,.92,y);
+          weight*=.94;
+        }
+        color+=sun*beam*(.007*scatter+.027*intensity)*(1.-smoothstep(.38,.93,p.y));
+      }
+      if(shadows && p.y>=568./720.){
+        float z=(p.y*720.-568.)/146.;
+        if(z<1.){
+          vec2 pos=vec2(p.x,z);
+          vec2 d=(.7+z*2.7)/vec2(640.,284.);
+          float coverage=.4*shade(pos)+.15*(shade(pos+d)+shade(pos-d)
+            +shade(pos+vec2(-d.x,d.y))+shade(pos+vec2(d.x,-d.y)));
+          color*=1.-coverage*(.68-.38*z)*(1.-smoothstep(.86,1.,z));
+        }
+      }
+      if(filmic)color=mix(color,curve(color*2.)/curve(vec3(2.)),.58);
+      result=vec4(pow(clamp(color,0.,1.),vec3(1./2.2)),1.);
+    }`;
+
+  let canvasGL,gl,pipeline,unavailable=false,lost=false,backend='none';
+  function program(code,uniforms){
+    const handle=gl.createProgram();
+    function attach(type,src){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,src);gl.compileShader(shader);
+      gl.attachShader(handle,shader);gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER,vertex);attach(gl.FRAGMENT_SHADER,code);
+    gl.linkProgram(handle);
+    if(!gl.getProgramParameter(handle,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(handle));
+    return {handle,...Object.fromEntries(uniforms.split(' ').map(k=>[k,gl.getUniformLocation(handle,k)]))};
+  }
+  function texture(unit,depth=false){
+    const tex=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+    if(depth)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+    gl.texStorage2D(gl.TEXTURE_2D,1,depth?gl.DEPTH_COMPONENT24:gl.RGBA8,unit?MAP_W:W,unit?MAP_H:H);
+    return tex;
+  }
+  function setup(){
+    if(unavailable||lost)return false;
+    if(pipeline)return true;
+    if(!canvasGL){
+      canvasGL=root.document.createElement('canvas');
+      canvasGL.width=W;canvasGL.height=H;
+      canvasGL.addEventListener('webglcontextlost',event=>{
+        event.preventDefault();lost=true;pipeline=null;
+      });
+      canvasGL.addEventListener('webglcontextrestored',()=>{
+        lost=false;unavailable=false;pipeline=null;
+      });
+      gl=canvasGL.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false});
+    }
+    if(!gl){unavailable=true;return false;}
+    const write=program(depth,'silhouette');
+    const render=program(fragment,'painting mask depthMap tint sun source density beam lighting atmosphere shadows filmic rays');
+    gl.useProgram(write.handle);gl.uniform1i(write.silhouette,1);
+    gl.useProgram(render.handle);
+    gl.uniform1i(render.painting,0);gl.uniform1i(render.mask,2);gl.uniform1i(render.depthMap,3);
+    const background=texture(0),actors=texture(1);
+    const lightMap=gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,lightMap);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture(2),0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,texture(3,true),0);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow framebuffer');
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    pipeline={write,render,background,actors,lightMap};
+    return true;
+  }
+  function upload(unit,tex,canvas){
+    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+  }
+  function gpu(ctx,o,lit,withShadow){
+    if(!setup()||gl.isContextLost())return false;
+    const {write,render:r,actors,background,lightMap}=pipeline;
+    upload(0,background,ctx.canvas);
+    if(withShadow){
+      upload(1,actors,casters.canvas);
+      gl.useProgram(write.handle);gl.bindFramebuffer(gl.FRAMEBUFFER,lightMap);
+      gl.viewport(0,0,MAP_W,MAP_H);gl.enable(gl.DEPTH_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    }
+    gl.viewport(0,0,W,H);gl.useProgram(r.handle);
+    gl.uniform3fv(r.tint,lit.tint);gl.uniform3fv(r.sun,lit.sunlight);
+    gl.uniform2f(r.source,lit.sx,lit.sy);gl.uniform1f(r.density,lit.density);gl.uniform1f(r.beam,lit.beam);
+    for(const name of ['lighting','atmosphere','filmic','rays'])gl.uniform1i(r[name],o[name]?1:0);
+    gl.uniform1i(r.shadows,withShadow?1:0);
+    // A shadow-only pass has no reason to shade or re-quantize the sky.
+    const floorOnly=withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic;
+    if(floorOnly){
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0,0,W,H-FLOOR);
+    }
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(floorOnly)gl.disable(gl.SCISSOR_TEST);
+    if(gl.isContextLost())return false;
+    if(floorOnly)ctx.drawImage(canvasGL,0,FLOOR,W,H-FLOOR,0,FLOOR,W,H-FLOOR);
+    else ctx.drawImage(canvasGL,0,0);
+    return true;
+  }
+  // Canvas-only devices apply the same rational tone curve as a 1D LUT,
+  // avoiding a CPU readback of all 921,600 pixels on every frame.
+  let lut;
+  function toneFilter(){
+    if(lut)return lut;
+    const curve=x=>(x*(.15*x+.05)+.004)/(x*(.15*x+.5)+.06)-.02/.30;
+    const values=Array.from({length:65},(_,i)=>{
+      const x=(i/64)**2.2;
+      return clamp(.42*x+.58*curve(2*x)/curve(2),0,1)**(1/2.2);
+    }).join(' ');
+    const doc=root.document;
+    const svg=name=>doc.createElementNS('http://www.w3.org/2000/svg',name);
+    const defs=svg('svg'),filter=svg('filter'),transfer=svg('feComponentTransfer');
+    defs.setAttribute('width','0');defs.setAttribute('height','0');defs.style.position='absolute';
+    defs.setAttribute('aria-hidden','true');
+    filter.id='cqcFilm';filter.setAttribute('color-interpolation-filters','sRGB');
+    for(const channel of ['R','G','B']){
+      const fn=svg('feFunc'+channel);
+      fn.setAttribute('type','table');fn.setAttribute('tableValues',values);transfer.append(fn);
+    }
+    filter.append(transfer);defs.append(filter);doc.body.append(defs);
+    lut='url(#cqcFilm)';
+    return lut;
+  }
+  const rgba=(v,a)=>'rgba('+v.map(n=>Math.round(n*255)).join(',')+','+a+')';
+  function planar(ctx,o,lit,withShadow){
+    const x=lit.sx*W,y=lit.sy*H;
+    ctx.save();
+    try{
+      if(o.lighting){
+        const light=ctx.createRadialGradient(x,y,0,x,y,850);
+        light.addColorStop(0,rgba(lit.sunlight,.13));light.addColorStop(.58,rgba(lit.tint,.03));
+        light.addColorStop(1,'rgba(7,16,24,.12)');
+        ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
+      }
+      if(o.atmosphere){
+        const fog=ctx.createLinearGradient(0,0,0,FLOOR);
+        fog.addColorStop(0,rgba(lit.tint,lit.density*.31));
+        fog.addColorStop(.51,rgba(lit.tint,lit.density*.88));
+        fog.addColorStop(1,rgba(lit.tint,0));
+        ctx.fillStyle=fog;ctx.fillRect(0,0,W,FLOOR);
+      }
+      if(o.rays){
+        // Fixed cones from the same measured source for browsers without GL.
+        ctx.save();ctx.translate(x,y);ctx.rotate((lit.sx-.5)*.8);
+        ctx.globalCompositeOperation='screen';
+        const shaft=ctx.createLinearGradient(0,0,0,H);
+        shaft.addColorStop(0,rgba(lit.sunlight,.14*lit.beam));
+        shaft.addColorStop(.48,rgba(lit.sunlight,.052*lit.beam));
+        shaft.addColorStop(1,rgba(lit.sunlight,0));
+        ctx.fillStyle=shaft;
+        for(const [a,b] of [[-.64,-.56],[-.44,-.21],[-.15,-.09],[.04,.23],[.28,.34],[.49,.62]]){
+          ctx.beginPath();ctx.moveTo(-14,-18);ctx.lineTo(a*H,H);ctx.lineTo(b*H,H);ctx.lineTo(14,-18);ctx.fill();
+        }
+        ctx.restore();
+      }
+      if(withShadow){
+        casters.save();casters.globalCompositeOperation='source-in';
+        const ink=casters.createLinearGradient(0,0,0,MAP_H);
+        ink.addColorStop(0,'rgba(1,7,10,.36)');ink.addColorStop(.8,'rgba(1,7,10,.19)');
+        ink.addColorStop(1,'rgba(1,7,10,0)');
+        casters.fillStyle=ink;casters.fillRect(0,0,MAP_W,MAP_H);casters.restore();
+        ctx.drawImage(casters.canvas,0,FLOOR,W,146);
+      }
+      if(o.filmic){
+        if('filter' in ctx)ctx.filter=toneFilter();
+        if(ctx.filter?.startsWith('url('))ctx.drawImage(ctx.canvas,0,0);
+        else{
+          // Older WebKit has no canvas SVG filters. Lift midtones gently.
+          ctx.globalCompositeOperation='screen';
+          ctx.globalAlpha=.16;
+          ctx.drawImage(ctx.canvas,0,0);
+        }
+      }
+    }finally{ctx.restore();}
+  }
+  function stage(ctx,stage,o,cam=0,zoom=1,withShadow=false){
+    if(!withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic){backend='none';return;}
+    if(!stage||loading(ctx))return;
+    const lit=withShadow?scene:light(ctx.canvas,stage,cam,zoom);
+    try{
+      if(gpu(ctx,o,lit,withShadow)){backend='webgl2';return;}
+    }catch{
+      unavailable=true;
+    }
+    backend='canvas2d';
+    planar(ctx,o,lit,withShadow);
+  }
+  function finish(ctx,stageData,options){
+    if(ctx!==action)return ctx;
+    stage(screen,stageData,options,0,1,true);
+    screen.drawImage(action.canvas,0,0);
+    return screen;
+  }
+  root.CQC_OPTIQUE=Object.freeze({
+    stage,begin,actor,place,finish,status:()=>({backend,lost})
+  });
+})(globalThis);
