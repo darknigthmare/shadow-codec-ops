@@ -53,7 +53,7 @@
         }
         for(let k=0;k<3;k++)sunlight[k]=(sunlight[k]+pixels[brightest+k]/255)*.5;
       }catch{ /* Origin-restricted canvases still have an authored palette. */ }
-      scene={depth,environment,weather:root.CQC_OPTIQUE_METEO?.climate(stage,art),wet:root.CQC_OPTIQUE_MATIERES?.wet(stage,art),x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
+      scene={indoor,depth,environment,weather:root.CQC_OPTIQUE_METEO?.climate(stage,art),wet:root.CQC_OPTIQUE_MATIERES?.wet(stage,art),x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
         tint,sunlight,beam:beam*(indoor?.48:1),density:indoor?.08:mist?.24:snow||sand?.17:.135};
       palettes.set(stage,scene);
     }
@@ -90,17 +90,20 @@
     lastTime=now;lastFrame=state?.frame;
     return quality?{...options,quality}:options;
   }
-  function begin(ctx,stage,options,cam=0,zoom=1,lights=[]){
-    scene=null;sources=null;
+  let context;
+  function begin(ctx,stage,options,cam=0,zoom=1,lights=[],frame={}){
+    scene=null;sources=null;context=frame;
     if(!stage||loading(ctx))return ctx;
     if(!options.shadows&&!options.materials&&!options.reflections&&!options.subsurface&&
-        !options.weather&&!options.damage&&!(options.lights&&lights.length)){
+        !options.occlusion&&!options.volumes&&!options.accessories&&!options.sceneryDamage&&
+        !frame.state?.options?.machineDamage&&!options.weather&&!options.damage&&!(options.lights&&lights.length)){
       root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom);
       return ctx;
     }
     action??=surface(W,H);body??=surface(W,H,true);
     screen=ctx;settings=options;sources=options.lights?lights:[];pan=cam;scale=zoom;
     scene=light(ctx.canvas,stage,cam,zoom);
+    if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.begin(options,scene,frame,stage,lights);
     action.clearRect(0,0,W,H);
     if(options.shadows){
       casters??=surface(MAP_W,MAP_H);
@@ -115,6 +118,8 @@
   }
   function place(ctx,layer,flash,actorInfo={}){
     if(layer===ctx)return;
+    if(settings.accessories)root.CQC_OPTIQUE_ACCESSOIRES?.paint(layer,actorInfo,scene,settings);
+    if(actorInfo.state?.options?.machineDamage&&actorInfo.machine)root.CQC_MACHINES_DEGATS?.draw(layer,actorInfo);
     const materials=root.CQC_OPTIQUE_MATIERES;
     if(settings.shadows){
       const shear=clamp((.5-scene.sx)*1.12,-.57,.57);
@@ -126,6 +131,7 @@
     materials?.shade(layer,actorInfo,scene,settings,sources);
     const damage=settings.damage&&actorInfo.machine&&root.CQC_OPTIQUE_BLINDAGE?.paint(layer,actorInfo,settings);
     const contact=settings.weather&&root.CQC_OPTIQUE_METEO?.paint(layer,actorInfo,scene,settings);
+    if(settings.occlusion||settings.volumes)root.CQC_OPTIQUE_VOLUME?.actor(layer,actorInfo);
     if(settings.reflections&&scene.wet)materials.reflect(layer);
     // Screen needs the opaque background. On this transparent layer, brighten
     // the actor only, preserving the original alpha for cloaking and shadows.
@@ -400,11 +406,14 @@
     stage(screen,stageData,options,pan,scale,!!options.shadows);
     if(options.reflections&&scene.wet)root.CQC_OPTIQUE_MATIERES.water(screen,sources);
     if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
+    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData);
+    if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.finish(screen);
     screen.drawImage(action.canvas,0,0);
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
     stage,adapt,begin,actor,place,finish,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+      air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });
 })(globalThis);

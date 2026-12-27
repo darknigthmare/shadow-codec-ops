@@ -2,11 +2,16 @@
 
 La roue du match propose les onglets **Duel** et **Image**. On retrouve les réglages d’image dans les options de CQC et en pause. Le Versus autonome et celui lancé depuis Shadow Ops chargent le même moteur. Dans Veilbreak, le menu principal et la pause donnent accès aux mêmes réglages pour le combat. Core garde son rendu antérieur.
 
-**Classique** conserve le rendu initial et ne crée aucun contexte WebGL au démarrage. **Nouvelle génération** active les quatorze cases. Les deux anciens profils entièrement actifs à sept et dix réglages adoptent les nouveaux effets. Les profils personnalisés conservent leurs choix et démarrent avec les nouvelles cases décochées. Modifier une case donne un profil **Sur mesure**. Valider enregistre les préférences dans `cqc-optique-v1` et les transmet aux autres fenêtres de même origine. Annuler conserve le réglage précédent. En cas de stockage indisponible, les choix restent utilisables dans la fenêtre courante.
+**Classique** conserve le rendu initial et ne crée aucun contexte WebGL au démarrage. **Nouvelle génération** active les dix-neuf cases. Les trois anciens profils entièrement actifs à sept, dix et quatorze réglages adoptent les nouveaux effets. Les profils personnalisés conservent leurs choix et démarrent avec les nouvelles cases décochées. Modifier une case donne un profil **Sur mesure**. Valider enregistre les préférences dans `cqc-optique-v1` et les transmet aux autres fenêtres de même origine. Annuler conserve le réglage précédent. En cas de stockage indisponible, les choix restent utilisables dans la fenêtre courante.
 
 | Réglage | Fonction et limites |
 | --- | --- |
 | Éclairage du décor | Le moteur traite les couleurs peintes comme une base, les convertit en lumière linéaire et repère la source dominante à partir de 32 × 14 échantillons. Le point lumineux suit la parallaxe du plan éloigné. Les peintures intègrent déjà leur éclairage, on ne dispose donc pas d’un albédo physique indépendant. |
+| Occlusion ambiante | Le relief apparent des poses, les silhouettes voisines et la proximité du sol assombrissent les creux et le dessous des pieds. La zone de contact s’efface pendant un saut. |
+| Lumière volumétrique | La lumière du décor, les projecteurs encore en état et jusqu’à six sources locales traversent une carte de couverture des silhouettes. Le réglage reste indépendant des rayons du décor. |
+| Vent et mouvement | Les accessoires compatibles réagissent au vent, à la vitesse et aux impacts. Chaque point d’attache dépend de l’apparence et de la pose. Mouvement réduit coupe cet effet. |
+| Décors destructibles | Les caisses et les lampes reçoivent coups, projectiles et explosions. L’illustration de fond et les collisions des combattants restent intactes. |
+| Matières sur GPU | Les shaders WebGL2 calculent la lumière sur les corps, les reflets et la diffusion de la peau. La préparation des cartes et les masques de couverture restent sur CPU. |
 | Ombres projetées | Les silhouettes des acteurs alimentent une carte de profondeur de 640 × 284. La projection orthographique sur le sol tient compte de la hauteur des sauts. Le filtrage adoucit les bords. Les indications de visée et les textes restent en dehors de la carte. |
 | Relief et matières | Le moteur calcule la normale à partir du contour et des variations de luminosité de chaque pose. Un masque distingue les surfaces mates, la peau probable et les zones métalliques. |
 | Diffusion sous-cutanée | Diffuse la lumière à l’intérieur des zones de peau exposée. La teinte dépend de l’épaisseur estimée et de la couleur reçue. |
@@ -21,7 +26,25 @@ La roue du match propose les onglets **Duel** et **Image**. On retrouve les rég
 | Particules d’impact | Éclats déterministes pour impacts, parades et explosions. Maximum de 128 par image. Le mouvement réduit les coupe et le réglage d’atténuation des flashes réduit leur nombre et leur intensité. |
 | Regroupement GPU | Un appel instancié par image contenant des éclats visibles. Il faut activer les particules. Ce réglage porte sur leur coût de dessin. |
 
-Les deux contextes WebGL2 peuvent revenir séparément au rendu Canvas et se rétablir sans relancer le combat. Les réglages restent locaux à l’affichage. La simulation et le format des rediffusions sont inchangés.
+Les trois contextes WebGL2 peuvent revenir séparément au rendu Canvas et se rétablir sans relancer le combat. Les réglages restent locaux à l’affichage. Les options d’image ne modifient ni les statistiques ni les commandes enregistrées.
+
+## Règle de duel · Avaries des machines
+
+Dans la roue de Versus, ouvrir **Duel** et cocher **Avaries des machines**. Dans Veilbreak, le combat libre propose **Avaries ciblées** pour les adversaires compatibles. La règle est expérimentale et désactivée par défaut. La pause indique l’intégrité des systèmes. Les nouvelles rediffusions enregistrent `machineDamage` uniquement si la règle était active. Les anciennes conservent leurs règles.
+
+| Cible | Attaque | Résistance en part des PV max | Conséquence après rupture |
+| --- | --- | ---: | --- |
+| Propulsion | Coup bas ou spécial bas | 22 % | Vitesse au sol plafonnée à 70 %. Sur une installation fixe, six images de démarrage supplémentaires pour son armement. |
+| Armement | Coup haut, plongeant ou lourd après priorité des coups bas | 24 % | Dégâts des prochains tirs et spéciaux réduits de 30 %. |
+| Noyau | Autres coups | 26 % | Le multiplicateur de dégâts reçus augmente de 0,12. |
+
+Le ciblage utilise le niveau du coup. Le moteur détache un fragment par système et ancre sa chute au lieu de l’impact. Les tirs partis avant la panne conservent leur puissance. Chaque manche répare les trois systèmes. Le ralentissement reste plafonné si une plaque de Veilbreak freine déjà la machine. Les trois zones de jeu coexistent avec les traces d’usure purement visuelles du réglage Image.
+
+## Objets et lumière
+
+Deux accessoires occupent la ligne du combat. Le bois, le métal et les caisses virtuelles dépendent du lieu. Le projecteur des sites équipés cesse d’émettre si sa tête casse. Les impacts laissent jusqu’à seize marques au sol. Le jeu suit les contacts à chaque pas de simulation même quand le décor est masqué. Les dégâts persistent entre les manches et disparaissent lors d’une revanche.
+
+Le volume est une approximation en espace écran. Les cônes traversent un masque de 256 × 144, 160 × 90 ou 128 × 72 pixels avec huit, cinq ou trois échantillons par rayon selon la qualité. La densité dépend du lieu. Les faisceaux ne traversent ni les menus ni les jauges. Les options de réduction des mouvements et des flashes neutralisent les éclairs de combat.
 
 ## Comment lire les effets
 
@@ -56,7 +79,13 @@ La première marque apparaît dès la première perte de vie, les suivantes à 1
 Depuis la racine du dépôt avec Playwright et Chromium installés. Utiliser `CQC_BROWSER_PATH` si le navigateur se trouve ailleurs que dans `/usr/bin/chromium`.
 
 ```sh
-node --test scripts/test-cqc-optique*.mjs
+node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs
+node docs/cqc-reprise/2026-12-27/optique/avaries.mjs --plates --roster
+node docs/cqc-reprise/2026-12-27/optique/gpu.mjs
+node docs/cqc-reprise/2026-12-27/optique/gpu.mjs --canvas
+node docs/cqc-reprise/2026-12-27/optique/horizon.mjs
+node docs/cqc-reprise/2026-12-27/optique/horizon.mjs --canvas
+node docs/cqc-reprise/2026-12-27/optique/accessoires.mjs
 node docs/cqc-reprise/2026-12-27/optique/ombres.mjs
 node docs/cqc-reprise/2026-12-27/optique/qualite.mjs
 node docs/cqc-reprise/2026-12-27/optique/qualite.mjs --canvas
@@ -76,25 +105,34 @@ node docs/cqc-reprise/2026-12-27/optique/controle.mjs --canvas --all
 
 Sans `--all`, le test rapide couvre les quatre premières arènes de Versus ou deux sites de Veilbreak avec deux adversaires chacun. La variable facultative `CQC_CAPTURE` désigne un dossier existant qui recevra huit captures WebP pour le test Versus et quatre pour le test Veilbreak.
 
-- 49 tests Node couvrent les 1 152 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo et les dégâts.
+- 76 tests Node couvrent les 17 536 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo et les dégâts.
 - 3 440 associations de combattant et tenue dans Versus et 120 dans Veilbreak. Dans Versus, le contrôle local des matières porte sur 3 276 poses de référence, dont 26 machines articulées. Le complément en ligne vérifie les empreintes des planches de 164 tenues avant de contrôler leur masque. Veilbreak comprend 80 tenues et 40 adversaires. La vérification échantillonne la pose de référence de chaque apparence. Elle n’évalue pas chaque image de chaque animation.
 - 141 arènes sur 141 chargées, rendues puis comparées sous les deux profils dans Chromium avec WebGL2 logiciel et dans une fenêtre tactile de 844 × 390 sans WebGL. Le test vérifie les changements de pixels et la stabilité des données de combat. Onze sols reçoivent la projection humide. Quatre arènes Versus et deux sites Veilbreak ont fait l’objet d’une comparaison visuelle détaillée.
 - Six tirs de carabine de Parallaxe ont été joués depuis les deux côtés du pont du tanker. Chaque côté donne les mêmes 26 positions et les mêmes dégâts en Classique, en Nouvelle génération et avec les flashes atténués. La bouche de l’arme et la balle éclairent d’abord deux points, puis la balle reste seule éclairée, suivie du point d’impact.
 - Dans Veilbreak, les 20 boss et les 20 ennemis ont été affrontés sur les 20 sites, avec 19 machines articulées et cinq sites humides. Les 40 duels ont été comparés sur chacun des deux moteurs. L’état du jeu, la caméra et l’interface restent stables. Entre deux dessins Classique de la même pose, Chromium a modifié certains pixels dans 16 cas sur 40 avec SwiftShader et aucun sur Canvas. Après un redessin de stabilisation, les 80 retours à Classique sont identiques au pixel près.
 - Sur Veilbreak, le contour de lisibilité d’un pilote éloigné est ajouté à la composition finale. Face à Goliath à 26 % de zoom, le test constate un seul contour dans chaque profil. Face à Rail Warden à 89 %, aucun contour n’est nécessaire.
-- Le retour à Classique redonne les pixels initiaux sur le duel témoin. Une frappe et une explosion produisent 38 éclats en un appel WebGL2. La perte puis la restauration des deux contextes ont été simulées.
+- Le retour à Classique redonne les pixels initiaux sur le duel témoin. Une frappe et une explosion produisent 38 éclats en un appel WebGL2. La perte puis la restauration des trois contextes ont été simulées.
 - Sur la mire d’ombre, le bord commence à la ligne 568. Un saut de 120 pixels déplace l’ombre de 31 pixels. Le flash éclaire le corps et laisse son ombre intacte.
 - En Versus, les 33 entrées classées machines ont affiché six zones endommagées, de la fumée et des étincelles dans 17 duels de contrôle. Le test fixe la vie à 12,5 % et simule un impact récent.
 - Sur Goliath, une série d’attaques au clavier a fait apparaître six marques et deux ouvertures. Le mode Mouvement réduit conserve les mêmes seuils sans afficher de fumée ni d’étincelles. Les dégâts préservent chaque valeur de transparence contrôlée.
 - Le test de qualité force les trois niveaux sur une pose fixe du pont du tanker. Chaque mesure inclut le dessin et la lecture synchrone d’un pixel. Le test vérifie les dimensions des trois passes, les quatre coins du décor, la réutilisation des cartes et la conservation des données du duel. Ces mesures sur serveur sans carte graphique physique ne prédisent pas la cadence sur téléphone.
 
+- La vérification des attaches porte sur 120 apparences de 81 combattants. Versus en couvre 93 et Veilbreak 27. Sur les deux orientations, les 264 dessins de repos et 74 des 76 dessins de marche présentent du mouvement. Deux poses d’Old Snake restent intactes pour préserver l’épaule. Les autres costumes et poses ne reçoivent aucune déformation par défaut.
+- Pour les avaries, le test sur les 19 machines Veilbreak vérifie trois fragments distincts par orientation au repos, soit 114 découpes. Les 33 machines de Versus passent le contrôle des trois fragments en 17 matchs avec dégâts injectés. Un duel enregistré sur 1 676 pas de simulation reproduit la rupture au pas 448. Une ancienne rediffusion reste sans avaries.
+- Le test de décor désactive les flashes pour deux explosions simulées, vérifie la disparition du faisceau et tire deux fois à la carabine lors de la revanche. La résistance du projecteur passe de deux à un puis à zéro.
+- Le contrôle des shaders compare 27 rendus sur WebGL2 logiciel et 27 sans WebGL à la référence CPU. Transparence identique, écart maximal de couleur visible inférieur à un niveau sur 255.
+
 ### Mesures de rendu
 
-Pour chaque moteur, neuf mesures par niveau ont été intercalées sur le même duel figé, avec lecture synchrone d’un pixel. Chaque ligne donne le temps médian de dessin complet en millisecondes. Les colonnes indiquent les trois niveaux forcés par le test. Le serveur exécute d’autres contrôles en parallèle.
+Le [classeur de contrôle](Horizon.xlsx) réunit les 141 arènes de Versus, les 40 duels de Veilbreak, les 120 attaches vérifiées et les résultats des deux séries. La part de pixels modifiés décrit une différence entre deux profils sur un cadrage fixe. Elle ne mesure pas la qualité de l’image.
 
-| Moteur dans Chromium | Complet | Intermédiaire | Allégé | Réemplois des cartes |
-| --- | ---: | ---: | ---: | ---: |
-| Canvas sans GPU | 63,5 | 65,5 | 62,8 | 58/60 |
-| WebGL2 logiciel, SwiftShader | 283,5 | 231,4 | 211,4 | 57/60 |
+Dans Chromium, neuf dessins par niveau sont intercalés sur le même duel figé. Chaque cellule de temps donne la médiane en millisecondes, lecture synchrone d’un pixel comprise. Une première série a tourné avec les contrôles du vestiaire, la seconde après la fin des autres tests.
 
-Le niveau allégé réduit ici le temps de rendu de 25,4 % avec SwiftShader. Sur Canvas, la différence de 0,7 ms entre complet et allégé est trop faible pour conclure à un gain reproductible. La cible de 16,67 ms par image à 60 images/s reste à vérifier sur un GPU physique et sur téléphone.
+| Contexte | Moteur | Complet | Intermédiaire | Allégé | Réemplois des cartes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Seul | Canvas sans GPU | 87,2 | 89,6 | 86,2 | 58/60 |
+| Seul | SwiftShader | 257,3 | 224,5 | 196,7 | 57/60 |
+| En parallèle | Canvas sans GPU | 99,4 | 106,6 | 182,7 | 58/60 |
+| En parallèle | SwiftShader | 479,5 | 352,4 | 446,9 | 57/60 |
+
+Les deux moteurs utilisent ici le processeur du serveur. Aucun n’atteint 16,67 ms par dessin sur ce test avec lecture bloquante. Les variations entre les deux séries limitent les conclusions sur le gain du mode adaptatif. Une mesure sur téléphone et GPU physique reste nécessaire.

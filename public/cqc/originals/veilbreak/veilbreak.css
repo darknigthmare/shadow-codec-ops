@@ -77,6 +77,13 @@
  .match-side strong { max-width:85% }
  .match-preview { padding:0 }
 }
+#damageContract{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:44px;margin:10px 0 0;
+ background:#12211f;border-left:2px solid #576d60;cursor:pointer;font-size:13px;color:var(--ink)}
+#damageContract:has(input:checked){border-color:var(--accent)}
+#damageContract input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);margin:0}
+#damageContract span{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+#damageContract small{font-size:12px;line-height:1.35;color:#c4cfc5}
+@media(max-height:520px){#damageContract{padding:4px 8px;margin-top:5px}}
 #opponentScale{flex:1;font:600 12px var(--mono);color:var(--accent);line-height:1.45}
 .match-side img.unit.outfit{max-width:none;max-height:none;object-position:center bottom;align-self:start;padding:0}
 .dossier-emblem{display:flex;align-items:center;gap:14px;color:var(--accent);font:700 13px var(--mono);margin-top:18px}

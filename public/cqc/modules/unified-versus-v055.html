@@ -175,6 +175,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass19-costumes.js"></script>
 <script src="../src/cqc-pass19-world-scale.js"></script>
 <script src="../src/cqc-pass19-versus-spatial.js"></script>
+<script src="../src/cqc-machines-degats.js"></script>
 <script src="../src/cqc-pass19-native-aim.js"></script>
 <script src="../src/cqc-pass28-hammerhead-actions.js"></script>
 <script src="../src/cqc-pass19-machine-costume-routing.js"></script>
@@ -285,9 +286,13 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-optique-options.js"></script>
 <script src="../src/cqc-optique-lumieres.js"></script>
 <script src="../src/cqc-optique-surfaces.js"></script>
+<script src="../src/cqc-optique-gpu.js"></script>
 <script src="../src/cqc-optique-matieres.js"></script>
 <script src="../src/cqc-optique-meteo.js"></script>
 <script src="../src/cqc-optique-blindage.js"></script>
+<script src="../src/cqc-optique-accessoires.js"></script>
+<script src="../src/cqc-optique-volume.js"></script>
+<script src="../src/cqc-degats-decor.js"></script>
 <script src="../src/cqc-optique.js"></script>
 <script src="../src/cqc-optique-particules.js"></script>
 <script src="../src/cqc-pass17-pause.js"></script>
@@ -1019,7 +1024,21 @@ let raf43=0,acc43=0;const frameStep43=1000/60;
 const dojo={on:false,dummy:'idle',boxes:false,heal:true,tick:0,idle:0,lastDamage:0,total:0,hitCount:0,lastMove:null,history:[],hurt:false,freeResource:false};
 try{const x=JSON.parse(localStorage.getItem('cqc-v046-dojo')||localStorage.getItem('cqc-v045-dojo')||localStorage.getItem('cqc-v044-dojo')||localStorage.getItem('cqc-v043-dojo')||'null');if(x&&['idle','guard','after','cpu'].includes(x.dummy)){dojo.dummy=x.dummy;dojo.boxes=!!x.boxes;dojo.heal=x.heal!==false;dojo.freeResource=!!x.freeResource;}}catch{}
 function saveDojo(){try{localStorage.setItem('cqc-v046-dojo',JSON.stringify({dummy:dojo.dummy,boxes:dojo.boxes,heal:dojo.heal,freeResource:!!dojo.freeResource}));}catch{}}
-function pause43(on){paused=on;keys.clear();pressed.clear();acc43=0;last=performance.now();$('#pause43').classList.toggle('hidden',!on);$('#pauseBtn').textContent=on?'REPRENDRE':'PAUSE';window.CQC_PAUSE_PASS17?.sync(on);}
+function pause43(on){paused=on;keys.clear();pressed.clear();acc43=0;last=performance.now();$('#pause43').classList.toggle('hidden',!on);$('#pauseBtn').textContent=on?'REPRENDRE':'PAUSE';window.CQC_PAUSE_PASS17?.sync(on);
+ const caption=$('#pause43 .pass17-pause-center > p');
+ if(on&&caption){
+  const sections=state?.options.machineDamage?[state.a,state.b].map((p,i)=>{
+   const parts=window.CQC_MACHINES_DEGATS.condition(p);
+   if(!parts)return '';
+   const detail=['weapon','drive','core'].map(key=>{
+    const part=parts[key];
+    return part.name+' '+(part.broken?part.effect:part.integrity+' %');
+   });
+   return 'J'+(i+1)+' · '+detail.join(' / ');
+  }).filter(Boolean):[];
+  caption.textContent=sections.join(' • ')||'Le combat et son chronomètre sont suspendus.';
+ }
+}
 function resetDojo(){if(!state||!dojo.on)return;resetRound();state.phase='fight';state.phaseT=0;state.timer=0;state.timerStart=0;state.a.meter=state.b.meter=100;state.a.wins=state.b.wins=0;dojo.total=0;dojo.lastDamage=0;dojo.hitCount=0;dojo.hurt=false;dojo.idle=0;dojo.lastMove=null;dojo.history=[];if(trial45)setupExercise45();}
 function drawDojo(c){if(!dojo.on)return;c.save();c.fillStyle='#06120ee3';c.fillRect(24,133,301,134);c.strokeStyle='#788c72';c.strokeRect(24,133,301,134);c.textAlign='left';c.font='800 11px ui-monospace';c.fillStyle='#e3d397';c.fillText('DOJO · '+({'idle':'IMMOBILE','guard':'GARDE','after':'GARDE APRÈS IMPACT','cpu':'CPU'}[dojo.dummy]),38,155);c.fillStyle='#c9d5c1';c.fillText('DERNIER  '+dojo.lastDamage.toFixed(0)+'     CUMUL  '+dojo.total.toFixed(0),38,178);let m=dojo.lastMove;c.fillText(m?m.name.toUpperCase()+'  '+m.startup+' / '+m.active+' / '+m.recovery+' IMAGES':'DÉMARRAGE / ACTIVES / RÉCUPÉRATION',38,201);c.fillStyle='#9cbda8';c.fillText(dojo.history.slice(-8).map(x=>x.label).join('  '),38,226);c.fillText('N : RESET  ·  JAUGE LIBRE  ·  TEMPS ∞',38,249);
  if(dojo.boxes){const {zoom,cam}=combatCameraPass19(state);for(const p of [state.a,state.b]){const r=hurtbox(p);c.strokeStyle='#89dfc2';c.lineWidth=2;c.strokeRect(640+(r.x-640-cam)*zoom,568+(r.y-568)*zoom,r.w*zoom,r.h*zoom);const a=hitbox(p);if(a){c.fillStyle='#f19b6866';c.fillRect(640+(a.x-640-cam)*zoom,568+(a.y-568)*zoom,a.w*zoom,a.h*zoom);}}}c.restore();}
@@ -1059,6 +1078,7 @@ function readInput45(slot){const map=slot===0?bindings48.p1:bindings48.p2;
  for(const name of ['light','heavy','throw','super','utility'])if(pressed.has(map[name]))out.slot=out.down&&['light','heavy'].includes(name)?'low':name;
  if(pressed.has(map.special))out.slot=Combat.directionSlot(out,slot?state.b.face:state.a.face);const merged=mergeInput48(out,gamepadInput48(slot));if(state?.teams)merged.teamAction=window.CQC_P74_TEAM_UI.read(slot,pressed,(navigator.getGamepads?.()||[])[slot]);return merged;
 }
+window.CQC_MACHINES_DEGATS?.install(window.CQC_PASS19_VERSUS_SPATIAL);
 function startMatch(){
  cancelPreparedMatchPass10(false);trial45=null;dojoGuide.clear();$('#trialStatus45').textContent='';
  cancelAnimationFrame(raf43);keys.clear();pressed.clear();acc43=0;lastMatchNotified=false;finishWindow46=null;finishScene46=null;$('#finishPrompt46').classList.add('hidden');$('#finisherCaption46').classList.add('hidden');closeTech45(false);closeFinishers46(false);
@@ -1068,14 +1088,14 @@ function startMatch(){
  academySession49=cfg.academy||null;telemetryFrame49=-1;academyTick49=0; const teamLeadsP74=[getSelectionFighterPass17(0),getSelectionFighterPass17(1)],teamIdsP74=replayCfg?.teams??cfg.teams??(!externalConfig48&&!pendingReplay48?window.CQC_P74_TEAM_UI.selection():null);
  const matchTeamsP74=window.CQC_P74_TEAM_UI.resolve(FIGHTERS,teamLeadsP74,teamIdsP74,{reserveCostumes:replayCfg?window.CQC_P74_TEAM_UI.replayReserveCostumes(replayCfg):cfg.reserveCostumes});window.CQC_P74_TEAM_UI.resetInputs();window.CQC_COMBAT_SPRITES?.retainFighters(matchTeamsP74?matchTeamsP74.flat():teamLeadsP74);for(const f of matchTeamsP74?matchTeamsP74.flat():teamLeadsP74)window.CQC_COMBAT_SPRITES?.preload(f.uid,{costume:f.costume});
  finishSettings46.mode=pendingReplay48?'off':($('#finishMode46').value||cfg.finishers||'stylized');saveFinish46();state=Combat.create(teamLeadsP74[0],teamLeadsP74[1],{teams:matchTeamsP74,training:dojo.on,mode:$('#mode').value,seconds:Number(replayCfg?.seconds??cfg.seconds??$('#timer').value),rounds:Number(replayCfg?.rounds??cfg.rounds??$('#rounds').value),seed,
- freeMeter:dojo.on,freeResource:!!dojo.freeResource,autoheal:dojo.on&&dojo.heal});window.CQC_NATIVE_WARDROBE?.setActiveFighters(state.teams?[state.a.f,state.b.f,...state.teams.flatMap(t=>t.members.filter(p=>p!==state.a&&p!==state.b).map(p=>p.f))]:[state.a.f,state.b.f]);state.stage=STAGES[stageIndex];state.options.eraHud55=cfg.eraHud55!==false;state.options.noFlash55=!!cfg.noFlash55;
+ machineDamage:(replayCfg||cfg).machineDamage===true,freeMeter:dojo.on,freeResource:!!dojo.freeResource,autoheal:dojo.on&&dojo.heal});window.CQC_NATIVE_WARDROBE?.setActiveFighters(state.teams?[state.a.f,state.b.f,...state.teams.flatMap(t=>t.members.filter(p=>p!==state.a&&p!==state.b).map(p=>p.f))]:[state.a.f,state.b.f]);state.stage=STAGES[stageIndex];state.options.eraHud55=cfg.eraHud55!==false;state.options.noFlash55=!!cfg.noFlash55;
  state.options.aiProfile49=cfg.aiProfile||'balanced';state.options.aiLevel49=cfg.aiLevel||cfg.difficulty||'normal';state.options.mutators49=Array.isArray(cfg.mutators)?cfg.mutators:(cfg.mutator?[cfg.mutator]:[]);state.options.academy49=cfg.academy||null;
  if(cfg.mode==='cpu-cpu'){state.a.ai=true;state.b.ai=true}else if(cfg.mode==='local'){state.a.ai=false;state.b.ai=false}else if(cfg.mode==='cpu'||cfg.mode==='academy'||cfg.mode==='training'){state.a.ai=false;state.b.ai=cfg.dummy==='cpu'||cfg.mode==='cpu'}
  for(const [actor,prefix] of [[state.a,'p1'],[state.b,'p2']]){if(cfg[prefix+'Life']!=null)actor.life=clamp(Number(cfg[prefix+'Life']),1,actor.max);if(cfg[prefix+'Meter']!=null)actor.meter=clamp(Number(cfg[prefix+'Meter']),0,100);if(cfg[prefix+'Guard']!=null)actor.guard=clamp(Number(cfg[prefix+'Guard']),0,100)}
  if(hasMutator49(state,'glass'))state.a.life=state.b.life=4000;
  if(hasMutator49(state,'mirror_resource')){const ratio=Math.min(state.a.r/state.a.f.combat.resource.max,state.b.r/state.b.f.combat.resource.max);state.a.r=state.a.f.combat.resource.max*ratio;state.b.r=state.b.f.combat.resource.max*ratio;}
  applyMutatorsPre49(state);
- if(pendingReplay48){const x=pendingReplay48;replay48={mode:x.ghostSlot==null?'playback':'ghost',frames:expandFrames48(x.rep.frames),cursor:0,meta:x.rep.meta,last:x.rep,ghostSlot:x.ghostSlot};pendingReplay48=null;state.a.ai=false;state.b.ai=false;state.options.replay=true}else{replay48={mode:'record',frames:[],cursor:0,meta:{p1:FIGHTERS[p1].uid,p2:FIGHTERS[p2].uid,...(state.teams?{teams:state.teams.map(t=>t.members.map(p=>p.f.uid)),reserveCostumes:state.teams.map(t=>t.members[1].f.costume||'original'),teamRules:state.teamRules}:{}),...((state.a.f.costume&&state.a.f.costume!=='original')||(state.b.f.costume&&state.b.f.costume!=='original')?{costumes:[state.a.f.costume||'original',state.b.f.costume||'original']}:{}),stage:state.stage.name,rounds:state.rounds,seconds:state.timerStart/60,seed,mode:cfg.mode||$('#mode').value,difficulty:cfg.difficulty||'normal',source:cfg.source||'versus'},last:null,ghostSlot:null}}
+ if(pendingReplay48){const x=pendingReplay48;replay48={mode:x.ghostSlot==null?'playback':'ghost',frames:expandFrames48(x.rep.frames),cursor:0,meta:x.rep.meta,last:x.rep,ghostSlot:x.ghostSlot};pendingReplay48=null;state.a.ai=false;state.b.ai=false;state.options.replay=true}else{replay48={mode:'record',frames:[],cursor:0,meta:{p1:FIGHTERS[p1].uid,p2:FIGHTERS[p2].uid,...(state.options.machineDamage?{machineDamage:true}:{}),...(state.teams?{teams:state.teams.map(t=>t.members.map(p=>p.f.uid)),reserveCostumes:state.teams.map(t=>t.members[1].f.costume||'original'),teamRules:state.teamRules}:{}),...((state.a.f.costume&&state.a.f.costume!=='original')||(state.b.f.costume&&state.b.f.costume!=='original')?{costumes:[state.a.f.costume||'original',state.b.f.costume||'original']}:{}),stage:state.stage.name,rounds:state.rounds,seconds:state.timerStart/60,seed,mode:cfg.mode||$('#mode').value,difficulty:cfg.difficulty||'normal',source:cfg.source||'versus'},last:null,ghostSlot:null}}
  externalConfig48=null;
  $('#selectScreen').classList.add('hidden');$('#fightScreen').classList.remove('hidden');$('#result').classList.add('hidden');$('#matchLabel').textContent=`${fighterLabelPass18(state.a.f)} // ${fighterLabelPass18(state.b.f)} · ${state.stage.name}`;
  $('#dojoToggle').classList.toggle('hidden',!dojo.on);$('#dojoPanel').classList.add('hidden');$('#dummy').value=dojo.dummy;$('#boxes').checked=dojo.boxes;$('#autoheal').checked=dojo.heal;$('#freeResource45').checked=!!dojo.freeResource;
@@ -1093,7 +1113,11 @@ function update(){const s=state;if(!s||paused||s.finished)return;dojo.tick++;
  }
  s.options.autoheal=dojo.on&&dojo.heal;s.options.freeMeter=dojo.on;s.options.freeResource=dojo.on&&!!dojo.freeResource;
  academyTick49++;applyMutatorsPre49(s);const lifeBefore49=new Map(Combat.onField(s).map(p=>[Combat.actorKey(p),p.life]));
- if(!(hasMutator49(s,'slow_motion')&&academyTick49%2))Combat.step(s,[inputA,inputB]);
+ if(!(hasMutator49(s,'slow_motion')&&academyTick49%2)){
+  if(s.options.machineDamage)window.CQC_MACHINES_DEGATS.prepare(s);
+  Combat.step(s,[inputA,inputB]);
+  window.CQC_DEGATS_DECOR?.record(s);
+ }
  applyMutatorsPost49(s,lifeBefore49);window.CQC_PROVOCATION.step(s,[inputA,inputB]);emitTelemetry49(s,inputA,inputB);
  if(dojo.on){if(s.a.stats.starts>beforeStarts){const m=s.a.f.combat.moves[s.a.lastStarted];dojo.lastMove={name:m.name,startup:m.startup,active:m.active,recovery:m.recovery};}
  if(s.b.life<beforeDamage){dojo.lastDamage=beforeDamage-s.b.life;dojo.total+=dojo.lastDamage;dojo.hitCount++;dojo.hurt=true;dojo.idle=0;}else dojo.idle++;
@@ -1129,9 +1153,9 @@ function drawGame(){const s=state;if(!s)return;
  drawStage(display,s.stage,time,cam,false,{zoom,fight:true});
  const vfxOptionsPass18={noFlash:!!s.options.noFlash55,reducedMotion:!stageMotionReprise()};
  const view={toX,toY,zoom,...vfxOptionsPass18};
- const lights=image.lights?window.CQC_OPTIQUE_LUMIERES.collect(s,view):[];
- let c=optics.begin(display,s.stage,image,cam,zoom,lights);
- function placeBody(body,p,rendered,x,y,flash){
+ const lights=(image.lights||image.volumes)?window.CQC_OPTIQUE_LUMIERES.collect(s,view):[];
+ let c=optics.begin(display,s.stage,image,cam,zoom,lights,{state:s,view});
+ function placeBody(body,p,rendered,x,y,flash,nativePose=null){
   if(body===c)return;
   const machine=p.f.visual?.kind==='machine'||p.f.combat?.passive?.machine===true||
    !!window.CQC_PASS18_MACHINES?.physical?.(p.f,p.face);
@@ -1139,7 +1163,7 @@ function drawGame(){const s=state;if(!s)return;
   const bounds=window.CQC_PASS19_VERSUS_SPATIAL?.frameBounds(p,s.frame);
   const width=bounds?(bounds.right-bounds.left)*zoom:height;
   optics.place(c,body,flash,{x,y,height,width,face:p.face,machine,weapon:rendered.visual?.weapon,
-   actor:p,state:s,view,fighter:rendered,pose:p.attack?.def?.tag||(p.crouch?'crouch':'idle'),
+   actor:p,state:s,view,nativePose,fighter:rendered,pose:p.attack?.def?.tag||(p.crouch?'crouch':'idle'),
    armored:!!p.buffs.armor||/cyborg|chassis|mecha|metal[-_]gear/.test(p.f.costume||'')});
  }
  c.save();
@@ -1163,7 +1187,7 @@ function drawGame(){const s=state;if(!s)return;
   }
   window.CQC_PASS19_NATIVE_AIM?.prepare(p,m,Combat.box(p.slot?s.a:s.b),{frame:s.frame});const attackPose=active||windup&&a.t>m.startup*.6;
   const nativePosePass22={time,frame:s.frame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
-  placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55);
+  placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55,nativePosePass22);
   if(p.buffs.armor||p.buffs.reactive||p.buffs.barrier){c.save();c.translate(px,py);const nativeBarrier=window.CQC_PASS6_PROP_ART?.drawBarrier(c,p,bodyZoom);c.restore();if(!nativeBarrier){c.save();c.strokeStyle=p.buffs.reactive?'#e9b16f':p.buffs.armor?'#b7bccb':'#86dfd2';c.lineWidth=3;c.globalAlpha=.65;c.beginPath();c.ellipse(px,py-125*bodyZoom,70*bodyZoom,129*bodyZoom,0,0,Math.PI*2);c.stroke();c.restore();}}
   if(p.buffs.power){c.strokeStyle='#ec8c76';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(px+(-55+i*35)*bodyZoom,py);c.lineTo(px+(-45+i*32)*bodyZoom,py-220*bodyZoom);c.stroke();}}
   if(p.statuses.marked){c.strokeStyle='#e4c873';c.lineWidth=2;c.strokeRect(px-47*bodyZoom,py-220*bodyZoom,94*bodyZoom,145*bodyZoom);}
@@ -1521,11 +1545,11 @@ const matchFlowPass17=window.CQC_MATCH_FLOW_PASS17.mount({
  document,stages:STAGES,
  getSelection:()=>({stageIndex,p1Name:FIGHTERS[p1].name,p2Name:FIGHTERS[p2].name}),
  getSettings:()=>({mode:$('#mode').value,rounds:Number($('#rounds').value),seconds:Number($('#timer').value),finishers:$('#finishMode46').value,captions:finishSettings46.captions,...matchUISettingsPass17}),
- commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=originalModeReprise?'off':value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();if(originalModeReprise)$('#finishMode46').closest('label').hidden=true;},
+ commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,machineDamage:value.machineDamage,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=originalModeReprise?'off':value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();if(originalModeReprise)$('#finishMode46').closest('label').hidden=true;},
  setStage:index=>{stageIndex=index;},
  preloadStage:stage=>{const api=window.CQC_STAGE_LAYERS;if(api?.status(stage)?.approved)api.preload(stage).catch(()=>{});},
  renderStage:(canvas,stage)=>{const context=canvas.getContext('2d'),time=performance.now()/1000,camera=stageMotionReprise()?Math.sin(performance.now()/2200)*130:0;drawStage(context,stage,time,camera,false);window.CQC_STAGE_LAYERS?.drawForeground(context,stage,{time,camera,motion:stageMotionReprise(),preview:false});},
- start:(settings,onStarted)=>requestPreparedMatchPass10(()=>{externalConfig48={mode:$('#mode').value,difficulty:settings.difficulty,aiLevel:settings.difficulty,aiProfile:[settings.aiProfile,settings.aiProfile],noFlash55:settings.noFlash,teams:window.CQC_P74_TEAM_UI.selection()};onStarted();startMatch();})
+ start:(settings,onStarted)=>requestPreparedMatchPass10(()=>{externalConfig48={mode:$('#mode').value,difficulty:settings.difficulty,aiLevel:settings.difficulty,aiProfile:[settings.aiProfile,settings.aiProfile],noFlash55:settings.noFlash,machineDamage:settings.machineDamage,teams:window.CQC_P74_TEAM_UI.selection()};onStarted();startMatch();})
 });
 window.CQC_MATCH_FLOW_PASS17_INSTANCE=matchFlowPass17;
 

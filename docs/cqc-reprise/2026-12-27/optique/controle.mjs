@@ -92,6 +92,7 @@ try {
       result[key]=diff;
       if(key==='next'){
         result.stage=CQC_OPTIQUE.status().backend;
+        result.materialsStatus=CQC_OPTIQUE_GPU.status();
         result.sprayStatus=CQC_OPTIQUE_PARTICULES.status();
         result.instances=instances.slice();
       }
@@ -110,6 +111,8 @@ try {
     assert.ok(checks[key]>0,key);
   assert.equal(checks.emitters,1);
   assert.equal(checks.stage,backend);
+  assert.equal(checks.materialsStatus.backend,backend);
+  assert.equal(checks.materialsStatus.error,'');
   assert.equal(checks.sprayStatus.backend,backend);
   assert.equal(checks.sprayStatus.count,38);
   assert.deepEqual(checks.instances,gpu?[38]:[]);
@@ -119,19 +122,21 @@ try {
   if(gpu){
     await page.evaluate(()=>{
       o.preset('next');
+      window.pipelines=[CQC_OPTIQUE,CQC_OPTIQUE_GPU,CQC_OPTIQUE_PARTICULES];
+      if(gls.length!==pipelines.length)throw Error('Missing or duplicated optics context');
       window.lose=gls.map(gl=>gl.getExtension('WEBGL_lose_context'));
       lose.forEach(ext=>ext.loseContext());
     });
-    await page.waitForFunction(()=>CQC_OPTIQUE.status().lost&&CQC_OPTIQUE_PARTICULES.status().lost);
+    await page.waitForFunction(()=>pipelines.every(p=>p.status().lost));
     const backends=()=>page.evaluate(()=>{
       g.draw();
-      return [CQC_OPTIQUE.status().backend,CQC_OPTIQUE_PARTICULES.status().backend];
+      return pipelines.map(p=>p.status().backend);
     });
-    assert.deepEqual(await backends(),['canvas2d','canvas2d']);
+    assert.deepEqual(await backends(),['canvas2d','canvas2d','canvas2d']);
     await page.evaluate(()=>lose.forEach(ext=>ext.restoreContext()));
-    await page.waitForFunction(()=>!CQC_OPTIQUE.status().lost&&!CQC_OPTIQUE_PARTICULES.status().lost);
-    assert.deepEqual(await backends(),[backend,backend]);
-    console.log('Both WebGL contexts recovered');
+    await page.waitForFunction(()=>pipelines.every(p=>!p.status().lost));
+    assert.deepEqual(await backends(),[backend,backend,backend]);
+    console.log('Stage, materials and particles recovered');
   }
 
   const timings=await page.evaluate(()=>{

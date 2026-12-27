@@ -58,7 +58,9 @@
     p.size=raw.byteLength+p.map.byteLength+p.rough.byteLength+p.thickness.byteLength+p.skin.byteLength;
     if(p.size<=maxBytes){
       while(poses.length>=maxEntries||bytes+p.size>maxBytes){
-        bytes-=poses.shift().size;evictions++;
+        const old=poses.shift();
+        root.CQC_OPTIQUE_GPU?.release(old);
+        bytes-=old.size;evictions++;
       }
       poses.push(p);bytes+=p.size;
     }
@@ -171,10 +173,12 @@
     const surface=p.map;
     skinPixels=scatter?p.skin.length:0;
     if(!lit&&!skinPixels)return;
-    if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const sunX=(scene.sx*w-x)/w,sunY=(scene.sy*h-y+height*.42)/h;
     const inv=1/Math.hypot(sunX,sunY,.62);
     const lightX=sunX*inv,lightY=sunY*inv,lightZ=.62*inv;
+    if(p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
+      height,[lightX,lightY,lightZ],scene,options,lights,skinPixels))return;
+    if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const env=scene.environment,probeWidth=1<<quality;
     let probe=-1,nextProbe=0;
     for(let j=0;j<area.h;j++)for(let i=0;i<area.w;i++){

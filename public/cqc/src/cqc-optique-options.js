@@ -4,11 +4,16 @@
   const storageKey='cqc-optique-v1';
   const controls=[
     ['lighting','Éclairage du décor','Accorde les couleurs à la lumière du lieu.'],
+    ['occlusion','Occlusion ambiante','Assombrit les creux des silhouettes et les points de contact au sol.'],
     ['shadows','Ombres projetées','Ancre les silhouettes au sol.'],
+    ['gpuMaterials','Matières sur GPU','Calcule les lumières et reflets sur la carte graphique si WebGL2 est disponible.'],
     ['materials','Relief et matières','Fait ressortir les volumes et la texture des surfaces.'],
     ['subsurface','Diffusion sous-cutanée','Adoucit la lumière dans les zones de peau exposée.'],
     ['reflections','Reflets','Fait luire les sols mouillés, les armes et les blindages.'],
     ['lights','Éclairage interactif','Éclaire les alentours des tirs et des impacts.'],
+    ['volumes','Lumière volumétrique','Révèle les faisceaux et la lumière des explosions dans l’air.'],
+    ['accessories','Vent et mouvement','Anime les mèches et pans de tissu compatibles avec la pose.'],
+    ['sceneryDamage','Décors destructibles','Les coups brisent les éléments du décor et laissent des traces pendant le match.'],
     ['weather','Météo sur les corps','Dépose neige, eau ou poussière sur les tenues et les machines.'],
     ['damage','Usure des blindages','Révèle les dégâts, les étincelles et les mécanismes des machines.'],
     ['atmosphere','Brume atmosphérique','Adoucit les plans lointains.'],
@@ -27,8 +32,9 @@
   // Editing seven fields in a current session is still a partial update.
   const legacy=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
   const previous=[...legacy,'materials','reflections','lights'];
+  const fourteen=[...previous,'adaptive','weather','subsurface','damage'];
   function restore(value){
-    const full=value&&[legacy,previous].some(fields=>Object.keys(value).length===fields.length&&fields.every(key=>value[key]===true));
+    const full=value&&[legacy,previous,fourteen].some(fields=>Object.keys(value).length===fields.length&&fields.every(key=>value[key]===true));
     return full?uniform(true):normalise(value,uniform(false));
   }
   function profile(value=current){
@@ -148,9 +154,15 @@
       if(selected.instancing&&!selected.spray)notes.push('Le regroupement GPU attend l’activation des particules d’impact.');
       else if(selected.instancing&&(particles?.lost||particles?.available===false))
         notes.push('Les particules restent disponibles sans regroupement GPU.');
+      if(selected.gpuMaterials){
+        const gpu=root.CQC_OPTIQUE_GPU?.status?.();
+        if(gpu?.lost||gpu?.backend==='canvas2d')notes.push('Matières calculées sur le processeur.');
+        if(!selected.materials&&!selected.subsurface&&!selected.reflections&&!selected.lights)
+          notes.push('Activez une matière, un reflet ou un éclairage pour utiliser le GPU sur les combattants.');
+      }
       if(selected.adaptive)notes.push('La qualité remonte après une période fluide. Le réglage ne modifie pas la vitesse du combat.');
       if(selected.spray)notes.push('Le mode Mouvement réduit masque les particules d’impact.');
-      if(selected.lights)notes.push('Mouvement réduit ou Atténuer les flashes coupe la lumière des attaques.');
+      if(selected.lights||selected.volumes)notes.push('Mouvement réduit ou Atténuer les flashes coupe la lumière des attaques.');
       panel.querySelector('p').textContent='Réglages communs à CQC Versus et Veilbreak. '+notes.join(' ');
     }
     function reset(value){

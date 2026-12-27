@@ -30,7 +30,7 @@ try{
     const read=()=>ctx.getImageData(0,0,1,1);
     const taps=[],viewport=WebGL2RenderingContext.prototype.viewport;
     WebGL2RenderingContext.prototype.viewport=function(x,y,w,h){
-      if(h!==284)taps.push([w,h]);
+      if(h!==284&&!this.canvas.dataset?.cqcMaterials)taps.push([w,h]);
       return viewport.call(this,x,y,w,h);
     };
     const medians=[],corners=[],samples=[[],[],[]];
@@ -65,8 +65,8 @@ try{
   for(const row of data.corners)for(const [r,g,b,a] of row)assert.ok(a===255&&r+g+b>0);
   await page.locator('#optiquePause').click();
   const panel=page.locator('#optiqueDialog');
-  assert.equal(await panel.locator('[data-optique]').count(),14);
-  for(const name of ['adaptive','weather','subsurface','damage']){
+  assert.equal(await panel.locator('[data-optique]').count(),19);
+  for(const name of ['adaptive','weather','subsurface','damage','volumes','occlusion','sceneryDamage','accessories','gpuMaterials']){
     await panel.locator('[data-optique='+name+']').uncheck();
   }
   await panel.locator('[type=submit]').click();
