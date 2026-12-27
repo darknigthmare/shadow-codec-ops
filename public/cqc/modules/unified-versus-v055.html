@@ -283,6 +283,8 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <link rel="stylesheet" href="../src/cqc-pass16-selection-dossiers.css">
 <link rel="stylesheet" href="../src/cqc-pass17-pause.css">
 <script src="../src/cqc-optique-options.js"></script>
+<script src="../src/cqc-optique-lumieres.js"></script>
+<script src="../src/cqc-optique-matieres.js"></script>
 <script src="../src/cqc-optique.js"></script>
 <script src="../src/cqc-optique-particules.js"></script>
 <script src="../src/cqc-pass17-pause.js"></script>
@@ -735,7 +737,7 @@ function combatCameraPass19(s){const cam=stageCam(s),requested=clamp(1040/(Math.
 function drawStage(c,stage,time=0,cam=0,preview=false,options={}){
  paintStage(c,stage,time,cam,preview,options);
  const image=window.CQC_OPTIQUE_OPTIONS.get();
- if(!options.fight||!image.shadows)window.CQC_OPTIQUE.stage(c,stage,image,cam,options.zoom);
+ if(!options.fight||!(image.shadows||image.materials||image.reflections||image.lights))window.CQC_OPTIQUE.stage(c,stage,image,cam,options.zoom);
 }
 function paintStage(c,stage,time,cam,preview,options){if(nativeStagePreviewPass10(c,stage,time,cam,preview,options))return;if(window.CQC_STAGE_LAYERS?.drawBackground(c,stage,{...options,time,camera:cam,motion:stageMotionReprise(),preview}))return;const w=1280,h=720,s=stage||STAGES[0],sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,s.sky[0]);sky.addColorStop(.58,s.sky[1]);sky.addColorStop(1,s.sky[2]);c.fillStyle=sky;c.fillRect(0,0,w,h);const far=-cam*.08,mid=-cam*.2,near=-cam*.38,front=-cam*.62;
  c.save();c.translate(far,0);c.globalAlpha=.55;c.fillStyle=tone(s.sky[0],.25);if(['desert','wreck','city_dust'].includes(s.family)){for(let i=0;i<5;i++)poly(c,[[i*330-80,410],[i*330+120,170+(i%2)*80],[i*330+310,410]],tone(s.sky[1],-.1),null)}else if(s.family==='vr'){c.strokeStyle='#35d4d1';c.globalAlpha=.25;for(let x=-100;x<1400;x+=80){c.beginPath();c.moveTo(x,0);c.lineTo(x,720);c.stroke()}for(let y=80;y<650;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(1280,y);c.stroke()}}else{for(let i=0;i<7;i++)poly(c,[[i*230-100,380],[i*230+80,150+(i%3)*55],[i*230+260,380]],tone(s.sky[1],-.15),null)}c.restore();
@@ -1122,8 +1124,19 @@ function drawGame(){const s=state;if(!s)return;
  const display=$('#game').getContext('2d'),time=s.frame/60,{cam,zoom,toX,toY}=combatCameraPass19(s);
  const optics=window.CQC_OPTIQUE,image=window.CQC_OPTIQUE_OPTIONS.get();
  drawStage(display,s.stage,time,cam,false,{zoom,fight:true});
- let c=optics.begin(display,s.stage,image,cam,zoom);
  const vfxOptionsPass18={noFlash:!!s.options.noFlash55,reducedMotion:!stageMotionReprise()};
+ const lights=image.lights?window.CQC_OPTIQUE_LUMIERES.collect(s,{toX,toY,zoom,...vfxOptionsPass18}):[];
+ let c=optics.begin(display,s.stage,image,cam,zoom,lights);
+ function placeBody(body,p,rendered,x,y,flash){
+  if(body===c)return;
+  const machine=p.f.visual?.kind==='machine'||p.f.combat?.passive?.machine===true||
+   !!window.CQC_PASS18_MACHINES?.physical?.(p.f,p.face);
+  const height=1.12*zoom*(window.CQC_PASS19_WORLD_SCALE?.height(p.f)?.pixels||260);
+  const bounds=window.CQC_PASS19_VERSUS_SPATIAL?.frameBounds(p,s.frame);
+  const width=bounds?(bounds.right-bounds.left)*zoom:height;
+  optics.place(c,body,flash,{x,y,height,width,face:p.face,machine,weapon:rendered.visual?.weapon,
+   armored:!!p.buffs.armor||/cyborg|chassis|mecha|metal[-_]gear/.test(p.f.costume||'')});
+ }
  c.save();
  for(const tr of s.traps){const x=toX(tr.x),y=toY(tr.y),col=tagColors45[tr.def.tag]||'#ccb980';c.fillStyle='#14231e';c.strokeStyle=col;c.lineWidth=2;c.save();c.translate(x,y);const nativeTrap=window.CQC_PASS5_PROP_ART?.drawTrap(c,tr,zoom)||window.CQC_PASS6_PROP_ART?.drawTrap(c,tr,zoom);c.restore();if(!nativeTrap){c.fillRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);c.strokeRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);}
   c.fillStyle=tr.age<tr.arm?'#dda777':col;c.fillRect(x-18*zoom,y-31*zoom,36*zoom*Math.min(1,tr.age/tr.arm),4);c.setLineDash([7,6]);c.globalAlpha=.45;c.beginPath();c.ellipse(x,y-4,tr.def.reach*zoom,26*zoom,0,0,Math.PI*2);c.stroke();c.setLineDash([]);c.globalAlpha=1;
@@ -1134,7 +1147,7 @@ function drawGame(){const s=state;if(!s)return;
   const px=toX(p.x),py=toY(p.y),bodyZoom=zoom*(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1),a=p.attack,m=a?.def,active=a&&a.t>=m.startup&&a.t<m.startup+m.active,windup=a&&a.t<m.startup;
   const body=optics.actor(c);
   if(window.CQC_RITUELS_MATCH.actor(body,s,p,px,py,zoom,toY,vfxOptionsPass18.reducedMotion)){
-   optics.place(c,body,false);continue;
+   placeBody(body,p,p.f,px,py,false);continue;
   }
   body.save();if(p.buffs.cloak)body.globalAlpha=window.CQC_PASS10_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS9_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS8_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS7_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??.36;if(body===c&&p.flash&&!s.options.noFlash55)body.globalCompositeOperation='screen';
   let rendered=p.f;
@@ -1145,7 +1158,7 @@ function drawGame(){const s=state;if(!s)return;
   }
   window.CQC_PASS19_NATIVE_AIM?.prepare(p,m,Combat.box(p.slot?s.a:s.b),{frame:s.frame});const attackPose=active||windup&&a.t>m.startup*.6;
   const nativePosePass22={time,frame:s.frame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
-  optics.place(c,body,p.flash&&!s.options.noFlash55);
+  placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55);
   if(p.buffs.armor||p.buffs.reactive||p.buffs.barrier){c.save();c.translate(px,py);const nativeBarrier=window.CQC_PASS6_PROP_ART?.drawBarrier(c,p,bodyZoom);c.restore();if(!nativeBarrier){c.save();c.strokeStyle=p.buffs.reactive?'#e9b16f':p.buffs.armor?'#b7bccb':'#86dfd2';c.lineWidth=3;c.globalAlpha=.65;c.beginPath();c.ellipse(px,py-125*bodyZoom,70*bodyZoom,129*bodyZoom,0,0,Math.PI*2);c.stroke();c.restore();}}
   if(p.buffs.power){c.strokeStyle='#ec8c76';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(px+(-55+i*35)*bodyZoom,py);c.lineTo(px+(-45+i*32)*bodyZoom,py-220*bodyZoom);c.stroke();}}
   if(p.statuses.marked){c.strokeStyle='#e4c873';c.lineWidth=2;c.strokeRect(px-47*bodyZoom,py-220*bodyZoom,94*bodyZoom,145*bodyZoom);}

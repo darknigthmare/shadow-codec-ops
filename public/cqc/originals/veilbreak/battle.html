@@ -66,6 +66,7 @@
    <div id="helpContent" hidden><p class="help-detail">À l’arrêt, utilisez DÉFI pour provoquer votre adversaire. Un déplacement, une garde, une frappe ou un coup reçu interrompt le geste. Une manche nulle ne rapporte aucun point. Si les deux camps sont à une victoire du titre ou après deux manches nulles de suite, le score actuel décide du match.</p><div class="control-columns"><div><h3>JOUEUR 1</h3><p><kbd>A</kbd> / <kbd>D</kbd> déplacement · <kbd>W</kbd> saut · <kbd>S</kbd> bas · <kbd>Q</kbd> garde · <kbd>Maj</kbd> esquive</p><p><kbd>J</kbd> léger · <kbd>K</kbd> lourd · <kbd>U</kbd> saisie · <kbd>I</kbd> spécial directionnel · <kbd>L</kbd> soutien · <kbd>O</kbd> super · <kbd>B</kbd> relais · <kbd>V</kbd> assist · <kbd>T</kbd> provocation</p></div><div><h3>JOUEUR 2 · LOCAL</h3><p>Flèches pour se déplacer/sauter. Pavé numérique : <kbd>1</kbd> léger · <kbd>2</kbd> lourd · <kbd>3</kbd> saisie · <kbd>4</kbd> spécial · <kbd>5</kbd> soutien · <kbd>6</kbd> super · <kbd>0</kbd> garde · <kbd>.</kbd> esquive · <kbd>7</kbd> relais · <kbd>8</kbd> assist · <kbd>9</kbd> provocation</p></div></div><p class="help-detail">Manette : stick ou croix pour le déplacement, A léger, B lourd, X spécial, Y saisie, LB garde, RB soutien, LT esquive, RT super, L3 relais, R3 assist et Sélection pour provoquer. Bas + léger/lourd : attaque basse. Les variantes du spécial utilisent la direction relative à l'adversaire.</p><p class="help-detail">Relais : préparation vulnérable 0,5 s, récupération 6 s. Assist : coût 20 de jauge, récupération 10 s ; le partenaire peut subir des dégâts. Vie et munitions restent propres à chaque membre.</p></div>
    <div class="dialog-actions"><button id="resumeButton" class="primary-button">REPRENDRE</button><button id="techniquesButton" hidden>TECHNIQUES</button>
     <button id="finishersButton" hidden>NEUTRALISATIONS</button>
+    <button id="optiqueBattle" type="button" hidden>RÉGLAGES DE L’IMAGE</button>
     <button id="selectionButton" hidden>CHOIX DES AGENTS</button>
     <button id="guideBack" hidden>RETOUR</button>
     <button id="retryButton">RECOMMENCER</button><button id="dialogExit">RETOUR AUX OPÉRATIONS</button></div>
@@ -73,6 +74,11 @@
  </div>
  <div id="loadStatus" class="load-status" role="status"><span class="load-dot"></span><span id="loadText">CHARGEMENT DES DONNÉES</span></div>
 </main>
+<script src="../../src/cqc-optique-options.js"></script>
+<script src="../../src/cqc-optique-particules.js"></script>
+<script src="../../src/cqc-optique-lumieres.js"></script>
+<script src="../../src/cqc-optique-matieres.js"></script>
+<script src="../../src/cqc-optique.js"></script>
 <script src="../../src/cqc-p74-tag-team.js"></script>
 <script src="battle-space.js"></script>
 <script src="../../src/cqc-pass8-combat-engine.js"></script>

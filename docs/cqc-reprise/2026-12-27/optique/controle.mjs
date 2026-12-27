@@ -47,7 +47,7 @@ try {
     const raf=window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame=fn=>fn.name==='loop'?0:raf(fn);
     s.frame=88;s.phase='fight';s.phaseT=0;
-    s.fx=[{kind:'hit',tag:'blade',x:620,y:430,t:35,max:40},{kind:'blast',x:657,y:440,t:20,max:26}];
+    s.fx=[{kind:'hit',tag:'blade',x:491,y:430,t:35,max:40},{kind:'blast',tag:'rocket',x:465,y:426,t:20,max:26}];
     window.snapshot=()=>JSON.stringify([s.frame,s.phase,s.phaseT,s.timer,s.fx,s.traps,s.projectiles,
       ...[s.a,s.b].map(p=>[p.x,p.y,p.vx,p.vy,p.hp,p.buffs,p.resources,p.attack])]);
     // Avoid Chromium moving the game canvas to software after repeated readbacks.
@@ -70,7 +70,7 @@ try {
   assert.ok(total.paused);
   const checks=await page.evaluate(()=>{
     const result={};
-    for(const key of ['lighting','atmosphere','rays','filmic','shadows','spray','instancing','next','classic']){
+    for(const key of ['lighting','atmosphere','rays','filmic','shadows','materials','reflections','lights','spray','instancing','next','classic']){
       o.preset(key==='next'?'next':'classic');
       if(!['classic','next'].includes(key))o.set({[key]:true,spray:['spray','instancing'].includes(key)});
       instances.length=0;
@@ -88,6 +88,7 @@ try {
         result.skyMax=max;
         result.ground=changes(original.subarray(568*1280),frame.subarray(568*1280));
       }
+      if(key==='lights')result.emitters=CQC_OPTIQUE.status().lights;
       result[key]=diff;
       if(key==='next'){
         result.stage=CQC_OPTIQUE.status().backend;
@@ -105,8 +106,9 @@ try {
   // Offscreen alpha compositing on a GPU may round an 8-bit channel by one.
   assert.ok(checks.skyMax<=1,'shadow pass must preserve the sky and HUD');
   assert.ok(checks.ground>0,'projection reaches the ground');
-  for(const key of ['lighting','shadows','atmosphere','rays','filmic','spray','instancing','next'])
+  for(const key of ['lighting','shadows','atmosphere','rays','filmic','materials','reflections','lights','spray','instancing','next'])
     assert.ok(checks[key]>0,key);
+  assert.equal(checks.emitters,1);
   assert.equal(checks.stage,backend);
   assert.equal(checks.sprayStatus.backend,backend);
   assert.equal(checks.sprayStatus.count,38);
@@ -151,6 +153,7 @@ try {
 
   // The full sweep is opt-in. The layer cache evicts stages throughout the run.
   const indexes=process.argv.includes('--all')?Array.from({length:total.stages},(_,i)=>i):[0,1,2,3];
+  const wet=[];
   for(const i of indexes){
     const row=await page.evaluate(async({i,record})=>{
       const stage=g.stages[i];
@@ -166,6 +169,7 @@ try {
       data.diff=changes(before,pixels());
       if(record)data.next=view.toDataURL('image/webp',.92);
       data.backend=CQC_OPTIQUE.status().backend;
+      data.wet=CQC_OPTIQUE.status().wet;
       data.errors=gls.map(gl=>gl.getError());
       data.match=snapshot()===initial;
       return data;
@@ -174,10 +178,13 @@ try {
       await writeFile(join(capture,backend+'-'+i+'-'+mode+'.webp'),Buffer.from(row[mode].split(',')[1],'base64'));
       delete row[mode];
     }
+    if(row.wet)wet.push(row.id);
     console.log(i,row.id,row.name,row.diff);
     assert.equal(row.backend,backend);
     assert.ok(row.diff>1000&&row.match&&row.errors.every(e=>!e),row.id);
   }
+  assert.ok(wet.includes('tanker_deck')&&!wet.includes('flower_field'));
+  console.log('Wet floors',wet.length,wet.join(', '));
   assert.deepEqual(errors,[]);
   console.log('OK',backend,indexes.length);
 }finally{

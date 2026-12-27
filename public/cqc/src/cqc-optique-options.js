@@ -5,6 +5,9 @@
   const controls=[
     ['lighting','Éclairage du décor','Accorde les couleurs à la lumière du lieu.'],
     ['shadows','Ombres projetées','Ancre les silhouettes au sol.'],
+    ['materials','Relief et matières','Fait ressortir les volumes et la texture des surfaces.'],
+    ['reflections','Reflets','Fait luire les sols mouillés, les armes et les blindages.'],
+    ['lights','Éclairage interactif','Éclaire les alentours des tirs et des impacts.'],
     ['atmosphere','Brume atmosphérique','Adoucit les plans lointains.'],
     ['rays','Rayons de lumière','Laisse filtrer la lumière dans le décor.'],
     ['filmic','Rendu filmique','Module le contraste et les hautes lumières.'],
@@ -16,16 +19,23 @@
   const uniform=on=>Object.fromEntries(keys.map(key=>[key,on]));
   const normalise=(value,base)=>Object.fromEntries(keys.map(key=>
     [key,typeof value?.[key]==='boolean'?value[key]:base[key]]));
+  // Only a complete, saved seven-switch preset qualifies for migration.
+  // Editing seven fields in a current session is still a partial update.
+  const legacy=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
+  function restore(value){
+    const full=value&&Object.keys(value).length===legacy.length&&legacy.every(key=>value[key]===true);
+    return full?uniform(true):normalise(value,uniform(false));
+  }
   function profile(value=current){
     if(keys.every(key=>value[key]))return 'next';
     return keys.some(key=>value[key])?'custom':'classic';
   }
   let current=Object.freeze(uniform(false));
   try{
-    current=Object.freeze(normalise(JSON.parse(root.localStorage.getItem(storageKey)),current));
+    current=Object.freeze(restore(JSON.parse(root.localStorage.getItem(storageKey))));
   }catch(_){/* A private session can still use every control. */}
   function apply(value,persist){
-    const next=normalise(value,persist?current:uniform(false));
+    const next=persist?normalise(value,current):restore(value);
     if(keys.every(key=>next[key]===current[key]))return current;
     current=Object.freeze(next);
     if(persist)try{root.localStorage.setItem(storageKey,JSON.stringify(current));}catch(_){}
@@ -34,7 +44,7 @@
     return current;
   }
   const set=value=>apply(value,true);
-  // The host and the Versus iframe share one preference without echoing writes.
+  // The host, Versus and Veilbreak share preferences without echoing writes.
   root.addEventListener?.('storage',event=>{
     if(event.key!==storageKey&&event.key!==null)return;
     try{
@@ -51,6 +61,22 @@
     if(doc.getElementById('optiqueStyle'))return;
     const css=doc.createElement('style');css.id='optiqueStyle';
     css.textContent=`
+    dialog.optique-standalone { width:min(720px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:0; border:1px solid #485d78; background:var(--panel,#0b111a); color:var(--ink,#f2f4ee); overflow:auto }
+    dialog.optique-standalone::backdrop { background:#020408db }
+    dialog.optique-standalone header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 22px; border-bottom:1px solid #35455b }
+    dialog.optique-standalone header small { color:var(--optique-accent); letter-spacing:.16em }
+    dialog.optique-standalone h2 { margin:4px 0 0; font-size:clamp(17px,4vw,25px) }
+    dialog.optique-standalone button { min-height:44px; padding:9px; border:1px solid #3c4c62; background:#101824; font-weight:800 }
+    dialog.optique-standalone :is(.primary,[aria-pressed=true]) { color:#101824; background:var(--optique-accent); border-color:var(--optique-accent) }
+    dialog.optique-standalone .optique-list label { border-color:#35455b }
+    dialog.optique-standalone .optique-list label:is(:hover,:focus-within) { background:#192537 }
+    dialog.optique-standalone .optique-list b { color:var(--ink,#f2f4ee) }
+    dialog.optique-standalone :is(.optique-list small,p) { color:#becbda }
+    dialog.optique-standalone .match-settings-actions-pass17 { display:flex; justify-content:flex-end; gap:10px; background:var(--panel,#0b111a); border-color:#35455b; font-size:13px }
+    dialog.optique-standalone{--optique-accent:var(--gold,var(--amber,var(--accent,#e3c86f)))}
+    dialog.optique-standalone>form{position:static}
+    dialog.optique-standalone header button{min-width:44px}
+    .optique-options :is(button,input,label){touch-action:manipulation}
     .optique-options{overscroll-behavior:contain;scroll-padding-bottom:72px}
     .optique-options .match-settings-actions-pass17{position:sticky;bottom:0;padding:12px 20px;background:#0b1b14;border-top:1px solid #42583e}
     .optique-options .match-settings-grid-pass17[hidden],.optique-panel[hidden]{display:none}
@@ -89,7 +115,7 @@
     dialog.classList.add('optique-options');
     const panel=doc.createElement('section');
     panel.className='optique-panel';
-    panel.setAttribute('aria-label','Image du Versus');
+    panel.setAttribute('aria-label','Image de CQC Versus et Veilbreak');
     panel.innerHTML='<div class="optique-profiles"><button type="button" data-optique-preset="classic">Classique</button><button type="button" data-optique-preset="next">Nouvelle génération</button></div><div class="optique-status" role="status"></div><div class="optique-list"></div><p></p>';
     const list=panel.querySelector('.optique-list'),status=panel.querySelector('.optique-status');
     const checks=controls.map(([key,title,help])=>{
@@ -118,7 +144,8 @@
       else if(selected.instancing&&(particles?.lost||particles?.available===false))
         notes.push('Les particules restent disponibles sans regroupement GPU.');
       if(selected.spray)notes.push('Le mode Mouvement réduit masque les particules d’impact.');
-      panel.querySelector('p').textContent=notes.join(' ')||'Ces réglages s’appliquent aux combats du Versus.';
+      if(selected.lights)notes.push('Mouvement réduit ou Atténuer les flashes coupe la lumière des attaques.');
+      panel.querySelector('p').textContent='Réglages communs à CQC Versus et Veilbreak. '+notes.join(' ');
     }
     function reset(value){
       for(const input of checks)input.checked=value[input.dataset.optique];
@@ -162,7 +189,7 @@
         }else items[(index+step+items.length)%items.length].focus();
       }
       previous=held;
-      if(menu===doc.querySelector('dialog[open]')||(!doc.querySelector('dialog[open]')&&menu.id==='pause43'))
+      if(menu.open||(menu.id==='pause43'&&!doc.querySelector('dialog[open]')))
         poll=root.requestAnimationFrame(frame);
     }
     poll=root.requestAnimationFrame(frame);
@@ -184,11 +211,12 @@
     },apply:image.apply};
   }
 
-  function mountDialog(button){
+  function mountDialog(button,standalone=true){
     button.setAttribute('aria-haspopup','dialog');
     const dialog=doc.createElement('dialog');dialog.id='optiqueDialog';dialog.className='match-settings-pass17';
+    if(standalone)dialog.classList.add('optique-standalone');
     dialog.setAttribute('aria-labelledby','optiqueTitle');button.setAttribute('aria-controls',dialog.id);
-    dialog.innerHTML='<header><div><small>VERSUS</small><h2 id="optiqueTitle">RÉGLAGES DE L’IMAGE</h2></div><button type="button" aria-label="Fermer">✕</button></header><form method="dialog"><div class="match-settings-actions-pass17"><button type="button" data-action="cancel">ANNULER</button><button type="submit" class="primary">APPLIQUER</button></div></form>';
+    dialog.innerHTML='<header><div><small>CQC VERSUS · VEILBREAK</small><h2 id="optiqueTitle">RÉGLAGES DE L’IMAGE</h2></div><button type="button" aria-label="Fermer">✕</button></header><form method="dialog"><div class="match-settings-actions-pass17"><button type="button" data-action="cancel">ANNULER</button><button type="submit" class="primary">APPLIQUER</button></div></form>';
     const image=editor(dialog);
     doc.body.append(dialog);
     const cancel=()=>dialog.close();
@@ -206,7 +234,7 @@
     const dialog=mountDialog(button);
     const refresh=()=>{
       button.textContent=names[profile()]+' ›';
-      button.setAttribute('aria-label','Image du Versus · '+names[profile()]);
+      button.setAttribute('aria-label','Image de CQC Versus et Veilbreak · '+names[profile()]);
     };
     refresh();
     root.addEventListener('cqc-optique-change',refresh);
@@ -215,7 +243,7 @@
   function mountPause(pause,actions){
     const button=doc.createElement('button');button.id='optiquePause';button.type='button';
     button.textContent='RÉGLAGES DE L’IMAGE';actions.append(button);
-    const dialog=mountDialog(button);
+    const dialog=mountDialog(button,false);
     const watch=()=>gamepad(pause,()=>doc.getElementById('resume43').click());
     dialog.onclose=()=>{if(!pause.classList.contains('hidden')){button.focus();watch();}};
     return {get open(){return dialog.open;},sync(on){
@@ -223,5 +251,5 @@
       else if(!dialog.open)watch();
     }};
   }
-  root.CQC_OPTIQUE_OPTIONS=Object.freeze({get:()=>current,set,preset,profile,mountMatch,mountPause,mountShell});
+  root.CQC_OPTIQUE_OPTIONS=Object.freeze({get:()=>current,set,preset,profile,mountMatch,mountPause,mountShell,mountDialog});
 })(globalThis);

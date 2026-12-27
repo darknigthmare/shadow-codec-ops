@@ -28,11 +28,12 @@
       const air=snow?[.75,.85,.96]:sand?[.92,.74,.5]:[.53,.68,.74];
       const tint=air.map((v,i)=>.67*v+.33*sky[i]);
       const sunlight=snow?[.83,.92,1]:sand?[1,.8,.55]:indoor?[.78,.9,.95]:[1,.9,.74];
-      let sx=.34,sy=.16,beam=.65;
+      let sx=.34,sy=.16,beam=.65,environment;
       try{
         meter??=surface(32,14,true);
         meter.drawImage(canvas,0,0,canvas.width,canvas.height*.58,0,0,32,14);
         const pixels=meter.getImageData(0,0,32,14).data;
+        environment=pixels;
         // Dark interiors keep the palette of their lamps. Dust in a room
         // does not imply desert sunlight, nor should it lift the black point.
         const mean=[0,0,0];
@@ -52,7 +53,7 @@
         }
         for(let k=0;k<3;k++)sunlight[k]=(sunlight[k]+pixels[brightest+k]/255)*.5;
       }catch{ /* Origin-restricted canvases still have an authored palette. */ }
-      scene={depth,x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
+      scene={depth,environment,wet:root.CQC_OPTIQUE_MATIERES?.wet(stage,art),x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
         tint,sunlight,beam:beam*(indoor?.48:1),density:indoor?.08:mist?.24:snow||sand?.17:.135};
       palettes.set(stage,scene);
     }
@@ -63,14 +64,27 @@
   // Orthographic light-space map for upright 2.5D cutouts. Its vertical
   // coordinate is the height above the floor, including jumps. Do not copy
   // hitboxes, text, aim lines or other character UI into the caster map.
-  let action,body,casters,screen,scene;
+  let action,body,casters,screen,scene,settings,sources,pan,scale;
   const loading=ctx=>ctx.canvas.dataset?.stageArtState && ctx.canvas.dataset.stageArtState!=='ready';
-  function begin(ctx,stage,options,cam=0,zoom=1){
-    if(!options.shadows||!stage||loading(ctx))return ctx;
-    action??=surface(W,H);body??=surface(W,H);casters??=surface(MAP_W,MAP_H);
-    screen=ctx;
+  function begin(ctx,stage,options,cam=0,zoom=1,lights=[]){
+    scene=null;sources=null;
+    if(!stage||loading(ctx))return ctx;
+    if(!options.shadows&&!options.materials&&!options.reflections){
+      if(!options.lights)return ctx;
+      if(!lights.length){
+        // No fire on this frame. Keep the ordinary path and any stage grading.
+        root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom);
+        return ctx;
+      }
+    }
+    action??=surface(W,H);body??=surface(W,H,true);
+    screen=ctx;settings=options;sources=options.lights?lights:[];pan=cam;scale=zoom;
     scene=light(ctx.canvas,stage,cam,zoom);
-    action.clearRect(0,0,W,H);casters.clearRect(0,0,MAP_W,MAP_H);
+    action.clearRect(0,0,W,H);
+    if(options.shadows){
+      casters??=surface(MAP_W,MAP_H);
+      casters.clearRect(0,0,MAP_W,MAP_H);
+    }
     return action;
   }
   function actor(ctx){
@@ -78,13 +92,18 @@
     body.clearRect(0,0,W,H);
     return body;
   }
-  function place(ctx,layer,flash){
+  function place(ctx,layer,flash,actorInfo={}){
     if(layer===ctx)return;
-    const shear=clamp((.5-scene.sx)*1.12,-.57,.57);
-    casters.save();
-    casters.setTransform(.5,0,-shear*.5,-.5,shear*FLOOR*.5,FLOOR*.5);
-    casters.drawImage(layer.canvas,0,0);
-    casters.restore();
+    const materials=root.CQC_OPTIQUE_MATIERES;
+    if(settings.shadows){
+      const shear=clamp((.5-scene.sx)*1.12,-.57,.57);
+      casters.save();
+      casters.setTransform(.5,0,-shear*.5,-.5,shear*FLOOR*.5,FLOOR*.5);
+      casters.drawImage(layer.canvas,0,0);
+      casters.restore();
+    }
+    materials?.shade(layer,actorInfo,scene,settings,sources);
+    if(settings.reflections&&scene.wet)materials.reflect(layer);
     // Screen needs the opaque background. On this transparent layer, brighten
     // the actor only, preserving the original alpha for cloaking and shadows.
     if(flash){
@@ -349,11 +368,13 @@
   }
   function finish(ctx,stageData,options){
     if(ctx!==action)return ctx;
-    stage(screen,stageData,options,0,1,true);
+    stage(screen,stageData,options,pan,scale,!!options.shadows);
+    if(options.reflections&&scene.wet)root.CQC_OPTIQUE_MATIERES.water(screen,sources);
+    if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
     screen.drawImage(action.canvas,0,0);
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,begin,actor,place,finish,status:()=>({backend,lost})
+    stage,begin,actor,place,finish,status:()=>({backend,lost,wet:!!scene?.wet,lights:sources?.length||0})
   });
 })(globalThis);

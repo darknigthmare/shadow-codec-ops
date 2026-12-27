@@ -5,7 +5,8 @@ import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../public/cqc/src/cqc-optique-options.js',import.meta.url),'utf8');
 const key='cqc-optique-v1';
-const fields=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
+const legacy=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
+const fields=[...legacy,'materials','reflections','lights'];
 const uniform=value=>Object.fromEntries(fields.map(name=>[name,value]));
 
 function setup(data=new Map(),blocked=false){
@@ -32,7 +33,7 @@ function setup(data=new Map(),blocked=false){
   return {options:context.CQC_OPTIQUE_OPTIONS,storage,writes,changes};
 }
 
-test('Classic is the read-only default and next enables all seven effects',()=>{
+test('Classic is the read-only default and next enables all ten effects',()=>{
   const {options,writes,changes}=setup();
   assert.equal(options.profile(),'classic');
   assert.deepEqual({...options.get()},uniform(false));
@@ -49,6 +50,34 @@ test('Classic is the read-only default and next enables all seven effects',()=>{
   options.preset('classic');
   assert.deepEqual({...options.get()},uniform(false));
   assert.equal(changes.length,2);
+});
+
+test('Only the complete legacy next preset opts into new effects on reload',()=>{
+  const all=Object.fromEntries(legacy.map(name=>[name,true]));
+  const data=new Map([[key,JSON.stringify(all)]]);
+  const {options,writes}=setup(data);
+  assert.equal(options.profile(),'next');
+  assert.deepEqual({...options.get()},uniform(true));
+  assert.equal(writes.length,0);
+  options.set({lights:false});
+  assert.deepEqual({...setup(data).options.get()},{...uniform(true),lights:false});
+  options.preset('classic');
+  options.set(all);
+  assert.deepEqual({...options.get()},{...uniform(false),...all});
+  assert.deepEqual({...setup(data).options.get()},{...uniform(false),...all});
+});
+
+test('Every historical profile migrates consistently on cross-frame changes',()=>{
+  const {options,storage,writes}=setup();
+  for(let mask=0;mask<128;mask++){
+    const saved=Object.fromEntries(legacy.map((name,i)=>[name,Boolean(mask&(1<<i))]));
+    storage(JSON.stringify(saved));
+    assert.deepEqual({...options.get()},mask===127?uniform(true):{...uniform(false),...saved});
+  }
+  storage(JSON.stringify({...uniform(true),reflections:false}));
+  assert.equal(options.profile(),'custom');
+  assert.equal(options.get().reflections,false);
+  assert.equal(writes.length,0);
 });
 
 test('Every effect can be toggled independently and partial edits survive a reload',()=>{
