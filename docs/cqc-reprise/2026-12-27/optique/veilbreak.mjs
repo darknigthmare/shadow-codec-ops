@@ -35,6 +35,7 @@ try{
   });
   const battle=await (await page.locator('#battleFrame').elementHandle()).contentFrame();
   await battle.waitForFunction(()=>window.VeilbreakBattle?.snapshot()?.ready);
+  const climates={};
   let runs=0,rigs=0,reflective=0,redraws=0;
   for(const kind of ['boss','enemy']){
     for(const i of all?stages.keys():[0,14]){
@@ -99,6 +100,8 @@ try{
         delete result[mode];
       }
       console.log(stage.id,id,result.diff,result.zoom,result.redraw||0);
+      climates[stage.id]=result.optics.weather;
+      assert.ok(result.optics.cache.bytes<=result.optics.cache.maxBytes);
       assert.equal(result.id,id);
       assert.deepEqual(result.errors,[]);
       assert.equal(result.optics.backend,backend);
@@ -116,6 +119,7 @@ try{
     assert.equal(rigs,19);
     assert.equal(reflective,2*wet.size);
   }
+  console.log('Weather',JSON.stringify(climates));
   console.log('OK',backend,{runs,rigs,reflective,redraws});
 }finally{
   await browser.close();

@@ -49,7 +49,7 @@ try {
     s.frame=88;s.phase='fight';s.phaseT=0;
     s.fx=[{kind:'hit',tag:'blade',x:491,y:430,t:35,max:40},{kind:'blast',tag:'rocket',x:465,y:426,t:20,max:26}];
     window.snapshot=()=>JSON.stringify([s.frame,s.phase,s.phaseT,s.timer,s.fx,s.traps,s.projectiles,
-      ...[s.a,s.b].map(p=>[p.x,p.y,p.vx,p.vy,p.hp,p.buffs,p.resources,p.attack])]);
+      ...[s.a,s.b].map(p=>[p.x,p.y,p.vx,p.vy,p.life,p.buffs,p.r,p.attack])]);
     // Avoid Chromium moving the game canvas to software after repeated readbacks.
     const copy=document.createElement('canvas');
     copy.width=1280;copy.height=720;
@@ -153,7 +153,7 @@ try {
 
   // The full sweep is opt-in. The layer cache evicts stages throughout the run.
   const indexes=process.argv.includes('--all')?Array.from({length:total.stages},(_,i)=>i):[0,1,2,3];
-  const wet=[];
+  const wet=[],climates={};
   for(const i of indexes){
     const row=await page.evaluate(async({i,record})=>{
       const stage=g.stages[i];
@@ -169,7 +169,11 @@ try {
       data.diff=changes(before,pixels());
       if(record)data.next=view.toDataURL('image/webp',.92);
       data.backend=CQC_OPTIQUE.status().backend;
-      data.wet=CQC_OPTIQUE.status().wet;
+      const optics=CQC_OPTIQUE.status();
+      data.wet=optics.wet;
+      data.weather=optics.weather;
+      data.hits=optics.cache.hits;
+      if(optics.cache.bytes>optics.cache.maxBytes)throw Error('Pose cache overflow');
       data.errors=gls.map(gl=>gl.getError());
       data.match=snapshot()===initial;
       return data;
@@ -179,12 +183,16 @@ try {
       delete row[mode];
     }
     if(row.wet)wet.push(row.id);
+    assert.ok(row.hits>0);
+    (climates[row.weather]??=[]).push(row.id);
     console.log(i,row.id,row.name,row.diff);
     assert.equal(row.backend,backend);
     assert.ok(row.diff>1000&&row.match&&row.errors.every(e=>!e),row.id);
   }
   assert.ok(wet.includes('tanker_deck')&&!wet.includes('flower_field'));
   console.log('Wet floors',wet.length,wet.join(', '));
+  console.log('Weather',JSON.stringify(climates));
+  assert.ok(climates.rain.includes('tanker_deck')&&climates.snow.includes('shadow_heliport'));
   assert.deepEqual(errors,[]);
   console.log('OK',backend,indexes.length);
 }finally{

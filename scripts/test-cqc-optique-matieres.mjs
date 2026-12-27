@@ -4,21 +4,21 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../public/cqc/src/cqc-optique-matieres.js',import.meta.url),'utf8');
 
-function renderer(document){
-  const root={document};
+function renderer(document,surfaces){
+  const root={document,CQC_OPTIQUE_SURFACES:surfaces};
   runInNewContext(source,root);
   return root.CQC_OPTIQUE_MATIERES;
 }
 const scene={sx:.1,sy:.2,tint:[.8,.85,.9],sunlight:[1,.8,.65]};
 const actor={x:4,y:8,height:8,face:1};
-function sample(color=[86,91,95,255],info={},options={},lights=[],env=scene){
+function sample(color=[86,91,95,255],info={},options={},lights=[],env=scene,api=renderer()){
   const data=Uint8ClampedArray.from(Array(64).fill(color).flat());
   const ctx={
     canvas:{width:8,height:8},
     getImageData:(...rect)=>{assert.deepEqual(rect,[0,0,8,8]);return {data};},
     putImageData:(img,x,y)=>{assert.equal(img.data,data);assert.equal(x+y,0);}
   };
-  renderer().shade(ctx,{...actor,...info},env,options,lights);
+  api.shade(ctx,{...actor,...info},env,options,lights);
   return (x,y)=>Array.from(data.subarray((y*8+x)*4,(y*8+x+1)*4));
 }
 
@@ -56,9 +56,111 @@ test('Readback is optional and bypassed for the untouched profile',()=>{
   const ctx={canvas:{width:8,height:8},getImageData(){reads++;throw Error('SecurityError');}};
   const r=renderer();
   r.shade(ctx,actor,scene,{},[]);
+  r.shade(ctx,{...actor,machine:true},scene,{subsurface:true},[]);
   assert.equal(reads,0);
   r.shade(ctx,actor,scene,{materials:true},[]);
   assert.equal(reads,1);
+});
+
+test('Pose cache compares all RGBA channels, identity and pose but relights every frame',()=>{
+  const api=renderer(),base=[86,91,95,255],options={materials:true};
+  const render=(info={},color=base,lights=[],env=scene)=>sample(color,info,options,lights,env,api);
+  const dim=render(),rev={...scene,sx:.9};
+  const flare=[{x:0,y:4,color:[1,0,0],radius:3,intensity:.8}];
+  assert.notDeepEqual(render({},base,[],rev)(0,4),dim(0,4));
+  assert.deepEqual(render({},base,flare,rev)(0,4),sample(base,{},options,flare,rev)(0,4));
+  assert.equal(api.status().hits,2);
+  for(const field of [{face:-1},{uid:'b'},{costume:'b'},{pose:'crouch'},{weapon:'rifle'},{machine:true}])render(field);
+  for(const i of [0,1,2,3]){
+    const changed=[...base];changed[i]--;
+    render({},changed);
+  }
+  assert.equal(api.status().misses,11);
+  assert.deepEqual(render()(0,4),dim(0,4));
+  for(let i=0;i<20;i++)render({pose:'move'+i});
+  const stats=api.status();
+  assert.ok(stats.evictions>0&&stats.bytes>0&&stats.bytes<=stats.maxBytes&&stats.entries<=stats.maxEntries);
+});
+
+test('Tight pose crops survive integer translation while changed pixels force recalibration',()=>{
+  let calibrations=0,version=0;
+  const api=renderer(undefined,{
+    profile:()=>({key:'suit'+version}),
+    calibrate:(base,rgba,...geometry)=>{
+      calibrations++;
+      assert.deepEqual(geometry,[3,4,1,6,8]);
+      assert.equal(rgba.length,48);
+      return {...base,calibrated:true};
+    },
+    sample:p=>{assert.equal(p.calibrated,true);return 128<<24|128<<16|120;}
+  });
+  function draw(x,alpha=255){
+    const data=new Uint8ClampedArray(8*8*4);
+    for(let i=x-1;i<=x+1;i++)for(let y=2;y<6;y++)data.set([96,86,80,255],(y*8+i)*4);
+    data[(3*8+x)*4+3]=alpha;
+    const ctx={canvas:{width:8,height:8},getImageData:()=>({data}),putImageData(image,l,t,...dirty){
+      assert.deepEqual(dirty,[x-1,2,3,4]);
+    }};
+    api.shade(ctx,{...actor,x},scene,{materials:true},[]);
+  }
+  draw(2);draw(5);
+  assert.equal(calibrations,1);
+  draw(5,254);
+  version++;
+  draw(5,254);
+  assert.equal(calibrations,3);
+  assert.equal(api.status().hits,1);
+});
+
+test('Skin diffusion works alone, responds to thickness, respects coverage and never crosses a mask gap',()=>{
+  const skin=[168,120,87,82],options={subsurface:true};
+  const api=renderer(undefined,{
+    profile:()=>({key:'sleeve'}),
+    sample:(p,x)=>128<<24|128<<16|(x===0?0:255)<<8
+  });
+  const cast=(lights=[],env=scene)=>sample(skin,{},options,lights,env,api);
+  const sun=cast();
+  assert.equal(api.status().skinPixels,56);
+  assert.ok(sun(0,4)[0]-skin[0]>sun(2,4)[0]-skin[0]);
+  assert.equal(sun(0,4)[3],skin[3]);
+  assert.deepEqual(sun(4,4),skin);
+  const red=[{x:3,y:4,radius:.8,color:[1,0,0],intensity:1}];
+  const dark={...scene,sunlight:[0,0,0]};
+  const lit=cast(red,dark);
+  assert.ok(lit(2,4)[0]>skin[0]);
+  assert.deepEqual(lit(2,4).slice(1),skin.slice(1));
+  assert.deepEqual(lit(5,4),skin);
+  assert.deepEqual(cast([],dark)(2,4),skin);
+  assert.deepEqual(sample(skin,{machine:true},options)(0,4),skin);
+  assert.deepEqual(sample(undefined,{},options)(0,4),[86,91,95,255]);
+});
+
+test('Progressive diffusion narrows its neighborhood on the same cached pose',()=>{
+  const api=renderer(),skin=[168,120,87,255];
+  const red=[{x:2,y:2,radius:.8,color:[1,0,0],intensity:1}];
+  const dark={...scene,sunlight:[0,0,0]};
+  for(const quality of [0,1,2]){
+    const lit=sample(skin,{},{quality,subsurface:true},red,dark,api);
+    assert.equal(api.status().quality,quality);
+    assert.equal(lit(4,2)[0]>skin[0],quality===0);
+    assert.equal(lit(2,3)[0]>skin[0],quality<2);
+    assert.ok(lit(3,2)[0]>skin[0]);
+  }
+  assert.equal(api.status().hits,2);
+});
+
+test('Profile relief and roughness control normals and highlights at constant metal weight',()=>{
+  const render=(relief,roughness,opts)=>{
+    const api=renderer(undefined,{
+      profile:()=>({key:'steel'}),
+      sample:()=>relief<<24|roughness<<16|255
+    });
+    return sample(undefined,{},opts,[],scene,api);
+  };
+  const flat=render(0,128,{materials:true}),raised=render(192,128,{materials:true});
+  assert.deepEqual(flat(0,4),flat(7,4));
+  assert.notDeepEqual(raised(0,4),raised(7,4));
+  assert.ok(render(128,0,{reflections:true})(3,3)[0]>render(128,255,{reflections:true})(3,3)[0]);
 });
 
 test('Explicit deck conditions take precedence over distant rain and sea',()=>{

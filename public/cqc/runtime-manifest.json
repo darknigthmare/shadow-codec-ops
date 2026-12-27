@@ -31188,8 +31188,8 @@
     },
     {
       "path": "modules/unified-versus-v055.html",
-      "bytes": 3516420,
-      "sha256": "793c3de509b23268fdd781569ce79f81bdb8dc2bdf975fec06b9064cc1099409"
+      "bytes": 3516649,
+      "sha256": "6de18614e62326bb26e5c9ba17e468b589f47970ac82d0950c6abbf0b05caebd"
     },
     {
       "path": "originals/parallaxe/assets/portraits/parallaxe.webp",
@@ -35658,13 +35658,13 @@
     },
     {
       "path": "originals/veilbreak/battle.html",
-      "bytes": 11380,
-      "sha256": "0c58e7b7cc0890b6aa4882cb0f3adbe7adc2b9f61d8b10f1724ff004e9cc80b2"
+      "bytes": 11551,
+      "sha256": "a0cfc40bbac7fe2fb67cf579b26a852ada08545326b634ab579f9706f4a41a83"
     },
     {
       "path": "originals/veilbreak/battle.js",
-      "bytes": 48238,
-      "sha256": "8acba09b8fd934568928d989d775e9464a10dd75840538805a3d9a39f1b446c1"
+      "bytes": 48545,
+      "sha256": "03ecbfc82f41e2e854e98d472c076c9cba35684bc7cce84348f165ba4c5aac6a"
     },
     {
       "path": "originals/veilbreak/campaign.js",
@@ -36007,19 +36007,29 @@
       "sha256": "8de3a3f07655537c03b67ff8f712bccbf01f6fcef54b9e6d741a73f330441232"
     },
     {
+      "path": "src/cqc-optique-blindage.js",
+      "bytes": 8896,
+      "sha256": "b5e593abc497eae932c8c10406df725932650a44d040a8cbd52f93ffb103faed"
+    },
+    {
       "path": "src/cqc-optique-lumieres.js",
       "bytes": 5412,
       "sha256": "9a3f84df8a38e5b37009bb5f609d0c93237f6f4e57a26b6413559e507a7f31b9"
     },
     {
       "path": "src/cqc-optique-matieres.js",
-      "bytes": 7212,
-      "sha256": "2cc2e7ddbbb97b6c36c6dbf43feec6cdb56824aa5fc7d8479cb14f83f645b28a"
+      "bytes": 12867,
+      "sha256": "889c54aad5678dab80c851e5ea2a199f4044b3e79a8034591d5a8926685ea90a"
+    },
+    {
+      "path": "src/cqc-optique-meteo.js",
+      "bytes": 4510,
+      "sha256": "a494537c4c04e2c1d7d9b005fc5fc45b154a8b500c41f0739acaf137bf4b86fe"
     },
     {
       "path": "src/cqc-optique-options.js",
-      "bytes": 15323,
-      "sha256": "7fdd8ece1ea7a108faf9982e4a78fdf8c66b09dd56847f05acb9c4b1fec482c5"
+      "bytes": 15988,
+      "sha256": "dccd31197697580dadb3c766cba96a00a4248462992984f288ff7c4bf6e98fcc"
     },
     {
       "path": "src/cqc-optique-particules.js",
@@ -36027,9 +36037,14 @@
       "sha256": "8b4feee327250743e36457d074f58cedeedb906ec630887bec4170e8867af698"
     },
     {
+      "path": "src/cqc-optique-surfaces.js",
+      "bytes": 9140,
+      "sha256": "67e9935077eb7f3f5db646200bd38c6ff4e07b1ae1707064aaa31ffa47ee69ff"
+    },
+    {
       "path": "src/cqc-optique.js",
-      "bytes": 17104,
-      "sha256": "6810ffd44943ae591b8094139df3723f841e5ebfa4b01a86bbb930ebf66446a3"
+      "bytes": 19001,
+      "sha256": "121d733d5b9f26f0bbe82ee4086857f7d2c557947b8d100fff37f66546416dc9"
     },
     {
       "path": "src/cqc-original-fighters-reprise.js",
@@ -37472,7 +37487,7 @@
       "sha256": "6e50272dbd7244c9be4f0a9c39b5d63512fa397167e9eb6a0c325206e138ad02"
     }
   ],
-  "totalBytes": 7985294633,
+  "totalBytes": 7985326103,
   "references": [
     {
       "from": "assets/combat-costumes-pass21/archive__big_mama/retro/costume-v2.json",
@@ -45304,6 +45319,10 @@
     },
     {
       "from": "modules/unified-versus-v055.html",
+      "to": "src/cqc-optique-blindage.js"
+    },
+    {
+      "from": "modules/unified-versus-v055.html",
       "to": "src/cqc-optique-lumieres.js"
     },
     {
@@ -45312,11 +45331,19 @@
     },
     {
       "from": "modules/unified-versus-v055.html",
+      "to": "src/cqc-optique-meteo.js"
+    },
+    {
+      "from": "modules/unified-versus-v055.html",
       "to": "src/cqc-optique-options.js"
     },
     {
       "from": "modules/unified-versus-v055.html",
       "to": "src/cqc-optique-particules.js"
+    },
+    {
+      "from": "modules/unified-versus-v055.html",
+      "to": "src/cqc-optique-surfaces.js"
     },
     {
       "from": "modules/unified-versus-v055.html",
@@ -50188,6 +50215,10 @@
     },
     {
       "from": "originals/veilbreak/battle.html",
+      "to": "src/cqc-optique-blindage.js"
+    },
+    {
+      "from": "originals/veilbreak/battle.html",
       "to": "src/cqc-optique-lumieres.js"
     },
     {
@@ -50196,11 +50227,19 @@
     },
     {
       "from": "originals/veilbreak/battle.html",
+      "to": "src/cqc-optique-meteo.js"
+    },
+    {
+      "from": "originals/veilbreak/battle.html",
       "to": "src/cqc-optique-options.js"
     },
     {
       "from": "originals/veilbreak/battle.html",
       "to": "src/cqc-optique-particules.js"
+    },
+    {
+      "from": "originals/veilbreak/battle.html",
+      "to": "src/cqc-optique-surfaces.js"
     },
     {
       "from": "originals/veilbreak/battle.html",

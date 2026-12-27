@@ -6,12 +6,16 @@
     ['lighting','Éclairage du décor','Accorde les couleurs à la lumière du lieu.'],
     ['shadows','Ombres projetées','Ancre les silhouettes au sol.'],
     ['materials','Relief et matières','Fait ressortir les volumes et la texture des surfaces.'],
+    ['subsurface','Diffusion sous-cutanée','Adoucit la lumière dans les zones de peau exposée.'],
     ['reflections','Reflets','Fait luire les sols mouillés, les armes et les blindages.'],
     ['lights','Éclairage interactif','Éclaire les alentours des tirs et des impacts.'],
+    ['weather','Météo sur les corps','Dépose neige, eau ou poussière sur les tenues et les machines.'],
+    ['damage','Usure des blindages','Révèle les dégâts, les étincelles et les mécanismes des machines.'],
     ['atmosphere','Brume atmosphérique','Adoucit les plans lointains.'],
     ['rays','Rayons de lumière','Laisse filtrer la lumière dans le décor.'],
     ['filmic','Rendu filmique','Module le contraste et les hautes lumières.'],
     ['spray','Particules d’impact','Projette des éclats lors des impacts.'],
+    ['adaptive','Qualité adaptative','Vise 60 images/s en ajustant la résolution du décor et le détail des effets.'],
     ['instancing','Regroupement GPU','Dessine les particules d’impact en un seul appel si possible.']
   ];
   const keys=controls.map(([key])=>key);
@@ -19,11 +23,12 @@
   const uniform=on=>Object.fromEntries(keys.map(key=>[key,on]));
   const normalise=(value,base)=>Object.fromEntries(keys.map(key=>
     [key,typeof value?.[key]==='boolean'?value[key]:base[key]]));
-  // Only a complete, saved seven-switch preset qualifies for migration.
+  // Only a complete saved preset qualifies for migration.
   // Editing seven fields in a current session is still a partial update.
   const legacy=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
+  const previous=[...legacy,'materials','reflections','lights'];
   function restore(value){
-    const full=value&&Object.keys(value).length===legacy.length&&legacy.every(key=>value[key]===true);
+    const full=value&&[legacy,previous].some(fields=>Object.keys(value).length===fields.length&&fields.every(key=>value[key]===true));
     return full?uniform(true):normalise(value,uniform(false));
   }
   function profile(value=current){
@@ -143,6 +148,7 @@
       if(selected.instancing&&!selected.spray)notes.push('Le regroupement GPU attend l’activation des particules d’impact.');
       else if(selected.instancing&&(particles?.lost||particles?.available===false))
         notes.push('Les particules restent disponibles sans regroupement GPU.');
+      if(selected.adaptive)notes.push('La qualité remonte après une période fluide. Le réglage ne modifie pas la vitesse du combat.');
       if(selected.spray)notes.push('Le mode Mouvement réduit masque les particules d’impact.');
       if(selected.lights)notes.push('Mouvement réduit ou Atténuer les flashes coupe la lumière des attaques.');
       panel.querySelector('p').textContent='Réglages communs à CQC Versus et Veilbreak. '+notes.join(' ');

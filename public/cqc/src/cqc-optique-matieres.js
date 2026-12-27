@@ -3,47 +3,157 @@
 (function(root){
   'use strict';
   const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
-  let heights=new Uint8Array(0),map=new Uint8ClampedArray(0);
+  const maxBytes=12*1024*1024,maxEntries=12,poses=[];
+  let bytes=0,hits=0,misses=0,evictions=0,quality=0,skinPixels=0;
+  let heights=new Uint8Array(0),irradiance=new Uint8ClampedArray(0);
+  const status=()=>({hits,misses,entries:poses.length,bytes,maxBytes,maxEntries,evictions,quality,skinPixels});
+
+  // Trim the transparent margins. Integer translation can reuse a pose, but
+  // clipping, subpixel resampling, a turn or a new silhouette cannot.
+  function bounds(data,w,h){
+    let left=w,right=0,top=h,bottom=0;
+    for(let y=0;y<h;y++){
+      const row=y*w;
+      let a=0,b=w;
+      while(a<w&&!data[(row+a)*4+3])a++;
+      if(a===w)continue;
+      while(!data[(row+b-1)*4+3])b--;
+      left=Math.min(left,a);right=Math.max(right,b);top=Math.min(top,y);bottom=y+1;
+    }
+    return bottom?{left,top,w:right-left,h:bottom-top}:null;
+  }
+
+  function matches(raw,src,start,stride,w,h){
+    for(let y=0;y<h;y++){
+      const row=start+y*stride;
+      for(let x=0;x<w;x++)if(raw[y*w+x]!==src[row+x])return false;
+    }
+    return true;
+  }
+
+  function pose(data,stride,area,actor,x0,y0,height){
+    const {w,h}=area,start=area.top*stride+area.left;
+    const src=new Uint32Array(data.buffer,data.byteOffset,data.length/4);
+    const surfaces=root.CQC_OPTIQUE_SURFACES;
+    const profile=surfaces?.profile(actor);
+    const key=JSON.stringify([w,h,x0,y0,height,actor.face,profile?.key,actor.uid??actor.fighter?.uid,
+      actor.costume??actor.fighter?.costume,actor.pose,actor.weapon,actor.armored,actor.machine]);
+    // The key only shortlists candidates. Compare every RGBA pixel before
+    // reuse, including alpha and equipment drawn over the same base pose.
+    for(let i=poses.length-1;i>=0;i--){
+      const p=poses[i];
+      if(p.key!==key||!matches(p.raw,src,start,stride,w,h))continue;
+      hits++;
+      poses.splice(i,1);poses.push(p);
+      return p;
+    }
+    misses++;
+    const raw=new Uint32Array(w*h);
+    for(let y=0;y<h;y++){
+      const row=start+y*stride;
+      raw.set(src.subarray(row,row+w),y*w);
+    }
+    const p=maps(new Uint8ClampedArray(raw.buffer),w,h,actor,x0,y0,height,profile,surfaces);
+    p.key=key;p.raw=raw;
+    p.size=raw.byteLength+p.map.byteLength+p.rough.byteLength+p.thickness.byteLength+p.skin.byteLength;
+    if(p.size<=maxBytes){
+      while(poses.length>=maxEntries||bytes+p.size>maxBytes){
+        bytes-=poses.shift().size;evictions++;
+      }
+      poses.push(p);bytes+=p.size;
+    }
+    return p;
+  }
 
   // The byte map packs the XY normal, metallic weight and skin coverage.
   // Alpha borders round away from the viewer. Interior relief comes from
   // luminance gradients, with less relief and specularity on skin and fabric.
-  function maps(data,w,h,actor,left,top){
-    if(heights.length<w*h){
-      heights=new Uint8Array(w*h);
-      map=new Uint8ClampedArray(w*h*4);
-    }
+  function maps(data,w,h,actor,x0,y0,scale,base,surfaces){
+    const profile=base&&(surfaces.calibrate?.(base,data,w,h,x0,y0,scale)??base);
+    const sample=surfaces?.sample;
+    if(heights.length<w*h)heights=new Uint8Array(w*h);
+    const map=new Uint8ClampedArray(w*h*4),rough=new Uint8Array(w*h),thickness=new Uint8Array(w*h);
+    let count=0;
     const machine=actor.machine;
     const armed=/gun|pistol|rifle|sniper|rail|blade|knife|sword|cannon|rocket|rod|firearm|lance|spear|smg|hammer|baton/i.test(actor.weapon);
-    const scale=actor.height||h,face=actor.face||1;
-    const x0=actor.x-left,y0=actor.y-top;
+    const face=actor.face||1;
     for(let i=0;i<w*h;i++){
       const n=i*4;
       heights[i]=(data[n]*54+data[n+1]*183+data[n+2]*19)*data[n+3]>>>16;
     }
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const i=y*w+x,n=i*4;
-      if(!data[n+3]){map[n]=map[n+1]=128;map[n+2]=map[n+3]=0;continue;}
+      if(!data[n+3])continue;
       const r=data[n],g=data[n+1],b=data[n+2];
-      const warm=r>g+8&&g>b+3&&r>b+21&&r<2.1*g&&r>60;
-      const skin=!machine&&warm&&(y0-y)>.28*scale;
-      const outboard=armed&&(x-x0)*face>.13*scale&&(y0-y)>.17*scale;
-      const neutral=Math.max(r,g,b)-Math.min(r,g,b)<27;
-      const metal=skin?0:machine?225:actor.armored?185:outboard?215:
-        neutral&&g>122?110:b>r+6&&b>g&&g>58?70:14;
-      const strength=skin?.0023:.003+metal*.000009;
+      let metal,skin,relief=128;
+      if(profile){
+        const value=sample(profile,(x-x0)*face/scale,(y0-y)/scale,r,g,b);
+        metal=value&255;skin=machine?0:(value>>>8)&255;
+        rough[i]=(value>>>16)&255;relief=value>>>24;
+      }else{
+        const warm=r>g+8&&g>b+3&&r>b+21&&r<2.1*g&&r>60;
+        skin=!machine&&warm&&(y0-y)>.28*scale?255:0;
+        const outboard=armed&&(x-x0)*face>.13*scale&&(y0-y)>.17*scale;
+        const neutral=Math.max(r,g,b)-Math.min(r,g,b)<27;
+        metal=skin?0:machine?225:actor.armored?185:outboard?215:
+          neutral&&g>122?110:b>r+6&&b>g&&g>58?70:14;
+        rough[i]=128;
+      }
+      const strength=(skin?.0023:.003+metal*.000009)*relief/128;
       const dx=((x?heights[i-1]:0)-(x+1<w?heights[i+1]:0))*strength;
       const dy=((y?heights[i-w]:0)-(y+1<h?heights[i+w]:0))*strength;
       const k=127/Math.sqrt(1+dx*dx+dy*dy);
       map[n]=128+dx*k;map[n+1]=128+dy*k;
-      map[n+2]=metal;map[n+3]=skin?255:0;
+      map[n+2]=metal;map[n+3]=skin;
+      if(skin){
+        count++;
+        thickness[i]=1+Math.min(254,x?thickness[i-1]:0,y?thickness[i-w]:0);
+      }
     }
-    return map;
+    // A two-pass distance to the skin boundary approximates thickness in
+    // screen space. A glove, gap or sleeve is a new boundary.
+    const skin=new Uint32Array(count);
+    if(count)for(let i=w*h-1;i>=0;i--){
+      if(!thickness[i])continue;
+      thickness[i]=Math.min(thickness[i],1+(i%w<w-1?thickness[i+1]:0),1+(i+w<w*h?thickness[i+w]:0));
+      skin[--count]=i;
+    }
+    return {map,rough,thickness,skin};
+  }
+
+  // Diffuse current incident light inside the skin mask, never the atlas.
+  // Red travels farther than blue. Thin areas also transmit more light.
+  function diffuse(data,stride,area,p,height){
+    const {w,left,top}=area,steps=[-1,1,-w,w];
+    const directions=quality===2?2:4,taps=quality===0?2:1;
+    const scale=Math.max(3,height*.032);
+    for(let n=0;n<p.skin.length;n++){
+      const i=p.skin[n],x=i%w,j=i*3;
+      const pixel=4*((top+Math.floor(i/w))*stride+left+x);
+      let r=irradiance[j],g=irradiance[j+1],b=irradiance[j+2],weight=1;
+      for(let d=0;d<directions;d++)for(let k=1;k<=taps;k++){
+        if((d===0&&k>x)||(d===1&&x+k>=w))break;
+        const q=i+steps[d]*k;
+        if(!p.thickness[q])break;
+        const amount=p.map[q*4+3]/(255*k);
+        r+=irradiance[q*3]*amount;g+=irradiance[q*3+1]*amount;b+=irradiance[q*3+2]*amount;
+        weight+=amount;
+      }
+      const coverage=p.map[i*4+3]/255;
+      const thin=Math.max(0,1-(p.thickness[i]-1)/scale);
+      data[pixel]+=coverage*((r/weight-irradiance[j])*.31+r/weight*thin*.115);
+      data[pixel+1]+=coverage*((g/weight-irradiance[j+1])*.16+g/weight*thin*.043);
+      data[pixel+2]+=coverage*((b/weight-irradiance[j+2])*.07+b/weight*thin*.016);
+    }
   }
 
   // Read only the actor layer. A translucent cloak keeps its exact alpha.
-  function shade(ctx,actor,scene,options,lights){
-    if(!options.materials&&!options.reflections&&!lights.length)return;
+  function shade(ctx,actor,scene,options,lights=[]){
+    quality=options.quality===2?2:options.quality===1?1:0;
+    skinPixels=0;
+    const scatter=options.subsurface&&!actor.machine;
+    const lit=options.materials||options.reflections||lights.length;
+    if(!lit&&!scatter)return;
     const w=ctx.canvas.width,h=ctx.canvas.height;
     const height=actor.height||h;
     const span=Math.max(height*1.12,(actor.width||0)*.8);
@@ -55,35 +165,45 @@
     let image;
     try{image=ctx.getImageData(left,top,width,bottom-top);}
     catch{ return; } // A cross-origin image may still be drawn normally.
-    const data=image.data;
-    const surface=maps(data,width,bottom-top,actor,left,top);
+    const data=image.data,area=bounds(data,width,bottom-top);
+    if(!area)return;
+    const p=pose(data,width,area,actor,x-left-area.left,y-top-area.top,height);
+    const surface=p.map;
+    skinPixels=scatter?p.skin.length:0;
+    if(!lit&&!skinPixels)return;
+    if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const sunX=(scene.sx*w-x)/w,sunY=(scene.sy*h-y+height*.42)/h;
     const inv=1/Math.hypot(sunX,sunY,.62);
     const lightX=sunX*inv,lightY=sunY*inv,lightZ=.62*inv;
-    const env=scene.environment;
-    for(let j=0;j<bottom-top;j++)for(let i=0;i<width;i++){
-      const n=4*(j*width+i);
-      if(!data[n+3])continue;
-      const px=left+i,py=top+j;
-      const nx=(surface[n]-128)/127,ny=(surface[n+1]-128)/127;
+    const env=scene.environment,probeWidth=1<<quality;
+    let probe=-1,nextProbe=0;
+    for(let j=0;j<area.h;j++)for(let i=0;i<area.w;i++){
+      const index=j*area.w+i,m=index*4,n=4*((j+area.top)*width+i+area.left);
+      if(!data[n+3]||(!lit&&!surface[m+3]))continue;
+      const px=left+area.left+i,py=top+area.top+j;
+      const nx=(surface[m]-128)/127,ny=(surface[m+1]-128)/127;
       const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
-      const metal=surface[n+2]/255,skin=surface[n+3]/255;
+      const metal=surface[m+2]/255,skin=surface[m+3]/255;
+      const polish=(256-p.rough[index])/128;
       const cosine=nx*lightX+ny*lightY+nz*lightZ;
       let red=0,green=0,blue=0,gain=1;
       if(options.materials){
         const diffuse=cosine-lightZ;
         gain+=diffuse*(.45+.32*metal-.22*skin);
         const sheen=clamp((cosine-.7)*3.33,0,1);
-        const specular=sheen*sheen*(7+40*metal);
+        const specular=sheen*sheen*(7+40*metal)*polish;
         red=specular*scene.sunlight[0];green=specular*scene.sunlight[1];blue=specular*scene.sunlight[2];
       }
       if(options.reflections&&metal>.1){
         // Reflect the stage, never the HUD, in a view-facing polished surface.
         // Screen position and normal change independently as a joint rotates.
-        const u=clamp(Math.floor((px/w+nx*nz)*32),0,31);
-        const v=clamp(Math.floor((py/h+ny*nz)*14),0,13);
-        const k=4*(v*32+u);
-        const amount=metal*(.14+.32*(1-nz));
+        if(index>=nextProbe){
+          const u=clamp(Math.floor((px/w+nx*nz)*32),0,31);
+          const v=clamp(Math.floor((py/h+ny*nz)*14),0,13);
+          probe=4*(v*32+u);
+          nextProbe=index+Math.min(probeWidth,area.w-i);
+        }
+        const k=probe,amount=metal*(.14+.32*(1-nz))*polish;
         gain-=amount*.64;
         red+=amount*(env?.[k]??scene.tint[0]*255);
         green+=amount*(env?.[k+1]??scene.tint[1]*255);
@@ -94,12 +214,19 @@
         const falloff=1-dx*dx-dy*dy;
         if(falloff<=0)continue;
         const incidence=options.materials?Math.max(0,(nx*dx+ny*dy+nz*.32)/Math.sqrt(1.1024-falloff)):.7;
-        const power=light.intensity*falloff*falloff*(27+incidence*(65+metal*62));
+        const power=light.intensity*falloff*falloff*(27+incidence*(65+metal*62*polish));
         red+=power*light.color[0];green+=power*light.color[1];blue+=power*light.color[2];
+      }
+      if(skinPixels&&skin){
+        const wrap=clamp((cosine+.4)/1.4,0,1),k=3*index;
+        irradiance[k]=data[n]*wrap*scene.sunlight[0]+red;
+        irradiance[k+1]=data[n+1]*wrap*scene.sunlight[1]+green;
+        irradiance[k+2]=data[n+2]*wrap*scene.sunlight[2]+blue;
       }
       data[n]=data[n]*gain+red;data[n+1]=data[n+1]*gain+green;data[n+2]=data[n+2]*gain+blue;
     }
-    ctx.putImageData(image,left,top);
+    if(skinPixels)diffuse(data,width,area,p,height);
+    ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
   }
 
   function wet(stage,art){
@@ -152,5 +279,5 @@
     mirror.clearRect(0,0,1280,depth);
   }
 
-  root.CQC_OPTIQUE_MATIERES=Object.freeze({shade,wet,reflect,water});
+  root.CQC_OPTIQUE_MATIERES=Object.freeze({shade,wet,reflect,water,status});
 })(globalThis);

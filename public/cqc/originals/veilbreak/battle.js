@@ -278,7 +278,7 @@ function currentPose(p,art){
    window.VeilbreakMobility.pose(p,art,packs,fx.reducedMotion())||
    window.VeilbreakWalk.frame(walkPacks,p,art,fx.reducedMotion());
 }
-function drawActor(p,ctx){
+function drawActor(p,ctx,view){
  const art=spriteFor(p);if(!art)return;
  const cell=currentPose(p,art);
  const b=Engine.box(p),s=space.shape(p),z=s.zoom,rect=space.visible(p,b);
@@ -355,7 +355,7 @@ function drawActor(p,ctx){
  else if(!cell&&p.attack&&p.attack.t<p.attack.def.startup)body.rotate(.035);
  if(helping)body.globalAlpha=assist.phase==='attack'?.94:.68;
  if(p.buffs.cloak)body.globalAlpha*=.45;
- if(p.flash&&!cell?.action&&!fx.reducedMotion())body.filter='brightness(1.65) sepia(.2)';
+ if(p.flash&&!cell?.action&&!view.noFlash&&!view.reducedMotion)body.filter='brightness(1.65) sepia(.2)';
  const src=art.bounds;
  body.translate(-s.pivot*w,-h);
  const rigged=s.machine&&window.VeilbreakMachinery.draw(body,machinePacks,p,art,w,h,state.frame,bossState.get(p)?.index,fx.reducedMotion());
@@ -366,7 +366,9 @@ function drawActor(p,ctx){
   ctx.save();ctx.resetTransform();
   const height=h*z*(cell?.ratio||1);
   optics.place(ctx,body,false,{
-   machine:s.machine,weapon:p.f.visual?.weapon,face:p.face,
+   actor:p,state,view,fighter:p.f,costume:art.path,
+   pose:p.attack?.def?.tag||(p.crouch?'crouch':'idle'),
+   machine:s.machine,weapon:p.f.visual?.weapon,face:p.face,pivot:s.pivot,
    x:pivot.e,y:pivot.f,height,width:cell?height*cell.w/cell.h:w*z
   });
   ctx.restore();
@@ -404,12 +406,17 @@ ctx.scale(direction*art.baseFacing,1);ctx.drawImage(art.image,art.bounds.x,art.b
 // The salvage basin, dry dock and cold store explicitly have dry decks.
 function surfaceFor(id){
  const site=id.slice('vb_stage_'.length);
- const rain=['ferry_terminal','marshalling_yard','relay_bridge'].includes(site);
- const wet=rain||['customs_causeway','evac_runway'].includes(site);
+ // Use the precipitation and suspended particles of stage-atmosphere.js.
+ // A wet runway does not imply falling rain. The cold hold has dry decking.
+ const type=site==='relay_bridge'?'storm':
+  ['ferry_terminal','marshalling_yard'].includes(site)?'rain':
+  ['container_gantry','dry_dock'].includes(site)?'mist':
+  ['paper_archive','prosthetic_ward','wind_tunnel'].includes(site)?'dust':
+  site==='ceramic_kiln'?'embers':'clear';
+ const wet=type==='rain'||type==='storm'||['customs_causeway','evac_runway'].includes(site);
  const indoor=['cable_intake','prosthetic_ward','desalination','ceramic_kiln','wind_tunnel',
   'service_lift','paper_archive','cold_hold','switchhouse'].includes(site);
- const mist=['container_gantry','dry_dock'].includes(site);
- return {id,family:indoor?'indoor':'coast',wet,weather:{type:rain?'rain':mist?'mist':'clear'}};
+ return {id,family:indoor?'indoor':'coast',wet,weather:{type}};
 }
 let surface;
 function attenuateFlashes(){
@@ -424,15 +431,13 @@ function draw(){
  music.intensity(Math.max((bossState.get(state.a)?.index??-1)+1,(bossState.get(state.b)?.index??-1)+1));
  const {zoom,width}=space.view(state);
  if(surface?.id!==stage.id)surface=surfaceFor(stage.id);
- const options=image.get();
+ const options=optics.adapt(image.get(),state,paused);
  // Background planes use a fixed lens, including against large machines.
  // Project effects into the same view as the fighters, exactly once.
- const view=(options.spray||options.lights)&&{
+ const view={
   zoom,toX:x=>x*zoom,toY:y=>Engine.FLOOR+(y-Engine.FLOOR)*zoom,
   noFlash,reducedMotion:fx.reducedMotion(),instancing:options.instancing
  };
- if(!options.shadows&&!options.materials&&!options.reflections&&!options.lights)
-  optics.stage(display,surface,options);
  const lights=options.lights?window.CQC_OPTIQUE_LUMIERES.collect(state,view):[];
  ctx=optics.begin(display,surface,options,0,1,lights);
  ctx.save();
@@ -441,12 +446,12 @@ function draw(){
  fx.behind(ctx,state);for(const t of state.traps){const art=objectArt.get(t.def.asset_id);if(art){const width=clamp((t.def.reach||60)*.85,28,80),height=width*art.bounds.h/art.bounds.w;ctx.save();ctx.globalAlpha=t.age<t.arm?.6:1;ctx.drawImage(art.image,art.bounds.x,art.bounds.y,art.bounds.w,art.bounds.h,t.x-width/2,t.y-height,width,height);ctx.restore();}else{ctx.fillStyle=t.age<t.arm?'#cf986b':'#c6d9a8';ctx.strokeStyle='#122019';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(t.x-13,t.y);ctx.lineTo(t.x,t.y-17);ctx.lineTo(t.x+13,t.y);ctx.closePath();ctx.fill();ctx.stroke();}if(t.age>=t.arm){ctx.strokeStyle='#d6c69588';ctx.setLineDash([5,6]);ctx.beginPath();ctx.ellipse(t.x,t.y+2,t.def.reach||60,9,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
  const actors=[...Engine.onField(state)].sort((a,b)=>Number(space.shape(b).solid)-Number(space.shape(a).solid)||a.y-b.y);
  // Debris belongs to the stage, even when its owner turns away or tags out.
- for(const p of actors)if(space.shape(p).solid)drawActor(p,ctx);
+ for(const p of actors)if(space.shape(p).solid)drawActor(p,ctx,view);
  // Both layers pass in front of the rig. The first bounce must not make
  // a plate vanish behind a foot. Pilots still draw in front of debris.
  window.VeilbreakPanels.debris(ctx,state,fx.reducedMotion(),true);
  window.VeilbreakPanels.debris(ctx,state,fx.reducedMotion(),false);
- for(const p of actors)if(!space.shape(p).solid)drawActor(p,ctx);
+ for(const p of actors)if(!space.shape(p).solid)drawActor(p,ctx,view);
  for(const q of state.projectiles){
   // The simulation decrements delay to zero one frame before actual emission.
   if(q.dead||q.delay>0||!(q.age>0))continue;

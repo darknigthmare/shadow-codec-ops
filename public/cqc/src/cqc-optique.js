@@ -53,7 +53,7 @@
         }
         for(let k=0;k<3;k++)sunlight[k]=(sunlight[k]+pixels[brightest+k]/255)*.5;
       }catch{ /* Origin-restricted canvases still have an authored palette. */ }
-      scene={depth,environment,wet:root.CQC_OPTIQUE_MATIERES?.wet(stage,art),x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
+      scene={depth,environment,weather:root.CQC_OPTIQUE_METEO?.climate(stage,art),wet:root.CQC_OPTIQUE_MATIERES?.wet(stage,art),x:(sx-.5)/zoom+.5+cam*depth/W,y:(sy-FLOOR/H)/zoom+FLOOR/H,
         tint,sunlight,beam:beam*(indoor?.48:1),density:indoor?.08:mist?.24:snow||sand?.17:.135};
       palettes.set(stage,scene);
     }
@@ -66,16 +66,37 @@
   // hitboxes, text, aim lines or other character UI into the caster map.
   let action,body,casters,screen,scene,settings,sources,pan,scale;
   const loading=ctx=>ctx.canvas.dataset?.stageArtState && ctx.canvas.dataset.stageArtState!=='ready';
+  // The governor only observes consecutive draws of the same running match.
+  // Never write a temporary resolution into the saved visual preferences.
+  const budget=1000/60;
+  let previousState,previousOptions,lastTime,lastFrame,slow=0,steady=0,quality=0;
+  function adapt(options,state,paused){
+    const active=options.adaptive&&state&&!paused&&!state.finished&&!root.document?.hidden;
+    const now=active?root.performance.now():0;
+    const dt=now-lastTime;
+    if(!active||state!==previousState||options!==previousOptions||dt>500||dt<=0||state.frame<lastFrame){
+      quality=slow=steady=0;
+    }else if(state.frame!==lastFrame){
+      // Require sustained pressure. A single upload or a dropped frame cannot
+      // lower quality. Probe higher resolution only after a long stable run.
+      slow=dt>budget*1.22?slow+1:Math.max(0,slow-1);
+      steady=dt<budget*1.08?steady+1:0;
+      if(slow>=10||steady>=180){
+        quality=clamp(quality+(slow>=10?1:-1),0,2);
+        slow=steady=0;
+      }
+    }
+    previousState=active?state:null;previousOptions=options;
+    lastTime=now;lastFrame=state?.frame;
+    return quality?{...options,quality}:options;
+  }
   function begin(ctx,stage,options,cam=0,zoom=1,lights=[]){
     scene=null;sources=null;
     if(!stage||loading(ctx))return ctx;
-    if(!options.shadows&&!options.materials&&!options.reflections){
-      if(!options.lights)return ctx;
-      if(!lights.length){
-        // No fire on this frame. Keep the ordinary path and any stage grading.
-        root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom);
-        return ctx;
-      }
+    if(!options.shadows&&!options.materials&&!options.reflections&&!options.subsurface&&
+        !options.weather&&!options.damage&&!(options.lights&&lights.length)){
+      root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom);
+      return ctx;
     }
     action??=surface(W,H);body??=surface(W,H,true);
     screen=ctx;settings=options;sources=options.lights?lights:[];pan=cam;scale=zoom;
@@ -103,6 +124,8 @@
       casters.restore();
     }
     materials?.shade(layer,actorInfo,scene,settings,sources);
+    const damage=settings.damage&&actorInfo.machine&&root.CQC_OPTIQUE_BLINDAGE?.paint(layer,actorInfo,settings);
+    const contact=settings.weather&&root.CQC_OPTIQUE_METEO?.paint(layer,actorInfo,scene,settings);
     if(settings.reflections&&scene.wet)materials.reflect(layer);
     // Screen needs the opaque background. On this transparent layer, brighten
     // the actor only, preserving the original alpha for cloaking and shadows.
@@ -114,6 +137,8 @@
       layer.restore();
     }
     ctx.drawImage(layer.canvas,0,0);
+    if(contact)root.CQC_OPTIQUE_METEO.emit(ctx,contact);
+    if(damage)root.CQC_OPTIQUE_BLINDAGE.emit(ctx,damage);
   }
 
   const vertex=`#version 300 es
@@ -260,7 +285,11 @@
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
       gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     }
-    gl.viewport(0,0,W,H);gl.useProgram(r.handle);
+    // Scale only the stage pass. The source painting, depth map, fighters
+    // and HUD keep their full coordinate system at every quality level.
+    const ratio=1-(o.quality||0)*.25;
+    const width=W*ratio,height=H*ratio;
+    gl.viewport(0,H-height,width,height);gl.useProgram(r.handle);
     gl.uniform3fv(r.tint,lit.tint);gl.uniform3fv(r.sun,lit.sunlight);
     gl.uniform2f(r.source,lit.sx,lit.sy);gl.uniform1f(r.density,lit.density);gl.uniform1f(r.beam,lit.beam);
     for(const name of ['lighting','atmosphere','filmic','rays'])gl.uniform1i(r[name],o[name]?1:0);
@@ -269,13 +298,13 @@
     const floorOnly=withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic;
     if(floorOnly){
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0,0,W,H-FLOOR);
+      gl.scissor(0,H-height,width,(H-FLOOR)*ratio);
     }
     gl.drawArrays(gl.TRIANGLES,0,3);
     if(floorOnly)gl.disable(gl.SCISSOR_TEST);
     if(gl.isContextLost())return false;
-    if(floorOnly)ctx.drawImage(canvasGL,0,FLOOR,W,H-FLOOR,0,FLOOR,W,H-FLOOR);
-    else ctx.drawImage(canvasGL,0,0);
+    if(floorOnly)ctx.drawImage(canvasGL,0,FLOOR*ratio,width,(H-FLOOR)*ratio,0,FLOOR,W,H-FLOOR);
+    else ctx.drawImage(canvasGL,0,0,width,height,0,0,W,H);
     return true;
   }
   // Canvas-only devices apply the same rational tone curve as a 1D LUT,
@@ -343,7 +372,7 @@
         ctx.drawImage(casters.canvas,0,FLOOR,W,146);
       }
       if(o.filmic){
-        if('filter' in ctx)ctx.filter=toneFilter();
+        if(o.quality!==2&&'filter' in ctx)ctx.filter=toneFilter();
         if(ctx.filter?.startsWith('url('))ctx.drawImage(ctx.canvas,0,0);
         else{
           // Older WebKit has no canvas SVG filters. Lift midtones gently.
@@ -375,6 +404,7 @@
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,begin,actor,place,finish,status:()=>({backend,lost,wet:!!scene?.wet,lights:sources?.length||0})
+    stage,adapt,begin,actor,place,finish,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+      quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });
 })(globalThis);

@@ -6,7 +6,8 @@ import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../public/cqc/src/cqc-optique-options.js',import.meta.url),'utf8');
 const key='cqc-optique-v1';
 const legacy=['lighting','shadows','atmosphere','rays','spray','instancing','filmic'];
-const fields=[...legacy,'materials','reflections','lights'];
+const previous=[...legacy,'materials','reflections','lights'];
+const fields=[...previous,'adaptive','weather','subsurface','damage'];
 const uniform=value=>Object.fromEntries(fields.map(name=>[name,value]));
 
 function setup(data=new Map(),blocked=false){
@@ -33,7 +34,7 @@ function setup(data=new Map(),blocked=false){
   return {options:context.CQC_OPTIQUE_OPTIONS,storage,writes,changes};
 }
 
-test('Classic is the read-only default and next enables all ten effects',()=>{
+test('Classic is the read-only default and next enables all fourteen settings',()=>{
   const {options,writes,changes}=setup();
   assert.equal(options.profile(),'classic');
   assert.deepEqual({...options.get()},uniform(false));
@@ -69,10 +70,10 @@ test('Only the complete legacy next preset opts into new effects on reload',()=>
 
 test('Every historical profile migrates consistently on cross-frame changes',()=>{
   const {options,storage,writes}=setup();
-  for(let mask=0;mask<128;mask++){
-    const saved=Object.fromEntries(legacy.map((name,i)=>[name,Boolean(mask&(1<<i))]));
+  for(const list of [legacy,previous])for(let mask=0;mask<2**list.length;mask++){
+    const saved=Object.fromEntries(list.map((name,i)=>[name,Boolean(mask&(1<<i))]));
     storage(JSON.stringify(saved));
-    assert.deepEqual({...options.get()},mask===127?uniform(true):{...uniform(false),...saved});
+    assert.deepEqual({...options.get()},mask===2**list.length-1?uniform(true):{...uniform(false),...saved});
   }
   storage(JSON.stringify({...uniform(true),reflections:false}));
   assert.equal(options.profile(),'custom');

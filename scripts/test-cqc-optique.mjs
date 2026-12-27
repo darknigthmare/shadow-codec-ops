@@ -88,3 +88,50 @@ test('Filmic still has a midtone fallback when neither WebGL nor SVG filters exi
   assert.equal(calls.at(-1)[1],screen.canvas);
   assert.equal(screen.globalCompositeOperation,'screen');
 });
+
+test('Adaptive stage resolution waits for sustained delays and recovers gradually',()=>{
+  let t=1000;
+  const root={performance:{now:()=>t},document:{hidden:false}};
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE;
+  const state={frame:0},o=Object.freeze({adaptive:true,materials:true});
+  const sample=(n,dt)=>{
+    let choice;
+    for(let i=0;i<n;i++){
+      t+=dt;state.frame++;
+      choice=api.adapt(o,state,false);
+    }
+    return choice;
+  };
+  assert.equal(sample(1,16),o);
+  assert.equal(sample(1,91),o);
+  assert.equal(sample(1,16),o);
+  assert.equal(sample(9,27),o);
+  assert.equal(sample(1,27).quality,1);
+  assert.equal(sample(20,32).quality,2);
+  assert.equal(sample(179,16.7).quality,2);
+  assert.equal(sample(1,16.7).quality,1);
+  assert.equal(sample(180,16.7),o);
+  assert.deepEqual(o,{adaptive:true,materials:true});
+});
+
+test('Pausing, replay seek, tab suspension and custom quality reset adaptation',()=>{
+  let t=1;
+  const root={performance:{now:()=>t},document:{hidden:false}};
+  runInNewContext(source,root);
+  let o={adaptive:true},state={frame:1};
+  const frame=(paused=false)=>{t+=33;state.frame++;return root.CQC_OPTIQUE.adapt(o,state,paused);};
+  for(const reset of ['pause','seek','hidden','delay','match','disable']){
+    for(let i=0;i<14;i++)frame();
+    assert.equal(root.CQC_OPTIQUE.status().quality,1);
+    if(reset==='seek')state.frame=0;
+    if(reset==='hidden')root.document.hidden=true;
+    if(reset==='delay')t+=900;
+    if(reset==='match')state={...state};
+    if(reset==='disable')o={adaptive:false};
+    assert.equal(frame(reset==='pause'),o);
+    assert.equal(root.CQC_OPTIQUE.status().quality,0);
+    root.document.hidden=false;
+  }
+  for(let i=0;i<30;i++)assert.equal(frame(),o);
+});
