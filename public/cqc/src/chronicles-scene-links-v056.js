@@ -239,6 +239,24 @@
       'assets/chroniques-amanda/05.png', 'assets/chroniques-amanda/06.png'
     ]}
   };
+  // One sheet per story, in reading order. Keep the original painted
+  // environments addressable in the gallery, including the pool deck.
+  const sheets={
+    core__vamp_mgs4:['goutte','assets/chroniques-lucarne/goutte.webp'],
+    core__cunningham:['cachet','assets/chroniques-lucarne/cachet.webp'],
+    archive__dhorse:['sangle','assets/chroniques-lucarne/sangle.webp'],
+    archive__captain:['gourde','assets/chroniques-lucarne/gourde.webp'],
+    completion44__gurlukovich_merc_44:['quittance','assets/chroniques-lucarne/quittance.webp'],
+    archive__arcade_operator:['borne','assets/chroniques-lucarne/borne.webp']
+  };
+  for(const [uid,[set,file]] of Object.entries(sheets)){
+    const story=data.stories[uid];
+    if(!story||story.edition==='simulation')continue;
+    const panels=[...story.intro,...story.outro];
+    if(panels.length!==6||panels.some(c=>c.visual?.fullScene||plates[c.visual?.set]?.fullScene))continue;
+    plates[set]={file,cols:2,rows:3,inset:4,fullScene:true,label:story.title,cells:panels.map(c=>c.title)};
+    panels.forEach((card,tile)=>{card.visual={set,tile,environment:card.place,fullScene:true};});
+  }
   const used = new Set();
   let complete = 0, partial = 0, painted = 0, composed = 0;
   for (const story of Object.values(data.stories)) {

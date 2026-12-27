@@ -324,6 +324,7 @@ function details(id){
  if(x.mechanics)body+=list('Lecture du boss',x.mechanics);
  body+='</div></div>';$('dossierContent').innerHTML=body;
  if(playable)victoryGallery(x);
+ if(data.props.includes(x))window.VeilbreakProps.mount($('dossierContent'),x,selection.reduced);
  $('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
 }
 function showAbout(){

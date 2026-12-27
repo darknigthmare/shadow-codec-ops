@@ -231,6 +231,7 @@ function tick(){if(!state||paused||loading||state.finished)return;updateBosses()
  if(config.mode==='training')dojo.beforeStep?.(state,inputs);
  if(state.options.machineDamage)systems.prepare(state);
  Engine.step(state,inputs);
+ window.VeilbreakProps.advance(state);
  window.CQC_DEGATS_DECOR?.record(state,stage);
  if(config.mode==='training')dojo.afterStep?.(state);
  fx.recordContacts(state,previous,contactPose);sound.tick(state);const present=Engine.onField(state);for(const p of present){if(p.f.controllerRequirements?.stationary){if(!previous.includes(p))stationaryAnchors.set(p,p.x);p.x=stationaryAnchors.get(p)??p.x;p.vx=0;p.y=Engine.FLOOR;p.vy=0;p.onGround=true;}}stationaryPresent=new Set(present);
@@ -460,7 +461,8 @@ function draw(){
  ctx.save();
  ctx.translate(0,Engine.FLOOR*(1-zoom));
  ctx.scale(zoom,zoom);
- fx.behind(ctx,state);for(const t of state.traps){const art=objectArt.get(t.def.asset_id);if(art){const width=clamp((t.def.reach||60)*.85,28,80),height=width*art.bounds.h/art.bounds.w;ctx.save();ctx.globalAlpha=t.age<t.arm?.6:1;ctx.drawImage(art.image,art.bounds.x,art.bounds.y,art.bounds.w,art.bounds.h,t.x-width/2,t.y-height,width,height);ctx.restore();}else{ctx.fillStyle=t.age<t.arm?'#cf986b':'#c6d9a8';ctx.strokeStyle='#122019';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(t.x-13,t.y);ctx.lineTo(t.x,t.y-17);ctx.lineTo(t.x+13,t.y);ctx.closePath();ctx.fill();ctx.stroke();}if(t.age>=t.arm){ctx.strokeStyle='#d6c69588';ctx.setLineDash([5,6]);ctx.beginPath();ctx.ellipse(t.x,t.y+2,t.def.reach||60,9,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
+ fx.behind(ctx,state);
+ window.VeilbreakProps.drawTraps(ctx,state,objectArt,view);
  const actors=[...Engine.onField(state)].sort((a,b)=>Number(space.shape(b).solid)-Number(space.shape(a).solid)||a.y-b.y);
  // Debris belongs to the stage, even when its owner turns away or tags out.
  for(const p of actors)if(space.shape(p).solid)drawActor(p,ctx,view);
@@ -485,7 +487,7 @@ function draw(){
  if(cue&&(cue.kind!=='taunt'||!phaseMessage||state.frame>phaseMessage.until))
   window.VeilbreakCards.draw(ctx,{...cue,reduced:fx.reducedMotion()});
 }
-function loop(time){const elapsed=Math.min(250,Math.max(0,time-lastTime));lastTime=time;if(!paused&&!loading&&state&&!state.finished){accumulator+=elapsed;let steps=0;while(accumulator>=1000/60&&steps<8){tick();accumulator-=1000/60;steps++;if(paused||state.finished)break;}if(steps===8)accumulator=0;draw();updateHUD();}else accumulator=0;requestAnimationFrame(loop);}
+function loop(time){const elapsed=Math.min(250,Math.max(0,time-lastTime));lastTime=time;if(!paused&&!loading&&state&&!state.finished){accumulator+=elapsed;let steps=0;while(accumulator>=1000/60&&steps<8){tick();accumulator-=1000/60;steps++;if(paused||state.finished)break;}if(steps===8)accumulator=0;if(steps){draw();updateHUD();}}else accumulator=0;requestAnimationFrame(loop);}
 $('tauntButton').onclick=()=>queue(activeTouchSide,'taunt');
 function updateTouchLabel(){$('tauntButton').title='Provocation J'+(activeTouchSide+1)+(activeTouchSide?' · Pavé 9':' · T');
  text($('touchPlayer'),'JOUEUR '+(activeTouchSide+1)+' ⇄');$('tagButton').querySelector('kbd').textContent=activeTouchSide?'7':'B';$('assistButton').querySelector('kbd').textContent=activeTouchSide?'8':'V';}

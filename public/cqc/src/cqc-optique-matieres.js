@@ -176,8 +176,20 @@
     const sunX=(scene.sx*w-x)/w,sunY=(scene.sy*h-y+height*.42)/h;
     const inv=1/Math.hypot(sunX,sunY,.62);
     const lightX=sunX*inv,lightY=sunY*inv,lightZ=.62*inv;
+    // Keep reflected emitters separate from the direct lighting budget.
+    // Cull with the exact visible crop before entering either pixel loop.
+    const direct=lights.length;
+    if(options.reflections&&options.sceneryDamage&&actor.state&&actor.view){
+      const local=root.CQC_DEGATS_DECOR?.reflectors(actor.state,actor.view);
+      if(local?.length){
+        const x0=left+area.left,y0=top+area.top;
+        const visible=local.filter(l=>l.x+l.radius>x0&&l.x-l.radius<x0+area.w&&
+          l.y+l.radius>y0&&l.y-l.radius<y0+area.h);
+        if(visible.length)lights=lights.concat(visible);
+      }
+    }
     if(p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
-      height,[lightX,lightY,lightZ],scene,options,lights,skinPixels))return;
+      height,[lightX,lightY,lightZ],scene,options,lights,skinPixels,direct))return;
     if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const env=scene.environment,probeWidth=1<<quality;
     let probe=-1,nextProbe=0;
@@ -214,11 +226,23 @@
         blue+=amount*(env?.[k+2]??scene.tint[2]*255);
       }
       for(let l=0;l<lights.length;l++){
+        if(l>=direct&&metal<=.1)break;
         const light=lights[l],dx=(light.x-px)/light.radius,dy=(light.y-py)/light.radius;
         const falloff=1-dx*dx-dy*dy;
         if(falloff<=0)continue;
-        const incidence=options.materials?Math.max(0,(nx*dx+ny*dy+nz*.32)/Math.sqrt(1.1024-falloff)):.7;
-        const power=light.intensity*falloff*falloff*(27+incidence*(65+metal*62*polish));
+        let response=0;
+        if(l<direct){
+          const incidence=options.materials?Math.max(0,(nx*dx+ny*dy+nz*.32)/Math.sqrt(1.1024-falloff)):.7;
+          response=27+incidence*(65+metal*62*polish);
+        }
+        if(options.reflections&&metal>.1){
+          // Specular lobe about the half-vector to an orthographic viewer.
+          const hz=.32+Math.sqrt(1.1024-falloff);
+          const cosine=(nx*dx+ny*dy+nz*hz)/Math.sqrt(dx*dx+dy*dy+hz*hz);
+          const glint=clamp((cosine-.82)/.18,0,1);
+          response+=glint*glint*glint*metal*polish*77;
+        }
+        const power=light.intensity*falloff*falloff*response;
         red+=power*light.color[0];green+=power*light.color[1];blue+=power*light.color[2];
       }
       if(skinPixels&&skin){

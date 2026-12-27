@@ -138,7 +138,8 @@ test('Flash reduction suppresses the halo, with a stable lens and stage-specific
 
 test('Persistent floor marks are bounded, debris settles deterministically and reduced motion skips flight',()=>{
   const s=state(),api=renderer();
-  s.fx=Array.from({length:55},(_,i)=>({...blast(),x:240+i*13}));
+  // Break the entire cargo set immediately, avoiding a delayed fuse.
+  s.fx=Array.from({length:80},(_,i)=>({...blast(),x:240+i*13,y:497}));
   api.record(s);
   assert.equal(api.status(s).marks,16);
   const first=picture(api,s),reduced=picture(api,s,{reducedMotion:true});
@@ -149,4 +150,91 @@ test('Persistent floor marks are bounded, debris settles deterministically and r
   const copy=api.status(s);
   copy.props[0].hp=90;
   assert.equal(api.status(s).props[0].hp,0);
+});
+
+test('A fuel drum arms adjacent cargo at exact tick deadlines, across rounds and replay skips',()=>{
+  const api=renderer(),s=state();
+  function begin(){
+    s.frame=45;s.round=1;
+    s.fx=[{...blast(),x:873,y:510}];
+    const snapshot=JSON.stringify(s);
+    api.record(s);api.record(s);
+    assert.equal(JSON.stringify(s),snapshot);
+    s.fx=[];
+    const d=api.status(s);
+    assert.equal(d.props.filter(p=>p.fuel).length,3);
+    assert.equal(d.broken,1);
+    assert.equal(d.pending,1);
+    assert.equal(d.props[1].due,65);
+  }
+  begin();
+  s.frame=64;api.record(s);
+  assert.equal(api.status(s).broken,1);
+  s.round=2;s.frame++;api.record(s);
+  const mid=api.status(s);
+  assert.equal(mid.chained,1);
+  assert.equal(mid.pending,1);
+  assert.equal(mid.props[3].due,85);
+  s.frame=86;api.record(s);
+  const end=api.status(s);
+  assert.equal(end.chained,2);assert.equal(end.pending,0);
+  assert.equal(api.lamps(s,view).length,1);
+  assert.deepEqual(Array.from(end.props,p=>p.brokenAt),[undefined,65,45,85]);
+  const final=picture(api,s);
+  s.frame=0;api.record(s);
+  begin();
+  s.frame=86;api.record(s);
+  assert.deepEqual(api.status(s),end);
+  assert.deepEqual(picture(api,s),final);
+});
+
+test('Pending fuel can be hit directly. A cancelled fuse cannot re-ignite wreckage',()=>{
+  const api=renderer(),s=state('vb_stage_dry_dock');
+  s.fx=[{...blast(),x:1035,y:500}];api.record(s);
+  assert.equal(api.status(s).pending,2);
+  s.frame=53;s.fx=[{...blast(),x:1197,y:500}];api.record(s);
+  assert.equal(api.status(s).pending,1);
+  assert.equal(api.reflectors(s,view).length,2);
+  for(const name of ['noFlash','reducedMotion']){
+    const muted=api.reflectors(s,{...view,[name]:true});
+    assert.equal(muted.length,1);assert.ok(muted[0].lamp);
+  }
+  s.frame=130;s.fx=[];api.record(s);
+  assert.equal(api.status(s).chained,1);
+  assert.equal(api.status(s).props[3].brokenAt,53);
+  assert.equal(api.reflectors(s,view).length,1);
+  for(const id of ['flower_field','vr_grid','torture_room','vb_stage_prosthetic_ward']){
+    const safe=state(id);api.record(safe);
+    assert.ok(!api.status(safe).props.some(p=>p.fuel));
+  }
+});
+
+test('Impact chips start at the incoming side and motion reduction preserves just the scar',()=>{
+  const api=renderer(),s=state();
+  s.projectiles=[bullet()];api.record(s);
+  const reduced=picture(api,s,{reducedMotion:true});
+  assert.ok(reduced.some(([op,x])=>op==='ellipse'&&Math.abs(x+29.6)<.01));
+  assert.ok(picture(api,s).filter(a=>a[0]==='lineTo').length>reduced.filter(a=>a[0]==='lineTo').length);
+  s.frame+=18;s.projectiles=[];api.record(s);
+  assert.deepEqual(picture(api,s,{noFlash:true}),reduced);
+});
+
+test('The action layer is reflected in the lamp, steel crate and drums only when enabled',()=>{
+  const api=renderer(),s=state(),action={},images=[];
+  const ctx=new Proxy({},{
+    get:(obj,key)=>key.startsWith('create')?()=>({addColorStop(){}}):(...args)=>{
+      if(key==='drawImage')images.push(args);
+    }
+  });
+  const render=reflections=>api.draw(ctx,s,view,{reflections},s.stage,[],action);
+  render(false);assert.equal(images.length,0);
+  render(true);
+  assert.equal(images.length,4);
+  assert.ok(images.every(([src])=>src===action));
+  assert.equal(images[0][1],240-365);
+  s.fx.push(blast());api.record(s);images.length=0;
+  render(true);
+  assert.equal(images.length,3);
+  images.length=0;s.stage={id:'flower_field'};render(true);
+  assert.equal(images.length,0);
 });

@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../public/cqc/src/cqc-optique-matieres.js',import.meta.url),'utf8');
 
-function renderer(document,surfaces){
-  const root={document,CQC_OPTIQUE_SURFACES:surfaces};
+function renderer(document,surfaces,decor){
+  const root={document,CQC_OPTIQUE_SURFACES:surfaces,CQC_DEGATS_DECOR:decor};
   runInNewContext(source,root);
   return root.CQC_OPTIQUE_MATIERES;
 }
@@ -40,6 +40,26 @@ test('Stage reflections affect the facing weapon and armor but spare skin and cl
   assert.deepEqual(sample(skin,{armored:true},options)(6,4),skin);
   assert.notDeepEqual(sample(skin,{machine:true},options)(6,4),skin);
   assert.notDeepEqual(sample(color,{armored:true},options)(2,4),color);
+});
+
+test('Moving scenery emitters affect only reflective surfaces and never consume direct light slots',()=>{
+  const light={x:3,y:3,radius:5,color:[1,0,0],intensity:.8};
+  const api=renderer(null,null,{reflectors:()=>[light]});
+  const info={state:{},view:{},machine:true},opt={sceneryDamage:true,reflections:true};
+  const base=[73,75,78,129],fire=[{x:3,y:3,radius:4,color:[0,.4,.7],intensity:.5}];
+  const render=(options=opt,actor=info,color=base)=>sample(color,actor,options,fire,scene,api);
+  const original=render({reflections:true}),lit=render();
+  assert.ok(lit(3,3)[0]>original(3,3)[0]);
+  assert.deepEqual(lit(3,3).slice(1),original(3,3).slice(1));
+  assert.deepEqual(render({sceneryDamage:true})(3,3),render({})(3,3));
+  const human={...info,machine:false};
+  for(const color of [base,[170,125,94,129]])
+    assert.deepEqual(render(opt,human,color)(3,3),render({reflections:true},human,color)(3,3));
+  const armed={...human,weapon:'rifle'};
+  light.x=6;
+  assert.ok(render(opt,armed)(6,3)[0]>render({reflections:true},armed)(6,3)[0]);
+  light.x=300;
+  assert.deepEqual(render()(3,3),original(3,3));
 });
 
 test('A local light decays to zero and never changes transparent or cloaked alpha',()=>{

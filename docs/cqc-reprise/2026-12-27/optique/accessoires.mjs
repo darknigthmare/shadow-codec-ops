@@ -1,8 +1,12 @@
 // Verify the approved poses, then observe both live renderers. No external assets.
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const walkSource=readFileSync(new URL('../../../../public/cqc/originals/veilbreak/battle-walk.js',import.meta.url),'utf8');
+const atlas=JSON.parse(walkSource.match(/const atlas=(\{[\s\S]*?\n  \});/)[1]);
+const gpu=process.argv.includes('--gpu');
 const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',
-  args:['--disable-gpu','--disable-webgl']});
+  args:gpu?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-gpu','--disable-webgl']});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
 try{
@@ -22,17 +26,18 @@ try{
   });
   await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode);
-  const inventory=await page.evaluate(async base=>{
+  assert.equal(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),gpu);
+  const inventory=await page.evaluate(async ({base,atlas})=>{
     const api=CQC_OPTIQUE_ACCESSOIRES;
     const versus=__CQC055Versus.fighters;
     const vb=(await (await fetch(base+'data/veilbreak-content.json')).json()).fighters;
-    const jobs=new Map(), types={},tested=new Set(),walked=new Set(),skipped=[];
+    const jobs=new Map(), types={},tested=new Set(),walked=new Set(),skipped=[],totals={};
     let frames=0,walkFrames=0;
     function add(file,job){
       if(!jobs.has(file))jobs.set(file,[]);
       jobs.get(file).push(job);
     }
-    for(const {key,parts} of api.catalogue){
+    for(const {key,parts,poses} of api.catalogue){
       const [uid,costume]=key.split(':'),v=vb.find(f=>f.uid===uid);
       const f=v||versus.find(f=>f.uid===uid);
       if(!f)throw Error('Missing actor '+uid);
@@ -41,17 +46,25 @@ try{
         if(v){
           const c=f.costumes.find(c=>c.id===costume);
           add(c.sprite,{key,face,mirror:face<0,f,frame:{rect:c.bounds},costume:c.sprite});
+          for(const clip of poses){
+            const phase=Number(clip.slice(5))-1;
+            const [file,,,rects]=atlas[c.sprite][1+phase%2];
+            const rect=rects[Math.floor(phase/2)].slice(0,4);
+            add(file,{key,face,mirror:face<0,f,frame:{rect},costume:c.sprite,clip});
+          }
           continue;
         }
         const fighter={...f,costume};
-        const entry=CQC_COMBAT_SPRITES.getEntry(uid,fighter);
+        if(f.visual?.kind==='machine'||f.combat?.passive?.machine===true||
+          window.CQC_PASS18_MACHINES?.physical?.(fighter,face))throw Error('Rigid machine '+key);
+        const entry=CQC_COMBAT_SPRITES.getPlayableEntry(uid,fighter);
         if(!entry)throw Error('Missing costume '+key);
         const opposite=face!==entry.facing&&entry.oppositeActions;
         const clips=opposite||entry.actions;
-        for(const walk of parts[0].walk?[false,true]:[false]){
-          for(const frame of clips[walk?'walk':'idle'].frames){
+        for(const clip of ['idle',...poses]){
+          for(const frame of clips[clip].frames){
             const mirror=face!==entry.facing&&(!opposite||frame.reflected===true);
-            add(frame.file,{key,face,mirror,f:fighter,frame,walk});
+            add(frame.file,{key,face,mirror,f:fighter,frame,clip});
           }
         }
       }
@@ -60,7 +73,7 @@ try{
     canvas.width=480;canvas.height=320;
     for(const [path,list] of jobs){
       const image=await createImageBitmap(await(await fetch(base+path)).blob());
-      for(const {key,face,f,frame,mirror,costume,walk} of list){
+      for(const {key,face,f,frame,mirror,costume,clip='idle'} of list){
         const [sx,sy,sw,sh]=frame.rect,H=220,W=sw*H/sh;
         ctx.clearRect(0,0,480,320);
         ctx.save();
@@ -75,8 +88,10 @@ try{
         ctx.restore();
         const original=ctx.getImageData(0,0,480,320);
         const start=new Uint32Array(original.data.buffer);
-        const actor={life:100,lastHit:8,vx:walk?8:0,vy:0};
-        const info={state:{frame:22},actor,view:{},fighter:f,nativePose:costume?null:{walk},
+        const walk=clip.startsWith('walk');
+        const actor={life:100,lastHit:8,vx:walk?8:0,vy:clip==='jump'?-6:0};
+        const nativePose=costume?(walk?{phase:clip}:null):{[clip]:true};
+        const info={state:{frame:22},actor,view:{},fighter:f,nativePose,
           costume,height:H,width:W,x:240,y:268,face};
         let changed=false,foot=0;
         for(let i=0;i<start.length;i++)if(start[i]>>>24>=38)foot=i/480|0;
@@ -90,27 +105,29 @@ try{
             changed=true;
           }
         }
-        if(!changed)skipped.push([key,face,!!walk,frame.rect]);
-        else if(walk){walked.add(key+'/'+face);walkFrames++;}
-        else{tested.add(key+'/'+face);frames++;}
+        if(!changed)skipped.push([key,face,clip,frame.rect]);
+        else{
+          const label=(costume?'VB-':'VS-')+(walk?'walk':clip);
+          totals[label]=(totals[label]||0)+1;
+          if(walk){walked.add(key+'/'+face);walkFrames++;}
+          if(clip==='idle'){tested.add(key+'/'+face);frames++;}
+        }
       }
       image.close();
     }
-    return {types,profiles:api.catalogue.length,idleDirections:tested.size,walkDirections:walked.size,
+    return {types,totals,profiles:api.catalogue.length,idleDirections:tested.size,walkDirections:walked.size,
       frames,walkFrames,skipped,missing:api.catalogue.flatMap(({key})=>[-1,1].filter(face=>!tested.has(key+'/'+face)).map(face=>key+'/'+face))};
-  },base);
+  },{base,atlas});
   console.log(JSON.stringify(inventory));
-  assert.ok(inventory.profiles>=120);
+  assert.ok(inventory.profiles>=300);
   assert.deepEqual(inventory.missing,[]);
   assert.equal(inventory.idleDirections,inventory.profiles*2);
-  assert.ok(inventory.frames>=264&&inventory.walkFrames>=74&&inventory.walkDirections>=30);
-  // Two strides have no free knot in the tested region. Do not bend the
-  // shoulder to manufacture motion on those drawings.
-  for(const [key,face,walk,rect] of inventory.skipped){
-    assert.equal(key,'core__old_snake:original');
-    assert.equal(walk,true);
-    assert.deepEqual(rect,face===1?[64,390,296,346]:[98,378,268,364]);
+  for(const [pose,count] of Object.entries({'VS-idle':570,'VS-walk':76,'VS-guard':52,
+    'VS-crouch':44,'VS-jump':32,'VB-idle':54,'VB-walk':192})){
+    assert.ok(inventory.totals[pose]>=count,pose);
   }
+  assert.ok(inventory.walkDirections>=72);
+  assert.deepEqual(inventory.skipped,[]);
   await page.evaluate(async()=>{
     const g=__CQC055Versus;
     g.select('core__snake','core__solid');

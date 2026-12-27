@@ -29,9 +29,9 @@
     uniform vec3 sunlight,direction,tint;
     uniform vec2 origin,resolution;
     uniform bool materials,reflections,hasEnvironment,scatter;
-    uniform int count;
-    uniform vec4 sources[6];
-    uniform vec3 colors[6];
+    uniform int count,direct;
+    uniform vec4 sources[10];
+    uniform vec3 colors[10];
     layout(location=1) out vec4 incident;
     vec3 normal(vec2 encoded){
       vec2 xy=(round(encoded*255.)-128.)/127.;
@@ -66,13 +66,23 @@
         gain-=weight*.64;
         glow+=weight*reflection*255.;
       }
-      for(int i=0;i<6;i++){
-        if(i>=count)break;
+      for(int i=0;i<10;i++){
+        if(i>=count||(i>=direct&&metal<=.1))break;
         vec2 d=(sources[i].xy-position)/sources[i].z;
         float falloff=1.-dot(d,d);
         if(falloff<=0.)continue;
-        float angle=materials?max(0.,dot(n,vec3(d,.32))*inversesqrt(1.1024-falloff)):.7;
-        glow+=colors[i]*sources[i].w*falloff*falloff*(27.+angle*(65.+metal*62.*polish));
+        float response=0.;
+        if(i<direct){
+          float angle=materials?max(0.,dot(n,vec3(d,.32))*inversesqrt(1.1024-falloff)):.7;
+          response=27.+angle*(65.+metal*62.*polish);
+        }
+        if(reflections&&metal>.1){
+          float hz=.32+sqrt(1.1024-falloff);
+          float cosineH=dot(n,normalize(vec3(d,hz)));
+          float glint=clamp((cosineH-.82)/.18,0.,1.);
+          response+=glint*glint*glint*metal*polish*77.;
+        }
+        glow+=colors[i]*sources[i].w*falloff*falloff*response;
       }
       vec3 color=raw.rgb*255.*gain+glow;
       if(scatter){
@@ -115,7 +125,7 @@
   let canvas,gl,pipeline,targets,unavailable=false,lost=false,backend='none',error='';
   let textures=new WeakMap(),entries=0,uploads=0,draws=0,quality=0,passes=0;
   let aux=new Uint8Array(0);
-  const sources=new Float32Array(24),colors=new Float32Array(18);
+  const sources=new Float32Array(40),colors=new Float32Array(30);
   const status=()=>({backend,lost,draws,uploads,entries,quality,passes,error});
 
   function program(code,units,names){
@@ -170,7 +180,7 @@
     if(!pipeline){
       gl.disable(gl.DITHER);
       const light=program(shading,{albedo:0,surface:1,details:2,environment:3},
-        'sunlight direction tint origin resolution materials reflections hasEnvironment scatter count sources colors');
+        'sunlight direction tint origin resolution materials reflections hasEnvironment scatter count direct sources colors');
       pipeline={light,environment:texture(3,32,14)};
     }
     return true;
@@ -222,10 +232,10 @@
   function use(p,w,h){
     gl.useProgram(p.handle);gl.uniform2i(p.extent,w,h);gl.uniform1i(p.quality,quality);
   }
-  function shade(ctx,pose,w,h,x,y,height,direction,scene,options,lights,skin){
+  function shade(ctx,pose,w,h,x,y,height,direction,scene,options,lights,skin,direct=lights.length){
     backend='canvas2d';passes=0;
     quality=options.quality===2?2:options.quality===1?1:0;
-    if(!options.gpuMaterials||lights.length>6||lost||unavailable)return false;
+    if(!options.gpuMaterials||lights.length>10||lost||unavailable)return false;
     try{
       if(!setup(w,h))return false;
       if(skin)scattering(w,h);
@@ -243,7 +253,7 @@
       gl.uniform3fv(r.sunlight,scene.sunlight);gl.uniform3fv(r.tint,scene.tint);
       gl.uniform1i(r.materials,options.materials?1:0);gl.uniform1i(r.reflections,options.reflections?1:0);
       gl.uniform1i(r.hasEnvironment,env?1:0);gl.uniform1i(r.scatter,skin?1:0);
-      gl.uniform1i(r.count,lights.length);
+      gl.uniform1i(r.count,lights.length);gl.uniform1i(r.direct,direct);
       if(lights.length){
         for(let i=0;i<lights.length;i++){
           const l=lights[i],j=i*4;

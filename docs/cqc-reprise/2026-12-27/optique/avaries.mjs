@@ -56,7 +56,7 @@ async function versus(){
         }
       }
       return {outcome:[s.finished,s.winner,s.frame,s.a.life,s.b.life,s.seed,s.metrics,brokenFrame],
-        enabled:!!s.options.machineDamage,pauseLabel,sample};
+        enabled:!!s.options.machineDamage,version:s.options.machineDamageVersion,pauseLabel,sample};
     }
     const match=play(true),rep=game.getLastReplay();
     if(!rep)throw Error('No recorded replay '+JSON.stringify(match));
@@ -66,16 +66,26 @@ async function versus(){
     const replay=play(false);
     game.abort();
     const legacy=JSON.parse(saved);
+    delete legacy.meta.machineDamageVersion;
+    if(!await game.startReplay(legacy))throw Error('First-generation fault replay unavailable');
+    const uniform=play(false);
+    game.abort();
     delete legacy.meta.machineDamage;
     if(!await game.startReplay(legacy))throw Error('Old replay unavailable');
     const previous=play(false);
-    return {match,replay,previous,stored:rep.meta.machineDamage,unchanged:saved===JSON.stringify(rep)};
+    return {match,replay,uniform,previous,version:rep.meta.machineDamageVersion,stored:rep.meta.machineDamage,unchanged:saved===JSON.stringify(rep)};
   });
   console.log('Versus',JSON.stringify(result));
   assert.ok(result.stored&&result.match.enabled&&result.replay.enabled&&result.unchanged);
   assert.ok(result.match.outcome[0]&&result.match.outcome[6].machineWeaponLost===1);
   assert.ok(result.match.sample);
-  assert.match(result.match.pauseLabel,/Armement/);
+  assert.equal(result.version,2);
+  assert.equal(result.match.version,2);
+  assert.equal(result.replay.version,2);
+  assert.equal(result.uniform.version,1);
+  assert.equal(result.previous.version,undefined);
+  assert.match(result.match.pauseLabel,/Tourelle Amorce \+9 images/);
+  assert.match(result.uniform.pauseLabel,/Armement Tirs et spéciaux −30 %/);
   assert.deepEqual(result.replay.outcome,result.match.outcome);
   assert.equal(result.previous.enabled,false);
   assert.equal(result.previous.outcome[6].machineWeaponLost,undefined);
@@ -95,26 +105,50 @@ async function versus(){
         game.pause(true);
         const s=game.getState();
         s.phase='fight';s.phaseT=0;s.frame=310;
+        const effects={};
+        const space=CQC_PASS19_VERSUS_SPATIAL;
         for(const actor of [s.a,s.b]){
-          for(const slot of ['heavy','low','light'])
-            CQC_PASS19_VERSUS_SPATIAL.recordDamage(s,actor,{slot},3000);
+          const moves=actor.f.combat.moves;
+          const previous=JSON.stringify(moves);
+          const base=space.contactScale(actor,{}),pace=space.movementScale(actor);
+          space.recordDamage(s,actor,{slot:'heavy'},3000);
+          sys.prepare(s);
+          const damaged=actor.f.combat.moves;
+          const changed=Object.keys(moves).filter(k=>JSON.stringify(moves[k])!==JSON.stringify(damaged[k]));
+          space.recordDamage(s,actor,{slot:'low'},3000);
+          space.recordDamage(s,actor,{slot:'light'},3000);
+          sys.prepare(s);
+          const parts=sys.condition(actor);
+          effects[actor.f.uid]={
+            changed,isolated:JSON.stringify(moves)===previous&&moves.light===actor.f.combat.moves.light,
+            custom:parts.weapon.name!=='Armement'&&parts.drive.name!=='Propulsion'&&parts.core.name!=='Noyau',
+            slowed:space.movementScale(actor)<pace,exposed:space.contactScale(actor,{})>base
+          };
         }
         window.CQC_MACHINES_DEGATS={...sys,draw(ctx,a){
           const original=ctx.drawImage;
           let count=0;
-          ctx.drawImage=function(...args){count++;return original.apply(this,args);};
+          const centers=new Set();
+          ctx.drawImage=function(...args){
+            count++;
+            const m=this.getTransform();
+            centers.add(Math.round(m.e)+','+Math.round(m.f));
+            return original.apply(this,args);
+          };
           try{sys.draw(ctx,a);}finally{ctx.drawImage=original;}
           const pieces=Object.values(sys.condition(a.actor)||{});
-          samples.push({uid:a.actor.f.uid,fragments:count,lost:pieces.filter(v=>v.broken).length});
+          samples.push({uid:a.actor.f.uid,fragments:count,distinct:centers.size,...effects[a.actor.f.uid],lost:pieces.filter(v=>v.broken).length});
         }};
         try{game.draw();}finally{window.CQC_MACHINES_DEGATS=sys;game.abort();}
       }
       return {registered:machines.length,samples};
     });
     const unique=new Set(rows.samples.map(r=>r.uid));
-    assert.ok(unique.size>0);
+    assert.ok(unique.size>=33);
     assert.equal(unique.size,rows.registered);
-    for(const row of rows.samples)assert.ok(row.fragments===3&&row.lost===3,JSON.stringify(row));
+    for(const row of rows.samples)
+      assert.ok(row.fragments===3&&row.distinct===3&&row.lost===3&&row.changed.length&&row.isolated&&
+        row.custom&&row.slowed&&row.exposed,JSON.stringify(row));
     console.log('Versus plates',unique.size,'eligible fighters across',rows.samples.length/2,'matches');
   }
   await page.close();
@@ -167,7 +201,7 @@ async function veilbreak(){
   assert.equal(result.metrics.machineWeaponLost,1);
   assert.deepEqual(result.errors,[]);
   assert.ok(await battle.locator('#dialogMessage').isVisible());
-  assert.match(await battle.locator('#dialogMessage').innerText(),/Armement HS/);
+  assert.match(await battle.locator('#dialogMessage').innerText(),/Détonateur HS/);
   if(process.argv.includes('--plates'))await plates(battle);
   await page.close();
 }

@@ -90,6 +90,22 @@
     lastTime=now;lastFrame=state?.frame;
     return quality?{...options,quality}:options;
   }
+  // Keep the 60 Hz simulation independent from the display refresh rate.
+  // Explicit draws (screenshots, replay stepping) bypass this gate. At rest
+  // a light heartbeat picks up sprites whose decode finished in the meantime.
+  let presented,lastDraw=-Infinity,lastTick,lastPaused,invalid=true;
+  function invalidate(){invalid=true;}
+  function present(state,steps,paused,stamp,transition){
+    if(!state)return false;
+    const idle=paused||state.finished;
+    const dirty=invalid||presented!==state||lastPaused!==idle||lastTick!==state.frame;
+    if(!dirty&&!transition&&!steps&&stamp>=lastDraw&&stamp-lastDraw<(idle?500:100))return false;
+    presented=state;lastDraw=stamp;lastTick=state.frame;lastPaused=idle;invalid=false;
+    return true;
+  }
+  for(const event of ['resize','cqc-optique-change','pageshow','orientationchange','focus'])
+    root.addEventListener?.(event,invalidate);
+
   let context;
   function begin(ctx,stage,options,cam=0,zoom=1,lights=[],frame={}){
     scene=null;sources=null;context=frame;
@@ -406,13 +422,13 @@
     stage(screen,stageData,options,pan,scale,!!options.shadows);
     if(options.reflections&&scene.wet)root.CQC_OPTIQUE_MATIERES.water(screen,sources);
     if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
-    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData);
+    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData,sources,action.canvas);
     if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.finish(screen);
     screen.drawImage(action.canvas,0,0);
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,adapt,begin,actor,place,finish,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+    stage,adapt,begin,actor,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });

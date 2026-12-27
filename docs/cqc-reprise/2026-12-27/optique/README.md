@@ -32,17 +32,23 @@ Les trois contextes WebGL2 peuvent revenir séparément au rendu Canvas et se r�
 
 Dans la roue de Versus, ouvrir **Duel** et cocher **Avaries des machines**. Dans Veilbreak, le combat libre propose **Avaries ciblées** pour les adversaires compatibles. La règle est expérimentale et désactivée par défaut. La pause indique l’intégrité des systèmes. Les nouvelles rediffusions enregistrent `machineDamage` uniquement si la règle était active. Les anciennes conservent leurs règles.
 
+Les rediffusions sans numéro de version des avaries gardent les effets uniformes de la première version. Les nouvelles parties activées enregistrent la version 2. Chaque machine a sa propre fiche dans l’onglet **Avaries** du [registre Lucarne](Lucarne.xlsx). Les noms et les conséquences de la panne sont consultables en pause.
+
 | Cible | Attaque | Résistance en part des PV max | Conséquence après rupture |
 | --- | --- | ---: | --- |
-| Propulsion | Coup bas ou spécial bas | 22 % | Vitesse au sol plafonnée à 70 %. Sur une installation fixe, six images de démarrage supplémentaires pour son armement. |
-| Armement | Coup haut, plongeant ou lourd après priorité des coups bas | 24 % | Dégâts des prochains tirs et spéciaux réduits de 30 %. |
-| Noyau | Autres coups | 26 % | Le multiplicateur de dégâts reçus augmente de 0,12. |
+| Propulsion | Coup bas ou spécial bas | 22 % | Mobilité réduite selon le type de propulsion. Sur un poste fixe, six images de démarrage supplémentaires. |
+| Armement | Coup haut, plongeant ou lourd après priorité des coups bas | 24 % | Selon le système touché, perte de portée, vitesse, puissance, projectiles ou guidage, ou allongement de l’amorce. Seules les attaques qui utilisent cette arme sont touchées. |
+| Noyau | Autres coups | 26 % | Hausse des dégâts reçus selon le blindage. |
 
 Le ciblage utilise le niveau du coup. Le moteur détache un fragment par système et ancre sa chute au lieu de l’impact. Les tirs partis avant la panne conservent leur puissance. Chaque manche répare les trois systèmes. Le ralentissement reste plafonné si une plaque de Veilbreak freine déjà la machine. Les trois zones de jeu coexistent avec les traces d’usure purement visuelles du réglage Image.
 
 ## Objets et lumière
 
-Deux accessoires occupent la ligne du combat. Le bois, le métal et les caisses virtuelles dépendent du lieu. Le projecteur des sites équipés cesse d’émettre si sa tête casse. Les impacts laissent jusqu’à seize marques au sol. Le jeu suit les contacts à chaque pas de simulation même quand le décor est masqué. Les dégâts persistent entre les manches et disparaissent lors d’une revanche.
+Deux accessoires occupent la ligne du combat. Onze arènes de Versus et cinq sites de Veilbreak ajoutent deux fûts de carburant. Quand l’un explose, l’onde atteint la caisse puis le second fût aux pas 20 et 40. Une frappe directe peut devancer la propagation. Les explosions de décor ne blessent pas les combattants. Le métal et le verre du projecteur reflètent les acteurs et les sources locales actives. Les éclats lumineux suivent les réglages d’accessibilité.
+
+Dans Veilbreak, l’Arsenal permet de feuilleter les 61 états de 20 équipements. Les quatre pièges de terrain changent aussi de dessin pendant un duel. Le jeu compose les 59 dessins complémentaires avec les pièces existantes. Ces variantes ne constituent pas une livraison de 59 fichiers PNG.
+
+Le bois, le métal et les caisses virtuelles dépendent du lieu. Le projecteur des sites équipés cesse d’émettre si sa tête casse. Les impacts laissent jusqu’à seize marques au sol. Le jeu suit les contacts à chaque pas de simulation même quand le décor est masqué. Les dégâts persistent entre les manches et disparaissent lors d’une revanche.
 
 Le volume est une approximation en espace écran. Les cônes traversent un masque de 256 × 144, 160 × 90 ou 128 × 72 pixels avec huit, cinq ou trois échantillons par rayon selon la qualité. La densité dépend du lieu. Les faisceaux ne traversent ni les menus ni les jauges. Les options de réduction des mouvements et des flashes neutralisent les éclairs de combat.
 
@@ -74,12 +80,36 @@ Les conditions du décor actif priment sur les anciennes indications des fiches 
 
 La première marque apparaît dès la première perte de vie, les suivantes à 16 %, 31 %, 48 %, 66 % et 83 % de vie perdue. Deux ouvertures révèlent progressivement grille, vérin et câble à 42 % et 72 %. Le moteur cherche une zone opaque sur la coque et conserve le point dans le repère du corps. Le niveau du coup oriente la recherche. Les traces ne suivent pas la rotation de chaque pièce indépendamment. Les panneaux détachables déjà simulés dans Veilbreak restent gérés par le jeu. Une réparation réduit le nombre de marques, une nouvelle manche les efface.
 
+## Chroniques illustrées
+
+Ouvrir **Chroniques**, rechercher une histoire, lancer le prologue puis choisir **Illustration**. Les flèches parcourent les tableaux sans déplacer la progression du récit. Sur une composition, **Voir le décor seul** retire les objets et le personnage. Le lecteur garde le personnage à gauche du texte sur ordinateur et place les deux motifs sous le titre sur mobile. La galerie reprend le cadre entier.
+
+Le [registre Lucarne](Lucarne.xlsx) donne pour chaque page l’histoire, l’emplacement, le traitement et les planches. Les anciennes peintures restent en place. Six nouvelles séries de six tableaux illustrent la piscine, le cachet, la gourde, la borne d’arcade, la selle et la quittance. Chaque planche de 1 374 × 1 145 pixels contient deux colonnes et trois rangées. La taille d’affichage de la galerie ne constitue pas une résolution UHD native.
+
+| Traitement | Histoires | Pages |
+| --- | ---: | ---: |
+| Peinture déjà disponible | 96 | 576 |
+| Peinture ajoutée | 6 | 36 |
+| Composition avec décor, personnage et détail peint | 252 | 1 512 |
+| Total hors exercices | 354 | 2 124 |
+
+Les 27 détails peints se répartissent sur trois planches de 1 254 × 1 254 pixels. Le choix dépend de l’accessoire et du texte de la page. Les 252 histoires composées restent à peindre individuellement. Les intermèdes, simulations et couvertures conservent leur traitement.
+
+Le contrôle exhaustif attend les images décodées puis compare les empreintes des rendus réduits à 128 × 72 pixels dans Chromium. Cela détecte un doublon de composition et un chargement incomplet. La relecture artistique et la conformité au récit restent des contrôles manuels. Le test de lecture ouvre Khamsin à 1 440 × 900 et à 390 × 844, feuillette la galerie, isole le décor et vérifie le retour à la bonne page.
+
 ## Vérification
 
 Depuis la racine du dépôt avec Playwright et Chromium installés. Utiliser `CQC_BROWSER_PATH` si le navigateur se trouve ailleurs que dans `/usr/bin/chromium`.
 
 ```sh
-node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs
+node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs scripts/test-cqc-lucarne.mjs
+node docs/cqc-reprise/2026-12-27/optique/recits.mjs --all
+node docs/cqc-reprise/2026-12-27/optique/lecture.mjs
+node docs/cqc-reprise/2026-12-27/optique/objets.mjs
+node docs/cqc-reprise/2026-12-27/optique/chaine.mjs
+node docs/cqc-reprise/2026-12-27/optique/chaine.mjs --canvas
+node docs/cqc-reprise/2026-12-27/optique/accessoires.mjs --gpu
+node docs/cqc-reprise/2026-12-27/optique/volume.mjs
 node docs/cqc-reprise/2026-12-27/optique/avaries.mjs --plates --roster
 node docs/cqc-reprise/2026-12-27/optique/gpu.mjs
 node docs/cqc-reprise/2026-12-27/optique/gpu.mjs --canvas
@@ -105,7 +135,7 @@ node docs/cqc-reprise/2026-12-27/optique/controle.mjs --canvas --all
 
 Sans `--all`, le test rapide couvre les quatre premières arènes de Versus ou deux sites de Veilbreak avec deux adversaires chacun. La variable facultative `CQC_CAPTURE` désigne un dossier existant qui recevra huit captures WebP pour le test Versus et quatre pour le test Veilbreak.
 
-- 76 tests Node couvrent les 17 536 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo et les dégâts.
+- 94 tests Node couvrent les 17 536 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo, les dégâts et le catalogue des tableaux.
 - 3 440 associations de combattant et tenue dans Versus et 120 dans Veilbreak. Dans Versus, le contrôle local des matières porte sur 3 276 poses de référence, dont 26 machines articulées. Le complément en ligne vérifie les empreintes des planches de 164 tenues avant de contrôler leur masque. Veilbreak comprend 80 tenues et 40 adversaires. La vérification échantillonne la pose de référence de chaque apparence. Elle n’évalue pas chaque image de chaque animation.
 - 141 arènes sur 141 chargées, rendues puis comparées sous les deux profils dans Chromium avec WebGL2 logiciel et dans une fenêtre tactile de 844 × 390 sans WebGL. Le test vérifie les changements de pixels et la stabilité des données de combat. Onze sols reçoivent la projection humide. Quatre arènes Versus et deux sites Veilbreak ont fait l’objet d’une comparaison visuelle détaillée.
 - Six tirs de carabine de Parallaxe ont été joués depuis les deux côtés du pont du tanker. Chaque côté donne les mêmes 26 positions et les mêmes dégâts en Classique, en Nouvelle génération et avec les flashes atténués. La bouche de l’arme et la balle éclairent d’abord deux points, puis la balle reste seule éclairée, suivie du point d’impact.
@@ -117,14 +147,18 @@ Sans `--all`, le test rapide couvre les quatre premières arènes de Versus ou d
 - Sur Goliath, une série d’attaques au clavier a fait apparaître six marques et deux ouvertures. Le mode Mouvement réduit conserve les mêmes seuils sans afficher de fumée ni d’étincelles. Les dégâts préservent chaque valeur de transparence contrôlée.
 - Le test de qualité force les trois niveaux sur une pose fixe du pont du tanker. Chaque mesure inclut le dessin et la lecture synchrone d’un pixel. Le test vérifie les dimensions des trois passes, les quatre coins du décor, la réutilisation des cartes et la conservation des données du duel. Ces mesures sur serveur sans carte graphique physique ne prédisent pas la cadence sur téléphone.
 
-- La vérification des attaches porte sur 120 apparences de 81 combattants. Versus en couvre 93 et Veilbreak 27. Sur les deux orientations, les 264 dessins de repos et 74 des 76 dessins de marche présentent du mouvement. Deux poses d’Old Snake restent intactes pour préserver l’épaule. Les autres costumes et poses ne reçoivent aucune déformation par défaut.
+- Le mouvement secondaire couvre 300 apparences de 232 combattants, dont 273 tenues dans Versus et 27 dans Veilbreak. Les deux pas d’Old Snake préservent l’épaule et animent le ruban. Le contrôle porte sur 1 020 dessins orientés, dont 624 au repos, 268 en marche, 52 en garde, 44 accroupis et 32 en saut. Les 36 profils avec marche sont indiqués dans le registre. Le décalage d’un élément souple s’arrête sur les pixels opaques du corps. Les poses non réglées restent intactes.
 - Pour les avaries, le test sur les 19 machines Veilbreak vérifie trois fragments distincts par orientation au repos, soit 114 découpes. Les 33 machines de Versus passent le contrôle des trois fragments en 17 matchs avec dégâts injectés. Un duel enregistré sur 1 676 pas de simulation reproduit la rupture au pas 448. Une ancienne rediffusion reste sans avaries.
 - Le test de décor désactive les flashes pour deux explosions simulées, vérifie la disparition du faisceau et tire deux fois à la carabine lors de la revanche. La résistance du projecteur passe de deux à un puis à zéro.
 - Le contrôle des shaders compare 27 rendus sur WebGL2 logiciel et 27 sans WebGL à la référence CPU. Transparence identique, écart maximal de couleur visible inférieur à un niveau sur 255.
 
+Les deux moteurs évitent de redessiner quand la simulation n’a pas avancé. Dans Versus, les changements de réglage, de taille et de pause redemandent une image. À 120 Hz, une simulation à 60 pas par seconde requiert 60 dessins sur la seconde de test. L’essai couvre aussi 60, 90, 144 et 240 Hz.
+
+Le test de volume utilise la révision Git `aaba7f34` comme référence. Il compare les pixels et les compteurs dans 36 situations, aux trois niveaux de qualité. Il mesure ensuite séparément le coût de la lumière volumétrique et de l’occlusion. La cadence de jeu sur matériel physique reste à mesurer.
+
 ### Mesures de rendu
 
-Le [classeur de contrôle](Horizon.xlsx) réunit les 141 arènes de Versus, les 40 duels de Veilbreak, les 120 attaches vérifiées et les résultats des deux séries. La part de pixels modifiés décrit une différence entre deux profils sur un cadrage fixe. Elle ne mesure pas la qualité de l’image.
+Le [classeur de référence avant Lucarne](Horizon.xlsx) réunit les 141 arènes de Versus, les 40 duels de Veilbreak, les 120 attaches vérifiées et les résultats des deux séries. La part de pixels modifiés décrit une différence entre deux profils sur un cadrage fixe. Elle ne mesure pas la qualité de l’image.
 
 Dans Chromium, neuf dessins par niveau sont intercalés sur le même duel figé. Chaque cellule de temps donne la médiane en millisecondes, lecture synchrone d’un pixel comprise. Une première série a tourné avec les contrôles du vestiaire, la seconde après la fin des autres tests.
 

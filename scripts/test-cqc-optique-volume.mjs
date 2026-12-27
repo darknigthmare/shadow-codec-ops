@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
@@ -80,4 +81,47 @@ test('accessibilité, temps de simulation et budget adaptatif bornent le calcul'
     assert.equal(row.step,step);assert.equal(row.taps,taps);
     assert.equal(row.allocated,quality+1);
   }
+});
+
+test('les silhouettes vides ne déclenchent aucune ombre et les plans suivants repartent sans résidu',()=>{
+  const {run}=setup(),options={occlusion:true,volumes:true};
+  const empty=()=>{},clean=run(options,[]);
+  const voids=run(options,[empty,empty]);
+  assert.equal(voids.actors,2);
+  assert.deepEqual(voids.layers,clean.layers);
+  assert.equal(voids.shades.length,0);
+  const a=silhouette(80,141,54,117);
+  const before=run(options,[a]);
+  const after=run(options,[empty,a,empty]);
+  assert.deepEqual(after.layers,before.layers);
+  assert.deepEqual(after.shades,before.shades);
+  assert.deepEqual(run(options,[]).layers,clean.layers);
+});
+
+test('pénombre, contacts et relief restent identiques au calcul plein cadre aux trois qualités',()=>{
+  // Original full-grid reference. Include non-contiguous detached pixels,
+  // soft alpha below the contact threshold, overlap, and border texels.
+  const hash=[];
+  for(const quality of [0,1,2]){
+    const {run}=setup();
+    const actors=[0,1].map(side=>(data,w,h)=>{
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        if((x<w*(.28+side*.15)||x>w*(.52+side*.16)||y<h*.24||y>h*.87)&&
+           !(y===14&&x<18)&&!(x===w-1&&y>h-9))continue;
+        const j=(y*w+x)*4;
+        data[j+1]=(x*41+y*71+side*7)%256;
+        data[j+3]=(x*13+y*17+side*49)%256;
+      }
+    });
+    const output=run({occlusion:true,volumes:true,sceneryDamage:true,quality},actors,{},
+      [explosion,{...explosion,x:-18,y:356},{...explosion,x:1255,y:615}],42,{...env,indoor:true});
+    const digest=createHash('sha256');
+    for(const image of [...output.shades,...output.layers])digest.update(image);
+    hash.push(digest.digest('hex'));
+  }
+  assert.deepEqual(hash,[
+    '8a726cda827d28f23c22e0ee64c863c1a38c6886275f1afe3efd91530ee62c10',
+    'd518279cf5faf91e8b47fb37ae231e35aecf0dd2db0453105bc62035aad34f45',
+    'ac5c5d28354552c97f389d44f2cfc3838c604e576b53a648f1da17aafac0e945'
+  ]);
 });

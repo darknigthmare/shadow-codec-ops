@@ -14,6 +14,100 @@
     Object.hasOwn(root.CQC_PASS18_MACHINE_DATA?.playable||{},f?.uid);
   const enabled=s=>s?.options?.machineDamage===true;
   const fixed=p=>!!p.f.controllerRequirements?.stationary;
+  // Each mount only supplies the actions listed here. A damaged autocannon
+  // must not weaken a separate leg, missile pod or grappling arm.
+  const inputs={H:'heavy',S:'special',F:'specialForward',B:'specialBack',D:'specialDown',X:'super'};
+  const faults={
+    reach:n=>'Portée −'+n+' %',
+    speed:n=>'Vitesse du tir −'+n+' %',
+    power:n=>'Puissance −'+n+' %',
+    burst:n=>'Salve −'+n+(n===1?' tir':' tirs'),
+    delay:n=>'Amorce +'+n+' images',
+    guidance:()=>'Guidage perdu'
+  };
+  function mount(name,actions,fault,n,drive,slow,core,exposure,layout){
+    const labels={
+      weapon:{name,effect:faults[fault](n)},
+      drive:{name:drive,effect:slow?(drive==='Relais'?'Pas et transfert':'Déplacement')+' −'+slow+' %':'Armement ralenti de 6 images'},
+      core:{name:core,effect:'Dégâts reçus +'+exposure+' points'}
+    };
+    return {labels,slots:[...actions].map(a=>inputs[a]),fault,n,slow,exposure,layout};
+  }
+  // Authored for the actual combat kits. Last three pairs are attachment
+  // points in percent of the right-facing body (left to right, feet to top).
+  // Veilbreak uses its separate normalized rig points below.
+  const rigs={
+    vb_enemy_tripod_tug:mount('Treuil','SX','reach',26,'Trépied',28,'Attelage',11),
+    vb_enemy_ceiling_crawler:mount('Sonde','SX','reach',21,'Crochets',34,'Carapace',10),
+    vb_enemy_hover_lens:mount('Optique','SX','delay',8,'Turbines',35,'Capteur',14),
+    vb_enemy_tracked_shield:mount('Lame','SX','power',35,'Chenilles',40,'Pavois',9),
+    vb_enemy_countermine_beetle:mount('Éjecteur','SX','speed',25,'Pattes',25,'Magasin',16),
+    vb_enemy_harpoon_drone:mount('Harpon','SX','speed',32,'Rotors',32,'Bobine',13),
+    vb_enemy_fixed_sentry:mount('Chargeur','SX','burst',1,'Servomoteur',0,'Affût',15),
+    vb_enemy_courier_scanner:mount('Balise','SX','delay',6,'Propulseur',38,'Cache',12),
+    vb_boss_stilt_04:mount('Portique','SX','reach',20,'Vérins',27,'Tablier',10),
+    vb_boss_umbra_r1:mount('Purgeur','SX','speed',24,'Transmission',26,'Réservoir',11),
+    vb_boss_cinder_pump:mount('Pompe','SX','burst',1,'Pistons',28,'Chaudière',15),
+    vb_boss_rail_warden:mount('Canon','SX','delay',10,'Bogies',35,'Culasse',11),
+    vb_boss_aerie_09:mount('Tourelle','SX','burst',1,'Rotors',33,'Cellule',13),
+    vb_boss_counterweight:mount('Pince','SFX','reach',24,'Palan',26,'Suspente',12),
+    vb_boss_rime_cask:mount('Injecteur','SX','speed',28,'Train',32,'Cuve',15),
+    vb_boss_drydock_goliath:mount('Détonateur','SX','delay',12,'Jambes',30,'Cabine',14),
+    vb_boss_spanbreaker:mount('Cisailles','SX','reach',23,'Axes',25,'Traverse',9),
+    vb_boss_bellwether_vt6:mount('Râtelier','SX','burst',1,'Nacelles',38,'Soute',13),
+    vb_boss_custodian_k8:mount('Percuteur','SX','speed',30,'Genoux',30,'Châssis',12),
+
+    core__crying_wolf:mount('Rail dorsal','SX','delay',11,'Pattes',39,'Dos',13,[70,91,20,34,41,69]),
+    core__cunningham:mount('Laser','SX','delay',8,'Sustentation',31,'Plateforme',12,[51,66,34,17,50,42]),
+    core__blade_wolf:mount('Scie','HDX','reach',25,'Jarrets',35,'Échine',14,[62,91,21,31,43,78]),
+    core__khamsin:mount('Hache','S','reach',31,'Hanches',33,'Habitacle',10,[78,65,21,32,36,81]),
+    core__bloody_brad:mount('Pistons','HSBX','power',32,'Genoux',28,'Plastron',11,[87,74,25,25,45,63]),
+    core__bigboss_sr:mount('Poing','HSBX','power',29,'Vérins',31,'Cuirasse',12,[83,57,51,31,66,71]),
+    archive__dwalker:mount('Tourelle','SX','delay',9,'Jambes',35,'Poste',14,[80,82,28,34,32,72]),
+    archive__walker_gear:mount('Chargeur','SX','burst',2,'Genoux',30,'Châssis',13,[75,82,51,23,37,62]),
+    archive__virgil_at9:mount('Émetteur','SX','delay',7,'Socle',24,'Processeur',14,[55,81,48,13,51,55]),
+    completion__mk2_mgs4:mount('Sonde','SX','reach',28,'Pattes',32,'Batterie',15,[57,85,27,32,43,57]),
+    completion__mk3_mgs4:mount('Électrode','SX','reach',24,'Moteurs',37,'Cellule',16,[66,87,37,29,60,55]),
+    completion__gekko_mgs4:mount('Mitrailleuse','S','burst',2,'Tendons',37,'Coque',12,[82,84,21,36,46,80]),
+    completion__dwarf_gekko_mgs4:mount('Électrode','SX','power',37,'Articulations',40,'Optique',16,[64,85,28,21,49,39]),
+
+    npc53__jd_ai_mgs4:mount('Émission','X','burst',2,'Relais',37,'Concentrateur',15,[89,59,76,12,50,49]),
+    npc53__gw_ai_mgs4:mount('Filtre','SDX','delay',7,'Relais',34,'Mémoire',12,[57,74,47,24,44,48]),
+    npc53__tj_ai_mgs4:mount('Liaison','SX','speed',25,'Relais',30,'Matrice',14,[89,70,12,32,51,49]),
+    npc53__tr_ai_mgs4:mount('Impulsion','SX','delay',10,'Relais',41,'Anneau',10,[79,78,27,26,50,50]),
+    npc53__al_ai_mgs4:mount('Faisceau','SDX','speed',32,'Relais',36,'Collecteur',13,[91,54,49,17,51,56]),
+    npc53__reptile_pod_pw:mount('Salve','X','burst',1,'Relais',30,'Capsule',14,[25,80,54,18,55,49]),
+    npc53__avian_pod_pw:mount('Onde','SX','speed',28,'Relais',39,'Capsule',11,[71,36,35,15,34,69]),
+    npc53__arthropod_pod_pw:mount('Liaison','SDX','delay',9,'Relais',35,'Capsule',12,[27,82,61,17,59,52]),
+    npc53__mammal_pod_pw:mount('Signal','SDX','power',28,'Relais',28,'Capsule',13,[28,44,56,19,58,66]),
+
+    pass19__gekko_suicide_mgs4:mount('Charge','SX','power',35,'Tendons',32,'Amorce',16,[74,78,25,32,40,78]),
+    pass19__gekko_missile_mgs4:mount('Lanceur','S','delay',12,'Jambes',28,'Ogives',15,[79,86,26,34,43,80]),
+    pass19__gekko_mgr:mount('Chargeur','F','burst',1,'Tendons',34,'Coque',10,[79,84,43,26,37,77]),
+    pass19__dwarf_gekko_trenchcoat_mgs4:mount('Contact','S','reach',25,'Appuis',34,'Colonne',14,[73,57,45,21,45,73]),
+    pass19__dwarf_gekko_humanoid_mgr:mount('Contact','S','reach',29,'Appuis',37,'Jonction',15,[86,70,43,25,48,53]),
+    pass19__fenrir_mgr:mount('Rail','SX','delay',9,'Jarrets',38,'Échine',13,[61,43,39,13,52,30]),
+    pass19__raptor_mgr:mount('Lanceur','SX','speed',30,'Hanches',33,'Capteur',13,[55,91,32,30,51,66]),
+    pass19__mastiff_mgr:mount('Grenadier','SX','delay',11,'Genoux',29,'Thorax',11,[26,63,29,24,49,67]),
+    pass19__slider_mgr:mount('Râtelier','FX','burst',1,'Ailes',42,'Turbine',14,[68,48,33,51,51,39]),
+    pass19__hammerhead_mgr:mount('Viseur','D','guidance',0,'Rotor',36,'Moteur',12,[65,25,49,79,41,55]),
+    pass40__raiden_r00:mount('Lame','HSX','reach',20,'Vérins',28,'Plastron',12,[36,43,38,25,49,71])
+  };
+  function profile(s,p){
+    // v1 and unversioned replays retain the old, uniform rules.
+    if((s.options.machineDamageVersion??(s.options.replay?1:2))!==2)return null;
+    return rigs[p.f.uid]||rigs[p.f.id]||null;
+  }
+  function disable(m,rig){
+    switch(rig.fault){
+      case 'reach':return {reach:Math.max(1,Math.round((m.reach||100)*(100-rig.n)/100))};
+      case 'speed':return {speed:(m.speed||15)*(100-rig.n)/100};
+      case 'power':return {damage:Math.max(1,Math.round(m.damage*(100-rig.n)/100))};
+      case 'burst':return {count:Math.max(1,(m.count||1)-rig.n)};
+      case 'delay':return {startup:m.startup+rig.n};
+      case 'guidance':return {homing:0};
+    }
+  }
   function reset(s,p){
     if(original.has(p.f))p.f=original.get(p.f);
     if(!eligible(p.f)){workshop.delete(p);return;}
@@ -22,24 +116,34 @@
       const max=Math.max(1,Math.round(p.max*specs[key].percent/100));
       parts[key]={max,hp:max};
     }
-    const record={owner:s,round:s.round,frame:s.frame,parts,view:null};
+    const record={rig:profile(s,p),owner:s,round:s.round,frame:s.frame,parts,view:null};
     workshop.set(p,record);
     return record;
   }
   // Each fighter owns a derived moveset after a break. Existing attacks and
   // rounds already in flight retain the exact definition they started with.
   function refit(p,r){
-    const gun=!r.parts.weapon.hp,stall=fixed(p)&&!r.parts.drive.hp;
-    if(!gun&&!stall)return;
-    const mask=Number(gun)+2*Number(stall);
+    const {rig}=r,gun=!r.parts.weapon.hp,slow=!r.parts.drive.hp&&(rig||fixed(p));
+    if(!gun&&!slow)return;
+    const mask=Number(gun)+2*Number(!!slow);
     if(r.fit===p.f&&r.mask===mask)return;
     const base=original.get(p.f)||p.f;
     const moves={...base.combat.moves};
     for(const [slot,m] of Object.entries(moves)){
-      if(!(m.damage>0)||!(m.kind==='projectile'||slot.startsWith('special')||slot==='super'))continue;
-      moves[slot]={...m};
-      if(gun)moves[slot].damage=Math.max(1,Math.round(m.damage*70/100));
-      if(stall)moves[slot].startup=m.startup+6;
+      const armed=m.damage>0&&(m.kind==='projectile'||slot.startsWith('special')||slot==='super');
+      if(gun&&(rig?rig.slots.includes(slot)&&m.damage>0:armed)){
+        const fault=rig?disable(m,rig):{damage:Math.max(1,Math.round(m.damage*70/100))};
+        moves[slot]={...m,...fault};
+      }
+      if(!slow)continue;
+      if(fixed(p)){
+        if(armed)moves[slot]={...moves[slot],startup:moves[slot].startup+6};
+      }else if(m.travel||m.blink){
+        // Keep retreat direction. Pushback and jumping never use this path.
+        const action=moves[slot]={...moves[slot]};
+        if(m.travel)action.travel=m.travel*(100-rig.slow)/100;
+        if(m.blink)action.blink=Math.round(m.blink*(100-rig.slow)/100);
+      }
     }
     r.fit={...base,combat:{...base.combat,moves}};
     original.set(r.fit,base);
@@ -70,9 +174,9 @@
     part.hp=Math.max(0,part.hp-n);
     r.view=null;r.damaged=true;
     if(part.hp)return;
-    part.loss={frame:s.frame,x:p.x,y:p.y,face:p.face};
-    const effect=key==='drive'&&fixed(p)?'Armement ralenti de 6 images':specs[key].effect;
-    p.feedback=specs[key].name.toUpperCase()+' HORS SERVICE · '+effect;
+    part.loss={frame:s.frame,x:p.x,y:p.y,face:p.face,vx:p.vx||0,vy:p.vy||0};
+    const {name,effect}=condition(p)[key];
+    p.feedback=name.toUpperCase()+' HORS SERVICE · '+effect;
     p.feedbackT=95;
     const counter='machine'+key[0].toUpperCase()+key.slice(1)+'Lost';
     s.metrics[counter]=(s.metrics[counter]||0)+1;
@@ -83,7 +187,7 @@
     if(!r.view){
       const view={};
       for(const key of keys){
-        const {name,effect}=specs[key],{hp,max}=r.parts[key];
+        const {name,effect}=(r.rig?.labels||specs)[key],{hp,max}=r.parts[key];
         const immobile=key==='drive'&&fixed(p);
         view[key]=Object.freeze({name:immobile?'Servomoteur':name,
           integrity:Math.ceil(hp*100/max),broken:!hp,effect:immobile?'Armement ralenti de 6 images':effect});
@@ -111,11 +215,11 @@
       },
       contactScale(p,move){
         const scale=contact?.call(base,p,move)??1;
-        return condition(p)?.core.broken?Math.round(scale*100+12)/100:scale;
+        return condition(p)?.core.broken?Math.round(scale*100+(workshop.get(p).rig?.exposure??12))/100:scale;
       },
       movementScale(p){
         const scale=pace?.call(base,p)??1;
-        return condition(p)?.drive.broken?Math.min(scale,.7):scale;
+        return condition(p)?.drive.broken?Math.min(scale,(100-(workshop.get(p).rig?.slow??30))/100):scale;
       }
     });
     if(adapter!==base){
@@ -156,11 +260,41 @@
   const defaults=[[.68,.61],[.41,.29],[.43,.57]];
   const fragments=new WeakMap();
   const clip=(n,a,b)=>Math.max(a,Math.min(n,b));
+  // These three machines expose joint transforms. Reuse the solver's actual
+  // anchors so a damaged socket rides its limb during attacks and collapse.
+  function anchors(a,rig){
+    const id=a.actor.f.id;
+    if(rig?.layout)return [0,2,4].map(i=>[rig.layout[i]/100,rig.layout[i+1]/100]);
+    const fallback=layouts[id]||defaults;
+    if(!root.VeilbreakMachinery?.pose||!rig)return fallback;
+    let joints,w,h;
+    const pose=()=>root.VeilbreakMachinery.pose(a.actor,a.width,a.height,a.state.frame,0,a.view?.reducedMotion);
+    if(id==='vb_boss_drydock_goliath'&&root.VeilbreakGoliath){
+      const {tip,base,legs,y}=root.VeilbreakGoliath.layout(pose());
+      w=1756;h=879;
+      joints=[{x:base.x*.35+tip.x*.65,y:base.y*.35+tip.y*.65},
+        legs[3].root,{x:808,y:387+y}];
+    }else if(id==='vb_boss_custodian_k8'&&root.VeilbreakCustodian){
+      const {wrist,legs,y,shift}=root.VeilbreakCustodian.layout(pose());
+      w=1519;h=972;
+      joints=[wrist,legs[1].bend,{x:640+shift,y:379+y}];
+    }else if(id==='vb_boss_stilt_04'&&root.VeilbreakStilt){
+      const {core,starboard,near}=root.VeilbreakStilt.layout(pose());
+      w=1000*a.width/a.height;h=1000;
+      const pin=(x,y)=>{
+        const dx=(x-core.ox)*core.scale,dy=(y-core.oy)*core.scale;
+        return {x:w*.47+core.x+dx*Math.cos(core.angle)-dy*Math.sin(core.angle),
+          y:core.y+dx*Math.sin(core.angle)+dy*Math.cos(core.angle)};
+      };
+      const arm=pin(1044,647);
+      joints=[{x:arm.x+112*Math.cos(starboard),y:arm.y+112*Math.sin(starboard)},
+        {x:w*.47-386+near.dx,y:880-near.lift},pin(550,961)];
+    }
+    return joints?joints.map(j=>[j.x/w,1-j.y/h]):fallback;
+  }
   // Restrict each plate to a solid patch of this actual pose. The matcher
   // reads no simulation values and never feeds its result back into combat.
-  function socket(ctx,a,i,radius){
-    const [u,v]=(layouts[a.fighter?.id]||defaults)[i];
-    const x=a.x+a.face*(u-(a.pivot??.5))*a.width,y=a.y-v*a.height;
+  function socket(ctx,a,x,y,radius){
     const dx=Math.round(clip(a.width*.22,10,110)),dy=Math.round(clip(a.height*.22,10,90));
     const l=Math.max(0,Math.floor(x-dx)),t=Math.max(0,Math.floor(y-dy));
     const w=Math.min(ctx.canvas.width,Math.ceil(x+dx))-l,h=Math.min(ctx.canvas.height,Math.ceil(y+dy))-t;
@@ -180,60 +314,118 @@
     }
     return at;
   }
-  function shape(c,r){
-    c.beginPath();c.moveTo(-r,-.44*r);c.lineTo(-.71*r,-.73*r);
-    c.lineTo(.9*r,-.73*r);c.lineTo(r,.42*r);c.lineTo(.57*r,.73*r);
-    c.lineTo(-r,.73*r);c.closePath();
+  function shape(c,r,style){
+    c.beginPath();
+    if(style==='hub')c.arc(0,0,r*.86,0,Math.PI*2);
+    else if(style==='rail'){
+      c.moveTo(-r,-.35*r);c.lineTo(.65*r,-.5*r);c.lineTo(r,0);
+      c.lineTo(.65*r,.5*r);c.lineTo(-r,.35*r);
+    }else{
+      c.moveTo(-r,-.44*r);c.lineTo(-.71*r,-.73*r);
+      c.lineTo(.9*r,-.73*r);c.lineTo(r,.42*r);c.lineTo(.57*r,.73*r);
+      c.lineTo(-r,.73*r);
+    }
+    c.closePath();
   }
-  function exposed(c,r,index){
+  function exposed(c,r,style){
     c.save();c.globalCompositeOperation='source-atop';
-    shape(c,r);c.strokeStyle='#281e13';c.lineWidth=.25*r;c.stroke();
+    shape(c,r,style);c.strokeStyle='#281e13';c.lineWidth=.25*r;c.stroke();
     c.strokeStyle='#bba074';c.lineWidth=.08*r;c.stroke();c.clip();
     c.fillStyle='#101618';c.fillRect(-r,-r,2*r,2*r);
-    for(let j=-2;j<=2;j++){
-      c.fillStyle=j%2?'#6c6857':'#4b4945';c.fillRect(-r,j*.24*r,2*r,.08*r);
+    if(style==='hub'){
+      for(let j=0;j<7;j++){
+        c.fillStyle='#756656';c.fillRect(-r*.1,r*.14,r*.2,r*.57);
+        c.rotate(Math.PI*2/7);
+      }
+      c.beginPath();c.arc(0,0,.33*r,0,Math.PI*2);
+      c.fillStyle='#272525';c.fill();c.strokeStyle='#c68150';c.stroke();
+    }else if(style==='rail'){
+      for(const j of [-1,1]){
+        c.fillStyle='#887769';c.fillRect(-r,j*r*.29-.05*r,1.66*r,.1*r);
+      }
+      c.fillStyle='#d57540';c.fillRect(-r,-.12*r,.85*r,.24*r);
+      c.fillStyle='#c39459';c.fillRect(.3*r,-.12*r,.48*r,.24*r);
+    }else{
+      for(let j=-2;j<=2;j++){
+        c.fillStyle=j%2?'#6c6857':'#4b4945';c.fillRect(-r,j*.24*r,2*r,.08*r);
+      }
+      c.fillStyle='#181818';c.fillRect(-.46*r,-r,.38*r,2*r);
+      c.fillStyle=style==='core'?'#9d3829':'#b26f37';c.fillRect(-.35*r,-r,.15*r,2*r);
+      c.fillStyle='#e99c55';c.fillRect(.18*r,-.47*r,.48*r,.16*r);
     }
-    c.fillStyle='#181818';c.fillRect(-.46*r,-r,.38*r,2*r);
-    c.fillStyle=['#b26f37','#918472','#9d3829'][index];c.fillRect(-.35*r,-r,.15*r,2*r);
-    c.fillStyle='#e99c55';c.fillRect(.18*r,-.47*r,.48*r,.16*r);
+    c.restore();
+  }
+  // Capture the released piece once. Launch and bounce are analytic in world
+  // units so frame skips, camera changes and the actor's retreat cannot drag it.
+  function release(ctx,a,i,loss,x,y,radius){
+    const art=root.document.createElement('canvas'),z=a.view.zoom||1;
+    art.width=art.height=2*Math.ceil(radius);
+    art.getContext('2d').drawImage(ctx.canvas,x-radius,y-radius,2*radius,2*radius,0,0,art.width,art.height);
+    const size=radius/z,weight=clip(size/20,.6,1.5);
+    const sign=loss.face*(i===0?1:-1);
+    const speed=[4.3,3.8,2.7][i]/weight;
+    return {
+      art,size,sign,weight,
+      x:loss.x+(x-a.x)/z*a.face*loss.face,
+      y:loss.y+(y-a.view.toY(a.actor.y))/z,
+      vx:sign*speed+clip(loss.vx,-7,7)*.23,vy:-(i===1?4:6)/weight+clip(loss.vy,-8,8)*.3
+    };
+  }
+  function fly(c,f,view,age,style){
+    const gravity=.68,floor=(root.CQCCombat048Pass8?.FLOOR??568)-f.size*.75;
+    const y0=Math.min(floor,f.y);
+    const impact=Math.sqrt(f.vy*f.vy+2*gravity*(floor-y0));
+    const time=(impact-f.vy)/gravity;
+    const rebound=impact*(style==='hub'?.3:.18)/f.weight;
+    const roll=clip(age-time,0,2*rebound/gravity),t=Math.min(age,time);
+    const x=f.x+f.vx*(t+.48*roll);
+    const y=age<=time?y0+f.vy*t+.5*gravity*t*t:floor-rebound*roll+.5*gravity*roll*roll;
+    const radius=f.size*(view.zoom||1);
+    c.save();
+    c.translate(view.toX(x),view.toY(Math.min(floor,y)));
+    c.rotate((t+.6*roll)*f.sign*.15/f.weight);
+    c.globalAlpha=clip((90-age)/21,0,1);
+    shape(c,radius,style);c.strokeStyle='#241e15';c.lineWidth=2;c.stroke();c.clip();
+    c.drawImage(f.art,-radius,-radius,2*radius,2*radius);
     c.restore();
   }
   function draw(ctx,a){
     const p=a.actor,r=workshop.get(p);
     if(!r||!enabled(r.owner)||p.buffs?.cloak||!r.damaged||!(a.height>0&&a.width>0))return;
+    if(!keys.some(k=>r.parts[k].loss))return;
     const {view={},state}=a;
     const radius=clip(Math.min(a.height,a.width)*.085,4,36);
+    const positions=anchors(a,r.rig);
+    const pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
     for(let i=0;i<keys.length;i++){
-      const part=r.parts[keys[i]],loss=part.loss;
+      const loss=r.parts[keys[i]].loss;
       if(!loss)continue;
+      const style=i===1?'hub':i===2?'core':r.rig?.fault==='burst'?'box':'rail';
+      const [u,v]=positions[i];
+      const x0=a.x+a.face*(u-(a.pivot??.5))*a.width,y0=a.y-v*a.height;
       let fragment=fragments.get(loss);
       if(!fragment){
-        const at=socket(ctx,a,i,radius);
-        if(!at)continue;
-        fragment={u:(at.x-a.x)/a.width*a.face,v:(at.y-a.y)/a.height};
+        fragment={sockets:new Map()};
         fragments.set(loss,fragment);
       }
-      const dx=fragment.u*a.width,dy=fragment.v*a.height;
-      const x=a.x+dx*a.face,y=a.y+dy;
-      const age=state.frame-loss.frame;
-      if(!view.reducedMotion&&age>=0&&age<48&&view.toX&&view.toY){
-        if(!fragment.art){
-          const art=root.document.createElement('canvas');
-          art.width=art.height=2*Math.ceil(radius);
-          art.getContext('2d').drawImage(ctx.canvas,x-radius,y-radius,2*radius,2*radius,0,0,art.width,art.height);
-          fragment.art=art;
+      const key=pose+':'+a.face;
+      let offset=fragment.sockets.get(key);
+      if(!offset){
+        const at=socket(ctx,a,x0,y0,radius);
+        if(at){
+          offset={dx:(at.x-x0)/a.width,dy:(at.y-y0)/a.height};
+          fragment.sockets.set(key,offset);
         }
-        const sign=loss.face*(i===0?1:-1),scale=clip(radius/20,.36,1.55);
-        const px=view.toX(loss.x)+dx*loss.face+sign*age*3.1*scale;
-        const py=view.toY(loss.y)+(a.y-view.toY(p.y))+dy+age*(age*.24-5.8)*scale;
-        ctx.save();
-        ctx.translate(px,Math.min(py,568-radius*.7));ctx.rotate(age*sign*.143);
-        ctx.globalAlpha=clip((48-age)/15,0,1);
-        shape(ctx,radius);ctx.strokeStyle='#241e15';ctx.lineWidth=2;ctx.stroke();ctx.clip();
-        ctx.drawImage(fragment.art,-radius,-radius,2*radius,2*radius);
-        ctx.restore();
       }
-      ctx.save();ctx.translate(x,y);exposed(ctx,radius,i);ctx.restore();
+      const x=x0+(offset?.dx||0)*a.width,y=y0+(offset?.dy||0)*a.height;
+      const age=state.frame-loss.frame;
+      if(!view.reducedMotion&&age>=0&&age<90&&view.toX&&view.toY){
+        if(!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius);
+        if(fragment.flight)fly(ctx,fragment.flight,view,age,style);
+      }
+      if(offset){
+        ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);exposed(ctx,radius,style);ctx.restore();
+      }
     }
   }
   root.CQC_MACHINES_DEGATS=Object.freeze({install,prepare,condition,draw});

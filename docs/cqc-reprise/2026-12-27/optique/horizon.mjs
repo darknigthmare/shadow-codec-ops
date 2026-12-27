@@ -62,7 +62,8 @@ try{
     }
     o.preset('classic');diff.restored=delta(classic,render());
     o.preset('next');render();const intact=render(),before=api.status().air;snap('intact');
-    const {props:[lamp,crate]}=props.status(s);
+    const fixtures=props.status(s).props;
+    const lamp=fixtures.find(p=>p.type==='lamp'),crate=fixtures.find(p=>p.type==='crate');
     // Inject two blasts into the scenery observer. Remove them before drawing
     // so the comparison captures the same shot without the explosion sprites.
     s.frame=74;
@@ -101,6 +102,7 @@ try{
   assert.equal(result.before.lamps,1);assert.equal(result.after.lamps,0);
   assert.equal(result.flashes,2);assert.equal(result.muted,0);
   assert.equal(result.wear.broken,2);
+  assert.equal(result.wear.pending,2);
   assert.deepEqual(result.power,[2,1,0]);
   if(capture)for(const [key,data] of Object.entries(photos))
     await writeFile(join(capture,'horizon-'+key+'.webp'),Buffer.from(data,'base64'));

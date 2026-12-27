@@ -80,6 +80,8 @@
       delete canvas.dataset.sceneKey;
       delete canvas.dataset.stageLayers;
     }
+    window.CQC56_EVIDENCE?.cancel(canvas);
+    delete canvas.dataset.evidence;
     delete canvas.dataset.actorRenderer;
     window.CQC56_PORTRAITS?.cancel(canvas);
     const info = visualInfo(visual), entry = entryFor(info), img = entry.img;
@@ -152,7 +154,21 @@
     };
     canvas.dataset.portraitReady = options.cleanArt || info.fullScene ? 'not-required' : 'false';
     canvas.dataset.composition = options.cleanArt ? 'clean-art' : info.fullScene ? 'full-scene' : 'portrait-composition';
-    if (f && !options.cleanArt && !info.fullScene) {
+    const plan = !options.cleanArt && !hero && scene && f && window.CQC56_EVIDENCE?.plan(story,phase,page);
+    if (plan) {
+      const result = window.CQC56_EVIDENCE.paint(c,f.uid,plan,() => draw(canvas,story,phase,index,page,options));
+      canvas.dataset.composition = 'illustrated-montage';
+      canvas.dataset.actorRenderer = 'portrait';
+      canvas.dataset.portraitReady = String(result.portrait);
+      canvas.dataset.evidence = result.evidence;
+      if (!result.portrait) pendingPortraits.push(f.uid);
+      if (result.evidence !== 'ready' || !result.portrait) {
+        const failed = result.evidence === 'failed' || window.CQC56_PORTRAITS.status(f.uid).state === 'failed';
+        canvas.dataset.artReady='false';
+        canvas.dataset.artState=failed?'failed':'loading';
+        canvas.setAttribute('aria-busy',String(!failed));
+      }
+    } else if (f && !options.cleanArt && !info.fullScene) {
       const pose = {time, guard: !ending && camera === 'profile', walk: ending && camera === 'wide'};
       const actor = !simulation && ending && !['rifle','blade'].includes(card.prop) ? {...f, visual:{...f.visual, weapon:'fists'}} : f;
       const scale = camera === 'close' ? 1.9 : camera === 'wide' ? 1.13 : 1.4;

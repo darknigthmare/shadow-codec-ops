@@ -84,11 +84,11 @@ test('Only actual lost health wears the selected subsystem and every failure tri
   assert.ok(Object.isFrozen(sys.condition(s.b).core));
 });
 
-test('All nineteen Veilbreak machines lose weapon power without changing the catalog or another actor',()=>{
+test('Version 1 keeps the old uniform weapon penalty without changing the catalog or another actor',()=>{
   const {sys,combat,create}=load(true);
   assert.equal(machines.length,19);
   for(const f of machines){
-    const before=JSON.stringify(f),s=create({},f,f);
+    const before=JSON.stringify(f),s=create({machineDamageVersion:1},f,f);
     const initial=f.combat.moves.special;
     hit(combat,s,'heavy',2400);
     sys.prepare(s);sys.prepare(s);
@@ -150,8 +150,8 @@ test('Training recovery, round resets and tags cannot leak a disabled moveset to
 
 test('Inputs reproduce the same breaks and subsequent attacks without drawing a frame',()=>{
   const {sys,combat,create}=load();
-  function replay(enabled,replay){
-    const s=create({machineDamage:enabled,replay});
+  function replay(enabled,replay,machineDamageVersion=2){
+    const s=create({machineDamage:enabled,replay,machineDamageVersion});
     s.b.x=s.a.x+70;
     const timeline=[];
     for(let i=0;i<280;i++){
@@ -165,5 +165,141 @@ test('Inputs reproduce the same breaks and subsequent attacks without drawing a 
   const live=replay(true,false);
   assert.equal(live.broken,1);
   assert.deepEqual(live,replay(true,true));
+  assert.deepEqual(replay(true,true,1),replay(true,true,null));
+  assert.notDeepEqual(live.timeline,replay(true,true,1).timeline);
   assert.equal(replay(false,true).broken,undefined);
+});
+
+test('All 19 live Veilbreak profiles isolate mounts, propulsion and protection, including phase replacements',()=>{
+  const {sys,spatial,create,combat}=load(true);
+  const combinations=new Set(),fields=new Set();
+  for(const f of machines){
+    const before=JSON.stringify(f),s=create({},f,f),old=f.combat.moves;
+    const {weapon,drive,core}=sys.condition(s.b);
+    combinations.add([weapon.name,drive.name,core.name].join(','));
+    assert.notEqual(weapon.name,'Armement',f.id);
+    spatial.recordDamage(s,s.b,{slot:'heavy'},3000);
+    sys.prepare(s);
+    const broken=s.b.f.combat.moves;
+    assert.equal(broken.light,old.light);
+    assert.equal(s.a.f.combat.moves.special,old.special);
+    assert.equal(spatial.movementScale(s.b),1);
+    assert.equal(spatial.contactScale(s.b,{}),1);
+    for(const slot of ['special','super']){
+      const changed=Object.keys(old[slot]).filter(k=>old[slot][k]!==broken[slot][k]);
+      assert.equal(changed.length,1,f.id+' / '+slot);
+      const key=changed[0];
+      fields.add(key);
+      const value=broken[slot][key];
+      assert.ok(value>0&&(key==='startup'?value>old[slot][key]:value<old[slot][key]),f.id);
+    }
+    const next={...f,combat:{...f.combat,moves:{...old,special:{...old.special,active:12}}}};
+    s.b.f=next;sys.prepare(s);
+    assert.deepEqual({...s.b.f.combat.moves.special},{...broken.special,active:12},f.id);
+    spatial.recordDamage(s,s.b,{slot:'low'},3000);
+    spatial.recordDamage(s,s.b,{slot:'light'},3000);
+    sys.prepare(s);
+    const pace=spatial.movementScale(s.b),moves=s.b.f.combat.moves;
+    if(f.controllerRequirements?.stationary){
+      assert.equal(moves.special.startup,old.special.startup+6);
+      assert.equal(moves.special.count,old.special.count-1);
+      assert.equal(moves.specialBack,old.specialBack);
+    }else{
+      assert.ok(pace>0&&pace<1);
+      assert.ok(moves.specialBack.travel<0);
+      assert.ok(Math.abs(moves.specialBack.travel-old.specialBack.travel*pace)<1e-9);
+      if(old.specialForward.travel)assert.equal(moves.specialForward.travel,
+        old.specialForward.travel*Math.round(pace*100)/100);
+    }
+    assert.equal(spatial.contactScale(s.b,{}),(100+Number(core.effect.match(/\d+/)[0]))/100);
+    assert.equal(JSON.stringify(f),before);
+    combat.reset(s);
+    assert.equal(s.b.f,next);
+    assert.equal(sys.condition(s.b).weapon.integrity,100);
+  }
+  assert.equal(combinations.size,19);
+  assert.deepEqual([...fields].sort(),['count','damage','reach','speed','startup']);
+});
+
+test('Salvo, velocity and ignition changes reach actual launches and leave in-flight rounds alone',()=>{
+  const {sys,spatial,create,combat}=load(true);
+  function shoot(id,disabled){
+    const f=machines.find(m=>m.id===id),s=create({},f);
+    if(disabled)spatial.recordDamage(s,s.b,{slot:'heavy'},3000);
+    for(let i=0;i<60&&!s.projectiles.length;i++){
+      sys.prepare(s);combat.step(s,[{},{slot:'special'}]);
+    }
+    assert.ok(s.projectiles.length,id);
+    const round=s.projectiles[0],def=round.def;
+    const result={count:s.projectiles.length,speed:Math.abs(round.vx),frame:s.frame};
+    if(!disabled){
+      spatial.recordDamage(s,s.b,{slot:'heavy'},3000);sys.prepare(s);
+      assert.equal(round.def,def);
+      assert.notEqual(def,s.b.f.combat.moves.special);
+    }
+    return result;
+  }
+  for(const [id,field] of [['cinder_pump','count'],['custodian_k8','speed'],['drydock_goliath','frame']]){
+    const full=shoot('vb_boss_'+id,false),partial=shoot('vb_boss_'+id,true);
+    if(field==='count')assert.equal(partial.count,full.count-1);
+    if(field==='speed')assert.ok(Math.abs(partial.speed-full.speed*.7)<1e-9);
+    if(field==='frame')assert.equal(partial.frame,full.frame+12);
+  }
+});
+
+test('A damaged seeker leaves the main gun alone and a signal relay shortens teleport range',()=>{
+  const {sys,spatial,create}=load();
+  const base=machines[0],moves=base.combat.moves;
+  function actor(uid){
+    const s=create({}, {...base,uid,combat:{...base.combat,moves:{
+      ...moves,specialDown:{...moves.special,kind:'projectile',homing:.05},
+      specialForward:{kind:'mobility',blink:230}
+    }}});
+    spatial.recordDamage(s,s.b,{slot:'heavy'},3000);sys.prepare(s);
+    return s;
+  }
+  const rotor=actor('pass19__hammerhead_mgr');
+  assert.equal(rotor.b.f.combat.moves.specialDown.homing,0);
+  assert.equal(rotor.b.f.combat.moves.special,moves.special);
+  const relay=actor('npc53__jd_ai_mgs4');
+  spatial.recordDamage(relay,relay.b,{slot:'low'},3000);sys.prepare(relay);
+  assert.equal(relay.b.f.combat.moves.specialForward.blink,Math.round(230*.63));
+  assert.equal(relay.b.f.combat.moves.specialDown.homing,.05);
+});
+
+test('Released armor bounces in world space, follows camera only, and respects reduced motion',()=>{
+  const {root,sys,spatial,create}=load(true);
+  const s=create({},machines.find(f=>f.id==='vb_boss_drydock_goliath')),actor=s.b;
+  actor.x=650;
+  const calls=[];
+  let last;
+  const ctx=new Proxy({
+    canvas:{width:1280,height:720},
+    getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(4*w*h).fill(255)}),
+    translate:(x,y)=>{last={x,y};},
+    drawImage:()=>calls.push(last)
+  },{get:(o,k)=>k in o?o[k]:(()=>{})});
+  root.document={createElement:()=>({getContext:()=>({drawImage(){}})})};
+  spatial.recordDamage(s,actor,{slot:'heavy'},3000);
+  function paint(frame,zoom=1,reducedMotion=false){
+    s.frame=frame;
+    const view={zoom,toX:x=>zoom*x+20,toY:y=>568+(y-568)*zoom,reducedMotion};
+    calls.length=0;
+    sys.draw(ctx,{actor,state:s,fighter:actor.f,face:actor.face,width:240*zoom,height:160*zoom,
+      x:view.toX(actor.x),y:view.toY(actor.y),view});
+    return calls[0];
+  }
+  assert.equal(paint(0,1,true),undefined);
+  assert.ok(paint(0));
+  const point=paint(19);
+  actor.x+=310;actor.y-=80;actor.face*=-1;
+  assert.deepEqual(paint(19),point);
+  const scaled=paint(19,.5);
+  assert.equal(scaled.x,20+(point.x-20)*.5);
+  assert.equal(scaled.y,568+(point.y-568)*.5);
+  const ys=Array.from({length:89},(_,i)=>paint(i).y);
+  assert.ok(ys.every(y=>y<568));
+  assert.ok(ys.slice(21).some((y,i)=>y<ys[20+i]),'the panel should rebound');
+  assert.equal(ys[88],ys[81]);
+  assert.equal(paint(90),undefined);
 });
