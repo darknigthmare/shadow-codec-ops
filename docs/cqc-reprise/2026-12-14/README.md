@@ -1,10 +1,16 @@
 # CQC • Du choix du combattant au résultat
 
+[Rythmes · 504 tenues](rythmes/README.md) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
+
+Dans le Versus, **3 246 commandes supplémentaires** utilisent trois poses distinctes. Sur la planche de Parallaxe, par exemple, le coup léger enchaîne six images en position basse, trois au contact, puis treize en garde. Le geste conserve ses 22 images. Dans la sélection, la tenue qui entre rejoint désormais celle qui sort au même pixel.
+
+Le registre distingue les **27 110 commandes sur 27 110** des planches de cette série et le total des commandes des apparences dessinées. Dans ce second périmètre, **30 077 sur 34 140** ont au moins trois dessins hors repos par côté. La feuille **À enrichir** permet de retrouver les autres.
+
+## Historique des lots
+
 [Dité et châssis · 714 tenues](dite/README.md) · [Comparer les variantes](dite/Dite.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 
 Les **188 dernières tenues Dité et les 182 derniers châssis cybernétiques** gagnent chacun six poses. Les **3 440 apparences des 382 profils** ont désormais des gestes dans le Versus. Les 3 414 apparences dessinées utilisent des poses partagées entre les commandes. Les 26 autres bougent par pièces.
-
-## Historique des lots
 
 [Rétro · 373 tenues animées](retro/README.md) · [Collection Excel et liste des 23 variantes Nouvelle génération](retro/Retro.xlsx) · [Registre du jeu](registre/CQC-Animations-20261214.xlsx)
 

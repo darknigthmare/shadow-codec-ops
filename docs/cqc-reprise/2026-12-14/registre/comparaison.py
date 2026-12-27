@@ -50,7 +50,9 @@ ARMATURE_REF='78cfc137e052dbb458b77a905de47dfb5dce79ec'
 SOIREE_REF='ca3fd0f63b6f4de03bae4687848d92c9de0822ae'
 FURRY_REF='d51b1202999f6bb6b3824c74582e6003ea06b7bb'
 RETRO_REF='5d1cca1240a902b0c3f9fff166875984790bbde7'
-DIGESTS={RETRO_REF:'d4540a26df0c58a0a9a9ec79c6ef0017e0df73046e9cc49a4e26454807c60738',
+DITE_REF='7bf6c0a171a8451511f4a3ef23c01e1936b789b8'
+DIGESTS={DITE_REF:'54dd114d1fb91e57ef96aa6745d56af09953bdd87f59c7d835fa1f2f9cffa7df',
+         RETRO_REF:'d4540a26df0c58a0a9a9ec79c6ef0017e0df73046e9cc49a4e26454807c60738',
          FURRY_REF:'0db04289f76887eac1f970c79130b8de9c5e9a24aee5b92fa83aeb256f8ba21a',
          SOIREE_REF:'315ed9428f179c97fe6042eaee1286afc3d4f2b8399cf0840ccbee3e168d2adc',
          ARMATURE_REF:'f81b333be8def84ff9345e6fbf15459312cb410f4e6eb9ee78ba30d2d2b58bfb',
@@ -664,6 +666,65 @@ def compare_eclat(old,new):
     print('Comparaison avec d68d9c11 terminée, 12 tenues enrichies et 72 commandes, durées et couverture inchangées')
 
 
+def compare_rythmes(old,new):
+    """Count changes from the actual workbook cells, independently of the renderer."""
+    assert set(new.sheetnames)==set(old.sheetnames)|{'Rythmes','Phases initiales','À enrichir'}
+    summary=index(new,'Rythmes')
+    changed=set()
+    previous=index(old,'Commandes')
+    current=index(new,'Commandes')
+    assert current.keys()==previous.keys() and len(current)==3440
+    for key,row in current.items():
+        before=previous[key]
+        if key not in summary:
+            assert row==before,key
+            continue
+        def cells(line):
+            return [int(value.split(' · ')[1]) for value in line[6:16]]
+        assert row[:3]==before[:3] and row[4:6]==before[4:6]==(10,0)
+        assert cells(row)==[3]*10 and set(cells(before))<={1,3}
+        delta=[i for i,n in enumerate(cells(before)) if n==1]
+        assert summary[key][8:10]==(before[3],row[3])
+        assert summary[key][3:6]==(10-len(delta),len(delta),10)
+        changed.update((key,i) for i in delta)
+    assert len(changed)==3246 and len(summary)==504
+    assert len({key[0] for key in summary})==95
+    stable=['Poses','Pièces','Rituels','Phases Éclat','Intentions','Réemplois','Catalogue P50','Dernier lot']
+    for sheet in stable+[name for name in old.sheetnames if name.startswith('Lot ')]:
+        assert rows(old,sheet)==rows(new,sheet),sheet
+    # The number of groups may change as the same three drawings can be
+    # played in different orders. Keep the underlying appearances identical.
+    prior=index(old,'Tenues')
+    now=index(new,'Tenues')
+    assert prior.keys()==now.keys()==current.keys()
+    for key,row in now.items():
+        assert prior[key][:10]+prior[key][11:]==row[:10]+row[11:],key
+        if key not in summary:
+            assert prior[key]==row,key
+    audit=set()
+    for sheet in new.sheetnames:
+        if not sheet.startswith('Phases') or sheet=='Phases Éclat':
+            continue
+        lines=rows(new,sheet)
+        assert all(r[7:9]==(3,'Non') for r in lines)
+        pairs={(r[-2:],r[10]) for r in lines}
+        assert len(pairs)==len(lines) and not audit.intersection(pairs)
+        audit.update(pairs)
+        if sheet=='Phases initiales':
+            assert len(lines)==1500
+            continue
+        for a,b in zip(rows(old,sheet),lines,strict=True):
+            assert a[:4]==b[:4] and a[5]==b[5] and a[8:]==b[8:]
+            if a[7]==3:
+                assert a==b
+            else:
+                assert a[7]==1 and a[-2:] in summary
+                for pos in (4,6):
+                    assert a[pos].rsplit(' · ',1)[1]==b[pos].rsplit(' · ',1)[1]
+    assert len(audit)==27110
+    print(len(audit),'commandes à trois poses dont',len(changed),'complétées sur',len(summary),'tenues')
+
+
 if __name__=='__main__':
     reference=sys.argv[1] if len(sys.argv)>1 else None
     history={'--sommet':(RELIEF_REF,SOMMET_REF),'--cimes':(SOMMET_REF,CIMES_REF),
@@ -688,12 +749,14 @@ if __name__=='__main__':
              '--armature':(INSIGNE_REF,ARMATURE_REF),
              '--soiree':(ARMATURE_REF,SOIREE_REF),
              '--furry':(SOIREE_REF,FURRY_REF),
-             '--retro':(FURRY_REF,RETRO_REF)}
-    revision,target=history.get(reference,(RETRO_REF,None))
+             '--retro':(FURRY_REF,RETRO_REF),'--dite':(RETRO_REF,DITE_REF)}
+    revision,target=history.get(reference,(DITE_REF,None))
     before=read_before(None if target else reference,revision)
     after=read_before(None,target) if target else load_workbook(OUT,read_only=True,data_only=True)
     try:
-        if revision==FLUX_REF:
+        if revision==DITE_REF:
+            compare_rythmes(before,after)
+        elif revision==FLUX_REF:
             compare_eclat(before,after)
         elif revision==CRETE_REF:
             compare_idle(before,after)

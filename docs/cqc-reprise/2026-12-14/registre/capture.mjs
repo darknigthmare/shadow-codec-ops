@@ -259,7 +259,7 @@ try{
           }
           record.parts=!!entry.costumeParts;
           record.aux=Object.values(entry.costumeParts?.sources||{}).map(({file,sha256})=>[file,sha256]);
-          const trackPhases=[sheets.elan,sheets.cap,sheets.rive,sheets.arc,sheets.delta,sheets.onde,sheets.flux,sheets.prisme,sheets.sillage,sheets.ressac,sheets.balise,sheets.vigie,sheets.phare,sheets.essor,sheets.envol,sheets.bastion,sheets.relais,sheets.binome,sheets.escale,sheets.essaim,sheets.horde,sheets.insigne,sheets.armature,sheets.soiree,sheets.furry,sheets.retro,sheets.dite].some(list=>list?.some(row=>row.uid===uid&&row.id===id));
+          const trackPhases=!!entry.archiveActionFrame;
           record.dirs=[1,-1].map(face=>sample(entry,f,face,trackPhases));
         }else if(record.composite){
           record.rig=await machine.whenReadyComposite(uid);

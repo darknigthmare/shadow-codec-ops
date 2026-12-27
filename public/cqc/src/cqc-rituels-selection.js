@@ -749,7 +749,7 @@
     }
   }
 
-  function play(s,f,type,track){
+  function play(s,f,type,track,relay){
     const api=root.CQC_COMBAT_SPRITES,R=root.CQC_RITUELS_MATCH;
     const canvas=s.canvas,face=options.face(canvas),out=type==='retrait';
     const layer=out?s.previous:surface(s,'cqc-entree');
@@ -813,18 +813,22 @@
       if(!s.nodes.has(layer)||sides.get(s.side)!==s)return;
       if(!enabled()||!canvas.offsetWidth||canvas.dataset.zoom==='true'){stop(s);return}
       if(canvas.width!==width||canvas.height!==height)fit();
-      const p=Math.min(1,(performance.now()-start)/track.duration);
+      const p=Math.min(1,((relay?.now??performance.now())-start)/track.duration);
       if(p>=1&&out){c.clearRect(0,0,width,height);return}
       const age=Math.min(duration-1,Math.floor(p*duration/.93));
-      const {x,y,alpha,scan}=path(track,p,out),dx=face*x*width,dy=y*height;
+      const {x,y,alpha,scan}=relay?{x:0,y:0,alpha:1}:path(track,p,out),dx=face*x*width,dy=y*height;
       const floor=geometry?.floor??(box.y+box.height);
       const size=geometry?.standingHeight??box.height;
       c.clearRect(0,0,width,height);
+      c.save();
+      if(relay){
+        const edge=relay.edge;
+        c.beginPath();c.rect(0,out?0:edge,width,out?edge:height-edge);c.clip();
+      }
       if(!machine){
-        c.globalAlpha=out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
+        c.globalAlpha=relay?1:out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
         c.fillStyle=colors;c.fillRect(0,0,width,height);
       }
-      c.save();
       c.globalAlpha=alpha;
       if(scan>0&&scan<1){
         const edge=height*(1-scan);
@@ -850,10 +854,13 @@
         R.accent(c,f,face,type,age,geometry?.bodyX??width/2,floor,size,false);
       }
       c.restore();c.globalAlpha=1;
+      if(relay&&!out&&relay.edge>0&&relay.edge<height){
+        c.fillStyle=ink;c.fillRect(0,relay.edge,width,Math.max(1,height/320));
+      }
       // Even if a slow frame skipped the last beat, end at the exact
       // idle pose and anchor before releasing the overlay.
       if(p>=1){remove(s,layer);s.incoming=null;return}
-      requestAnimationFrame(draw);
+      if(!relay)requestAnimationFrame(draw);
     }
     function enter(){
       if(start!==undefined||!s.nodes.has(layer)||sides.get(s.side)!==s)return;
@@ -861,7 +868,10 @@
       if(!out)cue(s,canvas.parentElement,s.kind);
       draw();
     }
-    if(out){enter();return}
+    if(out){
+      if(relay){start=relay.now;return draw}
+      enter();return;
+    }
     s.incoming=layer;
     // Decode the handful of relevant pages concurrently with the departure.
     // Idle or slow network never blocks the menu or resurrects an old cue.
@@ -876,9 +886,33 @@
         if(!api.status(f.uid,ask).ready)api.whenReady(f.uid,ask).catch(()=>{});
       }
     }
+    if(relay){start=s.enterAt;return draw}
     const delay=s.enterAt-performance.now();
     if(delay>0)later(s,delay,enter);
     else enter();
+  }
+  // Both costumes must use the same pixel boundary on the same frame.
+  // Separate bottom-up reveals hid both heads midway through the swap.
+  function changeCostume(s,f,fighter,track){
+    const relay={now:performance.now()};
+    const end=relay.now+track.duration;
+    const depart=play(s,fighter,'retrait',track,relay);
+    const arrive=play(s,f,'selection',s.track,relay);
+    let announced=false;
+    function frame(){
+      if(!s.incoming||sides.get(s.side)!==s)return;
+      relay.now=performance.now();
+      const progress=smooth((relay.now-s.enterAt)/(end-s.enterAt));
+      relay.edge=Math.round(s.canvas.height*(1-progress));
+      if(relay.now<end)depart();
+      else if(s.previous){remove(s,s.previous);s.previous=null}
+      if(s.incoming&&relay.now>=s.enterAt){
+        if(!announced){cue(s,s.canvas.parentElement,s.kind);announced=true}
+        arrive();
+      }
+      if(s.incoming)requestAnimationFrame(frame);
+    }
+    frame();
   }
   function after(canvas,f,status){
     const s=sides.get(player(canvas));
@@ -891,6 +925,7 @@
       delete s.previous.dataset.hold;
       // The entrance starts while the outgoing figure is still visible.
       s.enterAt=performance.now()+track.duration*.3;
+      if(s.kind==='costume'){changeCostume(s,f,fighter,track);return}
       play(s,fighter,'retrait',track);
       later(s,track.duration,()=>{remove(s,s.previous);s.previous=null});
     }else if(s.previous){

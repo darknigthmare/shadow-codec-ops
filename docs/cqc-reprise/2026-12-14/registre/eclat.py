@@ -58,18 +58,20 @@ def add(table,options,sheets):
             continue
         name=[obj['name'],obj['ep'],obj['label']]
         page=sheets[key]
-        assert obj['other']==12 and obj['total']==obj['rest']+12 and obj['groups']==10,key
+        assert obj['other']==12 and obj['total']==obj['rest']+12 and obj['groups']==8,key
         assert len(obj['phases'])==10
         modified=0
         for label,start,active,end,count,rest,duration,command,uid,skin in obj['phases']:
             old=BEFORE[uid,command]
-            if command not in SLOTS:
-                assert [start,active,end,count,rest,duration]==old,(key,command)
-                continue
-            modified+=1
             assert duration==old[5] and rest==old[4]=='Non' and count==3
             assert all(x.rsplit(' · ',1)[-1]==y.rsplit(' · ',1)[-1]
                        for x,y in zip((start,active,end),old[:3],strict=True))
+            if command not in SLOTS:
+                assert active==old[1],(key,command)
+                if old[3]==3:
+                    assert (start,end)==(old[0],old[2])
+                continue
+            modified+=1
             if command not in ('light','heavy'):
                 assert (start,end)==(old[0],old[2])
             assert active.startswith(('Parade' if command=='specialBack' else 'Attaque')+' dédiée · ')
@@ -83,7 +85,7 @@ def add(table,options,sheets):
                              page['file'],page['sha256'],*key])
     assert len(summary)==12 and len(rows)==72 and len({r[14] for r in summary})==12
     assert sum(r[11] for r in summary)==5748 and sum(r[12] for r in summary)==3408
-    assert all(r[10]==7 for r in summary) and sum(r[10]==1 for r in rows)==24
+    assert all(r[10]==10 for r in summary) and sum(r[10]==1 for r in rows)==24
     cols=['Personnage','Épisode','Tenue']
     tail=['UID','Identifiant de tenue']
     table('Éclat','Depuis d68d9c11. Six cellules actives en plus par tenue. Les temps sont en images de simulation par sens. Voir Phases Éclat pour les commandes et les rectangles.',
