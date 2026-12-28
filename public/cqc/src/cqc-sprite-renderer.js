@@ -1247,11 +1247,13 @@
     // A long tail or swinging cane can leave the original cell. Fit its
     // entire trajectory so the scale never changes during the step.
     if(box.selection&&pose.walk&&finite(pose.stridePhase)){
-      const entry=getPlayableEntry(fighter.uid,fighter),frame=entry?.actions.walk?.frames[0];
+      const entry=getPlayableEntry(fighter.uid,fighter);
+      const opposite=face!==entry?.facing&&entry?.oppositeActions;
+      const frame=(opposite||entry?.actions)?.walk?.frames[0];
       const rig=strideProfile(fighter,frame);
       if(rig){
         const w=frame.rect[2],pivot=w*frame.pivot[0],axis=selectionGestureAxis(frame)??pivot;
-        const facing=face===entry.facing,reach=rig[6]?.reach;
+        const facing=face===entry.facing||(opposite&&!frame.reflected),reach=rig[6]?.reach;
         const back=reach?reach[0]*frame.rect[3]/200:pivot;
         const front=reach?reach[1]*frame.rect[3]/200:w-pivot;
         const ratio=entry.displayHeight/sourceStandingHeight(entry,frame);
@@ -1797,7 +1799,12 @@
   ].map(([id,sha,rect,rig])=>[id,{sha,rect,rig}]));
   const strideBounds = new WeakMap();
   function strideProfile(fighter,frame) {
-    const profile=fighter&&strides.get(fighter.uid+':'+fighter.costume);
+    if(!fighter||!frame?.sha256)return null;
+    // The duel omits the costume property on an original fighter.
+    const key=fighter.uid+':'+(fighter.costume??'original');
+    let profile=strides.get(key)||root.CQC_APPUIS?.get(key);
+    // Opposite sheets carry asymmetric armour and have their own hinges.
+    if(profile?.opposite&&frame.sha256===profile.opposite.sha)profile=profile.opposite;
     if (!profile || profile.sha!==frame?.sha256 || frame?.rect?.length!==4 ||
         !profile.rect.every((n,i)=>n===frame.rect[i])) return null;
     return profile.rig;
@@ -1811,21 +1818,49 @@
     } catch {return true;}
   }
 
+  function rollFoot(points, phase) {
+    // At heel strike the ball of the foot is still up. During toe off the
+    // heel rises around the last point of contact with the floor.
+    const blend=(a,b)=>{
+      const x=Math.max(0,Math.min(1,(phase-a)/(b-a)));
+      return x*x*(3-2*x);
+    };
+    const tilt=(-10+10*blend(0,.12)+14*blend(.34,.52)+5*blend(.52,.63)-29*blend(.63,.98))*Math.PI/180;
+    function reach(angle){
+      const vx=Math.sin(angle),vy=Math.cos(angle);
+      let bottom=-Infinity;
+      for(let j=0;j<points.length;j+=2)bottom=Math.max(bottom,points[j]*vx+points[j+1]*vy);
+      return bottom;
+    }
+    const height=reach(tilt);
+    // Instantaneous pivot on the silhouette. Horizontal travel is the
+    // integral of the contact radius over the sole angle.
+    const offset=tilt*(reach(0)+4*reach(tilt*.5)+height)/6;
+    return {tilt,height,offset};
+  }
+
   // Solve the two rigid links to the ankle. During stance, world travel
   // cancels out at the planted sole. The other foot swings past it and
   // matches the same horizontal velocity at touchdown. A common pelvis
   // keeps both feet in reach without stretching either painted segment.
   function walkBones(rig,phase,ground){
     const [span,,,,,legs]=rig,u=phase-Math.floor(phase);
-    let body=2.1*Math.cos(u*4*Math.PI);
+    const roll=rig[6]?.roll;
+    // The step has its own vertical clearance, load transfer and rise.
+    // The calibrated minimum keeps the swing smooth as each knee extends.
+    const balance=rig[6]?.balance;
+    let body=balance?balance[0]+balance[1]*Math.cos(u*4*Math.PI)+balance[4]*Math.sin(u*2*Math.PI):
+      2.1*Math.cos(u*4*Math.PI);
     const joints=legs.map(([hx,hy,kx,ky,ax,ay,shoe,sole,color],i)=>{
       const a=Math.hypot(kx-hx,ky-hy),b=Math.hypot(ax-kx,ay-ky);
       const p=(u+(i?0:.5))%1;
       const lift=p<.5?0:Math.sin((p-.5)*Math.PI*2);
-      const dx=(p<.5?span*(1-4*p):span*(4*p-3)-2*span/Math.PI*Math.sin((p-.5)*Math.PI*4))+(legs[1-i][0]-hx)*.34;
-      const dy=ground-sole-hy-(span*.56*lift+5)*lift;
+      const foot=roll&&rollFoot(roll[i],p);
+      const dx=(p<.5?span*(1-4*p):span*(4*p-3)-2*span/Math.PI*Math.sin((p-.5)*Math.PI*4))+(legs[1-i][0]-hx)*.34+(foot?.offset||0);
+      const dy=foot?ground-foot.height-hy-balance[2]*lift*lift:
+        ground-sole-hy-(span*.56*lift+5)*lift;
       body=Math.max(body,dy-Math.sqrt((a+b-.5)**2-dx**2));
-      return {a,b,hx,hy,kx,ky,ax,ay,dx,dy,color,lift,pitch:shoe*Math.PI/180+.11*lift};
+      return {a,b,hx,hy,kx,ky,ax,ay,dx,dy,color,lift,pitch:shoe*Math.PI/180+(foot?foot.tilt:.11*lift)};
     });
     for(const leg of joints){
       const {hx,hy,kx,ky,ax,ay,dx,a,b}=leg,dy=leg.dy-body;
@@ -1841,11 +1876,50 @@
   function walkDraw(c,img,frame,rig,phase,factor,motion){
     const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const [,knee,ankle,hem,split,legs,{cane,shaft,trim,arms,lining}={}]=rig;
-    const [px,py]=frame.pivot;
+    const [sourceX,py]=frame.pivot;
+    const px=rig[6]?.reverse?1-sourceX:sourceX;
     const {body,joints}=walkBones(rig,phase,200*py);
     c.save();
-    c.scale(scale*factor,scale*factor);c.translate(-left-px*width,body-200*py);
-    const piece=()=>c.drawImage(img,x,y,w,h,left,0,width,200);
+    const reverse=rig[6]?.reverse;
+    c.scale((reverse?-1:1)*scale*factor,scale*factor);c.translate(-left-px*width,body-200*py);
+    const {gear,roll}=rig[6]||{};
+    // A few source atlases face left. Solve their joints in the same
+    // forward system and undo that normalisation only when sampling.
+    const paint=()=>{
+      if(reverse){c.save();c.translate(200,0);c.scale(-1,1);}
+      c.drawImage(img,x,y,w,h,left,0,width,200);
+      if(reverse)c.restore();
+    };
+    function contour(part){
+      c.moveTo(part[3],part[4]);
+      for(let j=5;j<part.length;j+=2)c.lineTo(part[j],part[j+1]);
+      c.closePath();
+    }
+    const piece=!gear?paint:()=>{
+      c.save();
+      for(const part of gear){
+        c.beginPath();c.rect(-80,-10,370,230);contour(part);c.clip('evenodd');
+      }
+      paint();c.restore();
+    };
+    // Keep the entire painted contour. The two sides of each hinge
+    // share only a small disc, so a rounded toe cannot follow the shin.
+    function kneeCut(kx,ky,hx,hy,ax,ay,lower){
+      const theta=Math.atan2(ay-hy,ax-hx)-Math.PI/2;
+      c.translate(kx,ky);c.rotate(theta);
+      c.beginPath();c.rect(-300,lower?-.5:-300,600,300.5);
+      c.moveTo(knee,0);c.arc(0,0,knee,0,Math.PI*2);c.clip();
+      c.rotate(-theta);c.translate(-kx,-ky);
+    }
+    function bootCut(ax,ay,pitch,boot){
+      c.translate(ax,ay);c.rotate(pitch);
+      const side=boot?1:-1,tip=pitch>1?16:10;
+      c.beginPath();c.moveTo(-300,-side*.5);
+      c.lineTo(ankle*.64,-side*.5);c.lineTo(ankle*1.95,-tip-side*.5);
+      c.lineTo(300,-tip-side*.5);c.lineTo(300,300*side);c.lineTo(-300,300*side);c.closePath();
+      c.moveTo(ankle,0);c.arc(0,0,ankle,0,side*Math.PI*2,!boot);c.clip();
+      c.rotate(-pitch);c.translate(-ax,-ay);
+    }
     function line(points){
       for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1]);
     }
@@ -1869,7 +1943,8 @@
       c.closePath();
     }
     const centerX=(legs[0][0]+legs[1][0])*.5,centerY=(legs[0][1]+legs[1][1])*.5;
-    let lean=.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI);
+    const weight=rig[6]?.balance?.[3]??1;
+    let lean=weight*(.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI));
     if(cane){
       // A third rigid support. Its tip travels with the far foot. The
       // shoulder follows the grip through the arc, even on a short step.
@@ -1915,15 +1990,23 @@
         c.lineTo(split.at(-2),220);c.lineTo(edge,220);c.closePath();c.clip();
       }
       segment(tx,ty,pitch,ax,ay);
-      c.translate(ax,ay);c.rotate(ankleAngle);
-      c.beginPath();c.rect(-ankle*2,-1,70,legs[i][7]+1);c.moveTo(ankle,0);c.arc(0,0,ankle,0,2*Math.PI);
-      c.clip();c.rotate(-ankleAngle);c.translate(-ax,-ay);
+      if(roll)bootCut(ax,ay,ankleAngle,true);
+      else{
+        c.translate(ax,ay);c.rotate(ankleAngle);
+        c.beginPath();c.rect(-ankle*2,-1,70,legs[i][7]+1);c.moveTo(ankle,0);c.arc(0,0,ankle,0,2*Math.PI);
+        c.clip();c.rotate(-ankleAngle);c.translate(-ax,-ay);
+      }
       piece();c.restore();
       segment(jx,jy,lower,kx,ky);
-      link(kx,ky,knee+1,ax,ay,Math.min(ankle+3,legs[i][7]));c.clip();
+      if(roll){
+        kneeCut(kx,ky,hx,hy,ax,ay,true);bootCut(ax,ay,ankleAngle,false);
+      }else{
+        link(kx,ky,knee+1,ax,ay,Math.min(ankle+3,legs[i][7]));c.clip();
+      }
       piece();c.restore();
       segment(hx,hy,upper,hx,hy);
-      link(hx,hy,knee*1.3,kx,ky,knee+.5);c.clip();
+      if(roll)kneeCut(kx,ky,hx,hy,ax,ay,false);
+      else{link(hx,hy,knee*1.3,kx,ky,knee+.5);c.clip();}
       piece();c.restore();
     }
     const base=motion&&c.getTransform?.();
@@ -1964,7 +2047,15 @@
         c.moveTo(ex+r,ey);c.arc(ex,ey,r,0,Math.PI*2);c.clip();piece();c.restore();
       }
     }else{
-      shirt(-5);piece();
+      c.save();shirt(-5);piece();c.restore();
+    }
+    // A sword, rifle or trailing hem can cross more than one limb. It
+    // pivots once with its carrier, never once for each passing knee.
+    if(gear)for(const part of gear){
+      const [ex,ey,degrees]=part;
+      c.save();c.translate(ex,ey);
+      c.rotate((1-Math.cos(phase*2*Math.PI))*Math.PI/360*degrees);
+      c.translate(-ex,-ey);c.beginPath();contour(part);c.clip();paint();c.restore();
     }
     c.restore();
   }

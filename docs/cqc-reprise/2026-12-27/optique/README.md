@@ -90,9 +90,9 @@ Le [classeur Marée](Maree.xlsx) permet de retrouver une tenue, sa marche, son p
 
 Choisir **Tenues et gestes** pour examiner une incarnation et sa garde-robe sans changer le duel en préparation. Rechercher un nom ou un épisode, choisir la technique, puis retourner la vue, lire au ralenti ou avancer image par image. Une pression sur le portrait arrête la lecture et ouvre la vue agrandie. Échap revient au même instant du geste.
 
-Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 960 tenues de Versus sur 3 441. Parmi elles, 710 ont plusieurs dessins de marche. Les 250 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
+Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 1 740 tenues de Versus sur 3 441 (50,6 %). Parmi elles, 710 ont plusieurs dessins de marche. Les 1 030 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
 
-Les 320 marches ajoutées au lecteur proviennent des planches du vestiaire déjà utilisées en combat. Le contrôle ouvre le dossier de chaque tenue, vérifie les empreintes des planches, puis lit le cycle à sa cadence propre dans les deux sens. Il compare ensuite la technique, l’image et les sélections au point de départ. Sur 47 610 images contrôlées dans le lecteur, 14 508 viennent de ces 320 tenues. Les résultats par tenue figurent dans **Appuis**.
+Les 320 marches ajoutées au lecteur proviennent des planches du vestiaire déjà utilisées en combat. Le contrôle ouvre le dossier de chaque tenue, vérifie les empreintes des planches, puis lit le cycle à sa cadence propre dans les deux sens. Il compare ensuite la technique, l’image et les sélections au point de départ. Sur 103 770 images contrôlées dans le lecteur, 14 508 viennent de ces 320 tenues. Les résultats par tenue figurent dans **Appuis**.
 
 Dans **Galerie**, filtrer les séries et feuilleter les portraits. L’ouverture d’un portrait utilise la définition de sa planche. La galerie affiche les peintures locales même si la source de combat distante tarde à répondre. Le chargement de la tenue intervient au retour aux gestes.
 
@@ -125,6 +125,18 @@ Le cadrage du Codex reste fixe entre les techniques et la marche d’une même t
 La tenue d’origine conserve ses 72 dessins. Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé disposent chacun de six planches transparentes. Chaque tenue réunit 38 dessins, dont quatre appuis distincts par sens de marche. Les dix commandes emploient des poses de transition communes. La balise courte, la pose à distance, le rappel et le terminal ont des dessins distincts.
 
 Les 32 duels au clavier vérifient la tenue au démarrage, les quatre appuis, le contact avec la garde, le départ des tirs et les deux balises. Sur le pont du tanker, l’écart maximal mesuré au canon reste inférieur à 0,30 pixel dans les deux sens. La simulation place les balises à 72 et 120 unités.
+
+### Du talon à la pointe
+
+Les nouvelles marches couvrent 780 tenues de 267 combattants. Elles utilisent le dessin de marche de la tenue équipée. Les sept tenues de Raiden et Sam qui disposent de deux profils utilisent leur propre planche pour chaque côté. Le contrôle vérifie la tenue, l’empreinte de la planche et le rectangle du dessin avant de l’articuler. Les cinq planches orientées vers la gauche gardent leur sens d’origine.
+
+Les 787 dessins ont deux chaînes de hanche, genou et cheville. Chaque semelle possède ses points d’appui. Le talon touche le sol, le poids passe au milieu du pied, puis la pointe se soulève. Le pas suit la distance réellement parcourue. Sa hauteur et l’inclinaison du buste varient selon le dessin et la charge. Il s’interrompt à la garde, au saut, à l’impact et au début d’une technique. **Mouvement réduit** conserve la pose et retire la commande des cycles articulés.
+
+Les découpes isolent 1 140 avant-bras et 31 éléments supplémentaires, parmi lesquels des lames, des fourreaux et des pans de vêtement. Les armes tenues à deux mains restent solidaires du buste. Le réglage conserve le jeu de coups et les zones de contact.
+
+L’onglet **Déroulé** donne les mesures par tenue et par sens. Chaque orientation fournit 36 vues de marche distinctes. Sur les 56 160 vues, les appuis varient de −1 à +1 pixel. Les contrôles incluent 24 960 vues en 184 × 320 pixels. Les séquences d’entrée et de retrait produisent respectivement 12 922 et 8 936 vues distinctes en additionnant les mesures par tenue et par sens.
+
+Pour chaque dessin, le test des articulations examine 97 positions, retour au départ compris. Il compare les longueurs des deux segments et le déplacement au sol du point porteur entre deux instants consécutifs. À une hauteur normalisée de 200 pixels, le décalage entre ces deux mesures reste inférieur à 0,016 pixel tant que le même point porte le poids. Le passage du talon à la pointe change ce point. Ces résultats mesurent la continuité du mouvement. Ils ne constituent pas une certification artistique des costumes.
 
 ### Marches et gestes mécaniques
 
@@ -386,6 +398,7 @@ node docs/cqc-reprise/2026-12-27/optique/variantes.mjs --local
 node docs/cqc-reprise/2026-12-27/optique/variantes.mjs --native
 node docs/cqc-reprise/2026-12-27/optique/ressac.mjs
 node docs/cqc-reprise/2026-12-27/optique/marche.mjs
+node docs/cqc-reprise/2026-12-27/optique/marche.mjs --appuis
 node docs/cqc-reprise/2026-12-27/optique/articulations.mjs
 node docs/cqc-reprise/2026-12-27/optique/vol.mjs
 node docs/cqc-reprise/2026-12-27/optique/matieres.mjs

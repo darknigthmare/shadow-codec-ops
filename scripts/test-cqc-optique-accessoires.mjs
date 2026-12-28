@@ -409,3 +409,122 @@ test('The system and game motion settings also stop the articulated previews',as
     delete fixture.localStorage;
   }
 });
+
+function walkingSheets(){
+  const env=createContext({});
+  env.window=env;
+  const source=name=>readFileSync(new URL('../public/cqc/src/cqc-'+name+'.js',import.meta.url),'utf8');
+  for(const name of ['releve-actions','terrain-pages','appuis'])runInContext(source(name),env);
+  const atlas=new Map();
+  for(const [name,rows] of Object.entries(env)){
+    if(!/^CQC_.*_(ACTIONS|PAGES)$/.test(name))continue;
+    for(const row of rows)if(row.sheet?.cells?.walk)atlas.set(row.uid+':'+row.id,row);
+  }
+  // Inspect the same pure solver that paints both screens. Keep these
+  // diagnostics out of the public drawing API.
+  const text=source('sprite-renderer');
+  runInContext(text.replace('  function walkDraw(','  root.solve=walkBones;\n  function walkDraw('),env);
+  assert.equal(typeof env.solve,'function');
+  return {api:env.CQC_COMBAT_SPRITES,rows:env.CQC_APPUIS,atlas,solve:env.solve};
+}
+
+const walking=walkingSheets();
+
+test('The extra hinges belong to this exact cell, including separately painted opposite sheets',()=>{
+  const {api,rows,atlas}=walking;
+  assert.equal(rows.size,780);
+  let paired=0,reverse=0;
+  for(const [key,profile] of rows){
+    const row=atlas.get(key);
+    assert.ok(row,key);
+    const f={uid:row.uid,costume:row.id};
+    assert.equal(!!profile.opposite,!!row.oppositeSheet,key);
+    if(profile.opposite)paired++;
+    for(const [p,s] of [[profile,row.sheet],[profile.opposite,row.oppositeSheet]]){
+      if(!p)continue;
+      const {x,y,w,h}=s.cells.walk,frame={sha256:s.sha256,rect:[x,y,w,h]};
+      assert.equal(p.sha,s.sha256,key);
+      assert.deepEqual([...p.rect],frame.rect,key);
+      assert.equal(api.hasStride(f,frame),true,key);
+      assert.equal(api.hasStride({uid:row.uid},frame),row.id==='original',key);
+      assert.equal(api.hasStride({...f,costume:'unassigned'},frame),false);
+      assert.equal(api.hasStride({...f,uid:'unassigned'},frame),false);
+      assert.equal(api.hasStride(f,{...frame,sha256:'0'.repeat(64)}),false);
+      assert.equal(api.hasStride(f,{...frame,rect:[x+1,y,w,h]}),false);
+      if(p.rig[6].reverse)reverse++;
+      assert.ok(p.rig[6].reach.every(n=>n>0&&Number.isFinite(n)),key);
+      if(p===profile.opposite){
+        assert.ok(p.rig[6].reverse);
+        assert.notEqual(p.sha,profile.sha);
+        assert.equal(api.hasStride(f,{...frame,rect:profile.rect}),false);
+      }
+    }
+  }
+  assert.equal(paired,7);
+  assert.equal(reverse,12);
+});
+
+test('Rolling from heel to toe keeps contact without stretching a thigh, shin or boot',()=>{
+  const {rows,atlas,solve}=walking;
+  const steps=96;
+  for(const [key,profile] of rows){
+    const row=atlas.get(key);
+    for(const [p,s] of [[profile,row.sheet],[profile.opposite,row.oppositeSheet]]){
+      if(!p)continue;
+      const {rig}=p,ground=s.cells.walk.pivot[1]*200;
+      const last=[null,null];
+      let previous;
+      for(let k=0;k<=steps;k++){
+        const phase=k/steps,{body,joints}=solve(rig,phase,ground);
+        assert.ok(Number.isFinite(body)&&(!k||Math.abs(body-previous)<.5),key);
+        previous=body;
+        for(const [i,{hx,hy,jx,jy,tx,ty,a,b,pitch}] of joints.entries()){
+          assert.ok(Math.abs(Math.hypot(jx-hx,jy-hy)-a)<1e-7,key);
+          assert.ok(Math.abs(Math.hypot(tx-jx,ty-jy)-b)<1e-7,key);
+          assert.ok((jx-hx)*(ty-hy)>(jy-hy)*(tx-hx),key);
+          const time=(phase+(i?0:.5))%1;
+          const tilt=pitch-rig[5][i][6]*Math.PI/180,points=rig[6].roll[i];
+          let bottom=-Infinity,contact;
+          for(let j=0;j<points.length;j+=2){
+            const x=points[j],y=points[j+1];
+            const depth=x*Math.sin(tilt)+y*Math.cos(tilt);
+            if(depth<=bottom)continue;
+            bottom=depth;
+            contact={j,x:4*rig[0]*phase+tx+x*Math.cos(tilt)-y*Math.sin(tilt)};
+          }
+          const clearance=ground-(body+ty+bottom);
+          if(time>.5){
+            assert.ok(clearance>0,key);
+            last[i]=null;
+          }else{
+            assert.ok(Math.abs(clearance)<1e-7,key);
+            // Compare a fixed point on the sole only while that same
+            // point bears the load. Contact moves along a curved boot.
+            if(last[i]?.j===contact.j)assert.ok(Math.abs(last[i].x-contact.x)<.03,key);
+            last[i]=contact;
+          }
+        }
+      }
+      assert.deepEqual(solve(rig,0,ground),solve(rig,-1,ground),key);
+    }
+  }
+});
+
+test('Carried equipment and forearms have independent pivots and complete outlines',()=>{
+  let sleeves=0,parts=0;
+  for(const [key,profile] of walking.rows)for(const p of [profile,profile.opposite]){
+    if(!p)continue;
+    const {arms=[],gear=[]}=p.rig[6];
+    assert.equal(new Set(arms.map(a=>Math.sign(a[3]))).size,arms.length,key);
+    for(const arm of arms){
+      assert.ok(arm[2]>0&&arm[3]&&arm.length>=10&&arm.length%2===0&&arm.every(Number.isFinite),key);
+      sleeves++;
+    }
+    for(const part of gear){
+      assert.ok(part[2]&&part.length>=9&&part.length%2===1&&part.every(Number.isFinite),key);
+      parts++;
+    }
+  }
+  assert.equal(sleeves,1140);
+  assert.equal(parts,31);
+});
