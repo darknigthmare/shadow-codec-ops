@@ -52,11 +52,34 @@
  function presentationPose(id,pose,state=null){const d=definitions[id];if(!d)return pose;const p=pose||{},channels={...(p.channels||{})},flags={...(p.flags||{})},dead=p.defeated===true||p.ko===true||/^(dead|ko)$/.test(p.action||'')||number(channels.collapse)>0;
   const action=p.action||'',moveSlot=typeof p.moveSlot==='string'?p.moveSlot:'',normalMatchActive=p.attack===true||(p.animationActive===true&&moveSlot.length>0),active=/shoot|attack|heavy|light|special|super|slash|shock/.test(action)||p.attacking===true||normalMatchActive||Math.abs(number(channels.weaponRecoil))>1e-9;
   const phase=finite(p.phaseProgress)?clamp(p.phaseProgress,0,1):.5,wave=active&&!dead?Math.sin(phase*Math.PI):0;
-  const service=!dead&&(flags.pass30MkService===true||/^(service|repair|inspect)$/.test(action)),grip=!dead&&!service&&(flags.pass30MkGrip===true||/^(grip|interact|pickup|light|heavy|attack)$/.test(action)||(normalMatchActive&&['light','heavy','low','throw'].includes(moveSlot)));
+  const service=!dead&&(flags.pass30MkService===true||/^(service|repair|inspect)$/.test(action));
+  // Only the manipulator salvo deploys the hand in Arsenal. Reserve the
+  // extended lead for the shock sweep and keep it folded on a core shot.
+  const arsenal=state?.def?.id==='mk2'||state?.def?.id==='mk3';
+  const grip=!dead&&!service&&(arsenal?p.motionEvent?.kind==='volley':flags.pass30MkGrip===true||/^(grip|interact|pickup|light|heavy|attack)$/.test(action)||(normalMatchActive&&['light','heavy','low','throw'].includes(moveSlot)));
   flags.pass30MkService=service;flags.pass30MkGrip=grip;flags.pass30MkCableExtended=!service&&!grip&&!dead&&(active||flags.pass30MkCableExtended===true||action==='aim');
+  if(arsenal)flags.pass30MkCableExtended=flags.pass30MkCableExtended&&p.motionEvent?.kind==='sweep'&&state.def.id==='mk2';
   channels.pass30MkShoulder=dead?0:wave*(d.axis==='y'?6:-6);channels.pass30MkWrist=dead?0:wave*(d.axis==='y'?-9:9);channels.pass30MkFingerOpen=dead?0:clamp(finite(channels.pass30MkFingerOpen)?channels.pass30MkFingerOpen:wave,0,1);channels.pass30MkCableTilt=dead?0:clamp(number(channels.weaponAim)*.25,-4,4);
   return{...p,channels,flags,pass30MkCompletionID:id};
  }
  const sourcePoints=Object.freeze({mk2_mgs4_ps3_2008:{gripContact:{part:'manipulator_near_finger_native',nativeXY:[739,1187],kind:'native gripper contact; visible during grip pose'}},mk3_mgs4_ps3_2008:{gripContact:{part:'manipulator_near_finger_native',nativeXY:[697,1156],kind:'native gripper contact; visible during grip pose'}},mk2_mgs4_right:{gripContact:{part:'manipulator_near_finger_native',nativeXY:[1461,339],kind:'native gripper contact'}},mk3_mgs4_right:{gripContact:{part:'manipulator_near_finger_native',nativeXY:[1457,314],kind:'native gripper contact'}}});
- root.CQC_PASS30_MK_COMPLETION=Object.freeze({apply,presentationPose,ids,limits,sourcePoints,audit:Object.freeze({schema:'cqc.pass30.native-mk-completion/1',ids,sourcePixelsChanged:false,simulationMutation:false,absolute1to1Certified:false})});
+ // CQC modules. The Mk.III interference target uses its visible sensor head.
+ // The two tools share a physical socket. Track the on-screen configuration
+ // without projecting hidden fingers into the folded tool or using a leg.
+ const pin=(part,sourceNativeXY,posePins)=>({part,sourceNativeXY,posePins});
+ const mount=d=>pin('hull',d.socket,[{when:'pass30MkGrip',...pin('manipulator_mount_native',d.mount)}]);
+ const shock=pin('manipulator_cable_native',[98,1126],[
+  {when:'pass30MkCableExtended',...pin('manipulator_cable_native',[412,1144])},
+  {when:'pass30MkGrip',...pin('hull',[282,221])}
+ ]);
+ const targetParts=Object.freeze({
+  mk2:[shock,mount(definitions.mk2_mgs4_ps3_2008),pin('hull',[119,245])],
+  mk3:[pin('camera',[853,216]),mount(definitions.mk3_mgs4_ps3_2008),pin('hull',[132,239])]
+ });
+ const weaponPoints=Object.freeze(Object.fromEntries(['mk2','mk3'].map(name=>{
+  const contact=sourcePoints[name+'_mgs4_ps3_2008'].gripContact;
+  const volley=pin('hull',targetParts[name][1].sourceNativeXY,[{when:'pass30MkGrip',...pin(contact.part,contact.nativeXY)}]);
+  return [name,{byAttackKind:{volley,beam:targetParts[name][2]}}];
+ })));
+ root.CQC_PASS30_MK_COMPLETION=Object.freeze({apply,presentationPose,ids,limits,sourcePoints,targetParts,weaponPoints,audit:Object.freeze({schema:'cqc.pass30.native-mk-completion/1',ids,sourcePixelsChanged:false,simulationMutation:false,absolute1to1Certified:false})});
 })(globalThis);

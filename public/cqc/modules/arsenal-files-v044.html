@@ -1,10 +1,285 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b191d"><title>CQC Versus — Arsenal 0.44</title><style>
-:root{color-scheme:dark;--paper:#e8e7d5;--muted:#9baaa3;--line:#496262;--gold:#e8ce91;--bg:#071219;font-family:'DejaVu Sans',Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.hidden{display:none!important}.shell{min-height:100vh;background:radial-gradient(ellipse at 90% 0,#294a4b,#08131a 65%)}header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--line);background:#08151ae8}header .brand{font-weight:900;font-size:22px;letter-spacing:.04em}header small{display:block;color:var(--gold);font-size:9px;letter-spacing:.28em;margin-bottom:4px}.button{border:1px solid var(--line);background:#11272d;padding:10px 14px;font-size:11px;font-weight:800;letter-spacing:.06em}.button:hover{border-color:var(--gold)}.button.primary{background:var(--gold);color:#172a2a;border-color:var(--gold)}.main{max-width:1600px;margin:auto;padding:25px 28px}.heading{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:22px}.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--gold)}h1{font-size:clamp(30px,4vw,56px);letter-spacing:-.06em;line-height:.98;margin:8px 0 0}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{background:none;border:1px solid var(--line);padding:10px 15px;font-size:11px;font-weight:800}.tab.on{background:var(--gold);border-color:var(--gold);color:#11292b}.layout{display:grid;grid-template-columns:minmax(390px,.95fr) minmax(390px,1.1fr);gap:22px}.filters{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}.filters button{background:#142b31;border:1px solid #3b565e;padding:7px 10px;font-size:9px}.filters button.on{border-color:var(--gold);color:var(--gold)}.grid{max-height:calc(100vh - 266px);min-height:300px;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start;scrollbar-width:thin}.card{position:relative;background:#10262d;border:1px solid #3e5a60;text-align:left;padding:0;overflow:hidden}.card canvas{width:100%;aspect-ratio:16/9;display:block}.card .copy{padding:9px}.card strong{display:block;font-size:10px;line-height:1.3}.card small{font-size:8px;color:var(--muted)}.card:hover,.card.selected{border-color:var(--gold)}.card.selected:before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--gold)}.preview{background:#0c2026;border:1px solid #466166;display:flex;flex-direction:column;overflow:hidden}.preview canvas{width:100%;aspect-ratio:16/9;max-height:285px;object-fit:contain;display:block;background:#101d23}.preview .copy{padding:20px}.preview h2{font-size:29px;letter-spacing:-.05em;margin:5px 0 12px;line-height:1}.preview p{font-size:12px;color:#b2c0b7;line-height:1.6;margin:8px 0 14px}.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.facts span{font-size:9px;color:#c7d1c3;background:#172d31;border:1px solid #3a5156;padding:6px 9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:10px;color:#9fafa6;line-height:1.65;margin:14px 0 0}.route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.route{background:#10262d;border:1px solid #3a555e;padding:20px;text-align:left}.route strong{display:block;font-size:17px;margin-bottom:12px}.route p{font-size:11px;line-height:1.7;color:#a3b6ae}.route span{font-size:9px;color:var(--gold)}.records{width:100%;border-collapse:collapse}.records td,.records th{padding:13px;border-bottom:1px solid #31494f;text-align:left;font-size:11px}.records th{color:var(--gold)}.statusNote{font-size:10px;color:var(--muted)}#play{position:fixed;inset:0;background:#020809;z-index:10;display:grid;place-items:center}#game{display:block;max-width:100%;max-height:100vh;width:min(100vw,177.777vh);height:auto;aspect-ratio:16/9}.playButtons{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}.playButtons .button{background:#07151be8;font-size:9px}.pause{position:absolute;inset:0;background:#030b12d9;display:grid;place-items:center;z-index:3}.dialog{width:min(590px,90vw);border:1px solid #8b9678;background:#0b1f27;padding:30px;text-align:center}.dialog h2{font-size:36px;margin:8px 0 18px;letter-spacing:-.045em}.dialog p{font-size:12px;color:#bdcbbf;line-height:1.65}.dialog .actions{justify-content:center}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0}.metrics div{background:#183039;padding:12px;font-size:11px}.metrics b{display:block;font-size:21px}.touch{position:absolute;left:10px;right:10px;bottom:58px;display:none;justify-content:space-between;pointer-events:none;gap:15px}.touchGroup{display:flex;gap:5px;flex-wrap:wrap}.touch button{pointer-events:auto;touch-action:none;user-select:none;background:#091c25bd;color:#f1e9ce;border:1px solid #798776aa;border-radius:9px;min-width:45px;height:45px;font-size:10px}.touch button.down{background:#9ea77acc;color:#071519}#touchToggle.active{color:var(--gold)}.mobileSlots{display:none;align-items:center;gap:5px}footer{margin-top:24px;border-top:1px solid #39555b;padding:14px 0;color:#92a79f;font-size:9px;display:flex;justify-content:space-between}.pill{color:var(--gold)}
-@media(max-width:900px){header{padding:0 16px}.main{padding:20px 14px}.layout{grid-template-columns:1fr}.grid{max-height:300px;min-height:190px;grid-template-columns:repeat(4,1fr)}.preview .copy{padding:16px}.preview canvas{max-height:330px}.route-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:540px){header{height:61px}.brand{font-size:17px!important}.heading{display:block}.tabs{margin-top:16px}.grid{grid-template-columns:repeat(3,1fr);max-height:315px}.route-grid{grid-template-columns:1fr}.touch{display:flex;bottom:100px}.touch button{height:47px;min-width:42px}.playButtons{bottom:15px;right:10px;left:10px;flex-wrap:wrap}.playButtons .button{padding:9px 7px}.mobileSlots{display:flex}.mobileSlots select{max-width:170px;background:#102b34;padding:8px;border:1px solid #496469}#play{align-content:start;padding-top:45px}#game{width:100%;max-height:55vh}.dialog h2{font-size:27px}.metrics{grid-template-columns:1fr 1fr}.touch{position:static;width:95%;margin:35px auto 0}footer{font-size:8px}}
-@media(pointer:coarse) and (orientation:landscape){.touch{display:flex;bottom:12px;right:150px}.touch button{min-width:39px;height:39px}}
-</style></head><body><div class="shell" id="menu"><header><div class="brand"><small>TACTICAL MACHINE & SYSTEM ENCOUNTERS</small>ARSENAL FILES</div><button id="command" class="button">COMMAND</button></header><main class="main"><div class="heading"><div><div class="eyebrow">LES PIÈCES COMPTENT.</div><h1>Choisis ta cible.</h1></div><nav class="tabs"><button class="tab on" data-tab="machines">COMBATS</button><button class="tab" data-tab="routes">DOSSIERS</button><button class="tab" data-tab="records">RÉSULTATS</button><button class="tab" id="continue">CONTINUER</button></nav></div><section id="machinesView"><div class="layout"><div><div class="filters" id="filters"></div><div class="grid" id="grid"></div></div><div class="preview"><canvas id="preview" width="896" height="504"></canvas><div class="copy"><span class="eyebrow" id="previewEp"></span><h2 id="previewName"></h2><p id="previewText"></p><div class="facts" id="facts"></div><div class="actions"><button id="launch" class="button primary">ENGAGER</button><button id="practice" class="button">SIMULATION</button></div><p class="hint" id="rule"></p></div></div></div></section><section id="routesView" class="hidden"><div class="route-grid" id="routes"></div></section><section id="recordsView" class="hidden"><p class="statusNote">Les simulations ne valident ni dossiers ni records. Les résultats de la v0.42 sont conservés séparément.</p><table class="records"><thead><tr><th>RENCONTRE</th><th>VICTOIRES</th><th>MEILLEUR TEMPS</th></tr></thead><tbody id="records"></tbody></table></section><footer><span>J / TIR · K / CIBLE · I / ACTION · R / RECHARGE · ÉCHAP / PAUSE</span><span>ARSENAL 0.44</span></footer></main></div>
-<section id="play" class="hidden"><canvas id="game" width="1280" height="720" aria-label="Arène de combat"></canvas><div class="touch" id="touch"><div class="touchGroup"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowUp">SAUT</button><button data-key="ShiftLeft">DASH</button></div><div class="touchGroup"><button data-key="KeyJ">TIR</button><button data-key="KeyH">LOURD</button><button data-key="KeyK">CIBLE</button><button data-key="KeyI">ACTION</button><button data-key="KeyR">RECH.</button><button data-key="KeyL">SOIN</button></div></div><div class="playButtons"><div class="mobileSlots"><select id="targetList" aria-label="Cible"></select></div><button id="touchToggle" class="button">TACTILE</button><button id="resetPractice" class="button hidden">RÉINITIALISER</button><button id="pauseButton" class="button">PAUSE</button><button id="leave" class="button">SÉLECTION</button></div><div id="paused" class="pause hidden"><div class="dialog"><span class="eyebrow">COMBAT SUSPENDU</span><h2>Pause.</h2><p>Simulation, tirs et compte à rebours sont arrêtés.</p><div class="actions"><button id="resume" class="button primary">REPRENDRE</button><button id="pauseLeave" class="button">SÉLECTION</button></div></div></div><div id="result" class="pause hidden"><div class="dialog"><span id="resultLabel" class="eyebrow"></span><h2 id="resultTitle"></h2><p id="resultNote"></p><div class="metrics" id="metrics"></div><div class="actions"><button id="retry" class="button">REJOUER</button><button id="next" class="button primary hidden">ÉTAPE SUIVANTE</button><button id="resultMenu" class="button">SÉLECTION</button></div></div></div></section>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b191d"><title>CQC Versus — Arsenal</title><style>
+:root{color-scheme:dark;--paper:#e8e7d5;--muted:#9baaa3;--line:#496262;--gold:#e8ce91;--bg:#071219;font-family:'DejaVu Sans',Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper)}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.hidden{display:none!important}.button{border:1px solid var(--line);background:#11272d;padding:10px 14px;font-size:11px;font-weight:800;letter-spacing:.06em}.button:hover{border-color:var(--gold)}.button.primary{background:var(--gold);color:#172a2a;border-color:var(--gold)}.eyebrow{font-size:9px;letter-spacing:.2em;color:var(--gold)}.actions{display:flex;gap:8px;flex-wrap:wrap}#play{position:fixed;inset:0;background:#020809;z-index:10;display:grid;place-items:center}#game{display:block;max-width:100%;max-height:100vh;width:min(100vw,177.777vh);height:auto;aspect-ratio:16/9}.playButtons{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}.playButtons .button{background:#07151be8;font-size:9px}.pause{position:absolute;inset:0;background:#030b12d9;display:grid;place-items:center;z-index:3}.dialog{width:min(590px,90vw);border:1px solid #8b9678;background:#0b1f27;padding:30px;text-align:center}.dialog h2{font-size:36px;margin:8px 0 18px;letter-spacing:-.045em}.dialog p{font-size:12px;color:#bdcbbf;line-height:1.65}.dialog .actions{justify-content:center}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0}.metrics div{background:#183039;padding:12px;font-size:11px}.metrics b{display:block;font-size:21px}.touch{position:absolute;left:10px;right:10px;bottom:58px;display:none;justify-content:space-between;pointer-events:none;gap:15px}.touchGroup{display:flex;gap:5px;flex-wrap:wrap}.touch button{pointer-events:auto;touch-action:none;user-select:none;background:#091c25bd;color:#f1e9ce;border:1px solid #798776aa;border-radius:9px;min-width:45px;height:45px;font-size:10px}.touch button.down{background:#9ea77acc;color:#071519}#touchToggle.active{color:var(--gold)}.mobileSlots{display:none;align-items:center;gap:5px}
+.shell{--amber:#e6c27a;--mint:#a7d6c2;--ink:#071318;--fine:#30494d;min-height:100vh;background:radial-gradient(ellipse at 86% 20%,#193637aa,transparent 68%),#071419}
+.main,.topbar{width:min(1540px,94%);margin:auto}
+header{border-bottom:1px solid #344d4e;background:#08151bef}
+.topbar,.brand,.tabs,.heading,.filters,.facts,.routeMeta,footer{display:flex;align-items:center}
+.topbar,.heading,.filters,.routeMeta,footer{justify-content:space-between}
+.topbar{min-height:72px;gap:12px}
+.brand{font-size:21px;letter-spacing:.08em;font-weight:900;gap:13px}
+.brand svg{color:var(--amber);width:35px;height:40px}
+.eyebrow,.card small,.facts,.routeMeta,footer,.previewBadge{font:600 10px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.eyebrow{display:block;color:var(--gold);letter-spacing:.17em}
+.tabs{gap:clamp(10px,2.1vw,38px);align-self:stretch}
+.tab{border:none;border-bottom:3px solid transparent;background:none;color:#b1c6c1;font-size:12px;font-weight:700;letter-spacing:.03em;padding:3px 4px 0}
+.tab:hover,.tab.on{color:var(--gold);border-color:var(--gold)}
+.tab#continue{display:flex;gap:6px;align-items:center;color:var(--mint)}
+#command{border:none;background:none;display:flex;align-items:center;gap:8px;color:#c3d3cc}
+#command svg{width:18px;height:18px}
+.heading{gap:18px;padding:24px 0}
+h1{font-size:clamp(24px,2.65vw,44px);line-height:1.04;margin:0;letter-spacing:-.04em}
+#lead{max-width:49%;font-size:13px;color:#aec4bf;margin:0;line-height:1.5;text-align:right}
+.layout{display:grid;grid-template-columns: minmax(0,43fr) minmax(0,57fr);gap:clamp(14px,2vw,34px);align-items:start}
+.filters{gap:12px;margin:0 0 12px}
+.filters select{border:1px solid var(--fine);background:#102329;padding:10px;min-width:0;max-width:62%;font-size:13px;flex:auto;cursor:pointer}
+.filters label{font-size:12px;color:#b3cbc7;display:flex;align-items:center;gap:6px;cursor:pointer}
+.filters input{accent-color:var(--gold);width:16px;height:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;max-height:clamp(360px,calc(100dvh - 263px),900px);overflow-y:auto;gap:8px;padding:2px 6px 3px 1px;scrollbar-color:#466863 transparent;scrollbar-width:thin}
+#emptyGrid{grid-column:1/-1;font-size:14px;line-height:1.6;color:#cadad2}
+.card,.route{position:relative;background:#102328;border:1px solid #324a4d;text-align:left;padding:0;overflow:hidden;cursor:pointer}
+.card{display:flex;flex-direction:column;gap:0;isolation:isolate}
+.card::before,.route::before{content:'';position:absolute;inset:0;pointer-events:none}
+.card:hover,.route:hover,.card.selected,.route:focus-visible{border-color:var(--gold);background:#1d3334}
+.card.selected::before{border-left:3px solid var(--gold);z-index:2}
+.card.selected strong{color:var(--gold)}
+.card:focus-visible,.route:focus-visible{outline-offset:-3px}
+.card canvas,.route canvas,.scope{background-color:#0a1a1f;background-image:linear-gradient(#63848212 1px, transparent 1px),linear-gradient(90deg,#63848212 1px, transparent 1px),radial-gradient(ellipse,#344e4f90,#0a1a1f);background-size:18px 18px,18px 18px,100% 100%}
+.card canvas{display:block;width:100%;height:auto;aspect-ratio:5/3}
+.card .copy{display:flex;flex:auto;justify-content:space-between;flex-direction:column;gap:4px;padding:9px 10px 10px}
+.card strong{line-height:1.26;font-size:clamp(10px,.8vw,13px);overflow-wrap:anywhere}
+.card small{color:#9bb8b2;font-size:10px;letter-spacing:.03em}
+.card.cleared::after{content:'✓';position:absolute;right:5px;top:5px;padding:2px 4px;background:#0b211f;color:var(--mint);font-weight:bold;font-size:12px}
+.preview{border:1px solid #38585a;background:#0c1e23;min-width:0}
+.scope{position:relative;overflow:hidden;isolation:isolate}
+.scope::after{position:absolute;content:'';inset:0;pointer-events:none;box-shadow:inset 0 0 45px #06141b77;background:linear-gradient(#01080d59,transparent 19%,transparent 80%,#09171d55)}
+#preview{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;opacity:1;transition:opacity .15s ease}
+.scope[data-load] #preview{opacity:.12}
+#feed{position:absolute;top:48%;left:0;width:100%;text-align:center;font:12px ui-monospace,monospace;letter-spacing:.16em;color:#e5e8d3}
+.previewBadge{position:absolute;top:14px;left:16px;z-index:1;display:flex;align-items:center;gap:8px;background:#031015cc;border:1px solid #6f88857a;padding:6px 10px;color:#e6ede7}
+.previewBadge::before{content:'';width:6px;height:6px;background:var(--mint);border-radius:50%}
+.preview .copy{padding:clamp(14px,1.35vw,24px)}
+.preview h2{margin:8px 0 11px;font-size:clamp(21px,2.15vw,36px);line-height:1.1;letter-spacing:-.045em}
+.preview p,.route p,.statusNote{font-size:14px;line-height:1.55;color:#c1d0ca;margin:0 0 14px}
+.facts{gap:8px 14px;flex-wrap:wrap;color:#a6c5bd;font-size:11px;letter-spacing:.04em}
+.facts span+span{border-left:1px solid #47605b;padding-left:14px}
+#rule{padding-left:12px;border-left:2px solid var(--amber);color:#e9dfbc;margin:15px 0;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+#menu .actions button{padding:13px 22px;min-height:43px;letter-spacing:.08em}
+.button.primary:hover{background:#ffde98}
+.route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.route{display:flex;flex-direction:column}
+.routeMeta{width:100%;color:#dfcf9e;padding:12px 18px;border-bottom:1px solid var(--fine)}
+.routeMeta b{color:var(--mint)}
+.route .copy{position:relative;display:grid;grid-template-columns:1fr 30%;width:100%}
+.route .copy>div{padding:16px 0 14px 18px;position:relative;z-index:1}
+.route canvas{display:block;width:100%;aspect-ratio:5/3;align-self:center;background:none}
+.route strong{font-size:16px}
+.route p{font-size:12px;margin:6px 0 0}
+.route small{padding:0 18px 18px;color:#a2b9b3;font-size:10px;line-height:1.6}
+.records{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.records td,.records th{padding:13px 9px;border-bottom:1px solid #344b4d;text-align:left;font-size:13px}
+.records th{color:var(--gold)}
+.records td+td,.records th+th{text-align:right}
+footer{letter-spacing:.04em;margin-top:22px;border-top:1px solid var(--fine);padding:16px 0;color:#9eb4af;gap:14px}
+@media(min-width:1220px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1320px){.route-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:741px) and (min-height:641px) and (max-height:835px){
+ .topbar{min-height:53px}
+ .heading{padding:14px 0}
+ #preview{max-height:43dvh}
+ .preview .copy{padding:13px 15px}
+ .preview h2{margin:5px 0 8px;font-size:23px}
+ .preview p{font-size:13px;margin:6px 0 9px}
+ #rule{margin:10px 0}
+ .grid{max-height:calc(100dvh - 211px)}
+}
+@media(max-width:1020px){
+ .route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lead{font-size:12px}
+ .card .copy{padding:8px}
+ .filters{gap:4px}
+ .filters label,.filters select{font-size:11px}
+ .filters select{padding:9px 4px;max-width:56%}
+ #menu .actions button{padding:10px 15px}
+}
+@media(max-width:740px) and (min-height:641px),(max-width:639px){
+ .topbar{min-height:unset;flex-wrap:wrap;gap:0;padding-top:10px}
+ .brand{font-size:16px;gap:9px}
+ .brand svg{width:26px;height:32px}
+ .brand small{font-size:8px}
+ .tabs{order:3;flex:0 0 100%;height:44px;justify-content:space-between;gap:5px}
+ .tab{font-size:12px;padding:4px 1px 0}
+ #command{padding-right:0}
+ .heading{padding:12px 0;align-items:start;gap:4px;flex-direction:column}
+ #lead{font-size:11px;max-width:100%;text-align:left}
+ .layout{display:flex;flex-direction:column;gap:12px}
+ .preview{order:-1;width:100%}
+ .preview .copy{padding:12px}
+ .preview h2{font-size:21px;margin:5px 0 9px}
+ .preview .eyebrow{font-size:9px;letter-spacing:.08em}
+ .preview p{font-size:12px;margin-bottom:10px;line-height:1.4}
+ #rule{font-size:12px;margin:10px 0}
+ #menu .actions button{flex:auto;font-size:11px}
+ .facts{gap:5px 9px;font-size:9px}
+ .facts span+span{padding-left:9px}
+ .targets{width:100%}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:min(50dvh,470px)}
+ .card small{font-size:9px}
+ .route-grid{grid-template-columns:1fr}
+ .records td,.records th{font-size:11px;padding:11px 5px}
+ footer{display:none}
+}
+@media(min-width:640px) and (max-height:640px){
+ .topbar{min-height:42px}
+ .brand small,.heading,footer{display:none}
+ .brand svg{width:20px;height:30px}
+ .brand{font-size:15px}
+ .main{padding-top:10px}
+ .grid{max-height:calc(100dvh - 105px)}
+ .scope{max-height:40dvh}
+ #preview{height:40dvh}
+ .preview .copy{padding:10px 14px}
+ .preview h2{margin:3px 0;font-size:18px}
+ .preview p,#rule{font-size:11px;line-height:1.4;margin:5px 0}
+ .facts{display:none}
+ #menu .actions button{min-height:36px;padding:8px 10px}
+}
+@media(min-width:640px) and (max-width:790px) and (max-height:640px){
+ .filters select{max-width:50%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tabs{gap:6px}.tab{font-size:11px}
+ .preview h2{font-size:16px}
+ .preview .copy{padding:8px 11px}
+}
+@media(prefers-reduced-motion:reduce){#preview{transition:none}}
+#play .dialog{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+#arsenalImage{margin:8px 0 18px;text-align:left;border-block:1px solid #425d61}
+#arsenalImage summary{color:#ebd5a5;cursor:pointer;font-size:14px;padding:13px 0}
+#arsenalImage p{margin:0 0 4px}
+#opticalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;padding-bottom:8px}
+#opticalGrid label{display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px;cursor:pointer}
+#opticalGrid input{accent-color:#e6c27a;width:17px;height:17px;flex-shrink:0}
+#opticalGrid label:has(:disabled){color:#819092;cursor:default}
+@media(max-height:500px),(max-width:500px){
+ #play .dialog{padding:14px}
+ #play .dialog h2{margin:4px auto;font-size:24px}
+ #play .dialog .actions{position:sticky;bottom:-14px;background:#0b1f27;padding:10px 0}
+ #arsenalImage{margin-bottom:2px}
+ #opticalGrid label{font-size:12px;gap:4px}
+}
+#play{--gutter:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));height:100dvh;grid-template-rows:minmax(0,1fr) auto;align-content:center}
+#play #game{width:min(100%,calc((100dvh - 60px)*16/9));height:auto;max-height:none;align-self:center}
+#play .playButtons{position:static;width:min(100%,1280px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px var(--gutter) max(6px,env(safe-area-inset-bottom))}
+#play .playButtons .button,#play select{min-height:44px;background:#10242a;font-size:11px;padding:6px 11px}
+#play .mobileSlots{display:flex}
+#play select{width:clamp(115px,20vw,200px);color:var(--gold);border:1px solid var(--line);font-weight:bold}
+#play #touch{display:none;position:static}
+#play.tactile #touch{display:flex}
+#play .touchGroup button{border:1px solid #597373;background:linear-gradient(#17313a,#0c2129);color:#e6efe7;min-width:0;width:100%;border-radius:8px;font-weight:750;letter-spacing:.025em;min-height:44px;padding:0 2px;touch-action:none;-webkit-touch-callout:none}
+#play .touchGroup button.down{background:#d6c48e;color:#07141a}
+#play .touchGroup :is([data-key=KeyJ],[data-key=KeyH]){background:linear-gradient(#534936,#332f24);color:#ffeabe;border-color:#8f7953}
+#play .touchGroup :is([data-key=KeyJ],[data-key=KeyH]).down{background:#fde1a1;color:#182022}
+#play .touchGroup :is([data-key=ArrowRight],[data-key=ArrowLeft]){font-size:17px}
+#play .touchGroup{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;align-content:end}
+#play .touchGroup:last-child{grid-template-columns:repeat(3,1fr)}
+#relay{display:none}
+#play .playButtons .button[aria-pressed=true]{color:var(--gold);border-color:#9c9069}
+#play #paused .button,#play #result .button{min-height:44px;touch-action:manipulation}
+#paused .actions,#result .actions{flex-wrap:wrap}
+@media(min-width:541px) and (orientation:landscape){
+ #play.tactile{grid-template-rows:minmax(0,1fr);--pad:clamp(54px,7vw,72px);--side:calc(var(--pad) + var(--gutter) + 4px)}
+ #play.tactile #game{width:min(calc(100vw - var(--side)*2),177.7778dvh)}
+ #play.tactile #touch{position:absolute;inset:auto var(--gutter) max(6px,env(safe-area-inset-bottom));gap:0}
+ #play.tactile .touchGroup{width:var(--pad);grid-template-columns:1fr;gap:clamp(3px,1.35dvh,8px)}
+ #play.tactile .touchGroup button{height:clamp(44px,13.4dvh,68px);font-size:clamp(10px,1.1vw,12px)}
+ #play.tactile .touchGroup :is([data-key=ArrowRight],[data-key=ArrowLeft]){font-size:18px}
+ #play.tactile .playButtons{position:absolute;top:max(env(safe-area-inset-top),6px);right:auto;left:var(--gutter);bottom:auto;flex-direction:column-reverse;width:var(--pad);padding:0;gap:4px}
+ #play.tactile .playButtons .button{font-size:10px;padding:0;width:100%}
+ #play.tactile .playButtons :is(#leave,#resetPractice,.mobileSlots){display:none}
+}
+@media(orientation:portrait),(max-width:540px){
+ #play{grid-template-rows:auto auto 1fr auto;align-content:space-evenly;padding-top:max(8px,env(safe-area-inset-top))}
+ #play #game{width:min(100vw,calc((100dvh - 170px)*16/9))}
+ #play.tactile #game{width:min(100vw,calc((100dvh - 324px)*16/9))}
+ #play #relay{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(96%,760px);padding:10px 0;color:#a6c8c0;font-size:clamp(10px,2.4vw,14px)}
+ #relay strong{font-size:1.04em;color:#e8cf93;max-width:55%}
+ #relay span{text-align:right;font-variant-numeric:tabular-nums}
+ #play #touch{width:min(100%,760px);gap:clamp(9px,5vw,36px);padding:12px var(--gutter);margin-block:auto}
+ #play .touchGroup{flex:2}
+ #play .touchGroup:last-child{flex:3}
+ #play .touchGroup button{height:clamp(48px,10dvh,92px);font-size:clamp(10px,2.3vw,13px)}
+ #play .playButtons{grid-row:4;width:min(100%,780px)}
+ #play .playButtons .button{flex:auto;font-size:10px;padding:4px 6px}
+ #play .mobileSlots{width:100%}
+ #play .mobileSlots #targetList{width:100%}
+ #play .playButtons :is(#leave,#resetPractice){display:none}
+}
+@media(max-height:570px) and (orientation:portrait){
+ #play .touchGroup button{height:44px}
+ #play #touch{padding-block:3px}
+ #play #relay{padding-block:4px}
+ #play.tactile #game{width:min(100vw,calc((100dvh - 278px)*16/9))}
+}
+@media(max-height:305px) and (orientation:landscape),(max-width:540px) and (orientation:landscape){
+ #play.tactile{grid-template-rows:1fr;padding:0}
+ #play.tactile #game{width:min(calc(100vw - 228px),177.7778dvh)}
+ #play.tactile #relay{display:none}
+ #play.tactile #touch{position:absolute;inset:auto 4px 4px;gap:0;padding:0;margin:0;width:auto}
+ #play.tactile .touchGroup{width:104px;flex:none;grid-template-columns:repeat(2,1fr);gap:3px}
+ #play.tactile .touchGroup button{height:44px;font-size:9px}
+ #play.tactile .playButtons{position:absolute;inset:4px auto auto 4px;grid-row:auto;flex-direction:row;width:104px;padding:0;gap:2px}
+ #play.tactile .playButtons .button{font-size:9px;padding:0;width:50px}
+ #play.tactile .playButtons :is(#leave,#resetPractice,.mobileSlots){display:none}
+}
+</style></head>
+<body>
+<div class="shell" id="menu">
+ <header><div class="topbar">
+  <div class="brand">
+   <svg viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M3 9 18 2l15 7v21l-15 9L3 30ZM8 14l10-5 10 5v9M9 29l9 5 9-5"/>
+    <path d="m18 13 6 13-6-3-6 3z" fill="currentColor" stroke="none"/>
+   </svg>
+   <div><small class="eyebrow">Opérations CQC</small>ARSENAL</div>
+  </div>
+  <nav class="tabs" aria-label="Arsenal">
+   <button class="tab on" data-tab="machines">Combats</button>
+   <button class="tab" data-tab="routes">Dossiers</button>
+   <button class="tab" data-tab="records">Résultats</button>
+   <button class="tab hidden" id="continue">Reprendre</button>
+  </nav>
+  <button id="command" class="button"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4 4 10l6 6M4 10h13"/></svg>RETOUR</button>
+ </div></header>
+ <main class="main">
+  <div class="heading"><h1 id="pageTitle">Choix de la cible</h1><p id="lead"></p></div>
+  <section id="machinesView">
+   <div class="layout">
+    <div class="targets">
+     <div class="filters" id="filters">
+      <select id="episode" aria-label="Filtrer par épisode"></select>
+      <label><input id="unbeaten" type="checkbox">À neutraliser</label>
+     </div>
+     <div class="grid" id="grid" aria-label="Machines"></div>
+    </div>
+    <div class="preview">
+     <div class="scope" data-load>
+      <canvas id="preview" width="896" height="504" aria-label="Aperçu de la rencontre"></canvas>
+      <div id="feed" role="status"></div><span class="previewBadge" id="previewEp"></span>
+     </div>
+     <div class="copy">
+      <span class="eyebrow" id="sector"></span>
+      <h2 id="previewName" aria-live="polite"></h2>
+      <p id="previewText"></p><div class="facts" id="facts"></div><p id="rule"></p>
+      <div class="actions">
+       <button id="launch" class="button primary">ENGAGER</button>
+       <button id="practice" class="button" title="Entraînement sans dégâts ni record">ENTRAÎNEMENT</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+  <section id="routesView" class="hidden"><div class="route-grid" id="routes"></div></section>
+  <section id="recordsView" class="hidden">
+   <table class="records"><thead><tr><th>RENCONTRE</th><th>VICTOIRES</th><th>MEILLEUR TEMPS</th></tr></thead><tbody id="records"></tbody></table>
+  </section>
+  <footer><span>J · TIR &nbsp; H · LOURD &nbsp; K · CIBLE &nbsp; I · ACTION &nbsp; R · RECHARGE &nbsp; L · SOIN</span><span>ÉCHAP · PAUSE</span></footer>
+ </main>
+</div>
+<section id="play" class="hidden"><canvas id="game" width="1280" height="720" aria-label="Arène de combat"></canvas><div id="relay"><strong></strong><span></span></div><div class="touch" id="touch"><div class="touchGroup"><button data-key="ArrowLeft" aria-label="Aller à gauche">◀</button><button data-key="ArrowRight" aria-label="Aller à droite">▶</button><button data-key="ArrowUp">SAUT</button><button data-key="ShiftLeft">DASH</button></div><div class="touchGroup"><button data-key="KeyJ">TIR</button><button data-key="KeyH">LOURD</button><button data-key="KeyK">CIBLE</button><button data-key="KeyI">ACTION</button><button data-key="KeyR">RECH.</button><button data-key="KeyL">SOIN</button></div></div><div class="playButtons"><div class="mobileSlots"><select id="targetList" aria-label="Cible"></select></div><button id="touchToggle" aria-pressed="false" class="button">TACTILE</button><button id="resetPractice" class="button hidden">RÉINITIALISER</button><button id="pauseButton" class="button">PAUSE</button><button id="leave" class="button">SÉLECTION</button></div><div id="paused" class="pause hidden"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pausedTitle">
+<span class="eyebrow">COMBAT SUSPENDU</span><h2 id="pausedTitle">Pause</h2>
+<details id="arsenalImage"><summary>Réglages de l’image<span id="arsenalRate"></span></summary>
+<p>Ces réglages s’appliquent aussi aux autres modes compatibles.</p>
+<div id="opticalGrid"></div></details><div class="actions"><button id="resume" class="button primary">REPRENDRE</button><button id="resetPaused" class="button hidden">RÉINITIALISER</button><button id="pauseLeave" class="button">SÉLECTION</button></div></div></div><div id="result" class="pause hidden"><div class="dialog"><span id="resultLabel" class="eyebrow"></span><h2 id="resultTitle"></h2><p id="resultNote"></p><div class="metrics" id="metrics"></div><div class="actions"><button id="retry" class="button">REJOUER</button><button id="next" class="button primary hidden">ÉTAPE SUIVANTE</button><button id="resultMenu" class="button">SÉLECTION</button></div></div></div></section>
 <script src="../src/cqc-machine-parts-renderer-v1.js"></script>
 <script src="../src/cqc-machine-parts-catalog-v1.js"></script>
 <script src="../src/cqc-pass16-machine-catalog.js"></script>
@@ -37,6 +312,11 @@
 <script src="../src/cqc-pass36-machine-scale.js"></script>
 <script src="../src/cqc-pass18-machine-bridge.js"></script>
 <script src="../src/cqc-pass28-arsenal-presentation.js"></script>
+<script src="../src/cqc-optique-options.js"></script>
+<script src="../src/cqc-optique-particules.js"></script>
+<script src="../src/cqc-optique-meteo.js"></script>
+<script src="../src/cqc-optique.js"></script>
+<script src="../src/cqc-degats-decor.js" data-smoke-only></script>
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
 <script src="../src/cqc-pass18-arsenal-vfx.js"></script>
@@ -60,10 +340,15 @@
 <script src="../src/cqc-pass31-raiden-r00.js"></script>
 <script src="../src/cqc-pass31-r00-costume-link.js"></script>
 <script>window.CQC_PASS31_R00_COSTUME_LINK.install();</script>
-<script>const DATA = {"version":"0.44","machines":[{"id":"tx55","name":"TX-55 METAL GEAR","ep":"METAL GEAR","hero":"SOLID SNAKE","family":"outerheaven","type":"tx55","color":"#7d8864","accent":"#d8cb7f","hp":10000,"time":180,"stage":"OUTER HEAVEN — LAUNCH BAY","summary":"Neutraliser les deux jambes avec les tirs ciblés avant d’atteindre le contrôle nucléaire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"hangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-110,"y":-60,"hp":2400,"r":31,"requires":[]},{"name":"JAMBE D","x":95,"y":-60,"hp":2400,"r":31,"requires":[]},{"name":"CONTRÔLE","x":-15,"y":-200,"hp":5200,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"metalgeard","name":"METAL GEAR D","ep":"METAL GEAR 2","hero":"SOLID SNAKE","family":"zanzibar","type":"d","color":"#727a61","accent":"#e1ce7b","hp":10400,"time":180,"stage":"ZANZIBAR LAND — HANGAR D","summary":"Neutraliser les trains de roulement puis ouvrir le cockpit blindé.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"hangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ARTICULATION G","x":-112,"y":-110,"hp":2600,"r":31,"requires":[]},{"name":"ARTICULATION D","x":95,"y":-110,"hp":2600,"r":31,"requires":[]},{"name":"COCKPIT","x":10,"y":-240,"hp":5200,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"rex","name":"METAL GEAR REX","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"rex","color":"#778489","accent":"#c9d5d8","hp":11200,"time":185,"stage":"SHADOW MOSES — REX HANGAR","summary":"Détruire le radôme, survivre au réveil de REX, puis viser le cockpit.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"rexhangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"RADÔME","x":105,"y":-265,"hp":4600,"r":31,"requires":[]},{"name":"COCKPIT","x":-72,"y":-228,"hp":6600,"r":31,"requires":[0]}],"gimmick":"Radôme → cockpit cyclique"},{"id":"harrier","name":"HARRIER II","ep":"MGS2","hero":"RAIDEN","family":"bigshell","type":"harrier","color":"#647787","accent":"#9ed0e6","hp":8200,"time":180,"stage":"BIG SHELL — CONNECTING BRIDGE","summary":"Maintenir le verrou de visée et frapper entre les passes aériennes.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"ocean","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"CELLULE","x":-30,"y":-242,"hp":8200,"r":31,"requires":[]}],"gimmick":"Maintenir K : acquisition de cible"},{"id":"raymass","name":"MASS-PRODUCED METAL GEAR RAY","ep":"MGS2","hero":"RAIDEN","family":"arsenal","type":"raymass","color":"#82919c","accent":"#c5e3ee","hp":5500,"time":210,"stage":"ARSENAL GEAR — RAY CHAMBER","summary":"Repousser trois RAY successifs en brisant genou et masque.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"arsenal","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"GENOU","x":-104,"y":-105,"hp":2200,"r":31,"requires":[]},{"name":"MASQUE","x":-24,"y":-273,"hp":3300,"r":31,"requires":[0]}],"gimmick":"Genou → masque, trois vagues"},{"id":"shagohod","name":"SHAGOHOD","ep":"MGS3","hero":"NAKED SNAKE","family":"groznyj","type":"shagohod","color":"#7b8067","accent":"#e0c36f","hp":13100,"time":190,"stage":"GROZNYJ GRAD — RUNWAY","summary":"Détruire les deux chenilles, puis la propulsion et le poste de Volgin.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"runway","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"VIS G","x":-155,"y":-35,"hp":2600,"r":31,"requires":[]},{"name":"VIS D","x":90,"y":-35,"hp":2600,"r":31,"requires":[]},{"name":"PROPULSION","x":133,"y":-173,"hp":3000,"r":31,"requires":[0,1]},{"name":"CABINE","x":-58,"y":-173,"hp":4900,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"raxa","name":"METAL GEAR RAXA","ep":"PORTABLE OPS","hero":"NAKED SNAKE","family":"sanhieronymo","type":"raxa","color":"#76838c","accent":"#a9dae1","hp":10800,"time":180,"stage":"SAN HIERONYMO — TEST RANGE","summary":"Briser quatre jambes de test avant de toucher le noyau RAXA.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"APPUI 1","x":-160,"y":-80,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 2","x":-85,"y":-118,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 3","x":90,"y":-118,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 4","x":165,"y":-80,"hp":1500,"r":31,"requires":[]},{"name":"NOYAU","x":0,"y":-223,"hp":4800,"r":31,"requires":[0,1,2,3]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"bic","name":"ICBMG / METAL GEAR BIC","ep":"PORTABLE OPS","hero":"NAKED SNAKE","family":"sanhieronymo","type":"bic","color":"#6f7883","accent":"#d3bf73","hp":11000,"time":180,"stage":"SAN HIERONYMO — LAUNCH SILO","summary":"Couper trois pinces de lancement avant la fin du compte à rebours.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"PINCE G","x":-118,"y":-132,"hp":1900,"r":31,"requires":[]},{"name":"PINCE C","x":0,"y":-53,"hp":1900,"r":31,"requires":[]},{"name":"PINCE D","x":118,"y":-132,"hp":1900,"r":31,"requires":[]},{"name":"GUIDAGE","x":0,"y":-296,"hp":5300,"r":31,"requires":[0,1,2]}],"gimmick":"Compte à rebours indépendant"},{"id":"pupa","name":"PUPA","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"pupa","color":"#6d7656","accent":"#d7c76e","hp":10400,"time":180,"stage":"COSTA RICA — AI TEST ROAD","summary":"Détruire les deux bras électriques puis l’unité mémoire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"forest","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ÉLECTRODE G","x":-155,"y":-160,"hp":2800,"r":31,"requires":[]},{"name":"ÉLECTRODE D","x":120,"y":-160,"hp":2800,"r":31,"requires":[]},{"name":"MÉMOIRE","x":0,"y":-190,"hp":4800,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"chrysalis","name":"CHRYSALIS","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"chrysalis","color":"#64796e","accent":"#9fd2b0","hp":11300,"time":180,"stage":"COSTA RICA — CLOUD FOREST","summary":"Utiliser le radar pour révéler puis abattre les trois rotors et le radar.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"forest","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ROTOR 1","x":-175,"y":-245,"hp":1800,"r":31,"requires":[]},{"name":"ROTOR 2","x":-85,"y":-205,"hp":1800,"r":31,"requires":[]},{"name":"ROTOR 3","x":80,"y":-205,"hp":1800,"r":31,"requires":[]},{"name":"RADAR","x":173,"y":-245,"hp":1800,"r":31,"requires":[]},{"name":"POD AI","x":0,"y":-257,"hp":4100,"r":31,"requires":[0,1,2,3]}],"gimmick":"I : impulsion radar pendant quatre secondes"},{"id":"cocoon","name":"COCOON","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"cocoon","color":"#7b725a","accent":"#e0b96d","hp":14400,"time":225,"stage":"COSTA RICA — QUARRY FORTRESS","summary":"Démonter quatre plaques de blindage avant de toucher le pod AI.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"quarry","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"PLAQUE 1","x":-174,"y":-180,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 2","x":-64,"y":-220,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 3","x":63,"y":-220,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 4","x":170,"y":-180,"hp":2100,"r":31,"requires":[]},{"name":"POD AI","x":0,"y":-290,"hp":6000,"r":31,"requires":[0,1,2,3]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"peacewalker","name":"PEACE WALKER / BASILISK","ep":"PEACE WALKER","hero":"BIG BOSS","family":"nicaragua","type":"peacewalker","color":"#757d6c","accent":"#e1d27a","hp":14800,"time":240,"stage":"NICARAGUA — LAKE BASE","summary":"Briser les jambes, interrompre le lancement nucléaire et atteindre le pod mammal.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"lake","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-125,"y":-82,"hp":3800,"r":31,"requires":[]},{"name":"JAMBE D","x":112,"y":-82,"hp":3800,"r":31,"requires":[]},{"name":"POD MAMMAL","x":0,"y":-276,"hp":7200,"r":31,"requires":[0,1]}],"gimmick":"I maintenu au terminal : arrêt du lancement"},{"id":"zeke","name":"METAL GEAR ZEKE","ep":"PEACE WALKER","hero":"BIG BOSS","family":"motherbase","type":"zeke","color":"#5d6e74","accent":"#d8c871","hp":13400,"time":200,"stage":"MOTHER BASE — ZEKE HANGAR","summary":"Neutraliser le railgun et les missiles dans l’ordre choisi, puis attaquer le cœur AI.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"motherbase","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"RAILGUN","x":-120,"y":-247,"hp":3800,"r":31,"requires":[]},{"name":"MISSILES","x":134,"y":-258,"hp":3200,"r":31,"requires":[]},{"name":"CŒUR AI","x":0,"y":-218,"hp":6400,"r":31,"requires":[0,1]}],"gimmick":"Chaque arme détruite retire ses attaques"},{"id":"gander","name":"METAL GEAR GANDER","ep":"GHOST BABEL","hero":"SOLID SNAKE","family":"galuade","type":"gander","color":"#657c76","accent":"#b6d492","hp":14500,"time":195,"stage":"GALUADE — GANDER SILO","summary":"Neutraliser les jambes, le canon rail puis le compartiment nucléaire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-128,"y":-62,"hp":2700,"r":31,"requires":[]},{"name":"JAMBE D","x":110,"y":-62,"hp":2700,"r":31,"requires":[]},{"name":"RAILGUN","x":-145,"y":-285,"hp":3300,"r":31,"requires":[0,1]},{"name":"NUCLÉAIRE","x":-6,"y":-234,"hp":5800,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"sahel","name":"METAL GEAR SAHELANTHROPUS","ep":"MGSV","hero":"VENOM SNAKE","family":"afghanistan","type":"sahel","color":"#636f75","accent":"#e0b761","hp":16300,"time":250,"stage":"AFGHANISTAN — OKB ZERO VALLEY","summary":"Briser les appuis, survivre aux Metallic Archaea et atteindre la tête.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"desert","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-89,"y":-88,"hp":3600,"r":31,"requires":[]},{"name":"JAMBE D","x":91,"y":-88,"hp":3600,"r":31,"requires":[]},{"name":"BOUCLIER","x":124,"y":-205,"hp":2900,"r":31,"requires":[]},{"name":"TÊTE","x":-9,"y":-345,"hp":6200,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"ray_mgR","name":"RAY — UNMANNED","ep":"REVENGEANCE","hero":"RAIDEN","type":"rayunmanned","color":"#899697","accent":"#77e5eb","scene":"rain","family":"rain","stage":"ABKHAZIA — RAIN DOCK","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":11000,"time":250,"parts":[{"name":"JAMBE G","x":-192,"y":-240,"hp":2400,"r":30,"requires":[]},{"name":"JAMBE D","x":178,"y":-230,"hp":2400,"r":30,"requires":[]},{"name":"TÊTE","x":-18,"y":-255,"hp":6200,"r":30,"requires":[0,1]}],"weapon":"blade","summary":"Deux lames à sectionner, puis une ouverture obtenue par la riposte.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"I au dernier instant : ouvrir la tête"},{"id":"grad","name":"GRAD","ep":"REVENGEANCE","hero":"RAIDEN","type":"grad","color":"#617180","accent":"#85d6dd","scene":"city","family":"city","stage":"WORLD MARSHAL — SERVICE YARD","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":9400,"time":250,"parts":[{"name":"BOUCLIER G","x":-120,"y":-148,"hp":2000,"r":30,"requires":[]},{"name":"BOUCLIER D","x":107,"y":-148,"hp":2000,"r":30,"requires":[]},{"name":"CENTRE","x":0,"y":-213,"hp":5400,"r":30,"requires":[0,1]}],"weapon":"blade","summary":"EMP, plaques de défense et salves de contre-attaque.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"I : impulsion EMP ; disponible à nouveau après 6,5 secondes"},{"id":"excelsus","name":"METAL GEAR EXCELSUS","ep":"REVENGEANCE","hero":"RAIDEN","type":"excelsus","color":"#a98558","accent":"#ffbb66","scene":"wreck","family":"wreck","stage":"PAKISTAN — EXCELSUS CRATER","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":18800,"time":250,"parts":[{"name":"APPUI 1","x":-219,"y":-89,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 2","x":-109,"y":-153,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 3","x":113,"y":-153,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 4","x":218,"y":-89,"hp":1700,"r":30,"requires":[]},{"name":"LAME G","x":-210,"y":-278,"hp":2100,"r":30,"requires":[]},{"name":"LAME D","x":208,"y":-280,"hp":2100,"r":30,"requires":[]},{"name":"CŒUR","x":0,"y":-213,"hp":7800,"r":30,"requires":[0,1,2,3,4,5]}],"weapon":"blade","summary":"Démontage des appuis, deux lames géantes et cœur protégé.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"Appuis et lames neutralisent les attaques associées"},{"id":"kodoque","name":"KODOQUE","ep":"AC!D","hero":"SNAKE","type":"kodoque","color":"#758666","accent":"#c6e591","scene":"lab","family":"lab","stage":"LOBITO — EMITTER HALL","origin":"adapted","sourceRef":"modules/acid-machines-v031.html","hp":10200,"time":250,"parts":[{"name":"ÉMETTEUR G","x":-122,"y":-168,"hp":2300,"r":30,"requires":[]},{"name":"ÉMETTEUR D","x":127,"y":-168,"hp":2300,"r":30,"requires":[]},{"name":"NOYAU","x":0,"y":-225,"hp":5600,"r":30,"requires":[0,1]}],"weapon":"cards","summary":"Gérer le COST et couper les deux émetteurs avant le noyau.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"COST maximal : attendre sa dissipation"},{"id":"chaioth","name":"CHAIOTH HA QADESH","ep":"AC!D 2","hero":"SNAKE","type":"chaioth","color":"#90698f","accent":"#efb8e2","scene":"lab2","family":"lab2","stage":"SAINTLOGIC — RAIL CORE","origin":"adapted","sourceRef":"modules/acid-machines-v031.html","hp":13500,"time":250,"parts":[{"name":"JOINT G","x":-148,"y":-115,"hp":2200,"r":30,"requires":[]},{"name":"JOINT D","x":142,"y":-115,"hp":2200,"r":30,"requires":[]},{"name":"RAILGUN","x":32,"y":-285,"hp":2600,"r":30,"requires":[0,1]},{"name":"NOYAU","x":0,"y":-190,"hp":6500,"r":30,"requires":[0,1,2]}],"weapon":"cards","summary":"Articulations, railgun et noyau. Le COST ralentit la cadence.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"Articulations, canon, COST"},{"id":"arsenal_gear","name":"ARSENAL GEAR — GW CORE","ep":"MGS2","hero":"RAIDEN","family":"patriot","type":"arsenalgear","color":"#657987","accent":"#a9d5e1","hp":15000,"time":190,"stage":"ARSENAL GEAR — GW CHAMBER","summary":"Détruire les trois relais GW avant le noyau Patriot.","rules":["J : tir ciblé. K : changer de relais.","Les faisceaux liés à un relais cessent après sa destruction.","Le noyau est protégé par les trois relais."],"scene":"arsenal","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"RELAIS GW A","x":-145,"y":-235,"hp":3000,"r":34,"requires":[]},{"name":"RELAIS GW B","x":0,"y":-285,"hp":3000,"r":34,"requires":[]},{"name":"RELAIS GW C","x":145,"y":-235,"hp":3000,"r":34,"requires":[]},{"name":"GW CORE","x":0,"y":-160,"hp":6000,"r":40,"requires":[0,1,2]}],"gimmick":"Couper les trois relais avant le cœur de GW"},{"id":"outer_haven","name":"OUTER HAVEN — SOP CORE","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"outerhaven","color":"#59636e","accent":"#c1c8cb","hp":15500,"time":195,"stage":"OUTER HAVEN — SERVER SPINE","summary":"Rompre les relais SOP avant le cœur du système.","rules":["Trois relais contrôlent les attaques de couloir.","Les attaques déjà annoncées sont annulées avec leur relais.","Le cœur reste protégé jusqu’à la coupure complète."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"SOP RELAY A","x":-150,"y":-220,"hp":3200,"r":34,"requires":[]},{"name":"SOP RELAY B","x":0,"y":-275,"hp":3200,"r":34,"requires":[]},{"name":"SOP RELAY C","x":150,"y":-220,"hp":3200,"r":34,"requires":[]},{"name":"SYSTEM CORE","x":0,"y":-145,"hp":5900,"r":42,"requires":[0,1,2]}],"gimmick":"Désactiver le réseau SOP avant le cœur"},{"id":"battle_gear","name":"BATTLE GEAR — FIELD TRIAL","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"battlegear","color":"#6c745d","accent":"#d0bd72","hp":13200,"time":175,"stage":"MOTHER BASE — BATTLE GEAR BAY","summary":"Simulation du prototype lourd de Diamond Dogs.","rules":["Les jambes ouvrent le compartiment central.","Le railgun est une cible séparée.","Simulation clairement distincte d’une mission canonique."],"scene":"motherbase","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-90,"y":-65,"hp":2600,"r":31,"requires":[]},{"name":"JAMBE D","x":90,"y":-65,"hp":2600,"r":31,"requires":[]},{"name":"RAILGUN","x":-135,"y":-260,"hp":3000,"r":31,"requires":[]},{"name":"COCKPIT","x":0,"y":-200,"hp":5000,"r":39,"requires":[0,1]}],"gimmick":"Neutraliser la mobilité et le railgun avant le cockpit"},{"id":"dwalker","name":"D-WALKER — COMBAT TEST","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"dwalker","color":"#6b756c","accent":"#b9d0bd","hp":9800,"time":145,"stage":"MOTHER BASE — D-WALKER RANGE","summary":"Désactiver ses jambes, son arme puis l’unité AI.","rules":["Les jambes réduisent les charges.","L’arme est indépendante du noyau.","Le noyau est exposé après les deux jambes."],"scene":"motherbase","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-55,"y":-55,"hp":2200,"r":28,"requires":[]},{"name":"JAMBE D","x":55,"y":-55,"hp":2200,"r":28,"requires":[]},{"name":"ARME","x":100,"y":-185,"hp":2200,"r":27,"requires":[]},{"name":"AI CORE","x":0,"y":-150,"hp":3200,"r":34,"requires":[0,1]}],"gimmick":"Démanteler le châssis avant le noyau"},{"id":"walker_column","name":"WALKER GEAR COLUMN","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"walkercolumn","color":"#6d7564","accent":"#d3c477","hp":9000,"time":175,"stage":"AFGHANISTAN — WALKER CHECKPOINT","summary":"Trois Walker Gears arrivent successivement.","rules":["Chaque unité possède deux jambes et un cœur.","Une unité suivante remet les systèmes à zéro.","Le dossier se termine après la troisième."],"scene":"desert","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","units":3,"parts":[{"name":"JAMBE G","x":-50,"y":-55,"hp":1800,"r":27,"requires":[]},{"name":"JAMBE D","x":50,"y":-55,"hp":1800,"r":27,"requires":[]},{"name":"CORE","x":0,"y":-155,"hp":5400,"r":34,"requires":[0,1]}],"gimmick":"Neutraliser trois unités successives"},{"id":"mk2","name":"METAL GEAR Mk.II","ep":"MGS4","hero":"OLD SNAKE","family":"otacon","type":"mk2","color":"#809099","accent":"#d4e1e4","hp":7200,"time":125,"stage":"NOMAD — ROBOTICS DECK","summary":"Simulation d’entraînement du petit éclaireur.","rules":["Le câble de choc et le manipulateur sont séparés.","Le core est protégé par les deux modules.","Cette simulation n’est pas une confrontation canonique."],"scene":"lab","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"SHOCK CABLE","x":-55,"y":-120,"hp":1800,"r":25,"requires":[]},{"name":"MANIPULATEUR","x":55,"y":-115,"hp":1800,"r":25,"requires":[]},{"name":"CORE","x":0,"y":-145,"hp":3600,"r":30,"requires":[0,1]}],"gimmick":"Test technique des modules Mk.II"},{"id":"mk3","name":"METAL GEAR Mk.III","ep":"MGS4","hero":"OLD SNAKE","family":"otacon","type":"mk3","color":"#66747f","accent":"#c4d2da","hp":7600,"time":130,"stage":"OUTER HAVEN — MK.III ROUTE","summary":"Simulation de traversée et de défense système.","rules":["Le brouilleur et le manipulateur ont leurs propres attaques.","Le core devient accessible après les modules.","Simulation de laboratoire, pas duel canonique."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMMER","x":-58,"y":-122,"hp":1900,"r":25,"requires":[]},{"name":"MANIPULATEUR","x":58,"y":-116,"hp":1900,"r":25,"requires":[]},{"name":"CORE","x":0,"y":-150,"hp":3800,"r":30,"requires":[0,1]}],"gimmick":"Désactiver le Mk.III module par module"},{"id":"gekko","name":"GEKKO ASSAULT","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"gekko","color":"#78848a","accent":"#d3dbd7","hp":10500,"time":150,"stage":"MIDDLE EAST — GEKKO STREET","summary":"Briser les jambes organiques avant la tête.","rules":["Les jambes contrôlent les charges et les coups de pied.","La tête reste protégée tant que les deux appuis fonctionnent.","Les attaques de la jambe détruite sont annulées."],"scene":"city","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-80,"y":-60,"hp":2600,"r":30,"requires":[]},{"name":"JAMBE D","x":80,"y":-60,"hp":2600,"r":30,"requires":[]},{"name":"TÊTE","x":0,"y":-205,"hp":5300,"r":38,"requires":[0,1]}],"gimmick":"Couper la mobilité avant le module de tête"},{"id":"dwarf_swarm","name":"DWARF GEKKO SWARM","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"dwarfswarm","color":"#6f7d82","accent":"#c4d8d9","hp":6400,"time":145,"stage":"OUTER HAVEN — SERVICE SHAFT","summary":"Quatre groupes de Dwarf Gekkos verrouillent le conduit.","rules":["Chaque groupe possède deux nœuds et une unité de contrôle.","Quatre vagues successives doivent être neutralisées.","Les vagues réinitialisent les cibles, pas la vie du joueur."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","units":4,"parts":[{"name":"NŒUD G","x":-65,"y":-85,"hp":1200,"r":23,"requires":[]},{"name":"NŒUD D","x":65,"y":-85,"hp":1200,"r":23,"requires":[]},{"name":"CONTROL UNIT","x":0,"y":-145,"hp":4000,"r":30,"requires":[0,1]}],"gimmick":"Nettoyer quatre vagues de petites unités"},{"id":"hind_d","name":"HIND D","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"hind","color":"#66736d","accent":"#d4c87c","hp":11800,"time":165,"stage":"SHADOW MOSES — COMMUNICATION TOWER","summary":"Abattre le rotor, le moteur puis le cockpit.","rules":["La cible se déplace verticalement et horizontalement.","Le moteur est protégé par le rotor.","Le cockpit s’ouvre après la perte de propulsion."],"scene":"snow","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"ROTOR","x":0,"y":-285,"hp":3000,"r":36,"requires":[]},{"name":"MOTEUR","x":-20,"y":-190,"hp":3500,"r":34,"requires":[0]},{"name":"COCKPIT","x":110,"y":-175,"hp":5300,"r":38,"requires":[0,1]}],"gimmick":"Détruire la propulsion avant le cockpit"},{"id":"m1tank","name":"M1 TANK","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"m1tank","color":"#6f755c","accent":"#d6c16f","hp":10200,"time":145,"stage":"SHADOW MOSES — CANYON","summary":"Immobiliser les chenilles puis détruire la tourelle.","rules":["Les chenilles contrôlent les charges.","La tourelle est protégée tant que le char se déplace.","Les obus déjà tirés restent dangereux."],"scene":"snow","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"CHENILLE G","x":-90,"y":-45,"hp":2400,"r":30,"requires":[]},{"name":"CHENILLE D","x":90,"y":-45,"hp":2400,"r":30,"requires":[]},{"name":"TOURELLE","x":30,"y":-150,"hp":5400,"r":37,"requires":[0,1]}],"gimmick":"Immobiliser le char avant la tourelle"},{"id":"bulldozer","name":"ARMORED BULLDOZER","ep":"METAL GEAR","hero":"SOLID SNAKE","family":"shadowmoses","type":"bulldozer","color":"#7d7359","accent":"#e0b96e","hp":9400,"time":135,"stage":"SHADOW MOSES — BLAST FURNACE","summary":"Détruire les vérins, la lame puis le moteur.","rules":["Les vérins alimentent la charge frontale.","La lame reste protégée tant qu’un vérin fonctionne.","Le moteur est le dernier système."],"scene":"facility","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"CHENILLE PROCHE","x":-80,"y":-100,"hp":1900,"r":27,"requires":[]},{"name":"CHENILLE LOINTAINE","x":80,"y":-100,"hp":1900,"r":27,"requires":[]},{"name":"LAME","x":-130,"y":-40,"hp":2200,"r":31,"requires":[0,1]},{"name":"CHÂSSIS","x":55,"y":-150,"hp":3400,"r":34,"requires":[0,1,2]}],"gimmick":"Neutraliser l’hydraulique avant le moteur"}],"campaigns":[{"id":"origins","name":"OUTER HEAVEN — NUCLEAR ORIGINS","route":["tx55","metalgeard"],"desc":"Deux prototypes nucléaires dans leurs rencontres de travail."},{"id":"solidarsenal","name":"SOLID ERA — ARSENAL","route":["rex","harrier","raymass"],"desc":"REX, Harrier et unités RAY de l’ère Solid."},{"id":"snakeeatermachine","name":"SNAKE EATER — SHAGOHOD","route":["shagohod"],"desc":"La plateforme à vis sans fin et Volgin."},{"id":"foxprototype","name":"PORTABLE OPS — PROTOTYPES","route":["raxa","bic"],"desc":"RAXA puis le système balistique intercontinental."},{"id":"aicycle","name":"PEACE WALKER — AI CYCLE","route":["pupa","chrysalis","cocoon","peacewalker","zeke"],"desc":"Toutes les AI Weapons et le Metal Gear de MSF."},{"id":"galuadeframe","name":"GHOST BABEL — GANDER","route":["gander"],"desc":"Le châssis nucléaire de Galuade."},{"id":"phantomtitan","name":"THE PHANTOM PAIN — TITAN","route":["sahel"],"desc":"Sahelanthropus et le contrôle du Third Child."},{"id":"steel","name":"REVENGEANCE — MACHINES","route":["ray_mgR","grad","excelsus"],"desc":"Lames, impulsion EMP et démantèlement."},{"id":"cardcores","name":"AC!D — CŒURS MÉCANIQUES","route":["kodoque","chaioth"],"desc":"Deux systèmes tactiques, une jauge COST."},{"id":"crossarsenal","name":"ARSENAL — TRAVERSÉE","route":["rex","zeke","gander","grad","excelsus"],"desc":"Cinq combats avec checkpoint après chaque victoire."},{"id":"patriot_systems","name":"PATRIOTS — SYSTEM CORES","route":["arsenal_gear","outer_haven"],"desc":"GW puis le réseau SOP d’Outer Haven."},{"id":"diamond_frames","name":"DIAMOND DOGS — FRAMES","route":["battle_gear","dwalker","walker_column"],"desc":"Prototype lourd, compagnon mécanique et colonne Walker."},{"id":"otacon_robots","name":"OTACON — ROBOTICS","route":["mk2","mk3"],"desc":"Deux robots de soutien adaptés en simulation."},{"id":"gekko_network","name":"PATRIOT — GEKKO NETWORK","route":["gekko","dwarf_swarm"],"desc":"Un Gekko lourd puis quatre vagues de Dwarf Gekkos."},{"id":"shadow_vehicles","name":"SHADOW MOSES — VEHICLES","route":["hind_d","m1tank","bulldozer"],"desc":"Hélicoptère, char et bulldozer blindé."}],"counts":{"machines":32,"campaigns":15,"legacy":15,"adapted":5,"completion44":12},"note":"Arsenal v0.44 conserve les vingt rencontres v0.43 et ajoute douze systèmes, véhicules et unités mécaniques."};
+<script>const DATA = {"version":"0.44","machines":[{"id":"tx55","name":"TX-55 METAL GEAR","ep":"METAL GEAR","hero":"SOLID SNAKE","family":"outerheaven","type":"tx55","color":"#7d8864","accent":"#d8cb7f","hp":10000,"time":180,"stage":"OUTER HEAVEN — LAUNCH BAY","summary":"Neutraliser les deux jambes avec les tirs ciblés avant d’atteindre le contrôle nucléaire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"hangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-110,"y":-60,"hp":2400,"r":31,"requires":[]},{"name":"JAMBE D","x":95,"y":-60,"hp":2400,"r":31,"requires":[]},{"name":"CONTRÔLE","x":-15,"y":-200,"hp":5200,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"metalgeard","name":"METAL GEAR D","ep":"METAL GEAR 2","hero":"SOLID SNAKE","family":"zanzibar","type":"d","color":"#727a61","accent":"#e1ce7b","hp":10400,"time":180,"stage":"ZANZIBAR LAND — HANGAR D","summary":"Neutraliser les trains de roulement puis ouvrir le cockpit blindé.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"hangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ARTICULATION G","x":-112,"y":-110,"hp":2600,"r":31,"requires":[]},{"name":"ARTICULATION D","x":95,"y":-110,"hp":2600,"r":31,"requires":[]},{"name":"COCKPIT","x":10,"y":-240,"hp":5200,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"rex","name":"METAL GEAR REX","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"rex","color":"#778489","accent":"#c9d5d8","hp":11200,"time":185,"stage":"SHADOW MOSES — REX HANGAR","summary":"Détruire le radôme, survivre au réveil de REX, puis viser le cockpit.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"rexhangar","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"RADÔME","x":105,"y":-265,"hp":4600,"r":31,"requires":[]},{"name":"COCKPIT","x":-72,"y":-228,"hp":6600,"r":31,"requires":[0]}],"gimmick":"Radôme → cockpit cyclique"},{"id":"harrier","name":"HARRIER II","ep":"MGS2","hero":"RAIDEN","family":"bigshell","type":"harrier","color":"#647787","accent":"#9ed0e6","hp":8200,"time":180,"stage":"BIG SHELL — CONNECTING BRIDGE","summary":"Maintenir le verrou de visée et frapper entre les passes aériennes.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"ocean","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"CELLULE","x":-30,"y":-242,"hp":8200,"r":31,"requires":[]}],"gimmick":"Maintenir K : acquisition de cible"},{"id":"raymass","name":"MASS-PRODUCED METAL GEAR RAY","ep":"MGS2","hero":"RAIDEN","family":"arsenal","type":"raymass","color":"#82919c","accent":"#c5e3ee","hp":5500,"time":210,"stage":"ARSENAL GEAR — RAY CHAMBER","summary":"Repousser trois RAY successifs en brisant genou et masque.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"arsenal","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"GENOU","x":-104,"y":-105,"hp":2200,"r":31,"requires":[]},{"name":"MASQUE","x":-24,"y":-273,"hp":3300,"r":31,"requires":[0]}],"gimmick":"Genou → masque, trois vagues"},{"id":"shagohod","name":"SHAGOHOD","ep":"MGS3","hero":"NAKED SNAKE","family":"groznyj","type":"shagohod","color":"#7b8067","accent":"#e0c36f","hp":13100,"time":190,"stage":"GROZNYJ GRAD — RUNWAY","summary":"Détruire les deux chenilles, puis la propulsion et le poste de Volgin.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"runway","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"VIS G","x":-155,"y":-35,"hp":2600,"r":31,"requires":[]},{"name":"VIS D","x":90,"y":-35,"hp":2600,"r":31,"requires":[]},{"name":"PROPULSION","x":133,"y":-173,"hp":3000,"r":31,"requires":[0,1]},{"name":"CABINE","x":-58,"y":-173,"hp":4900,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"raxa","name":"METAL GEAR RAXA","ep":"PORTABLE OPS","hero":"NAKED SNAKE","family":"sanhieronymo","type":"raxa","color":"#76838c","accent":"#a9dae1","hp":10800,"time":180,"stage":"SAN HIERONYMO — TEST RANGE","summary":"Briser quatre jambes de test avant de toucher le noyau RAXA.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"APPUI 1","x":-160,"y":-80,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 2","x":-85,"y":-118,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 3","x":90,"y":-118,"hp":1500,"r":31,"requires":[]},{"name":"APPUI 4","x":165,"y":-80,"hp":1500,"r":31,"requires":[]},{"name":"NOYAU","x":0,"y":-223,"hp":4800,"r":31,"requires":[0,1,2,3]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"bic","name":"ICBMG / METAL GEAR BIC","ep":"PORTABLE OPS","hero":"NAKED SNAKE","family":"sanhieronymo","type":"bic","color":"#6f7883","accent":"#d3bf73","hp":11000,"time":180,"stage":"SAN HIERONYMO — LAUNCH SILO","summary":"Couper trois pinces de lancement avant la fin du compte à rebours.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"PINCE G","x":-118,"y":-132,"hp":1900,"r":31,"requires":[]},{"name":"PINCE C","x":0,"y":-53,"hp":1900,"r":31,"requires":[]},{"name":"PINCE D","x":118,"y":-132,"hp":1900,"r":31,"requires":[]},{"name":"GUIDAGE","x":0,"y":-296,"hp":5300,"r":31,"requires":[0,1,2]}],"gimmick":"Compte à rebours indépendant"},{"id":"pupa","name":"PUPA","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"pupa","color":"#6d7656","accent":"#d7c76e","hp":10400,"time":180,"stage":"COSTA RICA — AI TEST ROAD","summary":"Détruire les deux bras électriques puis l’unité mémoire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"forest","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ÉLECTRODE G","x":-155,"y":-160,"hp":2800,"r":31,"requires":[]},{"name":"ÉLECTRODE D","x":120,"y":-160,"hp":2800,"r":31,"requires":[]},{"name":"MÉMOIRE","x":0,"y":-190,"hp":4800,"r":31,"requires":[0,1]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"chrysalis","name":"CHRYSALIS","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"chrysalis","color":"#64796e","accent":"#9fd2b0","hp":11300,"time":180,"stage":"COSTA RICA — CLOUD FOREST","summary":"Utiliser le radar pour révéler puis abattre les trois rotors et le radar.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"forest","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"ROTOR 1","x":-175,"y":-245,"hp":1800,"r":31,"requires":[]},{"name":"ROTOR 2","x":-85,"y":-205,"hp":1800,"r":31,"requires":[]},{"name":"ROTOR 3","x":80,"y":-205,"hp":1800,"r":31,"requires":[]},{"name":"RADAR","x":173,"y":-245,"hp":1800,"r":31,"requires":[]},{"name":"POD AI","x":0,"y":-257,"hp":4100,"r":31,"requires":[0,1,2,3]}],"gimmick":"I : impulsion radar pendant quatre secondes"},{"id":"cocoon","name":"COCOON","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"cocoon","color":"#7b725a","accent":"#e0b96d","hp":14400,"time":225,"stage":"COSTA RICA — QUARRY FORTRESS","summary":"Démonter quatre plaques de blindage avant de toucher le pod AI.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"quarry","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"PLAQUE 1","x":-174,"y":-180,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 2","x":-64,"y":-220,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 3","x":63,"y":-220,"hp":2100,"r":31,"requires":[]},{"name":"PLAQUE 4","x":170,"y":-180,"hp":2100,"r":31,"requires":[]},{"name":"POD AI","x":0,"y":-290,"hp":6000,"r":31,"requires":[0,1,2,3]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"peacewalker","name":"PEACE WALKER / BASILISK","ep":"PEACE WALKER","hero":"BIG BOSS","family":"nicaragua","type":"peacewalker","color":"#757d6c","accent":"#e1d27a","hp":14800,"time":240,"stage":"NICARAGUA — LAKE BASE","summary":"Briser les jambes, interrompre le lancement nucléaire et atteindre le pod mammal.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"lake","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-125,"y":-82,"hp":3800,"r":31,"requires":[]},{"name":"JAMBE D","x":112,"y":-82,"hp":3800,"r":31,"requires":[]},{"name":"POD MAMMAL","x":0,"y":-276,"hp":7200,"r":31,"requires":[0,1]}],"gimmick":"I maintenu au terminal : arrêt du lancement"},{"id":"zeke","name":"METAL GEAR ZEKE","ep":"PEACE WALKER","hero":"BIG BOSS","family":"motherbase","type":"zeke","color":"#5d6e74","accent":"#d8c871","hp":13400,"time":200,"stage":"MOTHER BASE — ZEKE HANGAR","summary":"Neutraliser le railgun et les missiles dans l’ordre choisi, puis attaquer le cœur AI.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"motherbase","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"RAILGUN","x":-120,"y":-247,"hp":3800,"r":31,"requires":[]},{"name":"MISSILES","x":134,"y":-258,"hp":3200,"r":31,"requires":[]},{"name":"CŒUR AI","x":0,"y":-218,"hp":6400,"r":31,"requires":[0,1]}],"gimmick":"Chaque arme détruite retire ses attaques"},{"id":"gander","name":"METAL GEAR GANDER","ep":"GHOST BABEL","hero":"SOLID SNAKE","family":"galuade","type":"gander","color":"#657c76","accent":"#b6d492","hp":14500,"time":195,"stage":"GALUADE — GANDER SILO","summary":"Neutraliser les jambes, le canon rail puis le compartiment nucléaire.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"silo","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-128,"y":-62,"hp":2700,"r":31,"requires":[]},{"name":"JAMBE D","x":110,"y":-62,"hp":2700,"r":31,"requires":[]},{"name":"RAILGUN","x":-145,"y":-285,"hp":3300,"r":31,"requires":[0,1]},{"name":"NUCLÉAIRE","x":-6,"y":-234,"hp":5800,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"sahel","name":"METAL GEAR SAHELANTHROPUS","ep":"MGSV","hero":"VENOM SNAKE","family":"afghanistan","type":"sahel","color":"#636f75","accent":"#e0b761","hp":16300,"time":250,"stage":"AFGHANISTAN — OKB ZERO VALLEY","summary":"Briser les appuis, survivre aux Metallic Archaea et atteindre la tête.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"scene":"desert","origin":"arsenal42","sourceRef":"modules/arsenal-files-v042.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-89,"y":-88,"hp":3600,"r":31,"requires":[]},{"name":"JAMBE D","x":91,"y":-88,"hp":3600,"r":31,"requires":[]},{"name":"BOUCLIER","x":124,"y":-205,"hp":2900,"r":31,"requires":[]},{"name":"TÊTE","x":-9,"y":-345,"hp":6200,"r":31,"requires":[0,1,2]}],"gimmick":"Détruire les protections avant la pièce centrale"},{"id":"ray_mgR","name":"RAY — UNMANNED","ep":"REVENGEANCE","hero":"RAIDEN","type":"rayunmanned","color":"#899697","accent":"#77e5eb","scene":"rain","family":"rain","stage":"ABKHAZIA — RAIN DOCK","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":11000,"time":250,"parts":[{"name":"JAMBE G","x":-192,"y":-240,"hp":2400,"r":30,"requires":[]},{"name":"JAMBE D","x":178,"y":-230,"hp":2400,"r":30,"requires":[]},{"name":"TÊTE","x":-18,"y":-255,"hp":6200,"r":30,"requires":[0,1]}],"weapon":"blade","summary":"Deux lames à sectionner, puis une ouverture obtenue par la riposte.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"I au dernier instant : ouvrir la tête"},{"id":"grad","name":"GRAD","ep":"REVENGEANCE","hero":"RAIDEN","type":"grad","color":"#617180","accent":"#85d6dd","scene":"city","family":"city","stage":"WORLD MARSHAL — SERVICE YARD","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":9400,"time":250,"parts":[{"name":"BOUCLIER G","x":-120,"y":-148,"hp":2000,"r":30,"requires":[]},{"name":"BOUCLIER D","x":107,"y":-148,"hp":2000,"r":30,"requires":[]},{"name":"CENTRE","x":0,"y":-213,"hp":5400,"r":30,"requires":[0,1]}],"weapon":"blade","summary":"EMP, plaques de défense et salves de contre-attaque.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"I : impulsion EMP ; disponible à nouveau après 6,5 secondes"},{"id":"excelsus","name":"METAL GEAR EXCELSUS","ep":"REVENGEANCE","hero":"RAIDEN","type":"excelsus","color":"#a98558","accent":"#ffbb66","scene":"wreck","family":"wreck","stage":"PAKISTAN — EXCELSUS CRATER","origin":"adapted","sourceRef":"modules/revengeance-machines-v032.html","hp":18800,"time":250,"parts":[{"name":"APPUI 1","x":-219,"y":-89,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 2","x":-109,"y":-153,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 3","x":113,"y":-153,"hp":1700,"r":30,"requires":[]},{"name":"APPUI 4","x":218,"y":-89,"hp":1700,"r":30,"requires":[]},{"name":"LAME G","x":-210,"y":-278,"hp":2100,"r":30,"requires":[]},{"name":"LAME D","x":208,"y":-280,"hp":2100,"r":30,"requires":[]},{"name":"CŒUR","x":0,"y":-213,"hp":7800,"r":30,"requires":[0,1,2,3,4,5]}],"weapon":"blade","summary":"Démontage des appuis, deux lames géantes et cœur protégé.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"Appuis et lames neutralisent les attaques associées"},{"id":"kodoque","name":"KODOQUE","ep":"AC!D","hero":"SNAKE","type":"kodoque","color":"#758666","accent":"#c6e591","scene":"lab","family":"lab","stage":"LOBITO — EMITTER HALL","origin":"adapted","sourceRef":"modules/acid-machines-v031.html","hp":10200,"time":250,"parts":[{"name":"ÉMETTEUR G","x":-122,"y":-168,"hp":2300,"r":30,"requires":[]},{"name":"ÉMETTEUR D","x":127,"y":-168,"hp":2300,"r":30,"requires":[]},{"name":"NOYAU","x":0,"y":-225,"hp":5600,"r":30,"requires":[0,1]}],"weapon":"cards","summary":"Gérer le COST et couper les deux émetteurs avant le noyau.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"COST maximal : attendre sa dissipation"},{"id":"chaioth","name":"CHAIOTH HA QADESH","ep":"AC!D 2","hero":"SNAKE","type":"chaioth","color":"#90698f","accent":"#efb8e2","scene":"lab2","family":"lab2","stage":"SAINTLOGIC — RAIL CORE","origin":"adapted","sourceRef":"modules/acid-machines-v031.html","hp":13500,"time":250,"parts":[{"name":"JOINT G","x":-148,"y":-115,"hp":2200,"r":30,"requires":[]},{"name":"JOINT D","x":142,"y":-115,"hp":2200,"r":30,"requires":[]},{"name":"RAILGUN","x":32,"y":-285,"hp":2600,"r":30,"requires":[0,1]},{"name":"NOYAU","x":0,"y":-190,"hp":6500,"r":30,"requires":[0,1,2]}],"weapon":"cards","summary":"Articulations, railgun et noyau. Le COST ralentit la cadence.","rules":["J / tactile : attaque maintenue. R recharge sans consommer les soins.","K change la pièce. Le curseur vise sa position réelle sur la machine.","I : parade ou action contextuelle indiquée pendant le combat."],"gimmick":"Articulations, canon, COST"},{"id":"arsenal_gear","name":"ARSENAL GEAR — GW CORE","ep":"MGS2","hero":"RAIDEN","family":"patriot","type":"arsenalgear","color":"#657987","accent":"#a9d5e1","hp":15000,"time":190,"stage":"ARSENAL GEAR — GW CHAMBER","summary":"Détruire les trois relais GW avant le noyau Patriot.","rules":["J : tir ciblé. K : changer de relais.","Les faisceaux liés à un relais cessent après sa destruction.","Le noyau est protégé par les trois relais."],"scene":"arsenal","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"RELAIS GW A","x":-145,"y":-235,"hp":3000,"r":34,"requires":[]},{"name":"RELAIS GW B","x":0,"y":-285,"hp":3000,"r":34,"requires":[]},{"name":"RELAIS GW C","x":145,"y":-235,"hp":3000,"r":34,"requires":[]},{"name":"GW CORE","x":0,"y":-160,"hp":6000,"r":40,"requires":[0,1,2]}],"gimmick":"Couper les trois relais avant le cœur de GW"},{"id":"outer_haven","name":"OUTER HAVEN — SOP CORE","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"outerhaven","color":"#59636e","accent":"#c1c8cb","hp":15500,"time":195,"stage":"OUTER HAVEN — SERVER SPINE","summary":"Rompre les relais SOP avant le cœur du système.","rules":["Trois relais contrôlent les attaques de couloir.","Les attaques déjà annoncées sont annulées avec leur relais.","Le cœur reste protégé jusqu’à la coupure complète."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"SOP RELAY A","x":-150,"y":-220,"hp":3200,"r":34,"requires":[]},{"name":"SOP RELAY B","x":0,"y":-275,"hp":3200,"r":34,"requires":[]},{"name":"SOP RELAY C","x":150,"y":-220,"hp":3200,"r":34,"requires":[]},{"name":"SYSTEM CORE","x":0,"y":-145,"hp":5900,"r":42,"requires":[0,1,2]}],"gimmick":"Désactiver le réseau SOP avant le cœur"},{"id":"battle_gear","name":"BATTLE GEAR — FIELD TRIAL","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"battlegear","color":"#6c745d","accent":"#d0bd72","hp":13200,"time":175,"stage":"MOTHER BASE — BATTLE GEAR BAY","summary":"Simulation du prototype lourd de Diamond Dogs.","rules":["Les jambes ouvrent le compartiment central.","Le railgun est une cible séparée.","Simulation clairement distincte d’une mission canonique."],"scene":"motherbase","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-90,"y":-65,"hp":2600,"r":31,"requires":[]},{"name":"JAMBE D","x":90,"y":-65,"hp":2600,"r":31,"requires":[]},{"name":"RAILGUN","x":-135,"y":-260,"hp":3000,"r":31,"requires":[]},{"name":"COCKPIT","x":0,"y":-200,"hp":5000,"r":39,"requires":[0,1]}],"gimmick":"Neutraliser la mobilité et le railgun avant le cockpit"},{"id":"dwalker","name":"D-WALKER — COMBAT TEST","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"dwalker","color":"#6b756c","accent":"#b9d0bd","hp":9800,"time":145,"stage":"MOTHER BASE — D-WALKER RANGE","summary":"Désactiver ses jambes, son arme puis l’unité AI.","rules":["Les jambes réduisent les charges.","L’arme est indépendante du noyau.","Le noyau est exposé après les deux jambes."],"scene":"motherbase","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-55,"y":-55,"hp":2200,"r":28,"requires":[]},{"name":"JAMBE D","x":55,"y":-55,"hp":2200,"r":28,"requires":[]},{"name":"ARME","x":100,"y":-185,"hp":2200,"r":27,"requires":[]},{"name":"AI CORE","x":0,"y":-150,"hp":3200,"r":34,"requires":[0,1]}],"gimmick":"Démanteler le châssis avant le noyau"},{"id":"walker_column","name":"WALKER GEAR COLUMN","ep":"MGSV","hero":"VENOM SNAKE","family":"diamond","type":"walkercolumn","color":"#6d7564","accent":"#d3c477","hp":9000,"time":175,"stage":"AFGHANISTAN — WALKER CHECKPOINT","summary":"Trois Walker Gears arrivent successivement.","rules":["Chaque unité possède deux jambes et un cœur.","Une unité suivante remet les systèmes à zéro.","Le dossier se termine après la troisième."],"scene":"desert","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","units":3,"parts":[{"name":"JAMBE G","x":-50,"y":-55,"hp":1800,"r":27,"requires":[]},{"name":"JAMBE D","x":50,"y":-55,"hp":1800,"r":27,"requires":[]},{"name":"CORE","x":0,"y":-155,"hp":5400,"r":34,"requires":[0,1]}],"gimmick":"Neutraliser trois unités successives"},{"id":"mk2","name":"METAL GEAR Mk.II","ep":"MGS4","hero":"OLD SNAKE","family":"otacon","type":"mk2","color":"#809099","accent":"#d4e1e4","hp":7200,"time":125,"stage":"NOMAD — ROBOTICS DECK","summary":"Simulation d’entraînement du petit éclaireur.","rules":["Le câble de choc et le manipulateur sont séparés.","Le core est protégé par les deux modules.","Cette simulation n’est pas une confrontation canonique."],"scene":"lab","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"SHOCK CABLE","x":-55,"y":-120,"hp":1800,"r":25,"requires":[]},{"name":"MANIPULATEUR","x":55,"y":-115,"hp":1800,"r":25,"requires":[]},{"name":"CORE","x":0,"y":-145,"hp":3600,"r":30,"requires":[0,1]}],"gimmick":"Coupez le câble électrique et neutralisez le bras"},{"id":"mk3","name":"METAL GEAR Mk.III","ep":"MGS4","hero":"OLD SNAKE","family":"otacon","type":"mk3","color":"#66747f","accent":"#c4d2da","hp":7600,"time":130,"stage":"OUTER HAVEN — MK.III ROUTE","summary":"Simulation de traversée et de défense système.","rules":["Le brouilleur et le manipulateur ont leurs propres attaques.","Le core devient accessible après les modules.","Simulation de laboratoire, pas duel canonique."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMMER","x":-58,"y":-122,"hp":1900,"r":25,"requires":[]},{"name":"MANIPULATEUR","x":58,"y":-116,"hp":1900,"r":25,"requires":[]},{"name":"CORE","x":0,"y":-150,"hp":3800,"r":30,"requires":[0,1]}],"gimmick":"Désactiver le Mk.III module par module"},{"id":"gekko","name":"GEKKO ASSAULT","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"gekko","color":"#78848a","accent":"#d3dbd7","hp":10500,"time":150,"stage":"MIDDLE EAST — GEKKO STREET","summary":"Briser les jambes organiques avant la tête.","rules":["Les jambes contrôlent les charges et les coups de pied.","La tête reste protégée tant que les deux appuis fonctionnent.","Les attaques de la jambe détruite sont annulées."],"scene":"city","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"JAMBE G","x":-80,"y":-60,"hp":2600,"r":30,"requires":[]},{"name":"JAMBE D","x":80,"y":-60,"hp":2600,"r":30,"requires":[]},{"name":"TÊTE","x":0,"y":-205,"hp":5300,"r":38,"requires":[0,1]}],"gimmick":"Couper la mobilité avant le module de tête"},{"id":"dwarf_swarm","name":"DWARF GEKKO SWARM","ep":"MGS4","hero":"OLD SNAKE","family":"patriot","type":"dwarfswarm","color":"#6f7d82","accent":"#c4d8d9","hp":6400,"time":145,"stage":"OUTER HAVEN — SERVICE SHAFT","summary":"Quatre groupes de Dwarf Gekkos verrouillent le conduit.","rules":["Chaque groupe possède deux nœuds et une unité de contrôle.","Quatre vagues successives doivent être neutralisées.","Les vagues réinitialisent les cibles, pas la vie du joueur."],"scene":"system","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","units":4,"parts":[{"name":"NŒUD G","x":-65,"y":-85,"hp":1200,"r":23,"requires":[]},{"name":"NŒUD D","x":65,"y":-85,"hp":1200,"r":23,"requires":[]},{"name":"CONTROL UNIT","x":0,"y":-145,"hp":4000,"r":30,"requires":[0,1]}],"gimmick":"Nettoyer quatre vagues de petites unités"},{"id":"hind_d","name":"HIND D","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"hind","color":"#66736d","accent":"#d4c87c","hp":11800,"time":165,"stage":"SHADOW MOSES — COMMUNICATION TOWER","summary":"Abattre le rotor, le moteur puis le cockpit.","rules":["La cible se déplace verticalement et horizontalement.","Le moteur est protégé par le rotor.","Le cockpit s’ouvre après la perte de propulsion."],"scene":"snow","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"ROTOR","x":0,"y":-285,"hp":3000,"r":36,"requires":[]},{"name":"MOTEUR","x":-20,"y":-190,"hp":3500,"r":34,"requires":[0]},{"name":"COCKPIT","x":110,"y":-175,"hp":5300,"r":38,"requires":[0,1]}],"gimmick":"Détruire la propulsion avant le cockpit"},{"id":"m1tank","name":"M1 TANK","ep":"MGS1","hero":"SOLID SNAKE","family":"shadowmoses","type":"m1tank","color":"#6f755c","accent":"#d6c16f","hp":10200,"time":145,"stage":"SHADOW MOSES — CANYON","summary":"Immobiliser les chenilles puis détruire la tourelle.","rules":["Les chenilles contrôlent les charges.","La tourelle est protégée tant que le char se déplace.","Les obus déjà tirés restent dangereux."],"scene":"snow","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"CHENILLE G","x":-90,"y":-45,"hp":2400,"r":30,"requires":[]},{"name":"CHENILLE D","x":90,"y":-45,"hp":2400,"r":30,"requires":[]},{"name":"TOURELLE","x":30,"y":-150,"hp":5400,"r":37,"requires":[0,1]}],"gimmick":"Immobiliser le char avant la tourelle"},{"id":"bulldozer","name":"ARMORED BULLDOZER","ep":"METAL GEAR","hero":"SOLID SNAKE","family":"shadowmoses","type":"bulldozer","color":"#7d7359","accent":"#e0b96e","hp":9400,"time":135,"stage":"SHADOW MOSES — BLAST FURNACE","summary":"Détruire les vérins, la lame puis le moteur.","rules":["Les vérins alimentent la charge frontale.","La lame reste protégée tant qu’un vérin fonctionne.","Le moteur est le dernier système."],"scene":"facility","origin":"completion44","sourceRef":"modules/arsenal-files-v044.html","weapon":"gun","parts":[{"name":"CHENILLE PROCHE","x":-80,"y":-100,"hp":1900,"r":27,"requires":[]},{"name":"CHENILLE LOINTAINE","x":80,"y":-100,"hp":1900,"r":27,"requires":[]},{"name":"LAME","x":-130,"y":-40,"hp":2200,"r":31,"requires":[0,1]},{"name":"CHÂSSIS","x":55,"y":-150,"hp":3400,"r":34,"requires":[0,1,2]}],"gimmick":"Neutraliser l’hydraulique avant le moteur"}],"campaigns":[{"id":"origins","name":"OUTER HEAVEN — NUCLEAR ORIGINS","route":["tx55","metalgeard"],"desc":"Neutralisez les deux plateformes nucléaires."},{"id":"solidarsenal","name":"SOLID ERA — ARSENAL","route":["rex","harrier","raymass"],"desc":"REX, Harrier et unités RAY de l’ère Solid."},{"id":"snakeeatermachine","name":"SNAKE EATER — SHAGOHOD","route":["shagohod"],"desc":"La plateforme à vis sans fin et Volgin."},{"id":"foxprototype","name":"PORTABLE OPS — PROTOTYPES","route":["raxa","bic"],"desc":"RAXA puis le système balistique intercontinental."},{"id":"aicycle","name":"PEACE WALKER — AI CYCLE","route":["pupa","chrysalis","cocoon","peacewalker","zeke"],"desc":"Toutes les AI Weapons et le Metal Gear de MSF."},{"id":"galuadeframe","name":"GHOST BABEL — GANDER","route":["gander"],"desc":"Le châssis nucléaire de Galuade."},{"id":"phantomtitan","name":"THE PHANTOM PAIN — TITAN","route":["sahel"],"desc":"Sahelanthropus et le contrôle du Third Child."},{"id":"steel","name":"REVENGEANCE — MACHINES","route":["ray_mgR","grad","excelsus"],"desc":"Lames, impulsion EMP et démantèlement."},{"id":"cardcores","name":"AC!D — CŒURS MÉCANIQUES","route":["kodoque","chaioth"],"desc":"Deux systèmes tactiques, une jauge COST."},{"id":"crossarsenal","name":"ARSENAL — TRAVERSÉE","route":["rex","zeke","gander","grad","excelsus"],"desc":"Traversez cinq zones et sécurisez chaque étape."},{"id":"patriot_systems","name":"PATRIOTS — SYSTEM CORES","route":["arsenal_gear","outer_haven"],"desc":"GW puis le réseau SOP d’Outer Haven."},{"id":"diamond_frames","name":"DIAMOND DOGS — FRAMES","route":["battle_gear","dwalker","walker_column"],"desc":"Prototype lourd, compagnon mécanique et colonne Walker."},{"id":"otacon_robots","name":"OTACON — ROBOTICS","route":["mk2","mk3"],"desc":"Deux robots de soutien adaptés en simulation."},{"id":"gekko_network","name":"PATRIOT — GEKKO NETWORK","route":["gekko","dwarf_swarm"],"desc":"Un Gekko lourd puis quatre vagues de Dwarf Gekkos."},{"id":"shadow_vehicles","name":"SHADOW MOSES — VEHICLES","route":["hind_d","m1tank","bulldozer"],"desc":"Hélicoptère, char et bulldozer blindé."}],"counts":{"machines":32,"campaigns":15,"legacy":15,"adapted":5,"completion44":12},"note":"Arsenal v0.44 conserve les vingt rencontres v0.43 et ajoute douze systèmes, véhicules et unités mécaniques."};
 DATA.machines.push({"id":"peacewalker_biped","name":"PEACE WALKER — PREMIÈRE BATAILLE","ep":"PEACE WALKER","hero":"BIG BOSS","family":"costarica","type":"peacewalker_biped","color":"#66696c","accent":"#b97957","hp":12800,"time":210,"stage":"COSTA RICA — MINING PIT","summary":"Faire plier les appuis du Basilisk et atteindre le module IA. Éviter le pied annoncé et sortir du jet du lance-flammes arrière.","rules":["J / tactile : tir maintenu. H : roquette. R : recharger.","1 / 2 / 3 : genou proche, genou lointain, module IA.","Éloignez-vous du lance-flammes arrière ; sautez ou reculez du pied annoncé."],"scene":"mine","origin":"completion31","sourceRef":"https://metalgear.cl/art/p101-peace-walker-bipedo.jpg","weapon":"gun","parts":[{"name":"GENOU PROCHE","x":-130,"y":-90,"hp":3200,"r":31,"requires":[]},{"name":"GENOU LOINTAIN","x":118,"y":-90,"hp":3200,"r":31,"requires":[]},{"name":"POD IA","x":-65,"y":-275,"hp":6400,"r":31,"requires":[]}],"gimmick":"Piétinement annoncé · lance-flammes arrière","continuity":"Première bataille du Basilisk bipède au site minier, distincte du combat quadrupède au Nicaragua.","fidelityScope":"Source-led 2D encounter adaptation: supported upright posture, sensor/AI module, aft flamethrower and planted stomp. HP, timing, 2D ranges, target pools and knee-disable win condition are authored CQC. Original S-mines, missile ports, howl, full mission geography and pursuit transition remain pending. Exact biological AI attribution of the visible pod is not certified."});
 DATA.counts={...DATA.counts,machines:DATA.machines.length,completion31:1};
 window.CQC_LOT4_MACHINE_PROTOTYPES_20261203.appendArsenal(DATA);
+// Append only. Existing route IDs and saved checkpoint indices keep their meaning.
+DATA.campaigns.push({id:'alternate_frames',name:'PROTOTYPES — SIMULATIONS',
+ desc:'Trois configurations de combat, de la fosse de la mine à la cale du tanker.',
+ route:['peacewalker_biped','rex_tts','ray_mgs2_prototype']});
+DATA.counts.campaigns=DATA.campaigns.length;
 </script><script>/* Pure fixed-step combat simulation. No DOM, no storage, no real-time callbacks. */
 (function(root,factory){const engine=factory();if(typeof module==='object'&&module.exports)module.exports=engine;else root.ArsenalEngine=engine;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
@@ -77,8 +362,12 @@ function create(def,options={}){
   hp:def.parts.map(p=>p.hp),max:def.parts.map(p=>p.hp),player:{x:300,y:FLOOR,vy:0,face:1,hp:10000,max:10000,ammo:12,rockets:4,reload:0,cd:0,inv:0,parry:0,parryCd:0,dash:0,dashCd:0,rations:2,cost:0},
   boss:{x:922,y:FLOOR,exposure:0,clock:115,pattern:0,lock:0,radar:0,actionCd:0},
   launch:def.id==='bic'?120*FPS:0,nuke:0,terminal:0,nukeNext:0,clouds:[],events:[],bullets:[],fx:[],notices:[],
-  stats:{shots:0,hits:0,damage:0,blocked:0,parries:0,reloads:0,destroyed:0,incoming:0,interrupts:0},eventLog:[],finishedAt:0};
+  stats:{shots:0,hits:0,damage:0,blocked:0,parries:0,reloads:0,destroyed:0,incoming:0,interrupts:0},eventLog:[],wreckage:[],finishedAt:0};
+ // Fixed stances leave a clear line past the forward knee and keep the
+ // native stomp contact inside the walking lane. Never follow the player.
  if(def.id==='peacewalker_biped')s.boss.x=1500;
+ if(def.id==='ray_mgs2_prototype')s.boss.x=1380;
+ if(def.id==='rex_tts')s.boss.x=1080;
  const clearance={gander:600,chrysalis:600,cocoon:600,shagohod:1800}[def.id];
  if(clearance){const gun=globalThis.CQC_PASS18_MACHINES?.arsenalWeaponVector?.(s,{kind:'beam',sources:[2]});if(gun?.axisNative&&Number.isFinite(gun.angle)){const right=Math.cos(gun.angle)>0,targetX=right?58-clearance:1220+clearance;s.boss.x+=targetX-gun.x;s.player.face=right?-1:1;s.nativeSourcePlacement={facing:right?'right':'left',clearance,neutralMuzzleX:targetX,sourcePart:gun.part};}}
  notice(s,def.gimmick||'Cible identifiée');return s;
@@ -106,12 +395,14 @@ function cycle(s){if(s.hp.every(v=>v<=0))return;for(let n=1;n<=s.hp.length;n++){
 function smartTarget(s){const i=s.hp.findIndex((v,i)=>v>0&&baseUnlocked(s,i));s.target=i<0?Math.max(0,s.hp.findIndex(v=>v>0)):i;}
 function damagePart(s,i,amount){if(s.status!=='fight'||s.transition||i<0||i>=s.hp.length)return 0;
  if(!isUnlocked(s,i)){s.stats.blocked++;s.fx.push({...partPoint(s,i),t:13,kind:'shield'});return 0;}
- const d=Math.min(s.hp[i],Math.max(0,amount));s.hp[i]-=d;s.stats.damage+=d;s.stats.hits++;
- s.fx.push({...partPoint(s,i),t:18,kind:'hit'});
+ // Record the last intact position. A missing part may no longer own a socket.
+ const hit=partPoint(s,i),d=Math.min(s.hp[i],Math.max(0,amount));s.hp[i]-=d;s.stats.damage+=d;s.stats.hits++;
+ s.fx.push({...hit,t:18,kind:'hit'});
  if(s.hp[i]===0&&d>0){s.stats.destroyed++;notice(s,s.def.parts[i].name+' NEUTRALISÉ');log(s,{event:'destroy',part:i});
+  s.wreckage.push({x:hit.x,y:hit.y,part:i,tick:s.tick,unit:s.unit});
   // Already-telegraphed attacks tied to this subsystem are cancelled too.
   s.events=s.events.filter(e=>!e.sources.includes(i));s.bullets=s.bullets.filter(b=>b.owner!=='enemy'||!b.sources?.includes(i));
-  smartTarget(s);s.fx.push({...partPoint(s,i),t:55,kind:'destroy'});
+  smartTarget(s);s.fx.push({...hit,t:55,kind:'destroy'});
   if(s.def.id==='peacewalker'&&s.hp[0]===0&&s.hp[1]===0&&s.hp[2]>0&&!s.nuke){s.nuke=600;s.nukeNext=s.tick+900;notice(s,'LANCEMENT · terminal central : maintenir I');}
  }
  if(s.hp.every(v=>v<=0)){
@@ -174,7 +465,7 @@ function schedule(s,override){const ps=patterns(s).filter(a=>a.sources.every(i=>
  const src=weapon&&[weapon.x,weapon.y].every(Number.isFinite)?{x:weapon.x,y:weapon.y}:partPoint(s,spec.sources[0]),p=s.player;
  const e={...spec,sources:[...spec.sources],age:0,warn:55,active:18,x:clamp(p.x,120,1150),y:spec.kind==='beam'?p.y-82:FLOOR,w:spec.kind==='sweep'?1250:174,from:src,hit:false,revision:s.revision};
  if(spec.kind==='sweep'){e.warn=62;e.y=FLOOR-38;e.w=1280;}
- if(spec.kind==='volley'){e.warn=40;e.active=1;}
+ if(spec.kind==='volley'){e.warn=40;e.active=1;e.spread=.06;}
  if(s.def.id==='peacewalker_biped'&&spec.kind==='stomp'){e.x=src.x;e.y=FLOOR;e.w=210;e.warn=72;e.active=18;}
  if(s.def.id==='peacewalker_biped'&&spec.kind==='flame'){e.warn=72;e.active=45;e.y=p.y-78;e.range=1450;e.halfWidth=92;}
  if(['beam','shot','volley','flame'].includes(e.kind)){if(e.kind==='volley')e.y=p.y-80;e.aimTarget=[e.x,e.y];e.aimAngle=Math.atan2(e.y-src.y,e.x-src.x);e.aimDistance=Math.hypot(e.x-src.x,e.y-src.y);e.recovery=18;}
@@ -197,9 +488,20 @@ function updateEvents(s){for(const e of s.events){
  if(!e.sources.every(i=>s.hp[i]>0)||e.revision!==s.revision){e.hit=true;e.age=e.warn+e.active+(e.recovery||0);continue;}
  e.age++;
  if(globalThis.CQC_PASS36_VEHICLE_WEAPONS?.stepEvent(s,e,globalThis.CQC_PASS28_ARSENAL_PRESENTATION?.travelFrames))continue;
- if(['beam','shot','volley','flame'].includes(e.kind)){const source=globalThis.CQC_PASS18_MACHINES?.arsenalWeaponVector?.(s,e);if(source&&[source.x,source.y].every(Number.isFinite)){e.from={x:source.x,y:source.y};e.nativeSourcePart=source.part;e.nativeWeaponAxis=!!source.axisNative;const angle=Number.isFinite(source.angle)?source.angle:e.aimAngle;if(Number.isFinite(angle)){const d=e.aimDistance||Math.hypot(e.x-e.from.x,e.y-e.from.y);e.x=e.from.x+Math.cos(angle)*d;e.y=e.from.y+Math.sin(angle)*d;}}}
+ if(['beam','shot','volley','flame'].includes(e.kind)){
+  const source=globalThis.CQC_PASS18_MACHINES?.arsenalWeaponVector?.(s,e);
+  if(source&&[source.x,source.y].every(Number.isFinite)){
+   e.from={x:source.x,y:source.y};e.nativeSourcePart=source.part;e.nativeWeaponAxis=!!source.axisNative;
+   if(Number.isFinite(source.angle)){
+    // The muzzle travels around a hinge. Keep the lock in world space,
+    // measure from the current tip and respect the actual bore at its stop.
+    const [x,y]=e.aimTarget||[e.x,e.y],distance=Math.hypot(x-source.x,y-source.y);
+    e.x=source.x+Math.cos(source.angle)*distance;e.y=source.y+Math.sin(source.angle)*distance;
+   }else if(e.aimTarget)[e.x,e.y]=e.aimTarget;
+  }
+ }
  if(e.age<e.warn||e.age>=e.warn+e.active)continue;
- if(e.kind==='volley'&&e.age===e.warn){for(let i=-1;i<=1;i++){const d=Math.hypot(e.x-e.from.x,e.y-e.from.y)||1,angle=Math.atan2(e.y-e.from.y,e.x-e.from.x)+i*.06;s.bullets.push({owner:'enemy',x:e.from.x,y:e.from.y,px:e.from.x,py:e.from.y,vx:Math.cos(angle)*9,vy:Math.sin(angle)*9,t:globalThis.CQC_PASS28_ARSENAL_PRESENTATION?.travelFrames(d,9,160) || 160,damage:520,kind:e.nativeWeaponAxis?'bullet':'missile',sources:e.sources,nativeSourcePart:e.nativeSourcePart});}}
+ if(e.kind==='volley'&&e.age===e.warn){for(let i=-1;i<=1;i++){const d=Math.hypot(e.x-e.from.x,e.y-e.from.y)||1,angle=Math.atan2(e.y-e.from.y,e.x-e.from.x)+i*e.spread;s.bullets.push({owner:'enemy',x:e.from.x,y:e.from.y,px:e.from.x,py:e.from.y,vx:Math.cos(angle)*9,vy:Math.sin(angle)*9,t:globalThis.CQC_PASS28_ARSENAL_PRESENTATION?.travelFrames(d,9,160) || 160,damage:520,kind:e.nativeWeaponAxis?'bullet':'missile',sources:e.sources,nativeSourcePart:e.nativeSourcePart});}}
  if(e.hit)continue;const p=s.player;let coll=false;
  if(s.def.id==='peacewalker_biped'&&e.kind==='flame'){const dx=e.x-e.from.x,dy=e.y-e.from.y,d=Math.hypot(dx,dy)||1,tx=e.from.x+dx/d*Math.min(d,e.range),ty=e.from.y+dy/d*Math.min(d,e.range);coll=dx<0&&segmentDistance(p.x,p.y-78,e.from.x,e.from.y,tx,ty)<e.halfWidth;}
  if(e.kind==='beam')coll=segmentDistance(p.x,p.y-78,e.from.x,e.from.y,e.x,e.y)<31;
@@ -246,7 +548,7 @@ function shade(hex,d){let n=parseInt(hex.slice(1),16);return '#'+[n>>16,(n>>8)&2
 function txt(c,t,x,y,size=12,col='#e9eada',align='left',weight=700){c.save();c.fillStyle=col;c.font=`${weight} ${size}px "DejaVu Sans",Arial,sans-serif`;c.textAlign=align;c.lineJoin="round";c.strokeStyle="#07121df0";c.lineWidth=Math.max(2,size*.17);c.strokeText(t,x,y);c.fillText(t,x,y);c.restore();}
 const palettes={
  hangar:['#899b97','#31433f','#182722','#6c7d70'],rexhangar:['#a7b6bf','#3c515d','#152631','#8a9ca2'],ocean:['#dec395','#507585','#173b48','#d7b076'],arsenal:['#7f9ca2','#294953','#0e2835','#87cedc'],runway:['#bf9068','#3f4b41','#18271f','#ca9f74'],forest:['#c2d2ad','#50695a','#1b382d','#a2bd88'],silo:['#9daca1','#404f47','#182924','#adb07e'],quarry:['#d1b490','#666d59','#323e32','#c5b178'],lake:['#c5d7b8','#48736e','#203f3b','#abc7a1'],motherbase:['#d2bd9b','#507d87','#284858','#e5b973'],desert:['#e2c093','#887156','#453727','#dbb585'],rain:['#849cb3','#304659','#152936','#9cc0cb'],city:['#b8a08c','#485563','#192b38','#d5ad69'],wreck:['#c68c62','#624133','#301f1c','#edb570'],lab:['#b6cdb2','#526f57','#142e24','#bde17b'],lab2:['#bbb0cf','#615375','#272039','#d5a9dc'],system:['#8599a4','#344b5b','#0d1b25','#9fd6e0'],facility:['#a68b6c','#4c4339','#1c1714','#d7aa6a'],snow:['#c5d5dd','#627987','#182a34','#e7eff0'],yard:['#a99c7f','#4f594d','#1b2820','#d4bd74']};
-function backdrop(c,s){if(window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.drawBackground(c,s))return;const sc=s.def.scene,P=palettes[sc]||palettes.hangar,t=s.tick/60,cam=0;const sky=c.createLinearGradient(0,0,0,720);sky.addColorStop(0,P[0]);sky.addColorStop(.55,P[1]);sky.addColorStop(1,P[2]);c.fillStyle=sky;c.fillRect(0,0,1280,720);
+function backdrop(c,s,display=c){if(window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.drawBackground(c,s,display))return;const sc=s.def.scene,P=palettes[sc]||palettes.hangar,t=s.tick/60,cam=0;const sky=c.createLinearGradient(0,0,0,720);sky.addColorStop(0,P[0]);sky.addColorStop(.55,P[1]);sky.addColorStop(1,P[2]);c.fillStyle=sky;c.fillRect(0,0,1280,720);
  // Distant light and haze use a fixed encounter anchor; ambient animation follows the owner clock.
  const glow=c.createRadialGradient(980-cam*.03,180,15,980-cam*.03,180,330);glow.addColorStop(0,P[0]+'bb');glow.addColorStop(1,P[0]+'00');c.fillStyle=glow;c.fillRect(0,0,1280,580);
  const outside=['ocean','runway','forest','quarry','lake','motherbase','desert','rain','city','wreck'].includes(sc);
@@ -303,7 +605,13 @@ function armor(c,pts,col,detail=true){poly(c,pts,col);if(detail){const xs=pts.ma
 function limb(c,pts,col,width=27){stroke(c,pts,'#090f13',width+7);stroke(c,pts,col,width);for(let i=1;i<pts.length-1;i++){disc(c,pts[i][0],pts[i][1],width*.62,'#223038','#0a1419');disc(c,pts[i][0],pts[i][1],width*.28,shade(col,28));}}
 function vents(c,x,y,w,col){for(let i=0;i<5;i++)box(c,x,y+i*7,w,3,col);}
 function foot(c,x,y,col){armor(c,[[x-25,y-17],[x+28,y-17],[x+44,y-2],[x+42,y+7],[x-35,y+7]],col);}
-function machine(c,s,preview=false,zoom=1){if(window.CQC_PASS18_MACHINES?.drawArsenal(c,s,preview)){if(!preview)targets(c,s,zoom);return;}const d=s.def,t=d.type,co=d.color,hi=shade(co,33),dark=shade(co,-34),acc=d.accent;
+function machine(c,s,preview=false,zoom=1){
+ if(window.CQC_PASS18_MACHINES?.drawArsenal(c,s,preview)){
+  if(s.def.id==='bic')window.CQC_PASS28_ARSENAL_PRESENTATION?.drawLaunchClamps?.(c,s);
+  if(!preview)targets(c,s,zoom);
+  return;
+ }
+ const d=s.def,t=d.type,co=d.color,hi=shade(co,33),dark=shade(co,-34),acc=d.accent;
  c.save();c.translate(s.boss.x,s.boss.y);if(d.id==='chrysalis'&&!preview&&!s.boss.radar)c.globalAlpha=.32;ellipse(c,0,12,190,22,'#00000055');
  if(t==='rex'){
   // REX: rear-angled knees, wedge head, long railgun and circular radome.
@@ -423,10 +731,26 @@ function machine(c,s,preview=false,zoom=1){if(window.CQC_PASS18_MACHINES?.drawAr
  if(!preview)targets(c,s,zoom);
 }
 function targets(c,s,zoom=1){const z=Number.isFinite(zoom)&&zoom>0?zoom:1;
+ // On scouts the lead and its pivot are closer than one targeting ring.
+ // Keep the crosshair at the actual impact point. Offset only the readout.
+ if(s.def.id==='mk2'||s.def.id==='mk3'){
+  for(let i=0;i<s.hp.length;i++){
+   if(s.hp[i]<=0)continue;
+   const p=E.partPoint(s,i),active=i===s.target,side=i===2?-1:1;
+   const dy=i===0&&s.def.id==='mk2'?29:-27;
+   const color=active?(E.isUnlocked(s,i)?'#ffe092':'#ff9679'):'#cddad4af';
+   c.save();c.translate(p.x,p.y);c.scale(1/z,1/z);
+   stroke(c,[[side*4,0],[side*14,0],[side*41,dy],[side*57,dy]],color,active?2:1);
+   disc(c,0,0,active?4:2.4,color,'#142124',1);
+   disc(c,side*67,dy,10,'#081618e6',color,active?1.8:1);
+   txt(c,String(i+1),side*67,dy+4,12,color,'center');c.restore();
+  }
+  return;
+ }
  for(let i=0;i<s.hp.length;i++){const p=E.partPoint(s,i);if(!p||s.hp[i]<=0)continue;const active=i===s.target,open=E.isUnlocked(s,i),r=Math.max(p.r,(active?25:11)/z);c.strokeStyle=active?(open?'#eacf85':'#f38768'):'#c2d8c04d';c.lineWidth=(active?2.4:1)/z;c.setLineDash(open?[]:[4/z,5/z]);c.beginPath();c.arc(p.x,p.y,r,0,TAU);c.stroke();c.setLineDash([]);txt(c,String(i+1),p.x,p.y+4/z,11/z,active?'#fff1bf':'#ccd6d199','center');if(active){stroke(c,[[p.x+r,p.y],[p.x+r+43/z,p.y-25/z],[p.x+r+80/z,p.y-25/z]],'#d9c598',1.2/z);}}
 }
 function human(c,s){window.CQC_PASS27_ARSENAL_NATIVE_PLAYER?.draw(c,s);}
-function hud(c,s,camera={zoom:1,tx:0,ty:0}){const d=s.def,p=s.player;box(c,22,18,412,86,'#07121dec','#4f635f');txt(c,d.hero,38,43,15);txt(c,'ARMURE',38,68,9,'#829b94');box(c,110,58,303,10,'#253a3d');box(c,110,58,303*p.hp/10000,10,p.hp<2500?'#da8b6b':'#b4cda8');txt(c,`${p.ammo}/12  ·  ${p.rockets}/4  ·  ${p.rations} SOINS`,38,89,11,'#d6d2b8');
+function hud(c,s,camera={zoom:1,tx:0,ty:0},tactile=false){const d=s.def,p=s.player;box(c,22,18,412,86,'#07121dec','#4f635f');txt(c,d.hero,38,43,15);txt(c,'ARMURE',38,68,9,'#829b94');box(c,110,58,303,10,'#253a3d');box(c,110,58,303*p.hp/10000,10,p.hp<2500?'#da8b6b':'#b4cda8');txt(c,`${p.ammo}/12  ·  ${p.rockets}/4  ·  ${p.rations} SOINS`,38,89,11,'#d6d2b8');
  box(c,844,18,414,86,'#07121dec','#4f635f');txt(c,d.name,1238,42,d.name.length>26?12:15,'#e9eada','right');box(c,867,59,369,10,'#253a3d');box(c,867,59,369*s.hp.reduce((a,b)=>a+b,0)/s.max.reduce((a,b)=>a+b,0),10,d.accent);txt(c,d.ep+(d.id==='raymass'?` / UNITÉ ${s.unit}–3`:''),1238,88,10,'#97aea8','right');
  box(c,569,18,143,75,'#07121dde','#5b6b5b');txt(c,s.mode==='practice'?'∞':String(Math.ceil(s.timer/60)).padStart(3,'0'),640,63,30,'#e8d5a3','center');
  txt(c,window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.caption(d)||d.stage,640,123,10,'#d0d4c1','center');
@@ -434,18 +758,26 @@ function hud(c,s,camera={zoom:1,tx:0,ty:0}){const d=s.def,p=s.player;box(c,22,18
  box(c,22,139,288,s.hp.length*28+57,'#07131dcf','#314d53');txt(c,'SOUS-SYSTÈMES',36,161,9,'#9dafac');s.hp.forEach((v,i)=>{const y=190+i*28,col=i===s.target?'#e9cf8e':v<=0?'#5e8977':'#a7b5af';txt(c,`${i+1}  ${d.parts[i].name}`,36,y,10,col);box(c,207,y-8,86,5,'#30424b');box(c,207,y-8,86*v/s.max[i],5,col);});
  let targetName=d.parts[s.target].name+' · '+E.reason(s,s.target);txt(c,targetName,640,664,14,'#e8d9b2','center');
  let hint='I : PARADE  ·  R : RECHARGER';if(d.id==='chrysalis')hint=`I : RADAR  ${s.boss.radar?Math.ceil(s.boss.radar/60)+' s':'PRÊT'}`;if(d.id==='grad')hint=`I : EMP ${s.boss.actionCd?Math.ceil(s.boss.actionCd/60)+' s':'PRÊT'}`;if(d.id==='harrier')hint=`K MAINTENU : VERROU ${Math.round(s.boss.lock)} %`;if(d.weapon==='cards')hint=`COST ${Math.ceil(p.cost)} / 100 · R : MAIN SUIVANTE`;
- txt(c,hint,640,688,11,'#a7bfba','center');
+ if(tactile)hint=d.id==='harrier'?'MAINTENIR VERROU · '+Math.round(s.boss.lock)+' %':hint.replace('I : ','').replace('R : MAIN SUIVANTE','RECH. · MAIN SUIVANTE').replace('R : RECHARGER','RECHARGE');
+ txt(c,hint,640,688,tactile?16:11,'#a7bfba','center');
  if(p.reload>0){const x=p.x*camera.zoom+camera.tx,y=(p.y-212)*camera.zoom+camera.ty;txt(c,'RECHARGEMENT',x,y-20,10,'#ebd99e','center');box(c,x-40,y-13,80*(1-p.reload/95),4,'#ebd99e');}
  if(s.launch>0){box(c,500,139,280,45,'#3c2929ee','#d79471');txt(c,'LANCEMENT  '+Math.ceil(s.launch/60)+' s',640,167,14,'#ffd9a0','center');}
- if(s.nuke>0){box(c,380,153,520,58,'#622725ed','#ee9d6d');txt(c,'ALERTE NUCLÉAIRE · '+Math.ceil(s.nuke/60)+' s',640,178,17,'#ffe7bf','center');txt(c,'REJOINDRE LE TERMINAL · MAINTENIR I',640,199,11,'#ffe7bf','center');}
+ if(s.nuke>0){box(c,380,153,520,58,'#622725ed','#ee9d6d');txt(c,'ALERTE NUCLÉAIRE · '+Math.ceil(s.nuke/60)+' s',640,178,17,'#ffe7bf','center');txt(c,tactile?'REJOINDRE LE TERMINAL · MAINTENIR ARRÊT':'REJOINDRE LE TERMINAL · MAINTENIR I',640,199,11,'#ffe7bf','center');}
  if(s.notices.length){txt(c,s.notices[s.notices.length-1].text,640,233,12,'#d8dbaa','center');}
 }
-function draw(c,s,{preview=false,hudVisible=true}={}){c.save();c.setTransform(c.canvas.width/1280,0,0,c.canvas.height/720,0,0);backdrop(c,s);
+function draw(c,s,{preview=false,hudVisible=true,tactile=false,settings=window.CQC_OPTIQUE_OPTIONS?.get()}={}){
+ c.save();c.setTransform(c.canvas.width/1280,0,0,c.canvas.height/720,0,0);
+ const fx=window.CQC_PASS18_ARSENAL_VFX,far=!preview&&settings&&window.CQC_OPTIQUE?.backdrop(c,settings)||c;
+ backdrop(far,s,c);
+ const image=!preview&&fx?.prepare?.(far,s,settings);
+ if(far!==c)c.drawImage(far.canvas,0,0,1280,720);
  const camera=window.CQC_PASS28_ARSENAL_PRESENTATION?.camera(s,{preview,hudVisible}) || {zoom:1,tx:0,ty:0};
  c.save();c.transform(camera.zoom,0,0,camera.zoom,camera.tx,camera.ty);
+ if(image)fx.ground(c,s,image,camera);
  for(const cl of s.clouds){c.fillStyle='#9cbe6944';c.fillRect(cl.x-cl.w/2,470,cl.w,128);}
  if(s.def.id==='peacewalker'){box(c,586,498,48,100,'#294951','#9cb7a5');box(c,594,516,31,22,s.nuke?'#dda272':'#7ac5a5');if(s.terminal>0)box(c,586,491,48*s.terminal/45,5,'#edc68a');}
  machine(c,s,preview,camera.zoom);human(c,s);
+ if(image)fx.emission(c,s,image);
  // Combat energy occupies a readable foreground layer; HUD remains separate.
  for(const e of s.events){if(window.CQC_PASS36_VEHICLE_WEAPONS?.drawEvent(c,e,s,camera))continue;if(e.age>=e.warn+e.active)continue;const hot=e.age>=e.warn,col=hot?'#ed956aaa':'#e9cf8eaa';
   if(s.def.id==='peacewalker_biped'&&e.kind==='flame'){
@@ -458,17 +790,46 @@ function draw(c,s,{preview=false,hudVisible=true}={}){c.save();c.setTransform(c.
    }else if(!hot)txt(c,'LANCE-FLAMMES ARRIÈRE',e.from.x-110,e.from.y-35,18,'#f7cf9d','center');c.restore();continue;
   }
   c.save();c.setLineDash(hot?[]:[12,8]);c.strokeStyle=col;c.lineWidth=hot?10:2;if(e.kind==='beam'||e.kind==='volley'){
-   if(hot&&e.kind==='beam'){
+   if(e.kind==='volley'){
+    if(hot)fx?.event(c,e,s);
+    else{
+     // Use the very spread and muzzle that launch the three projectiles.
+     const x=e.from.x,y=e.from.y,d=Math.hypot(e.x-x,e.y-y),aim=Math.atan2(e.y-y,e.x-x);
+     for(const i of [-1,0,1]){
+      const angle=aim+i*e.spread;
+      stroke(c,[[x,y],[x+Math.cos(angle)*d,y+Math.sin(angle)*d]],i?'#efc9858c':col,(i?1.15:2)/camera.zoom);
+     }
+    }
+   }else if(hot){
     // Physical ray is always visible, including while its optional atlas decodes.
     // 31 world units is the actual beam collision radius; this soft band shows it.
     c.save();c.globalAlpha*=.18;stroke(c,[[e.from.x,e.from.y],[e.x,e.y]],'#ffb967',62);c.restore();
     window.CQC_PASS18_ARSENAL_VFX?.event(c,e,s);
     stroke(c,[[e.from.x,e.from.y],[e.x,e.y]],'#fff0b4',Math.max(6,2/camera.zoom));
-   }else stroke(c,[[e.from.x,e.from.y],[e.x,e.y]],col,Math.max(hot?6:2,2/camera.zoom));
-  }else {if(hot)window.CQC_PASS18_ARSENAL_VFX?.event(c,e,s);c.strokeRect(e.kind==='sweep'?0:e.x-e.w/2,582,e.w,14);if(!hot){txt(c,e.kind==='sweep'?'SAUT / PARADE':'IMPACT',e.x,566,10,'#f4d9b8','center');}}c.restore();}
+   }else stroke(c,[[e.from.x,e.from.y],[e.x,e.y]],col,2/camera.zoom);
+  }else{
+   if(hot)fx?.event(c,e,s);
+   c.strokeRect(e.kind==='sweep'?0:e.x-e.w/2,582,e.w,14);
+   if(!hot){
+    const wave=e.kind==='stomp'&&!e.nativeContact&&s.def.id!=='peacewalker_biped';
+    if(wave){
+     const x=e.from.x,sign=Math.sign(e.x-x);
+     c.setLineDash([]);
+     for(let i=0;i<3;i++){
+      const t=Math.max(0,e.age/e.warn-.07*i),at=x+(e.x-x)*t;
+      stroke(c,[[at-sign*13,564],[at,576],[at-sign*13,588]],col,2/camera.zoom);
+     }
+    }
+    const label=e.kind==='sweep'?'SAUT / PARADE':wave?'ONDE AU SOL':'IMPACT';
+    txt(c,label,e.x,550,Math.round(11/camera.zoom),'#f4d9b8','center');
+   }
+  }c.restore();}
  for(const b of s.bullets){if(window.CQC_PASS18_ARSENAL_VFX?.projectile(c,b))continue;c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx));box(c,-20,-2,b.kind==='rocket'?27:17,b.kind==='rocket'?6:3,b.owner==='enemy'?'#f2a478':b.kind==='slash'?'#b1fff6':'#f9e1a8');if(b.kind==='rocket')box(c,-31,-1,13,3,'#df8355');c.restore();}
  for(const f of s.fx){if(window.CQC_PASS18_ARSENAL_VFX?.impact(c,f))continue;if(f.kind==='shield'){c.strokeStyle='#de8059';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,35,0,TAU);c.stroke();}else for(let i=0;i<8;i++){const a=i*.8,rr=(f.kind==='destroy'?60:30)-Math.min(27,f.t);stroke(c,[[f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr],[f.x+Math.cos(a)*(rr+11),f.y+Math.sin(a)*(rr+11)]],f.kind==='parry'?'#b3fff0':'#e9dba7',3);}}
- c.restore();window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.drawForeground(c,s);if(hudVisible&&!preview)hud(c,s,camera);c.restore();}
+ c.restore();
+ if(image)fx.sparks(c,s,image,camera);
+ window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.drawForeground(c,s);
+ if(hudVisible&&!preview)hud(c,s,camera,tactile);c.restore();}
 root.ArsenalRender={draw,machine,backdrop,txt};
 })(globalThis);
 </script><script>(()=>{'use strict';const E=ArsenalEngine,R=ArsenalRender,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],STORE='cqc-v044-arsenal';
@@ -489,43 +850,304 @@ try{
 }catch{}
 
 function save(){try{localStorage.setItem(STORE,JSON.stringify(profile));return true;}catch{return false;}}
-let selected=DATA.machines.find(m=>m.id===profile.last)||DATA.machines[2],filter='TOUS',view='machines',s=null,route=null,playing=false,handled=false,stamp=0,raf=0,previewTick=0,touchForced=false;
+let selected=DATA.machines.find(m=>m.id===profile.last)||DATA.machines[2],filter='TOUS',view='machines',s=null,route=null,playing=false,handled=false,stamp=0,raf=0,previewTick=0,touchForced=null;
 const keys=new Set(),pressed=new Set();function clearKeys(){keys.clear();pressed.clear();$$('[data-key]').forEach(b=>b.classList.remove('down'));}
 function returnMenu(){window.CQC_PASS27_ARSENAL_NATIVE_PLAYER?.cancelPendingLaunch();window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.cancelPending();window.CQC_PASS18_VFX?.cancelPendingLaunch();window.CQC_PASS18_MACHINES?.cancelPendingLaunch();playing=false;s=null;route=null;handled=false;clearKeys();$('#play').classList.add('hidden');$('#menu').classList.remove('hidden');$('#paused').classList.add('hidden');$('#result').classList.add('hidden');tab('machines');}
 function exit(){returnMenu();if(parent!==window)parent.postMessage({type:'cqc-admin-close'},'*');else location.href='../index.html';}
-function tab(name){view=name;$$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));for(const t of ['machines','routes','records'])$('#'+t+'View').classList.toggle('hidden',t!==name);if(name==='records')records();}
-const group=m=>m.origin==='completion31'?'PEACE WALKER':m.origin==='adapted'?m.ep:m.origin==='completion44'?'COMPLÉMENTS 0.44':'LEGACY';
-function filters(){const fs=['TOUS','LEGACY','COMPLÉMENTS 0.44','REVENGEANCE','AC!D','AC!D 2','PEACE WALKER'];$('#filters').innerHTML='';for(const text of fs){const b=document.createElement('button');b.textContent=text;b.classList.toggle('on',text===filter);b.onclick=()=>{filter=text;filters();grid();};$('#filters').appendChild(b);}}
-function previewState(def,tick=0){const v=E.create(def,{mode:'practice'});v.tick=tick;v.player.x=250;return v;}
-function grid(){const g=$('#grid');g.innerHTML='';for(const m of DATA.machines.filter(m=>filter==='TOUS'||group(m)===filter)){
- const b=document.createElement('button');b.className='card'+(m.id===selected.id?' selected':'');b.dataset.machine=m.id;b.innerHTML='<canvas width="320" height="180"></canvas><div class="copy"><strong></strong><small></small></div>';b.querySelector('strong').textContent=m.name;b.querySelector('small').textContent=m.ep;b.onclick=()=>{window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.cancelPending();window.CQC_PASS27_ARSENAL_NATIVE_PLAYER?.cancelPendingLaunch();selected=m;select();grid();};g.appendChild(b);const st=previewState(m);R.draw(b.querySelector('canvas').getContext('2d'),st,{preview:true,hudVisible:false});}}
-function select(){$('#previewName').textContent=selected.name;$('#previewEp').textContent=selected.ep+' / '+(window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.caption(selected)||selected.stage);$('#previewText').textContent=selected.summary;$('#facts').innerHTML=`<span>${selected.parts.length} SOUS-SYSTÈMES</span><span>${selected.time} SECONDES</span><span>${selected.weapon==='blade'?'LAME HF':selected.weapon==='cards'?'CARTES / COST':'ARMEMENT'}</span>`;$('#rule').textContent=selected.gimmick;}
-function routes(){$('#routes').innerHTML='';for(const r of DATA.campaigns){const b=document.createElement('button');b.className='route';b.innerHTML='<span></span><strong></strong><p></p>';b.querySelector('span').textContent=r.route.length+' COMBAT(S)';b.querySelector('strong').textContent=r.name;b.querySelector('p').textContent=r.route.map(id=>DATA.machines.find(m=>m.id===id).name).join(' → ');b.onclick=()=>{route={id:r.id,index:0};start(r.route[0]);};$('#routes').appendChild(b);}}
-function records(){$('#records').innerHTML='';for(const m of DATA.machines){const r=profile.records[m.id];const tr=document.createElement('tr');for(const text of [m.name,String(r?.wins||0),r?`${(r.best/60).toFixed(1)} s`:'—']){const td=document.createElement('td');td.textContent=text;tr.appendChild(td);}$('#records').appendChild(tr);}}
+const machines=window.CQC_PASS18_MACHINES,scenes=window.CQC_PASS27_ARSENAL_NATIVE_SCENES;
+const roster=new Map(DATA.machines.map(def=>[def.id,def]));
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let preview=null,request=0,painted=-1;
+const completed=m=>!!profile.records[m.id]?.wins;
+const episode=m=>m.ep==='METAL GEAR SOLID 2'?'MGS2':m.ep;
+const shortName=m=>({
+ raymass:'RAY DE SÉRIE',ray_mgs2_prototype:'RAY PROTOTYPE',rex_tts:'REX · THE TWIN SNAKES',
+ peacewalker_biped:'PEACE WALKER BIPÈDE',battle_gear:'BATTLE GEAR',dwalker:'D-WALKER',
+ walker_column:'COLONNE WALKER',dwarf_swarm:'ESSAIM DWARF GEKKO',gekko:'GEKKO',
+ bulldozer:'BULLDOZER BLINDÉ',m1tank:'CHAR M1',arsenal_gear:'ARSENAL GEAR',outer_haven:'OUTER HAVEN'
+}[m.id]||m.name);
+const headings={
+ machines:['Choix de la cible','Engagez une machine ou entraînez-vous sans perdre de vie.'],
+ routes:['Dossiers de mission','Enchaînez les combats. Chaque victoire enregistre votre progression.'],
+ records:['Résultats','Seuls les combats et les missions comptent pour les records.']
+};
+function cancelLoad(){
+ scenes?.cancelPending();
+ window.CQC_PASS27_ARSENAL_NATIVE_PLAYER?.cancelPendingLaunch();
+ window.CQC_PASS18_VFX?.cancelPendingLaunch();
+ machines?.cancelPendingLaunch();
+}
+function tab(name){
+ if(!Object.hasOwn(headings,name))return;
+ cancelLoad();view=name;
+ $('#pageTitle').textContent=headings[name][0];
+ $('#lead').textContent=headings[name][1];
+ for(const b of $$('[data-tab]')){
+  b.classList.toggle('on',b.dataset.tab===name);
+  b.setAttribute('aria-pressed',String(b.dataset.tab===name));
+ }
+ const checkpoint=roster.get(profile.checkpoint?.id);
+ $('#continue').classList.toggle('hidden',!checkpoint);
+ $('#continue').title=checkpoint?'Reprendre · '+shortName(checkpoint):'';
+ for(const key of Object.keys(headings))$('#'+key+'View').classList.toggle('hidden',key!==name);
+ if(name==='records')records();
+ if(name==='routes')routes();
+ if(name==='machines')grid();
+}
+function filters(){
+ const field=$('#episode');
+ for(const ep of new Set(['TOUS',...DATA.machines.map(episode)]))
+  field.add(new Option(ep==='TOUS'?'Tous les épisodes':ep,ep));
+ field.onchange=()=>{filter=field.value;grid();};
+ $('#unbeaten').onchange=grid;
+}
+function previewState(def){
+ const st=E.create(def,{mode:'practice'});
+ st.player.x=250;
+ return st;
+}
+// Generated from the neutral, supplied rigs by optique/vignettes.mjs.
+// Stable IDs keep a sorted or filtered grid independent of atlas order.
+const plates='tx55 metalgeard rex harrier raymass shagohod raxa bic pupa chrysalis cocoon peacewalker zeke gander sahel ray_mgR grad excelsus kodoque chaioth arsenal_gear outer_haven battle_gear dwalker walker_column mk2 mk3 gekko dwarf_swarm hind_d m1tank bulldozer peacewalker_biped ray_mgs2_prototype rex_tts'.split(' ');
+const sheet=new Image();
+sheet.src='../assets/arsenal/registre-machines.webp';
+const plateReady=sheet.decode().then(()=>true,()=>false);
+function thumbnail(b,m){
+ const canvas=document.createElement('canvas'),index=plates.indexOf(m.id);
+ canvas.width=360;canvas.height=216;canvas.dataset.thumb=m.id;canvas.setAttribute('aria-hidden','true');
+ b.appendChild(canvas);
+ plateReady.then(ok=>{
+  if(!canvas.isConnected)return;
+  if(!ok||index<0){canvas.remove();return;}
+  canvas.getContext('2d').drawImage(sheet,index%7*360,Math.floor(index/7)*216,360,216,0,0,360,216);
+  canvas.dataset.painted=m.id;
+ });
+}
+function grid(){
+ const cards=$('#grid');
+ cards.replaceChildren();
+ const list=DATA.machines.filter(m=>(filter==='TOUS'||episode(m)===filter)&&(!$('#unbeaten').checked||!completed(m)));
+ if(list.length&&!list.includes(selected))selected=list[0];
+ for(const m of list){
+  const b=document.createElement('button');
+  b.className='card';b.dataset.machine=m.id;
+  b.classList.toggle('cleared',completed(m));
+  b.setAttribute('aria-label',m.name+' · '+episode(m)+(completed(m)?' · neutralisée':''));
+  thumbnail(b,m);
+  const copy=document.createElement('div');copy.className='copy';
+  const strong=document.createElement('strong'),small=document.createElement('small');
+  strong.textContent=shortName(m);small.textContent=episode(m);
+  copy.append(strong,small);b.append(copy);
+  b.onclick=()=>{
+   selected=m;select();
+   if($('.preview').getBoundingClientRect().top<-48)
+    $('.preview').scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  };
+  cards.appendChild(b);
+ }
+ if(!list.length){
+  const empty=document.createElement('p');empty.id='emptyGrid';empty.textContent='Toutes les cibles de cette sélection sont neutralisées.';
+  const reset=document.createElement('button');
+  reset.className='button';reset.textContent='Afficher aussi les cibles neutralisées';
+  reset.onclick=()=>{$('#unbeaten').checked=false;grid();};
+  empty.append(document.createElement('br'),reset);cards.appendChild(empty);
+ }
+ $('.preview').classList.toggle('hidden',!list.length);
+ if(!list.length){cancelLoad();preview=null;request++;return;}
+ select();
+ const card=cards.querySelector('.selected');
+ if(card)cards.scrollTop=card.offsetTop-cards.firstElementChild.offsetTop;
+}
+function select(){
+ cancelLoad();
+ const def=selected,token=++request;
+ for(const b of $$('#grid .card')){
+  const on=b.dataset.machine===def.id;
+  b.classList.toggle('selected',on);
+  b.setAttribute('aria-pressed',String(on));
+ }
+ $('#previewName').textContent=shortName(def);
+ $('#previewEp').textContent=episode(def);
+ $('#previewText').textContent=def.summary;
+ $('#sector').textContent=(scenes?.caption(def)||def.stage).replace(/^SIMULATION\s*—\s*/,'').replace(/\s*—\s*(MGS\d|MGSV)$/,'');
+ $('#facts').replaceChildren();
+ for(const text of [def.hero,def.weapon==='blade'?'Lame HF':def.weapon==='cards'?'Jeu de cartes':'Armes à feu',def.time+' s']){
+  const span=document.createElement('span');span.textContent=text;$('#facts').appendChild(span);
+ }
+ $('#rule').textContent=def.gimmick;
+ preview=null;painted=-1;previewTick=0;
+ $('.scope').dataset.load='pending';$('#feed').textContent='ACQUISITION';
+ $('#preview').setAttribute('aria-busy','true');
+ // Defer one paint to coalesce rapid navigation. Only the displayed
+ // operator's idle pose is needed. The launch path still loads every action.
+ requestAnimationFrame(async()=>{
+  if(token!==request||playing||view!=='machines')return;
+  try{
+   const st=previewState(def),actor=window.CQC_PASS27_ARSENAL_NATIVE_PLAYER.poseFor(st);
+   const item={uid:actor.uid,action:actor.action,face:actor.face};
+   const [,loaded]=await Promise.all([scenes.preload(def,{retry:true}),
+    window.CQC_COMBAT_SPRITES.whenReady(item.uid,item)]);
+   if(token!==request||playing||view!=='machines')return;
+   if(!loaded||!scenes.ready(def))throw Error('preview');
+   const ready=await machines.whenReadyBoss(def.id,'arsenal',{preview:true,retry:true});
+   if(!ready)throw Error('rig');
+   if(token===request&&!playing&&view==='machines')preview=st;
+  }catch{
+   if(token===request&&!playing){
+    $('#preview').setAttribute('aria-busy','false');
+    $('#feed').textContent='SIGNAL INTERROMPU';
+   }
+  }
+ });
+}
+function routes(){
+ const list=$('#routes');list.replaceChildren();
+ for(const r of DATA.campaigns){
+  const b=document.createElement('button');b.className='route';b.dataset.route=r.id;
+  b.innerHTML='<div class="routeMeta"><span></span><b></b></div><div class="copy"><div><strong></strong><p></p></div></div><small></small>';
+  const cp=profile.checkpoint?.route,active=cp?.id===r.id&&r.route[cp.index]===profile.checkpoint?.id;
+  b.querySelector('span').textContent=r.route.length+(r.route.length>1?' combats':' combat');
+  b.querySelector('b').textContent=active?'Reprendre · '+(cp.index+1)+'/'+r.route.length:profile.campaignWins[r.id]?'Validé ✓':'';
+  b.querySelector('strong').textContent=r.name;
+  b.querySelector('p').textContent=r.desc;
+  b.querySelector('small').textContent=r.route.map(id=>shortName(roster.get(id))).join(' → ');
+  thumbnail(b.querySelector('.copy'),roster.get(r.route[active?cp.index:0]));
+  b.onclick=()=>{
+   if(active)return resumeCheckpoint();
+   route={id:r.id,index:0};start(r.route[0]);
+  };
+  list.appendChild(b);
+ }
+}
+function records(){$('#records').innerHTML='';for(const m of DATA.machines){const r=profile.records[m.id];const tr=document.createElement('tr');for(const text of [shortName(m),String(r?.wins||0),r?`${(r.best/60).toFixed(1)} s`:'—']){const td=document.createElement('td');td.textContent=text;tr.appendChild(td);}$('#records').appendChild(tr);}}
 function start(id,mode='combat'){const def=DATA.machines.find(m=>m.id===id);if(!def)return false;if(window.CQC_PASS18_MACHINES?.deferLaunch({engine:'arsenal',id,mode},o=>start(o.id,o.mode)))return true;if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',bossId:id,source:'arsenal44'},()=>start(id,mode)))return true;if(window.CQC_PASS27_ARSENAL_NATIVE_PLAYER?.deferLaunch(def,()=>start(id,mode),mode))return true;if(window.CQC_PASS27_ARSENAL_NATIVE_SCENES?.deferLaunch(def,mode,(nextID,nextMode)=>start(nextID,nextMode)))return true;selected=def;s=E.create(def,{mode});playing=true;handled=false;clearKeys();stamp=performance.now();if(mode==='practice')route=null;
  if(mode==='combat'){profile.last=id;profile.checkpoint={id,route:route?{...route}:null};save();}
- $('#menu').classList.add('hidden');$('#play').classList.remove('hidden');$('#result').classList.add('hidden');$('#paused').classList.add('hidden');$('#resetPractice').classList.toggle('hidden',mode!=='practice');$('#targetList').innerHTML='';def.parts.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;$('#targetList').appendChild(o);});return true;}
-function finishUI(){if(handled||!s||s.status!=='result')return;handled=true;clearKeys();const ticks=s.finishedAt,practice=s.mode==='practice';let nextReady=false;
+ $('#touch').inert=$('.playButtons').inert=false;
+ $('#menu').classList.add('hidden');$('#play').classList.remove('hidden');$('#result').classList.add('hidden');$('#paused').classList.add('hidden');for(const button of [$('#resetPractice'),$('#resetPaused')])button.classList.toggle('hidden',mode!=='practice');
+ $('[data-key="KeyJ"]').textContent=def.weapon==='blade'?'LAME':def.weapon==='cards'?'CARTE':'TIR';
+ $('[data-key="KeyK"]').textContent=id==='harrier'?'VERROU':'CIBLE';
+ $('[data-key="KeyK"]').setAttribute('aria-label',id==='harrier'?'Maintenir pour verrouiller':'Cible suivante');
+ $('[data-key="KeyI"]').textContent=id==='chrysalis'?'RADAR':id==='grad'?'EMP':'PARADE';
+ $('#targetList').innerHTML='';def.parts.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;$('#targetList').appendChild(o);});return true;}
+function finishUI(){if(handled||!s||s.status!=='result')return;handled=true;clearKeys();$('#touch').inert=$('.playButtons').inert=true;const ticks=s.finishedAt,practice=s.mode==='practice';let nextReady=false;
  if(!practice&&s.won){const r=profile.records[s.def.id]||{wins:0,best:1e9};r.wins++;r.best=Math.min(r.best,ticks);profile.records[s.def.id]=r;
   if(route){const chain=DATA.campaigns.find(c=>c.id===route.id);route.index++;if(route.index<chain.route.length){profile.checkpoint={id:chain.route[route.index],route:{...route}};nextReady=true;}else{profile.campaignWins[route.id]=(profile.campaignWins[route.id]||0)+1;profile.checkpoint=null;route=null;}}else profile.checkpoint=null;save();}
- $('#resultLabel').textContent=practice?'SIMULATION — AUCUN RECORD':s.won?'OPÉRATION RÉUSSIE':'OPÉRATION INTERROMPUE';$('#resultTitle').textContent=s.resultText;$('#resultNote').textContent=practice?'L’entraînement reste séparé des dossiers et des archives.':nextReady?'Checkpoint enregistré à la prochaine machine.':s.won?'Les sous-systèmes ont été neutralisés.':'Le dossier reprendra au début de cette rencontre.';
+ $('#resultLabel').textContent=practice?'SIMULATION — AUCUN RECORD':s.won?'OPÉRATION RÉUSSIE':'OPÉRATION INTERROMPUE';$('#resultTitle').textContent=s.resultText;$('#resultNote').textContent=practice?'L’entraînement reste séparé des dossiers et des archives.':nextReady?'Mission sauvegardée. La prochaine cible est prête.':s.won?'Les sous-systèmes ont été neutralisés.':'Le dossier reprendra au début de cette rencontre.';
  $('#metrics').innerHTML=`<div><b>${(ticks/60).toFixed(1)} s</b>TEMPS</div><div><b>${s.stats.destroyed}</b>PIÈCES</div><div><b>${s.stats.parries}</b>RIPOSTES</div>`;$('#next').classList.toggle('hidden',!nextReady);$('#result').classList.remove('hidden');}
-function resumeCheckpoint(){const cp=profile.checkpoint;if(cp&&DATA.machines.some(m=>m.id===cp.id)){if(cp.route){const c=DATA.campaigns.find(c=>c.id===cp.route.id);route=c&&c.route[cp.route.index]===cp.id?{id:c.id,index:cp.route.index}:null;}else route=null;start(cp.id);}else{route=null;start(profile.last||'rex');}}
-function pause(on){if(!s||s.status!=='fight')return;s.paused=on;s.acc=0;clearKeys();stamp=performance.now();$('#paused').classList.toggle('hidden',!on);}
-const input=()=>({move:(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0),jump:pressed.has('ArrowUp'),dash:pressed.has('ShiftLeft')||pressed.has('ShiftRight'),fire:keys.has('KeyJ')||keys.has('KeyH'),heavy:keys.has('KeyH')||keys.has('ArrowDown'),lock:keys.has('KeyK'),cycle:pressed.has('KeyK'),action:pressed.has('KeyI'),actionHold:keys.has('KeyI'),reload:pressed.has('KeyR'),ration:pressed.has('KeyL')});
+function resumeCheckpoint(){const cp=profile.checkpoint;if(cp&&DATA.machines.some(m=>m.id===cp.id)){if(cp.route){const c=DATA.campaigns.find(c=>c.id===cp.route.id);route=c&&c.route[cp.route.index]===cp.id?{id:c.id,index:cp.route.index}:null;}else route=null;start(cp.id);}else{route=null;start(roster.has(profile.last)?profile.last:'rex');}}
+const optical=window.CQC_OPTIQUE_OPTIONS,display=window.CQC_OPTIQUE;
+const effects=[
+ ['weather','Météo du site'],['atmosphere','Brume par mauvais temps'],
+ ['shadows','Ombres au sol'],['lights','Lueur des tirs'],
+ ['volumes','Feu et fumées'],['sceneryDamage','Débris au sol'],
+ ['spray','Éclats d’impact'],['instancing','Particules sur GPU'],
+ ['adaptive','Qualité adaptative']
+];
+const clock=new WeakMap();
+function displayState(state){
+ if(!clock.has(state))clock.set(state,{});
+ const time=clock.get(state);
+ time.frame=state.tick;time.phase=state.status;time.finished=state.status==='result';
+ return time;
+}
+function syncOptions(){
+ const options=optical.get();
+ for(const input of $$('[data-optical]')){
+  input.checked=options[input.dataset.optical];
+  input.disabled=input.dataset.optical==='instancing'&&!options.spray||input.dataset.optical==='atmosphere'&&!options.weather;
+ }
+ const current=display.cadence(options);
+ $('#arsenalRate').textContent=current?' · '+Math.round(current.rate)+' i/s':'';
+}
+for(const [key,text] of effects){
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';input.dataset.optical=key;
+ input.onchange=()=>optical.set({[key]:input.checked});
+ label.append(input,text);$('#opticalGrid').appendChild(label);
+}
+addEventListener('cqc-optique-change',syncOptions);
+function pause(on){
+ if(!s||s.status!=='fight'||s.paused===on)return;
+ s.paused=on;s.acc=0;clearKeys();stamp=performance.now();
+ $('#paused').classList.toggle('hidden',!on);
+ $('#touch').inert=$('.playButtons').inert=on;
+ if(on){
+  syncOptions();$('#arsenalImage').open=false;
+  $('#resume').focus({preventScroll:true});$('#paused .dialog').scrollTop=0;
+ }else $('#pauseButton').focus({preventScroll:true});
+}
+// A tap can begin and end between two refreshes. Consume it once.
+const activeKey=k=>keys.has(k)||pressed.has(k);
+const input=()=>({move:(activeKey('ArrowRight')?1:0)-(activeKey('ArrowLeft')?1:0),jump:pressed.has('ArrowUp'),dash:pressed.has('ShiftLeft')||pressed.has('ShiftRight'),fire:activeKey('KeyJ')||activeKey('KeyH'),heavy:activeKey('KeyH')||activeKey('ArrowDown'),lock:keys.has('KeyK'),cycle:pressed.has('KeyK'),action:pressed.has('KeyI'),actionHold:keys.has('KeyI'),reload:pressed.has('KeyR'),ration:pressed.has('KeyL')});
 function frame(now){const dt=stamp?Math.min(250,now-stamp):0;stamp=now;
- if(playing&&s){if(!s.paused&&s.status==='fight'){const ticks=E.advance(s,dt,input());if(ticks>0)pressed.clear();}R.draw($('#game').getContext('2d'),s);$('#targetList').value=s.target;finishUI();}
- else if(view==='machines'&&document.visibilityState!=='hidden'){previewTick+=Math.min(2,dt/16.6667);R.draw($('#preview').getContext('2d'),previewState(selected,Math.floor(previewTick)),{preview:true,hudVisible:false});}
+ if(playing&&s){
+  let ticks=0;
+  if(!s.paused&&s.status==='fight'){ticks=E.advance(s,dt,input());if(ticks>0)pressed.clear();}
+  const time=displayState(s);
+  if(display.present(time,ticks,s.paused,now,false)){
+   const settings=display.adapt(optical.get(),time,s.paused);
+   R.draw($('#game').getContext('2d'),s,{settings,tactile:$('#play').classList.contains('tactile')});
+   syncTarget();
+  }
+  finishUI();
+ }
+ else if(view==='machines'&&preview&&document.visibilityState!=='hidden'){
+  if(!reduceMotion.matches)previewTick+=Math.min(3,dt/16.6667);
+  const tick=Math.floor(previewTick/2)*2;
+  if(tick!==painted){
+   preview.tick=tick;painted=tick;
+   R.draw($('#preview').getContext('2d'),preview,{preview:true,hudVisible:false});
+   if($('.scope').hasAttribute('data-load')){
+    delete $('.scope').dataset.load;$('#feed').textContent='';
+    $('#preview').setAttribute('aria-busy','false');
+    $('#preview').setAttribute('aria-label','Aperçu de la rencontre · '+preview.def.name);
+   }
+  }
+ }
  raf=requestAnimationFrame(frame);}
 $('#launch').onclick=()=>{route=null;start(selected.id);};$('#practice').onclick=()=>start(selected.id,'practice');$('#command').onclick=exit;$('#continue').onclick=resumeCheckpoint;$$('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('#leave').onclick=returnMenu;$('#pauseLeave').onclick=returnMenu;$('#resultMenu').onclick=returnMenu;$('#pauseButton').onclick=()=>pause(true);$('#resume').onclick=()=>pause(false);
-$('#resetPractice').onclick=()=>{if(s)start(s.def.id,'practice');};$('#retry').onclick=()=>{if(s){const id=s.def.id,mode=s.mode;if(route&&profile.checkpoint?.id!==id)route=null;start(id,mode);}};$('#next').onclick=resumeCheckpoint;
-$('#targetList').onchange=e=>{if(s&&!s.paused)s.target=Number(e.target.value);};$('#touchToggle').onclick=()=>{touchForced=!touchForced;$('#touch').style.display=touchForced?'flex':'';$('#touchToggle').classList.toggle('active',touchForced);};
+$('#resetPaused').onclick=$('#resetPractice').onclick=()=>{if(s)start(s.def.id,'practice');};$('#retry').onclick=()=>{if(s){const id=s.def.id,mode=s.mode;if(route&&profile.checkpoint?.id!==id)route=null;start(id,mode);}};$('#next').onclick=resumeCheckpoint;
+const touchDefault=matchMedia('(pointer:coarse),(max-width:540px)');
+function touchLayout(){
+ const on=touchForced??touchDefault.matches;
+ $('#play').classList.toggle('tactile',on);
+ $('#touchToggle').setAttribute('aria-pressed',String(on));
+ clearKeys();
+}
+touchDefault.addEventListener('change',touchLayout);
+$('#touchToggle').onclick=()=>{touchForced=!$('#play').classList.contains('tactile');touchLayout();};
+touchLayout();
+const hasRelay=matchMedia('(orientation:portrait),(max-width:540px)');
+const relay=$('#relay'),targetList=$('#targetList'),actionKey=$('[data-key="KeyI"]');
+function syncTarget(){
+ if(targetList.selectedIndex!==s.target)targetList.selectedIndex=s.target;
+ for(let i=0;i<s.hp.length;i++){
+  const option=targetList.options[i],broken=s.hp[i]<=0;
+  if(option.disabled!==broken)option.disabled=broken;
+ }
+ if(s.def.id==='peacewalker'){
+  const action=s.nuke>0?'ARRÊT':'PARADE';
+  if(actionKey.textContent!==action)actionKey.textContent=action;
+ }
+ if(!hasRelay.matches)return;
+ const target=s.def.parts[s.target].name+' · '+E.reason(s,s.target);
+ const p=s.player;
+ const ammo=s.def.id==='harrier'?'Verrou '+Math.round(s.boss.lock)+' % · ':p.reload?'Recharge · ':'';
+ const info=ammo+p.ammo+' / 12 · '+p.rockets+' lourd'+(p.rockets>1?'s':'')+' · '+p.rations+' soin'+(p.rations>1?'s':'');
+ if(relay.firstElementChild.textContent!==target)relay.firstElementChild.textContent=target;
+ if(relay.lastElementChild.textContent!==info)relay.lastElementChild.textContent=info;
+}
+targetList.onchange=()=>{
+ const i=targetList.selectedIndex;
+ if(s&&!s.paused&&s.hp[i]>0)s.target=i;
+ targetList.blur();
+};
 const handledKeys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyH','KeyK','KeyI','KeyR','KeyL','ShiftLeft','ShiftRight'];
-addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Escape'){e.preventDefault();if(!e.repeat)pause(!s.paused);return;}if(handledKeys.includes(e.code)){e.preventDefault();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);}if(e.code.startsWith('Digit')&&s){const i=Number(e.code.slice(5))-1;if(i>=0&&i<s.hp.length)s.target=i;}});addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Escape'){e.preventDefault();if(!e.repeat)pause(!s.paused);return;}if(!s||s.paused||s.status!=='fight'||e.target===$('#targetList'))return;if(handledKeys.includes(e.code)){e.preventDefault();if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code);}if(e.code.startsWith('Digit')&&s){const i=Number(e.code.slice(5))-1;if(!s.paused&&s.hp[i]>0)s.target=i;}});addEventListener('keyup',e=>keys.delete(e.code));
 $$('[data-key]').forEach(b=>{const key=b.dataset.key;const up=e=>{e.preventDefault();keys.delete(key);b.classList.remove('down');};b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!keys.has(key))pressed.add(key);keys.add(key);b.classList.add('down');};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=()=>{keys.delete(key);b.classList.remove('down');};});
 addEventListener('blur',()=>{if(playing)pause(true);else clearKeys();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause(true);});
 // Inspection API: starting a practice session cannot credit a record.
 window.__CQC044Arsenal={data:DATA,engine:E,getState:()=>s,startPractice:id=>{route=null;start(id,'practice');},show:tab,profile:()=>JSON.parse(JSON.stringify(profile)),version:'0.44'};
-filters();grid();routes();select();requestAnimationFrame(frame);
+filters();tab('machines');requestAnimationFrame(frame);
 })();
 </script></body></html>

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 const base=new URL('../public/cqc/',import.meta.url),read=file=>readFile(new URL(file,base),'utf8'),plain=v=>JSON.parse(JSON.stringify(v));
@@ -58,4 +58,111 @@ test('relative reference retains native same-edition frames and does not claim m
  const report=JSON.parse(await readFile(new URL('../docs/cqc-reprise/2026-12-03/lot4/references/machines/scale/index.json',import.meta.url),'utf8'));
  assert.equal(report.canonicalMetricCertified,false);assert.equal(report.wholeMachineHeightMeasured,false);
  for(const r of report.records){const bytes=await readFile(new URL('../'+r.frame,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),r.frameSHA256);assert.equal(bytes.readUInt32BE(16),r.nativeImageSize[0]);assert.equal(bytes.readUInt32BE(20),r.nativeImageSize[1]);assert.equal(r.heightM,null);}
+});
+
+// Let the real collision code resolve hits, jumps, destruction and projectile
+// expiry. The isolated event cannot be confused with damage from an AI follow-up.
+function attack(engine,def,spec,x,choice='hold'){
+ const s=engine.create(def,{mode:'combat'});
+ s.player.x=x;s.tick=115;s.boss.clock=8888;
+ engine.schedule(s,spec);
+ const e=s.events[0],start=s.player.hp,boss=s.boss.x;
+ assert.ok(e,def.id+' '+spec.kind);
+ const lock=plain(e.aimTarget||[e.x,e.y]);
+ if(choice==='hold'||choice==='disable'){
+  e.age=e.warn-1;
+  s.tick+=e.age;
+ }
+ if(choice==='disable')s.hp[spec.sources[0]]=0;
+ let release;
+ for(let tick=0;tick<800;tick++){
+  const move=e.age>8&&e.age<e.warn+20?(choice==='left'?-1:choice==='right'?1:0):0;
+  const jump=choice==='jump'&&e.age===e.warn-9||
+   choice==='flight'&&s.bullets.some(b=>Math.hypot(b.x-s.player.x,b.y-s.player.y+78)<160);
+  engine.step(s,{move,jump});
+  if(e.age===e.warn)release=plain([e.from.x,e.from.y,e.x,e.y]);
+  if(s.player.hp<start||(!s.events.length&&!s.bullets.length))break;
+ }
+ assert.equal(s.boss.x,boss,def.id+' support drift');
+ if(e.aimTarget)assert.deepEqual(plain(e.aimTarget),lock,def.id+' moved the lock');
+ if(choice==='disable'){
+  assert.equal(s.bullets.length,0);
+  assert.equal(s.events.length,0);
+ }else assert.ok(release?.every(Number.isFinite),def.id+' invalid release');
+ return {hit:s.player.hp<start,release,part:e.nativeSourcePart};
+}
+
+test('Arsenal attacks can hit, can be avoided and cannot fire from a disabled source',async()=>{
+ const root=await runtime(),engine=root.ArsenalEngine,rows=[];
+ const positions=[58,125,280,300,450,640,820,960,1100,1220];
+ for(const def of root.defs){
+  const patterns=engine.patterns(engine.create(def));
+  for(const [index,spec]of patterns.entries()){
+   const name=def.id+' #'+index+' '+spec.kind;
+   const hits=positions.filter(x=>attack(engine,def,spec,x).hit);
+   assert.ok(hits.length,name+' unreachable');
+   const x=hits.includes(300)?300:hits[0];
+   const still=attack(engine,def,spec,x);
+   const escapes=[];
+   for(const choice of ['right','left','jump','flight']){
+    const evasion=attack(engine,def,spec,x,choice);
+    assert.deepEqual(evasion.release,still.release,name+' moved after lock');
+    if(!evasion.hit)escapes.push(choice);
+   }
+   assert.ok(escapes.length,name+' cannot be evaded');
+   assert.equal(attack(engine,def,spec,x,'disable').hit,false,name+' ghost damage');
+   rows.push({id:def.id,index,kind:spec.kind,part:still.part||null,hits,x,escapes});
+  }
+ }
+ assert.equal(root.defs.length,35);
+ assert.equal(rows.length,111);
+ if(process.env.CQC_ARSENAL_REPORT)await writeFile(process.env.CQC_ARSENAL_REPORT,JSON.stringify({positions,rows}));
+});
+
+test('Starting position lies on the physical bore of the five corrected encounters',async()=>{
+ const root=await runtime(),E=root.ArsenalEngine,R=root.CQC_PASS18_MACHINES;
+ const slots={kodoque:[0,1,2],metalgeard:[0],gekko:[2],ray_mgs2_prototype:[0],rex_tts:[0,1]};
+ for(const [id,indexes]of Object.entries(slots))for(const index of indexes){
+  const s=E.create(root.defs.find(m=>m.id===id));
+  s.boss.clock=8888;
+  E.schedule(s,E.patterns(s)[index]);
+  const e=s.events[0];
+  for(let i=0;i<e.warn;i++)E.step(s);
+  const a=R.arsenalWeaponPoint(s,e);
+  assert.ok(a?.axisVisible,id+' hidden source');
+  assert.ok(Math.hypot(a.x-e.from.x,a.y-e.from.y)<1e-6,id+' floating muzzle');
+  assert.ok(Math.hypot(e.x-e.aimTarget[0],e.y-e.aimTarget[1])<.5,id+' offset from lock');
+  assert.ok(Math.cos(a.angle)*(e.x-a.x)+Math.sin(a.angle)*(e.y-a.y)>0,id+' reversed');
+  assert.ok(Math.abs(Math.cos(a.angle)*(e.y-a.y)-Math.sin(a.angle)*(e.x-a.x))<1e-6,id+' bent trajectory');
+ }
+});
+
+test('Scout sockets, active tool poses and the three CQC launch-stand targets stay distinct',async()=>{
+ const root=await runtime(),E=root.ArsenalEngine,R=root.CQC_PASS18_MACHINES,P=root.CQC_PASS28_ARSENAL_PRESENTATION;
+ for(const def of root.defs)for(const mode of ['combat','practice']){
+  const s=E.create(def,{mode});
+  for(let i=0;i<def.parts.length;i++){
+   const point=P.targetPoint(s,i);
+   finitePoint(point);
+   assert.ok(point.r>0);
+   assert.deepEqual(plain(E.partPoint(s,i)),plain(point));
+   if(def.id==='bic'&&i<3){
+    assert.equal(R.arsenalTargetPoint(s,i),null,'stand is not a missile component');
+    assert.equal(point.x,s.boss.x+def.parts[i].x);
+    assert.equal(point.y,s.boss.y+def.parts[i].y);
+   }
+  }
+  if(['mk2','mk3','dwarf_swarm'].includes(def.id)){
+   const height=R.arsenalGeometry(s).bounds.height;
+   assert.ok(height<200&&height>100);
+  }
+  if(def.id!=='mk2'&&def.id!=='mk3')continue;
+  assert.equal(R.arsenalTargetPoint(s,0).part,def.id==='mk2'?'manipulator_cable_native':'camera');
+  assert.equal(R.arsenalTargetPoint(s,1).part,'hull');
+  E.schedule(s,E.patterns(s)[1]);
+  const e=s.events[0];e.age=e.warn-1;E.step(s);
+  assert.equal(R.arsenalTargetPoint(s,1).part,'manipulator_mount_native');
+  assert.equal(R.arsenalWeaponPoint(s,e).part,'manipulator_near_finger_native');
+  assert.equal(R.arsenalTargetPoint(s,0).part,def.id==='mk2'?'hull':'camera');
+ }
 });

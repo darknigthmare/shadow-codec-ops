@@ -55,7 +55,8 @@
     if(!script||!root.Image||!root.CQC_OPTIQUE_OPTIONS?.get?.()?.sceneryDamage)return true;
     return Promise.all(sheets.map(loadSheet)).then(()=>true);
   }
-  root.addEventListener?.('cqc-optique-change',preload);
+  if(!root.document?.currentScript?.hasAttribute?.('data-smoke-only'))
+    root.addEventListener?.('cqc-optique-change',preload);
   const lensHeight=()=>art.lamp?161:158;
   function create(s,id,stage){
     const arena=root.VeilbreakSpace?.view?.(s)||s.spatialArena;
@@ -987,5 +988,5 @@
       }
     }finally{c.restore();}
   }
-  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,draw,lamps,reflectors,status,splashes});
+  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,draw,lamps,reflectors,status,splashes,plume});
 })(globalThis);

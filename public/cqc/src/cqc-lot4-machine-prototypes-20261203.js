@@ -98,7 +98,8 @@
   if(!own.has(id)||!pose)return pose;
   const c={...pose.channels},f={...pose.flags},frame=finite(pose.frame)?pose.frame:0;
   const n=v=>finite(v)?v:0,dead=pose.defeated===true;
-  c.lot4Aim=dead?0:clamp(-n(c.weaponAimDegrees),id===ray?-20:-18,id===ray?24:22);
+  const hinge=id===ray?rayAxis:rexAxis;
+  c.lot4Aim=dead?0:clamp(-n(c.weaponAimDegrees),hinge.minDegrees,hinge.maxDegrees);
   c.lot4Jaw=dead?0:clamp(n(c.jawOpen),0,1);
   c.lot4Cockpit=id===rex&&f.part0Destroyed?1:0;
   const recoil=dead?0:clamp(Math.max(-n(c.weaponRecoil),n(c.weaponRecoilImpulse)*4),0,7);
@@ -114,8 +115,8 @@
   return{...pose,channels:c,flags:f,lot4Motion:{sourceClock:frame,worldSupport:'fixed-root-with-explicit-stomp-only',authored2D:true,absolute1to1Certified:false}};
  }
  const axis=(part,jointPart,baseNativeXY,tipNativeXY,minDegrees,maxDegrees)=>({part,jointPart,baseNativeXY,tipNativeXY,minDegrees,maxDegrees,channel:'lot4Aim',qualification:'visible native source bore, authored2D hinge limits'});
- const rayAxis=axis('head','head',[1210,267],[790,286],-20,24);
- const rexAxis=axis('railgun_barrel','railgun_breech',[1370,368],[690,140],-18,22);
+ const rayAxis=axis('head','head',[1210,267],[790,286],-20,36);
+ const rexAxis=axis('railgun_barrel','railgun_breech',[1370,368],[690,140],-18,56);
  const aimAxes={[ray]:{byAttackKind:{beam:rayAxis,shot:rayAxis,volley:rayAxis}},[rex]:{byAttackKind:{beam:rexAxis,shot:rexAxis,volley:rexAxis}}};
  const targetParts={ray_mgs2_prototype:[{part:'near_upper',sourceNativeXY:[435,244]},{part:'head',sourceNativeXY:[1040,165]}],rex_tts:[{part:'radome',sourceNativeXY:[1110,780]},{part:'cockpit_open',sourceNativeXY:[750,590]}]};
  const weaponPoints={ray_mgs2_prototype:{part:'head',sourceNativeXY:[790,286]},rex_tts:{part:'railgun_barrel',sourceNativeXY:[690,140]}};
@@ -140,7 +141,17 @@
   if(!data||!Array.isArray(data.machines))throw Error('LOT4 Arsenal data unavailable');
   const additions=[['ray_mgs2_prototype','raymass','RAY — PROTOTYPE DES MARINES','METAL GEAR SOLID 2','CALE3 — SIMULATION'],['rex_tts','rex','REX — THE TWIN SNAKES','THE TWIN SNAKES','SHADOW MOSES — SIMULATION']];
   let added=0;
-  for(const[id,baseID,name,ep,stage]of additions){if(data.machines.some(d=>d.id===id))continue;const source=data.machines.find(d=>d.id===baseID);if(!source)throw Error('LOT4 source encounter absent '+baseID);const d={...clone(source),id,name,ep,stage,summary:id==='ray_mgs2_prototype'?'Prototype piloté à queue segmentée. Affrontement de simulation.':'Configuration de Shadow Moses. Affrontement de simulation.',lot4Simulation:true,canonicalCombatReproduction:false};data.machines.push(d);added++;}
+  for(const[id,baseID,name,ep,stage]of additions){
+   if(data.machines.some(d=>d.id===id))continue;
+   const source=data.machines.find(d=>d.id===baseID);
+   if(!source)throw Error('LOT4 source encounter absent '+baseID);
+   const tanker=id==='ray_mgs2_prototype';
+   data.machines.push({...clone(source),id,name,ep,stage,
+    summary:tanker?'Sur le tanker, un prototype piloté couvre la cale de son faisceau. Écartez-vous de sa patte avant la retombée.':'Dans le hangar de Shadow Moses, surveillez l’inclinaison du canon et les salves entre deux charges.',
+    gimmick:tanker?'Brisez le genou pour découvrir le masque.':'Détruisez le radôme pour exposer le cockpit.',
+    lot4Simulation:true,canonicalCombatReproduction:false});
+   added++;
+  }
   data.counts={...data.counts,machines:data.machines.length};return{added,ids:additions.map(r=>r[0])};
  }
  root.CQC_LOT4_MACHINE_PROTOTYPES_20261203=Object.freeze({version:'lot4-native-machine-prototypes/1',apply,presentationPose,relativeCalibration,observedScale,stompPoint,patterns,appendArsenal,arsenalMappings,stateMappings,stageMappings,aimAxes,targetParts,weaponPoints,limits,models:()=>clone(models),audit:{absolute1to1Certified:false,nativeUHD:false,sourcePixelsEdited:false,parts:28,distinctNativeAtlases:7}});

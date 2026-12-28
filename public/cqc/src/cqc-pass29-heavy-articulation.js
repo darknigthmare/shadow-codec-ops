@@ -264,8 +264,12 @@
     if(id==='shagohod_mgs3_ps2_2004') axialRecoil(channels,'pass32ShagohodRecoil',[-253,-37],channels.pass29GunAim,recoil*.3);
     if(id==='kodoque_acid_psp2004') for(const side of ['near','far']){
       const label=side[0].toUpperCase()+side.slice(1),key='weaponAimDegrees'+label;
-      channels['pass32Kodoque'+label+'Aim']=dead?0:aim(channels,finite(channels[key])?key:'weaponAimDegrees','weaponAim',25);
-      axialRecoil(channels,'pass32Kodoque'+label+'Recoil',side==='near'?[-98,-27]:[-91,-27],channels['pass32Kodoque'+label+'Aim'],recoil*.3);
+      const axis=side==='near'?kodoqueNear:kodoqueFar;
+      const selected=!p.machineAim?.axis || p.machineAim.axis.part===axis.part;
+      const angle=aim(channels,finite(channels[key])?key:'weaponAimDegrees','weaponAim',axis.maxDegrees);
+      const turn=dead||!selected?0:Math.max(axis.minDegrees,angle);
+      channels['pass32Kodoque'+label+'Aim']=turn;
+      axialRecoil(channels,'pass32Kodoque'+label+'Recoil',side==='near'?[-98,-27]:[-91,-27],turn,selected?recoil*.3:0);
     }
     if (id==='excelsus_mgr2013') {
       for(const event of clocks(state,['sweep'])){
@@ -324,11 +328,11 @@
     channels.pass29ArsenalHatch=dead?0:phase.opening*7;
     return {...p,channels,flags,pass29HeavyArticulationID:id};
   }
-  const axis=(part,baseNativeXY,tipNativeXY,channel='weaponAimDegrees',limit=24,jointPart=part)=>Object.freeze({part,jointPart,
-    baseNativeXY:Object.freeze(baseNativeXY),tipNativeXY:Object.freeze(tipNativeXY),channel,minDegrees:-limit,maxDegrees:limit});
+  const axis=(part,baseNativeXY,tipNativeXY,channel='weaponAimDegrees',limit=24,jointPart=part,minDegrees=-limit)=>Object.freeze({part,jointPart,
+    baseNativeXY:Object.freeze(baseNativeXY),tipNativeXY:Object.freeze(tipNativeXY),channel,minDegrees,maxDegrees:limit});
   const shagohodAxis=axis('gun_turret',[1415,739],[1162,702],'weaponAimDegrees',24,'gun_receiver_native'),
-    kodoqueNear=axis('near_cannon',[1367,780],[1269,753],'weaponAimDegreesNear',25,'near_cannon_mount_native'),
-    kodoqueFar=axis('far_cannon',[236,931],[145,904],'weaponAimDegreesFar',25,'far_cannon_mount_native'),
+    kodoqueNear=axis('near_cannon',[1367,780],[1269,753],'weaponAimDegreesNear',40,'near_cannon_mount_native',-25),
+    kodoqueFar=axis('far_cannon',[236,931],[145,904],'weaponAimDegreesFar',40,'far_cannon_mount_native',-25),
     // The source shows these bores, but not an independently reviewed aiming bearing.
     // Keep their admitted projection fixed; emitters and collision share this exact axis.
     chaiothRail=axis('railgun_receiver',[136,928],[107,995],'pass34ChaiothFixedRail',0),

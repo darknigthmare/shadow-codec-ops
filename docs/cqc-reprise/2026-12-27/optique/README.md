@@ -129,6 +129,28 @@ Les 32 duels au clavier vérifient la tenue au démarrage, les quatre appuis, le
 - Dans Veilbreak, les tirs du PDW, du drone et du pilon ont des projectiles distincts. Dix séquences dessinent 84 images à la volée.
 - Les trois géantes de Veilbreak passent chacune 812 positions de contrôle. Douze duels et séquences de riposte vérifient les plaques, les points faibles, les deux manches et le retour au menu. Les huit petites machines passent 296 mesures de marche et 432 poses de rupture, y compris les chutes et les réinitialisations.
 
+### Arsenal · 35 rencontres dans 16 dossiers
+
+Les vignettes montrent les machines au repos. Le filtre par épisode et **À neutraliser** permettent de retrouver les cibles restantes. Le dossier **Prototypes** réunit le bipède de Peace Walker, REX de The Twin Snakes et le prototype de RAY. Les identifiants et les étapes des dossiers précédents sont conservés. Une partie d'entraînement ne crédite aucun record.
+
+Le pied se lève pendant la préparation de la frappe puis revient au sol pour l'impact. Les frappes à distance sont annoncées par une onde au sol. Pour une salve, les trois traits anticipent les directions des trois projectiles. Le mécanisme vise une position verrouillée et continue de suivre ses propres articulations quand l'opérateur s'éloigne. Les canons de Kodoque ont chacun leur recul. Les angles de Metal Gear D, Gekko, REX TTS et RAY prototype ont été recalés. Mk. II, Mk. III et les petites unités reprennent les proportions de Versus.
+
+Les cibles sont des zones de jeu. Les trois attaches du silo matérialisent les verrous de la mission. Sur Mk. III, le capteur sert de cible au brouilleur. Ces adaptations, les hauteurs relatives et les limites mécaniques ne constituent pas un relevé de dimensions réelles.
+
+| Vérification | Mesure |
+| --- | --- |
+| Couverture du menu | Les 35 fiches et les 16 dossiers s'ouvrent. Les trois missions du nouveau dossier ont été enchaînées avec rechargement après la première. |
+| Combat autonome | Le pilote de test a terminé chacune des 35 missions par les commandes du moteur. Il a neutralisé 138 pièces sur 42 unités, renforts compris, en 64 486 pas. |
+| Appuis et cibles | 111 attaques suivies depuis trois places sur 24 864 pas, avec 623 poses et 2 085 cibles mesurées sur le rendu. Le cadre et les appuis restent fixes. |
+| Portée et esquive | Chaque attaque a été testée contre dix positions au sol. Les 111 possèdent une position exposée et une esquive depuis cet endroit. Une arme neutralisée avant son tir ne cause aucun dégât. Sur 67 attaques à distance, 66 peuvent atteindre le point de départ. Le rail fixe de Chaioth rencontre la cible à 820 unités. |
+| Duels spécialisés | Les 420 premiers pas de deux rencontres Ac!d et trois de Revengeance ont été rejoués. Sur 175 comparaisons, déplacer uniquement le joueur ne déplace aucune pièce. Ce sont des contrôles supplémentaires sur des modèles déjà comptés dans l'Arsenal. |
+
+Dans **Pause → Réglages de l’image**, neuf options partagées commandent le fond, les ombres, la météo, la lumière des tirs et les impacts. Une destruction part de la dernière position intacte de la pièce. Les fragments restent sur le terrain entre les vagues et disparaissent au redémarrage. Le mouvement réduit place directement les débris au repos. Les sept rencontres dont le décor prévoit de la pluie, de la neige, de la poussière ou des braises reprennent la météo du lieu. Seul l'arrière-plan change de résolution avec la charge. L'opérateur, la machine, le premier plan et les indications restent en 1 280 × 720.
+
+Les essais des 35 impacts passent sur Canvas et WebGL2 logiciel, y compris en mouvement réduit. Sur les sept rencontres exposées à la météo et sur REX, deux allers-retours entre les profils à la même image de l'explosion restituent exactement la vue initiale stabilisée. Sur GRAD, les trois premières lectures de WebGL logiciel diffèrent déjà entre elles en Classique. Le rapport les conserve séparément. Douze formats tactiles ont été vérifiés dans Chromium. Les dix commandes de jeu ont également été pressées à 844 × 390.
+
+Les feuilles **Arsenal**, **Attaques** et **Défis** du [classeur](Maree.xlsx) détaillent chaque série. La feuille **Attaques** donne les abscisses et les esquives réussies depuis la position de référence.
+
 ### Décors en mouvement
 
 Les 141 arènes de Versus et les 20 sites de Veilbreak comprennent 515 éléments destructibles. Chaque lieu reçoit un équipement adapté au terrain. On trouve 41 girouettes, 27 vannes, 29 tourets et 64 relais. Une vanne percée émet un jet, un câble se déroule, le signal du relais faiblit et les pales réagissent aux rafales.
@@ -206,6 +228,13 @@ node "$cdossier/portraits.mjs"
 node "$cdossier/galerie.mjs"
 node "$cdossier/pas.mjs"
 node "$cdossier/articulations.mjs" --extremes
+CQC_ARSENAL_REPORT="$CQC_CAPTURE/tirs-arsenal.json" npm run cqc:machines:check
+node "$cdossier/vignettes.mjs"
+node "$cdossier/navigation-arsenal.mjs" --captures
+node "$cdossier/arsenal.mjs" --missions
+node "$cdossier/duels-machines.mjs"
+node "$cdossier/effets-arsenal.mjs" --captures
+node "$cdossier/effets-arsenal.mjs" --gpu
 node "$cdossier/tempete.mjs" --all --matrix
 node "$cdossier/tempete.mjs" --all --gpu
 node "$cdossier/fluidite.mjs"

@@ -291,7 +291,8 @@
     c.classicGunRecoil = defeated||!firing?0:explicit || attackPhase.hasClock ? -7*clamp(explicit?c.weaponRecoilImpulse:attackPhase.impulse,0,1)
       : clamp(finite(c.weaponRecoil)?c.weaponRecoil:finite(c.mgdGunRecoil)?-Math.abs(c.mgdGunRecoil):0,-7,0);
     // The root gives clockwise source-axis deltas; mechanical rig rotation uses the opposite sign.
-    c.classicGunAim = defeated?0:finite(c.weaponAimDegrees)?-clamp(c.weaponAimDegrees,-28,28):clamp(finite(c.weaponAim)?c.weaponAim:0,-8,8);
+    const limit=aimAxes[id]?.byAttackKind?.volley?.maxDegrees??28;
+    c.classicGunAim = defeated?0:finite(c.weaponAimDegrees)?-clamp(c.weaponAimDegrees,-limit,28):clamp(finite(c.weaponAim)?c.weaponAim:0,-8,8);
     const localRecoil=(prefix,axis,factor)=>{const length=Math.hypot(...axis),recoil=c.classicGunRecoil*factor;
       c[prefix+'X']=recoil*axis[0]/length;c[prefix+'Y']=-recoil*axis[1]/length;};
     localRecoil('classicMgdRecoil',[-351,22],.3);localRecoil('classicZekeRecoil',[-484,-2],.4);
@@ -346,9 +347,9 @@
     }
     return result;
   }
-  const axis=(part,baseNativeXY,tipNativeXY,kinds,jointPart=part)=>Object.freeze({byAttackKind:Object.freeze(Object.fromEntries(kinds.map(kind=>[kind,Object.freeze({part,jointPart,
-    baseNativeXY:Object.freeze(baseNativeXY.slice()),tipNativeXY:Object.freeze(tipNativeXY.slice()),channel:'weaponAimDegrees',minDegrees:-28,maxDegrees:28})])))});
-  const aimAxes=Object.freeze({mgd_mg2_msx2:axis('three_tube_barrels_native',[1000,431],[649,453],['gun','shot','volley','gatling'],'three_tube_rotary_gun'),
+  const axis=(part,baseNativeXY,tipNativeXY,kinds,jointPart=part,maxDegrees=28)=>Object.freeze({byAttackKind:Object.freeze(Object.fromEntries(kinds.map(kind=>[kind,Object.freeze({part,jointPart,
+    baseNativeXY:Object.freeze(baseNativeXY.slice()),tipNativeXY:Object.freeze(tipNativeXY.slice()),channel:'weaponAimDegrees',minDegrees:-28,maxDegrees})])))});
+  const aimAxes=Object.freeze({mgd_mg2_msx2:axis('three_tube_barrels_native',[1000,431],[649,453],['gun','shot','volley','gatling'],'three_tube_rotary_gun',48),
     zeke_pw_psp2010:axis('railgun_barrel',[1149,537],[665,535],['rail','beam'],'railgun_cradle')});
   const weaponPoints = Object.freeze({mgd:{part:'three_tube_barrels_native',sourceNativeXY:[649,453]},gander: {part:'near_rail_barrel',sourceNativeXY:[1131,614]}});
   const sourcePoints = Object.freeze({mgd_mg2_msx2:{ballistic:{part:'three_tube_barrels_native',nativeXY:[649,453],kind:'native triple-tube near muzzle'}},gander_ghost_gbc2000: {ballistic: {

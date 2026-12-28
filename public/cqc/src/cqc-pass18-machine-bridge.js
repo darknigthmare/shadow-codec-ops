@@ -50,9 +50,9 @@
     finally{if(loads.get(job.id)===job)loads.delete(job.id);reservations.delete(job.id);activeLoads--;queueMicrotask(()=>{trim();pump();});}
    })();}}
   function ensure(id,{retry=false,protect=0}={}){if(!id||!definitions?.has(id))return Promise.reject(Error('Machine inconnue'));if(protect)protectUntil.set(id,Math.max(protectUntil.get(id)||0,now()+protect));if(ready(id)){touch(id,protect);return Promise.resolve(nativeStatus(id));}if(loads.has(id)){const existing=loads.get(id);if(protect){promote(existing);pump();}return existing.promise;}if(initializationError)return Promise.reject(Error(initializationError));if(errors.has(id)&&!retry)return Promise.reject(Error(errors.get(id)));const job={id,retry,controller:new AbortController(),promise:null,resolve:null,reject:null};if(retry){errors.delete(id);registry.dispose(id);}job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject;});job.promise.catch(()=>{});loads.set(id,job);if(protect)queue.unshift(job);else queue.push(job);pump();return job.promise;}
-  async function whenReady(uid,options={}){let ids=[],body=[];for(const value of Array.isArray(uid)?uid:[uid]){if(value==='core__cunningham'){ids.push('cunningham_hover_platform_mpo2006');body.push(value);}else if(data?.playable?.[value])ids.push(...(options.face===1||options.face===-1?[physical(value,options.face)]:data.playable[value]));else if(definitions?.has(value))ids.push(value);}ids=[...new Set(ids)];if(!ids.length)return true;try{const results=await Promise.all([...ids.map(id=>ensure(id,{retry:options.retry===true,protect:12000})),...body.map(value=>root.CQC_COMBAT_SPRITES?.whenReady?.(value,options)||Promise.resolve(false))]);return ids.every(ready)&&results.slice(ids.length).every(v=>v===true);}catch(_){return false;}}
+  async function whenReady(uid,options={}){let ids=[],body=[];for(const value of Array.isArray(uid)?uid:[uid]){if(value==='core__cunningham'){ids.push('cunningham_hover_platform_mpo2006');body.push(value);}else if(data?.playable?.[value])ids.push(...(options.face===1||options.face===-1?[physical(value,options.face)]:data.playable[value]));else if(definitions?.has(value))ids.push(value);}ids=[...new Set(ids)];if(!ids.length)return true;try{const results=await Promise.all([...ids.map(id=>ensure(id,{retry:options.retry===true,protect:options.preview?1200:12000})),...body.map(value=>root.CQC_COMBAT_SPRITES?.whenReady?.(value,options)||Promise.resolve(false))]);return ids.every(ready)&&results.slice(ids.length).every(v=>v===true);}catch(_){return false;}}
   function bossId(id,engine='arsenal'){return engine==='mgr'?data?.mgr?.[id]:data?.arsenal?.[id];}
-  function whenReadyBoss(id,engine='arsenal'){const mapped=bossId(id,engine);return mapped?whenReady(mapped):Promise.resolve(true);}
+  function whenReadyBoss(id,engine='arsenal',options={}){const mapped=bossId(id,engine);return mapped?whenReady(mapped,options):Promise.resolve(true);}
   function placeholder(ctx,box,failed=false){ctx.save();try{ctx.fillStyle='#091b21';ctx.fillRect(box.x,box.y,box.width,box.height);ctx.strokeStyle='#4b6865';ctx.lineWidth=1;ctx.strokeRect(box.x+1,box.y+1,box.width-2,box.height-2);ctx.textAlign='center';ctx.fillStyle='#b6cec1';ctx.font=Math.max(9,Math.min(14,box.height/12))+'px system-ui,sans-serif';ctx.fillText(failed?'DOSSIER INACCESSIBLE':'LIAISON TACTIQUE…',box.x+box.width/2,box.y+box.height/2);}finally{ctx.restore();}}
   function neutralBounds(id){const machine=definitions?.get(id);if(!machine)return null;if(root.CQC_PASS28_MACHINE_GEOMETRY)return root.CQC_PASS28_MACHINE_GEOMETRY.bounds(machine,parts);const poses=parts.pose(machine,{origin:[0,0],channels:{},flags:{},reducedMotion:true});let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;for(const p of poses.values()){if(!p.visible||p.opacity<=0)continue;const source=machine.sources.get(p.source),r=p.rect||[0,0,source.width,source.height],angle=(p.textureRotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);for(const [u,v]of [[0,0],[r[2],0],[r[2],r[3]],[0,r[3]]]){const a=(u-p.pivot[0])*p.imageScale,b=(v-p.pivot[1])*p.imageScale,x=a*c-b*sn,y=a*sn+b*c,m=p.matrix,px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}}return{left,top,right,bottom,width:right-left,height:bottom-top};}
   const boundsCache=new Map();function bounds(id){if(!boundsCache.has(id))boundsCache.set(id,neutralBounds(id));return boundsCache.get(id);}
@@ -112,13 +112,13 @@
   }
   function localAxis(id,pose,axis){
    const machine=definitions.get(id),part=machine?.parts.find(p=>p.id===axis?.part);if(!part)return null;
-   const native=parts.pose(machine,pose).get(part.id);if(!native)return null;
+   const poses=parts.pose(machine,pose),native=poses.get(part.id);if(!native)return null;
    const g=root.CQC_PASS28_MACHINE_GEOMETRY,base=g.point(native,native.rect,axis.baseNativeXY),tip=g.point(native,native.rect,axis.tipNativeXY);
-   const length=Math.hypot(tip.x-base.x,tip.y-base.y);const poses=parts.pose(machine,pose),jointPart=machine.parts.find(p=>p.id===(axis.jointPart||axis.part)),parent=jointPart?.parent?poses.get(jointPart.parent)?.matrix:[machine.scale[0],0,0,machine.scale[1],0,0],offset=jointPart?.offset||[0,0],pivot={x:parent[0]*offset[0]-parent[2]*offset[1]+parent[4],y:parent[1]*offset[0]-parent[3]*offset[1]+parent[5]};return length>1e-6?{base,tip,pivot,angle:Math.atan2(tip.y-base.y,tip.x-base.x),length,visible:native.visible&&native.opacity>0}:null;
+   const length=Math.hypot(tip.x-base.x,tip.y-base.y);const jointPart=machine.parts.find(p=>p.id===(axis.jointPart||axis.part)),parent=jointPart?.parent?poses.get(jointPart.parent)?.matrix:[machine.scale[0],0,0,machine.scale[1],0,0],offset=jointPart?.offset||[0,0],pivot={x:parent[0]*offset[0]-parent[2]*offset[1]+parent[4],y:parent[1]*offset[0]-parent[3]*offset[1]+parent[5]};return length>1e-6?{base,tip,pivot,angle:Math.atan2(tip.y-base.y,tip.x-base.x),length,visible:native.visible&&native.opacity>0}:null;
   }
   function motionBasis(state){return state._machineBasis||arsenalGeometry(state)?.basis||null;}
   function aimPose(id,p,state,motion){
-   const event=motion.selected,basis=motionBasis(state);if(!event||!basis)return presentationPose(id,p,state);
+   const event=motion.selected,basis=event&&motionBasis(state);if(!basis)return presentationPose(id,p,state);
    const target=event.aimTarget||[event.x,event.y];if(!target.every(Number.isFinite))return presentationPose(id,p,state);
    const targetRig=[(target[0]-basis[4])/basis[0],(target[1]-basis[5])/basis[3]],axis=axisDescriptor(id,event);
    const zero={...p,channels:{...p.channels,weaponAim:0,weaponAimDegrees:0,weaponAimDegreesNear:0,weaponAimDegreesFar:0},machineAim:null};
@@ -150,7 +150,22 @@
   function arsenalPose(state,mapped){const t=finite(state.tick),hp=state.hp||[],motion=eventMotion((state.events||[]).filter(e=>(e.sources||[]).every(i=>hp[i]!==0))),p=animation({frame:t,action:motion.phase==='idle'?'idle':motion.phase==='windup'?'guard':'attack',phaseProgress:motion.selected?clamp((motion.selected.age-motion.selected.warn)/Math.max(1,motion.selected.active)):0,defeated:state.status==='result'&&state.won},hp,mapped,false),c=p.channels,f=p.flags;
    c.weaponBrace=motion.brace;c.weaponRecoilImpulse=motion.recoil;c.weaponRecovery=motion.recovery;p.motionPhase=motion.phase;p.motionEvent=motion.selected;p.motionState=state.motionState||state;p.maxHP=state.max;const basis=motionBasis(state);if(basis?.[0]>0&&Number.isFinite(basis[4]))p.machineMotion={travelX:basis[4]/basis[0],direction:1,source:'engine-machine-world-basis'};
    hp.forEach((h,i)=>{if(h<=0){f['part'+i+'Destroyed']=true;c['destroy'+i+'Frames']=destroyClock(state.destroyOwner||state,i,t);}});
-   const active=(state.events||[]).filter(e=>e.age>=e.warn&&e.age<e.warn+e.active);for(const e of active){const q=clamp((e.age-e.warn)/Math.max(1,e.active)),v=Math.sin(q*Math.PI);if(e.kind==='sweep'){c.nearBladeSwing=v*36;c.farBladeSwing=-v*31;c.weaponAim=v*5;}if(e.kind==='stomp'){for(const i of e.sources||[]){const n=i%2?'far':'near';c[n+'Lift']=v*30;c[n+'Swing']=v*11;}}if(['beam','shot','volley','flame','gatling'].includes(e.kind)){c.weaponRecoil=-motion.recoil*7;c.jawOpen=Math.max(c.jawOpen||0,motion.brace);}}
+   // The foot lands on the first damaging tick. Hold the loaded sole through
+   // the entire active window, including on rigs using the generic leg inputs.
+   const step=motion.selected;
+   if(step?.kind==='stomp'&&motion.phase==='windup'){
+    const q=clamp(step.age/Math.max(1,step.warn)),t=q<.68?q/.68:(1-q)/.32,raised=t*t*(3-2*t);
+    for(const i of step.sources||[]){
+     const side=i%2?'far':'near';
+     c[side+'Lift']=raised*22;c[side+'Swing']=raised*11;
+    }
+   }
+   const active=(state.events||[]).filter(e=>e.age>=e.warn&&e.age<e.warn+e.active);
+   for(const e of active){
+    const q=clamp((e.age-e.warn)/Math.max(1,e.active)),v=Math.sin(q*Math.PI);
+    if(e.kind==='sweep'){c.nearBladeSwing=v*36;c.farBladeSwing=-v*31;c.weaponAim=v*5;}
+    if(['beam','shot','volley','flame','gatling'].includes(e.kind)){c.weaponRecoil=-motion.recoil*7;c.jawOpen=Math.max(c.jawOpen||0,motion.brace);}
+   }
    c.jawOpen=Math.max(c.jawOpen||0,state.boss?.exposure>0?1:0);c.shieldOpen=state.boss?.exposure>0?1:0;c.bladeLift=state.boss?.actionCd>0?1:0;
    // Existing native edition rigs keep their historic visual channel contract.
    const gone=i=>hp[i]===0;f.radomeDestroyed=gone(0);f.cockpitOpened=gone(0)&&state.boss?.exposure>0;f.jawOpen=c.jawOpen>0;f.ganderMouthOpen=state.boss?.exposure>0;f.ganderMissilesOpen=active.some(e=>e.kind==='shot');f.raxaLeftPodOpen=state.boss?.exposure>0;f.raxaRightPodOpen=f.raxaLeftPodOpen;f.zekeRailDisabled=gone(0);f.zekeJetDisabled=gone(1);f.shagohodEngineDisabled=gone(2);
@@ -226,7 +241,18 @@
    const point=rigSourcePoint(uid,slot,face,actorTravelPose(uid,pose,g.scale,face));if(!point)return null;
    const b=g.bounds,sc=g.scale;return {...point,rigLocalXY:[point.x,point.y],x:x+sc*(point.x-(b.left+b.width/2)),y:y+sc*(point.y-(b.top+b.height)),renderScale:sc,displayHeight:g.height,spatialMutation:false,simulationMutation:false};
   }
-  function arsenalBox(state){const id=state.def.id,p=state.def.parts,maxY=Math.max(...p.map(v=>-v.y));if(['harrier','hind_d','chrysalis'].includes(id)){const height=id==='harrier'?190:280;return{x:state.boss.x-305,y:state.boss.y-maxY-height*.42,width:610,height,padding:0};}const h=Math.min(425,Math.max(205,maxY+75));return{x:state.boss.x-315,y:state.boss.y-h,width:630,height:h,padding:0};}
+  function arsenalBox(state){
+   const id=state.def.id,maxY=Math.max(...state.def.parts.map(v=>-v.y));
+   if(['harrier','hind_d','chrysalis'].includes(id)){
+    const height=id==='harrier'?190:280;
+    return{x:state.boss.x-305,y:state.boss.y-maxY-height*.42,width:610,height,padding:0};
+   }
+   // Legacy target coordinates inflated the scouts above the operator.
+   // Reuse the Versus proportions at Arsenal's 200 px human reference.
+   const rig=bossId(id),scout=['small_biped','radial'].includes(data.states[rig]?.kind);
+   const h=scout?displayGeometry(rig).height*200/220:Math.min(425,Math.max(205,maxY+75));
+   return{x:state.boss.x-315,y:state.boss.y-h,width:630,height:h,padding:0};
+  }
   // Fixed encounter framing includes the actual four rotor phases and the
   // admitted +/-2 degree hover tilt. This does not advance any owner clock.
   const arsenalAirFrames=new Map();
@@ -256,12 +282,16 @@
   }
   function arsenalTargetPoint(state,index){const geometry=arsenalGeometry(state),descriptor=root.CQC_PASS28_RIG_SETUP?.targetParts()?.[state?.def?.id]?.[index];if(!geometry||!descriptor)return null;const machine=definitions.get(geometry.machineId),p=root.CQC_PASS28_MACHINE_GEOMETRY.sourcePoint(machine,parts,arsenalPose(state,geometry.machineId),descriptor);if(!p)return null;const m=geometry.basis;return{x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5],r:Math.max(20,Math.min(150,p.localRadius*geometry.scale)),part:p.part,sourceNativeXY:p.nativeXY,alphaMeasured:p.alphaMeasured,canonicalSizeStatus:geometry.heightStatus};}
   function arsenalWeaponPoint(state,spec=null){
-   const geometry=arsenalGeometry(state);if(!geometry)return null;const pose=arsenalPose(state,geometry.machineId),axis=axisDescriptor(geometry.machineId,spec||pose.motionEvent||{}),vector=axis&&localAxis(geometry.machineId,pose,axis),base=root.CQC_PASS28_RIG_SETUP?.weaponPoints()?.[state?.def?.id],descriptor=axis?{part:axis.part,point:axis.tipNativeXY}:base?.byAttackKind?.[spec?.kind]||base;
+   const geometry=arsenalGeometry(state);if(!geometry)return null;
+   const {machineId:id,basis:m}=geometry,pose=arsenalPose(state,id);
+   const vector=mechanicalWeaponVector(id,pose,m,spec||pose.motionEvent||{});
+   if(vector)return {...vector,motionPhase:pose.motionPhase};
+   const base=root.CQC_PASS28_RIG_SETUP?.weaponPoints()?.[state.def.id];
+   const descriptor=base?.byAttackKind?.[spec?.kind]||base;
    if(!descriptor)return null;
-   const p=root.CQC_PASS28_MACHINE_GEOMETRY.sourcePoint(definitions.get(geometry.machineId),parts,pose,descriptor);if(!p)return null;
-   const m=geometry.basis,world=p=>({x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5]});
-   const muzzle=vector?world(vector.tip):world(p),v=vector?{base:world(vector.base),tip:world(vector.tip),angle:vector.angle,axisNative:axis,axisVisible:vector.visible}:{};
-   return {...muzzle,part:vector?axis.part:p.part,...v,motionPhase:pose.motionPhase};
+   const p=root.CQC_PASS28_MACHINE_GEOMETRY.sourcePoint(definitions.get(id),parts,pose,descriptor);
+   if(!p)return null;
+   return {x:m[0]*p.x+m[2]*p.y+m[4],y:m[1]*p.x+m[3]*p.y+m[5],part:p.part,motionPhase:pose.motionPhase};
   }
   function drawArsenal(ctx,state,preview=false){const id=bossId(state?.def?.id);if(!id||!ctx||!Array.isArray(state.def.parts)||!Array.isArray(state.hp)||!state.def.parts.length||!state.def.parts.every(part=>Number.isFinite(part.y))||![state.boss?.x,state.boss?.y].every(Number.isFinite))return false;const st=nativeStatus(id);if(st.state==='error')return false;const geometry=arsenalGeometry(state);if(!geometry)return false;const box={x:geometry.bounds.left,y:geometry.bounds.top,width:geometry.bounds.width,height:geometry.bounds.height};if(ready(id)){ctx.save();try{ctx.transform(...geometry.basis);const result=registry.draw(ctx,id,{...arsenalPose(state,id),origin:[0,0],detachmentOwner:state.destroyOwner||state,detachmentBasis:geometry.basis});touch(id,1200);return result;}finally{ctx.restore();}}placeholder(ctx,box);let entry=previewRequests.get(ctx.canvas);if(!entry||entry.id!==id){entry={id,state};previewRequests.set(ctx.canvas,entry);ensure(id).then(()=>{if(previewRequests.get(ctx.canvas)!==entry)return;if(preview&&ctx.canvas.isConnected!==false)root.ArsenalRender?.draw(ctx,state,{preview:true,hudVisible:false});},()=>{});}return true;}
   function mgrPresentation(state,selectedId='ray'){

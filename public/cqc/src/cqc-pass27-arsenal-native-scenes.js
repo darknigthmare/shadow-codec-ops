@@ -48,10 +48,10 @@
    return true;
   }
   function reduced(){try{return root.matchMedia?.('(prefers-reduced-motion: reduce)').matches||JSON.parse(root.localStorage?.getItem('cqc-v044-profile')||'{}').settings?.motion===false;}catch{return false;}}
-  function drawBackground(ctx,state){
-   const r=record(state?.def);frames.delete(ctx);ctx.save();ctx.fillStyle='#0b1722';ctx.fillRect(0,0,1280,720);ctx.restore();
+  function drawBackground(ctx,state,display=ctx){
+   const r=record(state?.def);frames.delete(display);ctx.save();ctx.fillStyle='#0b1722';ctx.fillRect(0,0,1280,720);ctx.restore();
    if(!r||!ready(state.def)){
-    diagnostics.loading++;if(ctx.canvas?.dataset)ctx.canvas.dataset.nativeSceneState='loading';
+    diagnostics.loading++;if(display.canvas?.dataset)display.canvas.dataset.nativeSceneState='loading';
     // Only the selected large preview starts scenery downloads; tiny machine cards never decode a whole stage catalogue.
     if((ctx.canvas?.width||0)>=640&&r)preload(state.def).catch(()=>{});
     return true;
@@ -59,11 +59,12 @@
    // The encounter view is fixed; ground and architecture must retain the same
    // world anchor while the player crosses it. Weather keeps its owner time.
    const value={camera:0,zoom:1,time:(state.tick||0)/60,motion:!reduced()};
-   ctx.save();ctx.translate(0,OFFSET);const drawn=renderer.drawBackground(ctx,r.stageID,value);ctx.restore();
+   // Pin the far plane to the surface that will receive the foreground.
+   ctx.save();ctx.translate(0,OFFSET);const drawn=renderer.drawBackground(ctx,r.stageID,display===ctx?value:{...value,display});ctx.restore();
    if(!drawn)return true;
    const snapshot={machineID:r.id,stageID:r.stageID,titleID:r.titleID,groundY:GROUND,translationY:OFFSET,...value};
-   frames.set(ctx,{r,value,snapshot});diagnostics.backgrounds++;diagnostics.last=snapshot;
-   if(ctx.canvas?.dataset){ctx.canvas.dataset.nativeSceneState='ready';ctx.canvas.dataset.stageId=r.stageID;ctx.canvas.dataset.stageGroundY=String(GROUND);}
+   frames.set(display,{r,value,snapshot});diagnostics.backgrounds++;diagnostics.last=snapshot;
+   if(display.canvas?.dataset){display.canvas.dataset.nativeSceneState='ready';display.canvas.dataset.stageId=r.stageID;display.canvas.dataset.stageGroundY=String(GROUND);}
    return true;
   }
   function drawForeground(ctx,state){
