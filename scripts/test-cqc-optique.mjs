@@ -319,3 +319,88 @@ test('Rotated, overlapping, transformed and misidentified sprites preserve the f
     for(const copy of copies)assert.deepEqual(copy.slice(2),[0,0],mode);
   }
 });
+
+function stillCamera(){
+  const rig=renderer(),{screen,api}=rig;
+  const transform={a:1,b:0,c:0,d:1,e:0,f:0};
+  Object.assign(screen,{getTransform:()=>transform,imageSmoothingEnabled:true,
+    imageSmoothingQuality:'low',globalAlpha:1,globalCompositeOperation:'source-over'});
+  const resize=ratio=>{
+    screen.canvas.width=1280*ratio;screen.canvas.height=720*ratio;
+    transform.a=transform.d=ratio;
+  };
+  resize(1);
+  const planes=[{}],paints=[];
+  const pass=(source=planes,x=0,z=1)=>api.stillBackground(screen,source,x,z,ctx=>paints.push(ctx));
+  return {...rig,transform,resize,planes,pass,paints};
+}
+
+test('A still camera amortizes only the background, and keeps one plate for all three tiers',()=>{
+  const {pass,paints,api,resize,surfaces,screen,planes}=stillCamera();
+  const doors=[{}];
+  for(const ratio of [1,.75,.5,1]){
+    resize(ratio);
+    for(const [source,x,z] of [[planes,0,1],[planes,56,1],[planes,56,.96],[doors,56,.96]]){
+      const builds=paints.length,prev=api.status().background;
+      assert.equal(pass(source,x,z),false);assert.equal(pass(source,x,z),false);
+      assert.equal(paints.length,builds);
+      assert.equal(pass(source,x,z),true);assert.equal(pass(source,x,z),true);
+      assert.equal(paints.length,builds+1);
+      const stats=api.status().background;
+      assert.equal(stats.builds,prev.builds+1);assert.equal(stats.copies,prev.copies+2);
+      assert.equal(stats.bytes,1280*720*4*ratio*ratio);assert.equal(surfaces.length,1);
+    }
+  }
+  for(const change of [{imageSmoothingEnabled:false},{imageSmoothingQuality:'high'}]){
+    Object.assign(screen,change);
+    assert.equal(pass(doors,56,.96),false);assert.equal(pass(doors,56,.96),false);
+    assert.equal(pass(doors,56,.96),true);
+  }
+  assert.equal(new Set(paints).size,1);
+});
+
+test('Moving cameras, compositing effects, foreign transforms and unavailable targets never copy old pixels',()=>{
+  const {pass,planes,api,screen,transform,surfaces,resize}=stillCamera();
+  for(let i=0;i<80;i++)assert.equal(pass(planes,i*.1),false);
+  assert.equal(pass(planes,NaN),false);
+  assert.equal(pass(planes,0,Infinity),false);
+  assert.equal(pass('invalid'),false);
+  for(const ratio of [.2,1.5]){
+    resize(ratio);
+    for(let i=0;i<4;i++)assert.equal(pass(),false);
+  }
+  resize(1);
+  for(const [obj,change] of [[transform,{e:.05}],[transform,{b:1}],[transform,{d:.75}],
+    [screen,{globalAlpha:.8}],[screen,{globalCompositeOperation:'lighter'}],[screen,{shadowBlur:1}],
+    [screen,{filter:'blur(1px)'}],[screen,{isContextLost:()=>true}]]){
+    const original={...obj};Object.assign(obj,change);
+    for(let i=0;i<4;i++)assert.equal(pass(),false);
+    for(const k in change)obj[k]=original[k];
+  }
+  assert.equal(surfaces.length,0);
+  assert.equal(pass(),false);assert.equal(pass(),false);assert.equal(pass(),true);
+  const plate=surfaces[0].getContext('2d');
+  plate.isContextLost=()=>true;
+  assert.equal(pass(),false);
+  plate.isContextLost=()=>false;
+  assert.equal(pass(),true);
+  const draw=screen.drawImage;
+  screen.drawImage=()=>{throw new Error('Surface unavailable');};
+  assert.equal(pass(),false);
+  screen.drawImage=draw;
+  assert.equal(pass(),true);
+  assert.equal(api.status().background.builds,3);
+  assert.equal(api.status().background.copies,3);
+});
+
+test('Switching stage motion cannot reuse a longer stack of planes behind a moving panel',()=>{
+  const {api,screen}=stillCamera(),stages=[{},{},{},{}],calls=[];
+  function draw(count){
+    return api.stillBackground(screen,stages,0,1,()=>calls.push(count),count);
+  }
+  for(const length of [4,1,2,4]){
+    assert.equal(draw(length),false);assert.equal(draw(length),false);
+    assert.equal(draw(length),true);assert.equal(draw(length),true);
+  }
+  assert.deepEqual(calls,[4,1,2,4]);
+});

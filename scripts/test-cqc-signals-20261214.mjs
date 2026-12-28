@@ -148,3 +148,70 @@ test('The three box crews seat each native tube on the same axis used for emissi
     }
   }
 });
+
+test('All 21 alternate Box Tank mounts retain the native release, the selected sheet and the same planted feet',()=>{
+  const local={window:{}};
+  runInNewContext(read('src/cqc-pass35-pw-box-articulation.js'),local);
+  const rig=local.CQC_PASS35_PW_BOX_ARTICULATION;
+  local.CQC_COMBAT_SPRITE_CATALOG={entries:Object.fromEntries(rig.tankUIDs.map(uid=>[uid,{}]))};
+  runInNewContext(read('src/cqc-pass20-pw-box-corrections.js'),local);
+  runInNewContext(read('src/cqc-releve-actions.js'),local);
+  const getEntry=uid=>local.CQC_COMBAT_SPRITE_CATALOG.entries[uid];
+  local.CQC_COMBAT_SPRITES={getEntry};
+  const costumes=Object.values(local.window).flat().filter(r=>rig.tankUIDs.includes(r.uid));
+  assert.equal(costumes.length,21);
+  const shafts=new Set();
+  for(const {uid,id:costume,sheet} of costumes){
+    const base=getEntry(uid),{file,sha256,standingHeight,cells:{guard}}=sheet;
+    const frame={file,sha256,pivot:guard.pivot,rect:[guard.x,guard.y,guard.w,guard.h]};
+    const entry={uid,facing:1,mirror:true,displayHeight:base.displayHeight,
+      sourceFrameHeights:{[file]:standingHeight},actions:{guard:{frames:[frame]}}};
+    const m={kind:'projectile',startup:25,count:3,interval:14};
+    const a={def:m,t:m.startup};
+    const actor={f:{uid,costume},attack:a,hit:0,life:100};
+    const pose=()=>({versusMove:m,versusAttack:a,boxFireAge:rig.fireAge(actor)});
+    const mount=(face=1,p=pose())=>rig.archiveMount(entry,face,p,costume);
+    assert.ok(rig.ownsProjectile(actor,m));
+    assert.equal(rig.ownsProjectile({f:{uid,costume:'other'}},m),false);
+    assert.equal(rig.ownsProjectile(actor,{kind:'melee'}),false);
+    assert.equal(mount(1,{...pose(),hit:true}),null);
+    assert.equal(mount(1,{...pose(),ko:true}),null);
+    assert.equal(mount(1,{...pose(),getup:true}),null);
+    assert.equal(mount(1,{...pose(),versusAttack:{def:{...m},t:a.t}}),null);
+    assert.equal(rig.archiveMount(entry,1,pose(),'original'),null);
+    frame.sha256='unreviewed';assert.equal(mount(),null);frame.sha256=sha256;
+    frame.rect[0]++;assert.equal(mount(),null);frame.rect[0]--;
+    for(const face of [-1,1]){
+      const group=face===base.facing?base.actions:base.oppositeActions;
+      const origin=mount(face).pivot;
+      let release;
+      for(let tick=12;tick<=58;tick++){
+        a.t=tick;
+        const p=pose(),value=mount(face,p),{point,pivot,joint,rotation,factor,sourceTipXY}=value;
+        const elapsed=tick-m.startup;
+        assert.equal(p.boxFireAge,elapsed<0||elapsed%14>8?null:elapsed%14);
+        assert.equal(point.sourceFile,file);
+        assert.equal(point.sourceSHA256,sha256);
+        assert.deepEqual(pivot,origin);
+        assert.deepEqual(frame.rect,[guard.x,guard.y,guard.w,guard.h]);
+        const [u,v]=sourceTipXY.map((n,i)=>(n-frame.rect[i+2]*frame.pivot[i])*factor-pivot[i]);
+        const x=joint[0]+u*Math.cos(rotation)-v*Math.sin(rotation);
+        const y=joint[1]+u*Math.sin(rotation)+v*Math.cos(rotation);
+        assert.ok(Math.hypot(x-face*point.x,y-point.y)<1e-10);
+        assert.ok(Math.abs(Math.sin(Math.atan2(y-joint[1],face*(x-joint[0]))-point.angle))<1e-10);
+        if(p.boxFireAge===0){
+          const f=group.shoot.frames[tick===m.startup?1:2];
+          const target=rig.weaponPoint(uid,f,p,base.displayHeight/base.sourceFrameHeights[f.file]);
+          assert.equal(point.x,target.x);assert.equal(point.y,target.y);assert.equal(point.angle,target.angle);
+          release=point.recoil;
+          assert.ok(release>0);
+        }
+        if(p.boxFireAge===1)assert.ok(point.recoil<release&&point.recoil>0);
+      }
+    }
+    shafts.add(file);
+    actor.hit=1;assert.equal(rig.fireAge(actor),null);
+    actor.hit=0;actor.life=0;assert.equal(rig.fireAge(actor),null);
+  }
+  assert.equal(shafts.size,21);
+});

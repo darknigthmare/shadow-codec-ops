@@ -9,7 +9,10 @@ import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
 const region=process.argv.includes('--zone');
-const reference=region?'685ec7fbadd10dd4e6e39f3a302f37e2d983c7bd':'1509f78355970820680c47e9e4764b1ecc0627ad';
+const planes=process.argv.includes('--plans');
+assert.ok(!(region&&planes));
+const reference=planes?'45c86c043bc6d1c7e20e77eef6ca944795662488':
+  region?'685ec7fbadd10dd4e6e39f3a302f37e2d983c7bd':'1509f78355970820680c47e9e4764b1ecc0627ad';
 const gpu=process.argv.includes('--gpu'),quick=process.argv.includes('--court');
 const count=quick?6:gpu?12:30,rounds=quick?2:4;
 const previous=new Map(['','-matieres','-volume','-gpu'].map(s=>{
@@ -32,9 +35,9 @@ async function setup(old){
     await page.route('**/src/'+file,r=>r.fulfill({body,contentType:'text/javascript'}));
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-  await page.evaluate(async ({old,region})=>{
+  await page.evaluate(async ({old,region,planes})=>{
     const game=__CQC055Versus,id='oc__parallaxe',opt=CQC_OPTIQUE_OPTIONS,api=CQC_OPTIQUE;
-    if(!!(region?api.measure:api.backdrop)===old)throw Error('Incorrect lighting version');
+    if(!!(planes?api.stillBackground:region?api.measure:api.backdrop)===old)throw Error('Incorrect lighting version');
     game.select(id,id);
     if(!await game.start(id,id,3,'local'))throw Error('Tanker unavailable');
     game.pause(true);
@@ -50,14 +53,15 @@ async function setup(old){
     window.CQC_OPTIQUE={...api,adapt:o=>quality?{...o,quality}:o};
     window.prepare=(scene,q)=>{
       quality=q;
-      opt.preset(scene==='classique'?'classic':'next');
+      opt.preset(scene.startsWith('classique')?'classic':'next');
     };
     window.sample=(scene,n)=>{
-      const times=[];
+      const times=[],copies=api.status().background?.copies||0;
       for(let i=0;i<n;i++){
         s.frame=100+i;
-        const x=scene==='repos'?0:Math.round(70*Math.cos(i*.083));
-        a.x=x0+x;b.x=x1-x;
+        const pan=scene.endsWith(' mobile');
+        const x=pan?i*4-58:scene==='repos'?0:Math.round(70*Math.cos(i*.083));
+        a.x=x0+x;b.x=x1+(pan?x:-x);
         s.fx=scene==='feu'?[{kind:'blast',x:a.x+90,y:a.y-125,tag:'explosive',max:34,t:30-i%21}]:[];
         const t=performance.now();
         game.draw();
@@ -68,9 +72,10 @@ async function setup(old){
         times.push(performance.now()-t);
         if(pixel[3]!==255)throw Error('Incomplete stage');
       }
-      return {times,backend:api.status().backend,weather:api.status().weather};
+      const status=api.status();
+      return {times,backend:status.backend,weather:status.weather,copies:(status.background?.copies||0)-copies};
     };
-  },{old,region});
+  },{old,region,planes});
   const client=await page.context().newCDPSession(page);
   await client.send('Performance.enable',{timeDomain:'threadTicks'});
   const cpu=async()=>(await client.send('Performance.getMetrics')).metrics.find(m=>m.name==='ThreadTime').value;
@@ -78,31 +83,35 @@ async function setup(old){
 }
 try{
   const runs=[await setup(true),await setup(false)],report=[];
-  for(const [scene,q] of [['repos',2],['duel',2],['feu',2],['duel',0],['classique',0]]){
-    const stats=runs.map(()=>({wall:[],thread:[]}));
+  const scenes=[['repos',2],['duel',2],['feu',2],['duel',0],['classique',0]];
+  if(planes)scenes.push(['duel mobile',2],['classique mobile',0]);
+  for(const [scene,q] of scenes){
+    const stats=runs.map(()=>({wall:[],thread:[],copies:0}));
     for(const {page} of runs)await page.evaluate(([scene,q])=>{prepare(scene,q);sample(scene,6);},[scene,q]);
     for(let i=0;i<rounds;i++)for(const ix of i%2?[1,0]:[0,1]){
       const {page,cpu}=runs[ix];
       const start=await cpu();
-      const {times,backend,weather}=await page.evaluate(([scene,n])=>sample(scene,n),[scene,count]);
+      const {times,backend,weather,copies}=await page.evaluate(([scene,n])=>sample(scene,n),[scene,count]);
       stats[ix].thread.push(1000*((await cpu())-start)/count);
       stats[ix].wall.push(...times);
-      if(scene!=='classique'){
+      stats[ix].copies+=copies;
+      if(planes)assert.equal(copies,ix&&!scene.endsWith(' mobile')?count:0,scene);
+      if(!scene.startsWith('classique')){
         assert.equal(backend,gpu?'webgl2':'canvas2d');assert.equal(weather,'rain');
       }
     }
-    const [before,after]=stats.map(({wall,thread})=>{
+    const [before,after]=stats.map(({wall,thread,copies})=>{
       wall.sort((a,b)=>a-b);
       const fixed=t=>+t.toFixed(2);
       return {threadMs:fixed(thread.reduce((a,b)=>a+b)/thread.length),
         p50:fixed(wall[Math.floor(wall.length*.50)]),p95:fixed(wall[Math.floor(wall.length*.95)]),
-        withinBudget:wall.filter(t=>t<=1000/60).length,frames:wall.length};
+        withinBudget:wall.filter(t=>t<=1000/60).length,frames:wall.length,copies};
     });
     const row={scene,quality:q,before,after};
     report.push(row);console.log(JSON.stringify(row));
   }
   assert.deepEqual(errors,[]);
-  const file=(region?'zone-':'')+(gpu?'cadence-gl.json':'cadence-2d.json');
+  const file=(planes?'plans-':region?'zone-':'')+(gpu?'cadence-gl.json':'cadence-2d.json');
   if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,file),
     JSON.stringify({reference,report},null,2)+'\n');
 }finally{await browser.close();server.close();}

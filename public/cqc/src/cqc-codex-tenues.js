@@ -77,6 +77,14 @@
     const base={time:t/60,actionTime:t/60,face,entityKey:'codex-'+fighter.uid+'-'+face};
     if(heldTick!==null)return {...base,action:'walk',walk:true,stridePhase:t/gait.ticks};
     if(!m)return {...base,action:'idle'};
+    // The scrubber can jump directly to a delayed round or run backwards.
+    // Reconstruct that instant from the move, without starting a real attack.
+    const boxes=runtime.CQC_PASS35_PW_BOX_ARTICULATION;
+    if(boxes?.tankUIDs.includes(fighter.uid)){
+      const attack={name:slot,t,def:m};
+      base.versusAttack=attack;
+      base.boxFireAge=boxes.fireAge({f:fighter,attack,life:1,hit:0});
+    }
     const start=m.startup,hit=start+m.active;
     const k=t<start?0:t<hit?1:2;
     const attackPhase=['startup','active','recovery'][k];

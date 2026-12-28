@@ -2038,7 +2038,7 @@
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       if(requested==='walk' && directionalEntry.actions.walk?.frames.length===1 &&
           drawStride(c,image,fighter,frame,pose,face,factor))return true;
-      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,
+      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
         ||root.CQC_PASS35_PW_BOX_ARTICULATION?.drawSourceParts(c,sourceArgs))return true;

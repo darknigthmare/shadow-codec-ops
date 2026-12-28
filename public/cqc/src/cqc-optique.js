@@ -163,11 +163,67 @@
   // Draw the far planes once at the size the lighting pass will sample.
   // One backing store per reduced tier avoids reallocations when it changes.
   const scenery=[],shadowMaps=[];
+  // Only immutable planes are eligible. Lights, debris, fog and rain always
+  // remain live. A single target is shared by the different stage catalogues.
+  // Wait for a still camera, so a travelling lens does not build a cache.
+  const planeTokens=new WeakMap();
+  let plate,plateFor,stable=0,painted=false,complete;
+  const stats={copies:0,builds:0,textureReuses:0};
+  function stillBackground(ctx,planes,camera,zoom,draw,limit=planes?.length,stage){
+    if(!ctx?.getTransform||!Array.isArray(planes)||!planes.length||!Number.isFinite(camera)||!Number.isFinite(zoom)||
+       ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over'||
+       ctx.shadowBlur||ctx.shadowOffsetX||ctx.shadowOffsetY||ctx.filter&&ctx.filter!=='none'||ctx.isContextLost?.())return false;
+    const {width:w,height:h}=ctx.canvas,m=ctx.getTransform(),ratio=w/W;
+    if(![1,.75,.5].includes(ratio)||h!==H*ratio||m.a!==ratio||m.d!==ratio||m.b||m.c||m.e||m.f)return false;
+    if(!planeTokens.has(planes))planeTokens.set(planes,{});
+    const id=planeTokens.get(planes),smooth=ctx.imageSmoothingEnabled,quality=ctx.imageSmoothingQuality;
+    if(!plateFor||id!==plateFor.id||w!==plateFor.w||camera!==plateFor.camera||zoom!==plateFor.zoom||limit!==plateFor.limit||
+        smooth!==plateFor.smooth||quality!==plateFor.quality){
+      plateFor={id,w,camera,zoom,limit,smooth,quality};stable=0;painted=false;
+      return false;
+    }
+    if(!stable){stable=1;return false;}
+    if(!plate){
+      try{plate=surface(w,h,ctx.getContextAttributes?.().willReadFrequently===true);}
+      catch{return false;}
+      if(!plate)return false;
+      const discard=()=>{painted=false;};
+      plate.canvas.addEventListener?.('contextlost',discard);
+      plate.canvas.addEventListener?.('contextrestored',discard);
+    }
+    if(plate.isContextLost?.()){painted=false;return false;}
+    if(!painted){
+      if(plate.canvas.width!==w){plate.canvas.width=w;plate.canvas.height=h;}
+      plate.setTransform(1,0,0,1,0,0);plate.clearRect(0,0,w,h);
+      plate.setTransform(ratio,0,0,ratio,0,0);
+      plate.imageSmoothingEnabled=smooth;
+      if(quality)plate.imageSmoothingQuality=quality;
+      plate.save();
+      try{draw(plate);}finally{plate.restore();}
+      if(plate.isContextLost?.())return false;
+      plateFor.version={};
+      stats.builds++;painted=true;
+    }
+    ctx.save();
+    try{
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.drawImage(plate.canvas,0,0);
+    }catch{
+      painted=false;
+      return false;
+    }finally{ctx.restore();}
+    // Only a complete, opaque Versus painting may replace a GL upload.
+    // Veilbreak draws a separate atmospheric pass after its far layers.
+    if(stage&&limit===planes.length)complete={source:ctx,stage,version:plateFor.version};
+    stats.copies++;
+    return true;
+  }
   // When WebGL2 is unavailable the shadow pass only feeds the 2D
   // background. Keep both in CPU memory to avoid round trips through
   // the compositor. Never make WebGL uploads pay for a readback copy.
   const software=o=>unavailable&&o.adaptive&&o.quality>0;
   function backdrop(display,options){
+    complete=null;
     const q=options.quality;
     if(!options.adaptive||(q!==1&&q!==2)||display.canvas.width!==W||display.canvas.height!==H||
        !(options.lighting||options.atmosphere||options.rays||options.filmic))return display;
@@ -408,12 +464,17 @@
     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   }
-  function gpu(ctx,o,lit,withShadow,source){
+  function gpu(ctx,o,lit,withShadow,source,version){
     if(!setup()||gl.isContextLost())return false;
     const {write,render:r,actors,backgrounds,lightMap}=pipeline;
     const size=source.width;
     if(!backgrounds.has(size))backgrounds.set(size,texture(0,false,size,source.height));
-    upload(0,backgrounds.get(size),source);
+    if(version&&pipeline.painting===version)stats.textureReuses++;
+    else{
+      pipeline.painting=null;
+      upload(0,backgrounds.get(size),source);
+      pipeline.painting=version;
+    }
     if(withShadow){
       upload(1,actors,casters.canvas);
       gl.useProgram(write.handle);gl.bindFramebuffer(gl.FRAMEBUFFER,lightMap);
@@ -439,7 +500,17 @@
     if(floorOnly)gl.disable(gl.SCISSOR_TEST);
     if(gl.isContextLost())return false;
     if(floorOnly)ctx.drawImage(canvasGL,0,FLOOR*ratio,width,(H-FLOOR)*ratio,0,FLOOR,W,H-FLOOR);
-    else ctx.drawImage(canvasGL,0,0,width,height,0,0,W,H);
+    else if(source!==ctx.canvas&&width<W&&ctx.canvas.width===W&&ctx.canvas.height===H&&
+        ctx.globalAlpha===1&&ctx.globalCompositeOperation==='source-over'&&ctx.getTransform?.().isIdentity){
+      // The opaque, reduced frame replaces the whole display. Blending a
+      // 960-wide crop over the last frame can retain one colour level along
+      // the rightmost edge during a pan. Never replace a partial floor pass.
+      ctx.save();
+      try{
+        ctx.globalCompositeOperation='copy';
+        ctx.drawImage(canvasGL,0,0,width,height,0,0,W,H);
+      }finally{ctx.restore();}
+    }else ctx.drawImage(canvasGL,0,0,width,height,0,0,W,H);
     return true;
   }
   // Canvas-only devices apply the same rational tone curve as a 1D LUT,
@@ -519,11 +590,13 @@
     }finally{ctx.restore();}
   }
   function stage(ctx,stage,o,cam=0,zoom=1,withShadow=false,background=ctx){
+    const version=complete?.source===background&&complete.stage===stage?complete.version:null;
+    complete=null;
     if(!withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic){backend='none';return;}
     if(!stage||loading(ctx))return;
     const lit=withShadow?scene:light(background.canvas,stage,cam,zoom);
     try{
-      if(gpu(ctx,o,lit,withShadow,background.canvas)){backend='webgl2';return;}
+      if(gpu(ctx,o,lit,withShadow,background.canvas,version)){backend='webgl2';return;}
     }catch{
       unavailable=true;
     }
@@ -548,7 +621,8 @@
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,adapt,cadence,backdrop,begin,actor,measure,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+    stage,adapt,cadence,backdrop,stillBackground,begin,actor,measure,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+      background:{...stats,bytes:plate?plate.canvas.width*plate.canvas.height*4:0},
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });

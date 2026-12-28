@@ -7,6 +7,9 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
 const capture=process.env.CQC_CAPTURE;
+const costumes=process.argv.includes('--tenues')
+  ?['original','zombie-archive','oc-cyborg-archive','oc-furry-archive','oc-retro-archive','oc-survive-archive','oc-tuxedo-archive','oc-metalgear-archive']
+  :['original'];
 const gpu=process.argv.includes('--gpu');
 const args=gpu?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-gpu','--disable-webgl'];
 const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',args});
@@ -26,16 +29,23 @@ try{
     const v=CQC_PASS18_VFX,rig=CQC_PASS35_PW_BOX_ARTICULATION;
     let selected=[],flash=[],impact=[],collect=false,tube=null,tips=[];
     window.CQC_PASS35_PW_BOX_ARTICULATION={...rig,drawSourceParts(c,b){
-      if(collect&&b.pose.boxFireAge===0)tube=rig.inspect(b.entry.uid,b.frame,b.pose,b)?.barrel;
+      if(collect&&b.pose.boxFireAge===0){
+        tube=rig.inspect(b.entry.uid,b.frame,b.pose,b)?.barrel;
+        if(!tube&&b.costume&&b.costume!=='original'){
+          const mount=rig.archiveMount(b.entry,b.face,b.pose,b.costume);
+          if(mount)tube={emitterAdmitted:true,...mount};
+        }
+      }
       try{return rig.drawSourceParts(c,b);}finally{tube=null;}
     }};
     const native=CanvasRenderingContext2D.prototype.drawImage;
     let muzzle=false;
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
       if(tube?.emitterAdmitted&&args.length===8){
-        const [,,w,h,dx,dy,dw,dh]=args,[u,v]=tube.sourceTipXY;
+        const [rx,ry,w,h,dx,dy,dw,dh]=args,[u,v]=tube.sourceTipXY;
+        if(tube.frame&&[rx,ry,w,h].join()!==tube.frame.rect.join())throw Error('Unexpected cannon source');
         const p=this.getTransform().transformPoint({x:dx+dw*u/w,y:dy+dh*v/h});
-        tips.push([p.x,p.y]);
+        tips.push([p.x,p.y,tube.frame?.sha256]);
       }
       if(collect&&muzzle&&image.src?.includes('ballistics-native-pass18')){
         const t=this.getTransform();
@@ -58,7 +68,8 @@ try{
       if(collect&&(f.kind==='smoke-cloud'||f.kind==='blast'))impact.push(ok&&v.diagnostics().lastSelection?.effect);
       return ok;
     }};
-    window.loadCannon=async uid=>{
+    window.loadCannon=async ([uid,costume])=>{
+      for(const player of [0,1])if(!CQC_COSTUMES_PASS17.select(player,uid,costume))throw Error('Missing costume '+uid+':'+costume);
       game.select(uid,uid);
       if(!await game.start(uid,uid,3,'local'))throw Error('Missing tank '+uid);
       game.pause(true);
@@ -113,6 +124,8 @@ try{
           if(guide)predicted.push({...guide,end:t+guide.ticks});
           const [,,,sx,sy,zoom]=selected.find(q=>q[0]===release.id);
           const {launchVelocity:[vx,vy],sourceAngle:a}=release.pass35BoxEmission;
+          if(tips.length===2&&tips[1][2]&&(tips[1][2]!==release.pass35BoxEmission?.sourceSHA256||
+             release.pass35BoxEmission?.emissionQualification!=='archive-telescopic-carriage'))bad.push(['wrong mount',j,tips]);
           if(tips.length!==2)bad.push(['shell and tube',j,tips]);
           else maxTip=Math.max(maxTip,Math.hypot(sx-vx*zoom-tips[1][0],sy-vy*zoom-tips[1][1]));
           if(!muted){
@@ -138,36 +151,49 @@ try{
     };
   });
   for(const uid of ['pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw']){
-    await page.evaluate(uid=>loadCannon(uid),uid);
-    for(const slot of ['special','super'])for(const who of ['a','b']){
-      let baseline;
-      for(const mode of ['classic','next','noFlash','reduced']){
-        await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
-        const save=!!capture&&mode==='next'&&slot==='super'&&who==='a';
-        const {row,path,frames}=await page.evaluate(opts=>fire(opts),{who,slot,mode,save});
-        console.log(JSON.stringify(row));
-        if(!baseline)baseline=path;
-        else assert.deepEqual(path,baseline);
-        for(const [name,url] of frames)
-          await writeFile(join(capture,'salve-'+name+'.webp'),Buffer.from(url.split(',')[1],'base64'));
-        assert.deepEqual(row.bad,[]);
-        assert.equal(row.count,slot==='special'?1:3);
-        assert.equal(row.shots,row.count);
-        assert.equal(row.impacts,row.count);
-        assert.equal(row.staged,row.count-1);
-        assert.equal(row.flashes,['classic','next'].includes(mode)?row.count:0);
-        assert.ok(row.maxError<.01&&row.maxAngle<1e-5&&row.maxTip<.01);
-        if(who==='b'){
-          const opposite=rows.find(r=>r.tag===row.tag&&r.slot===slot&&r.mode===mode&&r.who==='a');
-          assert.equal(row.damage,opposite.damage);assert.equal(row.drowsy,opposite.drowsy);
-          row.ranges.forEach((v,i)=>assert.ok(Math.abs(v-opposite.ranges[i])<.01));
+    const reference=new Map();
+    for(const costume of costumes){
+      await page.evaluate(pair=>loadCannon(pair),[uid,costume]);
+      assert.deepEqual(await page.evaluate(()=>{
+        const {a,b}=__CQC055Versus.getState();
+        return [a,b].map(p=>p.f.costume||'original');
+      }),[costume,costume]);
+      for(const slot of ['special','super'])for(const who of ['a','b']){
+        let baseline;
+        for(const mode of ['classic','next','noFlash','reduced']){
+          await page.emulateMedia({reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+          const save=!!capture&&costume==='original'&&mode==='next'&&slot==='super'&&who==='a';
+          const {row,path,frames}=await page.evaluate(opts=>fire(opts),{who,slot,mode,save});
+          row.costume=costume;
+          console.log(JSON.stringify(row));
+          if(!baseline){
+            const key=slot+'-'+who;
+            if(costume==='original')reference.set(key,path);
+            else assert.deepEqual(path,reference.get(key),key+' '+uid+' '+costume);
+            baseline=path;
+          }
+          else assert.deepEqual(path,baseline);
+          for(const [name,url] of frames)
+            await writeFile(join(capture,'salve-'+name+'.webp'),Buffer.from(url.split(',')[1],'base64'));
+          assert.deepEqual(row.bad,[]);
+          assert.equal(row.count,slot==='special'?1:3);
+          assert.equal(row.shots,row.count);
+          assert.equal(row.impacts,row.count);
+          assert.equal(row.staged,row.count-1);
+          assert.equal(row.flashes,['classic','next'].includes(mode)?row.count:0);
+          assert.ok(row.maxError<.01&&row.maxAngle<1e-5&&row.maxTip<.01);
+          if(who==='b'){
+            const opposite=rows.find(r=>r.costume===costume&&r.tag===row.tag&&r.slot===slot&&r.mode===mode&&r.who==='a');
+            assert.equal(row.damage,opposite.damage);assert.equal(row.drowsy,opposite.drowsy);
+            row.ranges.forEach((v,i)=>assert.ok(Math.abs(v-opposite.ranges[i])<.01));
+          }
+          assert.ok(row.projectiles>0&&row.bursts>0);
+          if(row.tag==='smoke')assert.equal(row.damage,0);
+          rows.push(row);
         }
-        assert.ok(row.projectiles>0&&row.bursts>0);
-        if(row.tag==='smoke')assert.equal(row.damage,0);
-        rows.push(row);
       }
     }
   }
-  assert.equal(rows.length,48);assert.deepEqual(errors,[]);
-  if(capture)await writeFile(join(capture,gpu?'munitions-gl.json':'munitions.json'),JSON.stringify(rows,null,2));
+  assert.equal(rows.length,48*costumes.length);assert.deepEqual(errors,[]);
+  if(capture)await writeFile(join(capture,(costumes.length>1?'affuts-':'')+(gpu?'munitions-gl.json':'munitions.json')),JSON.stringify(rows,null,2));
 }finally{await browser.close();server.close()}

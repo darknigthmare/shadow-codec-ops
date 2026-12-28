@@ -33,6 +33,11 @@
   }
   function draw(ctx,planes,frame,foreground){
     const still=root.VeilbreakFX.reducedMotion();
+    if(still&&!foreground&&root.CQC_OPTIQUE?.stillBackground?.(ctx,planes,0,1,
+       target=>paint(target,planes,frame,false,true)))return;
+    paint(ctx,planes,frame,foreground,still);
+  }
+  function paint(ctx,planes,frame,foreground,still){
     for(const plane of planes){
       if((plane.role==='front')!==foreground)continue;
       const {x,y,width}=plane.render;

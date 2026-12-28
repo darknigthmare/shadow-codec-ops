@@ -114,7 +114,7 @@ Le [relevé par tenue et par commande](Maree-commandes.jsonl.gz) indique la dur�
 
 Pour chaque image, le navigateur dessine le geste à 840 × 780 et échantillonne le résultat à 84 × 78. Le contrôle vérifie la tenue, la phase, l’avancement, la présence du dessin, les bords et la variation du rendu. Une différence entre deux images peut provenir d’une pièce mobile ou d’un changement d’éclairage. La justesse artistique et les détails inférieurs au pas d’échantillonnage demandent toujours un examen visuel.
 
-Les 34 410 commandes donnent 3 470 742 images contrôlées dans les deux sens. Les 144 commandes figées et les 987 commandes qui touchaient le bord au premier relevé passent le dernier contrôle. Cela représente 1 131 commandes distinctes. Pour 34 047 commandes, le sens qui présente le moins de variations donne trois rendus différents. Ce chiffre reflète surtout les trois phases du geste.
+Les 34 410 commandes donnent 3 470 742 images contrôlées dans les deux sens. Les 144 commandes figées et les 987 commandes qui touchaient le bord au premier relevé passent le dernier contrôle. Cela représente 1 131 commandes distinctes. Pour 34 002 commandes, le sens qui présente le moins de variations donne trois rendus différents. Ce chiffre reflète surtout les trois phases du geste. Les tirs simples et les salves des 21 variantes de Box-Tank donnent au moins 29 vues de chaque côté.
 
 Le cadrage du Codex reste fixe entre les techniques et la marche d’une même tenue. Sur 322 ajustements, 218 déplacent le centre et 104 adaptent l’échelle. Le combat et la sélection gardent leurs propres caméras.
 
@@ -212,6 +212,20 @@ Les trois onglets du [classeur](Maree.xlsx) détaillent ces essais.
 | Distances | Deux cartons au sol, sans déplacement initial. Pour chaque portée entière de 160 à 1 000, les dégâts et la somnolence concordent entre J1 et J2. Les points d’impact restent à moins de 0,009 unité de différence horizontale et 2,62 de différence verticale. Les 100 920 projections concordent avec les 20 184 points d’impact sur ces 10 092 duels. |
 | Projections | Sur 180 images de Parallaxe, la copie ciblée des silhouettes donne les mêmes pixels que la couche complète. Les rectangles couvrent en moyenne 5,4 % de la surface des deux couches. |
 
+### Affûts · Les sept tenues de chaque Box-Tank
+
+Chaque version possède un point de fixation et un bord de bouche relevés sur son propre dessin. Un manchon relie le tube mobile à la tourelle. Le recul accompagne chacun des trois départs. Dans le Codex, faire avancer la technique image par image pour observer la préparation, le départ et le retour. Le réglage de la visée reste celui du carton d’origine, quelle que soit la tenue.
+
+Les onglets **Affûts** et **Portées** distinguent le contrôle du dessin et celui des règles du duel. Le premier suit la bouche, l’éclair et l’obus sur les deux moteurs de rendu. Avec les trois tenues d’origine, les 768 scénarios totalisent 1 536 départs et autant d’impacts. L’écart maximal entre le canon et l’obus est inférieur à 0,000024 pixel avant arrondi à l’écran. Le second compare les trois cartons et leurs 21 variantes au sol. Sur 80 736 duels, les 161 472 obus et les 807 360 prévisions retrouvent la portée, les dégâts et la somnolence de la tenue d’origine pour chaque côté. Le fumigène peut couvrir une cible sans lui infliger de dégâts.
+
+### Plans fixes et ombres mobiles
+
+Quand la caméra reste stable pendant trois images, le jeu conserve les couches fixes du fond jusqu’à la première couche animée. Cette surface occupe au plus 3 686 400 octets pour les pixels. Un déplacement, un zoom, un changement de résolution ou un autre décor imposent un nouveau dessin. La pluie, les ombres, les combattants et les objets détruits restent indépendants. Dans Veilbreak, le fond peut être conservé quand les mouvements sont réduits.
+
+L’onglet **Plans** compare les 161 lieux à trois résolutions avec et sans mouvement. Les 2 898 comparaisons retrouvent exactement les pixels du dessin direct, transparence comprise. Dans Versus, avec mouvement, 110 lieux permettent de conserver le fond entier, 12 seulement ses premières couches et 19 demandent un dessin complet à chaque image.
+
+L’onglet **Textures** compare 42 scènes de duel en Canvas et WebGL 2 logiciel, à 1 280 × 720. Quand le fond entier est stable, le jeu peut conserver sa texture sur la carte graphique. Le masque d’ombre est envoyé à chaque image. Un déplacement de caméra et un zoom imposent chacun un nouvel envoi.
+
 ### Éclairage du duel · mesures de Marée
 
 `cadence.mjs` alterne les modules d’éclairage du commit `1509f783` et ceux de Marée sur le même pont sous la pluie. Les deux versions utilisent le même moteur de combat, les mêmes poses et les mêmes effets. La mesure inclut la lecture d’un pixel sur une surface indépendante. Chaque version dessine 120 images par scène avec Canvas et 48 avec WebGL2 logiciel. Le test utilise Chromium avec une fenêtre tactile de 844 × 390. Les médianes ci-dessous sont en millisecondes par image. L’onglet **Rendu** fournit aussi le temps CPU et le 95ᵉ percentile.
@@ -227,6 +241,22 @@ Les trois onglets du [classeur](Maree.xlsx) détaillent ces essais.
 En déplacement au niveau allégé, la médiane baisse de 45,2 % sur Canvas. Avec SwiftShader, le gain précédent était de 23,6 %. La copie ciblée des silhouettes intervient uniquement sur Canvas 2D. Les rendus Nouvelle génération dépassent encore les 16,67 ms sur cette machine. Le témoin Classique conserve le même rendu et varie aussi entre les passages. Sur Canvas, 35 puis 69 images sur 120 respectent ce budget. Une mesure sur téléphone physique est nécessaire pour connaître la cadence sur cet appareil.
 
 `cadence.mjs --zone` isole la dernière modification par rapport à `685ec7fb`. Sur les deux niveaux allégés de Canvas, un dessin unique permet de restreindre les copies au rectangle du combattant avec trois pixels de marge. Les compositions multiples, les ombres portées sur la source, les filtres et les rotations gardent une couche complète. En déplacement au niveau le plus léger, la médiane passe de 55,9 à 43,6 ms. En qualité complète, le témoin varie de 92,4 à 99,9 ms. Ces mesures indépendantes subissent la charge de la machine.
+
+### Coût du fond à caméra fixe et en travelling
+
+`cadence.mjs --plans` isole la conservation des plans fixes par rapport à `45c86c04`. Chaque cellule donne les médianes avant et après en millisecondes par image. Le pont, les options et la position des personnages sont identiques dans les deux versions. Les deux dernières scènes font avancer la caméra et empêchent toute réutilisation du décor.
+
+| Scène | Canvas | WebGL 2 logiciel |
+| --- | ---: | ---: |
+| Repos, allégé | 46,6 → 42,2 | 222,3 → 202,6 |
+| Déplacement, allégé | 48,1 → 44,1 | 230,0 → 219,0 |
+| Explosion, allégé | 46,3 → 43,7 | 240,7 → 214,8 |
+| Déplacement, complet | 84,9 → 75,4 | 361,7 → 308,8 |
+| Classique | 12,7 → 5,0 | 77,8 → 53,7 |
+| Travelling, allégé | 37,8 → 37,0 | 204,0 → 201,7 |
+| Travelling classique | 14,5 → 14,6 | 73,5 → 72,3 |
+
+En Classique à caméra fixe, 117 images sur 120 prennent au plus 16,67 ms avec Canvas, contre 107 auparavant. Les pics varient selon les passages. Le 95ᵉ percentile de l’explosion sur Canvas augmente de 85,9 à 142,5 ms malgré la baisse de la médiane. Le profil avancé demande encore des optimisations et une vérification sur téléphone.
 
 ### Éclairage en mouvement · mesures de Ressac
 
@@ -301,10 +331,18 @@ node "$cdossier/fluidite.mjs"
 node "$cdossier/cadence.mjs"
 node "$cdossier/cadence.mjs" --gpu
 node "$cdossier/cadence.mjs" --zone
+node "$cdossier/cadence.mjs" --plans
+node "$cdossier/cadence.mjs" --plans --gpu
+node "$cdossier/plans.mjs" --all
+node "$cdossier/textures.mjs"
+node "$cdossier/textures.mjs" --gpu
 node "$cdossier/projections.mjs"
 node "$cdossier/munitions.mjs"
 node "$cdossier/munitions.mjs" --gpu
 node "$cdossier/distances.mjs" --all
+node "$cdossier/munitions.mjs" --tenues
+node "$cdossier/munitions.mjs" --tenues --gpu
+node "$cdossier/distances.mjs" --tenues --all
 node "$cdossier/variantes.mjs" 0 382 --complet --strict --base
 node "$cdossier/commandes.mjs" "$CQC_CAPTURE"/integrales-all-*.jsonl
 # Vérifier le relevé livré sans relancer le navigateur
