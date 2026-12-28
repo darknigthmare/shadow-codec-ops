@@ -321,8 +321,9 @@
       const item=art.lookup(f.uid,o.id);
       if(!item)continue;
       const title=designation(f);
-      const group=o.id==='original'?'original':o.id.includes('metalgear')?'metal':'other';
-      rows.push({uid:f.uid,id:o.id,item,group,title,label:o.label,match:normalize(title+' '+o.label)});
+      const group=o.id==='original'?'original':o.id.includes('metalgear')?'metal':o.id.includes('nextgen')?'next':'other';
+      const aliases=group==='next'?' nouvelle génération next gen':'';
+      rows.push({uid:f.uid,id:o.id,item,group,title,label:o.label,match:normalize(title+' '+o.label+aliases)});
     }
     return rows;
   }

@@ -280,6 +280,21 @@
   ]);
   dock.set('roster51__end_delta:oc-metalgear-atelier',tile('assets/maree/quais/quai-47.webp',3));
   plate('assets/maree/quais/quai-48.webp','oc-metalgear-atelier',1,['archive__xof_hospital_1984']);
+  const field='assets/maree/sillage/sillage-1.webp';
+  plate(field,'mgs4-nextgen',3,[
+    'core__laughing_octopus','core__raging_raven','core__crying_wolf',
+    'core__screaming_mantis','archive__laughing_beauty','archive__raging_beauty',
+    'archive__crying_beauty','archive__screaming_beauty'
+  ]);
+  dock.set('core__venus:oc-nextgen-collection',tile(field,8,3,3));
+  plate('assets/maree/sillage/sillage-2.webp','nextgen',3,[
+    'core__chris_jenner','core__campbell_mpo','core__cunningham',
+    'core__jungle_evil','core__ninja_mg2','core__runner_mg2',
+    'core__redblaster_mg2','core__snake_gb','core__viper'
+  ]);
+  plate('assets/maree/sillage/sillage-3.webp','nextgen',2,[
+    'core__snake','core__solid','core__liquid','npc53__elsie_frances_acid'
+  ]);
   const station=new Map(['original','nextgen','cyborg','survive','metalgear','tuxedo','zombie','furry']
     .map((id,i)=>[id,tile('assets/costumes-parallaxe-20261203/portraits.webp',i,4,2)]));
   station.set('ressac',tile('assets/ressac/portrait.webp',0,1,1));
@@ -296,7 +311,7 @@
     const w=image.naturalWidth/item.cols,h=image.naturalHeight/item.rows;
     const [x,y,width,height]=item.rect||[w*item.col,h*item.row,w,h];
     // Clip inside one cell. Preserve the aspect ratio of non-square archives.
-    const side=Math.min(width,height)-(item.file.startsWith('assets/maree/quais/')?16:6);
+    const side=Math.min(width,height)-(/^assets\/maree\/(quais|sillage)\//.test(item.file)?16:6);
     return [x+(width-side)/2,y+(height-side)*(item.kind==='corrected' ? .16 : .35),side,side];
   }
   root.CQC_CODEX_PORTRAITS=Object.freeze({lookup,location,crop});

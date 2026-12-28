@@ -98,10 +98,15 @@ Dans **Galerie**, filtrer les séries et feuilleter les portraits. L’ouverture
 | --- | ---: | ---: |
 | Tenues d’origine | 382 / 382 | 100 % |
 | Châssis Metal Gear, toutes variantes comprises | 385 / 385 | 100 % |
-| Autres tenues de Parallaxe | 7 / 7 | 100 % |
-| Ensemble des apparences | 774 / 3 441 | 22,5 % |
+| Nouvelle génération | 23 / 23 | 100 % |
+| Autres tenues de Parallaxe | 6 / 6 | 100 % |
+| Ensemble des apparences | 796 / 3 441 | 23,1 % |
 
-Les 411 nouvelles peintures comprennent 27 dossiers d’origine et 384 châssis. Les 774 images de la galerie ont des empreintes distinctes après décodage. Pour les 2 667 autres tenues, le Codex place le dessin de la tenue devant un paysage. L’onglet **À illustrer** les identifie toutes.
+Les 433 nouvelles peintures comprennent 27 dossiers d’origine, 384 châssis et 22 tenues de la série **Nouvelle génération**. Cette série inclut le portrait existant de Parallaxe, la tenue d’infiltration de Venus et la marionnette B. Rechercher « nouvelle génération » ou « next gen » retrouve les 23 entrées sous leur nom d’origine.
+
+Les 796 images de la galerie ont des empreintes distinctes après décodage. Pour les 2 645 autres tenues, le Codex place le dessin de la tenue devant un paysage. L’onglet **À illustrer** les identifie toutes.
+
+Les portraits se distinguent des poses au repos. Dans les comparaisons de la galerie hors ligne, l’échantillon à 88 pixels contient 792 silhouettes distinctes. Les paires Eguabon et The General, ADAM et Ocelot, Jeff Jones et Leone partagent le dessin prévu par leur fiche. Les deux Box-Tank à obus assommant et fumigène utilisent aussi le même carton. Chaque identité conserve son propre dossier.
 
 ### Contrôle des gestes
 

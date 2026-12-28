@@ -90,7 +90,11 @@ try{
   const unique=new Set(rows.map(a=>a.sha256)).size;
   if(dir)await writeFile(join(dir,'portraits.json'),JSON.stringify(rows));
   console.log({fighters:total,paintings:rows.length,unique,outfits});
-  assert.equal(outfits,3441);assert.equal(rows.length,774);
+  assert.equal(outfits,3441);assert.equal(rows.length,796);
+  const modern=rows.filter(r=>r.costume.includes('nextgen'));
+  assert.equal(modern.length,23);
+  assert.equal(new Set(modern.map(r=>r.uid)).size,23);
+  assert.equal(modern.filter(r=>r.file.includes('/sillage/')).length,22);
   const chassis=rows.filter(r=>r.costume.includes('metalgear'));
   assert.equal(chassis.length,385);
   assert.equal(new Set(chassis.map(r=>r.uid)).size,382);

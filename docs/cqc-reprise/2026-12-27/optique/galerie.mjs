@@ -27,10 +27,21 @@ try{
   await p.selectOption('#tenue-fighter','core__meryl_mgs1');
   await p.click('#tenue-browse');
   await check(8);
-  assert.match(await p.textContent('#tenue-position'),/774/);
+  assert.match(await p.textContent('#tenue-position'),/796/);
   await p.selectOption('#tenue-series','original');
   assert.match(await p.textContent('#tenue-position'),/382/);
-  await p.selectOption('#tenue-series','other');await check(7);
+  await p.selectOption('#tenue-series','other');await check(6);
+  await p.selectOption('#tenue-series','next');await check(8);
+  assert.match(await p.textContent('#tenue-position'),/23/);
+  await capture('galerie-sillage');
+  await p.fill('#tenue-query','venus nouvelle generation');await check(1);
+  assert.equal(await cards.first().getAttribute('data-costume'),'oc-nextgen-collection');
+  assert.match(await cards.first().textContent(),/Équipement d’infiltration/);
+  await p.fill('#tenue-query','marionnette B next gen');
+  await p.waitForSelector('#tenue-wall [data-uid="npc53__elsie_frances_acid"]');
+  await check(1);
+  assert.match(await cards.first().textContent(),/Marionnette B/);
+  await p.fill('#tenue-query','');await check(8);
   await p.selectOption('#tenue-series','metal');await check(8);
   assert.match(await p.textContent('#tenue-position'),/385/);
   await capture('galerie-quais');
@@ -82,5 +93,5 @@ try{
   await p.keyboard.press('Escape');await p.click('#tenue-close');
   assert.deepEqual(await p.evaluate(()=>__CQC053Roster.getPicks()),[]);
   assert.deepEqual(errors,[]);
-  console.log('Galerie · 774 portraits, 382 originaux, 385 châssis, 7 autres · clavier, mobile, retour aux gestes, sélection intacte');
+  console.log('Galerie · 796 portraits, 382 originaux, 385 châssis, 23 nouvelle génération, 6 autres · clavier, mobile, retour aux gestes, sélection intacte');
 }finally{await b.close();server.close();}
