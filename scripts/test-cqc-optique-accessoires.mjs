@@ -7,13 +7,20 @@ const {paint,catalogue}=globalThis.CQC_OPTIQUE_ACCESSOIRES;
 
 function render({weather='storm',face=1,frame=14,lastHit=8,vx=0,vy=0,options=true,reducedMotion=false,
   nativePose={},fighter={uid:'core__snake'},costume,machine=false,cloak=false,
-  obstacle=false,stride=false}={}){
+  obstacle=false,stride=false,tail=false}={},simulate=paint){
   const width=200,height=155,pixels=new Uint8ClampedArray(width*height*4);
   const rect=(l,t,r,b,color)=>{
     for(let y=t;y<b;y++)for(let x=l;x<r;x++)
       pixels.set(color,4*(width*y+(face===1?x:width-1-x)));
   };
-  if(stride){
+  if(tail){
+    // At mid-stride the tail and leg touch. There is no gap in alpha
+    // from which the accessory renderer could infer the moving boundary.
+    rect(96,15,129,42,[180,141,111,255]);
+    rect(78,36,143,135,[32,46,74,255]);
+    rect(45,84,83,125,[132,176,203,255]);
+    rect(62,74,80,135,[211,121,62,255]);
+  }else if(stride){
     // In a wide step the trailing foot extends far behind the actual ribbon.
     rect(45,128,172,135,[32,46,74,255]);
     rect(95,36,154,130,[32,46,74,255]);
@@ -35,7 +42,7 @@ function render({weather='storm',face=1,frame=14,lastHit=8,vx=0,vy=0,options=tru
   const info={fighter,costume,actor:{lastHit,life:100,vx,vy,buffs:{cloak}},state:{frame},
     nativePose,machine,view:{reducedMotion},face,x:100,y:135,height:120};
   const original=JSON.stringify(info);
-  const touched=paint(ctx,info,{weather},{accessories:options});
+  const touched=simulate(ctx,info,{weather},{accessories:options});
   assert.equal(JSON.stringify(info),original);
   return {before,pixels,touched};
 }
@@ -68,7 +75,7 @@ test('Simulation tick and impact age determine motion without wall time or frame
 });
 
 test('Classic mode, reduced motion, cloak, machines and unknown stances are untouched',()=>{
-  for(const override of [{options:false},{reducedMotion:true},{cloak:true},{machine:true},
+  for(const override of [{options:false},{reducedMotion:true},{nativePose:{reducedMotion:true}},{cloak:true},{machine:true},
     {fighter:{uid:'core__snake',costume:'tuxedo'}},{nativePose:null},{nativePose:{ko:true}},
     {nativePose:{hit:true}},{nativePose:{jump:true}},{nativePose:{attack:true}},
     {fighter:{uid:'oc__vb_switchback',id:'vb_switchback'},costume:'vb_switchback_chassis.png',nativePose:{action:true}}]){
@@ -117,6 +124,31 @@ test('Wide strides keep the crown fixed and release the trailing ends on both si
       changed++;
     }
     assert.ok(changed>4);
+  }
+});
+
+test('A tail touching the passing shin leaves its pixels intact, even without an alpha gap',()=>{
+  const context=createContext({CQC_COMBAT_SPRITES:{strideBounds:m=>m?.bounds}});
+  runInContext(readFileSync(new URL('../public/cqc/src/cqc-optique-accessoires.js',import.meta.url),'utf8'),context);
+  for(const face of [-1,1]){
+    const measure=protect=>{
+      const shin=face===1?70:129;
+      const bounds={left:45,right:154,height:120,top:15,phase:.42,cyclesPerTick:.05,
+        radius:8,limbs:protect?[[shin,75,shin,98,shin,131]]:undefined};
+      const nativeSpriteMotion={bounds,worldX:42,velocityX:5,nativeWorldScale:1};
+      return render({tail:true,face,fighter:{uid:'core__viper',costume:'oc-furry-archive'},
+        nativePose:{walk:true,nativeSpriteMotion}},context.CQC_OPTIQUE_ACCESSOIRES.paint);
+    };
+    const guarded=measure(true),unguarded=measure(false);
+    assert.ok(guarded.touched>0);
+    let exposed=0;
+    for(let i=0;i<guarded.pixels.length;i+=4){
+      const x=face===1?i/4%200:199-i/4%200;
+      if(x<62)continue;
+      if(unguarded.pixels[i]!==unguarded.before[i])exposed++;
+      assert.equal(guarded.pixels[i],guarded.before[i]);
+    }
+    assert.ok(exposed>0);
   }
 });
 
@@ -195,6 +227,7 @@ const rigs=catalogue.filter(row=>row.walkSource==='single').flatMap(({key})=>{
 
 function segments(f,face,worldX,pose={}){
   const stack=[],images=[];
+  const [sx,sy,sw,sh]=renderer.getPlayableEntry(f.uid,f).actions.walk.frames[0].rect;
   let m={a:1,b:0,c:0,d:1,e:0,f:0};
   const ctx={
     save(){stack.push({...m});},restore(){m=stack.pop();},
@@ -206,31 +239,45 @@ function segments(f,face,worldX,pose={}){
       m.a=a*q+c*s;m.b=b*q+d*s;m.c=c*q-a*s;m.d=d*q-b*s;
     },
     beginPath(){},arc(){},moveTo(){},lineTo(){},bezierCurveTo(){},rect(){},closePath(){},clip(){},
-    drawImage(){images.push({...m});}
+    fill(){images.firstLeg??=images.length;},
+    drawImage(image,x,y,w,h){
+      if(images.firstLeg!==undefined&&w<sw&&h<sh){
+        // A coat can hide a knee. Its replacement material must come
+        // from the same walking cell, never the neighbouring gesture.
+        assert.ok(x>=sx&&x+w<=sx+sw&&y>=sy&&y+h<=sy+sh);
+        images.lining=true;
+        return;
+      }
+      images.push({...m});
+    }
   };
   const motion=Object.freeze({worldX,nativeWorldScale:1,velocityX:face*4});
   const native=Object.freeze({walk:true,nativeSpriteMotion:motion,...pose});
   assert.ok(renderer.draw(ctx,f,worldX,376,face,1,native));
   assert.equal(stack.length,0);
   assert.deepEqual(ctx.getTransform(),{a:1,b:0,c:0,d:1,e:0,f:0});
+  images.bounds=renderer.strideBounds(native.nativeSpriteMotion);
   return images;
 }
 
 test('Stride joints require the reviewed walking sheet, cell and exact incarnation',()=>{
-  assert.equal(rigs.length,8);
-  assert.equal(new Set(rigs.map(r=>r.f.uid)).size,7);
+  assert.equal(rigs.length,250);
+  assert.equal(rigs.length,catalogue.filter(row=>row.walkSource==='single').length);
+  assert.equal(new Set(rigs.map(r=>r.f.uid)).size,218);
   for(const {f,frame} of rigs){
+    assert.equal(renderer.getPlayableEntry(f.uid,f).actions.walk.frames.length,1);
     assert.equal(renderer.hasStride({...f,costume:'original'},frame),false);
     assert.equal(renderer.hasStride({...f,uid:'unknown'},frame),false);
     assert.equal(renderer.hasStride(f,{...frame,sha256:'0'.repeat(64)}),false);
     assert.equal(renderer.hasStride(f,{...frame,rect:[0,0,20,20]}),false);
-    for(const face of [-1,1]){
-      const poses=Array.from({length:26},(_,age)=>fixture.CQC_RITUELS_MATCH.pose(f,face,'selection',age));
+    assert.equal(renderer.hasStride(f,{...frame,rect:null}),false);
+    const rituals=fixture.CQC_RITUELS_MATCH;
+    for(const face of [-1,1])for(const type of ['selection','retrait']){
+      const poses=Array.from({length:rituals.durations[type]},(_,age)=>rituals.pose(f,face,type,age));
       const samples=poses.filter(p=>Number.isFinite(p?.stridePhase));
-      assert.ok(samples.length>=4,f.uid);
-      assert.ok(samples.every(p=>p.walk));
-      const reduced=fixture.CQC_RITUELS_MATCH.pose(f,face,'selection',0,true);
-      assert.equal(reduced?.stridePhase,undefined);
+      assert.ok(samples.length>=(type==='selection'?4:3),f.uid);
+      assert.ok(samples.every(p=>p.walk&&p.stridePhase>=0&&p.stridePhase<=1));
+      for(let age=0;age<poses.length;age++)assert.equal(rituals.pose(f,face,type,age,true)?.stridePhase,undefined);
     }
   }
 });
@@ -269,16 +316,43 @@ test('Core derives stride from held input only on reviewed walks, without changi
 });
 
 test('Planted shoe stays fixed in world coordinates with rigid leg segments on both sides',async()=>{
+  let forearms=0,supports=0,lined=0;
   for(const {f} of rigs){
     assert.ok(await renderer.whenReady(f.uid,f));
     for(const face of [-1,1]){
       const start=segments(f,face,2*face),next=segments(f,face,13*face);
-      assert.equal(start.length,7);
-      assert.equal(next.length,7);
-      for(const field of ['a','b','c','d','e','f']){
-        assert.ok(Math.abs(start[3][field]-next[3][field])<1e-8,'Foot slide '+f.uid+' '+field);
+      assert.ok(start.length>=7&&start.length<=11);
+      assert.equal(next.length,start.length);
+      // The first underlay marks the first leg. A staff may precede the
+      // legs, independent sleeves and held equipment may follow them.
+      const shoe=start.firstLeg+3;
+      assert.equal(next.firstLeg,start.firstLeg);
+      if(face===1){
+        if(start.firstLeg)supports++;
+        if(start.lining)lined++;
+        forearms+=start.length-start.firstLeg-7;
       }
-      assert.notDeepEqual(start[0],next[0]);
+      const {limbs,radius,phase,cyclesPerTick}=start.bounds;
+      assert.equal(limbs.length,2);
+      assert.ok(limbs.flat().every(Number.isFinite)&&radius>0);
+      const distance=4/Math.abs(cyclesPerTick);
+      assert.ok(Math.abs(phase-2/distance)<1e-8);
+      const rear=segments(f,face,face*distance*.58),past=segments(f,face,face*distance*.91);
+      for(const [i,[hx,hy,kx,ky,ax,ay]] of limbs.entries()){
+        const thigh=Math.hypot(kx-hx,ky-hy),shin=Math.hypot(ax-kx,ay-ky);
+        for(const sample of [start,next,rear,past]){
+          const [x,y,j,k,u,v]=sample.bounds.limbs[i];
+          assert.ok(Math.abs(Math.hypot(j-x,k-y)-thigh)<1e-8,'Thigh stretch '+f.uid);
+          assert.ok(Math.abs(Math.hypot(u-j,v-k)-shin)<1e-8,'Shin stretch '+f.uid);
+          assert.ok(face*((j-x)*(v-y)-(k-y)*(u-x))>0,'Reversed knee '+f.uid);
+        }
+      }
+      for(const field of ['a','b','c','d','e','f']){
+        assert.ok(Math.abs(start[shoe][field]-next[shoe][field])<1e-8,'Foot slide '+f.uid+' '+field);
+        assert.ok(Math.abs(rear[shoe-3][field]-past[shoe-3][field])<1e-8,'Rear foot slide '+f.uid+' '+field);
+      }
+      assert.notDeepEqual(start[shoe-3],next[shoe-3]);
+      assert.notDeepEqual(rear[shoe],past[shoe]);
       for(const {a,b,c,d} of next){
         assert.ok(Math.abs(a*c+b*d)<1e-8,'Shearing');
         assert.ok(Math.abs(a*a+b*b-c*c-d*d)<1e-8,'Non-uniform scale');
@@ -287,6 +361,51 @@ test('Planted shoe stays fixed in world coordinates with rigid leg segments on b
       assert.equal(segments(f,face,2*face,{reducedMotion:true}).length,1);
       assert.equal(segments(f,face,2*face,{animationActive:true}).length,1);
       assert.equal(segments(f,face,2*face,{nativeSpriteMotion:null}).length,1);
+      assert.equal(segments(f,face,2*face,{nativeSpriteMotion:{worldX:10,nativeWorldScale:1,velocityX:0}}).length,1);
+      assert.equal(segments(f,face,2*face,{nativeSpriteMotion:{worldX:10,nativeWorldScale:0,velocityX:4}}).length,1);
+      assert.equal(segments(f,face,2*face,{guard:true}).length,1);
     }
+  }
+  assert.equal(supports,3);
+  assert.equal(forearms,221);
+  assert.equal(lined,4);
+});
+
+test('Changing direction or world scale preserves the stride and a blocked frame releases its anchors',async()=>{
+  const f={uid:'core__viper',costume:'oc-furry-archive'};
+  assert.ok(await renderer.whenReady(f.uid,f));
+  for(const face of [-1,1]){
+    const motion=Object.freeze({worldX:73,nativeWorldScale:1,velocityX:face*4});
+    const forward=segments(f,face,73,{nativeSpriteMotion:motion});
+    const scaled=segments(f,face,73,{nativeSpriteMotion:{worldX:146,nativeWorldScale:2,velocityX:face*8}});
+    const back=segments(f,face,73,{nativeSpriteMotion:{...motion,velocityX:-motion.velocityX}});
+    assert.deepEqual(scaled,forward);
+    assert.deepEqual([...back],[...forward]);
+    assert.equal(back.bounds.cyclesPerTick,-forward.bounds.cyclesPerTick);
+    for(const override of [{guard:true},{jump:true},{ko:true},{crouch:true},{reducedMotion:true}]){
+      segments(f,face,73,{nativeSpriteMotion:motion});
+      assert.ok(renderer.strideBounds(motion));
+      segments(f,face,73,{nativeSpriteMotion:motion,...override});
+      assert.equal(renderer.strideBounds(motion),undefined);
+    }
+  }
+});
+
+test('The system and game motion settings also stop the articulated previews',async()=>{
+  const f={uid:'archive__snake_vr',costume:'oc-survive-archive'};
+  assert.ok(await renderer.whenReady(f.uid,f));
+  const pose={nativeSpriteMotion:null,stridePhase:.42};
+  try{
+    assert.ok(segments(f,1,0,pose).length>=7);
+    fixture.matchMedia=()=>({matches:true});
+    assert.equal(segments(f,1,0,pose).length,1);
+    fixture.matchMedia=()=>({matches:false});
+    for(const settings of [{motion:false},{reducedMotion:true}]){
+      fixture.localStorage={getItem:()=>JSON.stringify({settings})};
+      assert.equal(segments(f,1,0,pose).length,1);
+    }
+  }finally{
+    delete fixture.matchMedia;
+    delete fixture.localStorage;
   }
 });

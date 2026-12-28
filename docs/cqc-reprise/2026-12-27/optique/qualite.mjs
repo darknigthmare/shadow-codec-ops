@@ -33,17 +33,48 @@ try{
       if(h!==284&&!this.canvas.dataset?.cqcMaterials)taps.push([w,h]);
       return viewport.call(this,x,y,w,h);
     };
-    const medians=[],corners=[],samples=[[],[],[]];
+    const medians=[],corners=[],samples=[[],[],[]],frames=[];
+    let shot;
     let level=0;
-    window.CQC_OPTIQUE={...api,adapt:o=>({...o,quality:level})};
+    const size=c=>[c.canvas.width,c.canvas.height];
+    const layers=window.CQC_STAGE_LAYERS;
+    window.CQC_STAGE_LAYERS={...layers,
+      drawForeground(c,...args){
+        if(shot)shot.front=size(c);
+        return layers.drawForeground(c,...args);
+      }
+    };
+    window.CQC_OPTIQUE={...api,adapt:o=>({...o,quality:level}),
+      backdrop(c,o){
+        const bg=api.backdrop(c,o);
+        if(shot)shot.back=size(bg);
+        return bg;
+      },
+      place(c,layer,f,info){
+        if(shot){
+          const {width:w,height:h}=layer.canvas;
+          const a=layer.getImageData(0,0,w,h).data;
+          let opaque=0,hash=0;
+          for(let k=3;k<a.length;k+=4)if(a[k]){opaque++;hash=Math.imul(hash^a[k]^k,16777619);}
+          shot.actors.push({size:size(layer),opaque,hash});
+        }
+        return api.place(c,layer,f,info);
+      }
+    };
     preferences.preset('next');
     const saved=localStorage.getItem('cqc-optique-v1');
     const run=q=>{
       level=q;const start=performance.now();
       game.draw();read();return performance.now()-start;
     };
-    for(let i=0;i<3;i++){
+    // Chromium can promote the 2D layer when it receives its first WebGL
+    // texture. Prime it at full resolution, then compare the same frozen
+    // actors exactly, including the return from the lightest tier.
+    run(0);taps.length=0;
+    for(const i of [0,1,2,0]){
+      frames.push(shot={actors:[]});
       run(i);
+      shot=null;
       corners.push([[2,100],[1276,110],[3,717],[1276,717]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data)));
     }
     for(let i=0;i<9;i++)for(let j=0;j<3;j++){
@@ -53,15 +84,26 @@ try{
     for(const times of samples)medians.push(Math.round(times.sort((a,b)=>a-b)[4]*10)/10);
     const status=api.status(),stable=zone()===before&&saved===localStorage.getItem('cqc-optique-v1');
     window.CQC_OPTIQUE=api;
+    window.CQC_STAGE_LAYERS=layers;
     WebGL2RenderingContext.prototype.viewport=viewport;
-    return {medians,taps:taps.slice(0,3),corners,stable,status};
+    return {medians,taps:taps.slice(0,4),frames,corners,stable,status};
   });
   assert.deepEqual(errors,[]);
   assert.equal(data.status.backend,gpu?'webgl2':'canvas2d');
   assert.equal(data.status.weather,'rain');
   assert.equal(data.stable,true);
   assert.ok(data.status.cache.hits>=50&&data.status.cache.bytes<=data.status.cache.maxBytes);
-  if(gpu)assert.deepEqual(data.taps,[[1280,720],[960,540],[640,360]]);
+  const tiers=[[1280,720],[960,540],[640,360],[1280,720]];
+  if(gpu)assert.deepEqual(data.taps,tiers);
+  assert.deepEqual(data.frames.map(f=>f.back),tiers);
+  for(const frame of data.frames){
+    assert.deepEqual(frame.front,tiers[0]);
+    assert.equal(frame.actors.length,2);
+    for(const a of frame.actors){
+      assert.deepEqual(a.size,tiers[0]);assert.ok(a.opaque>500);
+    }
+    assert.deepEqual(frame.actors,data.frames[0].actors);
+  }
   for(const row of data.corners)for(const [r,g,b,a] of row)assert.ok(a===255&&r+g+b>0);
   await page.locator('#optiquePause').click();
   const panel=page.locator('#optiqueDialog');

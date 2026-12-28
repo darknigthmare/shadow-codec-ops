@@ -4,6 +4,7 @@
   'use strict';
   const W=1280,H=720,FLOOR=568;
   const unit=x=>Math.max(0,Math.min(1,x));
+  const grids=[];
   let grid,optics,scene,lights,frame,stats;
   const black=new Uint32Array(new Uint8Array([0,0,0,255]).buffer)[0];
   const transmissionAt=Float64Array.from({length:256},(_,a)=>1-.92*a/255);
@@ -25,7 +26,7 @@
     optics=options;scene=environment;
     const {state,view}=context;
     const tier=options.quality||0,step=[5,8,10][tier];
-    if(grid?.step!==step)grid=buffers(step);
+    grid=grids[tier]??=buffers(step);
     grid.mask.fill(0);grid.feet.fill(0);
     grid.columns.fill(0);grid.rows.fill(0);
     grid.minX=grid.w;grid.maxX=-1;grid.minY=grid.h;grid.maxY=-1;
@@ -41,14 +42,25 @@
       radius:H*1.14,spread:scene.indoor?.32:.64,
       color:scene.sunlight,intensity:scene.beam*(scene.indoor?.68:.37)});
     if(options.sceneryDamage&&state){
-      const lamps=root.CQC_DEGATS_DECOR?.lamps(state,view,stage)||[];
+      const lamps=root.CQC_DEGATS_DECOR?.lamps?.(state,view,stage)||[];
       for(const lamp of lamps){
         lights.push({...lamp,spread:.24,radius:420*Math.min(1.25,view?.zoom||1),intensity:.68});
         stats.lamps++;
       }
     }
-    if(!view?.noFlash&&!view?.reducedMotion)for(const l of local.slice(0,6)){
+    if(view?.noFlash||view?.reducedMotion)return;
+    for(const l of local){
+      if(stats.flashes===6)break;
       lights.push({...l,radius:l.radius*1.38});stats.flashes++;
+    }
+    // A burning tank lights its plume. Preserve combat lights first and
+    // avoid counting the same detonation or the lamp a second time.
+    if(!options.sceneryDamage||!state||stats.flashes===6)return;
+    const flames=root.CQC_DEGATS_DECOR?.reflectors?.(state,view)||[];
+    for(const l of flames){
+      if(l.lamp||l.intensity<=0||local.some(s=>Math.hypot(s.x-l.x,s.y-l.y)<.2*Math.min(s.radius,l.radius)))continue;
+      lights.push(l);
+      if(++stats.flashes===6)break;
     }
   }
 
@@ -144,8 +156,16 @@
     if(!stats.contacts)return;
     // Cropping this draw shifts Chromium's linear interpolation at 5× and
     // 10×. Preserve the full-frame alignment of the original contact pass.
-    ctx.putImageData(image,0,0);
+    if(screen.clip)ctx.putImageData(image,0,0,0,line-5,w,11);
+    else ctx.putImageData(image,0,0);
+    // Clip only the destination. Keeping the original transform preserves
+    // sub-pixel coverage when the grid aligns between two rows of pixels.
+    if(screen.clip){
+      screen.save();screen.beginPath();
+      screen.rect(0,(line-4)*step,w*step,8*step);screen.clip();
+    }
     screen.drawImage(ctx.canvas,0,0,w,h,0,0,W,H);
+    if(screen.clip)screen.restore();
   }
 
   function scatter(source){

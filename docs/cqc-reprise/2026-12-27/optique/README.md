@@ -10,14 +10,14 @@ La roue du match propose les onglets **Duel** et **Image**. On retrouve les rég
 | Occlusion ambiante | Le relief apparent des poses, les silhouettes voisines et la proximité du sol assombrissent les creux et le dessous des pieds. La zone de contact s’efface pendant un saut. |
 | Lumière volumétrique | La lumière du décor, les projecteurs encore en état et jusqu’à six sources locales traversent une carte de couverture des silhouettes. Le réglage reste indépendant des rayons du décor. |
 | Vent et mouvement | Les accessoires compatibles réagissent au vent, à la vitesse et aux impacts. Chaque point d’attache dépend de l’apparence et de la pose. Mouvement réduit coupe cet effet. |
-| Décors destructibles | Les caisses et les lampes reçoivent coups, projectiles et explosions. L’illustration de fond et les collisions des combattants restent intactes. |
+| Décors destructibles | Les caisses, les lampes, les fûts et les équipements du lieu réagissent aux coups, projectiles et explosions. L’illustration de fond et les collisions des combattants restent intactes. |
 | Matières sur GPU | Les shaders WebGL2 calculent la lumière sur les corps, les reflets et la diffusion de la peau. La préparation des cartes et les masques de couverture restent sur CPU. |
 | Ombres projetées | Les silhouettes des acteurs alimentent une carte de profondeur de 640 × 284. La projection orthographique sur le sol tient compte de la hauteur des sauts. Le filtrage adoucit les bords. Les indications de visée et les textes restent en dehors de la carte. |
 | Relief et matières | Le moteur calcule la normale à partir du contour et des variations de luminosité de chaque pose. Un masque distingue les surfaces mates, la peau probable et les zones métalliques. |
 | Diffusion sous-cutanée | Diffuse la lumière à l’intérieur des zones de peau exposée. La teinte dépend de l’épaisseur estimée et de la couleur reçue. |
 | Reflets | Les armes et blindages reprennent la palette du lieu selon l’angle de la surface. Les silhouettes se reflètent sur les sols humides. Un saut écarte les pieds de leur reflet. L’interface et les repères de visée restent exclus. |
 | Éclairage interactif | Jusqu’à six sources locales par image. Les tirs, projectiles, explosions et lames énergétiques éclairent le décor et les corps proches. Les sources suivent la simulation. Les modes d’atténuation des flashes et de mouvement réduit les éteignent. |
-| Météo sur les corps | La pluie laisse des traînées, la neige se dépose sur les surfaces exposées et la poussière s’accroche aux vêtements. Le déplacement soulève des projections au sol. |
+| Météo dynamique | La pluie laisse des traînées, la neige se dépose sur les surfaces exposées et la poussière s’accroche aux vêtements. Le déplacement soulève des projections au sol. |
 | Usure des blindages | Les machines portent jusqu’à six marques de combat. Deux brèches découvrent les mécanismes. Les joueurs peuvent conserver les dégâts visibles sans les effets animés avec Mouvement réduit. |
 | Qualité adaptative | Ajuste le décor et les détails de l’éclairage avec un objectif de 60 images par seconde. Le HUD, les personnages et les commandes gardent leur précision. |
 | Brume atmosphérique | L’atténuation dépend de la distance apparente à l’horizon, du temps et des couleurs mesurées. Les salles industrielles conservent leur teinte même lorsque la fiche du décor indique de la poussière. |
@@ -44,7 +44,7 @@ Le ciblage utilise le niveau du coup. Le moteur détache un fragment par systèm
 
 ## Objets et lumière
 
-Deux accessoires occupent la ligne du combat. Onze arènes de Versus et cinq sites de Veilbreak ajoutent deux fûts de carburant. Quand l’un explose, l’onde atteint la caisse puis le second fût aux pas 20 et 40. Une frappe directe peut devancer la propagation. Les explosions de décor ne blessent pas les combattants. Le métal et le verre du projecteur reflètent les acteurs et les sources locales actives. Les éclats lumineux suivent les réglages d’accessibilité.
+Trois accessoires occupent la ligne du combat, dont un équipement propre au terrain. Onze arènes de Versus et cinq sites de Veilbreak ajoutent deux fûts de carburant. Quand l’un explose, l’onde atteint la caisse puis le second fût aux pas 20 et 40. Une frappe directe peut devancer la propagation. Les explosions de décor ne blessent pas les combattants. Le métal et le verre du projecteur reflètent les acteurs et les sources locales actives. Les éclats lumineux suivent les réglages d’accessibilité.
 
 Dans Veilbreak, l’Arsenal permet de feuilleter les 61 états de 20 équipements. Les quatre pièges de terrain changent aussi de dessin pendant un duel. Le jeu compose les 59 dessins complémentaires avec les pièces existantes. Ces variantes ne constituent pas une livraison de 59 fichiers PNG.
 
@@ -66,48 +66,92 @@ La réflexion au sol utilise le plan de contact à la ligne 568. Le jeu projette
 
 ## Cadence, météo et dégâts
 
-Le moteur mesure le temps entre deux dessins pendant le combat. Dix retards de plus de 22 % par rapport à la cible de 16,67 ms font baisser la qualité d’un niveau. Chaque image à temps résorbe un retard. Le moteur remonte d’un niveau après 180 images consécutives sous 18 ms. La pause, le retour en arrière d’une rediffusion ou un autre combat réinitialisent la mesure. Désactiver la qualité adaptative conserve tous les détails des cases cochées.
+Le moteur mesure le temps entre deux dessins pendant le combat. Dix retards de plus de 22 % par rapport à la cible de 16,67 ms font baisser la qualité d’un niveau. Chaque image à temps résorbe un retard. Un autre contrôle porte sur 30 intervalles, chacun plafonné à deux périodes. Si le cumul dépasse 33 périodes, les retards intermittents font aussi baisser la qualité. Le moteur remonte d’un niveau après 180 images consécutives sous 18 ms. Si le nouveau niveau provoque une baisse dans les 30 premières images, il attend 600 images fluides avant la prochaine tentative. La pause, le retour en arrière d’une rediffusion ou un autre combat réinitialisent cette adaptation. Désactiver la qualité adaptative conserve tous les détails des cases cochées.
 
-| Niveau | Décor WebGL2 | Voisins pour la peau | Fréquence des sondes de reflet |
+En cours de duel, ouvrir **Pause → Réglages de l’image** pour lire la cadence obtenue sur l’appareil. La moyenne porte sur les 120 derniers intervalles au maximum, regroupés par six sur le graphique. La mesure commence après douze intervalles et une demi-seconde de combat. Seules les images dessinées à des instants de simulation différents sont comptées. Le menu garde la mesure en pause et la retire après un changement de profil. Ces valeurs restent en mémoire, sans sauvegarde ni envoi.
+
+| Niveau | Décor Canvas ou WebGL2 | Voisins pour la peau | Fréquence des sondes de reflet |
 | --- | --- | --- | --- |
 | Complet | 1 280 × 720 | 8 | Chaque pixel |
 | Intermédiaire | 960 × 540 | 4 | Tous les deux pixels |
 | Allégé | 640 × 360 | 2 | Tous les quatre pixels |
 
-La caméra, le plan de contact et les masques de peau conservent leur repère initial. Sur Canvas, le dernier niveau utilise un éclaircissement des tons moyens pour remplacer le filtre filmique SVG. Les effets ne changent aucune statistique de combat.
+La caméra, le plan de contact et les masques de peau conservent leur repère initial. Sur Canvas, le dernier niveau utilise un éclaircissement des tons moyens pour remplacer le filtre filmique SVG. Le calcul logiciel allégé estime la lumière incidente par blocs de 2 × 2 pixels pondérés par leur opacité. Seule la variation de couleur est appliquée au dessin original. L’opacité et les contours restent à la définition de jeu. Le masque des précipitations réutilise la zone mesurée quand elle couvre tous les pixels utiles. Les effets ne changent aucune statistique de combat.
 
 Les conditions du décor actif priment sur les anciennes indications des fiches de stage. Trente-trois arènes de Versus et neuf sites de Veilbreak déposent de la neige, de la pluie, des braises ou d’autres particules sur les silhouettes. Un sol humide peut encore éclabousser au passage d’un combattant. Celui-ci ne produit aucune projection au sol quand il saute. Les dépôts suivent la pose et le temps de simulation. Le mode Mouvement réduit fige leur animation et coupe les projections.
 
 La première marque apparaît dès la première perte de vie, les suivantes à 16 %, 31 %, 48 %, 66 % et 83 % de vie perdue. Deux ouvertures révèlent progressivement grille, vérin et câble à 42 % et 72 %. Le moteur cherche une zone opaque sur la coque et conserve le point dans le repère du corps. Le niveau du coup oriente la recherche. Les traces ne suivent pas la rotation de chaque pièce indépendamment. Les panneaux détachables déjà simulés dans Veilbreak restent gérés par le jeu. Une réparation réduit le nombre de marques, une nouvelle manche les efface.
 
-## Ressac · Dossiers, mouvement et combat
+## Marée · Galerie, marches et combat
 
-Le [classeur Ressac](Ressac.xlsx) réunit les tenues, les commandes, les accessoires animés, les zones de blindage et les séquences d’effets. L’onglet **Variantes** donne les dix résultats par tenue alternative. Le [classeur Averse](Averse.xlsx) conserve le relevé précédent.
+Le [classeur Marée](Maree.xlsx) permet de retrouver une tenue, sa marche, son portrait et les dix techniques du combattant. L’onglet **Écarts** conserve les alertes du premier passage et la mesure après correction. Le relevé initial a accompagné les travaux sur plusieurs versions. Les classeurs [Ressac](Ressac.xlsx) et [Averse](Averse.xlsx) conservent les inventaires antérieurs.
 
 ### Dossiers des combattants
 
 Choisir **Tenues et gestes** pour examiner une incarnation et sa garde-robe sans changer le duel en préparation. Rechercher un nom ou un épisode, choisir la technique, puis retourner la vue, lire au ralenti ou avancer image par image. Une pression sur le portrait arrête la lecture et ouvre la vue agrandie. Échap revient au même instant du geste.
 
-Le catalogue comprend 382 combattants et 3 441 apparences. Les neuf portraits de Parallaxe sont peints séparément. Pour les 3 432 autres, le Codex place le dessin de la tenue devant l’un des douze paysages peints, choisi selon la période et l’équipement. Le cadrage conserve le corps entier des véhicules.
+Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 640 tenues de Versus, dont 390 ont plusieurs dessins de marche. Les 250 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Le contrôle des deux sens examine 33 102 images et vérifie aussi le retour au geste. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
 
-Les contrôles ont vérifié une image d’action visible sur les 3 820 techniques d’origine et sur les 30 590 commandes des 3 059 tenues alternatives. La présence d’une image ne permet pas de juger la fidélité de la chorégraphie entière. Certains fichiers sont fournis à la demande par le dépôt. Le contrôle utilise leurs adresses de révision et le jeu vérifie leurs tailles et empreintes avant affichage.
+Dans **Galerie**, filtrer les séries et feuilleter les portraits. L’ouverture d’un portrait utilise la définition de sa planche. La galerie affiche les peintures locales même si la source de combat distante tarde à répondre. Le chargement de la tenue intervient au retour aux gestes.
 
-### Parallaxe · Essais en mer
+| Série | Portraits peints | Couverture |
+| --- | ---: | ---: |
+| Tenues d’origine | 382 / 382 | 100 % |
+| Châssis Metal Gear, toutes variantes comprises | 385 / 385 | 100 % |
+| Autres tenues de Parallaxe | 7 / 7 | 100 % |
+| Ensemble des apparences | 774 / 3 441 | 22,5 % |
 
-**Ressac** est une création pour Station Méridien. Sa combinaison marine, son col orange et son optique gauche se retrouvent dans les deux orientations du combattant. Six planches transparentes réunissent 38 dessins. Chaque orientation comporte quatre poses de marche. Les dix gestes réemploient leurs poses de transition. Le terminal, le rappel, la pose à 72 unités et celle à 120 unités ont des dessins distincts.
+Les 411 nouvelles peintures comprennent 27 dossiers d’origine et 384 châssis. Les 774 images de la galerie ont des empreintes distinctes après décodage. Pour les 2 667 autres tenues, le Codex place le dessin de la tenue devant un paysage. L’onglet **À illustrer** les identifie toutes.
 
-Trois duels au clavier vérifient la conservation de la tenue au démarrage, la marche, le tir et le contact avec la garde. Sur le pont du tanker, l’écart entre le canon dessiné et l’origine du tir est inférieur à 0,001 pixel dans les deux sens. La balise courte tombe à moins de 0,5 pixel du repère prévu. La portée du jeu est inchangée.
+### Contrôle des gestes
 
-### Effets en combat
+Le [relevé par tenue et par commande](Maree-commandes.jsonl.gz) indique la durée, le nombre de vues différentes, les contacts avec les bords et la surface visible dans les deux orientations. Il couvre les 3 820 techniques d’origine et les 30 590 commandes des 3 059 tenues alternatives. Certaines sources viennent du dépôt à une révision précise. Le jeu en contrôle la taille et l’empreinte avant affichage.
 
-- Activer **Vent et mouvement** pour voir les accessoires des 300 apparences suivies pendant la marche. Parmi elles, 50 comportent plusieurs dessins de marche. Huit autres utilisent désormais des cuisses, mollets et pieds articulés. Sur les 242 restantes, seule la pose de marche et ses accessoires sont disponibles. La nouvelle tenue Ressac est comptée séparément.
-- Les huit cycles articulés ont été vérifiés en combat sur 576 positions et deux orientations. Leur sélection comporte 114 rendus orientés distincts. Dans Core, la marche de Big Boss en uniforme de Miller s’interrompt en garde et reprend après le recul.
-- **Usure des blindages** déforme les plaques sur six degrés selon cinq matériaux. La règle de duel **Avaries** commande les pannes. Les 33 machines de Versus et les 19 de Veilbreak ont été testées dans les deux sens sur 20 étapes, soit 2 080 poses et 6 240 attaches. Les essais de rupture ciblent chacune des 156 zones. Les éclats suivent la pièce touchée et les projections holographiques se dissipent.
+Pour chaque image, le navigateur dessine le geste à 840 × 780 et échantillonne le résultat à 84 × 78. Le contrôle vérifie la tenue, la phase, l’avancement, la présence du dessin, les bords et la variation du rendu. Une différence entre deux images peut provenir d’une pièce mobile ou d’un changement d’éclairage. La justesse artistique et les détails inférieurs au pas d’échantillonnage demandent toujours un examen visuel.
+
+Les 34 410 commandes donnent 3 470 742 images contrôlées dans les deux sens. Les 144 commandes figées et les 987 commandes qui touchaient le bord au premier relevé passent le dernier contrôle. Cela représente 1 131 commandes distinctes. Pour 34 047 commandes, le sens qui présente le moins de variations donne trois rendus différents. Ce chiffre reflète surtout les trois phases du geste.
+
+Le cadrage du Codex reste fixe entre les techniques et la marche d’une même tenue. Sur 322 ajustements, 218 déplacent le centre et 104 adaptent l’échelle. Le combat et la sélection gardent leurs propres caméras.
+
+### Parallaxe · Huit tenues de Station Méridien
+
+La tenue d’origine conserve ses 72 dessins. Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé disposent chacun de six planches transparentes. Chaque tenue réunit 38 dessins, dont quatre appuis distincts par sens de marche. Les dix commandes emploient des poses de transition communes. La balise courte, la pose à distance, le rappel et le terminal ont des dessins distincts.
+
+Les 32 duels au clavier vérifient la tenue au démarrage, les quatre appuis, le contact avec la garde, le départ des tirs et les deux balises. Sur le pont du tanker, l’écart maximal mesuré au canon reste inférieur à 0,30 pixel dans les deux sens. La simulation place les balises à 72 et 120 unités.
+
+### Marches et gestes mécaniques
+
+- **Vent et mouvement** suit 300 apparences de 232 combattants, dont 273 en Versus et 27 dans Veilbreak. Les 50 cycles déjà dessinés restent en place. Les 242 marches qui manquaient rejoignent les huit premières marches articulées. Les 250 utilisent des segments de jambe séparés, avec des mouvements de bras et de tissu adaptés aux dessins. Les tenues de Parallaxe sont comptées séparément.
+- Les contrôles portent sur 18 000 positions en marche, 4 288 en entrée et 2 840 en recul. Sur les marches articulées, l’écart de contact avec le sol va de −1 à 0 pixel. Les silhouettes de sélection et les positions de garde utilisent des contrôles distincts.
+- Le châssis de Mantis dans The Twin Snakes utilisait deux fois le même appui vers la gauche. Le second dessin vient désormais d’une image indépendante. La cellule originale qui touche le bord reste exclue. Les deux appuis ont la même ligne de sol. Dans la mire à 1,8 fois la taille de combat, les hauteurs sont de 404,14 et 404,23 pixels.
+- Les machines gardent leur point d’appui pendant les tirs. Le tir du lance-missiles et celui de la mitrailleuse commandent des pièces séparées. Les deux assemblages de Tripods avancent des bras différents selon leur tenue. La main de Khamsin suit le manche de la hache et les systèmes fixes signalent leurs actions par l’optique ou les évents.
+- **Usure des blindages** déforme les plaques sur six degrés selon cinq matériaux. **Avaries** commande les pannes. Les 33 machines de Versus, 214 tenues supplémentaires et 19 machines de Veilbreak passent chacune par 74 poses. Les contrôles portent sur 19 684 poses, 59 052 points d’attache, 798 ruptures et 988 cadrages de Versus.
 - Dans Veilbreak, les tirs du PDW, du drone et du pilon ont des projectiles distincts. Dix séquences dessinent 84 images à la volée.
-- **Reflets**, **Météo sur les corps** et **Décors destructibles** permettent d’observer la réaction du sol. La chute des éclats déclenche les ondes à leur point d’arrivée. La neige et la poussière produisent des nuages de matière. Le mouvement réduit fige l’eau et maintient les débris au repos. Les 11 arènes humides de Versus et les 5 sites humides de Veilbreak conservent leurs effets propres.
-- Sur le pont du tanker, le test casse deux éléments du chargement. Quatre ondes supplémentaires apparaissent avec les dégâts du décor, puis aucune quand l’option est coupée. Le retour en Classique et le rembobinage reproduisent les pixels de référence sur Canvas et WebGL2 logiciel.
+- Les trois géantes de Veilbreak passent chacune 812 positions de contrôle. Douze duels et séquences de riposte vérifient les plaques, les points faibles, les deux manches et le retour au menu. Les huit petites machines passent 296 mesures de marche et 432 poses de rupture, y compris les chutes et les réinitialisations.
 
-### Éclairage en mouvement
+### Décors en mouvement
+
+Les 141 arènes de Versus et les 20 sites de Veilbreak comprennent 515 éléments destructibles. Chaque lieu reçoit un équipement adapté au terrain. On trouve 41 girouettes, 27 vannes, 29 tourets et 64 relais. Une vanne percée émet un jet, un câble se déroule, le signal du relais faiblit et les pales réagissent aux rafales.
+
+**Météo dynamique** pilote aussi deux plans d’air à des profondeurs différentes. La force et le déplacement du vent suivent le temps du combat. La fumée se déporte, les précipitations se déplacent plus vite au premier plan et les impacts soulèvent la matière du sol. Les lieux sans précipitations conservent un ciel sec. Les équipements brisés restent visibles d’une manche à l’autre et sont réparés au début d’une revanche.
+
+**Lumière volumétrique** ajoute la fumée et l’éclairage local des explosions. Les éclats créent des ondes en atteignant un sol mouillé. Les réglages de réduction des mouvements et des flashes restent indépendants. Les tests parcourent chaque terrain dans Chromium, en Canvas et en WebGL2 logiciel. Un contrôle numérique séparé combine 256 configurations, trois niveaux de qualité et deux états de chargement des illustrations, soit 247 296 cas.
+
+### Éclairage du duel · mesures de Marée
+
+`cadence.mjs` alterne les modules d’éclairage du commit `1509f783` et ceux de Marée sur le même pont sous la pluie. Les deux versions utilisent le même moteur de combat, les mêmes poses et les mêmes effets. La mesure inclut la lecture d’un pixel sur une surface indépendante. Chaque version dessine 120 images par scène avec Canvas et 48 avec WebGL2 logiciel. Le test utilise Chromium avec une fenêtre tactile de 844 × 390. Les médianes ci-dessous sont en millisecondes par image. L’onglet **Rendu** fournit aussi le temps CPU et le 95ᵉ percentile.
+
+| Scène | Canvas avant | Canvas après | SwiftShader avant | SwiftShader après |
+| --- | ---: | ---: | ---: | ---: |
+| Repos, allégé | 66,0 | 45,7 | 273,2 | 215,4 |
+| Déplacement, allégé | 72,4 | 50,1 | 281,0 | 214,7 |
+| Explosion, allégé | 73,4 | 53,5 | 271,2 | 212,2 |
+| Déplacement, complet | 85,2 | 81,2 | 328,9 | 317,9 |
+| Classique | 13,8 | 14,6 | 66,6 | 71,6 |
+
+En déplacement au niveau allégé, la médiane baisse de 30,8 % sur Canvas et de 23,6 % avec SwiftShader. Aucun des rendus Nouvelle génération ne tient les 16,67 ms sur cette machine. Le témoin Classique conserve le même rendu et varie lui aussi entre les passages. Sur Canvas, 105 puis 82 images sur 120 respectent ce budget. Une mesure sur téléphone physique est nécessaire pour connaître la cadence sur cet appareil.
+
+### Éclairage en mouvement · mesures de Ressac
 
 Les sources sans influence sur les pixels visibles sont écartées avant le calcul des matières. Les réflecteurs tiennent compte de la présence de métal. Pour chaque profil, 192 images sont comparées à la révision `ac0dffe7`. Les quatre profils Chromium, Canvas et WebGL2 logiciel sur ordinateur et écran tactile émulé, donnent 768 images et 707 788 800 pixels identiques.
 
@@ -148,6 +192,42 @@ Le contrôle exhaustif attend les images décodées puis compare les empreintes 
 ## Vérification
 
 Depuis la racine du dépôt avec Playwright et Chromium installés. Utiliser `CQC_BROWSER_PATH` si le navigateur se trouve ailleurs que dans `/usr/bin/chromium`.
+
+### Contrôles de Marée
+
+Les commandes suivantes produisent des fichiers de mesure dans un dossier temporaire. Le contrôle intégral dure plus longtemps que le contrôle d’une seule image par geste. On peut le répartir entre plusieurs processus en passant deux indices numériques avant les options. Le premier est inclus et le second est exclu. Les tenues natives nécessitent curl et un accès aux fichiers du dépôt.
+
+```sh
+export CQC_CAPTURE="$(mktemp -d)"
+cdossier=docs/cqc-reprise/2026-12-27/optique
+node --test scripts/test-cqc-p21-machine-costumes-20261212.mjs scripts/test-cqc-ressac.mjs
+node "$cdossier/ressac.mjs" --maree
+node "$cdossier/portraits.mjs"
+node "$cdossier/galerie.mjs"
+node "$cdossier/pas.mjs"
+node "$cdossier/articulations.mjs" --extremes
+node "$cdossier/tempete.mjs" --all --matrix
+node "$cdossier/tempete.mjs" --all --gpu
+node "$cdossier/fluidite.mjs"
+node "$cdossier/cadence.mjs"
+node "$cdossier/cadence.mjs" --gpu
+node "$cdossier/variantes.mjs" 0 382 --complet --strict --base
+node "$cdossier/commandes.mjs" "$CQC_CAPTURE"/integrales-all-*.jsonl
+# Vérifier le relevé livré sans relancer le navigateur
+node "$cdossier/commandes.mjs"
+```
+
+Pour réévaluer les cadrages, réunir les limites des gestes et des marches. Le dernier script produit le catalogue à comparer avec `public/cqc/src/cqc-codex-cadrages.js`.
+
+```sh
+node "$cdossier/variantes.mjs" 0 382 --cadres --base
+node "$cdossier/pas.mjs" --cadres
+node "$cdossier/cadrages.mjs" --marches="$CQC_CAPTURE/cadrages-pas.json" "$CQC_CAPTURE"/cadrages-all-*.jsonl > "$CQC_CAPTURE/cadrages.js"
+```
+
+Une fois les cadrages installés, rejouer les marches et les gestes. L’option `--selection=fichier.json` de `variantes.mjs` accepte un tableau de clés `uid:tenue` pour contrôler un sous-ensemble. Utiliser un dossier de sortie distinct pour conserver les résultats du passage intégral.
+
+### Autres contrôles
 
 ```sh
 node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs scripts/test-cqc-lucarne.mjs scripts/test-cqc-ressac.mjs
@@ -197,7 +277,8 @@ node docs/cqc-reprise/2026-12-27/optique/controle.mjs --canvas --all
 
 Sans `--all`, le test rapide couvre les quatre premières arènes de Versus ou deux sites de Veilbreak avec deux adversaires chacun. La variable facultative `CQC_CAPTURE` désigne un dossier existant qui recevra huit captures WebP pour le test Versus et quatre pour le test Veilbreak.
 
-- 122 tests Node couvrent les 17 536 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo, les dégâts et le catalogue des tableaux.
+- 164 tests Node couvrent les 17 536 configurations historiques, la parallaxe, les ombres, le repli, les éclats, les sources lumineuses, le relief, les matières, les reflets, la diffusion, la cadence, la météo, les dégâts et le catalogue des tableaux.
+- Le test de pause observe le rendu réel dans Versus et Veilbreak, sur quatre tailles de fenêtre par jeu de 320 × 520 à 1 366 × 768. Il vérifie la lisibilité du graphique, le retour après annulation et la remise à zéro après un changement de profil.
 - La mesure des surfaces avant Ressac couvrait 3 440 associations de combattant et tenue dans Versus et 120 dans Veilbreak. Dans Versus, le contrôle local des matières porte sur 3 276 poses de référence, dont 26 machines articulées. Le complément en ligne vérifie les empreintes des planches de 164 tenues avant de contrôler leur masque. Veilbreak comprend 80 tenues et 40 adversaires. La vérification échantillonne la pose de référence de chaque apparence. Elle n’évalue pas chaque image de chaque animation.
 - 141 arènes sur 141 chargées, rendues puis comparées sous les deux profils dans Chromium avec WebGL2 logiciel et dans une fenêtre tactile de 844 × 390 sans WebGL. Le test vérifie les changements de pixels et la stabilité des données de combat. Onze sols reçoivent la projection humide. Quatre arènes Versus et deux sites Veilbreak ont fait l’objet d’une comparaison visuelle détaillée.
 - Six tirs de carabine de Parallaxe ont été joués depuis les deux côtés du pont du tanker. Chaque côté donne les mêmes 26 positions et les mêmes dégâts en Classique, en Nouvelle génération et avec les flashes atténués. La bouche de l’arme et la balle éclairent d’abord deux points, puis la balle reste seule éclairée, suivie du point d’impact.
@@ -218,7 +299,7 @@ Les deux moteurs évitent de redessiner quand la simulation n’a pas avancé. D
 
 Le test de volume utilise la révision Git `aaba7f34` comme référence. Il compare les pixels et les compteurs dans 36 situations, aux trois niveaux de qualité. Il mesure ensuite séparément le coût de la lumière volumétrique et de l’occlusion. La cadence de jeu sur matériel physique reste à mesurer.
 
-### Mesures de rendu
+### Mesures de rendu antérieures
 
 Le [classeur de référence avant Lucarne](Horizon.xlsx) réunit les 141 arènes de Versus, les 40 duels de Veilbreak, les 120 attaches vérifiées et les résultats des deux séries. La part de pixels modifiés décrit une différence entre deux profils sur un cadrage fixe. Elle ne mesure pas la qualité de l’image.
 

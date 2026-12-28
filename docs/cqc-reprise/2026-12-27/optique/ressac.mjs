@@ -1,5 +1,5 @@
-/* Observe the actual sprite crops and transforms, then play two local duels.
- * CQC_CAPTURE=/path/to/dir also exports the two in-game canvases. */
+/* Observe the actual sprite crops and transforms, then play local duels.
+ * CQC_CAPTURE=/path/to/dir also exports the in-game canvases. --maree includes all eight suits. */
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -10,26 +10,39 @@ const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
 const errors=[],dir=process.env.CQC_CAPTURE;
-try{
+// Landmarks measured on the artwork before any combat transforms.
+// Each side has a barrel tip (x,y) and a short and extended beacon centre (x).
+const marks={
+  ressac:[[405,114.5,473,386],[620,114.5,725,628]],
+  nextgen:[[425,141,486,400],[598,141,707,618]],
+  cyborg:[[417,127,482,407],[606,127,718,588]],
+  survive:[[406,114,484,388],[617,114,721,628]],
+  metalgear:[[423,140,484,400],[600,140,762,621]],
+  tuxedo:[[427,134,473,415],[596,134,712,586]],
+  zombie:[[447,135,476,418],[576,135,735,599]],
+  furry:[[404,144,480,400],[620,143,739,611]]
+};
+async function check(costume){
+  const legacy=costume==='ressac';
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:85000});
-  await page.evaluate(()=>{
+  await page.evaluate(({costume,landmarks})=>{
     const uid='oc__parallaxe',game=__CQC055Versus,draws=[];
     const draw=CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
       const url=image?.src||'';
-      if(url.includes('/ressac/')||url.includes('/oc__parallaxe/')){
+      if(url.includes('/'+costume+'/')||url.includes('/oc__parallaxe/')){
         const {a,b,c,d,e,f}=this.getTransform();
         draws.push({id:this.canvas.id,file:url.split('/').pop(),args,a,b,c,d,e,f});
       }
       return draw.call(this,image,...args);
     };
-    window.qaRessac={uid,game,draws};
+    window.qaRessac={uid,game,draws,costume,landmarks};
     game.select(uid,uid);
-  });
+  },{costume,landmarks:marks[costume]});
 
   async function portraits(costume,files){
     for(const slot of ['p1','p2'])await page.selectOption('#costume-'+slot+'-pass17',costume);
@@ -51,10 +64,10 @@ try{
     },{costume,files});
   }
   const original=await portraits('original',['right-idle-walk-guard-v1.png','left-idle-walk-guard-v1.png']);
-  const ressac=await portraits('ressac',['droite.png','gauche.png']);
-  console.log('Selection',JSON.stringify({original,ressac}));
-  for(const [i,p] of ressac.entries()){
-    assert.equal(p.costume,'ressac');
+  const selected=await portraits(costume,['droite.png','gauche.png']);
+  console.log('Selection',JSON.stringify({original,selected}));
+  for(const [i,p] of selected.entries()){
+    assert.equal(p.costume,costume);
     assert.equal(original[i].costume,'original');
     assert.equal(p.standingHeight,original[i].standingHeight);
     assert.ok(Math.abs(p.drawnHeight/original[i].drawnHeight-1)<.02);
@@ -76,7 +89,7 @@ try{
       if(stage<0||!await game.start(uid,uid,stage,'local'))throw Error('Missing local duel on '+id);
       step(130);
       const s=game.getState();
-      if([s.a,s.b].some(p=>p.f.uid!==uid||p.f.costume!=='ressac'))throw Error('Costume did not carry over');
+      if([s.a,s.b].some(p=>p.f.uid!==uid||p.f.costume!==qaRessac.costume))throw Error('Costume did not carry over');
       return s;
     };
     qaRessac.input=(n,...codes)=>{
@@ -90,7 +103,7 @@ try{
     const data=await page.evaluate(()=>document.getElementById('game').toDataURL('image/webp',.9));
     assert.match(data,/^data:image\/webp;base64,/);
     await mkdir(dir,{recursive:true});
-    await writeFile(join(dir,'ressac-'+name+'.webp'),Buffer.from(data.split(',')[1],'base64'));
+    await writeFile(join(dir,costume+'-'+name+'.webp'),Buffer.from(data.split(',')[1],'base64'));
   }
 
   const shots=await page.evaluate(async()=>{
@@ -110,8 +123,8 @@ try{
       const {args,a,b,c,d,e,f}=sprites[i];
       const [sx,sy,sw,sh,dx,dy,dw,dh]=args;
       // Independent muzzle landmarks on the source sheet in absolute pixels.
-      const tipX=e+a*(dx+((i?620:405)-sx)*dw/sw);
-      const tipY=f+d*(dy+(114.5-sy)*dh/sh);
+      const tipX=e+a*(dx+(qaRessac.landmarks[i][0]-sx)*dw/sw);
+      const tipY=f+d*(dy+(qaRessac.landmarks[i][1]-sy)*dh/sh);
       const x=shot.x-shot.vx,y=shot.y-shot.vy;
       return {slot:p.slot,action:p.attack.name,age:shot.age,direction:Math.sign(shot.vx),
         unflipped:a>0&&d>0&&!b&&!c,source:point.origin.sourceFile,rect:point.origin.sourceRect,
@@ -126,9 +139,9 @@ try{
     assert.equal(shot.direction,i?-1:1);
     assert.equal(shot.age,1);
     assert.ok(shot.unflipped&&shot.scaledOnce);
-    assert.equal(shot.source,'assets/ressac/balise.png');
+    assert.equal(shot.source,legacy?'assets/ressac/balise.png':'assets/maree/'+costume+'/balise.png');
     assert.deepEqual(shot.rect,shot.drawnRect);
-    assert.ok(shot.worldError<.001&&shot.pixelError<.1);
+    assert.ok(shot.worldError<.001&&shot.pixelError<(legacy ? .1 : 1));
   }
   await capture('carabines');
   const contact=await page.evaluate(async()=>{
@@ -142,7 +155,8 @@ try{
   });
   console.log('Contact',JSON.stringify(contact));
   assert.equal(contact.action,'light');
-  assert.deepEqual(contact.frames,[['contact.png',12,33,487,459],['gauche.png',58,526,314,490]]);
+  assert.deepEqual(contact.frames.map(d=>d[0]),['contact.png','gauche.png']);
+  if(legacy)assert.deepEqual(contact.frames,[['contact.png',12,33,487,459],['gauche.png',58,526,314,490]]);
   await capture('contact');
   const march=await page.evaluate(async()=>{
     const {game,start,input,redraw,draws}=qaRessac;
@@ -157,36 +171,47 @@ try{
   });
   console.log('Marche',JSON.stringify(march));
   for(const i of [0,1])assert.equal(new Set(march.map(pair=>JSON.stringify(pair[i]))).size,4);
-  assert.deepEqual(march.at(-1),[['appuis.png',117,11,401,650],['appuis.png',708,13,386,648]]);
+  assert.deepEqual(march.at(-1).map(d=>d[0]),['appuis.png','appuis.png']);
+  if(legacy)assert.deepEqual(march.at(-1),[['appuis.png',117,11,401,650],['appuis.png',708,13,386,648]]);
   await capture('marche');
-  const decoys=await page.evaluate(()=>{
-    const {game,input,redraw,draws}=qaRessac;
-    const s=game.getState();
-    input(2);
-    input(1,'KeyI','KeyT');
-    input(s.a.attack.def.startup-1);
-    redraw();
-    const sprites=draws.sort((a,b)=>a.e-b.e);
-    const zoom=(sprites[1].e-sprites[0].e)/(s.b.x-s.a.x);
-    return [s.a,s.b].map((p,i)=>{
-      const trap=s.traps.find(t=>t.owner===p.slot);
-      const {file,args,a,e}=sprites[i];
-      const [sx,,sw,,dx,,dw]=args;
-      const x=e+a*(dx+((i?726:472)-sx)*dw/sw);
-      return {file,rect:args.slice(0,4),action:p.attack.name,age:trap.age,
-        reach:p.face*(trap.x-p.x),centerError:x-e-(trap.x-p.x)*zoom};
-    });
-  });
-  console.log('Leurres',JSON.stringify(decoys));
-  for(const [i,d] of decoys.entries()){
-    assert.equal(d.file,'appuis.png');
-    assert.deepEqual(d.rect,i?[683,767,512,471]:[52,768,462,473]);
-    assert.equal(d.action,'special');
-    assert.equal(d.age,1);
-    assert.equal(d.reach,72);
-    assert.ok(Math.abs(d.centerError)<1);
+  for(const extended of [false,true]){
+    const decoys=await page.evaluate(async extended=>{
+      const {game,input,redraw,draws}=qaRessac;
+      if(extended){game.abort();await qaRessac.start('tanker_deck');}
+      const s=game.getState();
+      if(extended)s.a.meter=s.b.meter=100;
+      input(2);
+      if(extended)input(1,'KeyO','KeyY');else input(1,'KeyI','KeyT');
+      input(s.a.attack.def.startup-1);
+      redraw();
+      const sprites=draws.sort((a,b)=>a.e-b.e);
+      const zoom=(sprites[1].e-sprites[0].e)/(s.b.x-s.a.x);
+      return [s.a,s.b].map((p,i)=>{
+        const trap=s.traps.find(t=>t.owner===p.slot);
+        const {file,args,a,e}=sprites[i];
+        const [sx,,sw,,dx,,dw]=args;
+        const x=e+a*(dx+(qaRessac.landmarks[i][extended?3:2]-sx)*dw/sw);
+        return {file,rect:args.slice(0,4),action:p.attack.name,age:trap.age,
+          reach:p.face*(trap.x-p.x),centerError:x-e-(trap.x-p.x)*zoom};
+      });
+    },extended);
+    console.log('Leurres',JSON.stringify(decoys));
+    for(const [i,d] of decoys.entries()){
+      assert.equal(d.file,extended?'balise.png':'appuis.png');
+      if(legacy&&!extended)assert.deepEqual(d.rect,i?[683,767,512,471]:[52,768,462,473]);
+      assert.equal(d.action,extended?'super':'special');
+      assert.equal(d.age,1);
+      assert.equal(d.reach,extended?120:72);
+      assert.ok(Math.abs(d.centerError)<1);
+    }
+    await capture(extended?'charges':'leurres');
   }
-  await capture('leurres');
+  await page.close();
+}
+try{
+  const single=process.argv.find(a=>a.startsWith('--tenue='))?.slice(8);
+  const suits=single?[single]:process.argv.includes('--maree')?Object.keys(marks):['ressac'];
+  for(const id of suits)await check(id);
   assert.deepEqual(errors,[]);
 }finally{
   await browser.close();

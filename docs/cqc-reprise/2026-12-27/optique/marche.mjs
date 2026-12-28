@@ -1,6 +1,7 @@
 // Check each reviewed outfit against its own walking sheet.
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
-import {existsSync} from 'node:fs';
+import {existsSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ const base='http://127.0.0.1:'+server.address().port+'/';
 try{
   const page=await browser.newPage({reducedMotion:'no-preference'}),errors=[];
   page.setDefaultTimeout(90000);
+  await page.clock.install();
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{
     const url=r.request().url();
@@ -30,26 +32,30 @@ try{
     const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
     canvas.width=480;canvas.height=420;
     const floor=380;
-    function frame(){
+    function frame(key,box){
       const d=c.getImageData(0,0,480,420).data;
       let y=0,digest=0;
       for(let i=3;i<d.length;i+=4)if(d[i]>64){
         y=(i/4/480)|0;
-        if(!y||y===419||i%1920===3||i%1920===1919)throw Error('Clipped stride');
+        if(!y||y===419||i%1920===3||i%1920===1919)throw Error('Clipped stride '+key);
+        if(box){
+          const x=(i%1920)>>2;
+          if(x<box.x||x>=box.x+box.width||y<box.y||y>=box.y+box.height)throw Error('Compact portrait '+key);
+        }
         digest=Math.imul(digest^i,16777619)^d[i];
       }
-      if(!y)throw Error('Blank step');
+      if(!y)throw Error('Blank step '+key);
       return {y,digest};
     }
     for(const {key,walkSource} of CQC_OPTIQUE_ACCESSOIRES.catalogue){
       if(walkSource!=='single')continue;
       const [uid,costume]=key.split(':'),f={...__CQC055Versus.fighters.find(f=>f.uid===uid),costume};
       const entry=api.getPlayableEntry(uid,f),tile=entry.actions.walk.frames[0];
-      if(!api.hasStride(f,tile))continue;
+      if(entry.actions.walk.frames.length!==1||!api.hasStride(f,tile))throw Error('Missing stride '+key);
       if(!await api.whenReady(uid,f))throw Error('Load '+key);
       if(api.hasStride({...f,costume:'original'},tile))throw Error('Mixed identity '+key);
       for(const face of [-1,1]){
-        const support=[],images=new Set(),preview=new Set();
+        const support=[],images=new Set(),preview=new Set(),retreat=new Set();
         let secondary=0;
         const distances=Array.from({length:36},(_,i)=>i*6);
         for(const worldX of distances){
@@ -57,39 +63,60 @@ try{
           const pose={walk:true,nativeSpriteMotion,frame:22,time:2};
           c.clearRect(0,0,480,420);
           if(!api.draw(c,f,240,floor,face,1,pose))throw Error('Paint '+key);
-          const {y,digest}=frame();
+          const {y,digest}=frame(key);
           images.add(digest);support.push(y+1-floor);
           if(!api.strideBounds(nativeSpriteMotion))throw Error('Missing torso datum '+key);
           const moved=CQC_OPTIQUE_ACCESSOIRES.paint(c,{fighter:f,actor:{vx:6*face,lastHit:-300,life:100},
             nativePose:pose,state:{frame:22},face,x:240,y:floor,height:entry.displayHeight},
             {weather:'rain'},{accessories:true});
           if(moved)secondary++;
-          if(frame().y!==y)throw Error('Foot altered by hair '+key);
+          if(frame(key).y!==y)throw Error('Foot altered by hair '+key);
         }
-        for(let age=0;age<CQC_RITUELS_MATCH.durations.selection;age++){
-          const pose=CQC_RITUELS_MATCH.pose(f,face,'selection',age);
-          if(!Number.isFinite(pose?.stridePhase))continue;
+        for(const [type,frames] of [['selection',preview],['retrait',retreat]]){
+          for(let age=0;age<CQC_RITUELS_MATCH.durations[type];age++){
+            const pose=CQC_RITUELS_MATCH.pose(f,face,type,age);
+            if(!Number.isFinite(pose?.stridePhase))continue;
+            c.clearRect(0,0,480,420);
+            const box={x:0,y:0,width:480,height:420,padding:30,selection:true};
+            if(!api.drawFitted(c,f,box,face,pose))throw Error('Fitted '+type+' '+key);
+            frames.add(frame(key).digest);
+          }
+        }
+        // Even a narrow source cell may swing a cane past the edge of
+        // the portrait. Test every step, in both orientations.
+        const small={x:148,y:50,width:184,height:320,padding:12,selection:true};
+        let compact=0;
+        for(let i=0;i<16;i++){
           c.clearRect(0,0,480,420);
-          const box={x:0,y:0,width:480,height:420,padding:30,selection:true};
-          if(!api.drawFitted(c,f,box,face,pose))throw Error('Fitted '+key);
-          preview.add(frame().digest);
+          const pose={walk:true,stridePhase:i/16};
+          if(!api.drawFitted(c,f,small,face,pose))throw Error('Narrow stride '+key);
+          frame(key,small);
+          compact++;
         }
-        results.push({key,face,images:images.size,preview:preview.size,secondary,
+        results.push({key,face,images:images.size,preview:preview.size,retreat:retreat.size,secondary,compact,
           min:Math.min(...support),max:Math.max(...support)});
       }
     }
     return results;
   });
-  console.table(rows);
+  if(process.env.CQC_CAPTURE)writeFileSync(join(process.env.CQC_CAPTURE,'marches.json'),JSON.stringify(rows));
+  const range=field=>[Math.min(...rows.map(r=>r[field])),Math.max(...rows.map(r=>r[field]))];
+  const narrow=rows.reduce((n,r)=>n+r.compact,0);
+  console.log({profiles:rows.length/2,images:range('images'),preview:range('preview'),retreat:range('retreat'),narrow,
+    secondary:range('secondary'),floor:[range('min')[0],range('max')[1]]});
   assert.deepEqual(errors,[]);
-  assert.equal(rows.length,16);
+  assert.equal(rows.length,500);
+  assert.equal(narrow,rows.length*16);
   for(const row of rows){
-    assert.ok(row.images>=30&&row.preview>=4&&row.secondary===36,row.key);
+    assert.ok(row.images>=30&&row.preview>=4&&row.retreat>=3&&row.secondary===36,JSON.stringify(row));
     assert.ok(row.min>=-2&&row.max<=2,row.key);
   }
-  const live=await page.evaluate(async()=>{
+  // Advance the actual selection controller frame by frame. A busy runner
+  // can otherwise skip a short walking beat between two animation callbacks.
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+5000)));
+  const selection=await page.evaluateHandle(async()=>{
     const api=CQC_COMBAT_SPRITES,g=__CQC055Versus;
-    const pair=[['core__snake_pw','official--miller-uniform'],['roster50__ellen_mg1','oc-tuxedo-archive']];
+    const pair=[['core__snake_pw','official--miller-uniform'],['core__viper','oc-furry-archive']];
     const entering=new Set(),marching=new Set(),fit=api.drawFitted,draw=api.draw;
     api.drawFitted=function(c,f,box,face,pose){
       const ok=fit.apply(this,arguments);
@@ -103,11 +130,16 @@ try{
     };
     for(const [side,[uid,costume]] of pair.entries()){
       if(!CQC_COSTUMES_PASS17.select(side,uid,costume))throw Error('Outfit '+uid);
-      await api.whenReady(uid,{costume});
+      if(!await api.whenReady(uid,{costume}))throw Error('Load '+uid);
     }
     const ids=pair.map(([uid])=>uid);
     g.select(...ids);
-    await new Promise(resolve=>setTimeout(resolve,3000));
+    return {entering,marching,ids};
+  });
+  await page.clock.runFor(2400);
+  await page.clock.resume();
+  const live=await selection.evaluate(async({entering,marching,ids})=>{
+    const g=__CQC055Versus;
     if(!await g.start(...ids,0,'local'))throw Error('Start failed');
     g.pause(true);
     const s=g.getState();
@@ -116,10 +148,11 @@ try{
     g.draw();
     return {entering:[...entering],marching:[...marching],outfits:[s.a.f.costume,s.b.f.costume]};
   });
+  await selection.dispose();
   console.log(live);
-  assert.deepEqual(live.entering.sort(),['core__snake_pw','roster50__ellen_mg1']);
+  assert.deepEqual(live.entering.sort(),['core__snake_pw','core__viper']);
   assert.deepEqual(live.marching.sort(),live.entering);
-  assert.deepEqual(live.outfits,['official--miller-uniform','oc-tuxedo-archive']);
+  assert.deepEqual(live.outfits,['official--miller-uniform','oc-furry-archive']);
   assert.deepEqual(errors,[]);
 
   // Core advances from the actual controller input. Walking backwards here

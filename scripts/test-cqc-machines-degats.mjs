@@ -434,3 +434,178 @@ test('Signal projections fade in scan lines, without physical bounce or extensio
   s.frame=30;
   sys.draw(c,a);assert.equal(copies.length,2);
 });
+
+test('An archived drawing inherits the bare chassis height without resizing a contact or replay',()=>{
+  const uid='sample',chassis='rig',costume='zombie-archive',f={uid,costume};
+  const calls=[];
+  const root=vm.createContext({
+    CQC_PASS19_SPATIAL_SCALE_READY:true,
+    CQC_PASS18_MACHINE_DATA:{playable:{[uid]:[chassis]},states:{[chassis]:{kind:'heavy_biped'}}},
+    CQC_PASS19_COSTUMES:{optionFor:(_,key)=>key===costume?{sprite:{displayHeight:230,review:{status:'archive'}}}:null},
+    CQC_COMBAT_SPRITES:{draw:(c,f,x,y,side,scale)=>calls.push(scale)},
+    CQC_PASS18_MACHINES:{physical:()=>chassis,drawPlayable:(c,f,x,y,side,scale)=>calls.push(scale)}
+  });
+  vm.runInContext(read('src/cqc-pass19-world-scale.js'),root);
+  const api=root.CQC_PASS19_WORLD_SCALE;
+  assert.equal(api.height(f).pixels,420);
+  assert.equal(api.height(f).pixels,api.height(uid).pixels);
+  assert.equal(api.simulationRatio(f),230/420);
+  root.CQC_COMBAT_SPRITES.draw(null,f,0,0,-1,.5);
+  assert.equal(calls.pop(),.5*420/230);
+  root.CQC_PASS19_COSTUME_HEIGHTS={[uid]:{[costume]:{metres:1.82}}};
+  assert.equal(api.height(f).pixels,220,'an explicit costume measurement still wins');
+  root.CQC_PASS18_MACHINES.drawPlayable(null,f,0,0,1,.5);
+  assert.equal(calls.pop(),.5*220/420);
+  root.CQC_PASS40_FENRIR_CANDIDATE={uid};
+  root.CQC_PASS18_MACHINES.drawPlayable(null,f,0,0,1,.5);
+  assert.equal(calls.pop(),.5,'a private calibrated bridge already owns its world scale');
+  root.CQC_PASS18_MACHINES.drawPlayable(null,uid,0,0,-1,.5);
+  assert.equal(calls.pop(),.5);
+});
+
+test('A painted boss reserves both facings, full reach and the jump apex without changing the combat frame',()=>{
+  const {root,spatial:sp}=load();
+  const cell=(w,h,x)=>({file:'sample',rect:[0,0,w,h],pivot:[x,1]});
+  const idle=cell(47,100,.5),reach=cell(210,160,.12);
+  const base={facing:1,displayHeight:100,baseFrameHeight:100,actions:{idle:{frames:[idle]}}};
+  const play={...base,actions:{...base.actions,attack:{frames:[reach]}}};
+  root.CQC_PASS19_MACHINE_COSTUME_ROUTING={native:()=>true};
+  root.CQC_COMBAT_SPRITES={
+    getEntry:()=>base,getPlayableEntry:()=>play,selectFrame:(entry,pose)=>({frame:entry===play&&pose.attack?reach:idle})
+  };
+  root.CQC_PASS19_WORLD_SCALE={simulationRatio:()=>1,height:(f,o)=>({pixels:o?.simulation?100:430})};
+  const f={uid:'sample',costume:'dite-archive',visual:{kind:'machine'}};
+  const p={x:65,y:568,face:1,f,life:100},other={...p,x:1215,face:-1};
+  const s={a:p,b:other,frame:20};
+  const first=sp.camera(s);
+  assert.equal(first.cameraPolicy,'fixed-giant-arena');
+  for(const face of [-1,1]){
+    p.x=face===1?1215:65;p.face=face;p.y=463.96;
+    p.attack={name:'special',def:{startup:4,active:3,recovery:7},t:4};
+    const view=sp.camera(s,.74,105);
+    assert.equal(view.zoom,first.zoom);assert.equal(view.worldCenter,first.worldCenter);
+    const drawn=sp.frameBounds(p,20),body=sp.frameBounds(p,20,1.12,false);
+    assert.ok(view.toX(drawn.left)>=21.99&&view.toX(drawn.right)<=1258.01);
+    assert.ok(view.toY(drawn.top)>=112);
+    assert.ok(Math.abs(body.right-body.left-47*1.12)<1e-6);
+    assert.deepEqual({...sp.actorLimits(s,p)},{left:65,right:1215});
+  }
+});
+
+test('A separately painted axe rides its actual attack cell, including opposite pivots and transitions',()=>{
+  const {root,sys,create}=load(),uid='core__khamsin';
+  const s=create({},{...machines[0],uid,costume:'zombie-archive'}),actor=s.b;
+  root.CQC_PASS19_MACHINE_COSTUME_ROUTING={native:()=>true};
+  root.CQC_PASS18_MACHINES={inspectPlayablePose:()=>assert.fail('an alternate drawing has no native armature')};
+  const frame={rect:[0,0,500,370],pivot:[.35,.96]},before=JSON.stringify(s);
+  for(const face of [1,-1]){
+    const nativeSpriteMotion={};
+    const a={actor,state:s,width:420,height:340,face,nativePose:{nativeSpriteMotion}};
+    sys.captureFrame(nativeSpriteMotion,{uid},{frame,action:'attack',index:0},face<0,.8);
+    const [weapon]=sys.hull(a);
+    assert.ok(Math.abs((weapon.u-.5)*a.width-(.79-.35)*400)<1e-6);
+    assert.ok(Math.abs(weapon.v*a.height-(.23-.04)*296)<1e-6);
+    const key=sys.poseKey(a);
+    const next={};
+    sys.captureFrame(next,{uid},{frame,action:'guard',index:0},face<0,.8);
+    a.nativePose={nativeSpriteMotion:next};
+    assert.notEqual(sys.poseKey(a),key);
+    assert.ok(sys.hull(a)[0].v>weapon.v+.5);
+  }
+  assert.equal(JSON.stringify(s),before);
+});
+
+test('A shared tripod camera follows the raised third forearm on both sides',()=>{
+  const {root,sys,create}=load(),uid='completion__dwarf_gekko_mgs4';
+  const s=create({},{...machines[0],uid}),actor=s.b;
+  root.CQC_PASS18_MACHINES={
+    physical:()=> 'single',bounds:()=>({left:0,top:0,width:100,height:100}),
+    inspectPlayablePose:()=>({live:true}),
+    originalRigSnapshot:()=>({cameras:[{sourceRigID:'single',definition:{parts:[],order:[]}}]})
+  };
+  root.CQC_MACHINE_PARTS={pose:(_,pose)=>new Map(['arm0_forearm','arm1_forearm','arm2_forearm'].map((name,i)=>
+    [name,{visible:true,opacity:1,matrix:[1,0,0,1,pose.live?(i===2?10:-10):0,0]}]))};
+  for(const face of [1,-1]){
+    const [weapon,drive]=sys.hull({actor,state:s,width:100,height:100,face,nativePose:{}});
+    assert.ok(Math.abs(face*(weapon.u-.5)-.27)<1e-6);
+    assert.ok(Math.abs(face*(drive.u-.5)-.14)<1e-6);
+  }
+});
+
+test('Collapsed painted walkers keep their different weapons over the hull, away from the extended feet',()=>{
+  const {root,sys,create}=load();
+  root.CQC_PASS19_MACHINE_COSTUME_ROUTING={native:()=>true};
+  const frame={rect:[0,0,180,100],pivot:[.5,1]};
+  for(const face of [-1,1]){
+    const weapons=new Set();
+    for(const uid of ['pass19__gekko_suicide_mgs4','pass19__gekko_missile_mgs4','pass19__gekko_mgr']){
+      const state=create({},{...machines[0],uid,costume:'oc-furry-archive'}),actor=state.b;
+      const nativeSpriteMotion={};
+      actor.life=0;
+      sys.captureFrame(nativeSpriteMotion,{uid},{frame,action:'ko',index:0},face<0,1);
+      const [weapon,drive,core]=sys.hull({actor,state,width:180,height:100,face,nativePose:{nativeSpriteMotion}});
+      assert.ok(core.u<weapon.u&&weapon.u<drive.u,uid+' launcher projects past the hull');
+      assert.ok(drive.v<core.v&&core.v<weapon.v,uid+' leg above the hull');
+      weapons.add(weapon.u);
+    }
+    assert.equal(weapons.size,3);
+  }
+});
+
+test('A calibrated quadruped reads its own draw, including weapon tilt on a left-facing camera',()=>{
+  const {sys,create}=load(),uid='pass19__fenrir_mgr';
+  const s=create({},{...machines[0],uid}),actor=s.b;
+  const nativeSpriteMotion={};
+  sys.capture(nativeSpriteMotion,120,[[44,-103,.3],[-37,-31],[0,-50]]);
+  const a={actor,state:s,width:480,height:240,face:-1,nativePose:{nativeSpriteMotion}};
+  const hull=sys.hull(a);
+  assert.ok(Math.abs((.5-hull[0].u)*a.width-88)<1e-6);
+  assert.ok(Math.abs(hull[0].v*a.height-206)<1e-6);
+  assert.equal(hull[0].angle,-.3);
+});
+
+test('Painted leaps follow the back below the saw and the next rigged frame regains priority',()=>{
+  const {sys,create}=load(),uid='core__blade_wolf';
+  const state=create({},{...machines[0],uid}),actor=state.b;
+  const frame={rect:[0,0,200,140],pivot:[.5,1]};
+  for(const face of [-1,1]){
+    const poses=new Set();
+    for(let index=0;index<3;index++){
+      const nativeSpriteMotion={};
+      const a={actor,state,width:200,height:140,face,nativePose:{nativeSpriteMotion}};
+      sys.captureFrame(nativeSpriteMotion,{uid},{frame,action:'jump',index},false,1);
+      const [weapon,drive,core]=sys.hull(a);
+      assert.ok(drive.v<core.v&&core.v<weapon.v,face+'/'+index+' spine must stay on the torso');
+      assert.ok(Number.isFinite(weapon.angle));
+      poses.add([core.u,core.v,weapon.angle].join('/'));
+    }
+    assert.equal(poses.size,3);
+    const nativeSpriteMotion={};
+    sys.captureFrame(nativeSpriteMotion,{uid},{frame,action:'jump',index:0},false,1);
+    sys.capture(nativeSpriteMotion,140,[[31,-84,.21],[-50,-42],[0,-68]]);
+    const [weapon]=sys.hull({actor,state,width:200,height:140,face,nativePose:{nativeSpriteMotion}});
+    assert.equal(weapon.angle,face*.21);
+  }
+});
+
+test('A low kick keeps the damaged piston on the raised fist in both of Brad’s native sheets',()=>{
+  const {sys,create}=load(),uid='core__bloody_brad';
+  const frame={rect:[0,0,220,100],pivot:[.5,1]};
+  for(const costume of ['original','tuxedo'])for(const face of [-1,1]){
+    const state=create({},{...machines[0],uid,costume}),actor=state.b;
+    const nativeSpriteMotion={};
+    sys.captureFrame(nativeSpriteMotion,{uid},{frame,action:'low',index:1},false,1);
+    const [weapon,drive]=sys.hull({actor,state,width:220,height:100,face,nativePose:{nativeSpriteMotion}});
+    assert.ok(weapon.u>.4&&weapon.u<.6);
+    assert.ok(weapon.v>.5&&drive.v<.4);
+  }
+});
+
+test('A projection fitted with a physical shell sheds metal only in its armored outfit',()=>{
+  const {sys,create}=load(),uid='npc53__jd_ai_mgs4';
+  const s=create({},{...machines[0],uid,costume:'oc-metalgear-archive'}),actor=s.b;
+  const a={actor,state:s,width:480,height:240,face:-1};
+  assert.deepEqual([...sys.hull(a)].map(v=>v.material),['lens','alloy','steel']);
+  actor.f.costume='original';
+  assert.ok(sys.hull(a).every(v=>v.material==='projection'));
+});

@@ -235,6 +235,46 @@
     return n;
   }
 
+  // At the last adaptive tier on the software path, estimate incident
+  // light once per 2 × 2 block. Transfer only the change in colour to the
+  // full-size drawing. Do not resample outlines, patterns or cloak alpha.
+  let compact=new Uint8ClampedArray(0);
+  function reduce(source,width,box){
+    const w=Math.ceil(box.w/2),h=Math.ceil(box.h/2),size=w*h*4;
+    if(compact.length<size)compact=new Uint8ClampedArray(size);
+    const data=compact.subarray(0,size);
+    let dst=0;
+    for(let y=0;y<box.h;y+=2){
+      const offset=y+1<box.h?width*4:0;
+      let a=((box.top+y)*width+box.left)*4;
+      for(let x=0;x<box.w;x+=2,a+=8,dst+=4){
+        const b=x+1<box.w?a+4:a,c=a+offset,d=b+offset;
+        const u=source[a+3],v=source[b+3],s=source[c+3],t=source[d+3];
+        const weight=u+v+s+t;
+        if(!weight){data.fill(0,dst,dst+4);continue;}
+        for(let i=0;i<3;i++)
+          data[dst+i]=(source[a+i]*u+source[b+i]*v+source[c+i]*s+source[d+i]*t)/weight;
+        data[dst+3]=Math.max(1,weight*.25);
+      }
+    }
+    return {data,w,h};
+  }
+  function applyLight(full,raw,lit,w){
+    const {image,width,area}=full,pixels=image.data;
+    const unlit=new Uint8ClampedArray(raw.buffer,raw.byteOffset,raw.byteLength);
+    for(let y=0;y<area.h;y++){
+      let i=4*((y+area.top)*width+area.left);
+      const row=(y>>1)*w;
+      for(let x=0;x<area.w;x++,i+=4){
+        if(!pixels[i+3])continue;
+        const j=(row+(x>>1))*4;
+        pixels[i]+=lit[j]-unlit[j];
+        pixels[i+1]+=lit[j+1]-unlit[j+1];
+        pixels[i+2]+=lit[j+2]-unlit[j+2];
+      }
+    }
+  }
+  function half(l){return {...l,x:l.x*.5,y:l.y*.5,radius:l.radius*.5};}
   // Read only the actor layer. A translucent cloak keeps its exact alpha.
   function shade(ctx,actor,scene,options,lights=[]){
     quality=options.quality===2?2:options.quality===1?1:0;
@@ -242,23 +282,47 @@
     const scatter=options.subsurface&&!actor.machine;
     const lit=options.materials||options.reflections||lights.length;
     if(!lit&&!scatter)return;
-    const w=ctx.canvas.width,h=ctx.canvas.height;
-    const height=actor.height||h;
+    let w=ctx.canvas.width,h=ctx.canvas.height;
+    let height=actor.height||h;
     const span=Math.max(height*1.12,(actor.width||0)*.8);
-    const x=Number.isFinite(actor.x)?actor.x:w/2, y=Number.isFinite(actor.y)?actor.y:h;
-    const left=clamp(Math.floor(x-span),0,w),top=clamp(Math.floor(y-1.42*height),0,h);
-    const width=clamp(Math.ceil(x+span),0,w)-left;
+    let x=Number.isFinite(actor.x)?actor.x:w/2, y=Number.isFinite(actor.y)?actor.y:h;
+    let left=clamp(Math.floor(x-span),0,w),top=clamp(Math.floor(y-1.42*height),0,h);
+    let width=clamp(Math.ceil(x+span),0,w)-left;
     const bottom=clamp(Math.ceil(y+height*.48),0,h);
     if(width<=0||bottom<=top)return;
     let image;
     try{image=ctx.getImageData(left,top,width,bottom-top);}
     catch{ return; } // A cross-origin image may still be drawn normally.
-    const data=image.data,area=bounds(data,width,bottom-top);
+    let data=image.data,area=bounds(data,width,bottom-top);
     if(!area)return;
+    // Keep the measured extent in screen coordinates, before downsampling
+    // the incident light. Never use an actor's hurtbox to clip weapons.
+    const coverage=options.adaptive&&options.quality>0&&options.weather&&!actor.machine?
+      {left:left+area.left,top:top+area.top,w:area.w,h:area.h,
+        x0:left,y0:top,x1:left+width,y1:bottom}:undefined;
+    let full;
+    const gpu=root.CQC_OPTIQUE_GPU;
+    if(quality===2&&options.adaptive&&area.w*area.h>16384&&
+        (!options.gpuMaterials||!gpu||gpu.status?.().unavailable)){
+      full={image,left,top,width,area};
+      image=reduce(data,width,area);data=image.data;
+      // The centre of each pair in source space is at +0.5.
+      left=(left+area.left+.5)*.5;top=(top+area.top+.5)*.5;
+      width=image.w;area={left:0,top:0,w:width,h:image.h};
+      x*=.5;y*=.5;w*=.5;h*=.5;height*=.5;
+      if(lights.length)lights=lights.map(half);
+    }
     const p=pose(data,width,area,actor,x-left-area.left,y-top-area.top,height);
+    function commit(){
+      if(full){
+        applyLight(full,p.raw,data,width);
+        const box=full.area;
+        ctx.putImageData(full.image,full.left,full.top,box.left,box.top,box.w,box.h);
+      }else ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
+    }
     const surface=p.map;
     skinPixels=scatter?p.skin.length:0;
-    if(!lit&&!skinPixels)return;
+    if(!lit&&!skinPixels)return coverage;
     const sunX=(scene.sx*w-x)/w,sunY=(scene.sy*h-y+height*.42)/h;
     const inv=1/Math.hypot(sunX,sunY,.62);
     const lightX=sunX*inv,lightY=sunY*inv,lightZ=.62*inv;
@@ -269,7 +333,7 @@
       const local=root.CQC_DEGATS_DECOR?.reflectors(actor.state,actor.view);
       if(local?.length){
         const x0=left+area.left,y0=top+area.top;
-        const visible=local.filter(l=>l.x+l.radius>x0&&l.x-l.radius<x0+area.w&&
+        const visible=(full?local.map(half):local).filter(l=>l.x+l.radius>x0&&l.x-l.radius<x0+area.w&&
           l.y+l.radius>y0&&l.y-l.radius<y0+area.h);
         if(visible.length)lights=lights.concat(visible);
       }
@@ -288,8 +352,8 @@
       direct=kept;lights=visible;
     }
     submitted+=lights.length;
-    if(p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
-      height,[lightX,lightY,lightZ],scene,options,lights,skinPixels,direct))return;
+    if(!full&&p.size<=maxBytes&&root.CQC_OPTIQUE_GPU?.shade(ctx,p,area.w,area.h,left+area.left,top+area.top,
+      height,[lightX,lightY,lightZ],scene,options,lights,skinPixels,direct))return coverage;
     const env=options.reflections?scene.environment:null;
     // A translated pose can reuse the normal map, but must be relit.
     // Avoid copying a result that is already moving out of the cache key.
@@ -301,8 +365,8 @@
     const clean=baseline(p,stamp,env,image);
     if(clean&&!lights.length){
       reuse(p,clean,width,area);
-      ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
-      return;
+      commit();
+      return coverage;
     }
     if(skinPixels&&irradiance.length<area.w*area.h*3)irradiance=new Uint8ClampedArray(area.w*area.h*3);
     const probeWidth=1<<quality;
@@ -386,7 +450,8 @@
     }
     if(skinPixels)diffuse(data,width,area,p,height);
     if(stamp&&!lights.length)retain(p,stamp,env,image,width,area);
-    ctx.putImageData(image,left,top,area.left,area.top,area.w,area.h);
+    commit();
+    return coverage;
   }
 
   function wet(stage,art){

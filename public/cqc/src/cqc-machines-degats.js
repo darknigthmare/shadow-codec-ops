@@ -120,6 +120,19 @@
   };
   // Also available for cosmetic wear in a match without subsystem failures.
   // Returning snapshots keeps the stored contacts private to the solver.
+  function coating(id,f){
+    return skins[id]==='PPP'&&f.costume==='oc-metalgear-archive'?'LAS':skins[id];
+  }
+  // A beam, a wheel, a sensor and a hatch on one chassis have different
+  // cross-sections. A full-size plate on the thin Stilt boom used to jump
+  // to the nearest counterweight or the shoulder instead of riding the arm.
+  const plateFit={
+    vb_boss_stilt_04:[.24,.39,.78],vb_boss_aerie_09:[.42,.82,1],
+    vb_enemy_countermine_beetle:[.65,.85,1],vb_enemy_harpoon_drone:[.64,1,.95],
+    vb_enemy_courier_scanner:[.65,1,1],completion__dwarf_gekko_mgs4:[.58,.63,.94],
+    core__blade_wolf:[.7,.86,1],core__khamsin:[.72,1,1],
+    pass19__slider_mgr:[.68,.74,.85],pass19__hammerhead_mgr:[.61,.64,1]
+  };
   function hull(a){
     const p=a.actor,f=p?.f;
     if(!f)return null;
@@ -136,7 +149,7 @@
       const at=latest&&latest.frame===a.state.frame&&latest.key===poseKey(a)&&latest.offset;
       const socket=at?{x:a.x+(a.face*(u-(a.pivot??.5))+at.dx)*a.width,
         y:a.y+(at.dy-v)*a.height}:null;
-      return {key,u,v,angle,socket,material:surfaces[skins[id][i]],name:rigs[id].labels[key].name,
+      return {key,u,v,angle,socket,fit:plateFit[id]?.[i]??1,material:surfaces[coating(id,f)[i]],name:rigs[id].labels[key].name,
         wear:part?1-part.hp/part.max:null,broken:!!part?.loss,loss:part?.loss?{...part.loss,
           origin:flight?{x:flight.x,y:flight.y,angle:flight.angle}:null}:null,
         hit:hit?{...hit}:null};
@@ -319,22 +332,178 @@
     completion__mk2_mgs4:['camera','near_lower','hull'],
     completion__mk3_mgs4:['camera','near_lower','hull'],
     completion__gekko_mgs4:['gun','near_upper','hull'],
-    completion__dwarf_gekko_mgs4:['arm0_forearm','arm1_forearm','sphere'],
+    // The first two arms support the sphere. The raised electrode is on
+    // arm 2, not the forearm that is rotated 62 degrees to meet the floor.
+    completion__dwarf_gekko_mgs4:['arm2_forearm','arm1_forearm','sphere'],
     core__khamsin:['chainsaw_axe_head','near_upper','hull'],
     pass19__gekko_suicide_mgs4:['optic','near_upper','hull'],
     pass19__gekko_missile_mgs4:['paired_missile_pod','near_upper','hull'],
     pass19__gekko_mgr:['machinegun','near_upper','hull'],
     pass19__dwarf_gekko_trenchcoat_mgs4:['near_forearm','near_lower','coat'],
     pass19__dwarf_gekko_humanoid_mgr:['near_forearm','near_lower','upper_unit'],
-    pass19__hammerhead_mgr:['gun','near_engine','fuselage']
+    pass19__hammerhead_mgr:['gun','rotor','fuselage']
   };
-  const bones=new Map(),placed=new WeakMap();
+  const relay=['network_projection','network_projection','network_projection'];
+  const capsule=['casing','lower_cap','casing'];
+  const bones=new Map(),placed=new WeakMap(),drawn=new WeakMap();
+  // The quadrupeds have their own solvers. Consume the joints of this draw,
+  // never resample their owner-dependent gait from the effects pass.
+  function capture(motion,height,points){
+    if(motion&&height>0)drawn.set(motion,{height,points});
+  }
+  // The chosen cell may have a different pivot from the standing source.
+  // Cache only the metadata on this draw's motion object. In particular do
+  // not restart a walk clock or resample a one-tick transition for a decal.
+  const cells=new WeakMap();
+  function captureFrame(motion,entry,selected,mirror,scale){
+    if(motion&&selected?.frame&&scale>0&&Object.hasOwn(skins,entry.uid)){
+      cells.set(motion,{entry,frame:selected.frame,action:selected.action,index:selected.index,mirror,scale});
+    }
+  }
+  // Coordinates in percent of the trimmed, right-facing painted cell.
+  // These follow the re-drawn assemblies, including the raised/stowed axe,
+  // the tilted capsules, the folded wing and the deployed telescopic camera.
+  // A missing value retains the corresponding neutral mount.
+  const stalk={
+    idle:[69,93],walk:[72,89],guard:[80,91],crouch:[78,81],
+    attack:[80,84,29,25,42,60],hit:[31,89],ko:[84,21,24,23,54,46]
+  };
+  const biped={
+    attack:[65,87,22,32,40,78],hit:[57,91,36,33,32,64],ko:[77,42,25,24,51,55]
+  };
+  const contact={
+    idle:[77,47,38,19,51,64],guard:[73,62],crouch:[53,20],
+    attack:[77,76,34,26,47,65],ko:[34,17,68,64,28,43]
+  };
+  // In the non-articulated cuts of the original quadruped, the tail can
+  // occupy half the cell. The saw hinge, rear knee and back are three
+  // different bearings. The last number is the rail angle in degrees.
+  // Each camera is hand painted. Both sets use forward-facing coordinates.
+  const wolfLeft={
+    jump:[[56,70,25,29,47,48,35],[61,70,28,33,50,48,24],[40,61,20,30,42,42,30]],
+    hit:[[54,84,15,40,45,60,35]],
+    throw:[[54,67,17,37,40,48,42],[50,77,19,29,39,52,19],[52,75,21,35,46,44,37]],
+    shoot:[[58,58,18,29,44,40,31],[54,69,25,24,46,46,-14],[46,72,15,39,40,50,41]],
+    ko:[[50,76,13,28,49,40,22]]
+  };
+  wolfLeft.recover=[wolfLeft.hit[0],wolfLeft.ko[0],wolfLeft.throw[2]];
+  const wolfRight={
+    jump:[[37,64,33,35,59,48,-10],[50,69,25,30,58,55,-21],[46,58,16,26,58,42,0]],
+    hit:[[42,77,19,26,50,51,36]],
+    throw:[[38,66,22,30,55,56,-29],[41,70,17,27,55,56,-21],[51,75,20,32,55,51,31]],
+    shoot:[[48,78,17,31,52,49,16],[53,66,22,25,54,45,-8],[54,79,16,35,56,53,28]],
+    ko:[[42,68,17,27,55,54,-23]]
+  };
+  wolfRight.recover=[wolfRight.hit[0],wolfRight.ko[0],wolfRight.throw[0]];
+  // A low kick extends the shoe beyond the forward piston. The exposed
+  // wrist remains above the knee, including in the tailored outfit.
+  const pistons={
+    guard:[[77,77]],crouch:[[79,62]],jump:[[83,63,38,24,50,64]],walk:[[68,63]],
+    punch:[[80,70],[91,78],[76,75]],heavy:[[80,69],[91,78],[68,70]],
+    low:[[81,67],[53,58,24,25,33,67],[78,64]],throw:[[76,62],[82,61],[76,66]],
+    charge:[[81,58],[89,76],[74,63]],brace:[[74,68],[62,76]],
+    stomp:[[61,76],[78,53]],recover:[[65,70],[78,46]]
+  };
+  const formalPistons={
+    idle:[[81,46]],jump:[[83,46]],walk:[[88,52]],
+    low:[[84,64],[52,61,22,19,31,63],[81,75]],
+    brace:[[82,73],[82,21,24,25,52,59]],recover:[[54,12,23,20,50,61],[79,70]],
+    ko:[[88,23,25,39,63,67]]
+  };
+  const dorsalRight={
+    guard:[[61,78]],low:[[65,73],[71,77],[65,74]],throw:[[66,78],[68,73]],
+    recover:[[69,86],[65,75]],ko:[[65,67,17,31,40,63]]
+  };
+  function originalSeat(uid,face,action,index){
+    if(uid==='core__blade_wolf')return (face===1?wolfRight:wolfLeft)[action]?.[index];
+    if(uid==='core__crying_wolf'&&face===1)return dorsalRight[action]?.[index];
+    if(uid==='core__bloody_brad'){
+      if(action==='hit')return face===1?[80,71]:[53,71];
+      if(action==='ko')return face===1?[60,77,66,42,26,59]:[54,76,63,52,25,32];
+      if(action==='low'&&index===1&&face===1)return [46,73,27,30,21,59];
+      return pistons[action]?.[index];
+    }
+  }
+  const seats={
+    core__khamsin:{
+      idle:[78,54],walk:[79,54],guard:[81,84],crouch:[80,21],
+      attack:[79,23,25,29,43,69],hit:[78,82],ko:[80,14,24,23,44,55]
+    },
+    core__blade_wolf:{
+      idle:[66,74,21,26,49,42],walk:[65,72,19,29,48,42],guard:[70,78],
+      crouch:[65,64],attack:[67,67,20,27,51,46],hit:[56,81],ko:[59,69,21,24,47,42]
+    },
+    core__bigboss_sr:{attack:[86,73,43,32,49,64],ko:[67,16,24,25,52,55]},
+    core__bloody_brad:{attack:[83,79,22,25,45,68],ko:[46,18,68,51,24,59]},
+    archive__dwalker:{hit:[61,85],ko:[83,25,22,31,42,66]},
+    archive__walker_gear:{attack:[78,69],ko:[81,26,23,29,35,59]},
+    archive__virgil_at9:{
+      walk:[62,80,40,15],attack:[74,81,31,15],hit:[32,81,68,18],ko:[85,54,18,52,50,53]
+    },
+    completion__mk2_mgs4:stalk,completion__mk3_mgs4:stalk,
+    completion__gekko_mgs4:biped,
+    // The launcher, charge and machine gun fold towards different parts of
+    // the hull on collapse. None is carried by the outstretched front foot.
+    pass19__gekko_suicide_mgs4:{ko:[32,77,54,26,20,42]},
+    pass19__gekko_missile_mgs4:{ko:[51,80,54,24,27,42]},
+    pass19__gekko_mgr:{...biped,ko:[41,71,65,28,24,46]},
+    completion__dwarf_gekko_mgs4:{
+      crouch:[64,77,26,21,50,48],attack:[70,86,24,25,45,52],hit:[21,74],ko:[78,29,18,23,49,47]
+    },
+    pass19__dwarf_gekko_trenchcoat_mgs4:contact,pass19__dwarf_gekko_humanoid_mgr:contact,
+    pass19__fenrir_mgr:{idle:[62,87,20,20,42,60],attack:[63,88,22,29,42,57],ko:[71,66,21,23,39,45]},
+    pass19__raptor_mgr:{hit:[35,82],ko:[65,72,30,18,47,41]},
+    pass19__mastiff_mgr:{attack:[22,79,42,21,57,58],ko:[17,43,72,56,39,65]},
+    pass19__hammerhead_mgr:{attack:[76,25,62,70,43,50],hit:[82,68,50,80],ko:[74,18,43,58]},
+    pass19__slider_mgr:{
+      idle:[76,46,26,47,51,39],walk:[76,43,26,69],guard:[26,31,72,58],attack:[69,36,26,58,51,45],
+      hit:[78,43,23,42],ko:[71,44,26,40]
+    },
+    pass40__raiden_r00:{attack:[67,72,33,22,49,58],ko:[51,31,75,48,25,43]},
+    npc53__reptile_pod_pw:{attack:[55,76,32,21],hit:[28,73,73,23],ko:[13,21,82,52]},
+    npc53__avian_pod_pw:{attack:[54,42,32,19,51,70],ko:[31,60,14,35,61,49]},
+    npc53__arthropod_pod_pw:{attack:[49,79,32,22],hit:[29,75,71,24],ko:[20,28,81,52]}
+  };
+  function painted(a,layout){
+    const p=a.actor,f=p.f,cell=cells.get(a.nativePose?.nativeSpriteMotion);
+    const source=cell||root.CQC_PASS19_VERSUS_SPATIAL?.selectedSource?.(p,a.state.frame,true);
+    if(!source)return layout;
+    const {entry,frame,action}=source;
+    const mirror=cell?.mirror??(a.face!==entry.facing&&(!entry.oppositeActions||frame.reflected===true));
+    const pivot=mirror?1-frame.pivot[0]:frame.pivot[0];
+    const scale=cell?.scale??a.height/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||frame.rect[3]);
+    const w=frame.rect[2]*scale/a.width,h=frame.rect[3]*scale/a.height;
+    const alternative=f.costume&&f.costume!=='original';
+    const index=source.index??0;
+    const override=!alternative?originalSeat(f.uid,a.face,action,index):
+      f.uid==='core__bloody_brad'&&f.costume==='tuxedo'?formalPistons[action]?.[index]:seats[f.uid]?.[action];
+    return layout.map(([u,v],i)=>{
+      if(override?.length>i*2){u=override[i*2]/100;v=override[i*2+1]/100;}
+      if(i===1&&f.costume==='oc-metalgear-archive'&&f.uid.startsWith('npc53__')){u=.25;v=.20;}
+      const xy=[.5+(u-.5+a.face*(.5-pivot))*w,(v+frame.pivot[1]-1)*h];
+      if(i===0&&override?.length===7)xy.push(override[6]*Math.PI/180);
+      return xy;
+    });
+  }
   function articulated(a,layout){
     const api=root.CQC_PASS18_MACHINES,solver=root.CQC_MACHINE_PARTS;
-    const uid=a.actor.f.uid,names=mounts[uid],face=a.face;
-    if(!names||!a.nativePose||!api?.inspectPlayablePose||!solver?.pose||!a.height||!a.width)return layout;
+    const f=a.actor.f,uid=f.uid,face=a.face;
+    if(!a.nativePose||!a.height||!a.width)return layout;
     const prior=placed.get(a);
-    if(prior?.pose===a.nativePose&&prior.frame===a.state.frame&&prior.face===face)return prior.points;
+    if(prior?.pose===a.nativePose&&prior.frame===a.state.frame&&prior.face===face&&prior.costume===f.costume)return prior.points;
+    const remember=points=>{
+      placed.set(a,{pose:a.nativePose,frame:a.state.frame,face,costume:f.costume,points});
+      return points;
+    };
+    const native=drawn.get(a.nativePose.nativeSpriteMotion);
+    if(native)return remember(native.points.map(([x,y,angle=0])=>
+      [.5+face*x*a.height/(native.height*a.width),-y/native.height,face*angle]));
+    // An alternate sheet keeps the original physical identity for combat.
+    // Its painted cells have their own pivots and cannot follow the old bones.
+    if(root.CQC_PASS19_MACHINE_COSTUME_ROUTING?.native?.(f))return remember(painted(a,layout));
+    const names=mounts[uid]||(skins[uid]==='PPP'?relay:uid?.endsWith('_pod_pw')?capsule:null);
+    if(!names)return uid==='core__cunningham'?layout:remember(painted(a,layout));
+    if(!api?.inspectPlayablePose||!solver?.pose)return layout;
     const id=api.physical(a.actor.f,face),box=id&&api.bounds(id);
     if(!box?.height)return layout;
     // Keep only the reference pose, once per authored camera. No image handles.
@@ -350,30 +519,38 @@
     const pose=api.inspectPlayablePose(a.actor.f,face,1,a.nativePose);
     if(!pose)return layout;
     const live=solver.pose(reference.rig,pose),size=a.height/box.height;
+    // A single, unreflected camera is shared by the radial and projection
+    // rigs. Changing sides must not teleport the plate to another limb.
+    const facing=api.physical(f,1)===api.physical(f,-1)?1:face;
     const points=layout.map(([u,v],i)=>{
+      if(uid==='completion__dwarf_gekko_mgs4'){
+        if(i===0){u=.67;v=.77;}else if(i===1){u=.74;v=.21;}
+      }
       const key=names[i],m=reference.rest.get(key)?.matrix,n=live.get(key);
       if(!m||!n?.visible||n.opacity<.65)return [u,v];
       const det=m[0]*m[3]-m[1]*m[2];
       if(Math.abs(det)<1e-8)return [u,v];
-      const x=box.left+box.width*.5+face*(u-.5)*a.width/size-m[4];
+      const x=box.left+box.width*.5+facing*(u-.5)*a.width/size-m[4];
       const y=box.top+box.height*(1-v)-m[5];
       const dx=(x*m[3]-y*m[2])/det,dy=(y*m[0]-x*m[1])/det,b=n.matrix;
       const tx=dx*b[0]+dy*b[2]+b[4],ty=dx*b[1]+dy*b[3]+b[5];
       const angle=Math.atan2(b[1]*m[0]-b[0]*m[1],b[0]*m[0]+b[1]*m[1]);
       return [.5+face*(tx-box.left-box.width*.5)*size/a.width,(box.top+box.height-ty)/box.height,face*angle];
     });
-    placed.set(a,{pose:a.nativePose,frame:a.state.frame,face,points});
-    return points;
+    return remember(points);
   }
-  // These three machines expose joint transforms. Reuse the solver's actual
-  // anchors so a damaged socket rides its limb during attacks and collapse.
+  // Veilbreak publishes the local attachment points from its actual draw.
+  // Three multipart rigs expose the solver itself. Reuse the rendered pose,
+  // including the current boss phase, instead of sampling another pose.
   function anchors(a,rig){
     const id=a.actor.f.id;
     if(rig?.layout)return articulated(a,[0,2,4].map(i=>[rig.layout[i]/100,rig.layout[i+1]/100]));
     const fallback=layouts[id]||defaults;
     if(!root.VeilbreakMachinery?.pose||!rig)return fallback;
     let joints,w,h;
-    const pose=()=>root.VeilbreakMachinery.pose(a.actor,a.width,a.height,a.state.frame,0,a.view?.reducedMotion);
+    const live=root.VeilbreakMachinery.mounts?.(a.actor,a.state.frame);
+    if(live?.pins.length)return fallback.map((point,i)=>live.pins[i]||point);
+    const pose=()=>live?.pose||root.VeilbreakMachinery.pose(a.actor,a.width,a.height,a.state.frame,0,a.view?.reducedMotion);
     if(id==='vb_boss_drydock_goliath'&&root.VeilbreakGoliath){
       const {tip,base,legs,y}=root.VeilbreakGoliath.layout(pose());
       w=1756;h=879;
@@ -411,14 +588,19 @@
     if(w<3||h<3)return null;
     let data;
     try{data=ctx.getImageData(l,t,w,h).data;}catch{return null;}
-    const step=Math.max(1,Math.ceil(radius*(broad?.18:.4)));
+    // Prefer a supported centre, even on a narrow moving bearing. A coarse
+    // sampling grid alone could skip an entire boom between two rows.
+    const ix=Math.floor(x)-l,iy=Math.floor(y)-t;
+    if(ix>=0&&ix<w&&iy>=0&&iy<h&&data[4*(iy*w+ix)+3]>=175&&
+      !used.some(pt=>(pt.x-x)**2+(pt.y-y)**2<radius*radius*.81))return {x,y};
+    const step=Math.max(1,Math.ceil(radius*(broad?.14:.24)));
     let best=Infinity,at=null;
     for(let j=step;j<h-step;j+=step)for(let k=step;k<w-step;k+=step){
       const p=4*(j*w+k)+3;
       if(data[p]<175||used.some(pt=>(pt.x-l-k-.5)**2+(pt.y-t-j-.5)**2<radius*radius*.81))continue;
       let score=(j+t-y)**2+(k+l-x)**2;
       if(score>=best)continue;
-      for(const off of [step,-step,w*step,-w*step])if(data[p+4*off]<175)score+=radius*radius*4;
+      for(const off of [step,-step,w*step,-w*step])if(data[p+4*off]<175)score+=radius*radius*.75;
       if(score>=best)continue;
       best=score;at={x:l+k+.5,y:t+j+.5};
     }
@@ -522,23 +704,28 @@
     c.restore();
   }
   function poseKey(a){
-    const p=a.actor,pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
-    return pose+':'+a.face;
+    const p=a.actor,pose=p.life<=0?'ko':p.hit?'hit':p.attack?.name||
+      (p.crouch?'crouch':p.block?'block':p.onGround===false?'jump':Math.abs(p.vx)>.5?'walk':'idle');
+    const hit=p.attack,cell=cells.get(a.nativePose?.nativeSpriteMotion);
+    const phase=a.nativePose?.attackPhase||(hit?.def&&
+      (hit.t<hit.def.startup?'startup':hit.t<hit.def.startup+hit.def.active?'active':'recovery'));
+    return [p.f.costume,pose,phase,cell?.action,cell?.index,a.face].join(':');
   }
   function draw(ctx,a){
     const p=a.actor,r=workshop.get(p);
     if(!r||!enabled(r.owner)||p.buffs?.cloak||!r.damaged||!(a.height>0&&a.width>0))return;
     if(!keys.some(k=>r.parts[k].loss))return;
     const {view={},state}=a;
-    const radius=clip(Math.min(a.height,a.width)*.085,4,36);
-    const positions=anchors(a,r.rig);
+    const base=clip(Math.min(a.height,a.width)*.085,4,36);
+    const fits=plateFit[p.f.uid]||plateFit[p.f.id];
+    const positions=anchors(a,r.rig||rigs[p.f.uid]||rigs[p.f.id]);
     const key=poseKey(a),used=[],pending=[];
-    const digital=skins[p.f.uid]==='PPP';
+    const digital=coating(p.f.uid,p.f)==='PPP';
     for(let i=0;i<keys.length;i++){
       const loss=r.parts[keys[i]].loss;
       if(!loss)continue;
       const style=digital?'signal':i===1?'hub':i===2?'core':r.rig?.fault==='burst'?'box':'rail';
-      const [u,v,angle=0]=positions[i];
+      const [u,v,angle=0]=positions[i],radius=Math.max(3,base*(fits?.[i]??1));
       const x0=a.x+a.face*(u-(a.pivot??.5))*a.width,y0=a.y-v*a.height;
       let fragment=fragments.get(loss);
       if(!fragment){
@@ -569,16 +756,16 @@
       const age=state.frame-loss.frame;
       const flying=!view.reducedMotion&&age>=0&&age<(digital?30:90)&&view.toX&&view.toY;
       if(flying&&!fragment.flight&&offset)fragment.flight=release(ctx,a,i,loss,x,y,radius,angle);
-      pending.push({x,y,angle,offset,style,flight:flying&&fragment.flight,age});
+      pending.push({x,y,angle,radius,offset,style,flight:flying&&fragment.flight,age});
     }
     // Read every attachment from the clean silhouette before an ejected
     // cover can overlap the next socket or contaminate its source sample.
-    for(const {x,y,angle,offset,style,flight,age} of pending){
+    for(const {x,y,angle,radius,offset,style,flight,age} of pending){
       if(flight)fly(ctx,flight,view,age,style);
       if(offset){
         ctx.save();ctx.translate(x,y);ctx.scale(a.face,1);ctx.rotate(angle);exposed(ctx,radius,style);ctx.restore();
       }
     }
   }
-  root.CQC_MACHINES_DEGATS=Object.freeze({install,prepare,condition,draw,hull});
+  root.CQC_MACHINES_DEGATS=Object.freeze({install,prepare,condition,draw,hull,capture,captureFrame,poseKey});
 })(globalThis);

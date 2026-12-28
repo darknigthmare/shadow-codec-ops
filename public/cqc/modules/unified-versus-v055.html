@@ -157,6 +157,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass28-rig-setup.js"></script>
 <script src="../src/cqc-pass28-rig-install.js"></script>
 <script src="../src/cqc-pass36-machine-scale.js"></script>
+<script src="../src/cqc-machines-signaux.js"></script>
 <script src="../src/cqc-pass18-machine-bridge.js"></script>
 <script src="../src/cqc-pass18-incarnation-scale.js"></script>
 <script src="../src/cqc-pass19-costume-parts.js"></script>
@@ -231,6 +232,8 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass40-fenrir-controller-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-data-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-native-v1.js"></script>
+<script src="../src/cqc-parallaxe-actions.js"></script>
+<script src="../src/cqc-parallaxe-maree.js"></script>
 <script src="../src/cqc-parallaxe-static-costumes.js"></script>
 <script src="../src/cqc-parallaxe-ressac.js"></script>
 <script src="../src/cqc-missing-static-costumes-20261203.js"></script>
@@ -901,6 +904,7 @@ async function matchAssetsPass10(request,retry){
  sprites?.retainFighters([...request.fighters,...(previous?previous.teams?previous.teams.flatMap(team=>team.members.map(p=>p.f)):[previous.a.f,previous.b.f]:[])]);
  for(const f of request.fighters){if(window.CQC_PASS18_MACHINES?.hasComposite(f))jobs.push(window.CQC_PASS18_MACHINES.whenReadyComposite(f.uid,{retry}));if(hasNativePortraitPass10(f.uid,f.costume))jobs.push(sprites.whenReady(f.uid,{retry,costume:f.costume}));}
  if(stageAPI?.status(request.stage)?.approved)jobs.push(stageAPI.preload(request.stage,{retry}));
+ if(window.CQC_DEGATS_DECOR?.preload)jobs.push(window.CQC_DEGATS_DECOR.preload());
  if(window.CQC_PASS18_VFX)jobs.push(window.CQC_PASS18_VFX.whenReady(request.fighters,{engine:'versus',retry}));
  return Promise.all(jobs).then(results=>results.every(Boolean));
 }
@@ -1026,6 +1030,7 @@ const dojo={on:false,dummy:'idle',boxes:false,heal:true,tick:0,idle:0,lastDamage
 try{const x=JSON.parse(localStorage.getItem('cqc-v046-dojo')||localStorage.getItem('cqc-v045-dojo')||localStorage.getItem('cqc-v044-dojo')||localStorage.getItem('cqc-v043-dojo')||'null');if(x&&['idle','guard','after','cpu'].includes(x.dummy)){dojo.dummy=x.dummy;dojo.boxes=!!x.boxes;dojo.heal=x.heal!==false;dojo.freeResource=!!x.freeResource;}}catch{}
 function saveDojo(){try{localStorage.setItem('cqc-v046-dojo',JSON.stringify({dummy:dojo.dummy,boxes:dojo.boxes,heal:dojo.heal,freeResource:!!dojo.freeResource}));}catch{}}
 function pause43(on){paused=on;keys.clear();pressed.clear();acc43=0;last=performance.now();$('#pause43').classList.toggle('hidden',!on);$('#pauseBtn').textContent=on?'REPRENDRE':'PAUSE';window.CQC_PAUSE_PASS17?.sync(on);
+ if(on&&state)window.CQC_OPTIQUE.adapt(window.CQC_OPTIQUE_OPTIONS.get(),state,true);
  const caption=$('#pause43 .pass17-pause-center > p');
  if(on&&caption){
   const sections=state?.options.machineDamage?[state.a,state.b].map((p,i)=>{
@@ -1151,11 +1156,12 @@ const tagColors45={ballistic:'#f2d891',precision:'#d9efff',rail:'#91dcec',knife:
 function drawGame(){const s=state;if(!s)return;
  const display=$('#game').getContext('2d'),time=s.frame/60,{cam,zoom,toX,toY}=combatCameraPass19(s);
  const optics=window.CQC_OPTIQUE,image=optics.adapt(window.CQC_OPTIQUE_OPTIONS.get(),s,paused);
- drawStage(display,s.stage,time,cam,false,{zoom,fight:true});
+ const backdrop=optics.backdrop?.(display,image)||display;
+ drawStage(backdrop,s.stage,time,cam,false,{zoom,fight:true,display});
  const vfxOptionsPass18={noFlash:!!s.options.noFlash55,reducedMotion:!stageMotionReprise()};
  const view={toX,toY,zoom,...vfxOptionsPass18};
  const lights=(image.lights||image.volumes)?window.CQC_OPTIQUE_LUMIERES.collect(s,view):[];
- let c=optics.begin(display,s.stage,image,cam,zoom,lights,{state:s,view});
+ let c=optics.begin(display,s.stage,image,cam,zoom,lights,{state:s,view,backdrop});
  function placeBody(body,p,rendered,x,y,flash,nativePose=null){
   if(body===c)return;
   const machine=p.f.visual?.kind==='machine'||p.f.combat?.passive?.machine===true||

@@ -152,6 +152,33 @@
     p.channels[axis.channel]=actual;p.machineAimSolution={part:axis.part,channel:axis.channel,requestedDegrees:degrees,actualDegrees:actual,limited:Math.abs(actual-degrees)>1e-7,locked:aim.locked===true,qualification:'source-axis projected mount, authored servo; hidden 3D pose unavailable'};
   }
   function recoil(c,prefix,axis,amount){const n=Math.hypot(...axis);c[prefix+'X']=-amount*axis[0]/n;c[prefix+'Y']=amount*axis[1]/n;}
+  // Pitch, heave, canard deflection and gun elevation in the airframe's
+  // own axes. The rack remains bolted to the wing during a missile launch.
+  const approach={
+    light:[-3,-3,-5,4],heavy:[-7,-11,-10,8],low:[-4,-24,7,3],throw:[5,16,8,-7],
+    special:[-2,5,-4,12],specialDown:[-6,9,10,-3],specialForward:[-8,-4,-12,7],
+    specialBack:[7,7,12,-9],super:[-6,-15,-7,11],utility:[2,12,-5,-16]
+  };
+  function flight(id,p){
+    if(!p.animationActive||!p.versusMove||!p.attackPhase||!Object.hasOwn(approach,p.moveSlot)||
+       p.hit||p.ko||p.motionEvent||p.flags.hammerheadRotorDestroyed||p.flags.hammerheadEngineDestroyed)return;
+    const t=clamp(value(p.phaseProgress),0,1),k=t*t*(3-2*t);
+    const amount=p.attackPhase==='startup'?k:p.attackPhase==='active'?1:1-k;
+    const [pitch,height,wing,aim]=approach[p.moveSlot],signed=(id.endsWith('_right')?1:-1)*amount;
+    const joints={};
+    if(!p.flags.hammerheadNearWingDestroyed)joints.near_canard={rotation:signed*wing};
+    if(!p.flags.hammerheadFarWingDestroyed)joints.far_canard={rotation:signed*wing};
+    p.support={id,joints};
+    if(!p.reducedMotion){
+      p.channels.hammerheadPitch+=signed*pitch;
+      p.channels.hammerheadHover+=amount*height;
+    }
+    if(p.flags.hammerheadGunDestroyed)return 0;
+    if(!finite(p.channels.weaponAimDegrees))p.channels.pass34HammerheadAim=signed*aim;
+    if(p.moveSlot!=='special'||p.versusMove.kind!=='projectile')return 0;
+    const age=p.attackPhase==='active'?0:p.attackPhase==='recovery'?1+t*(p.versusMove.recovery||1):6;
+    return Math.max(0,1-age/6)**2;
+  }
   function presentationPose(id,p,state=null){if(!p||!ids.includes(id))return p;const result={...p,channels:{...(p.channels||{})},flags:{...(p.flags||{})}},c=result.channels,dead=p.defeated===true||/^(dead|ko)$/.test(p.action||''),reduced=p.reducedMotion===true,frame=finite(p.frame)?p.frame:finite(p.time)?p.time*60:0,
     attacking=p.attacking===true||p.attack===true||/shoot|attack|heavy|light|special|super|slash/.test(p.action||''),firing=!p.motionEvent||/^(beam|rail|gun|volley|shot|gatling|cannon|fire)$/.test(p.motionEvent.kind),impulse=dead||!firing?0:finite(c.weaponRecoilImpulse)?clamp(c.weaponRecoilImpulse,0,1):attacking?Math.max(0,Math.sin(clamp(finite(p.phaseProgress)?p.phaseProgress:.5,0,1)*Math.PI)):0;
     if(id==='hind_d_mgs1_ps1_1998'){c.pass34HindHover=reduced||dead?0:Math.sin(frame*.035)*1.5;const gear=finite(p.landingProgress)?clamp(p.landingProgress,0,1):0;c.pass34HindGearNear=gear*3;c.pass34HindGearFar=-gear*2;}
@@ -159,7 +186,11 @@
     else if(id==='m1_mgs1_ps1_1998'){c.pass34M1Aim=dead?0:finite(c.weaponAimDegrees)?-clamp(c.weaponAimDegrees,-18,12):clamp(value(c.weaponAim),-12,18);c.pass34M1MachineGunAim=dead?0:clamp(value(p.machineGunAimDegrees),-20,20);
       c.pass34M1BodyRecoil=impulse*1.2;c.pass34M1Suspension=-impulse*.75;recoil(c,'pass34M1Recoil',[-246,35],impulse*5);recoil(c,'pass34M1MachineGunRecoil',[-211,-46],p.motionEvent?.vehicleWeapon==='m1-cannon'?0:impulse*.55);
       const a=-c.pass34M1MachineGunAim*DEG,x=c.pass34M1MachineGunRecoilX,y=-c.pass34M1MachineGunRecoilY;c.pass34M1MachineGunRecoilX=x*Math.cos(a)-y*Math.sin(a);c.pass34M1MachineGunRecoilY=-(x*Math.sin(a)+y*Math.cos(a));}
-    else if(id.startsWith('pass19__hammerhead_mgr')){c.pass34HammerheadAim=dead?0:finite(c.weaponAimDegrees)?-clamp(c.weaponAimDegrees,-18,18):clamp(value(c.hammerheadGunAim),-18,18);const right=id.endsWith('_right');recoil(c,'pass34HammerheadRecoil',right?[213,41]:[-272,58],impulse*3);}
+    else if(id.startsWith('pass19__hammerhead_mgr')){
+      c.pass34HammerheadAim=dead?0:finite(c.weaponAimDegrees)?-clamp(c.weaponAimDegrees,-18,18):clamp(value(c.hammerheadGunAim),-18,18);
+      const kick=dead?0:flight(id,result)??impulse;
+      recoil(c,'pass34HammerheadRecoil',id.endsWith('_right')?[213,41]:[-272,58],kick*3);
+    }
     else if(id==='cunningham_hover_platform_mpo2006'){c.pass34CunninghamNearAim=dead?0:clamp(value(p.nearWeaponAimDegrees ?? c.weaponAim),-12,12);c.pass34CunninghamFarAim=dead?0:clamp(value(p.farWeaponAimDegrees ?? c.weaponAim),-12,12);}
     if(!dead)solveAim(id,result,state);result.pass34VehicleArticulation={machineID:id,pureClock:true,sourcePNGBytesChanged:false,simulationMutation:false};return result;
   }

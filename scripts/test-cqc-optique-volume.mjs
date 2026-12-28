@@ -8,14 +8,14 @@ const module=readFileSync(new URL('../public/cqc/src/cqc-optique-volume.js',impo
 const env={sx:.5,sy:0,density:.24,beam:1,sunlight:[1,.8,.5]};
 const lamp={x:100,y:300,dx:1,dy:0,color:[1,1,1]};
 const explosion={x:700,y:310,radius:204,intensity:.72,color:[1,.2,.1]};
-function setup(){
+function setup(reflectors){
   let stored,allocated=0,broken=false;
   const image=(w,h)=>({data:new Uint8ClampedArray(4*w*h)});
   const ctx={clearRect(){},createImageData:image,putImageData(data){stored=data.data.slice();},
     drawImage(actor,x,y,w,h){this.next=image(w,h);actor(this.next.data,w,h);},
     getImageData(){return this.next;}};
   const document={createElement(){allocated++;return{getContext:()=>ctx};}};
-  const root={document,CQC_DEGATS_DECOR:{lamps:()=>broken?[]:[lamp]}};
+  const root={document,CQC_DEGATS_DECOR:{reflectors,lamps:()=>broken?[]:[lamp]}};
   runInNewContext(module,root);
   const api=root.CQC_OPTIQUE_VOLUME;
   const run=(o,actor,view={},local=[],frame=18,scene=env)=>{
@@ -124,4 +124,16 @@ test('pénombre, contacts et relief restent identiques au calcul plein cadre aux
     'd518279cf5faf91e8b47fb37ae231e35aecf0dd2db0453105bc62035aad34f45',
     'ac5c5d28354552c97f389d44f2cfc3838c604e576b53a648f1da17aafac0e945'
   ]);
+});
+
+test('Les foyers du décor prennent les places restantes après les tirs, sans second flash',()=>{
+  const flame={...explosion,x:320},o={volumes:true,sceneryDamage:true,quality:2};
+  const {run}=setup(()=>[{...flame,lamp:true},flame,explosion]);
+  assert.equal(run(o,[]).flashes,2);
+  assert.equal(run(o,[],{},[explosion]).flashes,2);
+  assert.equal(run(o,[],{},Array(6).fill(explosion)).flashes,6);
+  assert.equal(run(o,[],{noFlash:true},[explosion]).flashes,0);
+  assert.equal(run(o,[],{reducedMotion:true},[explosion]).flashes,0);
+  assert.equal(run({...o,sceneryDamage:false},[]).flashes,0);
+  for(const q of [0,1,2,1,2,0])assert.ok(run({...o,quality:q},[]).allocated<=3);
 });

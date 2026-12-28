@@ -196,8 +196,8 @@
 
   // Walking drawings have their own silhouette. The first eight cycles
   // have several footfalls. Archives provide one dedicated stride drawing
-  // each, reflected for the opposite direction. Keep its feet and support
-  // arm in place and use ground travel only for the loose part.
+  // each, reflected for the opposite direction. Follow the animated torso
+  // and exclude the moving legs when sampling the loose part.
   function step(key,single,a,b,inside,outside=-6){
     const kind=bindings.get(key)[0].kind;
     const zone=kind==='ribbon'?{anchor:a,limit:b}:{top:a,bottom:b,inside,outside};
@@ -417,17 +417,19 @@
   const wind={storm:-1,rain:-.64,spray:-.7,dust:.66,sand:.81,snow:.43,petals:.4,ash:.3,embers:.22};
   // For a single painted stride, flexion follows travel in world units.
   // No wall clock, camera position, zoom or accumulated state is involved.
-  function stepImpulse(part,t,info){
+  function stepImpulse(part,t,info,rest){
     if(!part.single)return 0;
     const m=info.nativePose?.nativeSpriteMotion;
     if(!m||!Number.isFinite(m.worldX)||!Number.isFinite(m.velocityX)||
       !Number.isFinite(m.nativeWorldScale)||m.nativeWorldScale<=0)return 0;
-    const direction=Math.sign(m.velocityX);
-    const phase=m.worldX/m.nativeWorldScale*(Math.PI*2/128)-direction*t*1.1;
+    // Sample the earlier footfall that reached this fibre. The tip lags
+    // the root according to the material and the actual walking speed.
+    const phase=Number.isFinite(rest?.cyclesPerTick)?Math.PI*2*(rest.phase-info.face*rest.cyclesPerTick*cloth[part.kind][2]*t*t):
+      m.worldX/m.nativeWorldScale*(Math.PI*2/128)-Math.sign(m.velocityX)*t*1.1;
     const beat=part.kind==='ribbon'?Math.sin(phase*2):Math.sin(phase)+.25*Math.sin(phase*2);
     return .52*beat*smooth(Math.abs(m.velocityX)/5);
   }
-  function sway(part,t,info,weather,h){
+  function sway(part,t,info,weather,h,rest){
     const {state,actor:p,face}=info;
     const [period,range,lag]=cloth[part.kind],frame=state.frame-t*lag;
     const gust=wind[weather]||0;
@@ -436,13 +438,13 @@
     const age=frame-p.lastHit;
     const kick=age>=0&&age<54?Math.sin(age*.31)*Math.exp(-age/19)*smooth((54-age)/8):0;
     const gravity=clamp((p.vy||0)*.045,-.55,.55);
-    const flutter=(.36+.5*Math.abs(localAir))*(Math.sin(phase)+.22*Math.sin(phase*1.87))+stepImpulse(part,t,info);
+    const flutter=(.36+.5*Math.abs(localAir))*(Math.sin(phase)+.22*Math.sin(phase*1.87))+stepImpulse(part,t,info,rest);
     const drive=part.kind==='ribbon'?flutter+kick-gravity+localAir*face*.35:
       (flutter+kick-gravity*.22)*face+localAir*.78;
     return h*range*clamp(drive,-1.5,1.5)*t*t*(1.5-.5*t);
   }
   function partsFor(info){
-    if(!info?.actor||info.machine||info.view?.reducedMotion||!Number.isFinite(info.state?.frame))return;
+    if(!info?.actor||info.machine||info.view?.reducedMotion||info.nativePose?.reducedMotion||!Number.isFinite(info.state?.frame))return;
     const {fighter:f,actor:p,nativePose:pose}=info;
     if(!f?.uid||p.life<=0||p.buffs?.cloak||info.height<45)return;
     let costume=f.costume||'original',clip;
@@ -483,6 +485,21 @@
     if(edge-start<2||edge>size*.65)return null;
     while(i<size&&scratch[first+i*step]<=8)i++;
     return i<size?{edge,gap:i-edge-1}:null;
+  }
+  // The passing foot can move underneath a tail, even when the source
+  // drawing had clear air there. Keep the two moving legs out of the
+  // resampling window, on the side nearest the free end of the cloth.
+  function legEdge(rest,y,face){
+    let edge=Infinity;
+    for(const limb of rest.limbs){
+      for(let i=0;i<4;i+=2){
+        const x1=limb[i],y1=limb[i+1],x2=limb[i+2],y2=limb[i+3];
+        if(y<Math.min(y1,y2)-rest.radius||y>Math.max(y1,y2)+rest.radius)continue;
+        const t=clamp((y-y1)/(y2-y1||1),0,1);
+        edge=Math.min(edge,face*(x1+t*(x2-x1))-rest.radius);
+      }
+    }
+    return edge*face;
   }
   function paint(ctx,info,scene,settings){
     if(!settings?.accessories)return 0;
@@ -550,16 +567,21 @@
       if(scratch.length<(end-low+1)*4)scratch=new Uint8ClampedArray((end-low+1)*4);
       const sign=Math.sign(tip-anchor);
       for(let d=anchor+sign;d!==tip+sign;d+=sign){
-        let high=end;
+        let startEdge=low,high=end;
+        if(!ribbon&&rest?.limbs){
+          const edge=legEdge(rest,d+u,face)-l;
+          if(face===1)high=Math.min(high,Math.floor(edge));
+          else startEdge=Math.max(startEdge,Math.ceil(edge));
+        }
         // Stop at the transparent gap separating a streamer from the shoulder.
         if(ribbon)while(high>low&&data[(high*w+d)*4+3]>8)high--;
-        const size=high-low+1;
+        const size=high-startEdge+1;
         if(size<5)continue;
         const t=(d-anchor)/(tip-anchor);
         const limit=Math.min(size*.15,Math.abs(tip-anchor)*.18);
-        let delta=clamp(sway(part,t,info,scene.weather,H),-limit,limit);
+        let delta=clamp(sway(part,t,info,scene.weather,H,rest),-limit,limit);
         if(Math.abs(delta)<.07)continue;
-        const start=ribbon?(low*w+d)*4:(d*w+low)*4,step=ribbon?4*w:4;
+        const start=ribbon?(low*w+d)*4:(d*w+startEdge)*4,step=ribbon?4*w:4;
         for(let i=0;i<size;i++){
           const j=start+i*step;
           scratch[i*4]=data[j];scratch[i*4+1]=data[j+1];

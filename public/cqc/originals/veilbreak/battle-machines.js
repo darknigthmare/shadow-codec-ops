@@ -88,13 +88,32 @@
       kick:still?0:m?.kick??0,brace:still?0:m?.brace??0,collapse:still?Number(p.life<=0):m?.collapse??0
     };
   }
+  // Capture the same transforms that actually painted the part. Removing
+  // the camera and facing once keeps mounts in the right-facing art space
+  // used by both the armour pass and the damage pass. Never tick motion here.
+  const rendered=new WeakMap();
+  function mounts(p,frame){
+    const r=rendered.get(p);
+    return r&&r.pose.frame===frame&&r.pose.id===p.f.id&&r.face===p.face?r:null;
+  }
   function draw(ctx,packs,p,art,width,height,frame,phase,still){
     const pack=packs?.get(p.f.id);
+    rendered.delete(p);
     if(!pack)return false;
-    const state=pose(p,width,height,frame,phase,still);
+    const state=pose(p,width,height,frame,phase,still),pins=[];
     if(pack.paths.length)pack.module.draw(ctx,pack.images,state);
-    else pack.module.draw(ctx,art.image,art.bounds,state);
+    else {
+      const base=ctx&&'getTransform' in ctx&&ctx.getTransform?.()?.inverse?.();
+      if(base?.multiply&&width>0&&height>0)state.pin=(i,x,y,angle=0)=>{
+        const m=base.multiply(ctx.getTransform());
+        const u=(m.a*x+m.c*y+m.e)/width,v=1-(m.b*x+m.d*y+m.f)/height;
+        if(Number.isFinite(u+v+angle))pins[i]=[u,v,Math.atan2(m.b,m.a)+angle];
+      };
+      pack.module.draw(ctx,art.image,art.bounds,state);
+      delete state.pin;
+    }
+    rendered.set(p,{pose:state,pins,face:p.face});
     return true;
   }
-  root.VeilbreakMachinery=Object.freeze({load,advance,draw,pose,ids:Object.freeze([...registrations.keys()])});
+  root.VeilbreakMachinery=Object.freeze({load,advance,draw,pose,mounts,ids:Object.freeze([...registrations.keys()])});
 })(globalThis);

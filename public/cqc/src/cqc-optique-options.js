@@ -11,10 +11,10 @@
     ['subsurface','Diffusion sous-cutanée','Adoucit la lumière dans les zones de peau exposée.'],
     ['reflections','Reflets','Fait luire les sols mouillés, les armes et les blindages.'],
     ['lights','Éclairage interactif','Éclaire les alentours des tirs et des impacts.'],
-    ['volumes','Lumière volumétrique','Révèle les faisceaux et la lumière des explosions dans l’air.'],
+    ['volumes','Lumière volumétrique','Révèle les faisceaux, le feu des explosions et les panaches de fumée.'],
     ['accessories','Vent et mouvement','Anime les mèches et pans de tissu compatibles avec la pose.'],
-    ['sceneryDamage','Décors destructibles','Les coups brisent les éléments du décor et laissent des traces pendant le match.'],
-    ['weather','Météo sur les corps','Dépose neige, eau ou poussière sur les tenues et les machines.'],
+    ['sceneryDamage','Décors destructibles','Les tirs et les coups brisent le matériel du site. Les dégâts persistent entre les manches.'],
+    ['weather','Météo dynamique','Anime les rafales du décor et dépose pluie, neige ou poussière sur les corps et le sol.'],
     ['damage','Usure des blindages','Révèle les dégâts, les étincelles et les mécanismes des machines.'],
     ['atmosphere','Brume atmosphérique','Adoucit les plans lointains.'],
     ['rays','Rayons de lumière','Laisse filtrer la lumière dans le décor.'],
@@ -100,6 +100,12 @@
     .optique-profiles button{font-size:12px;line-height:1.35;padding:9px 5px}
     .optique-profiles [aria-pressed=true]{color:#12291b;background:#e4d59b;border-color:#e4d59b}
     .optique-status{font:600 13px/1.45 "Segoe UI",sans-serif;color:#d4cdad;margin:10px 0}
+    .optique-rythme:not([hidden]){display:flex;align-items:center;gap:12px;padding:10px 12px;margin:10px 0 14px;background:#020b0e70;border-left:2px solid var(--optique-accent,#e4d59b);font:13px/1.3 "Segoe UI",sans-serif}
+    .optique-rythme strong{display:block;color:#f1efd9;font-size:14px;font-variant-numeric:tabular-nums}
+    .optique-rythme small{display:block;color:#baccc9;font-size:12px;margin-top:3px}
+    .optique-rythme div{display:flex;align-items:flex-end;gap:2px;flex:0 0 clamp(58px,19vw,134px);height:30px;margin-left:auto;border-bottom:1px solid #6f8582}
+    .optique-rythme i{flex:1;background:#a2e3bc}
+    .optique-rythme i.bas{background:#e5ba79}
     .optique-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
     .optique-list label{min-width:0;display:flex;align-items:center;gap:12px;padding:12px 2px;cursor:pointer;border-top:1px solid #3c523b}
     .optique-list label:is(:hover,:focus-within){background:#1b3325}
@@ -229,6 +235,31 @@
     },apply:image.apply};
   }
 
+  // Sample once when opening pause. Changing an unchecked draft must not
+  // relabel an earlier measurement or write anything to saved preferences.
+  function showCadence(panel){
+    const data=root.CQC_OPTIQUE?.cadence?.(current);
+    let readout=panel.querySelector('.optique-rythme');
+    if(!data){if(readout)readout.hidden=true;return;}
+    if(!readout){
+      readout=doc.createElement('section');
+      readout.className='optique-rythme';
+      readout.setAttribute('aria-label','Fluidité du duel');
+      readout.innerHTML='<span><strong></strong><small></small></span><div aria-hidden="true"></div>';
+      panel.querySelector('.optique-status').after(readout);
+    }
+    readout.hidden=false;
+    readout.querySelector('strong').textContent='Duel · '+Math.round(data.rate)+' images/s';
+    const seconds=(data.ms/1000).toFixed(1).replace('.',',');
+    readout.querySelector('small').textContent=names[profile()]+' · moyenne sur '+seconds+' s · cible 60';
+    readout.querySelector('div').replaceChildren(...data.history.map(rate=>{
+      const bar=doc.createElement('i');
+      if(rate<50)bar.className='bas';
+      bar.style.height=Math.max(4,Math.min(100,rate*100/60))+'%';
+      return bar;
+    }));
+  }
+
   function mountDialog(button,standalone=true){
     button.setAttribute('aria-haspopup','dialog');
     const dialog=doc.createElement('dialog');dialog.id='optiqueDialog';dialog.className='match-settings-pass17';
@@ -240,7 +271,9 @@
     const cancel=()=>dialog.close();
     button.onclick=()=>{
       if(dialog.open)return;
-      image.reset();dialog.showModal();dialog.scrollTop=0;
+      image.reset();
+      if(button.id==='optiquePause'||button.id==='optiqueBattle')showCadence(image.panel);
+      dialog.showModal();dialog.scrollTop=0;
       image.panel.querySelector('[data-optique-preset]').focus();gamepad(dialog,cancel);
     };
     dialog.querySelector('header button').onclick=dialog.querySelector('[data-action="cancel"]').onclick=cancel;

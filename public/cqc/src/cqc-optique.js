@@ -69,23 +69,76 @@
   // The governor only observes consecutive draws of the same running match.
   // Never write a temporary resolution into the saved visual preferences.
   const budget=1000/60;
-  let previousState,previousOptions,lastTime,lastFrame,slow=0,steady=0,quality=0;
+  let previousState,previousOptions,lastTime,lastFrame,slow=0,steady=0,quality=0,intervals=0,elapsed=0;
+  let probe=0,recovery=180;
+  // Keep the last two seconds at full cadence, with no DOM work while
+  // playing. Count draws of distinct simulation frames, never input ticks.
+  const recent=new Float32Array(120);
+  let measured,profile,at=0,count=0,stamp,sequence;
+  function observe(state,options,now,paused){
+    if(measured!==state||profile!==options||state?.frame<sequence){
+      measured=state;profile=options;
+      at=count=0;stamp=sequence=undefined;
+    }
+    if(!state||paused||state.finished||root.document?.hidden||state.phase!=='fight'){
+      stamp=undefined;return;
+    }
+    if(sequence===state.frame)return;
+    const dt=now-stamp;
+    stamp=now;sequence=state.frame;
+    if(dt>500||dt<=0)at=count=0;
+    else if(dt>0){
+      recent[at]=dt;
+      at=(at+1)%recent.length;
+      if(count<recent.length)count++;
+    }
+  }
+  function cadence(options=profile){
+    if(options!==profile||count<12)return null;
+    const samples=[];
+    let ms=0;
+    for(let i=0;i<count;i++){
+      const dt=recent[(at-count+i+recent.length)%recent.length];
+      ms+=dt;
+      const group=Math.floor(i/6);
+      samples[group]=(samples[group]||0)+dt;
+    }
+    if(ms<500)return null;
+    return {frames:count,ms,rate:count*1000/ms,
+      history:samples.map((duration,i)=>1000*Math.min(6,count-i*6)/duration)};
+  }
   function adapt(options,state,paused){
     const active=options.adaptive&&state&&!paused&&!state.finished&&!root.document?.hidden;
-    const now=active?root.performance.now():0;
+    const now=root.performance?.now?.()||0;
+    observe(state,options,now,paused);
     const dt=now-lastTime;
     if(!active||state!==previousState||options!==previousOptions||dt>500||dt<=0||state.frame<lastFrame){
-      quality=slow=steady=0;
+      quality=slow=steady=intervals=elapsed=0;
+      probe=0;recovery=180;
     }else if(state.frame!==lastFrame){
       // Require sustained pressure. A single upload or a dropped frame cannot
       // lower quality. Probe higher resolution only after a long stable run.
       slow=dt>budget*1.22?slow+1:Math.max(0,slow-1);
       steady=dt<budget*1.08?steady+1:0;
-      if(slow>=10||steady>=180){
-        quality=clamp(quality+(slow>=10?1:-1),0,2);
-        slow=steady=0;
-      }
-    }
+      // A missed refresh every few frames would otherwise cancel out
+      // against fast frames indefinitely. Cap isolated uploads and ignore
+      // extra draws within one tick when measuring the display cadence.
+      elapsed+=Math.min(dt,budget*2);
+      const late=++intervals===30&&elapsed>budget*33;
+      if(intervals===30)intervals=elapsed=0;
+      if(slow>=10||late){
+        // A more expensive tier that immediately missed its target should
+        // not cause a visible resolution jump every three seconds.
+        if(probe)recovery=600;
+        probe=0;
+        quality=Math.min(2,quality+1);
+        slow=steady=intervals=elapsed=0;
+      }else if(steady>=recovery){
+        probe=quality>0?30:0;recovery=180;
+        quality=Math.max(0,quality-1);
+        slow=steady=intervals=elapsed=0;
+      }else if(probe)probe--;
+    }else return quality?{...options,quality}:options;
     previousState=active?state:null;previousOptions=options;
     lastTime=now;lastFrame=state?.frame;
     return quality?{...options,quality}:options;
@@ -106,24 +159,53 @@
   for(const event of ['resize','cqc-optique-change','pageshow','orientationchange','focus'])
     root.addEventListener?.(event,invalidate);
 
+  // The actor canvas, masks, foreground and controls stay 1280 × 720.
+  // Draw the far planes once at the size the lighting pass will sample.
+  // One backing store per reduced tier avoids reallocations when it changes.
+  const scenery=[],shadowMaps=[];
+  // When WebGL2 is unavailable the shadow pass only feeds the 2D
+  // background. Keep both in CPU memory to avoid round trips through
+  // the compositor. Never make WebGL uploads pay for a readback copy.
+  const software=o=>unavailable&&o.adaptive&&o.quality>0;
+  function backdrop(display,options){
+    const q=options.quality;
+    if(!options.adaptive||(q!==1&&q!==2)||display.canvas.width!==W||display.canvas.height!==H||
+       !(options.lighting||options.atmosphere||options.rays||options.filmic))return display;
+    const ratio=1-q*.25;
+    const read=software(options),key=read?q+2:q;
+    const target=scenery[key]??=surface(W*ratio,H*ratio,read);
+    target.setTransform(ratio,0,0,ratio,0,0);
+    delete target.canvas.dataset.stageArtState;
+    return target;
+  }
   let context,water;
   const wakes=[];
   function begin(ctx,stage,options,cam=0,zoom=1,lights=[],frame={}){
     scene=null;sources=null;context=frame;water=null;wakes.length=0;
-    if(!stage||loading(ctx))return ctx;
+    const background=frame.backdrop||ctx;
+    if(background!==ctx){
+      const status=background.canvas.dataset.stageArtState;
+      if(status)ctx.canvas.dataset.stageArtState=status;
+      else delete ctx.canvas.dataset.stageArtState;
+    }
+    if(!stage||loading(ctx)){
+      if(background!==ctx)ctx.drawImage(background.canvas,0,0,W,H);
+      return ctx;
+    }
     if(!options.shadows&&!options.materials&&!options.reflections&&!options.subsurface&&
         !options.occlusion&&!options.volumes&&!options.accessories&&!options.sceneryDamage&&
         !frame.state?.options?.machineDamage&&!options.weather&&!options.damage&&!(options.lights&&lights.length)){
-      root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom);
+      root.CQC_OPTIQUE.stage(ctx,stage,options,cam,zoom,false,background);
       return ctx;
     }
     action??=surface(W,H);body??=surface(W,H,true);
     screen=ctx;settings=options;sources=options.lights?lights:[];pan=cam;scale=zoom;
-    scene=light(ctx.canvas,stage,cam,zoom);
+    scene=light(background.canvas,stage,cam,zoom);
     if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.begin(options,scene,frame,stage,lights);
     action.clearRect(0,0,W,H);
     if(options.shadows){
-      casters??=surface(MAP_W,MAP_H);
+      const read=software(options);
+      casters=shadowMaps[read?1:0]??=surface(MAP_W,MAP_H,read);
       casters.clearRect(0,0,MAP_W,MAP_H);
     }
     return action;
@@ -145,9 +227,9 @@
       casters.drawImage(layer.canvas,0,0);
       casters.restore();
     }
-    materials?.shade(layer,actorInfo,scene,settings,sources);
+    const coverage=materials?.shade(layer,actorInfo,scene,settings,sources);
     const damage=settings.damage&&actorInfo.machine&&root.CQC_OPTIQUE_BLINDAGE?.paint(layer,actorInfo,settings);
-    const contact=settings.weather&&root.CQC_OPTIQUE_METEO?.paint(layer,actorInfo,scene,settings);
+    const contact=settings.weather&&root.CQC_OPTIQUE_METEO?.paint(layer,actorInfo,scene,settings,coverage);
     if(settings.occlusion||settings.volumes)root.CQC_OPTIQUE_VOLUME?.actor(layer,actorInfo);
     if(settings.reflections&&scene.wet)materials.reflect(layer);
     // Screen needs the opaque background. On this transparent layer, brighten
@@ -257,13 +339,13 @@
     if(!gl.getProgramParameter(handle,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(handle));
     return {handle,...Object.fromEntries(uniforms.split(' ').map(k=>[k,gl.getUniformLocation(handle,k)]))};
   }
-  function texture(unit,depth=false){
+  function texture(unit,depth=false,width=W,height=H){
     const tex=gl.createTexture();
     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
     for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
     for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
     if(depth)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
-    gl.texStorage2D(gl.TEXTURE_2D,1,depth?gl.DEPTH_COMPONENT24:gl.RGBA8,unit?MAP_W:W,unit?MAP_H:H);
+    gl.texStorage2D(gl.TEXTURE_2D,1,depth?gl.DEPTH_COMPONENT24:gl.RGBA8,unit?MAP_W:width,unit?MAP_H:height);
     return tex;
   }
   function setup(){
@@ -286,24 +368,26 @@
     gl.useProgram(write.handle);gl.uniform1i(write.silhouette,1);
     gl.useProgram(render.handle);
     gl.uniform1i(render.painting,0);gl.uniform1i(render.mask,2);gl.uniform1i(render.depthMap,3);
-    const background=texture(0),actors=texture(1);
+    const backgrounds=new Map(),actors=texture(1);
     const lightMap=gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER,lightMap);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture(2),0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,texture(3,true),0);
     if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Shadow framebuffer');
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    pipeline={write,render,background,actors,lightMap};
+    pipeline={write,render,backgrounds,actors,lightMap};
     return true;
   }
   function upload(unit,tex,canvas){
     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   }
-  function gpu(ctx,o,lit,withShadow){
+  function gpu(ctx,o,lit,withShadow,source){
     if(!setup()||gl.isContextLost())return false;
-    const {write,render:r,actors,background,lightMap}=pipeline;
-    upload(0,background,ctx.canvas);
+    const {write,render:r,actors,backgrounds,lightMap}=pipeline;
+    const size=source.width;
+    if(!backgrounds.has(size))backgrounds.set(size,texture(0,false,size,source.height));
+    upload(0,backgrounds.get(size),source);
     if(withShadow){
       upload(1,actors,casters.canvas);
       gl.useProgram(write.handle);gl.bindFramebuffer(gl.FRAMEBUFFER,lightMap);
@@ -311,8 +395,7 @@
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
       gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     }
-    // Scale only the stage pass. The source painting, depth map, fighters
-    // and HUD keep their full coordinate system at every quality level.
+    // The full-resolution shadow map remains in the same world coordinates.
     const ratio=1-(o.quality||0)*.25;
     const width=W*ratio,height=H*ratio;
     gl.viewport(0,H-height,width,height);gl.useProgram(r.handle);
@@ -399,31 +482,33 @@
       }
       if(o.filmic){
         if(o.quality!==2&&'filter' in ctx)ctx.filter=toneFilter();
-        if(ctx.filter?.startsWith('url('))ctx.drawImage(ctx.canvas,0,0);
+        if(ctx.filter?.startsWith('url('))ctx.drawImage(ctx.canvas,0,0,W,H);
         else{
           // Older WebKit has no canvas SVG filters. Lift midtones gently.
           ctx.globalCompositeOperation='screen';
           ctx.globalAlpha=.16;
-          ctx.drawImage(ctx.canvas,0,0);
+          ctx.drawImage(ctx.canvas,0,0,W,H);
         }
       }
     }finally{ctx.restore();}
   }
-  function stage(ctx,stage,o,cam=0,zoom=1,withShadow=false){
+  function stage(ctx,stage,o,cam=0,zoom=1,withShadow=false,background=ctx){
     if(!withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic){backend='none';return;}
     if(!stage||loading(ctx))return;
-    const lit=withShadow?scene:light(ctx.canvas,stage,cam,zoom);
+    const lit=withShadow?scene:light(background.canvas,stage,cam,zoom);
     try{
-      if(gpu(ctx,o,lit,withShadow)){backend='webgl2';return;}
+      if(gpu(ctx,o,lit,withShadow,background.canvas)){backend='webgl2';return;}
     }catch{
       unavailable=true;
     }
     backend='canvas2d';
-    planar(ctx,o,lit,withShadow);
+    planar(background,o,lit,withShadow);
+    if(background!==ctx)ctx.drawImage(background.canvas,0,0,W,H);
   }
   function finish(ctx,stageData,options){
     if(ctx!==action)return ctx;
-    stage(screen,stageData,options,pan,scale,!!options.shadows);
+    stage(screen,stageData,options,pan,scale,!!options.shadows,context.backdrop||screen);
+    if(options.weather)root.CQC_OPTIQUE_METEO?.atmosphere?.(screen,scene,context,options,stageData,pan,scale);
     if(scene.wet){
       const weather=root.CQC_OPTIQUE_METEO;
       if(options.weather)water=weather?.puddles?.(screen,scene,context,options,wakes);
@@ -431,13 +516,13 @@
       if(water)weather.ripple(screen,water);
     }
     if(sources.length)root.CQC_OPTIQUE_LUMIERES.draw(screen,sources);
-    if(options.sceneryDamage)root.CQC_DEGATS_DECOR?.draw(screen,context.state,context.view,options,stageData,sources,action.canvas,scene);
+    if(options.sceneryDamage||options.volumes)root.CQC_DEGATS_DECOR?.draw?.(screen,context.state,context.view,options,stageData,sources,action.canvas,scene);
     if(options.occlusion||options.volumes)root.CQC_OPTIQUE_VOLUME?.finish(screen);
     screen.drawImage(action.canvas,0,0);
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,adapt,begin,actor,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+    stage,adapt,cadence,backdrop,begin,actor,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });

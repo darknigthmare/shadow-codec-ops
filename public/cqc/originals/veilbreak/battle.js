@@ -26,7 +26,7 @@ function clearInputs(){held.forEach(s=>s.clear());pulses.forEach(s=>s.clear());p
 const dojo=window.VeilbreakDojo.create({
  empty:Engine.empty,clear:clearInputs,resume,
  ready:()=>config?.mode==='training' && !!state && !paused && !loading && !state.finished,
- pause(){paused=true;clearInputs();music.pause();sound.silence();return true;}
+ pause(){paused=true;optics.adapt(image.get(),state,true);clearInputs();music.pause();sound.silence();return true;}
 });
 function fault(message){post('vb-load-error',{token:exitToken});errors.push(String(message));if(errors.length>20)errors.shift();setLoading(false);paused=true;showDialog('error','Combat indisponible',String(message));}
 function assetURL(path){if(typeof path!=='string'||!path.startsWith('originals/veilbreak/assets/'))throw Error('Chemin d’illustration invalide.');const base=new URL('../../',location.href),url=new URL(path,base);if(url.origin!==origin||!url.pathname.startsWith(base.pathname+'originals/veilbreak/assets/'))throw Error('Illustration hors du contenu autorisé.');return url.href;}
@@ -63,7 +63,8 @@ const [art,planes,packs,poses,walks,defense,lows,signs,jumps]=await Promise.all(
  window.VeilbreakDefense.load(outfits,loadImage),
  window.VeilbreakLow.load(outfits,loadImage),
  window.VeilbreakCadence.load(outfits,loadImage),
- window.VeilbreakJump.load(outfits,loadImage)
+ window.VeilbreakJump.load(outfits,loadImage),
+ window.CQC_DEGATS_DECOR?.preload?.()
 ]);
 if(version!==requestVersion)return;
 sprites.clear();
@@ -97,6 +98,7 @@ window.VeilbreakWalk.advance(state,Engine.onField(state));
 window.VeilbreakMobility.advance(state,Engine.onField(state));
 if(leadB.loreHeightMeters)text($('rulesLabel'),$('rulesLabel').textContent+' · '+leadB.name+' · '+leadB.loreHeightMeters.toLocaleString('fr-FR')+' m');lastFeedback='';lastNotice=null;setLoading(false);music.start(stage.act);updateBosses();draw();updateHUD();post('vb-painted',{token});canvas.focus({preventScroll:true});}catch(e){if(version===requestVersion)fault(e.message||e);}}
 function showDialog(kind,title,message){
+ if(kind==='pause'&&state)optics.adapt(image.get(),state,true);
  music.pause();
  if(kind!=='result')sound.silence();
  $('techniquesButton').hidden=kind!=='pause';
@@ -444,12 +446,13 @@ function attenuateFlashes(){
 let noFlash=attenuateFlashes();
 addEventListener('storage',e=>{if(!e.key||e.key==='cqc-pass17-match-settings')noFlash=attenuateFlashes();});
 function draw(){
- let ctx=display;
+ const options=state&&optics.adapt(image.get(),state,paused);
+ const backdrop=options&&optics.backdrop?.(display,options)||display;
+ let ctx=backdrop;
  ctx.clearRect(0,0,1280,720);if(scenery)window.VeilbreakLayers.draw(ctx,scenery,state?.frame||0,false);else if(background)cover(background.image,ctx);else{ctx.fillStyle='#081318';ctx.fillRect(0,0,1280,720);}if(state&&stage)window.VeilbreakAtmosphere.draw(ctx,stage.id,state.frame,scenery);const shade=ctx.createLinearGradient(0,0,0,720);shade.addColorStop(0,'#04101740');shade.addColorStop(.7,'#04101700');shade.addColorStop(1,'#03090dc0');ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);if(!state)return;
  music.intensity(Math.max((bossState.get(state.a)?.index??-1)+1,(bossState.get(state.b)?.index??-1)+1));
  const {zoom,width}=space.view(state);
  if(surface?.id!==stage.id)surface=surfaceFor(stage.id);
- const options=optics.adapt(image.get(),state,paused);
  // Background planes use a fixed lens, including against large machines.
  // Project effects into the same view as the fighters, exactly once.
  const view={
@@ -457,7 +460,7 @@ function draw(){
   noFlash,reducedMotion:fx.reducedMotion(),instancing:options.instancing
  };
  const lights=(options.lights||options.volumes)?window.CQC_OPTIQUE_LUMIERES.collect(state,view):[];
- ctx=optics.begin(display,surface,options,0,1,lights,{state,view});
+ ctx=optics.begin(display,surface,options,0,1,lights,{state,view,backdrop});
  ctx.save();
  ctx.translate(0,Engine.FLOOR*(1-zoom));
  ctx.scale(zoom,zoom);

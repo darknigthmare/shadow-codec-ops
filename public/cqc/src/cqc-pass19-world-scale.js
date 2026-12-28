@@ -27,7 +27,12 @@
  function height(value,options={}){
   const d=descriptor(value,options),{uid,costume,sourceUID,entry,mapped,scoped}=d,explicit=scoped&&Number.isFinite(scoped.metres)?scoped:records.get(sourceUID)||mapped&&records.get(mapped);
   const oldPixels=finite(options.originalPixels,entry?.displayHeight||historicalMachineHeight(mapped||sourceUID));
-  return explicit?{...explicit,uid,costume,sourceUID,pixels:explicit.metres*pixelsPerMetre,originalPixels:oldPixels,ratio:explicit.metres*pixelsPerMetre/oldPixels}:{uid,costume,sourceUID,metres:oldPixels/pixelsPerMetre,pixels:oldPixels,originalPixels:oldPixels,ratio:1,evidence:'estimated-from-preserved-display-framing',sources:[],scope:'No directly attested physical height established. Historical DISPLAY framing retained; source atlas dimensions never supply a metre estimate.',absoluteHeightCertified:false};
+  if(explicit)return {...explicit,uid,costume,sourceUID,pixels:explicit.metres*pixelsPerMetre,originalPixels:oldPixels,ratio:explicit.metres*pixelsPerMetre/oldPixels};
+  // A drawn chassis can have no base sprite. Retain its own rig's standing
+  // height on screen, but keep the historical scale of contacts and replays.
+  const inherit=!options.simulation&&mapped&&entry?.review?.status==='archive'&&!root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[sourceUID];
+  const pixels=inherit?historicalMachineHeight(mapped):oldPixels;
+  return {uid,costume,sourceUID,metres:pixels/pixelsPerMetre,pixels,originalPixels:oldPixels,ratio:pixels/oldPixels,evidence:'estimated-from-preserved-display-framing',sources:[],scope:'No directly attested physical height established. Historical DISPLAY framing retained; source atlas dimensions never supply a metre estimate.',absoluteHeightCertified:false};
  }
  function neutralBounds(id){
   if(neutralCache.has(id))return neutralCache.get(id);
@@ -59,9 +64,21 @@
   return Math.max(.001,Math.min(requested,cap));
  }
  function displayHeightFor(uid,costume='original',engine='versus',entry=null){return height({uid,costume}).pixels;}
- function simulationRatio(value){const d=descriptor(value),base=root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[d.uid],physical=root.CQC_PASS18_MACHINE_DATA?.playable?.[d.uid]?.[0],boxed=typeof value==='object'&&value?.uid?.startsWith('pass19__')&&value?.visual?.boxedOperator&&value?.combat?.passive?.id==='boxed-cover'&&Number.isFinite(base?.displayHeight)&&base.displayHeight>0&&base.displayHeight<5,oldPixels=boxed?230:base?.displayHeight||historicalMachineHeight(physical||d.uid);return height(value).pixels/oldPixels;}
+ function simulationRatio(value){const d=descriptor(value),base=root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[d.uid],physical=root.CQC_PASS18_MACHINE_DATA?.playable?.[d.uid]?.[0],boxed=typeof value==='object'&&value?.uid?.startsWith('pass19__')&&value?.visual?.boxedOperator&&value?.combat?.passive?.id==='boxed-cover'&&Number.isFinite(base?.displayHeight)&&base.displayHeight>0&&base.displayHeight<5,oldPixels=boxed?230:base?.displayHeight||historicalMachineHeight(physical||d.uid);return height(value,{simulation:true}).pixels/oldPixels;}
  function wrapSprites(api){if(!api||installed.has(api))return;const originalDraw=api.draw;api.draw=function(c,f,x,y,face,scale=1,pose={}){const factor=pose.worldScaleApplied===true?1:height(f).ratio;return originalDraw.call(api,c,f,x,y,face,scale*factor,pose);};installed.add(api);}
- function wrapMachines(api){if(!api||installed.has(api)||root.CQC_PASS19_SPATIAL_SCALE_READY!==true)return;const originalDraw=api.drawPlayable;api.drawPlayable=function(c,f,x,y,face,scale=1,pose={}){const physical=api.physical(f,face),factor=pose.worldScaleApplied===true?1:height(f,{originalPixels:historicalMachineHeight(physical)}).ratio;return originalDraw.call(api,c,f,x,y,face,scale*factor,pose);};installed.add(api);}
+ // Fenrir already scales its calibrated pixels in its private render bridge.
+ function wrapMachines(api){
+  if(!api||installed.has(api)||root.CQC_PASS19_SPATIAL_SCALE_READY!==true)return;
+  const originalDraw=api.drawPlayable;
+  api.drawPlayable=function(c,f,x,y,face,scale=1,pose={}){
+   const uid=typeof f==='string'?f:f?.uid;
+   const calibrated=uid&&uid===root.CQC_PASS40_FENRIR_CANDIDATE?.uid;
+   const factor=pose.worldScaleApplied===true||calibrated?1:
+    height(f,{originalPixels:historicalMachineHeight(api.physical(f,face))}).ratio;
+   return originalDraw.call(api,c,f,x,y,face,scale*factor,pose);
+  };
+  installed.add(api);
+ }
  function visualOrigin(uid,point){const factor=height(uid).ratio;return{...point,forward:point.forward*factor,height:point.height*factor};}
  function wrapMuzzles(api){if(!api||installed.has(api))return;const old=api.drawMuzzle;if(typeof old!=='function')return;api.drawMuzzle=function(c,actor,move,age,zoom,options={}){return old.call(api,c,actor,move,age,zoom,{...options,spriteScale:finite(options.spriteScale,1)*height(actor?.f||actor).ratio});};installed.add(api);}
  async function prepareComparison(values){return(await Promise.all((values||[]).map(value=>{const d=descriptor(value),fighter={uid:d.uid,costume:d.costume};return root.CQC_COMBAT_SPRITES?.has(d.uid,fighter)?root.CQC_COMBAT_SPRITES.whenReady(d.uid,fighter):root.CQC_PASS18_MACHINES?.whenReady(CORE_MACHINES[d.uid]||d.uid)||false;}))).every(Boolean);}

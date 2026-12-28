@@ -8,7 +8,8 @@ const source=readFileSync(new URL('../public/cqc/src/cqc-optique.js',import.meta
 function renderer(parallax=0) {
   const calls=[], surfaces=[];
   function makeCanvas(){
-    const canvas={dataset:{},addEventListener(){},getContext(type){
+    const canvas={dataset:{},addEventListener(){},getContext(type,options){
+      if(options)canvas.read=options.willReadFrequently;
       calls.push([type]);
       return type==='2d'?ctx:null;
     }};
@@ -81,6 +82,28 @@ test('Caster reuses actor buffers, preserves flash and projects only to the grou
   assert.equal(surfaces.length,n);
 });
 
+test('After GL fallback the adaptive scenery and caster are CPU-local and pooled independently of full detail',()=>{
+  const {api,screen,stage,surfaces}=renderer();
+  screen.canvas.width=1280;screen.canvas.height=720;
+  const frame=q=>{
+    const options={adaptive:true,quality:q,lighting:true,shadows:true};
+    const backdrop=api.backdrop(screen,options);
+    const c=api.begin(screen,stage,options,0,1,[],{backdrop});
+    api.place(c,api.actor(c),false);api.finish(c,stage,options);
+    return backdrop;
+  };
+  assert.equal(frame(0),screen);
+  assert.equal(api.status().backend,'canvas2d');
+  const half=frame(2),middle=frame(1),total=surfaces.length;
+  assert.equal(half.canvas.read,true);
+  assert.equal(middle.canvas.read,true);
+  assert.equal(frame(0),screen);
+  assert.equal(frame(1),middle);
+  assert.equal(frame(2),half);
+  assert.equal(surfaces.length,total);
+  assert.deepEqual(surfaces.filter(c=>c.width===640&&c.height===284).map(c=>c.read),[false,true]);
+});
+
 test('Filmic still has a midtone fallback when neither WebGL nor SVG filters exist',()=>{
   const {api,screen,stage,calls}=renderer();
   api.stage(screen,stage,{filmic:true});
@@ -115,6 +138,76 @@ test('Adaptive stage resolution waits for sustained delays and recovers graduall
   assert.deepEqual(o,{adaptive:true,materials:true});
 });
 
+test('A higher detail probe that fails holds the stable tier for ten seconds at 60 Hz',()=>{
+  let t=1000;
+  const root={performance:{now:()=>t},document:{hidden:false}};
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE,state={phase:'fight',frame:0},options=Object.freeze({adaptive:true});
+  function draw(n,dt){
+    let output;
+    for(let i=0;i<n;i++){
+      t+=dt;state.frame++;
+      output=api.adapt(options,state,false);
+    }
+    return output;
+  }
+  assert.equal(draw(1,17),options);
+  assert.equal(draw(10,25).quality,1);
+  assert.equal(draw(180,16.7),options);
+  assert.equal(draw(10,25).quality,1);
+  assert.equal(draw(599,16.7).quality,1);
+  assert.equal(draw(1,16.7),options);
+  assert.equal(draw(30,16.7),options);
+  assert.equal(draw(10,25).quality,1);
+  assert.equal(draw(180,16.7),options);
+});
+
+test('Pause reports actual distinct fight frames, with a bounded history scoped to match and settings',()=>{
+  let t=1000,state={frame:0,phase:'intro'},options=Object.freeze({adaptive:false});
+  const root={performance:{now:()=>t},document:{hidden:false}};
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE;
+  function draw(n,dt=1000/60,paused=false){
+    for(let i=0;i<n;i++){
+      t+=dt;
+      state.frame+=2;
+      api.adapt(options,state,paused);
+      t+=3;api.adapt(options,state,paused);t-=3;
+    }
+  }
+  draw(36);
+  assert.equal(api.cadence(),null);
+  state.phase='fight';
+  draw(24);
+  assert.equal(api.cadence(),null);
+  draw(150);
+  const readout=api.cadence();
+  assert.equal(readout.frames,120);
+  assert.ok(Math.abs(readout.ms-2000)<.01&&Math.abs(readout.rate-60)<.01);
+  assert.equal(readout.history.length,20);
+  assert.ok(readout.history.every(rate=>Math.abs(rate-60)<.01));
+  assert.equal(api.cadence({...options}),null);
+  draw(5,500,true);
+  root.document.hidden=true;draw(5,500);root.document.hidden=false;
+  draw(1,1500);
+  assert.deepEqual(api.cadence(),readout);
+  draw(6,1000/30);
+  const mixed=api.cadence();
+  assert.ok(Math.abs(mixed.history[19]-30)<.01&&Math.abs(mixed.rate-120/2.1)<.01);
+  for(const reset of ['rewind','change','restart','gap']){
+    if(reset==='rewind')state.frame=0;
+    if(reset==='change')options=Object.freeze({adaptive:true});
+    if(reset==='restart')state={...state};
+    draw(1,reset==='gap'?999:17);
+    assert.equal(api.cadence(),null);
+    draw(11,60);
+    assert.equal(api.cadence(),null);
+    draw(2,60);
+    assert.equal(api.cadence().frames,13);
+    assert.ok(Math.abs(api.cadence().history[2]-1000/60)<.01);
+  }
+});
+
 test('Pausing, replay seek, tab suspension and custom quality reset adaptation',()=>{
   let t=1;
   const root={performance:{now:()=>t},document:{hidden:false}};
@@ -134,4 +227,54 @@ test('Pausing, replay seek, tab suspension and custom quality reset adaptation',
     root.document.hidden=false;
   }
   for(let i=0;i<30;i++)assert.equal(frame(),o);
+});
+
+test('Intermittent misses lower detail without mistaking extra draws or one upload for sustained pressure',()=>{
+  let t=100;
+  const root={performance:{now:()=>t},document:{hidden:false}};
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE,state={frame:0},options=Object.freeze({adaptive:true});
+  api.adapt(options,state,false);
+  function period(count,dt){
+    let out;
+    for(let i=0;i<count;i++){
+      const delta=dt(i);
+      if(delta>20){t+=12;api.adapt(options,state,false);t-=12;}
+      t+=delta;state.frame++;
+      out=api.adapt(options,state,false);
+    }
+    return out;
+  }
+  assert.equal(period(30,i=>i===2?230:16.7),options);
+  assert.equal(period(30,i=>i%2?25:8.33),options);
+  assert.equal(period(30,i=>i%5?16.67:33.33).quality,1);
+  assert.equal(period(30,()=>19).quality,2);
+  assert.equal(period(180,()=>16.7).quality,1);
+  assert.equal(period(180,()=>16.7),options);
+});
+
+test('Both reduced lighting targets reuse their storage and leave the display and actor buffers full size',()=>{
+  const {screen,stage,api,surfaces,calls}=renderer();
+  Object.assign(screen.canvas,{width:1280,height:720});
+  const o={adaptive:true,quality:2,lighting:true,shadows:true};
+  assert.equal(api.backdrop(screen,{...o,adaptive:false}),screen);
+  assert.equal(api.backdrop(screen,{...o,lighting:false}),screen);
+  assert.equal(api.backdrop(screen,{...o,quality:0}),screen);
+  assert.equal(surfaces.length,0);
+  const small=api.backdrop(screen,o),middle=api.backdrop(screen,{...o,quality:1});
+  assert.deepEqual([small.canvas.width,small.canvas.height,middle.canvas.width,middle.canvas.height],[640,360,960,540]);
+  small.canvas.dataset.stageArtState='loading';
+  assert.equal(api.begin(screen,stage,o,0,1,[],{backdrop:small}),screen);
+  assert.equal(screen.canvas.dataset.stageArtState,'loading');
+  assert.equal(api.backdrop(screen,o),small);
+  assert.equal(small.canvas.dataset.stageArtState,undefined);
+  small.canvas.dataset.stageArtState='ready';
+  const action=api.begin(screen,stage,o,0,1,[],{backdrop:small});
+  const body=api.actor(action);
+  assert.notEqual(body,action);
+  for(const c of [body,action,screen])assert.deepEqual([c.canvas.width,c.canvas.height],[1280,720]);
+  assert.equal(screen.canvas.dataset.stageArtState,'ready');
+  assert.equal(api.finish(action,stage,o),screen);
+  assert.ok(calls.some(([type,img,x,y,w,h])=>type==='image'&&img===small.canvas&&w===1280&&h===720));
+  assert.equal(calls.at(-1)[1],action.canvas);
 });

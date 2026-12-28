@@ -1,7 +1,8 @@
 // Verify the approved poses, then observe both live renderers. No external assets.
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 import assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const cwd=fileURLToPath(new URL('../../../../',import.meta.url));
@@ -48,11 +49,12 @@ try{
   await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode);
   assert.equal(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),gpu);
-  const inventory=await page.evaluate(async ({base,atlas})=>{
+  const {outfits,...inventory}=await page.evaluate(async ({base,atlas})=>{
     const api=CQC_OPTIQUE_ACCESSOIRES;
     const versus=__CQC055Versus.fighters;
     const vb=(await (await fetch(base+'data/veilbreak-content.json')).json()).fighters;
     const jobs=new Map(), types={},tested=new Set(),walked=new Set(),skipped=[],totals={};
+    const outfits=new Map();
     const walks={single:0,cyclesVS:0,cyclesVB:0,reflected:0,sharedRest:[]},sources=new Set(),paintings=new Set();
     let frames=0,walkFrames=0;
     function add(file,job){
@@ -63,6 +65,8 @@ try{
       const [uid,costume]=key.split(':'),v=vb.find(f=>f.uid===uid);
       const f=v||versus.find(f=>f.uid===uid);
       if(!f)throw Error('Missing actor '+uid);
+      outfits.set(key,{key,engine:v?'Veilbreak':'Versus',kind:parts[0].kind,walkSource,
+        drawings:0,reflected:0,moving:0,idle:0,guard:0,crouch:0,jump:0});
       if(!poses.some(p=>p.startsWith('walk')))throw Error('No step '+key);
       if(walkSource==='single')walks.single++;
       else if(v)walks.cyclesVB++;
@@ -158,13 +162,18 @@ try{
         else{
           const label=(costume?'VB-':'VS-')+(walk?'walk':clip);
           totals[label]=(totals[label]||0)+1;
-          if(walk){walked.add(key+'/'+face);walkFrames++;}
+          const outfit=outfits.get(key);
+          if(walk){
+            walked.add(key+'/'+face);walkFrames++;
+            if(mirror)outfit.reflected++;else outfit.drawings++;
+            outfit.moving++;
+          }else outfit[clip]++;
           if(clip==='idle'){tested.add(key+'/'+face);frames++;}
         }
       }
       image.close();
     }
-    return {types,totals,walks,sourceCells:sources.size,distinctDrawings:paintings.size,
+    return {types,totals,walks,outfits:[...outfits.values()],sourceCells:sources.size,distinctDrawings:paintings.size,
       profiles:api.catalogue.length,idleDirections:tested.size,walkDirections:walked.size,
       frames,walkFrames,skipped,missing:api.catalogue.flatMap(({key})=>[-1,1].filter(face=>!tested.has(key+'/'+face)).map(face=>key+'/'+face))};
   },{base,atlas});
@@ -182,6 +191,12 @@ try{
   assert.equal(inventory.sourceCells,inventory.distinctDrawings);
   assert.equal(inventory.sourceCells+inventory.walks.reflected,inventory.walkFrames);
   assert.deepEqual(inventory.skipped,[]);
+  for(const outfit of outfits){
+    assert.ok(outfit.drawings>0&&outfit.moving===outfit.drawings+outfit.reflected,outfit.key);
+    if(outfit.walkSource==='single')assert.equal(outfit.drawings,1,outfit.key);
+    else assert.ok(outfit.drawings>=2,outfit.key);
+  }
+  if(process.env.CQC_CAPTURE)writeFileSync(join(process.env.CQC_CAPTURE,'accessoires.json'),JSON.stringify(outfits));
   async function checkRenderer(){
     const status=await page.evaluate(()=>CQC_OPTIQUE_GPU.status());
     if(gpu){

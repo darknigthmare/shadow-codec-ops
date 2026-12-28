@@ -1,31 +1,34 @@
 // Test the real Codex selection and the first active frame, one outfit at a time.
-// The optional interval allows the full sweep to run in several browser processes.
+// --complet scrubs every tick of both directions at full size and samples visibility.
+// Add --strict to require three visible states per facing with no edge contact.
+// --base includes the fighters’ starting outfits. The optional interval allows the full sweep to run in several browser processes.
+// --selection=file.json accepts a list of uid:costume keys to retest after a calibration.
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
-import {appendFile,writeFile} from 'node:fs/promises';
+import {appendFile,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
-const run=promisify(execFile);
+import {pinned} from './sources.mjs';
 const [start=0,stop=382]=process.argv.slice(2).filter(a=>!a.startsWith('--')).map(Number);
 const mode=process.argv.includes('--native')?'native':process.argv.includes('--local')?'local':'all';
-// Only allow the immutable wardrobe URLs from this repository. The native
-// loader verifies byte count and SHA-256 before registering any response.
-async function pinned(route){
-  const url=route.request().url();
-  if(mode==='local'||!/^https:\/\/raw\.githubusercontent\.com\/darknigthmare\/shadow-codec-ops\/[a-f0-9]{40}\/[a-zA-Z0-9_.\/-]+\.(png|json)$/.test(url))return route.abort();
-  try{
-    const {stdout}=await run('curl',['--max-time','35','--fail','--silent','--show-error',url],{maxBuffer:32*1024*1024,encoding:'buffer'});
-    await route.fulfill({body:stdout,headers:{'access-control-allow-origin':'*'},contentType:url.endsWith('.json')?'application/json':'image/png'});
-  }catch{console.log('Indisponible',url);await route.abort();}
-}
 assert(start>=0&&stop<=382&&start<stop&&Number.isInteger(start)&&Number.isInteger(stop));
-const output=process.env.CQC_CAPTURE&&join(process.env.CQC_CAPTURE,'variantes-'+mode+'-'+start+'-'+stop+'.jsonl');
+const complete=process.argv.includes('--complet'),baseLooks=process.argv.includes('--base');
+const target=process.argv.find(a=>a.startsWith('--tenue='))?.slice(8);
+const measure=process.argv.includes('--cadres');
+const baseline=process.argv.includes('--brut');
+const strict=process.argv.includes('--strict');
+const file=process.argv.find(a=>a.startsWith('--selection='))?.slice(12);
+const selection=file?JSON.parse(await readFile(file,'utf8')):null;
+if(file){
+  assert(Array.isArray(selection)&&selection.length>0);
+  assert.equal(new Set(selection).size,selection.length);
+}
+assert(!strict||complete&&!measure,'--strict requires --complet, without --cadres');
+const output=process.env.CQC_CAPTURE&&join(process.env.CQC_CAPTURE,(measure?'cadrages-':complete?'integrales-':'variantes-')+mode+'-'+start+'-'+stop+'.jsonl');
 if(output)await writeFile(output,'');
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||'/usr/bin/chromium',args:['--disable-gpu']});
 const errors=[],issues=[];
-const chunk=mode==='native'?100:16;
+const chunk=selection?.length<=60?382:16;
 let outfits=0,actions=0,roster=0;
 try{
  for(let base=start;base<stop;base+=chunk){
@@ -33,11 +36,13 @@ try{
   page.setDefaultTimeout(95000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url().slice(0,185));});
-  await page.route(/^https:/,pinned);
+  await page.route(/^https:/,mode==='local'?r=>r.abort():pinned);
+  if(measure||baseline)await page.route('**/src/cqc-codex-cadrages.js',r=>r.fulfill({body:'',contentType:'text/javascript'}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/modules/roster-command-v053.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('#fightFrame').contentWindow.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
   await page.click('#tenue-open');
-  const total=await page.evaluate(mode=>{
+  const total=await page.evaluate(({mode,complete,baseLooks,target,measure,selection})=>{
+    const wanted=selection&&new Set(selection),profiles=selection&&new Set(selection.map(v=>v.split(':')[0]));
     const el=id=>document.getElementById('tenue-'+id);
     const list=el('fighter'),look=el('look'),move=el('move'),canvas=el('plan');
     const capture=document.createElement('canvas');capture.width=105;capture.height=98;
@@ -50,18 +55,102 @@ try{
       for(let j=3;j<data.length;j+=4)if(data[j]>35)count++;
       return count>12;
     }
+    const tick=el('tick');
+    // Keep the 840 × 780 source intact. A small independent buffer is enough
+    // to detect blanks, static moves and silhouettes reaching the frame edge.
+    const scan=document.createElement('canvas');scan.width=84;scan.height=78;
+    const probe=scan.getContext('2d',{willReadFrequently:true});
+    const runtime=document.getElementById('fightFrame').contentWindow;
+    function inspect(row,m){
+      const def=runtime.__CQC055Versus.fighters.find(f=>f.uid===row.uid).combat.moves[m];
+      const length=def.startup+def.active+def.recovery;
+      if(+tick.max+1!==length||length<1){row.issues.push(m+' durée');return;}
+      const sides=[];
+      for(let side=0;side<2;side++){
+        const distinct=new Set();
+        let hits=0,edge=0,smallest=Infinity,largest=0;
+        for(let t=0;t<length;t++){
+          tick.value=t;tick.dispatchEvent(new Event('input'));
+          const phase=t<def.startup?'startup':t<def.startup+def.active?'active':'recovery';
+          probe.clearRect(0,0,84,78);probe.drawImage(canvas,0,0,84,78);
+          const pixels=new Uint32Array(probe.getImageData(0,0,84,78).data.buffer);
+          let mass=0,border=false,hash=0;
+          for(let k=0;k<pixels.length;k++){
+            const rgba=pixels[k];
+            if(!(rgba>>>29))continue;
+            mass++;hash=Math.imul(hash^rgba^k,16777619);
+            if(k<84||k>=84*77||k%84===0||k%84===83)border=true;
+          }
+          if(mass<=10||canvas.dataset.ready!=='true'||+tick.value!==t||canvas.dataset.pose!==phase||
+            canvas.dataset.uid!==row.uid||canvas.dataset.costume!==row.id){
+            row.issues.push([m,side,t,phase,mass]);break;
+          }
+          if(border)edge++;
+          smallest=Math.min(mass,smallest);largest=Math.max(mass,largest);
+          distinct.add(hash);hits++;
+        }
+        sides.push({ticks:hits,views:distinct.size,edge,min:smallest,max:largest});
+        el('face').click();
+      }
+      row.sweep[m]=sides;
+    }
+    // Union the alpha of the actual camera, including blades and articulated
+    // parts, in a larger field of view. Leave the live game uninstrumented.
+    function envelope(row){
+      const ctx=canvas.getContext('2d'),clear=ctx.clearRect.bind(ctx);
+      const actor=runtime.__CQC055Versus.fighters.find(f=>f.uid===row.uid);
+      clear(0,0,840,780);
+      ctx.save();
+      try{
+        ctx.clearRect=()=>{};
+        for(let side=0;side<2;side++){
+          ctx.setTransform(side?-.25:.25,0,0,.25,side?525:315,292.5);
+          change(move,'idle');
+          if(side)el('face').click();
+          for(const node of Array.from(move.options).slice(1)){
+            const key=node.value,m=actor.combat.moves[key];
+            change(move,key);
+            let start=0;
+            for(const duration of [m.startup,m.active,m.recovery]){
+              const n=Math.min(5,duration);
+              for(let i=0;i<n;i++){
+                tick.value=start+Math.round(i*(duration-1)/Math.max(1,n-1));
+                tick.dispatchEvent(new Event('input'));
+              }
+              start+=duration;
+            }
+            if(!side)row.commands.push(key);
+          }
+        }
+        const data=ctx.getImageData(0,0,840,780).data;
+        let l=840,t=780,r=0,b=0;
+        for(let i=3;i<data.length;i+=4)if(data[i]>25){
+          const x=(i>>2)%840,y=Math.floor(i/3360);
+          l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+        }
+        if(l>=r||t>=b||!l||!t||r===839||b===779)row.issues.push('hors mire');
+        row.extent=[(l-420)*4,(t-390)*4,(r-419)*4,(b-389)*4];
+      }finally{
+        delete ctx.clearRect;
+        ctx.restore();
+        el('face').click();
+      }
+    }
     window.checkVariants=async index=>{
       const uid=list.options[index].value;
+      if(profiles&&!profiles.has(uid))return [];
       if(mode==='native'&&!document.getElementById('fightFrame').contentWindow.CQC_NATIVE_WARDROBE.availableFor(uid).length)return [];
       change(list,uid);
       const rows=[];
       for(const opt of Array.from(look.options)){
-        if(opt.value==='original')continue;
+        if(wanted&&!wanted.has(uid+':'+opt.value))continue;
+        if(!baseLooks&&opt.value==='original'||target&&opt.value!==target)continue;
         const known=document.getElementById('fightFrame').contentWindow.CQC_NATIVE_WARDROBE.known(uid,opt.value);
         if(mode==='native'&&!known||mode==='local'&&known)continue;
         move.value='idle';
         change(look,opt.value);
         const row={uid,id:opt.value,commands:[],issues:[]};
+        if(complete)row.sweep={};
         rows.push(row);
         const deadline=performance.now()+95000;
         while(canvas.dataset.ready!=='true'&&el('retry').hidden&&performance.now()<deadline)
@@ -69,27 +158,36 @@ try{
         if(canvas.dataset.ready!=='true'||canvas.dataset.uid!==uid||canvas.dataset.costume!==row.id||!visible()){
           row.issues.push('repos');continue;
         }
+        if(measure){envelope(row);continue;}
         for(const m of Array.from(move.options).slice(1)){
           change(move,m.value);
           if(canvas.dataset.ready!=='true'||canvas.dataset.pose!=='active'||!visible())row.issues.push(m.value);
-          else row.commands.push(m.value);
+          else{
+            row.commands.push(m.value);
+            if(complete)inspect(row,m.value);
+          }
         }
         if(row.commands.length!==10&&!row.issues.length)row.issues.push('commandes');
       }
       return rows;
     };
     return list.length;
-  },mode);
+  },{mode,complete,baseLooks,target,measure,selection});
   assert.equal(total,382);
   for(let i=base;i<Math.min(stop,base+chunk);i++){
     const rows=await page.evaluate(i=>window.checkVariants(i),i);
     for(const row of rows){
+      if(strict)for(const [slot,sides] of Object.entries(row.sweep)){
+        for(const [side,data] of sides.entries()){
+          if(data.views<3||data.edge)row.issues.push([slot,side,data.views,data.edge]);
+        }
+      }
       if(row.issues.length){console.log('Écart',row.uid,row.id,row.issues);issues.push([row.uid,row.id,row.issues]);}
       actions+=row.commands.length;
     }
     if(output)await appendFile(output,rows.map(row=>JSON.stringify(row)+'\n').join(''));
     outfits+=rows.length;roster++;
-    if(roster%10===0)console.log({roster,outfits,actions,issues:issues.length});
+    if(complete||measure||roster%10===0)console.log({index:i,roster,outfits,actions,issues:issues.length});
   }
   await page.close();
  }
@@ -97,5 +195,6 @@ try{
  assert.deepEqual(errors,[]);assert.deepEqual(issues,[]);
  assert.equal(roster,stop-start);
  assert.equal(actions,outfits*10);
- if(roster===382&&mode==='all')assert(outfits>=3059);
+ if(selection)assert.equal(outfits,selection.length);
+ else if(!target&&roster===382&&mode==='all')assert.equal(outfits,baseLooks?3441:3059);
 }finally{await browser.close();server.close()}

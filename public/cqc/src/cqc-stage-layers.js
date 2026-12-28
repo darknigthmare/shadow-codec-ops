@@ -400,14 +400,17 @@
       ctx.restore();
     }
     function drawBackground(ctx, stage, value) {
+      // Adaptive backdrops can be drawn on a smaller target. Pin this
+      // exact frame for the display that will draw its full-size foreground.
+      const display = value?.display || ctx;
       const record = recordFor(stage);
-      if (!ready(record)) { releaseFrame(ctx, record); return false; }
-      touch(record); releaseFrame(ctx, record);
+      if (!ready(record)) { releaseFrame(display, record); return false; }
+      touch(record); releaseFrame(display, record);
       const options = optionsFor(value, reduced());
       ctx.save(); ctx.fillStyle = record.stage.opaqueBackingColor || record.stage.fillColor || '#101820'; ctx.fillRect(0, 0, WIDTH, HEIGHT); ctx.restore();
       paint(ctx, record, 'background', options);
       record.pins++;
-      frame.set(ctx, { record, options });
+      frame.set(display, { record, options });
       return true;
     }
     function drawForeground(ctx, stage, value) {

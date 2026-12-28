@@ -165,3 +165,25 @@ test('all sixty panels map to their native artworks and the twenty sectors selec
     assert.ok(stage.musicBrief.includes(stage.musicTrack));
   }
 });
+
+test('Live mounts use the actual drawing transform and reject stale phases, facings or unloaded rigs',()=>{
+  const p=original('vb_enemy_tripod_tug',100),before=JSON.stringify(p);
+  const ctx={getTransform:()=>({inverse:()=>({multiply:m=>m}),a:0,b:1,c:-1,d:0,e:180,f:4})};
+  const pack={paths:[],module:{draw(c,image,bounds,pose){
+    pose.pin(0,20,30);pose.pin(1,11,45);pose.pin(2,31,20);
+  }}};
+  const packs=new Map([[p.f.id,pack]]);
+  assert.ok(runtime.draw(ctx,packs,p,{},200,100,27,2,false));
+  const live=runtime.mounts(p,27);
+  assert.equal(live.pose.phase,2);
+  assert.equal(live.pins.length,3);
+  close(live.pins[0][0],.75);close(live.pins[0][1],.76);close(live.pins[0][2],Math.PI/2);
+  assert.equal(live.pose.pin,undefined,'the canvas must not remain reachable through a stored closure');
+  assert.equal(runtime.mounts(p,28),null);
+  p.face=-1;
+  assert.equal(runtime.mounts(p,27),null);
+  p.face=1;
+  assert.equal(runtime.draw(ctx,null,p,{},200,100,27,0,false),false);
+  assert.equal(runtime.mounts(p,27),null);
+  assert.equal(JSON.stringify(p),before);
+});

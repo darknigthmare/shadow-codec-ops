@@ -223,6 +223,7 @@
       polygon(c,mask);
       c.clip();
       const [x,y,a,b,d,e,blade]=impellers[i];
+      if(i===0)p.pin?.(1,x,y);
       c.save();
       c.beginPath();
       apertures(c,aerie);
@@ -247,6 +248,7 @@
     for (const [i,[x,y,mask]] of rings.entries()) {
       c.save();
       hinge(c,x,y,.126*Math.sin(t*.076+i*.9)-.19*motion+.21*load);
+      if(i===2)p.pin?.(0,x,y+34);
       plate(c,mask,tex);
       c.restore();
       disc(c,x,y,6,'#4e493e');
@@ -397,6 +399,21 @@
   };
   const aerieCuts=[...shrouds,...rings.map(r=>r[2])];
   const bellCuts=legs.map(r=>r[5]);
+  // The wheel carriers are unsprung. Only the two hull points translate
+  // under recoil. Airborne mounts stay on the nacelle and the moving ring.
+  function sockets(p,compression,animated){
+    if(!p.pin)return;
+    if(p.id===aerie){
+      if(!animated){p.pin(0,1178,717);p.pin(1,319,218);}
+      p.pin(2,802,512);
+    }else if(p.id===bell){
+      p.pin(0,1377,692);p.pin(1,550,470);p.pin(2,966,584);
+    }else if(p.id===rail){
+      p.pin(0,1510,398+compression);p.pin(1,403,638);p.pin(2,867,391+compression);
+    }else{
+      p.pin(0,1441,582+compression);p.pin(1,651,701);p.pin(2,839,615+compression);
+    }
+  }
   function draw(c,image,b,p) {
     const animate=!p.still && !p.dead && !!lamps[p.id];
     const tex=animate && texture(c,image);
@@ -413,12 +430,12 @@
     c.save();
     if (!tex) {
       c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
-      if (!p.dead && lamps[p.id]) {
-        local(c,b,p);
-        lighting(c,p,0);
-      }
+      local(c,b,p);
+      sockets(p,0,false);
+      if (!p.dead && lamps[p.id]) lighting(c,p,0);
     } else {
       local(c,b,p);
+      sockets(p,compression,true);
       if (p.id===aerie) {
         aerieParts(c,tex,p,motion);
         hull(c,image,b,p,aerieCuts);

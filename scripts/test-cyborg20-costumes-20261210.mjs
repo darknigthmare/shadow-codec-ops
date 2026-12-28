@@ -352,10 +352,13 @@ test('actual external/replay entry points freeze reserve costumes; old replays u
   // Execute the actual recorder branch, then replay the produced metadata.
   const teams = root.CQC_P74_TEAM_UI.resolve([lead, reserve], [lead, lead], config.teams, {reserveCostumes: recording.meta.reserveCostumes});
   root.state = {a: {f: lead}, b: {f: lead}, teams: teams.map(members => ({members: members.map(f => ({f}))})),
+    options: {machineDamage: true, machineDamageVersion: 2},
     teamRules: 'p74-tag-assist-v1', stage: {name: 'test-stage'}, rounds: 2, timerStart: 99 * 60};
   root.pendingReplay48 = null; root.p1 = 0; root.p2 = 0; root.seed = 123; root.cfg = {mode: 'local'}; root.$ = () => ({value: 'local'});
   vm.runInContext(versusHTML.split('\n').find(line => line.trimStart().startsWith('if(pendingReplay48){const x=')), root);
   assert.deepEqual(Array.from(root.replay48.meta.reserveCostumes), ['pw-naked', 'pw-jungle-fatigues-white']);
+  assert.equal(root.replay48.meta.machineDamage, true);
+  assert.equal(root.replay48.meta.machineDamageVersion, 2);
   root.CQC_COSTUMES_PASS17.select(0, reserve.uid, 'original'); root.CQC_COSTUMES_PASS17.select(1, reserve.uid, 'original');
   const restored = root.prepareReplayPass10(root.replay48, null);
   assert.deepEqual(Array.from(restored.fighters, actor => actor.costume || 'original'), ['original', 'pw-naked', 'original', 'pw-jungle-fatigues-white']);

@@ -800,6 +800,9 @@
       // the portrait must not cancel the idle beat of a transition.
       if(action==='idle'&&entry.archiveActionFrame&&frame===direction.actions.idle.frames[0])return geometry;
       const y=archive?geometry.floor:geometry.y;
+      // The walking rig knows the travel limits of its swinging props.
+      // Leave its placement to drawFitted, using the same resting axis.
+      if(archive&&Number.isFinite(pose.stridePhase))return geometry;
       if(min>max||y-py*h*scale<0||y+(1-py)*h*scale>height)return null;
       if(!archive)return geometry.x>=min&&geometry.x<=max?geometry:null;
 
@@ -846,7 +849,7 @@
         const origin=place(pose);
         c.save();
         if(origin)c.translate(origin.x-geometry.x,origin.y-geometry.y);
-        api.drawFitted(c,f,box,face,{...(origin?pose:idle),entityKey:type+'-'+s.side});
+        api.drawFitted(c,f,box,face,{...(origin?pose:idle),strideAxis:restAxis,entityKey:type+'-'+s.side});
         c.restore();
       }
       if(active){

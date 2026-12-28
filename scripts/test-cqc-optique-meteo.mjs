@@ -16,14 +16,26 @@ function fixture(){
   runInNewContext(source,root);
   const a={actor:{vx:5},state:{frame:36},view:{zoom:1},x:630,y:568,width:145,height:250};
   const api=root.CQC_OPTIQUE_METEO;
-  const draw=(weather,wet=false,quality=0)=>{
+  const draw=(weather,wet=false,quality=0,bounds)=>{
     marks.length=0;
-    const wake=api.paint(ctx,a,{weather,wet},{quality});
+    const wake=api.paint(ctx,a,{weather,wet},{quality},bounds);
     if(wake)api.emit(ctx,wake);
     return {wake,shapes:marks.slice()};
   };
   return {api,draw,a};
 }
+
+test('A complete actor read narrows weather work without trimming wakes, machines or unsampled equipment',()=>{
+  const {draw,a}=fixture();
+  const coverage={x0:340,x1:920,y0:211,y1:692,left:541,top:294,w:188,h:274};
+  const full=draw('snow',true,2),tight=draw('snow',true,2,coverage);
+  assert.deepEqual(tight.shapes[0],[539,292,192,278]);
+  assert.deepEqual(tight.wake,full.wake);
+  assert.deepEqual(draw('snow',true,2,{...coverage,x1:870}),full);
+  assert.deepEqual(draw('snow',true,2,{...coverage,left:999}),full);
+  a.machine=true;
+  assert.deepEqual(draw('snow',true,2,coverage),draw('snow',true,2));
+});
 
 test('Precipitation follows the active painting and respects disabled weather',()=>{
   const {api}=fixture();
@@ -102,4 +114,81 @@ test('Scenery waves require a wet ground and both effects, and follow the camera
   view.reducedMotion=false;settings.sceneryDamage=false;assert.equal(paint().rings.length,0);
   settings.weather=false;assert.equal(paint(),null);
   settings.weather=true;scene.wet=false;assert.equal(paint(),null);
+});
+
+test('Wind integrates from a birth tick without a clock, including long skips and rewind',()=>{
+  const {api}=fixture();
+  for(const type of ['storm','rain','snow','dust','embers','mist','none']){
+    const at=t=>api.flow('tanker_deck',type,t);
+    for(const frame of [12,95,750,66115]){
+      const current=at(frame);
+      assert.equal(current.drift,at(frame).drift);
+      assert.ok(Math.abs(current.travel(11)-(current.drift-at(frame-11).drift))<1e-8);
+      assert.ok(Math.abs(current.travel(1)-current.wind)<.02);
+      assert.ok(current.strength>=.19&&current.strength<=1);
+    }
+    assert.notEqual(at(303).drift,api.flow('vb_stage_relay_bridge',type,303).drift);
+  }
+});
+
+function weatherPass(){
+  const {api}=fixture();
+  const state={frame:180},view={zoom:1};
+  const settings={weather:true,atmosphere:true,quality:0};
+  function draw(type,pan=0){
+    const calls=[];
+    const ctx=new Proxy({},{get:(_,key)=>key==='createRadialGradient'?()=>({addColorStop(){}}):
+      (...a)=>calls.push([key,...a])});
+    api.atmosphere(ctx,{weather:type},{state,view},settings,{id:'tanker_deck'},pan,1);
+    assert.equal(calls.filter(([op])=>op==='save').length,calls.filter(([op])=>op==='restore').length);
+    return calls;
+  }
+  return {state,view,settings,draw};
+}
+
+test('Near and distant rain have different parallax. Pilot position and giant zoom do not move the painted planes',()=>{
+  const {state,view,settings,draw}=weatherPass();
+  const origins=ops=>ops.filter(([op])=>op==='moveTo').map(([,x])=>x);
+  const first=draw('rain');
+  const a=origins(first),b=origins(draw('rain',20));
+  assert.equal(a.length,88);
+  // The only world translation for these planes is the supplied painted lens.
+  const near=(a[44]-b[44]+1370)%1370,far=(a[0]-b[0]+1370)%1370;
+  assert.ok(Math.abs(near-15.6)<1e-8&&Math.abs(far-4.8)<1e-8);
+  state.a={x:811};view.zoom=.26;view.toX=x=>x*.26;
+  assert.deepEqual(draw('rain'),first);
+  state.frame++;assert.notDeepEqual(draw('rain'),first);
+  state.frame--;assert.deepEqual(draw('rain'),first);
+  settings.quality=2;assert.ok(origins(draw('rain')).length<44);
+  view.reducedMotion=true;assert.deepEqual(draw('rain'),[]);
+  view.reducedMotion=false;settings.weather=false;assert.deepEqual(draw('rain'),[]);
+});
+
+test('Dry scenes and mist have no artificial precipitation. Only authored snow, ash or petals fall',()=>{
+  const {draw,settings}=weatherPass();
+  const ops=type=>new Set(draw(type).map(([op])=>op));
+  for(const type of ['none','mist','fog']){
+    const image=ops(type);
+    assert.ok(image.has('translate'));
+    for(const key of ['ellipse','lineTo','rect'])assert.equal(image.has(key),false);
+  }
+  for(const type of ['petals','snow'])assert.ok(ops(type).has('ellipse'));
+  for(const type of ['dust','sand','embers','ash'])assert.ok(ops(type).has('rect'));
+  for(const type of ['storm','rain','spray'])assert.ok(ops(type).has('lineTo'));
+  settings.atmosphere=false;
+  assert.deepEqual(draw('none'),[]);
+  assert.ok(ops('rain').has('lineTo'));
+});
+
+test('Reduced quality keeps a visible haze band on both dry planes as the camera moves',()=>{
+  const {draw,settings,state}=weatherPass();
+  settings.quality=2;
+  for(const frame of [1,122,3720,12900,67560]){
+    state.frame=frame;
+    for(const pan of [-220,-130,0,130,220]){
+      const bands=draw('none',pan).filter(([op])=>op==='translate').map(([,x])=>x);
+      assert.equal(bands.length,4);
+      for(const depth of [0,2])assert.ok(bands.slice(depth,depth+2).some(x=>x+237>0&&x-237<1280));
+    }
+  }
 });

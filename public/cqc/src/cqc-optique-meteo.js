@@ -1,4 +1,4 @@
-/* Weather on the animated cutout, separate from the stage's own particles.
+/* Weather in the air, on the cutout and on the ground, behind the original foreground.
  * All movement is derived from simulation time, never from a second clock. */
 (function(root){
   'use strict';
@@ -17,7 +17,78 @@
 
   let rim;
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-  function paint(ctx,info,scene,settings){
+  // Integrate the two oscillations analytically. Multiplying the current
+  // wind by elapsed time would fling particles away at each change of gust.
+  function flow(stage,type,frame){
+    const id=stage?.id||stage||'';
+    let seed=0;
+    for(let i=0;i<id.length;i++)seed=(seed*31+id.charCodeAt(i))&1023;
+    const a=frame*.008+seed*.04,b=frame*.021+seed*.07;
+    const speed=type==='storm'?-1.8:type==='rain'||type==='spray'?-1:type==='none'?.28:.65;
+    const wind=speed*(1+.58*Math.cos(a)+.38*Math.cos(b));
+    const drift=speed*(frame+72.5*Math.sin(a)+.38/.021*Math.sin(b));
+    const travel=age=>drift-speed*(frame-age+72.5*Math.sin(a-age*.008)+.38/.021*Math.sin(b-age*.021));
+    return {seed,wind,drift,travel,strength:.6+.25*Math.sin(a)+.15*Math.sin(b)};
+  }
+  const wrap=(v,n)=>v-n*Math.floor(v/n);
+  // Parallax is relative to the painted planes. The large-machine lens
+  // in Veilbreak never tracks the pilot, even when the combat zoom changes.
+  function atmosphere(c,scene,{state,view}={},settings,stage,pan=0,zoom=1){
+    if(!settings.weather||!state||!view||view.reducedMotion)return;
+    const type=scene.weather,frame=state.frame||0;
+    if(!colors[type]&&!settings.atmosphere)return;
+    const {seed,wind,drift,strength}=flow(stage,type,frame);
+    const precip=colors[type],rain=type==='rain'||type==='storm'||type==='spray';
+    const mist=type==='mist'||type==='fog',rising=type==='embers'||type==='ash';
+    const quality=settings.quality||0;
+    const camera=clamp(pan,-220,220)*clamp(zoom,.5,1.5);
+    c.save();
+    for(let plane=0;plane<2;plane++){
+      const depth=plane?.78:.24;
+      const current=drift*(rain?2.2:1),dx=depth*(current-camera);
+      // An explicit dry painting gets just translucent shafts of air, no
+      // precipitation. Keep both bands above the registered floor line.
+      if(settings.atmosphere||mist){
+        const tint=precip||'rgb('+(scene.tint||[.66,.72,.76]).map(n=>Math.round(n*255)).join(',')+')';
+        const power=(mist?.24:rain?.14:precip?.1:scene.indoor?.075:.068)*(.35+strength);
+        const count=quality?2:3;
+        for(let i=0;i<count;i++){
+          const phase=seed+plane*23+i*47;
+          const x=wrap(seed*87+plane*521+i*749+depth*(current*.42-camera),2080)-400;
+          const y=245+180*plane+58*Math.cos(phase+frame*.004);
+          c.save();
+          c.translate(x,y);c.scale(quality===2?237:310+35*i,46+24*(1-plane));
+          const air=c.createRadialGradient(0,0,0,0,0,1);
+          air.addColorStop(0,tint);air.addColorStop(1,'transparent');
+          c.globalAlpha=power;c.fillStyle=air;c.fillRect(-1,-1,2,2);
+          c.restore();
+        }
+      }
+      if(!precip||mist)continue;
+      c.fillStyle=c.strokeStyle=precip;
+      const count=Math.ceil((rain?44:24)/(1+.75*quality));
+      const size=.46+depth;
+      c.lineWidth=size;c.beginPath();
+      for(let i=0;i<count;i++){
+        const k=seed+plane*137+i*103;
+        const speed=(.72+.05*(i%9))*size;
+        const y=wrap(k*97.61+frame*speed*(rain?10:rising?-.56:.74),644)-38;
+        const wave=rain?0:Math.sin(k+frame*.033)*12;
+        const x=wrap(k*211+dx+wave,1370)-45;
+        if(rain){c.moveTo(x,y);c.lineTo(x+3.3*depth*wind,y+15*speed);}
+        else if(type==='petals'||type==='snow'){
+          const w=(type==='snow'?2:3.3)*size;
+          const angle=k+frame*.024;
+          c.moveTo(x+w*Math.cos(angle),y+w*Math.sin(angle));
+          c.ellipse(x,y,w,1.3*size,angle,0,Math.PI*2);
+        }else c.rect(x,y,size*(1+i%2),size*(1+i%3));
+      }
+      c.globalAlpha=(.12+.32*strength)*size;
+      if(rain)c.stroke();else c.fill();
+    }
+    c.restore();
+  }
+  function paint(ctx,info,scene,settings,coverage){
     const type=scene.weather,wet=scene.wet;
     if(type==='none'&&!wet)return;
     const {x,y,height:h,machine,view={},state,actor}=info;
@@ -35,8 +106,17 @@
     if(type!=='none'){
       const w=ctx.canvas.width,H=ctx.canvas.height;
       const span=Math.max(h,width*.88);
-      const left=clamp(Math.floor(x-span),0,w),top=clamp(Math.floor(y-1.4*h),0,H);
-      const bw=clamp(Math.ceil(x+span),0,w)-left,bh=clamp(Math.ceil(y+.3*h),0,H)-top;
+      let left=clamp(Math.floor(x-span),0,w),top=clamp(Math.floor(y-1.4*h),0,H);
+      let right=clamp(Math.ceil(x+span),0,w),bottom=clamp(Math.ceil(y+.3*h),0,H);
+      // Reuse the material pass's alpha bounds only when its read covered
+      // the entire weather mask. Keep a transparent edge for interpolation.
+      // Armour can add visible wreckage after that read, so skip machines.
+      if(!machine&&coverage&&coverage.x0<=left&&coverage.y0<=top&&coverage.x1>=right&&coverage.y1>=bottom
+          &&coverage.left<right&&coverage.top<bottom&&coverage.left+coverage.w>left&&coverage.top+coverage.h>top){
+        left=Math.max(left,coverage.left-2);top=Math.max(top,coverage.top-2);
+        right=Math.min(right,coverage.left+coverage.w+2);bottom=Math.min(bottom,coverage.top+coverage.h+2);
+      }
+      const bw=right-left,bh=bottom-top;
       if(bw<=0||bh<=0)return;
       const size=clamp(h/250,.55,2.4);
       const tint=colors[type];
@@ -186,5 +266,5 @@
     }
     ctx.restore();
   }
-  root.CQC_OPTIQUE_METEO=Object.freeze({climate,paint,emit,puddles,ripple});
+  root.CQC_OPTIQUE_METEO=Object.freeze({climate,flow,atmosphere,paint,emit,puddles,ripple});
 })(globalThis);

@@ -112,13 +112,13 @@ test('Camera zoom and giant arenas transform scenery and light positions only at
   assert.equal(vb.lamps(s,view,{...site}).length,0);
 });
 
-function picture(api,s,opts={}){
+function picture(api,s,opts={},settings={},scene){
   const ops=[];
   const log=(...a)=>ops.push(a);
   const ctx=new Proxy({},{
     get:(obj,key)=>key.startsWith('create')?()=>({addColorStop(){}}):(...args)=>log(key,...args)
   });
-  api.draw(ctx,s,{...view,...opts},{quality:0});
+  api.draw(ctx,s,{...view,...opts},{quality:0,...settings},s.stage,[],null,scene);
   assert.equal(ops.filter(a=>a[0]==='save').length,ops.filter(a=>a[0]==='restore').length);
   return ops;
 }
@@ -179,7 +179,9 @@ test('A fuel drum arms adjacent cargo at exact tick deadlines, across rounds and
   const end=api.status(s);
   assert.equal(end.chained,2);assert.equal(end.pending,0);
   assert.equal(api.lamps(s,view).length,1);
-  assert.deepEqual(Array.from(end.props,p=>p.brokenAt),[undefined,65,45,85]);
+  assert.deepEqual(Array.from(end.props,p=>p.brokenAt),[undefined,65,45,85,undefined]);
+  assert.equal(end.props[4].type,'valve');
+  assert.equal(end.props[4].hp,2);
   const final=picture(api,s);
   s.frame=0;api.record(s);
   begin();
@@ -279,4 +281,286 @@ test('Weather controls spray, snow and dust without changing damage, flash reduc
     assert.deepEqual(draw(climate,wet,true,true),draw('none',false,false,true));
   }
   assert.deepEqual(api.status(s),initial);
+});
+
+test('A damaged mast, valve, reel or field radio has a distinct resting shape across rounds',()=>{
+  const api=renderer();
+  for(const [id,type] of [
+    ['flower_field','vane'],['tanker_deck','valve'],['vr_grid','relay'],['tts_rex_hangar','reel'],
+    ['vb_stage_evac_runway','vane'],['vb_stage_desalination','valve'],
+    ['vb_stage_switchhouse','relay'],['vb_stage_service_lift','reel']
+  ]){
+    const s=state(id);
+    api.record(s);
+    const target=api.status(s).props.at(-1);
+    assert.equal(target.type,type);
+    const initial=picture(api,s,{reducedMotion:true});
+    const hit=()=>({...bullet(),x:target.x+30,y:target.y-target.h*.61,vx:55});
+    s.projectiles=[hit()];api.record(s);api.record(s);
+    assert.equal(api.status(s).props.at(-1).hp,1);
+    const damaged=picture(api,s,{reducedMotion:true});
+    assert.notDeepEqual(damaged,initial);
+    s.frame++;s.projectiles=[hit()];api.record(s);
+    assert.equal(api.status(s).broken,1);
+    const wreck=picture(api,s,{reducedMotion:true});
+    assert.notDeepEqual(wreck,damaged);
+    s.frame+=200;s.projectiles=[];s.round++;api.record(s);
+    assert.deepEqual(picture(api,s,{reducedMotion:true}),wreck);
+    s.frame=0;api.record(s);assert.deepEqual(picture(api,s,{reducedMotion:true}),initial);
+  }
+});
+
+test('Cold attacks never ignite. Nearby bursts coalesce and the six plume slots expire on simulation time',()=>{
+  const api=renderer(),s=state();
+  const shot=(x,tag='rocket')=>({...blast(),tag,x,y:221});
+  s.fx=['emp','electric','cold','psychic'].map(tag=>shot(350,tag));api.record(s);
+  assert.equal(api.status(s).clouds,0);
+  s.fx=[shot(350),shot(356),shot(427,'fire')];
+  api.record(s);api.record(s);assert.equal(api.status(s).clouds,2);
+  s.frame+=32;api.record(s);assert.equal(api.status(s).clouds,2);
+  s.fx=Array.from({length:20},(_,i)=>shot(62*i,'explosive'));
+  api.record(s);assert.equal(api.status(s).clouds,6);
+  s.frame+=179;s.fx=[];api.record(s);assert.equal(api.status(s).clouds,6);
+  s.frame++;api.record(s);assert.equal(api.status(s).clouds,0);
+});
+
+test('The cloud atlas is baked once. Flash reduction keeps smoke, movement reduction and disabled volumes skip the entire pass',()=>{
+  const baked=[];
+  const document={createElement:()=>({getContext:()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4),w,h}),
+    putImageData:image=>baked.push(image)
+  })})};
+  const api=renderer({document}),s=state();
+  s.fx=[{...blast(),x:620,y:280}];api.record(s);s.fx=[];s.frame+=11;api.record(s);
+  const tones=(view={},quality=0,volumes=true)=>picture(api,s,view,{quality,volumes,weather:false,sceneryDamage:false})
+    .filter(([name])=>name==='drawImage').map(([,sheet,x])=>4*x/sheet.width);
+  assert.deepEqual(tones({reducedMotion:true}),[]);
+  assert.deepEqual(tones({},0,false),[]);
+  assert.equal(baked.length,0);
+  const high=tones();
+  assert.deepEqual([...new Set(high)],[0,1,2]);
+  assert.ok(high.length>tones({},1).length&&tones({},1).length>tones({},2).length);
+  assert.deepEqual([...new Set(tones({noFlash:true}))],[0]);
+  s.frame+=55;api.record(s);assert.deepEqual([...new Set(tones())],[0]);
+  assert.equal(baked.length,1);
+  const {w,h,data}=baked[0];
+  assert.equal(w,4*h);
+  const sample=(x,y,n=0)=>Array.from(data.subarray(4*(y*w+x+n*h),4*(y*w+x+n*h)+4));
+  assert.equal(sample(0,0)[3],0);
+  assert.ok(sample(h/2,h/2)[3]>200);
+  assert.ok(sample(h/2,h/4)[0]>sample(h/2,3*h/4)[0]);
+  assert.ok(sample(h/2,h/2,2)[0]>sample(h/2,h/2)[0]);
+  s.frame+=120;api.record(s);assert.deepEqual(tones(),[]);
+});
+
+test('The same blast uses one cloud with or without a drum. A broken valve emits cold vapor only',()=>{
+  const api=renderer({document:{createElement:()=>({getContext:()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}
+  })})}}),s=state();
+  const tones=sceneryDamage=>picture(api,s,{},{volumes:true,sceneryDamage})
+    .filter(([name])=>name==='drawImage').map(([,sheet,x])=>4*x/sheet.width);
+  s.fx=[{...blast(),x:873,y:530}];api.record(s);s.frame+=8;s.fx=[];api.record(s);
+  assert.deepEqual(tones(true),tones(false));
+  s.frame=2;s.fx=[{...blast(),x:466,y:508}];api.record(s);s.frame+=88;s.fx=[];api.record(s);
+  assert.ok(tones(true).includes(3));
+  assert.ok(!tones(false).includes(3));
+});
+
+test('A direct replay and the progressive warm-up produce the same atlas. Classic allocates no volume',()=>{
+  function run(frames){
+    let images=0,atlas;
+    const api=renderer({document:{createElement:()=>({getContext:()=>({
+      createImageData:(w,h)=>{images++;return {data:new Uint8ClampedArray(w*h*4)};},
+      putImageData:({data})=>{atlas=data;}
+    })})}});
+    const s=state();
+    const draw=volumes=>picture(api,s,{},{volumes,weather:false,sceneryDamage:false});
+    draw(false);assert.equal(images,0);
+    for(let i=0;i<frames;i++){s.frame++;draw(true);}
+    assert.equal(!!atlas,frames>=14);
+    s.fx=[{...blast(),x:738,y:351}];api.record(s);
+    s.fx=[];s.frame+=7;api.record(s);draw(true);
+    assert.ok(atlas);assert.equal(images,1);
+    return atlas;
+  }
+  const immediate=run(0);
+  assert.deepEqual(run(6),immediate);
+  assert.deepEqual(run(22),immediate);
+});
+
+test('A rainy heliport and a service lift do not inherit an artificial snow cap',()=>{
+  const api=renderer();
+  for(const [id,weather] of [['p18_gz_camp_omega_heliport','rain'],['vb_stage_service_lift','clear']]){
+    const s=state(id);
+    const caps=()=>picture(api,s).filter(([op,x,y,r])=>op==='ellipse'&&r===10&&y===-106);
+    s.stage.weather=weather;assert.equal(caps().length,0);
+    s.stage={id:'shadow_heliport',weather:'snow'};assert.equal(caps().length,10);
+  }
+});
+
+function artwork(){
+  const options={sceneryDamage:false},requests=[],cells=[],errors=new Set();
+  class Image{
+    naturalWidth=1254;
+    naturalHeight=1254;
+    set src(url){
+      requests.push(url);
+      queueMicrotask(()=>errors.has(url.split('/').pop())?this.onerror():this.onload());
+    }
+  }
+  const document={
+    currentScript:{src:'https://example.test/jeu/cqc/src/cqc-degats-decor.js?v=12'},
+    createElement:()=>({getContext:()=>({drawImage:(_,x,y,w,h)=>cells.push([x,y,w,h])})})
+  };
+  const api=renderer({document,Image,URL,setTimeout,clearTimeout,CQC_OPTIQUE_OPTIONS:{get:()=>options}});
+  return {api,options,requests,cells,errors};
+}
+
+test('Only destructible scenery requests the two local sheets. Concurrent starts share all eight crops',async()=>{
+  const {api,options,requests,cells}=artwork();
+  const s=state();
+  await api.preload();
+  options.volumes=true;await api.preload();
+  assert.deepEqual(requests,[]);
+  assert.deepEqual(cells,[]);
+  options.sceneryDamage=true;
+  assert.deepEqual(await Promise.all([api.preload(),api.preload()]),[true,true]);
+  await api.preload();
+  assert.deepEqual(requests,['fret','atelier'].map(k=>'https://example.test/jeu/cqc/assets/maree/'+k+'.png'));
+  assert.equal(cells.length,8);
+  for(const [x,y,w,h] of cells)assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=1254&&y+h<=1254);
+  assert.equal(api.lamps(s,view)[0].y,407);
+  const draws=ops=>ops.filter(([op])=>op==='drawImage').length;
+  const wet=(reflections,quality)=>draws(picture(api,s,{},{reflections,quality},{wet:true}));
+  assert.equal(wet(false,0),5);
+  assert.equal(wet(true,0),20);
+  assert.equal(wet(true,2),10);
+  assert.equal(draws(picture(api,s,{},{reflections:true},{wet:false})),5);
+  s.fx=[blast()];api.record(s);
+  assert.equal(api.lamps(s,view).length,0);
+  assert.equal(wet(false,0),5);
+  assert.equal(draws(picture(api,s,{},{sceneryDamage:false})),0);
+});
+
+test('A missing sheet stays vector-only until a new preload and keeps every contact',async()=>{
+  const {api,options,requests,errors}=artwork(),s=state();
+  options.sceneryDamage=true;errors.add('atelier.png');
+  assert.equal(await api.preload(),true);
+  s.fx=[blast()];api.record(s);
+  const before=api.status(s);
+  const draws=()=>picture(api,s).filter(([op])=>op==='drawImage').length;
+  assert.equal(draws(),3);
+  errors.clear();assert.equal(draws(),3);assert.equal(requests.length,2);
+  assert.equal(await api.preload(),true);
+  assert.equal(draws(),5);assert.equal(requests.length,3);
+  assert.equal(requests[2],requests[1]);assert.deepEqual(api.status(s),before);
+});
+
+test('The cut wheel, cable drum and radio have a working joint and a stable resting pose',async()=>{
+  const {api,options}=artwork();
+  options.sceneryDamage=true;await api.preload();
+  for(const id of ['tanker_deck','vr_grid','vb_stage_service_lift']){
+    const s=state(id);
+    api.record(s);
+    const target=api.status(s).props.at(-1);
+    const brush=()=>picture(api,s,{noFlash:true});
+    const shot=()=>({...bullet(),x:target.x+30,y:target.y-target.h*.61,vx:55});
+    const intact=brush();
+    s.projectiles=[shot()];api.record(s);s.frame+=32;api.record(s);
+    const damaged=brush();
+    assert.notDeepEqual(damaged,intact);
+    s.frame++;s.projectiles=[shot()];api.record(s);
+    s.frame+=15;s.projectiles=[];api.record(s);
+    const moving=brush();
+    s.frame+=220;s.round++;api.record(s);
+    const settled=brush();
+    assert.notDeepEqual(moving,damaged);assert.notDeepEqual(moving,settled);
+    assert.notDeepEqual(settled,intact);assert.ok(settled.some(([op])=>op==='rotate'));
+    s.frame+=90;api.record(s);assert.deepEqual(brush(),settled);
+    s.frame=0;api.record(s);assert.deepEqual(brush(),intact);
+  }
+});
+
+test('Every Veilbreak pilot can reach the site fixture in front of its boss without shifting or hurting it',()=>{
+  const text=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  const {stages,fighters,bosses}=JSON.parse(text('public/cqc/data/veilbreak-content.json'));
+  const shapes=JSON.parse(text('docs/cqc-reprise/2026-12-12/scale/qa/alpha-bounds.json'));
+  const root={};
+  for(const file of ['originals/veilbreak/battle-space.js','src/cqc-pass8-combat-engine.js']){
+    runInNewContext(text('public/cqc/'+file),root);
+  }
+  const api=renderer(root),engine=root.CQCCombat048Pass8;
+  for(const stage of stages){
+    const opponent=bosses.find(f=>f.id===stage.boss_id);
+    for(const pilot of fighters){
+      const bounds={['0:'+pilot.id]:shapes[pilot.id],['1:'+opponent.id]:shapes[opponent.id]};
+      const s=engine.create(pilot,opponent,{training:true,veilbreakBounds:bounds});
+      s.stage=stage;api.record(s);
+      const anchor=s.b.x,prop=api.status(s).props.at(-1),id=stage.id+' '+pilot.id;
+      assert.ok(prop.x+prop.w*.5<engine.box(s.b).x,id);
+      s.a.x=prop.x-68;
+      for(const hp of [1,0]){
+        assert.ok(engine.start(s,s.a,'low'),id);
+        for(let i=0;i<80;i++){engine.step(s);api.record(s);}
+        assert.equal(api.status(s).props.at(-1).hp,hp,id);
+      }
+      assert.equal(api.status(s).broken,1,id);
+      assert.equal(s.b.x,anchor,id);
+      assert.equal(s.a.life,s.a.max,id);assert.equal(s.b.life,s.b.max,id);
+    }
+  }
+});
+
+test('Fuse sparks face the first burning barrel. The spray and flash switches are independent',()=>{
+  const api=renderer();
+  for(const side of [-1,1]){
+    const s=state();
+    s.fx=[{...blast(),x:1035+162*side,y:510}];api.record(s);
+    s.fx=[];s.frame+=7;api.record(s);
+    const draw=(spray,noFlash=false)=>picture(api,s,{noFlash},{spray});
+    const hot=draw(true);
+    assert.ok(hot.some(([op,x,y])=>op==='translate'&&x===116*.41*side&&y===-110*.76));
+    assert.notDeepEqual(hot,draw(false));
+    assert.deepEqual(draw(true,true),draw(false,true));
+  }
+});
+
+test('The pennant follows the simulation wind and keeps a still pose with movement reduction',()=>{
+  const api=renderer({CQC_OPTIQUE_METEO:{flow:(stage,type,frame)=>({wind:.8,drift:.37*frame})}});
+  const s=state('flower_field');
+  const draw=(weather,reducedMotion=false)=>picture(api,s,{reducedMotion},{weather});
+  const calm=draw(false),gust=draw(true);
+  assert.notDeepEqual(gust,calm);assert.deepEqual(draw(true,true),calm);
+  s.frame+=8;
+  assert.notDeepEqual(draw(true),gust);assert.deepEqual(draw(false),calm);
+  s.frame-=8;assert.deepEqual(draw(true),gust);
+});
+
+test('A quick second impact carries forward the current wheel angle and paid-out cable',async()=>{
+  const {api,options}=artwork();
+  for(const enabled of [false,true]){
+    options.sceneryDamage=enabled;await api.preload();
+    for(const id of ['tanker_deck','vb_stage_service_lift']){
+      const s=state(id);api.record(s);
+      const target=api.status(s).props.at(-1);
+      const hit=()=>{
+        s.projectiles=[{...bullet(),x:target.x+30,y:target.y-target.h*.61,vx:55}];
+        api.record(s);s.projectiles=[];
+      };
+      const point=()=>{
+        const ops=picture(api,s);
+        if(target.type==='reel')return ops.find(([op,x])=>op==='bezierCurveTo'&&x>=66).at(-2);
+        const axis=ops.findIndex(([op,x,y])=>op==='translate'&&
+          (enabled?x===141&&y===343:x===0&&y===-53));
+        assert.ok(axis>=0);
+        return ops.slice(axis).find(([op])=>op==='rotate')[1];
+      };
+      hit();s.frame+=7;api.record(s);
+      const value=point();
+      hit();assert.equal(point(),value);
+      if(target.type==='reel'){
+        s.frame++;api.record(s);assert.ok(point()>value);
+      }
+    }
+  }
 });

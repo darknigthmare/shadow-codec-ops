@@ -31,21 +31,24 @@
     try{data=ctx.getImageData(l,t,cols,rows).data;}
     catch{return null;} // Unreadable sources must not spawn effects in empty air.
     let best=Infinity,anchor=null;
-    const step=clamp(Math.floor(Math.min(cols,rows)/24),1,8);
-    const rim=Math.min(step*2,Math.floor((Math.min(cols,rows)-1)*.25));
     const prior=marks.map(m=>point(a,m));
     const gap=Math.min(a.width,a.height)*.17;
+    const ix=Math.floor(x)-l,iy=Math.floor(y)-t;
+    if(ix>=0&&ix<cols&&iy>=0&&iy<rows&&data[(iy*cols+ix)*4+3]>=170&&
+      !prior.some(p=>(p.x-x)**2+(p.y-y)**2<gap*gap))return {u,v};
+    const step=clamp(Math.floor(Math.min(cols,rows)/32),1,6);
+    const rim=Math.min(step*2,Math.floor((Math.min(cols,rows)-1)*.25));
     for(let j=rim;j<rows-rim;j+=step)for(let i=rim;i<cols-rim;i+=step){
       const offset=4*(j*cols+i)+3;
       if(data[offset]<170)continue;
-      const dx=l+i-x,dy=t+j-y;
+      const dx=l+i+.5-x,dy=t+j+.5-y;
       let score=dx*dx+dy*dy;
       if(score>=best)continue;
       for(const d of [4*rim,4*cols*rim]){
         if(data[offset-d]<165)score+=gap*gap;
         if(data[offset+d]<165)score+=gap*gap;
       }
-      for(const p of prior)if((p.x-l-i)**2+(p.y-t-j)**2<gap*gap)score+=gap*gap*4;
+      for(const p of prior)if((p.x-l-i-.5)**2+(p.y-t-j-.5)**2<gap*gap)score+=gap*gap*4;
       if(score>=best)continue;
       best=score;
       anchor={u:(a.pivot??.5)+a.face*(l+i+.5-a.x)/a.width,v:(a.y-t-j-.5)/a.height};
@@ -256,10 +259,18 @@
   }
   function locate(c,a,part,record,prior){
     const p=a.actor;
-    const pose=p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle');
-    const key=part.key+':'+pose+':'+a.face+':'+Number(part.broken);
+    const pose=root.CQC_MACHINES_DEGATS?.poseKey?.(a)||
+      [p.attack?.name||(p.crouch?'crouch':p.block?'block':'idle'),a.face].join(':');
+    const key=part.key+':'+pose+':'+Number(part.broken);
     let offset=record.seats.get(key);
-    if(offset&&!visible(c,point(a,{u:offset.u+part.u,v:offset.v+part.v})))offset=null;
+    if(offset){
+      const xy=point(a,{u:offset.u+part.u,v:offset.v+part.v});
+      const gap=Math.min(a.width,a.height)*.17;
+      if(!visible(c,xy)||prior.some(mark=>{
+        const pt=point(a,mark);
+        return (xy.x-pt.x)**2+(xy.y-pt.y)**2<gap*gap;
+      }))offset=null;
+    }
     if(!offset){
       const at=seat(c,a,part.u,part.v,prior)||seat(c,a,part.u,part.v,prior,true);
       if(!at)return;
@@ -325,7 +336,11 @@
     const {actor:p,state:s,view={}}=a,frame=s.frame;
     route(parts,p,s,wear);
     record.seats??=new Map();
-    const points=[],zones=[];
+    // Reserve already exposed sockets before placing intact plates. Mixed
+    // damage otherwise let a fresh dent sit on top of a broken fitting.
+    const points=parts.filter(p=>p.socket).map(({socket})=>({
+      u:(a.pivot??.5)+a.face*(socket.x-a.x)/a.width,v:(a.y-socket.y)/a.height
+    })),zones=[];
     const scale=clamp(Math.min(a.height,a.width)*.118,4,43);
     let origin,vent;
     c.save();c.globalCompositeOperation='source-atop';
@@ -335,7 +350,7 @@
       const pt=part.socket||locate(c,a,part,record,points);
       if(!pt)continue;
       const age=frame-(part.hit?.frame??-999);
-      const radius=scale*(part.key==='core'?1.16:part.key==='drive'?.89:1);
+      const radius=scale*(part.fit??1)*(part.key==='core'?1.16:part.key==='drive'?.89:1);
       faceplate(c,pt,radius,part,amount,a.face,age,view.reducedMotion);
       zones.push({key:part.key,material:part.material,phase:phases[phase(amount)],level:phase(amount),...pt,radius,amount});
       if(view.reducedMotion)continue;

@@ -126,7 +126,7 @@
   let textures=new WeakMap(),entries=0,uploads=0,draws=0,quality=0,passes=0;
   let aux=new Uint8Array(0);
   const sources=new Float32Array(40),colors=new Float32Array(30);
-  const status=()=>({backend,lost,draws,uploads,entries,quality,passes,error});
+  const status=()=>({backend,lost,unavailable,draws,uploads,entries,quality,passes,error});
 
   function program(code,units,names){
     const handle=gl.createProgram();

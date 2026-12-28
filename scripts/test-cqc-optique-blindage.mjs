@@ -314,3 +314,30 @@ test('Three simultaneous failures retain their own origin and survive a skipped 
   const t=positions(c).slice(-9),origin=t.shift();
   assert.ok(t.every(([,y])=>origin[1]+y*late.bursts[0].radius<568));
 });
+
+test('A damaged cover cannot share a freshly exposed socket, even when its old pixel is still opaque',()=>{
+  let broken=false;
+  const a=setup().a;
+  a.view.reducedMotion=true;
+  const root=vm.createContext({CQC_MACHINES_DEGATS:{hull:()=>[
+    {key:'weapon',material:'steel',u:a.pivot,v:.5,angle:0,wear:.34,fit:.5},
+    {key:'drive',material:'steel',u:a.pivot,v:.5,angle:0,wear:broken?1:0,broken,
+      socket:broken?{x:a.x,y:a.y-a.height/2}:null}
+  ]}});
+  vm.runInContext(source,root);
+  const api=root.CQC_OPTIQUE_BLINDAGE;
+  const render=()=>{
+    a.state.frame++;
+    api.paint(layer(),a,enabled);
+    return api.status(a.actor);
+  };
+  const [first]=render();
+  assert.equal(first.x,a.x);assert.equal(first.radius,a.height*.118*.5);
+  broken=true;
+  const [dent,drive]=render();
+  assert.equal(drive.x,first.x);assert.equal(drive.y,first.y);
+  assert.ok(Math.hypot(dent.x-drive.x,dent.y-drive.y)>=a.height*.17);
+  broken=false;
+  const [reset]=render();
+  assert.equal(reset.x,first.x);assert.equal(reset.y,first.y);
+});

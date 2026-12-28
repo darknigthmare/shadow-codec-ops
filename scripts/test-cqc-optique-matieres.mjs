@@ -305,3 +305,56 @@ test('Remote shots reuse ambient light without brightening gaps, clipped edges o
   assert.equal(edge(7,5)[3],base[3]);
   assert.equal(api.status().submitted,1);
 });
+
+test('Adaptive software light preserves subpixel outlines and original texture, including an odd crop',()=>{
+  const sizes=[];
+  const surfaces={
+    profile:()=>({key:'coat'}),
+    calibrate:(profile,_,w,h)=>{sizes.push([w,h]);return profile;},
+    sample:()=>128<<24|128<<16|120
+  };
+  const gpu={status:()=>({unavailable:true}),shade(){return false;}};
+  const root={CQC_OPTIQUE_SURFACES:surfaces,CQC_OPTIQUE_GPU:gpu};
+  runInNewContext(source,root);
+  const api=root.CQC_OPTIQUE_MATIERES;
+  const w=163,h=141,input=new Uint8ClampedArray(4*w*h);
+  const pixel=(x,y)=>(y*w+x)*4;
+  for(let y=5;y<136;y++)for(let x=3;x<160;x++){
+    const r=(x%2?70:131),alpha=x===3?1:(x+y)%11===0?0:x===159?55:234;
+    input.set([r,99,102,alpha],pixel(x,y));
+  }
+  const lamp={x:83.5,y:80.5,color:[1,0,0],radius:48,intensity:.24};
+  function render(options,lights=[lamp]){
+    const data=input.slice(),ctx={
+      canvas:{width:w,height:h},
+      getImageData:(...rect)=>{assert.deepEqual(rect,[0,0,w,h]);return {data};},
+      putImageData:(img,...rect)=>{
+        assert.equal(img.data,data);assert.deepEqual(rect,[0,0,3,5,157,131]);
+      }
+    };
+    api.shade(ctx,{x:82,y:141,height:141},scene,{adaptive:true,quality:2,...options},lights);
+    return data;
+  }
+  const a=render({}),b=render({gpuMaterials:true});
+  assert.deepEqual(sizes,[[79,66]]);
+  assert.deepEqual(a,b);
+  for(let k=0;k<a.length;k+=4){
+    assert.equal(a[k+3],input[k+3]);
+    assert.equal(a[k+1],input[k+1]);
+    assert.equal(a[k+2],input[k+2]);
+    if(!a[k+3])assert.equal(a[k],input[k]);
+  }
+  assert.ok(a[pixel(83,79)]>input[pixel(83,79)]);
+  assert.equal(a[pixel(84,79)]-a[pixel(83,79)],61);
+  assert.equal(a[pixel(159,135)],input[pixel(159,135)]);
+  const full=render({adaptive:false});
+  assert.deepEqual(sizes,[[79,66],[157,131]]);
+  const error=a.reduce((n,x,k)=>n+Math.abs(full[k]-x),0)/(w*h*3);
+  assert.ok(error<.08,error);
+  gpu.status=()=>({unavailable:false});
+  assert.deepEqual(render({gpuMaterials:true}),full);
+  assert.deepEqual(render({quality:1}),full);
+  const still=render({materials:true},[]);
+  assert.deepEqual(still,render({materials:true},[]));
+  assert.ok(api.status().relit>0);
+});

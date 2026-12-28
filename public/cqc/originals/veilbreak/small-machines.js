@@ -260,7 +260,10 @@
   }
   // The actual painted strut stays rigid, including its knee housing. A short
   // sliding piston behind it takes up the difference in the ankle distance.
-  function strut(c,image,leg,motion){
+  function strutPin(pin,{x,y,ankle,sole}){
+    pin?.(1,x+(ankle-x)*.24,y+(sole-y)*.24);
+  }
+  function strut(c,image,leg,motion,pin){
     const {x,y,ankle,sole,cut}=leg,{dx,dy,sag,angle}=motion;
     const u=ankle+dx,v=sole+dy;
     const a=u-x,b=v-y-sag,d=hypot(a,b);
@@ -285,6 +288,7 @@
     c.beginPath();c.rect(-250,-200,2400,v+216);c.clip();
     if(leg.opening)clip(c,leg.opening);
     turn(c,x,y,angle,0,sag);
+    strutPin(pin,leg);
     clip(c,cut);
     sample(c,image,cut.x,cut.y,cut.w,sole-cut.y);
     c.restore();
@@ -295,9 +299,10 @@
 
   // The housings rock around separate mounts. Only the blades are projected
   // into the local plane of the opening. The native hubs rotate with neither.
-  function duct(c,image,pod,rock,spin){
+  function duct(c,image,pod,rock,spin,pin){
     const [x,y,w,h,rake]=pod.rim,[hx,hy,hw,hh]=pod.hub;
     c.save();turn(c,...pod.pin,rock);
+    pin?.(1,hx,hy);
     clip(c,pod.shell);
     c.save();
     c.beginPath();c.ellipse(x,y,w,h,rake,0,tau);c.clip();
@@ -343,6 +348,7 @@
   // the light between them, travel along the fixed guide grooves.
   function gantry(c,image,rig,p,signal,stroke,scan){
     c.save();c.translate(0,stroke);layer(c,image,rig.arch);
+    p.pin?.(0,rig.eye[0],rig.eye[1]);
     lamps(c,p,signal,...rig.eye);c.restore();
     for(const slide of rig.slides){
       const {x,y,w,h}=slide;
@@ -373,6 +379,7 @@
     c.lineTo(916,891);c.closePath();c.fill();
     c.restore();
     c.save();turn(c,u,v,pitch,dx,dy);
+    p.pin?.(0,1100,345);
     clip(c,rig.plate);
     c.beginPath();shape(c,rig.link);c.fillStyle='#332f29';c.fill();
     c.beginPath();c.rect(730,0,757,915);shape(c,rig.link);c.clip('evenodd');
@@ -390,11 +397,13 @@
     if(rig.carrier)oval(c,x,y,161,29,'#282521');
     else oval(c,x,y-1,52,15,'#2f2b27');
     c.save();turn(c,x,y,tilt);
+    if(!rig.carrier)p.pin?.(0,rig.eye[0],rig.eye[1]);
     clip(c,rig.head);
     if(rig.carrier){
       // The rear case rides its own damped runner inside the moving housing.
       c.fillStyle='#242324';c.fillRect(381,189,90,261);
       c.save();c.translate(-load*13,-load*18);
+      p.pin?.(0,362,297);
       layer(c,image,rig.carrier);
       c.restore();
       c.beginPath();c.rect(149,0,1280,627);shape(c,rig.carrier);
@@ -487,10 +496,26 @@
     c.drawImage(image,b.x,b.y,b.w,b.h,0,0,p.width,p.height);
     c.restore();
     c.save();c.scale(sx,sy);c.translate(-b.x,-b.y);c.lineCap='round';
+    // A front leg, the near duct or the near wheel carries the drive plate.
+    // The sentry charger slides inside its turning head, over a fixed base.
+    const drive=rig.legs?.[rig===rigs.vb_enemy_tripod_tug?1:rig.legs.length-1];
+    if(!active||!rig.head&&!rig.plate&&!rig.arch){
+      if(rig.carrier)p.pin?.(0,362,297);
+      else if(rig.plate)p.pin?.(0,1100,345);
+      else p.pin?.(0,rig.eye[0],rig.eye[1]);
+    }
+    if(!articulate&&drive)strutPin(p.pin,drive);
+    if(!active&&rig.ducts)p.pin?.(1,rig.ducts[1].hub[0],rig.ducts[1].hub[1]);
+    if(rig.wheels)p.pin?.(1,rig.wheels[1][0],rig.wheels[1][1]);
+    if(rig.plate)p.pin?.(1,515,874);
+    if(rig.carrier){
+      p.pin?.(1,...rig.pivot);
+      p.pin?.(2,726,804);
+    }else p.pin?.(2,panel.cx,panel.cy);
     if(articulate){
       const tripod=rig.legs.length===3;
       const stride=b.h*.8/(tripod?3:2);
-      for(const leg of rig.legs)strut(c,image,leg,step(leg,distance,stride,tripod?2/3:.5,travel,load));
+      for(const leg of rig.legs)strut(c,image,leg,step(leg,distance,stride,tripod?2/3:.5,travel,load),leg===drive?p.pin:null);
     }
     if(rig.ducts&&active){
       const bank=.043*sin(frame*.058)+.082*load+.029*sin(distance*.012);
@@ -499,7 +524,7 @@
       line(c,1243,348,1305,418,63,'#302c28');
       c.restore();
       duct(c,image,rig.ducts[0],bank,-frame*.191-distance*.002-effort);
-      duct(c,image,rig.ducts[1],-bank,frame*.181+distance*.002+effort);
+      duct(c,image,rig.ducts[1],-bank,frame*.181+distance*.002+effort,p.pin);
     }
     if(rig.pads&&travel)for(const pad of rig.pads)stabiliser(c,image,pad,travel);
     if(rig.wheels&&active)for(const part of rig.wheels)wheel(c,part,distance);
