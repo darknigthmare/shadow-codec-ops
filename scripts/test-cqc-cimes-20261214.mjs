@@ -15,7 +15,8 @@ const groups=names.map(key=>structuredClone(sandbox[key]));
 const [cimes,ascension,crete,front,rising,elan,cap,rive,arc,delta,onde,flux,prisme,sillage,ressac,balise,vigie,phare,essor,envol,bastion,relais,binome,escale,essaim,horde,insigne,armature,soiree,furry,retro,dite]=groups;
 const rows=groups.flat();
 const since=first=>new Set(groups.slice(groups.indexOf(first)).flat());
-const indexed=since(rive),modern=since(onde),phased=since(rising),full=since(prisme);
+const indexed=since(rive),modern=since(onde);
+const commands=['light','heavy','low','throw','special','specialDown','specialForward','specialBack','super','utility'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const play=(catalogs=groups)=>{
   const ctx=Object.fromEntries(names.map((name,i)=>[name,catalogs[i]]));
@@ -507,18 +508,21 @@ test('One unavailable collection leaves all other outfits playable',()=>{
   }
 });
 
-test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise, Vigie, Phare, Essor, Envol, Bastion, Relais, Binôme, Escale, Essaim, Horde, Insigne, Armature, Soirée, Furry, Rétro and Dité separate anticipation and recovery from active poses without masking a hit or overriding Core',()=>{
-  const ctx={},supplement=play();
+test('Terrain through Dité separate all ten moves into three phases without masking a hit or overriding Core',()=>{
+  const ctx={...sandbox};
+  ctx.window=ctx;
+  for(const name of ['terrain-pages','wardrobe-pages','collection-pages','zombie-archive']){
+    runInNewContext(read('src/cqc-'+name+'.js').toString(),ctx);
+  }
+  const {supplement,optionFor}=ctx.CQC_ZOMBIE_ARCHIVE;
   runInNewContext(read('src/cqc-sprite-renderer.js').toString(),ctx);
   const {actionName}=ctx.CQC_COMBAT_SPRITES;
-  for(const row of rows){
-    const entry=supplement(rest(row),row.id);
-    if(!phased.has(row)){
-      assert.equal(entry.versusBeats,undefined);
-      continue;
-    }
-    const commands=['special','specialDown','specialForward','specialBack','super'];
-    if(full.has(row))commands.push('light','heavy','low','throw','utility');
+  const direct=[...ctx.CQC_TERRAIN_PAGES,...ctx.CQC_RELEVE_ACTIONS];
+  const all=[...direct,...ctx.CQC_SOMMET_ACTIONS,...rows];
+  const historical=[],programs=new Map();
+  for(const [index,row] of all.entries()){
+    const entry=index<direct.length?optionFor(row.uid,row.id).sprite:supplement(rest(row),row.id);
+    const tracks=[];
     for(const moveSlot of commands){
       const active=entry.actionMap[moveSlot],poses=new Set();
       for(const attackPhase of ['startup','active','recovery']){
@@ -531,14 +535,30 @@ test('Élan, Cap, Rive, Arc, Delta, Onde, Flux, Prisme, Sillage, Ressac, Balise,
         assert.ok(entry.actions[action]?.frames.length);
         if(attackPhase==='active')assert.equal(action,active);
         if(launcher)assert.equal(action,({startup:'guard',active:'attack',recovery:'walk'})[attackPhase]);
-        if((moveSlot==='specialBack'&&!launcher&&row.uid!=='core__venom')||row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4')assert.notEqual(action,'attack');
+        const defensive=(row.uid==='archive__paz'||row.uid==='roster50__sunny_mgs4') &&
+          (moveSlot.startsWith('special')||moveSlot==='super'||moveSlot==='utility');
+        if((moveSlot==='specialBack'&&!launcher&&row.uid!=='core__venom')||defensive)assert.notEqual(action,'attack');
         assert.equal(actionName({...versus,hit:true},entry),'hit');
         assert.equal(actionName({...versus,ko:true,hit:true},entry),'ko');
         poses.add(action);
       }
       assert.equal(poses.size,3,row.uid+' '+moveSlot);
+      tracks.push([...poses].map(p=>p[0]).join(''));
+    }
+    if(index<504){
+      assert.equal(new Set(tracks.map(t=>[...t].sort().join(''))).size,4,row.uid);
+      const signature=tracks.join(' ');
+      if(programs.has(signature))assert.equal(programs.get(signature),row.uid);
+      programs.set(signature,row.uid);
+      // Snapshot the pre-extension contacts and the five existing special
+      // transitions from Vestiaire to Flux. Only the missing beats may vary.
+      historical.push([row.uid,row.id,tracks.map((t,i)=>
+        index>=150 && i>=4 && i<=8 ? t : '_'+t[1]+'_').join(' ')]);
     }
   }
+  assert.equal(new Set(programs.values()).size,95);
+  assert.equal(programs.size,103);
+  assert.equal(hash(JSON.stringify(historical)),'45e20836c6fb49a848be58a92b440b5224b8ba5f67ce56768be7469dc9d0f51e');
 });
 
 test('Epilogue retains its gallery portrait but stands between moves in both engines',()=>{

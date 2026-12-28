@@ -2920,6 +2920,123 @@
     // A defensive simulation. No offensive pose for Paz's five signatures.
     archive__paz:beats(['walk','crouch'],['guard','walk'],['crouch','guard'],['guard','crouch'],['crouch','walk'])
   };
+  // The early sheets already own their contacts. Each pair adds only the
+  // approach and return, in the same order as fullBeats (five basics,
+  // then the five signatures). Reuse an incarnation's existing signatures
+  // where available. Never infer a rhythm from the costume or family.
+  const earlySteps={
+    // The sniper settles low, Mistral turns through her guard, Armstrong
+    // starts from a brace. The four Ocelots keep separate draw patterns.
+    core__wolf:'cg wc gw wg wc gc cg wc gc cw',
+    core__raiden_mgs2:'gw cg wg wc cw wg gw gw cg gc',
+    core__mistral:'wg cw ga wc wc gw ag wg cw cg',
+    core__armstrong:'gw gc gw wg wc cg wc gw cw cw',
+    core__kaz_pw:'wg cw wg gc cw gw wg cg gc wc',
+    core__solid:'gc cw wg wg wc cg gw gw cg wc',
+    core__viper:'gc wg wg cw gw gw gw cg gc wg',
+    core__vamp:'cw wc gw gw cw wg wg cg gw gc',
+    core__snake:'gw cg aw wg wc gc gw wc cw cw',
+    core__boss:'gc cg gw wc wc gw cw wg cw cg',
+    core__ocelot:'wg gw ag wc wc cw wg gc cw cg',
+    core__meryl_mgs4:'wg gc wg cw cw gw gw wc gc cg',
+    core__meryl_mgs1:'wc cg gw wg wc gw wg cg cg gc',
+    core__snake_mgs2:'cw gc wg wg cw cg ag wc gw gw',
+    core__sundowner:'gw wc wg gc cw wg cw cw wc cg',
+    core__ocelot_mgs2:'gc wc gw wg cw gw wg gc wc cg',
+    core__olga_mgs2:'wg cg wg gw cw wc gw wg cg gc',
+    core__mantis:'gc cw wg gw cw wg gw cg wc cg',
+    core__ocelot_mgs1:'gw wg gw wc cw cg wg cg wc gc',
+    core__pain:'gc cw gw wg wg cg wc gw cg wc',
+    core__ocelot_mgsv:'gw cg wg wg wc wc gw gc cw cw',
+    core__end:'cg cw gw gc cw wg wc ag wg wc',
+    core__volgin:'gc cg wg cw cw gw cw wc wc wg',
+    core__liquid:'wg cw gw wc cw cg wg gw wc gc',
+    core__teliko:'gw wc wg wg cw cw gw gc gc cg',
+    // Vestiaire through Flux already have all five signature transitions.
+    core__solidus:'gw cw wg cg cw',
+    core__monsoon:'gw cg gw wc cw',
+    core__sam:'wg cw gw wc wc',
+    core__fortune:'gw wc wg cg wc',
+    core__liquid_ocelot:'wg gc gw cw cw',
+    archive__paz:'wg cw wg gc cw',
+    archive__crying_beauty:'cw cg gw wg wg',
+    core__raging_raven:'cw wc gw wg cw',
+    core__screaming_mantis:'gc cw wg wg cw',
+    core__venus:'gw wc gw wg wg',
+    core__raiden:'wg cw wg gc cw',
+    core__eva_mgs3:'gw wc gw cg cw',
+    roster50__otacon_mgs4:'gw cg wg wc wc',
+    core__vamp_mgs4:'cw gc wg wg cw',
+    core__johnny_mgs4:'wc cg gw gw wc',
+    core__raiden_mgs4:'gc cw gw wg wc',
+    core__snake_acid:'gw cw wg wg cw',
+    core__quiet:'cw wc wg wg cw',
+    archive__big_mama:'wg cg gw gw wc',
+    core__chris_jenner:'gw wc gw wg cw',
+    archive__drebin:'gw cw wg gc cw',
+    core__ed_mgs4:'gw cg gw wc wc',
+    roster50__emma_mgs2:'gc cg wg wg wc',
+    core__gene:'gw cg gw wc cw',
+    core__fox_mg2:'wg cw gw wc cw',
+    archive__holly_white:'gw wc wg wg cw',
+    core__raikov_mgs3:'wg cw wg gc wc',
+    core__leone:'gc wc gw wg wc',
+    roster50__zero_mgs3:'gw cg gw wc wc',
+    roster50__meiling_mgs4:'wg cg wg gw cw',
+    roster50__naomi_mgs1:'gw cw gw gc wc',
+    roster50__nastasha_mgs1:'gc cw wg wg wc',
+    core__null_mpo:'cw gc wg wg gw',
+    core__olga_ninja:'cg wc gw wg wc',
+    roster50__otacon_mgs2:'wc cg wg wg cw',
+    roster50__paramedic_mgs3:'wg cw gw gc cw',
+    core__pyro:'cg wg wg wc cw',
+    core__python_mpo:'gc cw wg wg cw',
+    core__campbell_mpo:'cg cw gw wg wc',
+    roster50__campbell_mg2:'gw cg wg wc cw',
+    roster50__campbell_mgs4:'gc cw gw wg wc',
+    roster50__sigint_mgs3:'cw cg wg wg wc',
+    archive__skull_face:'gw cw wg wg wc',
+    core__hawk:'wg gc gw cw wc',
+    core__fury:'cw wc wg wg wc',
+    archive__zadornov:'gw wc gw cg wc',
+    core__amanda_pw:'wg cw wg gc cw',
+    roster50__mei_mgs1:'wg cw gw gc wc',
+    core__snake_mpo:'gw cg gw wc cw',
+    roster50__naomi_mgs4:'gc cw gw wg cw',
+    core__snake_gb:'gw cw wg wg wc',
+    core__fear:'cw cg gw wg wc',
+    core__cunningham:'gw wc wg cg cw',
+    core__fox:'gw cg gw wc cw',
+    roster50__sunny_mgs4:'cw cg gw wg wc',
+    core__venom:'gw cw wg wg wc',
+    core__bloody_brad:'wg cg wg gw wc',
+    completion__dwarf_gekko_mgs4:'cw gc wg wg wc',
+    completion__mk2_mgs4:'gw cg wg wc cw',
+    archive__raiden_rising_proto:'gw cg wg wc wc'
+  };
+  function earlyBeats(sprite) {
+    const {uid}=sprite;
+    const inherited=versusBeats[uid] || fighterScores.get(uid)?.versusBeats;
+    const result={};
+    if (inherited) {
+      for (const [slot,beat] of Object.entries(inherited)) result[slot]={...beat};
+    }
+    const pairs=earlySteps[uid];
+    if (pairs) {
+      const steps=pairs.split(' ').map(([a,b])=>[hordePoses[a],hordePoses[b]]);
+      Object.assign(result,transitions(['light','heavy','low','throw','utility'],steps));
+      if (steps.length===10) Object.assign(result,beats(...steps.slice(5)));
+    }
+    // The VR training outfit steps back and guards, while the MGS4
+    // portrait holds a high guard. Their later sheets contact lower.
+    if (uid==='archive__raiden_vr') {
+      result.specialBack={startup:'crouch',recovery:'guard'};
+      result.utility={startup:'walk',recovery:'crouch'};
+    } else if (uid==='archive__screaming_beauty') {
+      result.utility={startup:'walk',recovery:'crouch'};
+    }
+    return result;
+  }
   // An optional second sheet belongs to one exact revision of the base drawings.
   // Leave the entire base set usable if this extension is incomplete or stale.
   const techniqueSlots=['light','heavy','special','specialDown','super','specialBack'];
@@ -3227,7 +3344,8 @@
         rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
       copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
     }
-    if (outfit?.index>=148 && outfit.index<=1189) copy.versusBeats=versusBeats[entry.uid];
+    if (target.index<=501) copy.versusBeats=earlyBeats(copy);
+    else if (target.index<=1189) copy.versusBeats=versusBeats[entry.uid];
     if (outfit?.track) {
       copy.actionMap={...outfit.track.actionMap};
       copy.versusBeats=Object.fromEntries(hordeSlots.map(k=>[k,{...outfit.track.versusBeats[k]}]));
@@ -3293,6 +3411,7 @@
       core__wolf:{specialDown:'walk',specialForward:'guard'}
     };
     Object.assign(sprite.actionMap,overrides[row.uid]);
+    sprite.versusBeats=earlyBeats(sprite);
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
   }
   // These two actors have an articulated original and no base sprite.

@@ -47,7 +47,76 @@
 
  }
  function project(point,view){return {x:point.x*view.zoom+view.tx,y:point.y*view.zoom+view.ty};}
+ // The three breakable locks belong to the CQC launch stand, outside the
+ // source missile rig. Drawing and impacts share the existing part centres.
+ function clampPoint(state,index){
+  if(state?.def?.id!=='bic'||index<0||index>=3)return null;
+  const part=state.def.parts[index];
+  if(!part)return null;
+  return {x:state.boss.x+part.x,y:state.boss.y+part.y,r:part.r};
+ }
+ function release(state,index){
+  if(state.hp[index]>0)return 0;
+  const destroyed=state.eventLog?.findLast(e=>e.event==='destroy'&&e.part===index);
+  const t=destroyed?Math.max(0,Math.min(1,(state.tick-destroyed.tick)/24)):1;
+  return 1-(1-t)**3;
+ }
+ function drawLaunchClamps(c,state){
+  const centre=clampPoint(state,1);
+  if(!centre)return;
+  const dark='#121819',lit='#a7a994',steel='#596260',shadow='#303936';
+  const plate=(x,y,w,h,fill)=>{
+   c.fillStyle=fill;c.fillRect(x,y,w,h);
+   c.fillStyle=lit;c.fillRect(x,y,w,1.3);
+   c.fillStyle=dark;c.fillRect(x,y+h-2,w,2);
+  };
+  const bolt=(x,y,r,fill)=>{
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  };
+  const lamp=(x,y,open)=>{
+   c.fillStyle=dark;c.fillRect(x-7,y-4,14,8);
+   c.fillStyle=open?'#552e20':(state.tick%60<42?'#ffc665':'#bb7836');
+   c.fillRect(x-5,y-2,10,4);
+  };
+  const split=release(state,1);
+  c.save();
+  c.translate(centre.x,centre.y);
+  for(const side of [-1,1]){
+   const index=side<0?0:2,point=clampPoint(state,index),open=release(state,index);
+   const x=Math.abs(point.x-centre.x),y=point.y-centre.y,floor=state.boss.y-centre.y;
+   c.save();c.scale(side,1);
+   // Lower guide rail, fixed column and diagonal strut.
+   plate(0,0,x+12,13,shadow);
+   plate(x-23,floor-12,46,12,shadow);
+   plate(x-12,y,24,floor-y-12,steel);
+   c.fillStyle=shadow;c.fillRect(x-8,y+13,11,floor-y-25);
+   for(let j=y+20;j<floor-13;j+=16)plate(x-9,j,14,5,dark);
+   c.save();c.translate(x-4,y+11);c.rotate(.52);
+   plate(-6,0,12,78,shadow);plate(-4,8,7,44,steel);c.restore();
+   // A fired retaining pin frees a split collar and exposes the piston.
+   c.save();c.translate(36*split,0);
+   plate(0,-14,33,26,steel);plate(3,-9,24,16,shadow);
+   lamp(14,-1,state.hp[1]<=0);bolt(29,0,2.4,lit);c.restore();
+   c.translate(x,y);
+   plate(-17,-18,34,36,shadow);
+   c.save();c.rotate(-open*1.04);
+   const length=x-13-33*open;
+   plate(-length,-5,length,10,lit);
+   plate(-48,-10,50,20,steel);
+   plate(-length-1,-18,18,36,shadow);
+   plate(-length+6,-14,6,28,steel);
+   for(let j=0;j<3;j++)plate(-43+8*j,-9,4,18,'#c8954c');
+   c.restore();
+   bolt(0,0,15,dark);bolt(0,0,12,steel);bolt(0,0,8,shadow);
+   lamp(0,0,state.hp[index]<=0);
+   for(const a of [-12,12])for(const b of [-13,13])bolt(a,b,1.8,lit);
+   c.restore();
+  }
+  c.restore();
+ }
  function targetPoint(state,index){
+  const clamp=clampPoint(state,index);
+  if(clamp)return clamp;
   const point=root.CQC_PASS18_MACHINES?.arsenalTargetPoint?.(state,index);
   return point&&[point.x,point.y,point.r].every(finite)&&point.r>0 ? {x:point.x,y:point.y,r:point.r} : null;
  }
@@ -62,5 +131,5 @@
    right:Math.max(1450,bounds.right,finite(p.x)?p.x:300)+256,
    bottom:Math.max(900,bounds.bottom,finite(p.y)?p.y:FLOOR)+256};
  }
- return Object.freeze({version:'cqc-pass37-arsenal-presentation/1',FLOOR,geometry,camera,project,targetPoint,travelFrames,projectileBounds});
+ return Object.freeze({version:'cqc-pass37-arsenal-presentation/1',FLOOR,geometry,camera,project,targetPoint,drawLaunchClamps,travelFrames,projectileBounds});
 });

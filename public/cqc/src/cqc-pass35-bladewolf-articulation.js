@@ -88,6 +88,11 @@
   if(loaded?.state!=='ready'||!loaded.image)return false;
   const source=loaded.image,w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;if(w!==d.sources.width||h!==d.sources.height)return false;
   const factor=sourceScale(entry,face),nativePose=args.poseForNativeFactor?.(factor)||pose,p=presentationPose(d.id,{...nativePose,face,requested,spriteEntry:{displayHeight:entry.displayHeight,sourceFrameHeights:entry.sourceFrameHeights},machineMotion:resolveNativeMotion(nativePose,entry,face)||nativePose.machineMotion}),tr=matrices(d,p.pass35BladeWolfChannels),parts=renderGroups.get(d.id);
+  if(nativePose.nativeSpriteMotion){
+   const pin=(name,y=0)=>{const m=tr.get(name);return [m[4]+m[2]*y,m[5]+m[3]*y,Math.atan2(m[1],m[0])];};
+   root.CQC_MACHINES_DEGATS?.capture?.(nativePose.nativeSpriteMotion,entry.displayHeight/factor,
+    [pin('chainsaw_receiver'),pin('rear_near_knee_bearing'),pin('body',-d.nativeBodyHeight*.78)]);
+  }
   context.save();try{context.scale(factor,factor);
    for(const part of parts){const g=groups.get(d.id).get(part.group),m=tr.get(part.group);context.save();try{context.transform(...m);context.beginPath();for(const ring of part.rings){ring.forEach(([x,y],i)=>i?context.lineTo(x-g.pivot[0],y-g.pivot[1]):context.moveTo(x-g.pivot[0],y-g.pivot[1]));context.closePath();}context.clip('evenodd');const [sx,sy,sw,sh]=part.rect;context.drawImage(source,sx,sy,sw,sh,sx-g.pivot[0],sy-g.pivot[1],sw,sh);}finally{context.restore();}}
   }finally{context.restore();}

@@ -465,7 +465,8 @@ function createFiniteP47N9ChaffGuard(root,A){
  function assertP47N9Chaff(input){
   if(!resolveP47N9ChaffSource(input))return false;
   const {move,combat,selected,side}=input,a=A.sides[side],f=selected?.frame;
-  return move?.kind===A.kind&&move.tag===A.tag&&move.slot===A.slot&&canonical(combat)===A.combatCanonical&&canonical(move)===A.moveCanonical&&selected?.action===A.action&&selected.index===1&&f?.physicalPoseIndex===8&&f.file===a.file&&f.sha256===a.sha256&&same(f.rect,a.rect)&&same(f.pivot,a.pivot);
+  return move?.kind===A.kind&&move.tag===A.tag&&move.slot===A.slot&&((canonical(combat)===A.combatCanonical&&canonical(move)===A.moveCanonical)||
+    root.CQC_STYLES?.matchesReview?.(A.uid,combat,A.combatCanonical,canonical,A.slot,A.moveCanonical,move))&&selected?.action===A.action&&selected.index===1&&f?.physicalPoseIndex===8&&f.file===a.file&&f.sha256===a.sha256&&same(f.rect,a.rect)&&same(f.pivot,a.pivot);
  }
  function record(uid,id){
   if(!versus()||uid!==A.uid||id!==A.id)return null;
@@ -494,7 +495,8 @@ function createFiniteP47N9ChaffGuard(root,A){
   const a=r.expected;return{sourceFile:a.file,sourceSHA256:a.sha256,sourceRect:[...a.rect],sourcePivot:[...a.pivot],sourceNativeXY:[...a.nativeXY],sourceSocket:a.socket,selectedAction:A.action,selectedFrameIndex:r.index,physicalPoseIndex:8,reviewKind:'guarded-selected-native-costume-socket',evidence:'reviewed-pass47n9-real-chaff-hand-point',worldScaleApplied:false,sourceAuthorityMethod:'pure-source-point',eventKind:'chaff',eventBirthClaim:false};
  }
  function point(p,move,options={}){
-  if(!owns(p)||move?.kind!==A.kind||move.tag!==A.tag||p.attack?.name!==A.slot||move.slot!==A.slot||canonical(p.f.combat)!==A.combatCanonical||canonical(move)!==A.moveCanonical)return null;
+  if(!owns(p)||move?.kind!==A.kind||move.tag!==A.tag||p.attack?.name!==A.slot||move.slot!==A.slot||((canonical(p.f.combat)!==A.combatCanonical||canonical(move)!==A.moveCanonical)&&
+    !root.CQC_STYLES?.matchesReview?.(A.uid,p.f.combat,A.combatCanonical,canonical,A.slot,A.moveCanonical,move)))return null;
   const side=p.face===-1?'left':'right',r=resolve(p.f.uid,p.f.costume,side,p.attack.name,move.tag,move.kind);if(!r)return null;
   const live=root.CQC_PASS19_VERSUS_SPATIAL?.poseFor?.(p,finite(options.frame)?options.frame:0);if(!live||live.attackPhase!=='active'||!finite(live.phaseProgress)||live.phaseProgress<0||live.phaseProgress>=1)return null;
   const selected=root.CQC_COMBAT_SPRITES?.selectFrame?.({...r.entry,actions:r.actions},{...live,moveSlot:A.slot,moveKind:A.kind,moveTag:A.tag,animationActive:true,attack:true});
@@ -592,7 +594,8 @@ root.CQC_PASS47_N9_CHAFF_SOURCE_GUARD_PROPOSAL=Object.freeze({version:"nov9-sour
   if(!spec||move?.telegraph!==true||move.kind!==spec.kind||move.tag!==spec.tag)return null;
   const live=spatial?.poseFor?.(p,finite(options.frame)?options.frame:0);
   if(live?.attackPhase!=='startup')return null;
-  if(!p.attack||!finite(p.attack.t)||p.attack.t<0||p.attack.t>=move.startup||!finite(live.phaseProgress)||live.phaseProgress<0||live.phaseProgress>=1||canonical(p.f.combat)!==spec.combatCanonical||canonical(move)!==spec.moveCanonical||canonical(p.attack.def)!==spec.moveCanonical)throw Error('P47 N9 telegraph exact Original profile changed');
+  if(!p.attack||!finite(p.attack.t)||p.attack.t<0||p.attack.t>=move.startup||!finite(live.phaseProgress)||live.phaseProgress<0||live.phaseProgress>=1||((canonical(p.f.combat)!==spec.combatCanonical||canonical(move)!==spec.moveCanonical||canonical(p.attack.def)!==spec.moveCanonical)&&
+     !root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,spec.combatCanonical,canonical,spec.slot,spec.moveCanonical,move,p.attack.def)))throw Error('P47 N9 telegraph exact Original profile changed');
   const d=root.CQC_NATIVE_WARDROBE_INDEX?.entries?.find(d=>d.uid===spec.uid&&d.id===spec.id),entry=root.CQC_COMBAT_SPRITES?.getEntry?.(spec.uid,{uid:spec.uid,costume:spec.id});
   if(d?.family!==spec.family||d.metadata?.path!==spec.metadata.path||d.metadata.bytes!==spec.metadata.bytes||d.metadata.sha256!==spec.metadata.sha256||d.review?.artAuditSHA256!==spec.reviewSHA256||d.review?.status!=='approved'||d.review?.reviewer!=='Root P47'||entry?.review?.artAuditSHA256!==spec.reviewSHA256||entry.review?.status!=='approved'||entry.review?.reviewer!=='Root P47'||entry.costumeConcept?.family!==spec.family||entry.pass40Revision!=='native-batch40-v2'||entry.mirror!==false||entry.fallbackMissingActions!==false||entry.displayHeight!==spec.displayHeight)throw Error('P47 N9 telegraph source authority changed');
   const side=p.face===-1?'left':'right',directional=side==='right'?entry:{...entry,actions:entry.oppositeActions},group=directional.actions?.[spec.action],expectedGroup=spec.sourceGroupsBySide[side];

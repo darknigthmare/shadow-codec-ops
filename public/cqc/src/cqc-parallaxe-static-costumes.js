@@ -1,4 +1,4 @@
-/* Original Parallaxe costumes. Each direction is one static illustration. */
+/* Original Parallaxe costumes. Retain the two stills for older entry points. */
 (function (root) {
   'use strict';
   if (root.CQC_PARALLAXE_STATIC_COSTUMES) return;
@@ -1134,10 +1134,23 @@
     }
   }
 ];
+  // Upgrade these options in place before the wardrobe validates them.
+  // The seven IDs and the order used by saved matches stay unchanged.
+  const pages=root.CQC_PARALLAXE_MAREE;
+  if(pages){
+    const review={reviewer:'CQC · Marée · ancrages et orientations',reviewedAt:'2026-12-28'};
+    for(const {uid,option} of additions){
+      Object.assign(option.sprite,root.CQC_PARALLAXE_ACTIONS(uid,pages[option.id]));
+      Object.assign(option.assetReview,review);
+      Object.assign(option.sprite.review,review,{
+        limits:['Quatre dessins de marche par direction. Les dix gestes réemploient leurs poses de transition.']
+      });
+    }
+  }
   const receipt = root.CQC_PASS19_COSTUMES.registerBatch(additions);
   root.CQC_PARALLAXE_STATIC_COSTUMES = Object.freeze({
-    version: 'parallaxe-static-costumes/1',
-    coverage: 'static-pose',
+    version: pages?'parallaxe-costumes/2':'parallaxe-static-costumes/1',
+    coverage: pages?'action-frames':'static-pose',
     identities: 1,
     accepted: receipt.accepted,
     ids: Object.freeze(additions.map(({option}) => option.id))

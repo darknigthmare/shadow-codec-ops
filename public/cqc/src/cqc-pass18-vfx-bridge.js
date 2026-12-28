@@ -78,10 +78,51 @@
    if(!r||d.kind!=='projectile'||d.tag!==r.tag||q.dead||q.delay>0||!Number.isFinite(q.x)||!Number.isFinite(q.y))return null;
    return r.effect;
   }
+  // Both rounds use the same reviewed launcher frame. Place the ammunition
+  // bands in tube space, after rotation and before restoring the projectile.
+  function shell(c,id,age,zoom,opts){
+   const smoke=id==='smoke-shell',opacity=c.globalAlpha;
+   c.save();
+   c.scale(zoom,zoom);
+   if(!opts.reducedMotion){
+    const t=Math.min(1,age/4);
+    if(smoke){
+     // The short wake is bound to the casing. Cover begins at the fuse only.
+     for(let i=0;i<5;i++){
+      const x=-9-t*(3+6*i),y=-i*.65+Math.sin(age*.24-i)*1.5;
+      const r=3+1.5*i;
+      const mist=c.createRadialGradient(x,y,0,x,y,r);
+      mist.addColorStop(0,'#e1f3f5');mist.addColorStop(1,'#b3c6c900');
+      c.fillStyle=mist;c.globalAlpha=opacity*(.7-i*.11)*t;
+      c.fillRect(x-r,y-r,2*r,2*r);
+     }
+    }else{
+     c.lineWidth=1.6;
+     for(let i=0;i<2;i++){
+      c.globalAlpha=opacity*(.82-.35*i)*t;c.strokeStyle='#89efd1';
+      c.beginPath();c.ellipse(-13-i*7,0,2.2,5+i*2,0,0,2*Math.PI);c.stroke();
+     }
+    }
+   }
+   c.restore();
+   c.save();c.scale(zoom,zoom);
+   const band=(x,w)=>{
+    c.fillStyle='#13201d';c.fillRect(x-1,-5.7,w+2,11.4);
+    c.fillStyle=smoke?'#cedbe4':'#48d5b9';c.fillRect(x,-5.5,w,10.6);
+    c.fillStyle=smoke?'#f8ffff':'#e2fff9';c.fillRect(x,-4.5,w,2);
+    c.fillStyle=smoke?'#718388':'#168472';c.fillRect(x,2,w,3.3);
+   };
+   if(smoke)band(-3,6);
+   else{band(-4,2.5);band(1,2.5);}
+   c.restore();
+  }
   function drawProjectile(c,q,zoom=1,owner,opts={}){
    const id=versusEffect(q);if(!id)return false;
    c.save();if(!opts.rotationHandled)c.rotate(Math.atan2(q.vy||0,q.vx||0));
-   const ok=paint(c,id,q.age,zoom,opts);c.restore();if(ok)counts.projectile++;return ok;
+   const drawn=counts.nativeDraws;
+   const ok=paint(c,id,q.age,zoom,opts);
+   if(counts.nativeDraws>drawn&&(id==='smoke-shell'||id==='stun-shell'))shell(c,id,q.age||0,zoom,opts);
+   c.restore();if(ok)counts.projectile++;return ok;
   }
   function coreEffect(p,owner){
    if(!p||p.hit||p.dead||p.delay>0||!Number.isFinite(p.x)||!Number.isFinite(p.y))return null;
@@ -112,6 +153,7 @@
   }
   function effectFor(f){
    if(f?.kind==='text')return null;
+   if(f?.kind==='blast'&&f.tag==='tranq')return 'guard-impact';
    if(f?.kind==='blast'||f?.type==='explosion'||f?.type==='shieldBlast')return'explosion';
    if(f?.kind==='guard'||['block','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
    if(['shatter','armor','nanoArmor','shieldCut','disarm'].includes(f?.type))return'metal-hit';
@@ -121,7 +163,23 @@
   function drawFX(c,f,x,y,zoom=1,opts={}){
    const id=effectFor(f);if(!id||![x,y,zoom].every(Number.isFinite))return false;
    const age=f.max!==undefined?f.max-f.t:Math.max(0,(.65-(f.life||0))*60),duration=f.max||39;
-   c.save();c.translate(x,y);const ok=paint(c,id,age,zoom,opts,duration);c.restore();if(ok)counts.effect++;return ok;
+   c.save();c.translate(x,y);
+   const ok=paint(c,id,age,zoom,opts,duration);
+   if(ok&&f.kind==='blast'&&f.tag==='tranq'){
+    // A cold pressure front, distinct from the thermal explosion. Draw the
+    // ring on the centre of the actual burst even after a camera shift.
+    const t=opts.reducedMotion?.5:Math.min(1,Math.max(0,age/duration));
+    c.scale(zoom,zoom);c.lineWidth=2;
+    const alpha=c.globalAlpha*(opts.noFlash?.45:.74);
+    for(let i=0;i<2;i++){
+     const a=t-i*.13;
+     if(a<0)continue;
+     c.globalAlpha=alpha*(1-a);
+     c.strokeStyle=i?'#76dfbb':'#d6fff5';
+     c.beginPath();c.arc(0,0,8+55*(1-(1-a)**3),0,2*Math.PI);c.stroke();
+    }
+   }
+   c.restore();if(ok)counts.effect++;return ok;
   }
   function drawCoreFX(c,f,x,y,opts={}){return drawFX(c,f,x,y,1,opts);}
   function drawGroundMark(c,mark,stage,opts={}){
@@ -138,6 +196,15 @@
    c.save();c.translate((move.reach||0)*.45*zoom,0);const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24);c.restore();if(ok)counts.melee++;return ok;
   }
   function drawMuzzle(c,actor,move,age,zoom=1,opts={}){
+   const tube=root.CQC_PASS35_PW_BOX_ARTICULATION;
+   if(tube?.ownsProjectile?.(actor,move)){
+    const shot=tube.fireAge(actor),p=opts.position,o=opts.visualOrigin;
+    if(shot==null||opts.reducedMotion||opts.noFlash||o?.reviewKind!=='source-native-pw-cardboard-tube-shared-render-emission'||
+       ![p?.x,p?.y,o.forward,o.height,o.angle].every(Number.isFinite))return false;
+    c.save();c.translate(p.x+actor.face*o.forward*zoom,p.y-o.height*zoom);c.rotate(o.angle);
+    const ok=paint(c,'muzzle-flash',shot,zoom*.8,opts,9);
+    c.restore();if(ok)counts.muzzle++;return ok;
+   }
    if(!actor||!move||move.kind!=='projectile'||!['ballistic','precision','tranq'].includes(move.tag)||!Number.isFinite(age)||age<0||age>8)return false;
    const pos=opts.position,face=actor.face||actor.facing||1;
    if(!pos||![pos.x,pos.y].every(Number.isFinite))return false;

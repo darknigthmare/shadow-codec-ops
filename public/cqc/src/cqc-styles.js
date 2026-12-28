@@ -180,6 +180,25 @@
     }
   }
 
+  // Some native weapon sockets predate signatures. Project their pinned
+  // profile through the very same installer, then compare the entire result.
+  // Never infer the expected values from the fighter currently on screen.
+  const projected=new Map();
+  function matchesReview(uid,combat,expected,canonical,slot,expectedMove,...moves) {
+    if (!entries.has(uid) || !combat?.signature || !expected) return false;
+    let snapshot=projected.get(expected);
+    if (!snapshot || snapshot.uid!==uid) {
+      const base=JSON.parse(expected),fighter={uid,combat:JSON.parse(expected)};
+      install([fighter]);
+      snapshot={uid,base,styled:fighter.combat,profile:canonical(fighter.combat)};
+      projected.set(expected,snapshot);
+    }
+    if (canonical(combat)!==snapshot.profile) return false;
+    if (!slot) return !moves.length;
+    return !!expectedMove && canonical(snapshot.base.moves[slot])===expectedMove &&
+      moves.every(move=>canonical(move)===canonical(snapshot.styled.moves[slot]));
+  }
+
   // The engine calls this only on clean melee contacts. No timer or bonus is
   // held by the shared fighter definition. Team members keep separate cooldowns.
   function contact(s,p,d,attack,hooks) {
@@ -232,5 +251,5 @@
     hooks.fx(s,p.x,hooks.bodyY(p,230),'text','tactical',sig.name);
     hooks.event(s,'signature',p,{uid:p.f.uid,from:sig.from,to:sig.to,bonus:sig.bonus,name:sig.name,target:d.slot});
   }
-  root.CQC_STYLES=Object.freeze({names,signature,install,contact});
+  root.CQC_STYLES=Object.freeze({names,signature,install,contact,matchesReview});
 })(globalThis);

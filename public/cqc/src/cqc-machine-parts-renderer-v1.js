@@ -139,6 +139,55 @@
   }
   const samePair=(a,b) => a===b || !!a && !!b && a.length===b.length && a.every((n,i)=>n===b[i]);
   const samePolygon=(a,b) => a===b || !!a && !!b && a.length===b.length && a.every((point,index)=>samePair(point,b[index]));
+  // The released links keep their relative transforms and rotate about their
+  // combined centre. The native clipping masks give both area and floor contact.
+  function dropLooseLinks(machine,transforms,state,base) {
+    const groups=new Map(), {floor}=state.looseAssembly;
+    for(const part of machine.order) {
+      const p=transforms.get(part.id), edge=p.sourceClipPolygonNativeXY;
+      if(!p.visible||p.opacity<=0||!edge)continue;
+      let group=groups.get(part.parent);
+      if(!group){
+        const d=part.detachment;
+        if(!d||!state.flags?.[d.when])continue;
+        group={members:[],points:[],d,area:0,x:0,y:0};
+      }
+      groups.set(part.id,group);
+      const m=p.matrix;
+      group.members.push(m);
+      // Signed triangle areas about the pivot. Use the same winding for all
+      // outlines. A passive foot belongs to its tibia, with no second timer.
+      let ax,ay;
+      for(let i=0;i<=edge.length;i++){
+        const [px,py]=edge[i%edge.length];
+        const u=(px-p.rect[0]-p.pivot[0])*p.imageScale,v=(py-p.rect[1]-p.pivot[1])*p.imageScale;
+        const x=m[0]*u+m[2]*v,y=m[1]*u+m[3]*v;
+        if(i){
+          const area=ax*y-ay*x;
+          group.area+=area;
+          group.x+=area*(m[4]+(ax+x)/3);
+          group.y+=area*(m[5]+(ay+y)/3);
+          group.points.push(x+m[4],y+m[5]);
+        }
+        ax=x;ay=y;
+      }
+    }
+    for(const g of new Set(groups.values())){
+      const {d,points,members}=g, t=Math.max(0,channelValue(state.channels||{},d.clock));
+      if(!g.area||!t)continue;
+      const x=g.x/g.area,y=g.y/g.area,root=members[0];
+      // Settle the long axis horizontally. Dampen lateral travel before fade.
+      const tilt=Math.atan2(y-root[5],x-root[4]),rest=tilt-Math.PI*Math.round(tilt/Math.PI);
+      const q=clamp(t/(d.duration-d.fade),0,1),travel=(d.duration-d.fade)*q*(1-q*.5);
+      const angle=-rest*q*(2-q)-d.spin*DEG*6*Math.sin(q*Math.PI),c=Math.cos(angle),s=Math.sin(angle);
+      const dx=base[0]*d.vx*travel,dy=base[3]*t*(.5*d.gravity*t-d.vy);
+      let bottom=-Infinity;
+      for(let i=0;i<points.length;i+=2)bottom=Math.max(bottom,s*(points[i]-x)+c*(points[i+1]-y)+y);
+      const fall=Math.min(dy,base[5]+base[3]*floor-bottom);
+      const move=[c,s,-s,c,x+dx-c*x+s*y,y+fall-s*x-c*y];
+      for(const m of members)m.splice(0,6,...multiply(move,m));
+    }
+  }
   function pose(machine, state = {}) {
     const channels = state.channels || {}, active = state.flags || {}, transforms = new Map();
     const origin = state.origin ? pair(state.origin, 'draw origin') : machine.origin;
@@ -164,10 +213,12 @@
       if (d && active[d.when] === true && snapshot) {
         // Preserve the drawn native joint at the event; child transforms and image
         // orientation already include their parents. The engine owns the age.
-        const t=Math.max(0, channelValue(channels,d.clock)), angle=-d.spin*t*DEG, c=Math.cos(angle), s=Math.sin(angle);
+        const t=Math.max(0, channelValue(channels,d.clock)), angle=state.looseAssembly?0:-d.spin*t*DEG, c=Math.cos(angle), s=Math.sin(angle);
         let local=snapshot.matrix.slice();
-        local[4]+=d.vx*t;
-        local[5]-=d.vy*t-.5*d.gravity*t*t;
+        if(!state.looseAssembly){
+          local[4]+=d.vx*t;
+          local[5]-=d.vy*t-.5*d.gravity*t*t;
+        }
         let spun=multiply(local,[c,s,-s,c,0,0]);
         const basis=basisMatrix(state.detachmentBasis);
         if (snapshot.basis && basis) {
@@ -190,7 +241,7 @@
         parent={matrix:base,visible:true,opacity:1};
         visible=(linkedVisible || part.showWhen.includes(d.when)) && !variant?.hide && part.showWhen.every((key) => active[key]===true) && !part.hideWhen.some((key) => active[key]===true);
         x=(d.anchor || part.offset)[0]; y=(d.anchor || part.offset)[1]; rotation=part.rotation;
-        x+=d.vx*t; y+=d.vy*t-.5*d.gravity*t*t; rotation+=d.spin*t;
+        if(!state.looseAssembly){ x+=d.vx*t; y+=d.vy*t-.5*d.gravity*t*t; rotation+=d.spin*t; }
         opacity*=clamp((d.duration-t)/d.fade,0,1);
         if (t>=d.duration) visible=false;
       }
@@ -198,6 +249,7 @@
       const local=[cos,sin,-sin,cos,x,-y];
       transforms.set(part.id,{matrix:multiply(parent.matrix,local),visible,opacity:parent.opacity*clamp(opacity,0,1),source:variant?.source || part.source,rect:variant?.rect || part.rect,pivot:variant?.pivot || part.pivot,imageScale:variant?.imageScale || part.imageScale,textureRotation:variant?.textureRotation ?? part.textureRotation,sourceClipPolygonNativeXY});
     }
+    if(state.looseAssembly)dropLooseLinks(machine,transforms,state,base);
     return transforms;
   }
   function corePose(state, options = {}) {
@@ -428,10 +480,14 @@
         const p=rootLocal.get(part.id);history.attached.set(part.id,{...p,matrix:p.matrix.slice(),pivot:p.pivot.slice(),rect:p.rect?.slice() || null,basis:basisMatrix(state.detachmentBasis)?.slice() || null});
       }
       history.frame=frame;
-      return paint(context,entry,transforms);
+      return paint(context,entry,transforms,state.frontParts);
     }
-    function paint(context,entry,transforms) {
-      for (const part of entry.machine.paintOrder) {
+    function paint(context,entry,transforms,front) {
+      // The arms on the far side can reach in front of the hull after a
+      // collapse. Preserve the authored layer order within each plane.
+      const order=entry.machine.paintOrder;
+      const layers=front?.length?order.filter(p=>!front.includes(p.id)).concat(order.filter(p=>front.includes(p.id))):order;
+      for (const part of layers) {
         const p=transforms.get(part.id); if (!p.visible || p.opacity<=0) continue;
         const image=entry.images.get(p.source), r=p.rect || [0,0,image.width || image.naturalWidth,image.height || image.naturalHeight];
         context.save();

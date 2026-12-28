@@ -32,6 +32,21 @@ export function compile(source) {
     }
     lines[index]=sourceLine.slice(0,start)+JSON.stringify(JSON.stringify(filtered))+sourceLine.slice(end);
   }
+  // The two approved sources predate the signature pass. Keep the original
+  // checks and support the exact projection of those same profiles in Versus.
+  const adapt=(index,condition,replacement)=>{
+    assert.ok(lines[index].includes(condition));
+    lines[index]=lines[index].replace(condition,replacement);
+  };
+  adapt(50,"if(canonical(p.f.combat)!==byKey.get(p.f.uid+':'+p.f.costume).combatCanonical)",
+    `const expected=byKey.get(p.f.uid+':'+p.f.costume).combatCanonical;
+  if(canonical(p.f.combat)!==expected&&!root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,expected,canonical))`);
+  const projectile='canonical(p.f.combat)!==spec.combatCanonical||canonical(m)!==spec.slots[m.slot]?.moveCanonical';
+  adapt(101,projectile,`(${projectile})&&
+     !root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,spec.combatCanonical,canonical,m.slot,spec.slots[m.slot]?.moveCanonical,m)`);
+  const aim='canonical(p.f.combat)!==spec.combatCanonical||canonical(move)!==spec.moveCanonical||canonical(p.attack.def)!==spec.moveCanonical';
+  adapt(167,aim,`((${aim})&&
+     !root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,spec.combatCanonical,canonical,spec.slot,spec.moveCanonical,move,p.attack.def))`);
   // The legacy HTML only calls presentationOrigin for P46. Follow P47's
   // existing dispatch convention for the two P48 entries. An absent visual
   // socket skips the cosmetic effect, not the live gameplay guard.

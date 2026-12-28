@@ -48,7 +48,8 @@
  }
  function sourcePoint(uid,id,side,slot,tag){const r=resolve(uid,id,side,slot,tag);if(!r)return null;sourceRequests++;const a=r.anchor;return{sourceFile:a.file,sourceSHA256:a.sourceSHA256,sourceRect:[...a.rect],sourcePivot:[...a.pivot],sourceNativeXY:[...a.nativeXY],sourceSocket:a.socket,selectedAction:a.action,selectedFrameIndex:r.index,reviewKind:'guarded-selected-native-costume-socket',evidence:'reviewed-pass48-native-source-point',worldScaleApplied:false,sourceAuthorityMethod:'pure-source-point'};}
  function point(p,move,options={}){
-  if(!owns(p)||!['projectile','chaff'].includes(move?.kind))return null;if(canonical(p.f.combat)!==byKey.get(p.f.uid+':'+p.f.costume).combatCanonical)throw Error('P48 exact Original combat changed');
+  if(!owns(p)||!['projectile','chaff'].includes(move?.kind))return null;const expected=byKey.get(p.f.uid+':'+p.f.costume).combatCanonical;
+  if(canonical(p.f.combat)!==expected&&!root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,expected,canonical))throw Error('P48 exact Original combat changed');
   const slot=p.attack?.name||move.slot,side=p.face===-1?'left':'right',r=resolve(p.f.uid,p.f.costume,side,slot,move.tag,move.kind);if(!r)return null;
   const live=root.CQC_PASS19_VERSUS_SPATIAL?.poseFor?.(p,finite(options.frame)?options.frame:0)||{};
   const selected=root.CQC_COMBAT_SPRITES.selectFrame({...r.entry,actions:r.actions},{...live,moveSlot:slot,moveKind:move.kind,moveTag:move.tag,animationActive:true,attack:true});
@@ -99,7 +100,8 @@
  function authority(p,m){
   if(!/(^|\/)modules\/unified-versus-v055\.html$/.test(root.location?.pathname||'')||!p?.f||!m||m.kind!=='projectile')return null;
   const spec=allowed.get(p.f.uid+':'+p.f.costume),sdk=root.CQC_PASS48_NATIVE_ORIGINS,S=root.CQC_COMBAT_SPRITES;
-  if(!spec||typeof sdk?.sourcePoint!=='function')return null;if(canonical(p.f.combat)!==spec.combatCanonical||canonical(m)!==spec.slots[m.slot]?.moveCanonical)throw Error('P48 exact projectile profile changed');const binding=spec.slots[m.slot];if(!binding||binding.tag!==m.tag)return null;
+  if(!spec||typeof sdk?.sourcePoint!=='function')return null;if((canonical(p.f.combat)!==spec.combatCanonical||canonical(m)!==spec.slots[m.slot]?.moveCanonical)&&
+     !root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,spec.combatCanonical,canonical,m.slot,spec.slots[m.slot]?.moveCanonical,m))throw Error('P48 exact projectile profile changed');const binding=spec.slots[m.slot];if(!binding||binding.tag!==m.tag)return null;
   const entry=S?.getEntry?.(p.f.uid,p.f),descriptor=root.CQC_NATIVE_WARDROBE_INDEX?.entries?.find(d=>d.uid===p.f.uid&&d.id===p.f.costume);
   if(!entry||entry.pass40Revision!==spec.revision||entry.review?.status!=='approved'||!entry.review.reviewer?.startsWith('Root')||entry.review.artAuditSHA256!==spec.audit||entry.mirror!==false||entry.fallbackMissingActions!==false||descriptor?.metadata?.sha256!==spec.metadataSHA256||descriptor.metadata.bytes!==spec.metadataBytes)return null;
   const side=p.face===-1?'left':'right',actions=p.face===entry.facing?entry.actions:entry.oppositeActions;
@@ -165,7 +167,8 @@
   if(!spec||move?.telegraph!==true||move.kind!==spec.kind||move.tag!==spec.tag)return null;
   const live=spatial?.poseFor?.(p,finite(options.frame)?options.frame:0);
   if(live?.attackPhase!=='startup')return null;
-  if(!p.attack||!finite(p.attack.t)||p.attack.t<0||p.attack.t>=move.startup||!finite(live.phaseProgress)||live.phaseProgress<0||live.phaseProgress>=1||canonical(p.f.combat)!==spec.combatCanonical||canonical(move)!==spec.moveCanonical||canonical(p.attack.def)!==spec.moveCanonical)throw Error('P48 telegraph exact Original profile changed');
+  if(!p.attack||!finite(p.attack.t)||p.attack.t<0||p.attack.t>=move.startup||!finite(live.phaseProgress)||live.phaseProgress<0||live.phaseProgress>=1||((canonical(p.f.combat)!==spec.combatCanonical||canonical(move)!==spec.moveCanonical||canonical(p.attack.def)!==spec.moveCanonical)&&
+     !root.CQC_STYLES?.matchesReview?.(p.f.uid,p.f.combat,spec.combatCanonical,canonical,spec.slot,spec.moveCanonical,move,p.attack.def)))throw Error('P48 telegraph exact Original profile changed');
   const d=root.CQC_NATIVE_WARDROBE_INDEX?.entries?.find(d=>d.uid===spec.uid&&d.id===spec.id),entry=root.CQC_COMBAT_SPRITES?.getEntry?.(spec.uid,{uid:spec.uid,costume:spec.id});
   if(d?.family!==spec.family||d.metadata?.path!==spec.metadata.path||d.metadata.bytes!==spec.metadata.bytes||d.metadata.sha256!==spec.metadata.sha256||d.review?.artAuditSHA256!==spec.reviewSHA256||d.review?.status!=='approved'||d.review?.reviewer!=='Root P48'||entry?.review?.artAuditSHA256!==spec.reviewSHA256||entry.review?.status!=='approved'||entry.review?.reviewer!=='Root P48'||entry.costumeConcept?.family!==spec.family||entry.pass40Revision!=='native-batch40-v2'||entry.mirror!==false||entry.fallbackMissingActions!==false||entry.displayHeight!==spec.displayHeight)throw Error('P48 telegraph source authority changed');
   const side=p.face===-1?'left':'right',directional=side==='right'?entry:{...entry,actions:entry.oppositeActions},group=directional.actions?.[spec.action],expectedGroup=spec.sourceGroupsBySide[side];

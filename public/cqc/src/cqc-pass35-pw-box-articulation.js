@@ -11,15 +11,56 @@
   'All 224 admitted physical source frames and both native cameras are retained. Their existing keypose selection is the locomotion and action animation; no original-game animation extraction is claimed.',
   'Carton/visible lower-limb regions are complementary source-space ownership cuts. Concealed thighs, knees, torso backs and surfaces behind closed cardboard are absent and are not fabricated.',
   'Boot contact coordinates describe each native pose and its existing camera depth. Continuous world-ground locking or a complete hidden human walking skeleton is not certified by these two drawn walking keyposes.',
-  'Only the calibrated square barrel translates on firing. Its recoil and emitted point use the same native transform; the three real salvo departures read their age from the existing owner attack. Printed cardboard wheels never rotate as mechanical tracks.',
+  'Only the calibrated square barrel pivots and recoils. The drawn tube and launch share a fixed sight for each native camera. The mount never follows the opponent. Printed wheels stay with the carton.',
   'Four emission views are admitted: the two preserved Pass20 active points and two newly measured visible recovery tube points. Twenty-six unobscured Box Tank tube regions and two clearly measured closed idle side panels are isolated. Raised-arm tube views stay integrated when the source boundary is occluded; closed panels receive no invented hinge opening or interior.',
   'The fourteen physical KO figures remain the original frozen source poses, including their already drawn open carton interiors and two/four boots. No independently moving entangled fallen limb is fabricated.',
   'Original source pixels, display heights, crop/pivots, costume entries, health, damages, action timing, saves and loadout identities are unchanged. Absolute 1:1 certification is not asserted.',
   'The salvo retains its authored CQC scalar launch speed and gravity; the admitted native tube sets the initial direction. Shared tube points and recoil do not certify an extracted original-game firing arc.',
-  'A neutral render uses the original full source in one draw. During firing only the moving barrel is removed and redrawn by complementary Canvas clips, avoiding seams along static operator partitions.'
+  'A neutral render uses the original full source in one draw. The turret retains the source overlap at its socket. Separate masks include the protruding muzzle rim, even in the asymmetrical side views.'
  ]);
  const tankUIDs=Object.freeze(['pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw']);
- function ownsProjectile(actor,move){return tankUIDs.includes(actor?.f?.uid)&&(!actor.f.costume||actor.f.costume==='original')&&move?.kind==='projectile';}
+ // The fitted archives have only one side. Each line pins its own planted stance,
+ // bore at the collar and centre of the aperture. All coordinates in guard pixels.
+ const suits=["zombie-archive","oc-cyborg-archive","oc-furry-archive","oc-retro-archive","oc-survive-archive","oc-tuxedo-archive","oc-metalgear-archive"];
+ const metal=[
+  ["#392313","#7d5e3a","#caa674"],
+  ["#2d2616","#6f6647","#dac587"],
+  ["#362920","#6e5d41","#dbbb8b"],
+  ["#261b13","#5e5331","#bea360"],
+  ["#2b1f16","#766540","#ccb683"],
+  ["#211d1c","#534b41","#b4a48a"],
+  ["#1c1811","#635637","#b59e67"]
+ ];
+ const mounts=new Map([
+  [1209,0,0,"1cbc424a28a490d784366213d51bb1b5060da98440955d3e24f17c48ee8da4cd",[553,94,410,327],[205,321],[246,70],[343,22],28,[[250,54],[304,0],[390,0],[390,33],[326,49],[267,72],[257,76],[251,81]]],
+  [2566,0,1,"276f63b160f0ec054176669f6ff405c52844c583c431beb391f5be5e5364c562",[561,15,413,436],[205,430],[267,81],[397,24],38,[[265,65],[325,0],[412,0],[412,45],[399,45],[279,100]]],
+  [2009,0,2,"8280795b7307f94451bf411748ad1e6371b3e0fe14d60d547b1525a7fd357aa9",[566,108,390,291],[192,286],[262,48],[379,46],31,[[264,35],[325,6],[389,6],[389,67],[342,69],[265,63]]],
+  [2196,0,3,"9a094b0c524dbbaad14403906c81302a9b30242ab1299ec23eae0221bc275d0e",[600,118,353,287],[169,281],[232,41],[341,35],24,[[237,30],[278,2],[352,2],[352,54],[239,57]]],
+  [2384,0,4,"9692e629bbb95768519324d7b8750cfab343ab7066f22f4d027a865d9f115de8",[575,112,374,310],[184,304],[252,44],[359,44],29,[[256,31],[314,1],[373,1],[373,66],[329,66],[261,61]]],
+  [1818,0,5,"2c235d23ee5ae4140613fa74f30f4e2ea8f971df46647f61a2d5bd4954a0c4f7",[611,75,340,359],[170,353],[208,66],[310,23],31,[[208,50],[285,0],[339,0],[339,32],[222,78]]],
+  [1628,0,6,"9596f991ed8f8c20ae88973216c9e9a57e59f236a4dc4d25eb1b4c48eda73bbb",[548,102,438,317],[219,312],[262,45],[391,25],28,[[264,35],[315,2],[436,2],[436,38],[269,59]]],
+  [1210,2,0,"db856222f8a3f85892ee14755d80ed80875016888c68aaf5eb38a0fe8f12f3cd",[525,50,468,398],[235,392],[314,78],[435,25],33,[[315,60],[374,0],[465,0],[465,38],[439,47],[328,91]]],
+  [2567,2,1,"ccb95276689fd5d270faba019f83d11e93a641622d5260abc773102c2087fdb5",[552,21,440,436],[210,431],[289,93],[422,24],34,[[291,80],[353,0],[439,0],[439,43],[305,108]]],
+  [2010,2,2,"3f02cd47f11ee4b387f02464fcdbb1357f32924e0416d9ecf8e8cab7c8193127",[543,104,434,296],[238,291],[338,62],[422,62],30,[[322,48],[338,28],[433,28],[433,90],[354,90],[348,75],[348,71],[340,65],[329,55]]],
+  [2197,2,3,"1ee5f4a63431470ac069dc4758c3c5ff9b3ace16f898b747078cc6988723bebb",[583,118,364,288],[168,283],[261,51],[347,51],24,[[266,39],[294,8],[362,8],[362,82],[320,82],[320,64],[266,64]]],
+  [2385,2,4,"ee187f2ef9a3d89a72697da7595373aab29c2f95849471765425e6b10df25692",[584,125,375,292],[188,286],[256,43],[364,43],29,[[259,30],[297,3],[375,3],[375,66],[338,66],[262,59]]],
+  [1819,2,5,"900db6b17c0a9cd264ce11c38ec75d68a7819d1a4247c8a1e2885e3fedc4525c",[584,106,373,322],[189,317],[240,57],[341,26],29,[[242,44],[311,0],[372,0],[372,31],[253,71]]],
+  [1629,2,6,"b994ed79aa4446c1012f92e8477008a611472ca9276b4d1eb594da2715aab003",[553,116,426,291],[213,286],[297,80],[409,79],25,[[298,69],[342,48],[423,48],[423,102],[378,99],[307,94]]],
+  [1211,1,0,"ea8c601c5407ce513961cd4128f9fe8c7aa3825fce980e7d9388f9763195bde8",[526,43,467,403],[234,397],[312,73],[447,25],33,[[318,58],[386,1],[467,1],[467,35],[330,86]]],
+  [2568,1,1,"3d2945eb0c810c2d5f72730485c3aa90740ef88a9d8926590e0674226638ba92",[551,31,438,384],[213,379],[299,73],[423,24],31,[[299,60],[355,1],[437,1],[437,32],[422,39],[311,87]]],
+  [2011,1,2,"f1f1434419efbcb8e85fe15826c0b2bfb46e439b4ebcca8d6096420bf7e975aa",[558,100,409,303],[205,298],[285,44],[396,41],28,[[288,33],[321,7],[409,7],[409,64],[370,63],[296,58]]],
+  [2198,1,3,"c7e4aa04ab4ed9ef6b8a3c5b566152a0239ebec14f45fcd791b38a633dbb80e9",[595,109,351,290],[166,285],[240,42],[339,37],24,[[245,30],[283,5],[350,5],[350,54],[249,56]]],
+  [2386,1,4,"d864916152121280bbf96123e64a05b48283b9607a52cb1d61bbcaa858fd155b",[551,95,426,307],[213,302],[296,43],[399,39],28,[[299,32],[336,5],[417,5],[417,60],[304,59]]],
+  [1820,1,5,"c193a62a2f6eb3d7c4e152fa0be386e34b768516fd1eba8a688f0a52b5085084",[573,101,409,341],[198,336],[285,44],[396,39],30,[[288,29],[322,6],[408,6],[408,59],[294,59]]],
+  [1630,1,6,"df5c312efdb157a0b237d003e313daa9bc4d852afcc4001e24030110b9a7e3cf",[561,64,424,363],[208,357],[297,62],[410,61],24,[[304,48],[327,46],[327,30],[421,30],[421,90],[328,90],[326,76],[304,75]]]
+ ].map(([sheet,tank,suit,sha,rect,foot,pivot,tip,gauge,outline])=>[
+   'assets/wardrobe-archive/releve-actions-'+sheet+'.png',
+   {uid:tankUIDs[tank],costume:suits[suit],inks:metal[suit],sha,rect,foot,pivot,tip,gauge,outline}
+ ]));
+ function ownsProjectile(actor,move){
+  const f=actor?.f;
+  return move?.kind==='projectile'&&tankUIDs.includes(f?.uid)&&(!f.costume||f.costume==='original'||suits.includes(f.costume));
+ }
  function fireAge(actor){
   const a=actor?.attack,m=a?.def;
   if(!ownsProjectile(actor,m)||actor.life<=0||actor.hit>0||!finite(a.t)||!finite(m.startup))return null;
@@ -33,45 +74,195 @@
  function halfPlane(poly,x,left){const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=left?a[0]<=x:a[0]>=x,ib=left?b[0]<=x:b[0]>=x;if(ia)r.push(a.slice());if(ia!==ib){const t=(x-a[0])/(b[0]-a[0]);r.push([x,a[1]+(b[1]-a[1])*t]);}}return r;}
  function atSource(xy,frame,factor,shift=[0,0]){return[(xy[0]-frame.rect[2]*frame.pivot[0]+shift[0])*factor,(xy[1]-frame.rect[3]*frame.pivot[1]+shift[1])*factor];}
  function requestedPose(pose,requested){return requested||pose.requested||pose.action||(pose.ko?'ko':pose.jump?'jump':pose.walk?'walk':'idle');}
+ // Source pixels, in the unscaled frame. The first shot and the following two
+ // use different drawings. Measure the trunnion at the hull, not at the first
+ // unobstructed sample of the bore. The left wind-up is already horizontal.
+ // Elevation is positive downrange towards the ground. No target is consulted.
+ const sights=new Map([
+  ['808,559,653,428',{pivot:457,degrees:.65,travel:8,
+   tube:[[457,30],[645,6],[650,86],[482,89],[457,86]],
+   opening:[[456,30],[652,5],[652,88],[480,88]]}],
+  ['845,550,661,426',{pivot:204,degrees:-.05,travel:11,
+   tube:[[3,56],[145,57],[207,55],[214,99],[207,104],[146,111],[3,129]],
+   opening:[[1,54],[145,58],[147,112],[1,130]]}],
+  ['847,93,618,423',{pivot:432,degrees:-1.95,travel:9,
+   tube:[[432,28],[616,6],[616,83],[456,86],[432,84]],
+   opening:[[430,27],[617,5],[617,85],[455,86]]}],
+  ['839,62,636,438',{pivot:197,degrees:.05,travel:9,
+   tube:[[0,27],[149,34],[197,35],[197,85],[142,89],[0,97]],
+   opening:[[0,26],[151,36],[139,90],[0,98]]}],
+  ['833,83,621,432',{pivot:419,degrees:.65,travel:0,
+   tube:[[419,30],[607,1],[607,73],[446,83],[419,83]],
+   opening:[[423,29],[609,0],[609,74],[447,84]]}]
+ ]);
+ const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+ function joint(row,frame,pose,ready,active,progress){
+  const b=row.barrel,sight=sights.get(frame.rect.join(','));
+  const dx=b.tip[0]-b.base[0],dy=b.tip[1]-b.base[1],rest=Math.atan2(dy,dx);
+  const age=finite(pose.boxFireAge)?pose.boxFireAge:progress*8;
+  const recoil=active?(sight?.travel??9)*Math.exp(-age*.75):0;
+  let turn=0;
+  if(ready&&sight){
+   if(active)turn=1-smooth((age-1)/7);
+   if(pose.attackPhase==='startup')turn=smooth((progress-.52)/.48);
+   const a=pose.versusAttack,m=pose.versusMove;
+   if(pose.attackPhase==='recovery'&&a&&m?.count>1&&m.interval>0){
+    const elapsed=a.t-m.startup;
+    if(elapsed>=0&&elapsed<(m.count-1)*m.interval)
+     turn=Math.max(turn,smooth(1-(m.interval-elapsed%m.interval)/5));
+   }
+  }
+  const pivot=sight?[sight.pivot,b.tip[1]+(sight.pivot-b.tip[0])*dy/dx]:b.base.slice();
+  if(!turn&&!recoil)return {pivot,rotation:0,slide:[0,0],angle:rest,translation:[0,0],recoil:0};
+  const target=(sight?.degrees||0)*Math.PI/180;
+  const delta=(dx<0?Math.PI-target:target)-rest;
+  const rotation=Math.atan2(Math.sin(delta),Math.cos(delta))*turn;
+  const angle=rest+rotation,slide=[-recoil*Math.cos(angle),-recoil*Math.sin(angle)];
+  const x=b.tip[0]-pivot[0],y=b.tip[1]-pivot[1],cs=Math.cos(rotation),sn=Math.sin(rotation);
+  const translation=[x*(cs-1)-y*sn+slide[0],x*sn+y*(cs-1)+slide[1]];
+  return {pivot,rotation,slide,angle,translation,recoil};
+ }
  function inspect(uid,frame,pose={},options={}){
   if(!owns(uid,frame))return null;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3],factor=finite(options.factor)&&options.factor>0?options.factor:1,
    requested=requestedPose(pose,options.requested),ko=row.ko||pose.ko===true||/^(ko|dead|collapse)$/.test(requested),
-   active=!ko&&pose.hit!==true&&row.barrel?.emitterAdmitted===true&&requested==='shoot'&&(finite(pose.boxFireAge)&&pose.boxFireAge>=0&&pose.boxFireAge<=8||(pose.boxFireAge===undefined&&row.barrel.emitterAttested===true&&(pose.attackPhase==='active'||pose.phase==='active'))),
-   progress=clamp(finite(pose.phaseProgress)?pose.phaseProgress:0,0,1),recoil=active?9*Math.exp(finite(pose.boxFireAge)?-pose.boxFireAge*.75:-progress*4.5):0,
-   bore=row.barrel?{x:row.barrel.tip[0]-row.barrel.base[0],y:row.barrel.tip[1]-row.barrel.base[1]}:null,
-   length=bore?Math.hypot(bore.x,bore.y):0,barrelShift=length>1e-6?[-bore.x/length*recoil,-bore.y/length*recoil]:[0,0],
+   ready=!ko&&pose.hit!==true&&requested==='shoot',
+   active=ready&&row.barrel?.emitterAdmitted===true&&(finite(pose.boxFireAge)&&pose.boxFireAge>=0&&pose.boxFireAge<=8||(pose.boxFireAge===undefined&&row.barrel.emitterAttested===true&&(pose.attackPhase==='active'||pose.phase==='active'))),
+   progress=clamp(finite(pose.phaseProgress)?pose.phaseProgress:0,0,1),
+   mounting=row.barrel?joint(row,frame,pose,ready,active,progress):null,
+   moving=mounting&&(mounting.recoil>0||mounting.rotation!==0)?sights.get(frame.rect.join(',')):null,
    seam=row.seam.map(p=>[p[0],Math.min(h-Math.SQRT2/8192,p[1]+Math.SQRT2/8192)]),shell=[[0,0],[w,0],...seam.slice().reverse()],below=[...seam,[w,h],[0,h]],parts=[];
   for(let index=0;index<row.footCuts.length-1;index++){
    const support=row.supports[index],poly=halfPlane(halfPlane(below,row.footCuts[index],false),row.footCuts[index+1],true);
    parts.push({id:support.id,kind:'source-visible-operator-lower-limb',sourcePolygon:poly,exclude:[],translation:[0,0],sourceVisible:support.sourceVisible,sourceContact:support.sourceLocalXY?.slice()||null,continuousWorldContactCertified:false});
   }
-  const excluded=[row.barrel?.polygon,row.hatch?.polygon].filter(Boolean).map(clone);
+  const excluded=[moving?.opening||row.barrel?.polygon,row.hatch?.polygon].filter(Boolean).map(clone);
   parts.push({id:'carton_shell',kind:'native-cardboard-and-visible-upper-operator',sourcePolygon:shell,exclude:excluded,translation:[0,0],sourceVisible:true});
   if(row.hatch)parts.push({id:'closed_side_panel',kind:'measured-closed-native-panel',sourcePolygon:clone(row.hatch.polygon),exclude:[],translation:[0,0],sourceVisible:true,independentOpeningAttested:false});
-  if(row.barrel)parts.push({id:'cardboard_cannon_tube',kind:'native-square-cardboard-tube',sourcePolygon:clone(row.barrel.polygon),exclude:[],translation:barrelShift,sourceVisible:true,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null});
+  if(row.barrel)parts.push({id:'cardboard_cannon_tube',kind:'native-square-cardboard-tube',sourcePolygon:clone(moving?.tube||row.barrel.polygon),exclude:[],pivot:mounting.pivot,rotation:mounting.rotation,translation:mounting.slide,sourceVisible:true,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null});
   const wm=options.worldMotion||pose.boxMotion||pose.worldMotion||{},worldScale=finite(wm.worldScale)&&wm.worldScale>0?wm.worldScale:1,
    contacts=row.supports.filter(p=>p.sourceVisible&&p.sourceLocalXY).map(p=>{const local=atSource(p.sourceLocalXY,frame,factor);return{id:p.id,nativeSourceXY:[frame.rect[0]+p.sourceLocalXY[0],frame.rect[1]+p.sourceLocalXY[1]],localXY:local,
     worldXY:finite(wm.worldX)&&finite(wm.worldY)?[wm.worldX+local[0]*worldScale,wm.worldY+local[1]*worldScale]:null,
     grounded:!ko&&requested!=='jump'&&pose.jump!==true,quality:'native-pose-support-at-source-camera-depth',continuousWorldContactCertified:false};});
   return{schema:'cqc.pass35.pw-box-source-parts/1',uid,key:row.key,sourceSHA256:row.sha256,sourceFile:frame.file,sourceRect:frame.rect.slice(),nativeFacing:row.side,uniformFactor:factor,requested,ko,parts,
-   barrel:row.barrel?{part:'cardboard_cannon_tube',sourceBaseXY:row.barrel.base.slice(),sourceTipXY:row.barrel.tip.slice(),translation:barrelShift,angle:Math.atan2(bore.y,bore.x),recoil,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null,localPoint:atSource(row.barrel.tip,frame,factor,barrelShift)}:null,
+   barrel:row.barrel?{part:'cardboard_cannon_tube',sourceBaseXY:row.barrel.base.slice(),sourceTipXY:row.barrel.tip.slice(),...mounting,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null,localPoint:atSource(row.barrel.tip,frame,factor,mounting.translation)}:null,
    support:{contacts,worldTravelProvided:finite(wm.travelX)||finite(wm.worldTravelX),worldTravelX:finite(wm.travelX)?wm.travelX:finite(wm.worldTravelX)?wm.worldTravelX:null,rootClockReadOnly:true,continuousWorldContactCertified:false},sourcePixelsChanged:false,simulationMutation:false};
  }
  function path(context,polygon,frame,factor){context.moveTo(...atSource(polygon[0],frame,factor));for(const p of polygon.slice(1))context.lineTo(...atSource(p,frame,factor));context.closePath();}
  function whole(context,image,frame,factor){const[rx,ry,w,h]=frame.rect,clipped=Array.isArray(frame.clipPolygon)&&frame.clipPolygon.length>=3;if(clipped){context.save();context.beginPath();path(context,frame.clipPolygon.map(p=>[p[0]*w,p[1]*h]),frame,factor);context.clip();}try{context.drawImage(image,rx,ry,w,h,-w*frame.pivot[0]*factor,-h*frame.pivot[1]*factor,w*factor,h*factor);}finally{if(clipped)context.restore();}}
+ // A costume never changes the ballistics. Take only the firing coordinates and
+ // sight from the native camera. The armour, barrel and feet are from this suit.
+ function station(uid,face,repeat){
+  const base=root.CQC_COMBAT_SPRITES?.getEntry?.(uid);
+  const actions=face===base?.facing?base.actions:base?.oppositeActions;
+  const f=actions?.shoot?.frames?.[repeat?2:1];
+  if(!f)return null;
+  const factor=base.displayHeight/(base.sourceFrameHeights?.[f.file]||base.baseFrameHeight);
+  if(!finite(factor)||factor<=0)return null;
+  const p=weaponPoint(uid,f,{boxFireAge:0,attackPhase:repeat?'recovery':'active'},factor);
+  if(!p)return null;
+  const angle=Math.atan2(Math.sin(p.angle),face*Math.cos(p.angle));
+  const length=p.recoil*factor;
+  return {x:p.x*face+length*Math.cos(angle),y:p.y+length*Math.sin(angle),angle,length,point:p};
+ }
+ function archiveMount(entry,face,pose,costume){
+  const a=pose?.versusAttack,m=pose?.versusMove;
+  if(!a||!m||m.kind!=='projectile'||a.def!==m||pose.ko||pose.hit||pose.getup||
+     !finite(a.t)||!finite(m.startup)||!entry||entry.facing!==1||!entry.mirror||Math.abs(face)!==1)return null;
+  const f=entry.actions?.guard?.frames?.[0],b=mounts.get(f?.file);
+  if(!b||b.uid!==entry.uid||b.costume!==costume||b.sha!==f.sha256||f.rect?.join()!==b.rect.join()||
+     !b.foot.every((v,i)=>Math.abs(f.pivot?.[i]*f.rect[i+2]-v)<1e-5))return null;
+  const factor=entry.displayHeight/(entry.sourceFrameHeights?.[f.file]||entry.baseFrameHeight);
+  if(!finite(factor)||factor<=0)return null;
+  const dt=a.t-m.startup;
+  const last=m.count>1&&m.interval>0?(m.count-1)*m.interval:0;
+  if(dt<=-14||dt>=last+17)return null;
+  const first=station(entry.uid,face,false),next=last?station(entry.uid,face,true):first;
+  if(!first||!next)return null;
+  const brace=smooth((dt+14)/12)*(1-smooth((dt-last-8)/9));
+  // Settle into the second sight between shots, even when a paint was skipped.
+  const blend=last?smooth((dt-1)/Math.max(1,m.interval-4)):0;
+  const between=(left,right,t)=>t===1?right:left+(right-left)*t;
+  const age=pose.boxFireAge;
+  const recoil=finite(age)&&age>=0&&age<=8?
+   between(first.length,next.length,blend)*Math.exp(-age*.68):0;
+  const [x,y]=atSource(b.pivot,f,factor),[u,v]=atSource(b.tip,f,factor);
+  const rest=Math.atan2(v-y,u-x),span=Math.hypot(u-x,v-y);
+  const angle=between(rest,between(first.angle,next.angle,blend),brace);
+  const cs=Math.cos(angle),sn=Math.sin(angle);
+  const release=age===0&&(blend===0||blend===1)?(blend?next:first).point:null;
+  const tipX=release?face*release.x:between(u,between(first.x,next.x,blend)-cs*recoil,brace);
+  const tipY=release?release.y:between(v,between(first.y,next.y,blend)-sn*recoil,brace);
+  const jointX=tipX-span*cs,jointY=tipY-span*sn;
+  return {frame:f,factor,pivot:[x,y],joint:[jointX,jointY],rotation:angle-rest,
+   outline:b.outline,gauge:b.gauge*factor,inks:b.inks,sourceTipXY:b.tip.slice(),brace,
+   point:{x:tipX*face,y:tipY,angle:release?release.angle:Math.atan2(sn,face*cs),
+    sourceFile:f.file,sourceSHA256:f.sha256,sourceRect:f.rect.slice(),nativeXY:[f.rect[0]+b.tip[0],f.rect[1]+b.tip[1]],
+    sourceTranslation:[(tipX-u)/factor,(tipY-v)/factor],recoil:recoil/factor,worldScaleApplied:false,
+    emissionQualification:'archive-telescopic-carriage',reviewKind:'source-native-pw-cardboard-tube-shared-render-emission'}};
+ }
+
+ // Two nested sleeves and a clevis at each end. Only the extension changes
+ // length. The tube and its muzzle lip form one rigid cut of the guard cell.
+ function sleeve(c,m){
+  const [x,y]=m.pivot,[u,v]=m.joint,[dark,body,edge]=m.inks;
+  const d=Math.hypot(u-x,v-y),h=m.gauge;
+  c.save();
+  try{
+   c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+   function band(start,width,r){
+    c.fillStyle='#100f0e';c.fillRect(start,-r*.55,width,r*1.1);
+    c.fillStyle=dark;c.fillRect(start,-r*.44,width,r*.88);
+    c.fillStyle=body;c.fillRect(start,-r*.38,width,r*.52);
+    c.fillStyle=edge;c.fillRect(start,-r*.32,width,r*.1);
+   }
+   band(0,d,h*.72);
+   band(0,d*.52,h*.96);
+   if(d>h*.55)band(d*.52-h*.14,h*.28,h*1.12);
+   for(const at of [0,d]){
+    for(const [color,r] of [['#120f0a',.58],[body,.48],[dark,.34],[edge,.17]]){
+     c.beginPath();c.arc(at,0,r*h,0,Math.PI*2);c.fillStyle=color;c.fill();
+    }
+   }
+  }finally{c.restore();}
+ }
+ function drawArchive(c,args){
+  const {entry,face,pose,costume,image,frame}=args;
+  if(!mounts.has(frame?.file))return false;
+  const mount=archiveMount(entry,face,pose,costume);
+  if(!mount||mount.frame.file!==frame.file||frame.sha256!==mount.frame.sha256)return false;
+  const {frame:f,factor,outline}=mount,[rx,ry,w,h]=f.rect;
+  if(rx+w>image.naturalWidth||ry+h>image.naturalHeight)return false;
+  c.save();try{
+   c.beginPath();path(c,[[0,0],[w,0],[w,h],[0,h]],f,factor);
+   path(c,outline,f,factor);c.clip('evenodd');
+   whole(c,image,f,factor);
+  }finally{c.restore();}
+  sleeve(c,mount);
+  c.save();try{
+   c.translate(...mount.joint);c.rotate(mount.rotation);c.translate(-mount.pivot[0],-mount.pivot[1]);
+   c.beginPath();path(c,outline,f,factor);c.clip();
+   whole(c,image,f,factor);
+  }finally{c.restore();}
+  return true;
+ }
  function drawSourceParts(context,args={}){
   const {entry,frame,image,factor,pose={},requested}=args;
-  if(!context||!image||!finite(factor)||factor<=0||!owns(entry,frame))return false;
+  if(!context||!image||!finite(factor)||factor<=0)return false;
+  if(!owns(entry,frame))return drawArchive(context,args);
   const q=inspect(entry.uid,frame,pose,{factor,requested,worldMotion:args.worldMotion});
-  if(!q?.barrel||q.barrel.recoil<=0||q.ko){whole(context,image,frame,factor);return true;}
-  const row=byKey.get(q.key),polygon=row.barrel.polygon,w=frame.rect[2],h=frame.rect[3];
-  context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,polygon,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}
-  context.save();try{context.translate(q.barrel.translation[0]*factor,q.barrel.translation[1]*factor);context.beginPath();path(context,polygon,frame,factor);context.clip();whole(context,image,frame,factor);}finally{context.restore();}
+  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){whole(context,image,frame,factor);return true;}
+  const sight=sights.get(frame.rect.join(',')),w=frame.rect[2],h=frame.rect[3];
+  const [x,y]=atSource(q.barrel.pivot,frame,factor),[sx,sy]=q.barrel.slide;
+  context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,sight.opening,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}
+  context.save();try{
+   context.translate(x+sx*factor,y+sy*factor);context.rotate(q.barrel.rotation);context.translate(-x,-y);
+   context.beginPath();path(context,sight.tube,frame,factor);context.clip();whole(context,image,frame,factor);
+  }finally{context.restore();}
   return true;
  }
  function weaponPoint(uid,frame,pose={},factor=1){const q=inspect(uid,frame,pose,{factor,requested:'shoot'});if(!q?.barrel?.emitterAdmitted||q.ko||pose.hit===true)return null;return{x:q.barrel.localPoint[0],y:q.barrel.localPoint[1],angle:q.barrel.angle,part:q.barrel.part,nativeXY:[frame.rect[0]+q.barrel.sourceTipXY[0],frame.rect[1]+q.barrel.sourceTipXY[1]],sourceFile:q.sourceFile,sourceSHA256:q.sourceSHA256,sourceRect:q.sourceRect,sourceTranslation:q.barrel.translation.slice(),recoil:q.barrel.recoil,worldScaleApplied:false,pinsVerified:true,emissionQualification:q.barrel.emissionQualification,reviewKind:'source-native-pw-cardboard-tube-shared-render-emission'};}
  function summary(){return{schema:'cqc.pass35.pw-box-source-summary/1',uidCount:ids.length,physicalFrames:records.length,sourceImages:sourcePins.length,nativeDirections:['left','right'],separateUnobscuredTubeRegions:records.filter(p=>p.barrel).length,calibratedEmissionPhysicalFrames:records.filter(p=>p.barrel?.emitterAttested).length,admittedEmissionPhysicalFrames:records.filter(p=>p.barrel?.emitterAdmitted).length,separateMeasuredClosedPanels:records.filter(p=>p.hatch).length,frozenPhysicalKOFrames:records.filter(p=>p.ko).length,sourcePixelsChanged:false,simulationMutation:false,absolute1to1Certified:false,continuousWorldContactCertified:false};}
- const API=Object.freeze({schema:'cqc.pass35.pw-box-articulation/1',ids,tankUIDs,ownsProjectile,fireAge,owns,key,inspect,drawSourceParts,weaponPoint,limits,summary,layouts:()=>clone(records),sources:()=>clone(sourcePins)});
+ const API=Object.freeze({schema:'cqc.pass35.pw-box-articulation/1',ids,tankUIDs,archiveMount,ownsProjectile,fireAge,owns,key,inspect,drawSourceParts,weaponPoint,limits,summary,layouts:()=>clone(records),sources:()=>clone(sourcePins)});
  root.CQC_PASS35_PW_BOX_ARTICULATION=API;if(typeof module==='object'&&module.exports)module.exports=API;
 })(globalThis);

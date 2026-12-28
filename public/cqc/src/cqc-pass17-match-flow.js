@@ -11,7 +11,7 @@
   const FINISHERS = ['off', 'stylized', 'cinematic'];
   const LEVELS = ['recruit', 'normal', 'veteran', 'extreme'];
   const PROFILES = ['balanced', 'rushdown', 'zoner', 'grappler', 'turtle', 'whiff', 'sniper', 'trapper', 'parry', 'resource', 'evasive', 'boss'];
-  const DEFAULTS = Object.freeze({ mode: 'cpu', rounds: 2, seconds: 99, finishers: 'stylized', difficulty: 'normal', aiProfile: 'balanced', captions: true, noFlash: false });
+  const DEFAULTS = Object.freeze({ mode: 'cpu', rounds: 2, seconds: 99, finishers: 'stylized', difficulty: 'normal', aiProfile: 'balanced', captions: true, noFlash: false, machineDamage: false });
   function normaliseSettings(value = {}, fallback = DEFAULTS) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) value = {};
     const pick = (key, valid) => valid.includes(value[key]) ? value[key] : fallback[key];
@@ -19,6 +19,7 @@
       mode: pick('mode', MODES), rounds: pick('rounds', [1, 2, 3]), seconds: pick('seconds', [0, 60, 99]),
       finishers: pick('finishers', FINISHERS), difficulty: pick('difficulty', LEVELS), aiProfile: pick('aiProfile', PROFILES),
       captions: typeof value.captions === 'boolean' ? value.captions : fallback.captions,
+      machineDamage: typeof value.machineDamage === 'boolean' ? value.machineDamage : fallback.machineDamage === true,
       noFlash: typeof value.noFlash === 'boolean' ? value.noFlash : fallback.noFlash
     };
   }
@@ -70,6 +71,15 @@
       const check = doc.createElement('input'); check.id = id; check.type = 'checkbox'; wrap.append(check, doc.createTextNode(label)); fields.append(wrap); return check;
     }
     const captions = checkField('matchCaptionsPass17', 'LÉGENDES DES FINISHERS'), noFlash = checkField('matchNoFlashPass17', 'ATTÉNUER LES FLASHES');
+    const failures = checkField('matchMachineDamage', 'AVARIES DES MACHINES');
+    failures.parentElement.classList.add('match-failures-pass17');
+    failures.setAttribute('aria-label', 'Avaries des machines');
+    const effect = doc.createElement('span');
+    effect.id = 'matchMachineEffect';
+    effect.textContent = 'Visez haut pour affaiblir les tirs, bas pour freiner la machine. Les autres impacts exposent son noyau. Réparation à chaque manche.';
+    failures.setAttribute('aria-describedby', effect.id);
+    failures.parentElement.append(effect);
+    const image = root.CQC_OPTIQUE_OPTIONS?.mountMatch(dialog);
     doc.body.append(dialog);
     const gear = doc.createElement('button'); gear.id = 'matchSettingsButtonPass17'; gear.type = 'button'; gear.className = 'match-gear-pass17';
     gear.setAttribute('aria-label', 'Réglages du match'); gear.setAttribute('aria-haspopup', 'dialog'); gear.setAttribute('aria-controls', dialog.id); gear.title = 'Réglages du match';
@@ -85,15 +95,16 @@
     for (const episode of [...new Set(hooks.stages.map(s => String(s.ep || s.episode || '')))].filter(Boolean)) { const option = doc.createElement('option'); option.value = episode; option.textContent = episode; episodeFilter.append(option); }
     function conditionText() {
       const value = normaliseSettings(hooks.getSettings(), saved), modes = { cpu: 'DUEL CONTRE IA', local: 'VERSUS LOCAL', training: 'ENTRAÎNEMENT' };
-      return value.mode === 'training' ? 'ENTRAÎNEMENT · TEMPS LIBRE' : `${modes[value.mode]} · ${value.rounds} MANCHE${value.rounds > 1 ? 'S' : ''} GAGNANTE${value.rounds > 1 ? 'S' : ''} · ${value.seconds ? value.seconds + ' S' : 'TEMPS LIBRE'}`;
+      const conditions = value.mode === 'training' ? 'ENTRAÎNEMENT · TEMPS LIBRE' : `${modes[value.mode]} · ${value.rounds} MANCHE${value.rounds > 1 ? 'S' : ''} GAGNANTE${value.rounds > 1 ? 'S' : ''} · ${value.seconds ? value.seconds + ' S' : 'TEMPS LIBRE'}`;
+      return conditions + (value.machineDamage ? ' · AVARIES' : '');
     }
     function updateSummary() { summary.textContent = conditionText(); doc.getElementById('stageConditionsPass17').textContent = conditionText(); }
     function writeFields(value) {
       for (const [id, key] of [['mode', 'mode'], ['rounds', 'rounds'], ['timer', 'seconds'], ['finishMode46', 'finishers']]) doc.getElementById(id).value = String(value[key]);
-      difficulty.value = value.difficulty; profile.value = value.aiProfile; captions.checked = value.captions; noFlash.checked = value.noFlash;
+      difficulty.value = value.difficulty; profile.value = value.aiProfile; captions.checked = value.captions; noFlash.checked = value.noFlash; failures.checked = value.machineDamage;
       const cpu = value.mode === 'cpu'; difficulty.disabled = !cpu; profile.disabled = !cpu;
     }
-    function readFields() { return normaliseSettings({ mode: doc.getElementById('mode').value, rounds: Number(doc.getElementById('rounds').value), seconds: Number(doc.getElementById('timer').value), finishers: doc.getElementById('finishMode46').value, difficulty: difficulty.value, aiProfile: profile.value, captions: captions.checked, noFlash: noFlash.checked }, saved); }
+    function readFields() { return normaliseSettings({ mode: doc.getElementById('mode').value, rounds: Number(doc.getElementById('rounds').value), seconds: Number(doc.getElementById('timer').value), finishers: doc.getElementById('finishMode46').value, difficulty: difficulty.value, aiProfile: profile.value, captions: captions.checked, noFlash: noFlash.checked, machineDamage: failures.checked }, saved); }
     function restoreFocus(element = previousFocus) { if (element?.isConnected) element.focus(); }
     function stopPreview() { root.cancelAnimationFrame(frame); frame = 0; }
     function drawPreview() {
@@ -124,11 +135,12 @@
     function openSettings() {
       if (!selectScreen.classList.contains('hidden') && machine.phase === 'fighting') machine.transition('selection');
       if (!machine.transition('settings')) return false;
-      saved = normaliseSettings(hooks.getSettings(), saved); previousFocus = doc.activeElement; writeFields(saved); dialog.showModal(); doc.getElementById('mode').focus(); return true;
+      saved = normaliseSettings(hooks.getSettings(), saved); previousFocus = doc.activeElement; writeFields(saved); image?.open(); dialog.showModal(); doc.getElementById('mode').focus(); return true;
     }
     function closeSettings(apply) {
       if (machine.phase !== 'settings') return;
       const value = apply ? readFields() : saved; hooks.commitSettings(value); saved = value;
+      if (apply) image?.apply();
       if (apply) try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) { /* Current match still receives settings. */ }
       writeFields(saved); machine.transition('close'); dialog.close(); updateSummary(); restoreFocus();
     }

@@ -7,7 +7,7 @@
 <header class="masthead">
  <a class="brand" href="../../index.html" aria-label="Retour au commandement CQC"><b>CQC</b><span>TACTICAL FIGHTING<br>ORIGINAL OPERATIONS</span></a>
  <nav aria-label="Navigation de l’opération"><a href="#operation">Équipe</a><a href="#modes">Modes</a><a href="#archives">Archives</a></nav>
- <div class="masthead-right"><span class="signal"><i></i> PORT NACRE / 2016</span><button class="quiet" id="aboutButton" type="button">À propos</button></div>
+ <div class="masthead-right"><span class="signal"><i></i> PORT NACRE / 2016</span><button class="quiet" id="optiqueVeilbreak" type="button" aria-label="Réglages de l’image" title="Réglages de l’image">Image</button><button class="quiet" id="aboutButton" type="button">À propos</button></div>
 </header>
 <main id="main">
 <section class="hero" id="operation" aria-labelledby="title">
@@ -172,6 +172,11 @@
   </div>
   <span id="opponentScale" hidden></span>
  </div>
+ <label id="damageContract" hidden>
+  <input type="checkbox" id="machineDamage" autocomplete="off">
+  <span><strong>Avaries ciblées · expérimental</strong>
+   <small>Coups lourds ou hauts → armement · Coups bas → propulsion · Autres → noyau</small></span>
+ </label>
  <button class="primary" id="launchFree" >Entrer sur le terrain →</button>
 </dialog>
 <dialog id="agentPicker" aria-labelledby="pickTitle">
@@ -207,6 +212,8 @@
 </dialog>
 <dialog id="resultDialog" class="result-dialog"><p class="eyebrow" id="resultKicker">RAPPORT DE TERRAIN</p><h2 id="resultTitle"></h2><p id="resultText"></p><button id="reviewFinale" class="outline" type="button" hidden>Revoir la séquence</button><div class="result-actions"><button class="primary" id="resultNext">Continuer →</button><button class="outline" id="resultRetry">Rejouer</button><button class="quiet" id="resultBack">Retour au dossier</button></div></dialog>
 <section id="battleOverlay" class="battle-overlay" hidden aria-label="Combat VEILBREAK"><iframe id="battleFrame" title="Combat VEILBREAK" allow="fullscreen"></iframe><div id="battleLoading" class="battle-loading" role="status"><img id="dispatchStage" alt=""><p class="eyebrow">LIAISON TACTIQUE</p><p id="dispatchNames"></p><h2>Entrée sur le terrain…</h2><button class="outline" id="abortLoad">Revenir au dossier</button></div></section>
+<script src="../../src/cqc-optique-options.js"></script>
+<script>window.CQC_OPTIQUE_OPTIONS.mountDialog(document.getElementById("optiqueVeilbreak"));</script>
 <script src="battle-audio.js"></script>
 <script src="battle-finale.js"></script>
 <script src="story-music.js"></script>
@@ -219,5 +226,7 @@
 <script src="battle-cadence.js"></script>
 <script src="battle-elevation.js"></script>
 <script src="battle-ground.js"></script>
+<script src="prop-states.js"></script>
+<script src="flight-effects.js"></script>
 <script type="module" src="veilbreak.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  let api=null, panel=null, displayed=null;
+  let api=null, panel=null, displayed=null, image=null;
   const document=root.document;
   const byId=id=>document.getElementById(id);
   function element(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
@@ -316,6 +316,7 @@
     byId('pauseBtn').setAttribute('aria-label',on?'Reprendre le combat':'Mettre le combat en pause');
     byId('pauseBtn').setAttribute('title',on?'Reprendre · Échap':'Pause · Échap');
     byId('pause43').setAttribute('aria-hidden',String(!on));
+    image?.sync(on);
     if(!on){panel=null;render();return;}
     if(document.hidden||document.hasFocus?.()===false)stopComparison?.();
     // Blur and visibility changes also pause the game. Keep an open
@@ -324,7 +325,7 @@
     if(!match||displayed[0]!==match.a.f||displayed[1]!==match.b.f)render();
     const returnButton=byId('leaveFight'),abandon=byId('abandonMatchPass17');
     returnButton.hidden=!api.canLeave();abandon.hidden=!api.canLeave();
-    if(!byId('pause43').contains(document.activeElement))byId('resume43').focus();
+    if(!image?.open&&!byId('pause43').contains(document.activeElement))byId('resume43').focus();
   }
   function mount(hooks){
     if(api)return;api=hooks;
@@ -344,10 +345,12 @@
     comparison.setAttribute('aria-controls',box.id);
     box.setAttribute('aria-label','Comparaison des rythmes');
     for(const button of [byId('resume43'),byId('leaveFight'),abandon,byId('techFight45'),comparison,box,byId('finishFight46'),byId('dojoToggle')])actions.appendChild(button);
+    image=root.CQC_OPTIQUE_OPTIONS?.mountPause(pause,actions);
     center.appendChild(actions);center.appendChild(byId('dojoPanel'));layout.appendChild(center);
     for(let who=0;who<2;who++){const side=element('aside','pass17-pause-side');side.id='pauseSidePass17'+who;side.dataset.pausePlayer=String(who);side.hidden=true;side.setAttribute('aria-label',who?'Techniques de l’adversaire':'Techniques du joueur 1');layout.appendChild(side);}
     if(old)old.remove();pause.appendChild(layout);fight.appendChild(byId('pauseBtn'));
     document.addEventListener('keydown',event=>{
+      if(image?.open)return;
       if(api.running()&&!api.legacyPanelOpen()&&!api.external()&&['F1','F2'].includes(event.code)){
         event.preventDefault();event.stopImmediatePropagation();if(event.repeat)return;
         if(event.code==='F2'&&byId('finishFight46').hidden)return;

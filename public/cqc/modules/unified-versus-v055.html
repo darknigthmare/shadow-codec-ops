@@ -157,6 +157,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass28-rig-setup.js"></script>
 <script src="../src/cqc-pass28-rig-install.js"></script>
 <script src="../src/cqc-pass36-machine-scale.js"></script>
+<script src="../src/cqc-machines-signaux.js"></script>
 <script src="../src/cqc-pass18-machine-bridge.js"></script>
 <script src="../src/cqc-pass18-incarnation-scale.js"></script>
 <script src="../src/cqc-pass19-costume-parts.js"></script>
@@ -175,6 +176,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass19-costumes.js"></script>
 <script src="../src/cqc-pass19-world-scale.js"></script>
 <script src="../src/cqc-pass19-versus-spatial.js"></script>
+<script src="../src/cqc-machines-degats.js"></script>
 <script src="../src/cqc-pass19-native-aim.js"></script>
 <script src="../src/cqc-pass28-hammerhead-actions.js"></script>
 <script src="../src/cqc-pass19-machine-costume-routing.js"></script>
@@ -230,7 +232,10 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass40-fenrir-controller-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-data-v1.js"></script>
 <script src="../src/cqc-pass40-fenrir-native-v1.js"></script>
+<script src="../src/cqc-parallaxe-actions.js"></script>
+<script src="../src/cqc-parallaxe-maree.js"></script>
 <script src="../src/cqc-parallaxe-static-costumes.js"></script>
+<script src="../src/cqc-parallaxe-ressac.js"></script>
 <script src="../src/cqc-missing-static-costumes-20261203.js"></script>
 <script src="../src/cqc-lot3-static-costumes-20261203.js"></script>
 <script src="../src/cqc-lot4-static-costumes-20261203.js"></script>
@@ -249,6 +254,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-terrain-pages.js"></script>
 <script src="../src/cqc-adaptations-pages.js"></script>
 <script src="../src/cqc-releve-actions.js"></script>
+<script src="../src/cqc-appuis.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -282,6 +288,18 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass16-selection-dossiers.js"></script>
 <link rel="stylesheet" href="../src/cqc-pass16-selection-dossiers.css">
 <link rel="stylesheet" href="../src/cqc-pass17-pause.css">
+<script src="../src/cqc-optique-options.js"></script>
+<script src="../src/cqc-optique-lumieres.js"></script>
+<script src="../src/cqc-optique-surfaces.js"></script>
+<script src="../src/cqc-optique-gpu.js"></script>
+<script src="../src/cqc-optique-matieres.js"></script>
+<script src="../src/cqc-optique-meteo.js"></script>
+<script src="../src/cqc-optique-blindage.js"></script>
+<script src="../src/cqc-optique-accessoires.js"></script>
+<script src="../src/cqc-optique-volume.js"></script>
+<script src="../src/cqc-degats-decor.js"></script>
+<script src="../src/cqc-optique.js"></script>
+<script src="../src/cqc-optique-particules.js"></script>
 <script src="../src/cqc-pass17-pause.js"></script>
 <script src="../src/cqc-pass17-match-flow.js"></script>
 <link rel="stylesheet" href="../src/cqc-pass17-match-flow.css">
@@ -343,7 +361,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <link rel="stylesheet" href="../src/cqc-dojo-guide.css">
 </head><body><div id="arcadeWait47" class="arcade-wait47 hidden">ARCADE LINK // EN ATTENTE DU DOSSIER</div>
 <section id="selectScreen" class="screen"><header class="topbar"><div class="brand"><small>RÉSEAU D’OPÉRATIONS</small>CQC VERSUS <span>DOSSIERS DE COMBAT</span></div><div class="top-actions"><button id="mobileP1">J1</button><button id="mobileP2">J2</button><button id="mobileStage">ARÈNE</button><button id="techSelect45">TECHNIQUES</button><button id="finishSelect46">FINISHERS</button><button id="openGallery">SCÈNES</button><button id="backCommand" aria-label="Retour au menu" title="Retour au menu">RETOUR</button></div></header><div class="select-body"><aside class="side-card"><div class="portrait"><canvas id="p1Portrait" width="480" height="520"></canvas><span class="slot-tag">PLAYER 1</span><button type="button" class="portraitZoom" aria-label="Zoom du portrait J1" aria-controls="p1Portrait" title="Agrandir le portrait" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8"/><path class="plus" d="M10 6v8"/></svg></button></div><div id="p1Info" class="fighter-info"></div><div class="assign"><button id="slotP1" class="active">SÉLECTIONNER P1</button></div></aside><main class="center"><div class="filters" id="filters"></div><div class="roster-wrap"><div id="roster" class="roster"></div><div class="pager"><button id="prevPage" aria-label="Page précédente">◀</button><span id="pageLabel"></span><button id="nextPage" aria-label="Page suivante">▶</button></div></div><div class="setup"><label>MODE<select id="mode"><option value="cpu">CONTRE IA</option><option value="local">VERSUS LOCAL</option><option value="training">ENTRAÎNEMENT</option></select></label><label>VICTOIRES<select id="rounds"><option value="1">1 MANCHE</option><option value="2" selected>2 MANCHES</option><option value="3">3 MANCHES</option></select></label><label>CHRONO<select id="timer"><option value="60">60</option><option value="99" selected>99</option><option value="0">∞</option></select></label><label>FINISHERS<select id="finishMode46"><option value="off">DÉSACTIVÉS</option><option value="stylized" selected>STYLISÉS</option><option value="cinematic">CINÉMATIQUES</option></select></label><button id="launch" class="launch">COMMENCER</button></div></main><aside class="side-card"><div class="portrait"><canvas id="p2Portrait" width="480" height="520"></canvas><span class="slot-tag">PLAYER 2 / CPU</span><button type="button" class="portraitZoom" aria-label="Zoom du portrait J2" aria-controls="p2Portrait" title="Agrandir le portrait" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6 10h8"/><path class="plus" d="M10 6v8"/></svg></button></div><div id="p2Info" class="fighter-info"></div><div class="stage-mini"><canvas id="stageMini" width="1280" height="720"></canvas><b id="stageName"></b></div><div class="assign"><button id="slotP2">SÉLECTIONNER P2</button><button id="nextStage">SCÈNE SUIVANTE</button></div></aside></div></section>
-<section id="fightScreen" class="screen hidden"><button type="button" id="tauntBtn" aria-label="Provoquer avec J1">PROVOQUER</button><div class="game-head"><button id="leaveFight">SÉLECTION</button><span id="matchLabel">VERSUS</span><div style="display:flex;gap:5px"><button id="dojoToggle" class="hidden">DOJO</button><button id="techFight45">TECHNIQUES · F1</button><button id="finishFight46">FINISHERS · F2</button><button id="pauseBtn">PAUSE</button></div></div><div id="dojoPanel" class="dojo-panel hidden"><label>MANNEQUIN <select id="dummy"><option value="idle">IMMOBILE</option><option value="guard">GARDE</option><option value="after">GARDE APRÈS IMPACT</option><option value="cpu">CPU</option></select></label><label><input id="boxes" type="checkbox"> COLLISIONS</label><label><input id="autoheal" type="checkbox" checked> RÉCUPÉRATION</label><label><input id="freeResource45" type="checkbox"> RESSOURCE LIBRE</label><button id="resetDojo">RÉINITIALISER · N</button></div><div id="pause43" class="paused43 hidden"><div><h2>PAUSE</h2><p>Le combat et son chronomètre sont suspendus.</p><button id="resume43">REPRENDRE</button></div></div><section id="responsiveFightHUD" class="hud-reprise" aria-label="État du combat"><article class="hud-reprise-player" data-player="0"><span class="hud-reprise-slot">P1</span><strong class="hud-reprise-name" data-hud="name"></strong><div class="hud-reprise-caption"><span>VIE</span><strong data-hud="life"></strong></div><div class="hud-reprise-track" data-hud="healthTrack" role="progressbar" aria-label="Vie du joueur 1"><i data-hud="healthFill"></i></div><div class="hud-reprise-caption"><span data-hud="resourceLabel"></span><strong data-hud="resource"></strong></div><div class="hud-reprise-track hud-reprise-resource-track" data-hud="resourceTrack" role="progressbar" aria-label="Réserve du joueur 1"><i data-hud="resourceFill"></i></div><div class="hud-reprise-tactical" data-hud="tactical"></div></article><article class="hud-reprise-player" data-player="1"><span class="hud-reprise-slot">P2</span><strong class="hud-reprise-name" data-hud="name"></strong><div class="hud-reprise-caption"><span>VIE</span><strong data-hud="life"></strong></div><div class="hud-reprise-track" data-hud="healthTrack" role="progressbar" aria-label="Vie du joueur 2"><i data-hud="healthFill"></i></div><div class="hud-reprise-caption"><span data-hud="resourceLabel"></span><strong data-hud="resource"></strong></div><div class="hud-reprise-track hud-reprise-resource-track" data-hud="resourceTrack" role="progressbar" aria-label="Réserve du joueur 2"><i data-hud="resourceFill"></i></div><div class="hud-reprise-tactical" data-hud="tactical"></div></article><div class="hud-reprise-round"><span id="hudModeReprise"></span><b id="hudTimerReprise"></b><span id="hudRoundReprise"></span></div></section><div class="canvas-wrap"><canvas id="game" width="1280" height="720" aria-describedby="trialStatus45"></canvas><span id="trialStatus45" role="status" aria-live="polite"></span>
+<section id="fightScreen" class="screen hidden"><button type="button" id="tauntBtn" aria-label="Provoquer avec J1">PROVOQUER</button><div class="game-head"><button id="leaveFight">SÉLECTION</button><span id="matchLabel">VERSUS</span><div style="display:flex;gap:5px"><button id="dojoToggle" class="hidden">DOJO</button><button id="techFight45">TECHNIQUES · F1</button><button id="finishFight46">FINISHERS · F2</button><button id="pauseBtn">PAUSE</button></div></div><div id="dojoPanel" class="dojo-panel hidden"><label>MANNEQUIN <select id="dummy"><option value="idle">IMMOBILE</option><option value="guard">GARDE</option><option value="after">GARDE APRÈS IMPACT</option><option value="cpu">CPU</option></select></label><label><input id="boxes" type="checkbox"> COLLISIONS ET TRAJECTOIRES</label><label><input id="autoheal" type="checkbox" checked> RÉCUPÉRATION</label><label><input id="freeResource45" type="checkbox"> RESSOURCE LIBRE</label><button id="resetDojo">RÉINITIALISER · N</button></div><div id="pause43" class="paused43 hidden"><div><h2>PAUSE</h2><p>Le combat et son chronomètre sont suspendus.</p><button id="resume43">REPRENDRE</button></div></div><section id="responsiveFightHUD" class="hud-reprise" aria-label="État du combat"><article class="hud-reprise-player" data-player="0"><span class="hud-reprise-slot">P1</span><strong class="hud-reprise-name" data-hud="name"></strong><div class="hud-reprise-caption"><span>VIE</span><strong data-hud="life"></strong></div><div class="hud-reprise-track" data-hud="healthTrack" role="progressbar" aria-label="Vie du joueur 1"><i data-hud="healthFill"></i></div><div class="hud-reprise-caption"><span data-hud="resourceLabel"></span><strong data-hud="resource"></strong></div><div class="hud-reprise-track hud-reprise-resource-track" data-hud="resourceTrack" role="progressbar" aria-label="Réserve du joueur 1"><i data-hud="resourceFill"></i></div><div class="hud-reprise-tactical" data-hud="tactical"></div></article><article class="hud-reprise-player" data-player="1"><span class="hud-reprise-slot">P2</span><strong class="hud-reprise-name" data-hud="name"></strong><div class="hud-reprise-caption"><span>VIE</span><strong data-hud="life"></strong></div><div class="hud-reprise-track" data-hud="healthTrack" role="progressbar" aria-label="Vie du joueur 2"><i data-hud="healthFill"></i></div><div class="hud-reprise-caption"><span data-hud="resourceLabel"></span><strong data-hud="resource"></strong></div><div class="hud-reprise-track hud-reprise-resource-track" data-hud="resourceTrack" role="progressbar" aria-label="Réserve du joueur 2"><i data-hud="resourceFill"></i></div><div class="hud-reprise-tactical" data-hud="tactical"></div></article><div class="hud-reprise-round"><span id="hudModeReprise"></span><b id="hudTimerReprise"></b><span id="hudRoundReprise"></span></div></section><div class="canvas-wrap"><canvas id="game" width="1280" height="720" aria-describedby="trialStatus45"></canvas><span id="trialStatus45" role="status" aria-live="polite"></span>
   <section id="dojoGuide" hidden aria-label="Guide de l’exercice">
     <span data-guide="title"></span>
     <strong data-guide="hint" role="status" aria-live="polite"></strong>
@@ -729,7 +747,12 @@ function poly(c,pts,fill,stroke='#08100c',lw=3){c.beginPath();pts.forEach((p,i)=
 function line(c,a,b,w,fill,out='#08100c'){c.lineCap='round';c.strokeStyle=out;c.lineWidth=w+5;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.strokeStyle=fill;c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
 function stageCam(g){if(!g)return 0;const a=g.a?.x||410,b=g.b?.x||870;return clamp((a+b)/2-640,-220,220)}
 function combatCameraPass19(s){const cam=stageCam(s),requested=clamp(1040/(Math.abs(s.a.x-s.b.x)+300),.78,1.08);return window.CQC_PASS19_VERSUS_SPATIAL?.camera(s,requested,cam)||{cam,zoom:requested,toX:x=>640+(x-640-cam)*requested,toY:y=>568+(y-568)*requested};}
-function drawStage(c,stage,time=0,cam=0,preview=false,options={}){if(nativeStagePreviewPass10(c,stage,time,cam,preview,options))return;if(window.CQC_STAGE_LAYERS?.drawBackground(c,stage,{...options,time,camera:cam,motion:stageMotionReprise(),preview}))return;const w=1280,h=720,s=stage||STAGES[0],sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,s.sky[0]);sky.addColorStop(.58,s.sky[1]);sky.addColorStop(1,s.sky[2]);c.fillStyle=sky;c.fillRect(0,0,w,h);const far=-cam*.08,mid=-cam*.2,near=-cam*.38,front=-cam*.62;
+function drawStage(c,stage,time=0,cam=0,preview=false,options={}){
+ paintStage(c,stage,time,cam,preview,options);
+ const image=window.CQC_OPTIQUE_OPTIONS.get();
+ if(!options.fight)window.CQC_OPTIQUE.stage(c,stage,image,cam,options.zoom);
+}
+function paintStage(c,stage,time,cam,preview,options){if(nativeStagePreviewPass10(c,stage,time,cam,preview,options))return;if(window.CQC_STAGE_LAYERS?.drawBackground(c,stage,{...options,time,camera:cam,motion:stageMotionReprise(),preview}))return;const w=1280,h=720,s=stage||STAGES[0],sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,s.sky[0]);sky.addColorStop(.58,s.sky[1]);sky.addColorStop(1,s.sky[2]);c.fillStyle=sky;c.fillRect(0,0,w,h);const far=-cam*.08,mid=-cam*.2,near=-cam*.38,front=-cam*.62;
  c.save();c.translate(far,0);c.globalAlpha=.55;c.fillStyle=tone(s.sky[0],.25);if(['desert','wreck','city_dust'].includes(s.family)){for(let i=0;i<5;i++)poly(c,[[i*330-80,410],[i*330+120,170+(i%2)*80],[i*330+310,410]],tone(s.sky[1],-.1),null)}else if(s.family==='vr'){c.strokeStyle='#35d4d1';c.globalAlpha=.25;for(let x=-100;x<1400;x+=80){c.beginPath();c.moveTo(x,0);c.lineTo(x,720);c.stroke()}for(let y=80;y<650;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(1280,y);c.stroke()}}else{for(let i=0;i<7;i++)poly(c,[[i*230-100,380],[i*230+80,150+(i%3)*55],[i*230+260,380]],tone(s.sky[1],-.15),null)}c.restore();
  c.save();c.translate(mid,0);c.globalAlpha=.8;if(['desert','wreck'].includes(s.family)){for(let i=0;i<10;i++){let x=i*155-120,base=500-(i%3)*18;c.fillStyle=i%2?tone(s.sky[1],-.34):tone(s.sky[2],.08);poly(c,[[x,base],[x+24,350+(i%4)*24],[x+68,330+(i%3)*22],[x+112,base]],c.fillStyle,null);if(i%2===0){c.fillStyle='#6f5438aa';c.fillRect(x+34,base-88,58,88);c.clearRect(x+52,base-56,17,32)}}c.strokeStyle='#d8bd8650';c.lineWidth=5;for(let i=0;i<4;i++){let x=160+i*320;c.beginPath();c.moveTo(x,500);c.lineTo(x+36,270);c.lineTo(x+54,500);c.stroke()}}else if(s.props.includes('skyscrapers')||['city_rain','city_dust'].includes(s.family)){for(let i=0;i<12;i++){let x=i*130-80,y=210+(i%4)*42;c.fillStyle=i%2?tone(s.sky[1],-.42):tone(s.sky[2],.12);c.fillRect(x,y,95,430-y);for(let wy=y+25;wy<540;wy+=34){c.fillStyle='#c8d6c855';c.fillRect(x+16,wy,12,5);c.fillRect(x+50,wy,12,5)}}}else if(s.props.includes('sea')){c.fillStyle='#213946';c.fillRect(-100,410,1500,190);for(let y=425;y<590;y+=18){c.strokeStyle='#b7d3d033';c.beginPath();for(let x=-50;x<1350;x+=50)c.lineTo(x,y+Math.sin(x*.018+time*2+y)*5);c.stroke()}}else if(s.props.includes('trees')||s.props.includes('forest')||s.props.includes('canopy')){for(let i=0;i<18;i++){let x=i*90-80;c.fillStyle=i%2?'#294836':'#36543d';c.beginPath();c.arc(x,330+(i%3)*18,85+(i%4)*10,0,Math.PI*2);c.fill();c.fillRect(x-12,330,24,230)}}else{for(let i=0;i<9;i++){let x=i*170-90;c.fillStyle=i%2?tone(s.sky[1],-.35):tone(s.sky[1],-.2);c.fillRect(x,280+(i%3)*35,125,300);c.strokeStyle='#ffffff17';c.strokeRect(x+15,310+(i%3)*35,95,220)}}c.restore();
  c.save();c.translate(near,0);if(s.props.includes('cranes')){c.strokeStyle='#1a2429';c.lineWidth=13;for(let i=0;i<3;i++){let x=140+i*470;c.beginPath();c.moveTo(x,540);c.lineTo(x,180);c.lineTo(x+210,180);c.stroke();c.lineWidth=5;c.beginPath();c.moveTo(x+205,180);c.lineTo(x+130,345);c.stroke()}}if(s.props.includes('searchlights')){for(let i=0;i<3;i++){let x=170+i*420;c.fillStyle='#24322a';c.fillRect(x,360,45,200);c.fillStyle='#e4d690aa';c.beginPath();c.moveTo(x+18,360);c.lineTo(x-100+Math.sin(time+i)*80,80);c.lineTo(x+130+Math.sin(time+i)*80,80);c.closePath();c.fill()}}if(s.props.includes('radar')||s.props.includes('antennae')){for(let i=0;i<4;i++){let x=130+i*330;c.strokeStyle='#303d42';c.lineWidth=8;c.beginPath();c.moveTo(x,560);c.lineTo(x,240);c.stroke();c.strokeStyle='#8299a0';c.beginPath();c.arc(x,235,40,Math.PI*.15,Math.PI*.85);c.stroke()}}if(s.props.includes('tubes')||s.props.includes('servers')){for(let i=0;i<7;i++){let x=90+i*175;c.fillStyle='#14272b';c.fillRect(x,290,110,290);c.strokeStyle='#75b4b966';c.strokeRect(x,290,110,290);for(let y=320;y<550;y+=28){c.fillStyle=i%2?'#79d6d277':'#b27ad777';c.fillRect(x+18,y,74,4)}}}c.restore();
@@ -882,6 +905,7 @@ async function matchAssetsPass10(request,retry){
  sprites?.retainFighters([...request.fighters,...(previous?previous.teams?previous.teams.flatMap(team=>team.members.map(p=>p.f)):[previous.a.f,previous.b.f]:[])]);
  for(const f of request.fighters){if(window.CQC_PASS18_MACHINES?.hasComposite(f))jobs.push(window.CQC_PASS18_MACHINES.whenReadyComposite(f.uid,{retry}));if(hasNativePortraitPass10(f.uid,f.costume))jobs.push(sprites.whenReady(f.uid,{retry,costume:f.costume}));}
  if(stageAPI?.status(request.stage)?.approved)jobs.push(stageAPI.preload(request.stage,{retry}));
+ if(window.CQC_DEGATS_DECOR?.preload)jobs.push(window.CQC_DEGATS_DECOR.preload());
  if(window.CQC_PASS18_VFX)jobs.push(window.CQC_PASS18_VFX.whenReady(request.fighters,{engine:'versus',retry}));
  return Promise.all(jobs).then(results=>results.every(Boolean));
 }
@@ -1006,10 +1030,23 @@ let raf43=0,acc43=0;const frameStep43=1000/60;
 const dojo={on:false,dummy:'idle',boxes:false,heal:true,tick:0,idle:0,lastDamage:0,total:0,hitCount:0,lastMove:null,history:[],hurt:false,freeResource:false};
 try{const x=JSON.parse(localStorage.getItem('cqc-v046-dojo')||localStorage.getItem('cqc-v045-dojo')||localStorage.getItem('cqc-v044-dojo')||localStorage.getItem('cqc-v043-dojo')||'null');if(x&&['idle','guard','after','cpu'].includes(x.dummy)){dojo.dummy=x.dummy;dojo.boxes=!!x.boxes;dojo.heal=x.heal!==false;dojo.freeResource=!!x.freeResource;}}catch{}
 function saveDojo(){try{localStorage.setItem('cqc-v046-dojo',JSON.stringify({dummy:dojo.dummy,boxes:dojo.boxes,heal:dojo.heal,freeResource:!!dojo.freeResource}));}catch{}}
-function pause43(on){paused=on;keys.clear();pressed.clear();acc43=0;last=performance.now();$('#pause43').classList.toggle('hidden',!on);$('#pauseBtn').textContent=on?'REPRENDRE':'PAUSE';window.CQC_PAUSE_PASS17?.sync(on);}
+function pause43(on){paused=on;keys.clear();pressed.clear();acc43=0;last=performance.now();$('#pause43').classList.toggle('hidden',!on);$('#pauseBtn').textContent=on?'REPRENDRE':'PAUSE';window.CQC_PAUSE_PASS17?.sync(on);
+ if(on&&state)window.CQC_OPTIQUE.adapt(window.CQC_OPTIQUE_OPTIONS.get(),state,true);
+ const caption=$('#pause43 .pass17-pause-center > p');
+ if(on&&caption){
+  const sections=state?.options.machineDamage?[state.a,state.b].map((p,i)=>{
+   const parts=window.CQC_MACHINES_DEGATS.condition(p);
+   if(!parts)return '';
+   const detail=['weapon','drive','core'].map(key=>{
+    const part=parts[key];
+    return part.name+' '+(part.broken?part.effect:part.integrity+' %');
+   });
+   return 'J'+(i+1)+' · '+detail.join(' / ');
+  }).filter(Boolean):[];
+  caption.textContent=sections.join(' • ')||'Le combat et son chronomètre sont suspendus.';
+ }
+}
 function resetDojo(){if(!state||!dojo.on)return;resetRound();state.phase='fight';state.phaseT=0;state.timer=0;state.timerStart=0;state.a.meter=state.b.meter=100;state.a.wins=state.b.wins=0;dojo.total=0;dojo.lastDamage=0;dojo.hitCount=0;dojo.hurt=false;dojo.idle=0;dojo.lastMove=null;dojo.history=[];if(trial45)setupExercise45();}
-function drawDojo(c){if(!dojo.on)return;c.save();c.fillStyle='#06120ee3';c.fillRect(24,133,301,134);c.strokeStyle='#788c72';c.strokeRect(24,133,301,134);c.textAlign='left';c.font='800 11px ui-monospace';c.fillStyle='#e3d397';c.fillText('DOJO · '+({'idle':'IMMOBILE','guard':'GARDE','after':'GARDE APRÈS IMPACT','cpu':'CPU'}[dojo.dummy]),38,155);c.fillStyle='#c9d5c1';c.fillText('DERNIER  '+dojo.lastDamage.toFixed(0)+'     CUMUL  '+dojo.total.toFixed(0),38,178);let m=dojo.lastMove;c.fillText(m?m.name.toUpperCase()+'  '+m.startup+' / '+m.active+' / '+m.recovery+' IMAGES':'DÉMARRAGE / ACTIVES / RÉCUPÉRATION',38,201);c.fillStyle='#9cbda8';c.fillText(dojo.history.slice(-8).map(x=>x.label).join('  '),38,226);c.fillText('N : RESET  ·  JAUGE LIBRE  ·  TEMPS ∞',38,249);
- if(dojo.boxes){const {zoom,cam}=combatCameraPass19(state);for(const p of [state.a,state.b]){const r=hurtbox(p);c.strokeStyle='#89dfc2';c.lineWidth=2;c.strokeRect(640+(r.x-640-cam)*zoom,568+(r.y-568)*zoom,r.w*zoom,r.h*zoom);const a=hitbox(p);if(a){c.fillStyle='#f19b6866';c.fillRect(640+(a.x-640-cam)*zoom,568+(a.y-568)*zoom,a.w*zoom,a.h*zoom);}}}c.restore();}
 const Combat=window.CQCCombat048Pass8||window.CQCCombat046||window.CQCCombat045;window.CQC_PASS7_COMBAT_FIDELITY?.attachEngine(Combat);window.CQC_PASS19_VERSUS_SPATIAL?.registerRenderer('pass19-world-camera-v1');let lastMatchNotified=false,trial45=null;
 const dojoGuide=window.CQC_DOJO_GUIDE.attach($('#dojoGuide'),()=>{if(!paused&&trial45)resetDojo();});
 const FIN46=window.CQC_FINISHERS_053;window.CQC_PASS19_ROSTER_NATIVE.finishers(FIN46,FIGHTERS);window.CQC_CANONICAL_COMBAT_REPRISE?.applyFinishers(FIN46);window.CQC_PASS6_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS7_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS8_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS9_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS10_COMBAT_FIDELITY.applyFinishers(FIN46,FIGHTERS);
@@ -1046,6 +1083,7 @@ function readInput45(slot){const map=slot===0?bindings48.p1:bindings48.p2;
  for(const name of ['light','heavy','throw','super','utility'])if(pressed.has(map[name]))out.slot=out.down&&['light','heavy'].includes(name)?'low':name;
  if(pressed.has(map.special))out.slot=Combat.directionSlot(out,slot?state.b.face:state.a.face);const merged=mergeInput48(out,gamepadInput48(slot));if(state?.teams)merged.teamAction=window.CQC_P74_TEAM_UI.read(slot,pressed,(navigator.getGamepads?.()||[])[slot]);return merged;
 }
+window.CQC_MACHINES_DEGATS?.install(window.CQC_PASS19_VERSUS_SPATIAL);
 function startMatch(){
  cancelPreparedMatchPass10(false);trial45=null;dojoGuide.clear();$('#trialStatus45').textContent='';
  cancelAnimationFrame(raf43);keys.clear();pressed.clear();acc43=0;lastMatchNotified=false;finishWindow46=null;finishScene46=null;$('#finishPrompt46').classList.add('hidden');$('#finisherCaption46').classList.add('hidden');closeTech45(false);closeFinishers46(false);
@@ -1055,14 +1093,14 @@ function startMatch(){
  academySession49=cfg.academy||null;telemetryFrame49=-1;academyTick49=0; const teamLeadsP74=[getSelectionFighterPass17(0),getSelectionFighterPass17(1)],teamIdsP74=replayCfg?.teams??cfg.teams??(!externalConfig48&&!pendingReplay48?window.CQC_P74_TEAM_UI.selection():null);
  const matchTeamsP74=window.CQC_P74_TEAM_UI.resolve(FIGHTERS,teamLeadsP74,teamIdsP74,{reserveCostumes:replayCfg?window.CQC_P74_TEAM_UI.replayReserveCostumes(replayCfg):cfg.reserveCostumes});window.CQC_P74_TEAM_UI.resetInputs();window.CQC_COMBAT_SPRITES?.retainFighters(matchTeamsP74?matchTeamsP74.flat():teamLeadsP74);for(const f of matchTeamsP74?matchTeamsP74.flat():teamLeadsP74)window.CQC_COMBAT_SPRITES?.preload(f.uid,{costume:f.costume});
  finishSettings46.mode=pendingReplay48?'off':($('#finishMode46').value||cfg.finishers||'stylized');saveFinish46();state=Combat.create(teamLeadsP74[0],teamLeadsP74[1],{teams:matchTeamsP74,training:dojo.on,mode:$('#mode').value,seconds:Number(replayCfg?.seconds??cfg.seconds??$('#timer').value),rounds:Number(replayCfg?.rounds??cfg.rounds??$('#rounds').value),seed,
- freeMeter:dojo.on,freeResource:!!dojo.freeResource,autoheal:dojo.on&&dojo.heal});window.CQC_NATIVE_WARDROBE?.setActiveFighters(state.teams?[state.a.f,state.b.f,...state.teams.flatMap(t=>t.members.filter(p=>p!==state.a&&p!==state.b).map(p=>p.f))]:[state.a.f,state.b.f]);state.stage=STAGES[stageIndex];state.options.eraHud55=cfg.eraHud55!==false;state.options.noFlash55=!!cfg.noFlash55;
+ machineDamage:(replayCfg||cfg).machineDamage===true,...((replayCfg||cfg).machineDamage===true?{machineDamageVersion:replayCfg&&replayCfg.machineDamageVersion!==2?1:2}:{}),freeMeter:dojo.on,freeResource:!!dojo.freeResource,autoheal:dojo.on&&dojo.heal});window.CQC_NATIVE_WARDROBE?.setActiveFighters(state.teams?[state.a.f,state.b.f,...state.teams.flatMap(t=>t.members.filter(p=>p!==state.a&&p!==state.b).map(p=>p.f))]:[state.a.f,state.b.f]);state.stage=STAGES[stageIndex];state.options.eraHud55=cfg.eraHud55!==false;state.options.noFlash55=!!cfg.noFlash55;
  state.options.aiProfile49=cfg.aiProfile||'balanced';state.options.aiLevel49=cfg.aiLevel||cfg.difficulty||'normal';state.options.mutators49=Array.isArray(cfg.mutators)?cfg.mutators:(cfg.mutator?[cfg.mutator]:[]);state.options.academy49=cfg.academy||null;
  if(cfg.mode==='cpu-cpu'){state.a.ai=true;state.b.ai=true}else if(cfg.mode==='local'){state.a.ai=false;state.b.ai=false}else if(cfg.mode==='cpu'||cfg.mode==='academy'||cfg.mode==='training'){state.a.ai=false;state.b.ai=cfg.dummy==='cpu'||cfg.mode==='cpu'}
  for(const [actor,prefix] of [[state.a,'p1'],[state.b,'p2']]){if(cfg[prefix+'Life']!=null)actor.life=clamp(Number(cfg[prefix+'Life']),1,actor.max);if(cfg[prefix+'Meter']!=null)actor.meter=clamp(Number(cfg[prefix+'Meter']),0,100);if(cfg[prefix+'Guard']!=null)actor.guard=clamp(Number(cfg[prefix+'Guard']),0,100)}
  if(hasMutator49(state,'glass'))state.a.life=state.b.life=4000;
  if(hasMutator49(state,'mirror_resource')){const ratio=Math.min(state.a.r/state.a.f.combat.resource.max,state.b.r/state.b.f.combat.resource.max);state.a.r=state.a.f.combat.resource.max*ratio;state.b.r=state.b.f.combat.resource.max*ratio;}
  applyMutatorsPre49(state);
- if(pendingReplay48){const x=pendingReplay48;replay48={mode:x.ghostSlot==null?'playback':'ghost',frames:expandFrames48(x.rep.frames),cursor:0,meta:x.rep.meta,last:x.rep,ghostSlot:x.ghostSlot};pendingReplay48=null;state.a.ai=false;state.b.ai=false;state.options.replay=true}else{replay48={mode:'record',frames:[],cursor:0,meta:{p1:FIGHTERS[p1].uid,p2:FIGHTERS[p2].uid,...(state.teams?{teams:state.teams.map(t=>t.members.map(p=>p.f.uid)),reserveCostumes:state.teams.map(t=>t.members[1].f.costume||'original'),teamRules:state.teamRules}:{}),...((state.a.f.costume&&state.a.f.costume!=='original')||(state.b.f.costume&&state.b.f.costume!=='original')?{costumes:[state.a.f.costume||'original',state.b.f.costume||'original']}:{}),stage:state.stage.name,rounds:state.rounds,seconds:state.timerStart/60,seed,mode:cfg.mode||$('#mode').value,difficulty:cfg.difficulty||'normal',source:cfg.source||'versus'},last:null,ghostSlot:null}}
+ if(pendingReplay48){const x=pendingReplay48;replay48={mode:x.ghostSlot==null?'playback':'ghost',frames:expandFrames48(x.rep.frames),cursor:0,meta:x.rep.meta,last:x.rep,ghostSlot:x.ghostSlot};pendingReplay48=null;state.a.ai=false;state.b.ai=false;state.options.replay=true}else{replay48={mode:'record',frames:[],cursor:0,meta:{p1:FIGHTERS[p1].uid,p2:FIGHTERS[p2].uid,...(state.options.machineDamage?{machineDamage:true,machineDamageVersion:state.options.machineDamageVersion}:{}),...(state.teams?{teams:state.teams.map(t=>t.members.map(p=>p.f.uid)),reserveCostumes:state.teams.map(t=>t.members[1].f.costume||'original'),teamRules:state.teamRules}:{}),...((state.a.f.costume&&state.a.f.costume!=='original')||(state.b.f.costume&&state.b.f.costume!=='original')?{costumes:[state.a.f.costume||'original',state.b.f.costume||'original']}:{}),stage:state.stage.name,rounds:state.rounds,seconds:state.timerStart/60,seed,mode:cfg.mode||$('#mode').value,difficulty:cfg.difficulty||'normal',source:cfg.source||'versus'},last:null,ghostSlot:null}}
  externalConfig48=null;
  $('#selectScreen').classList.add('hidden');$('#fightScreen').classList.remove('hidden');$('#result').classList.add('hidden');$('#matchLabel').textContent=`${fighterLabelPass18(state.a.f)} // ${fighterLabelPass18(state.b.f)} · ${state.stage.name}`;
  $('#dojoToggle').classList.toggle('hidden',!dojo.on);$('#dojoPanel').classList.add('hidden');$('#dummy').value=dojo.dummy;$('#boxes').checked=dojo.boxes;$('#autoheal').checked=dojo.heal;$('#freeResource45').checked=!!dojo.freeResource;
@@ -1080,7 +1118,11 @@ function update(){const s=state;if(!s||paused||s.finished)return;dojo.tick++;
  }
  s.options.autoheal=dojo.on&&dojo.heal;s.options.freeMeter=dojo.on;s.options.freeResource=dojo.on&&!!dojo.freeResource;
  academyTick49++;applyMutatorsPre49(s);const lifeBefore49=new Map(Combat.onField(s).map(p=>[Combat.actorKey(p),p.life]));
- if(!(hasMutator49(s,'slow_motion')&&academyTick49%2))Combat.step(s,[inputA,inputB]);
+ if(!(hasMutator49(s,'slow_motion')&&academyTick49%2)){
+  if(s.options.machineDamage)window.CQC_MACHINES_DEGATS.prepare(s);
+  Combat.step(s,[inputA,inputB]);
+  window.CQC_DEGATS_DECOR?.record(s);
+ }
  applyMutatorsPost49(s,lifeBefore49);window.CQC_PROVOCATION.step(s,[inputA,inputB]);emitTelemetry49(s,inputA,inputB);
  if(dojo.on){if(s.a.stats.starts>beforeStarts){const m=s.a.f.combat.moves[s.a.lastStarted];dojo.lastMove={name:m.name,startup:m.startup,active:m.active,recovery:m.recovery};}
  if(s.b.life<beforeDamage){dojo.lastDamage=beforeDamage-s.b.life;dojo.total+=dojo.lastDamage;dojo.hitCount++;dojo.hurt=true;dojo.idle=0;}else dojo.idle++;
@@ -1110,8 +1152,26 @@ function drawCompactHudReprise(c,s,theme=null){const accent=theme?.accent||'#93a
  c.textAlign='center';c.fillStyle=accent;c.font='900 30px ui-monospace';hudCanvasTextReprise(c,s.timerStart?String(Math.max(0,Math.ceil(s.timer/60))).padStart(2,'0'):'∞',640,34);c.font='800 9px ui-monospace';hudCanvasTextReprise(c,theme?.name||'VERSUS',640,51);c.fillStyle='#dce4d7';hudCanvasTextReprise(c,'MANCHE '+s.round+' · '+s.a.wins+'–'+s.b.wins,640,68);c.restore()}
 function drawHud(c,s){window.CQC_P74_TEAM_UI.update(s);updateResponsiveHUDReprise(s);if(compactHudReprise())return;drawCompactHudReprise(c,s,s.options.eraHud55?era55(s.a.f):null)}
 const tagColors45={ballistic:'#f2d891',precision:'#d9efff',rail:'#91dcec',knife:'#c2d1d3',bolt:'#bddd89',tranq:'#98dcc4',electric:'#8de8ff',emp:'#8de8ff',fire:'#ed9151',explosive:'#edb471',rocket:'#cfb87d',psychic:'#c8a1dc',voice:'#dabfe5',boomerang:'#dfc285',swarm:'#d4d787',cold:'#b5efff',puppet:'#c9a8d5',doll:'#b59bd0',counter:'#a5ebda',recovery:'#9ed29d',reload:'#ece2ad',shield:'#8bced8',armor:'#bac5d5',hooves:'#d5bd92',snare:'#d3ab80',decoy:'#9ec9ba'};
-function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d'),time=s.frame/60,{cam,zoom,toX,toY}=combatCameraPass19(s);drawStage(c,s.stage,time,cam,false,{zoom});
+function drawGame(){const s=state;if(!s)return;
+ const display=$('#game').getContext('2d'),time=s.frame/60,{cam,zoom,toX,toY}=combatCameraPass19(s);
+ const optics=window.CQC_OPTIQUE,image=optics.adapt(window.CQC_OPTIQUE_OPTIONS.get(),s,paused);
+ const backdrop=optics.backdrop?.(display,image)||display;
+ drawStage(backdrop,s.stage,time,cam,false,{zoom,fight:true,display});
  const vfxOptionsPass18={noFlash:!!s.options.noFlash55,reducedMotion:!stageMotionReprise()};
+ const view={toX,toY,zoom,...vfxOptionsPass18};
+ const lights=(image.lights||image.volumes)?window.CQC_OPTIQUE_LUMIERES.collect(s,view):[];
+ let c=optics.begin(display,s.stage,image,cam,zoom,lights,{state:s,view,backdrop});
+ function placeBody(body,p,rendered,x,y,flash,nativePose=null){
+  if(body===c)return;
+  const machine=p.f.visual?.kind==='machine'||p.f.combat?.passive?.machine===true||
+   !!window.CQC_PASS18_MACHINES?.physical?.(p.f,p.face);
+  const height=1.12*zoom*(window.CQC_PASS19_WORLD_SCALE?.height(p.f)?.pixels||260);
+  const bounds=window.CQC_PASS19_VERSUS_SPATIAL?.frameBounds(p,s.frame);
+  const width=bounds?(bounds.right-bounds.left)*zoom:height;
+  optics.place(c,body,flash,{x,y,height,width,face:p.face,machine,weapon:rendered.visual?.weapon,
+   actor:p,state:s,view,nativePose,fighter:rendered,pose:p.attack?.def?.tag||(p.crouch?'crouch':'idle'),
+   armored:!!p.buffs.armor||/cyborg|chassis|mecha|metal[-_]gear/.test(p.f.costume||'')});
+ }
  c.save();
  for(const tr of s.traps){const x=toX(tr.x),y=toY(tr.y),col=tagColors45[tr.def.tag]||'#ccb980';c.fillStyle='#14231e';c.strokeStyle=col;c.lineWidth=2;c.save();c.translate(x,y);const nativeTrap=window.CQC_PASS5_PROP_ART?.drawTrap(c,tr,zoom)||window.CQC_PASS6_PROP_ART?.drawTrap(c,tr,zoom);c.restore();if(!nativeTrap){c.fillRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);c.strokeRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);}
   c.fillStyle=tr.age<tr.arm?'#dda777':col;c.fillRect(x-18*zoom,y-31*zoom,36*zoom*Math.min(1,tr.age/tr.arm),4);c.setLineDash([7,6]);c.globalAlpha=.45;c.beginPath();c.ellipse(x,y-4,tr.def.reach*zoom,26*zoom,0,0,Math.PI*2);c.stroke();c.setLineDash([]);c.globalAlpha=1;
@@ -1120,8 +1180,11 @@ function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d
  }
  for(const p of Combat.onField(s)){
   const px=toX(p.x),py=toY(p.y),bodyZoom=zoom*(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1),a=p.attack,m=a?.def,active=a&&a.t>=m.startup&&a.t<m.startup+m.active,windup=a&&a.t<m.startup;
-  if(window.CQC_RITUELS_MATCH.actor(c,s,p,px,py,zoom,toY,vfxOptionsPass18.reducedMotion))continue;
-  c.save();if(p.buffs.cloak)c.globalAlpha=window.CQC_PASS10_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS9_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS8_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS7_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??.36;if(p.flash&&!s.options.noFlash55)c.globalCompositeOperation='screen';
+  const body=optics.actor(c);
+  if(window.CQC_RITUELS_MATCH.actor(body,s,p,px,py,zoom,toY,vfxOptionsPass18.reducedMotion)){
+   placeBody(body,p,p.f,px,py,false);continue;
+  }
+  body.save();if(p.buffs.cloak)body.globalAlpha=window.CQC_PASS10_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS9_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS8_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??window.CQC_PASS7_COMBAT_FIDELITY?.cloakAlpha(p.f.uid)??.36;if(body===c&&p.flash&&!s.options.noFlash55)body.globalCompositeOperation='screen';
   let rendered=p.f;
   if(m){const weapons={ballistic:'rifle',precision:'sniper',tranq:'pistol',knife:'knife',blade:'blade',tentacle:'tentacle',rail:'sniper',rocket:'cannon',explosive:'grenade',boomerang:'boomerang',psychic:'psychic',voice:'psychic',swarm:'psychic',fire:'fire',electric:'stunrod',hoof:'fists',grapple:'fists'};
    let w=['strike','grapple','movement','counter','recovery','reload'].includes(m.tag)?'fists':weapons[m.tag]||p.f.visual.weapon;
@@ -1129,7 +1192,8 @@ function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d
    rendered={...p.f,visual:{...p.f.visual,weapon:w}};
   }
   window.CQC_PASS19_NATIVE_AIM?.prepare(p,m,Combat.box(p.slot?s.a:s.b),{frame:s.frame});const attackPose=active||windup&&a.t>m.startup*.6;
-  const nativePosePass22={time,frame:s.frame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(c,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(c,rendered,px,py,p.face,1.12*zoom,nativePosePass22);c.restore();
+  const nativePosePass22={time,frame:s.frame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
+  placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55,nativePosePass22);
   if(p.buffs.armor||p.buffs.reactive||p.buffs.barrier){c.save();c.translate(px,py);const nativeBarrier=window.CQC_PASS6_PROP_ART?.drawBarrier(c,p,bodyZoom);c.restore();if(!nativeBarrier){c.save();c.strokeStyle=p.buffs.reactive?'#e9b16f':p.buffs.armor?'#b7bccb':'#86dfd2';c.lineWidth=3;c.globalAlpha=.65;c.beginPath();c.ellipse(px,py-125*bodyZoom,70*bodyZoom,129*bodyZoom,0,0,Math.PI*2);c.stroke();c.restore();}}
   if(p.buffs.power){c.strokeStyle='#ec8c76';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(px+(-55+i*35)*bodyZoom,py);c.lineTo(px+(-45+i*32)*bodyZoom,py-220*bodyZoom);c.stroke();}}
   if(p.statuses.marked){c.strokeStyle='#e4c873';c.lineWidth=2;c.strokeRect(px-47*bodyZoom,py-220*bodyZoom,94*bodyZoom,145*bodyZoom);}
@@ -1151,7 +1215,7 @@ function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d
   }
   if(active&&m.kind==='parry'){c.strokeStyle='#ace7d5';c.lineWidth=4;c.beginPath();c.arc(px+p.face*35*bodyZoom,py-125*bodyZoom,65*bodyZoom,-1.2,1.2);c.stroke();}
  }
- for(const q of [...s.projectiles,...(window.CQC_PASS7_COMBAT_FIDELITY?.chaffProjectiles(s)||[])]){if(q.delay>0)continue;const x=toX(q.x),y=toY(q.y),col=tagColors45[q.def.tag]||'#ddd6b0';c.save();c.translate(x,y);if(window.CQC_PASS9_PROJECTILE_ART?.drawProjectile(c,q,zoom,Combat.owner(s,q))){c.restore();continue;}c.rotate(Math.atan2(q.vy,q.vx));c.fillStyle=col;c.strokeStyle=col;
+ for(const q of [...s.projectiles,...(window.CQC_PASS7_COMBAT_FIDELITY?.chaffProjectiles(s)||[])]){if(q.delay>0||q.pass35BoxEmissionOwner&&q.age===0)continue;const x=toX(q.x),y=toY(q.y),col=tagColors45[q.def.tag]||'#ddd6b0';c.save();c.translate(x,y);if(window.CQC_PASS9_PROJECTILE_ART?.drawProjectile(c,q,zoom,Combat.owner(s,q))){c.restore();continue;}c.rotate(Math.atan2(q.vy,q.vx));c.fillStyle=col;c.strokeStyle=col;
   if(window.CQC_PASS4_PROJECTILE_ART?.draw(c,q,zoom)){c.restore();continue;}
   if(window.CQC_PASS5_PROP_ART?.drawProjectile(c,q,zoom)){c.restore();continue;}
   if(window.CQC_PASS6_PROP_ART?.drawProjectile(c,q,zoom)){c.restore();continue;}
@@ -1175,7 +1239,10 @@ function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d
   else{const r=12+(f.max-f.t)*(f.kind==='blast'?3:.9);c.beginPath();c.arc(x,y,r*zoom,0,Math.PI*2);c.stroke();for(let i=0;i<6;i++){const an=i*Math.PI/3;c.beginPath();c.moveTo(x+Math.cos(an)*r*zoom,y+Math.sin(an)*r*zoom);c.lineTo(x+Math.cos(an)*(r+11)*zoom,y+Math.sin(an)*(r+11)*zoom);c.stroke();}}
   c.restore();
  }
- c.restore();window.CQC_STAGE_LAYERS?.drawForeground(c,s.stage,{time,camera:cam,zoom,motion:stageMotionReprise(),preview:false});drawHud(c,s);
+ if(image.spray)window.CQC_OPTIQUE_PARTICULES.draw(c,s,{toX,toY,zoom,...vfxOptionsPass18,instancing:image.instancing});
+ c.restore();
+ c=optics.finish(c,s.stage,image);
+ window.CQC_STAGE_LAYERS?.drawForeground(c,s.stage,{time,camera:cam,zoom,motion:stageMotionReprise(),preview:false});drawHud(c,s);
  window.CQC_SIGNALS.draw(c,s,toX,toY,Combat.box,vfxOptionsPass18);
  window.CQC_RITUELS_MATCH.banner(c,s,vfxOptionsPass18.reducedMotion);
  window.CQC_PROVOCATION.draw(c,s,vfxOptionsPass18.reducedMotion);
@@ -1184,11 +1251,31 @@ function drawGame(){const s=state;if(!s)return;const c=$('#game').getContext('2d
 function drawDojo(c){if(!dojo.on)return;c.save();c.fillStyle='#07170eea';c.fillRect(22,141,320,132);c.strokeStyle='#718672';c.strokeRect(22,141,320,132);c.textAlign='left';c.font='800 11px ui-monospace';c.fillStyle='#e3d7a6';c.fillText('DOJO · '+({'idle':'IMMOBILE','guard':'GARDE','after':'GARDE APRÈS IMPACT','cpu':'CPU'}[dojo.dummy]),34,162);c.fillStyle='#c2d4bf';c.fillText('DERNIER '+Math.round(dojo.lastDamage)+'   CUMUL '+Math.round(dojo.total),34,184);
  const m=dojo.lastMove;c.fillText(m?shorten45(c,m.name,294):'F1 : RÉPERTOIRE ET CONTRE-JEU',34,207);c.fillStyle='#91b5a0';c.fillText(m?`${m.startup} / ${m.active} / ${m.recovery} images`:(labels43.KeyN?'F3':'N')+' · Réinitialiser',34,228);c.fillText(shorten45(c,dojo.history.slice(-9).map(x=>x.label).join('  '),292),34,252);
 
- if(dojo.boxes){const {zoom,cam}=combatCameraPass19(state);for(const p of Combat.onField(state)){const b=Combat.box(p),hb=Combat.hitbox(p);c.strokeStyle='#8adbc4';c.lineWidth=2;c.strokeRect(640+(b.x-640-cam)*zoom,568+(b.y-568)*zoom,b.w*zoom,b.h*zoom);if(hb){c.fillStyle='#d9a06b66';c.fillRect(640+(hb.x-640-cam)*zoom,568+(hb.y-568)*zoom,hb.w*zoom,hb.h*zoom);}}}c.restore();}
+ if(dojo.boxes){
+  const view=combatCameraPass19(state),{toX,toY,zoom}=view;
+  window.CQC_SIGNALS.drawTrajectories(c,state,view,Combat.FLOOR);
+  for(const p of Combat.onField(state)){
+   const b=Combat.box(p),hb=Combat.hitbox(p);
+   c.strokeStyle='#8adbc4';c.lineWidth=2;c.strokeRect(toX(b.x),toY(b.y),b.w*zoom,b.h*zoom);
+   if(hb){c.fillStyle='#d9a06b66';c.fillRect(toX(hb.x),toY(hb.y),hb.w*zoom,hb.h*zoom);}
+  }
+ }
+ c.restore();
+}
 
 function showResult(w,fin=null){if(!state||state._resultSent55)return;state._resultSent55=true;const rep=finalizeReplay48(w,fin);if(story55){emitResult55(w,fin);}$('#resultTitle').textContent=fighterLabelPass18(w.f)+' GAGNE';$('#resultText').textContent=fin?`${fin.name} · ${state.a.wins} — ${state.b.wins} · ${state.stage.name}`:`${state.a.wins} — ${state.b.wins} · ${state.stage.name}`;$('#result').classList.remove('hidden');if(externalEmbed48&&!story55&&window.parent!==window){const loser=w.slot===0?state.b:state.a;window.parent.postMessage({type:'cqc-versus-result',version:'0.53',winner:w.f.uid,loser:loser.f.uid,winnerSlot:w.slot,life:w.life,maxLife:w.max,timer:state.timer,timerStart:state.timerStart,rounds:[state.a.wins,state.b.wins],stage:state.stage.name,finisher:fin?{id:fin.id,name:fin.name,family:fin.family}:null,metrics:state.metrics||{},replay:rep},'*')}}
 function advance43(ms){if(!running||paused||!state){acc43=0;return 0;}if(finishWindow46||finishScene46){advanceFinisher46(ms);return 0;}if(!running||paused||!state||state.finished){acc43=0;return 0;}acc43+=Math.min(250,Math.max(0,ms))*(trial45?.guide?.speed??1);let n=0;while(acc43+1e-8>=frameStep43&&n<15){update();pressed.clear();acc43-=frameStep43;n++;}return n;}
-function loop(t){if(!running)return;const dt=t-last;last=t;advance43(dt);if(state){if(finishScene46)drawFinisher46();else{drawGame();drawDojo($('#game').getContext('2d'));}}raf43=requestAnimationFrame(loop);}
+function loop(t){
+ if(!running)return;
+ const dt=t-last,transition=finishScene46||finishWindow46;
+ last=t;
+ const steps=advance43(dt);
+ if(CQC_OPTIQUE.present(state,steps,paused,t,transition||finishScene46||finishWindow46)){
+  if(finishScene46)drawFinisher46();
+  else{drawGame();drawDojo($('#game').getContext('2d'));}
+ }
+ raf43=requestAnimationFrame(loop);
+}
 $('#tauntBtn').onclick=()=>{if(running&&!paused&&state?.phase==='fight'&&!state.finished)pressed.add(bindings48.p1.taunt)};
 $('#launch').onclick=()=>matchFlowPass17?.beginStageSelection();$('#leaveFight').onclick=()=>{cancelPreparedMatchPass10(false);finishWindow46=null;finishScene46=null;$('#finishPrompt46').classList.add('hidden');$('#finisherCaption46').classList.add('hidden');closeFinishers46(false);closeTech45(false);trial45=null;dojoGuide.clear();running=false;cancelAnimationFrame(raf43);keys.clear();pressed.clear();pause43(false);$('#fightScreen').classList.add('hidden');$('#selectScreen').classList.remove('hidden')};$('#resultSelect').onclick=$('#leaveFight').onclick;$('#rematch').onclick=()=>{const config=state?.teams?{mode:$('#mode').value,teams:state.teams.map(t=>t.members.map(p=>p.f.uid)),reserveCostumes:state.teams.map(t=>t.members[1].f.costume||'original'),difficulty:state.options.aiLevel49}:null;return requestPreparedMatchPass10(()=>{finishWindow46=null;finishScene46=null;trial45=null;externalConfig48=config;startMatch()},{fighters:config?window.CQC_P74_TEAM_UI.expand(FIGHTERS,[getSelectionFighterPass17(0),getSelectionFighterPass17(1)],config.teams,{reserveCostumes:config.reserveCostumes}):undefined});};$('#pauseBtn').onclick=()=>pause43(!paused);$('#backCommand').onclick=()=>parent!==window?parent.postMessage({type:'cqc-admin-close'},'*'):location.assign('../index.html');
 function buildGallery(){let list=$('#stageList');list.innerHTML='';STAGES.forEach((s,i)=>{let b=document.createElement('button');b.className='stage-row'+(i===galleryIndex?' active':'');b.innerHTML=`<b>${s.name}</b><small>${s.ep} · ${s.family.toUpperCase()}</small>`;b.onclick=()=>{if(window.CQC_STAGE_LAYERS?.status(s)?.state==='error')window.CQC_STAGE_LAYERS.preload(s,{retry:true});galleryIndex=i;stageIndex=i;buildGallery();drawGallery()};list.appendChild(b)})}
@@ -1484,11 +1571,11 @@ const matchFlowPass17=window.CQC_MATCH_FLOW_PASS17.mount({
  document,stages:STAGES,
  getSelection:()=>({stageIndex,p1Name:FIGHTERS[p1].name,p2Name:FIGHTERS[p2].name}),
  getSettings:()=>({mode:$('#mode').value,rounds:Number($('#rounds').value),seconds:Number($('#timer').value),finishers:$('#finishMode46').value,captions:finishSettings46.captions,...matchUISettingsPass17}),
- commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=originalModeReprise?'off':value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();if(originalModeReprise)$('#finishMode46').closest('label').hidden=true;},
+ commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,machineDamage:value.machineDamage,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=originalModeReprise?'off':value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();if(originalModeReprise)$('#finishMode46').closest('label').hidden=true;},
  setStage:index=>{stageIndex=index;},
  preloadStage:stage=>{const api=window.CQC_STAGE_LAYERS;if(api?.status(stage)?.approved)api.preload(stage).catch(()=>{});},
  renderStage:(canvas,stage)=>{const context=canvas.getContext('2d'),time=performance.now()/1000,camera=stageMotionReprise()?Math.sin(performance.now()/2200)*130:0;drawStage(context,stage,time,camera,false);window.CQC_STAGE_LAYERS?.drawForeground(context,stage,{time,camera,motion:stageMotionReprise(),preview:false});},
- start:(settings,onStarted)=>requestPreparedMatchPass10(()=>{externalConfig48={mode:$('#mode').value,difficulty:settings.difficulty,aiLevel:settings.difficulty,aiProfile:[settings.aiProfile,settings.aiProfile],noFlash55:settings.noFlash,teams:window.CQC_P74_TEAM_UI.selection()};onStarted();startMatch();})
+ start:(settings,onStarted)=>requestPreparedMatchPass10(()=>{externalConfig48={mode:$('#mode').value,difficulty:settings.difficulty,aiLevel:settings.difficulty,aiProfile:[settings.aiProfile,settings.aiProfile],noFlash55:settings.noFlash,machineDamage:settings.machineDamage,teams:window.CQC_P74_TEAM_UI.selection()};onStarted();startMatch();})
 });
 window.CQC_MATCH_FLOW_PASS17_INSTANCE=matchFlowPass17;
 

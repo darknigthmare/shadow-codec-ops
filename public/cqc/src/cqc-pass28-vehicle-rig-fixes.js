@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const GROUP=Object.freeze(['hind_d_mgs1_ps1_1998','harrier_mgs2_ps2_2001','m1_mgs1_ps1_1998','bulldozer_mg1_msx1987','grad_mgr2013','gekko_mgs4_ps3_2008','gekko_mgs4_right','dwarf_gekko_mgs4_ps3_2008','dwalker_mgsv2015','dwalker_mgsv_right','walker_gear_mgsv2015','walker_gear_mgsv_right','battle_gear_mgsv2015','mk2_mgs4_ps3_2008','mk2_mgs4_right','mk3_mgs4_ps3_2008','mk3_mgs4_right','khamsin_mgr2013_left','khamsin_mgr2013_right','cunningham_hover_platform_mpo2006','virgil_at9_survive2018',"pass19__gekko_suicide_mgs4","pass19__gekko_missile_mgs4","pass19__gekko_mgr","pass19__dwarf_gekko_trenchcoat_mgs4","pass19__dwarf_gekko_humanoid_mgr","pass19__gekko_suicide_mgs4_right","pass19__gekko_missile_mgs4_right","pass19__gekko_mgr_right","pass19__dwarf_gekko_trenchcoat_mgs4_right","pass19__dwarf_gekko_humanoid_mgr_right"]);
 const clone=v=>JSON.parse(JSON.stringify(v)), DEG=Math.PI/180,finite=v=>Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let definitions=null;
-const limits=Object.freeze(['All art remains source-led authored 2D adaptation, not original model extraction or an absolute 1:1 certificate.','Displayed sizes are framing in game units; native rig metadata does not substantiate canonical human-scale centimetres.','Tracked tread animation and wheel roll require independent rotating/tread phases; no flat projected whole track is rotated like a wheel.','Bulldozer source is MG1 MSX 1987, while the prior Arsenal encounter labels MGS1; it is not evidence for an MGS1 bulldozer.','Mk. II/III Arsenal tool targets and physical source tools are not interchangeable with leg joints; unmounted shock cable/jammer/manipulator targets are explicitly unresolved.','Blade Wolf and Peace Walker cardboard boxes are native body pose sprites, not independently segmented machine rigs; this helper cannot manufacture missing pieces.']);
+const limits=Object.freeze(['All art remains source-led authored 2D adaptation, not original model extraction or an absolute 1:1 certificate.','Displayed sizes are framing in game units; native rig metadata does not substantiate canonical human-scale centimetres.','Tracked tread animation and wheel roll require independent rotating/tread phases; no flat projected whole track is rotated like a wheel.','Bulldozer source is MG1 MSX 1987, while the prior Arsenal encounter labels MGS1; it is not evidence for an MGS1 bulldozer.','Mk. II/III Arsenal tool pins require the later native Mk completion atlas. The Mk.III sensor is a gameplay proxy for interference.','Blade Wolf and Peace Walker cardboard boxes are native body pose sprites, not independently segmented machine rigs; this helper cannot manufacture missing pieces.']);
 const targetParts=Object.freeze({harrier:[{part:'fuselage'}],hind_d:[{part:'main_rotor'},{part:'fuselage',point:[399,152]},{part:'canopy'}],m1tank:[{part:'near_track'},{part:'far_track'},{part:'turret'}],bulldozer:[null,null,null,null],grad:[{part:'near_shield'},{part:'far_shield'},{part:'hull'}],battle_gear:[{part:'front_near_lower'},{part:'front_far_lower'},{part:'railgun'},{part:'hull'}],dwalker:[{part:'near_lower'},{part:'far_lower'},{part:'gun'},{part:'sensor'}],walker_column:[{part:'near_lower'},{part:'far_lower'},{part:'hull'}],gekko:[{part:'near_lower'},{part:'far_lower'},{part:'hull'}],dwarf_swarm:[{part:'arm0_upper'},{part:'arm1_upper'},{part:'sphere'}],mk2:[null,null,{part:'hull'}],mk3:[null,null,{part:'hull'}]});
 // Pins are local to each supplied camera, including the separate right soles.
 const carriers={
@@ -96,8 +96,120 @@ function transform(m,p){return[m[0]*p[0]+m[2]*p[1]+m[4],m[1]*p[0]+m[3]*p[1]+m[5]
 function inverse(m,p){const d=m[0]*m[3]-m[1]*m[2],x=p[0]-m[4],y=p[1]-m[5];return[(m[3]*x-m[2]*y)/d,(-m[1]*x+m[0]*y)/d];}
 // Terrain supports are resolved in native actor coordinates. The historic
 // Mk. II and tripod costume contracts keep their original local skeleton.
+// Deliberate commands remain readable when cosmetic movement is disabled.
+// Drive the upper joints before solving the two supporting limbs. The last
+// value is suspension travel in native units, never a world translation.
+const tripodCommands={
+ light:[22,16,8,3],heavy:[34,28,-10,11],low:[48,26,-9,14],throw:[31,9,24,10],
+ special:[21,33,-7,6],specialDown:[37,23,19,10],specialForward:[45,-25,-14,18],
+ specialBack:[13,-32,-26,13],super:[8,39,12,16],utility:[17,-9,23,8]
+};
+const scoutCommands={
+ light:[9,3],heavy:[16,7],low:[24,10],throw:[10,8],special:[19,5],
+ specialDown:[29,3],specialForward:[-13,8],specialBack:[-23,5],super:[-16,9],utility:[11,11]
+};
+// Axe position at the end of startup, at the end of contact, and
+// hydraulic compression. A lock holds the raised load through contact.
+const carrierCommands={
+ light:[.30,.07,5],heavy:[.84,.12,15],low:[.19,.03,22],throw:[.39,.16,13],
+ special:[1,.11,19],specialDown:[.31,.31,13],specialForward:[.38,.05,12],
+ specialBack:[.17,.17,5],super:[.96,.29,24],utility:[.09,.09,16]
+};
+// AT-9 retains its rigid cylinder and bolted pedestal. The optical carriage
+// slides on the front rail. The two nested heat shields lift as one stack.
+// Each triplet is cap travel, sensor travel and sensor inclination.
+const probeCommands={
+ light:[2,4,9],heavy:[6,11,0],low:[1,-14,-13],throw:[4,8,-9],special:[3,15,12],
+ specialDown:[5,-7,-15],specialForward:[7,3,7],specialBack:[-2,-10,0],super:[9,17,0],utility:[8,-2,-6]
+};
+function probePose(id,p){
+ if(!p.animationActive||!p.versusMove||!p.attackPhase||!Object.hasOwn(probeCommands,p.moveSlot)||
+     p.hit||p.defeated||p.ko||p.channels?.collapse>0||p.flags?.part0Destroyed)return p;
+ const t=clamp(finite(p.phaseProgress)?p.phaseProgress:0,0,1),k=t*t*(3-2*t);
+ const load=p.attackPhase==='startup'?k:p.attackPhase==='active'?1:1-k;
+ const [vent,travel,angle]=probeCommands[p.moveSlot];
+ const sweep=p.moveSlot==='specialDown'||p.moveSlot==='low'?Math.sin(load*Math.PI):0;
+ const joints={top_cap:{y:vent*load},red_vents:{y:.63*vent*load},
+   red_optic:{y:travel*load+7*sweep,rotation:(p.face===-1?-1:1)*angle*load}};
+ const pulse=(p.channels?.terminalPulse||0)*(1-load)-2.2*Math.sin(load*Math.PI);
+ return {...p,support:{id,joints},channels:{...p.channels,terminalPulse:pulse}};
+}
+// Shoulder and forearm inclinations from the vertical, first near the
+// camera, then far, with the squat of the lower Tripod. The disguised
+// pair leads with the far arm through its coat. The bare pair leads
+// with the near palm. Neither pose displaces the feet or the coupler.
+const duoCommands={
+ coat:{
+  light:[24,62,70,100,6],heavy:[-23,7,50,115,13],low:[-20,-4,40,47,24],
+  throw:[67,108,93,76,11],special:[78,99,66,107,9],specialDown:[-14,57,9,83,19],
+  specialForward:[-27,-36,77,93,12],specialBack:[-15,45,-8,39,14],
+  super:[66,88,102,93,17],utility:[-6,32,14,-29,7]
+ },
+ pair:{
+  light:[75,94,-44,-16,5],heavy:[99,83,-64,-38,17],low:[44,51,-35,7,25],
+  throw:[94,68,64,115,12],special:[78,103,34,132,7],specialDown:[17,114,-12,69,21],
+  specialForward:[92,77,-58,-75,14],specialBack:[29,61,-53,18,11],
+  super:[73,102,85,66,20],utility:[5,16,-7,-13,10]
+ }
+};
+function actuate(id,p,joints,channels){
+ if(!p.animationActive||!p.versusMove||!p.attackPhase||p.hit||p.pass28KhamsinGrip)return null;
+ const slot=p.moveSlot,phase=clamp(finite(p.phaseProgress)?p.phaseProgress:0,0,1);
+ const curve=phase*phase*(3-2*phase);
+ // A mark, lock or discharge can last a single active tick. Reach the
+ // contact pose at the end of startup, then ease back from that same pose.
+ const amount=p.attackPhase==='startup'?curve:p.attackPhase==='active'?1:1-curve;
+ if(/^pass19__dwarf_gekko_(?:trenchcoat|humanoid)/.test(id)&&Object.hasOwn(duoCommands.pair,slot)){
+  const coat=id.includes('trenchcoat'),angles=duoCommands[coat?'coat':'pair'][slot];
+  const rest=coat?[1.45,-6.03,1.19,-21.01]:[21.11,23.98,-32.09,-29.43];
+  const side=(id.endsWith('_right')?1:-1)*amount;
+  for(const [arm,i] of [['near',0],['far',2]]){
+   const raise=angles[i]-rest[i],swing=angles[i+1]-rest[i+1];
+   joints[arm+'_upper_arm']={rotation:side*raise};
+   joints[arm+'_forearm']={rotation:side*(swing-raise)};
+   joints[arm+'_hand']={rotation:side*(angles[i+1]*.6-swing)};
+   channels[arm+'ArmSwing']=channels[arm+'ArmBend']=0;
+  }
+  if(coat&&(slot==='special'||slot==='throw'||slot==='super')&&amount>.58&&!p.flags?.part2Destroyed)
+   p.flags={...p.flags,coatOpened:true};
+  return amount*angles[4];
+ }
+ if(id==='dwarf_gekko_mgs4_ps3_2008'&&Object.hasOwn(tripodCommands,slot)){
+  const [upper,bend,palm,travel]=tripodCommands[slot];
+  const left=p.face===-1;
+  // The unreflected third arm starts above and to the right of the lens.
+  // Cross the crown for a left strike. Keep both weight-bearing hands down.
+  joints.arm2_upper={rotation:amount*(left?upper+47:-upper)};
+  joints.arm2_forearm={rotation:amount*(left?bend:-bend)};
+  joints.arm2_hand={rotation:amount*(left?palm:-palm)};
+  channels.arm2Swing=channels.arm2Bend=0;
+  return amount*travel;
+ }
+ if(/^mk[23]_/.test(id)&&Object.hasOwn(scoutCommands,slot)){
+  const [aim,travel]=scoutCommands[slot],direction=id.endsWith('_right')?-1:1;
+  const tilt=aim*direction*amount;
+  // Counter the pan at the optical head while the mast leans over the
+  // operating arm. The original cable and gripper keep their own channels.
+  joints.camera_stalk={rotation:tilt};
+  joints.camera={rotation:-tilt*.62};
+  channels.cameraSweep=0;
+  return amount*travel;
+ }
+ if(id.startsWith('khamsin_')&&Object.hasOwn(carrierCommands,slot)){
+  const [raise,lower,travel]=carrierCommands[slot];
+  const load=p.attackPhase==='startup'?amount*raise:p.attackPhase==='active'?
+   raise+(lower-raise)*curve:amount*lower;
+  // The far hand is solved against the moving shaft by the grip solver.
+  channels.nearAxeRaise=64*load;
+  channels.nearAxeElbow=26*load;
+  channels.axeSwing=42*load*(id.endsWith('left')?-1:1);
+  return amount*travel;
+ }
+ return null;
+}
 const supportCache=new WeakMap();
 function supports(id,pose){
+ if(id==='virgil_at9_survive2018')return probePose(id,pose);
  const m=definitions?.get(id);
  if(!m)return pose;
  const sphere=id==='dwarf_gekko_mgs4_ps3_2008',small=/^mk[23]_/.test(id),
@@ -114,7 +226,8 @@ function supports(id,pose){
  const joints={},support={id,joints},animated={...pose,channels:c,support};
  // The left hand must reach the same floor as the right one in both skins.
  if(sphere){joints.arm0_upper={rotation:62};c.arm0Swing=c.arm1Swing=c.arm0Bend=c.arm1Bend=c.bodyRoll=0;}
- if(!walking&&!still&&!/^(idle|stand|guard)$/.test(pose.action))return animated;
+ const stroke=actuate(id,animated,joints,c);
+ if(stroke===null&&!walking&&!still&&!/^(idle|stand|guard)$/.test(pose.action))return animated;
  // Lower the right-hand housing to engage the two brackets. Counter
  // at the hip, keeping both segment lengths and the P21 sockets intact.
  const seat=small&&id.endsWith('_right')?7:0;
@@ -126,7 +239,7 @@ function supports(id,pose){
  const stride=small?5:sphere?6:carrier?12:8,lift=small?5:carrier?13:8;
  const distance=finite(travel)?travel:t*.42;
  const breath=reduced?0:(1-Math.cos(t*.045))*.5;
- const depth=reduced?0:still?pose.cueLevel*3:moving?(sphere?9:3):breath*(small?1.2:2);
+ const depth=(stroke??0)+(reduced?0:still?pose.cueLevel*3:moving?(sphere?9:3):breath*(small?1.2:2));
 
  c.idleBreath=0;
  // In the absence of gameplay travel, the presentation beats lift one

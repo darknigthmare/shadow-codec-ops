@@ -324,6 +324,8 @@ function details(id){
  if(x.mechanics)body+=list('Lecture du boss',x.mechanics);
  body+='</div></div>';$('dossierContent').innerHTML=body;
  if(playable)victoryGallery(x);
+ if(data.props.includes(x))window.VeilbreakProps.mount($('dossierContent'),x,selection.reduced);
+ if(data.projectiles.includes(x))window.VeilbreakFlight.mount($('dossierContent'),x);
  $('dossierDialog').showModal();$('dossierDialog').scrollTop=0;
 }
 function showAbout(){
@@ -519,6 +521,8 @@ function previewMatch(reason){
  fillOutfits($('matchRivalOutfit'),rival,1);
  $('matchRivalLabel').hidden=!rival.costumes?.length;
  $('opponentScale').hidden=!rival.loreHeightMeters;
+ $('damageContract').hidden=rival.visual?.kind!=='machine';
+ if($('damageContract').hidden)$('machineDamage').checked=false;
  $('opponentScale').textContent=rival.loreHeightMeters?'HAUTEUR  /  '+rival.loreHeightMeters.toLocaleString('fr-FR')+' m':'';
  const playable=data.fighters.includes(rival);
  if(!playable)rivalReserve=null;
@@ -669,6 +673,7 @@ function bindTerrain(){
 }
 function launch(mode,index=0,extra={},gesture){
  if(active)return;const config=encounterConfig(data,save,mode,index,extra),token=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ if(!routes[mode]&&extra.machineDamage===true)config.machineDamage=true;
  if(config.duo&&!routes[mode]&&extra.opponentReserveId!==config.opponentId&&data.fighters.some(f=>f.id===extra.opponentReserveId)){
   config.opponentReserveId=extra.opponentReserveId;
  }
@@ -761,13 +766,13 @@ function bind(){
  $('nextStage').onclick=()=>cycleStage(1);
  $('stageSelect').onchange=previewMatch;
  $('opponentSelect').onchange=()=>{rivalReserve=null;previewMatch();};
- $('launchFree').onclick=e=>{const extra={opponentId:$('opponentSelect').value,opponentReserveId:rivalReserve,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra,e);};
+ $('launchFree').onclick=e=>{const extra={machineDamage:!$('damageContract').hidden&&$('machineDamage').checked,opponentId:$('opponentSelect').value,opponentReserveId:rivalReserve,stageId:$('stageSelect').value},mode=setupMode==='training'?'training':$('controlSelect').value;$('setupDialog').close();launch(mode,0,extra,e);};
  $('catalog').onclick=e=>{const detail=e.target.closest('[data-detail]'),stage=e.target.closest('[data-stage]');if(detail)details(detail.dataset.detail);else if(stage&&!stage.disabled){const index=Number(stage.dataset.stage)*2,p=profile(save,save.selected).campaign;startRoute('campaign',p===index+1?p:index,e);}};
  $('dossierContent').onclick=e=>{const s=e.target.closest('[data-select]'),st=e.target.closest('[data-story]');if(s){$('dossierDialog').close();selectAgent(s.dataset.select);$('operation').scrollIntoView();}else if(st)openStory(data.fighters.find(f=>f.id===st.dataset.story),st.dataset.chapter);};
  document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab);b.onkeydown=e=>{const tabs=[...document.querySelectorAll('[data-tab]')],i=tabs.indexOf(b);let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;else if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();showTab(tabs[n].dataset.tab,true);};});
  $('abortLoad').onclick=closeBattle;
  $('resultBack').onclick=()=>{$('resultDialog').close();resultRun=null;};
- $('resultRetry').onclick=e=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{opponentId:r.config.opponentId,opponentReserveId:r.config.opponentReserveId,stageId:r.config.stageId},e);};
+ $('resultRetry').onclick=e=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r)launch(r.mode,r.index,{machineDamage:r.config.machineDamage,opponentId:r.config.opponentId,opponentReserveId:r.config.opponentReserveId,stageId:r.config.stageId},e);};
  $('resultNext').onclick=e=>{const r=resultRun;$('resultDialog').close();resultRun=null;if(r?.result.winner===0&&routes[r.mode])startRoute(r.mode,r.index+1,e);};
  bindStory();
  window.addEventListener('message',e=>{

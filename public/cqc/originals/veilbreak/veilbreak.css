@@ -77,6 +77,13 @@
  .match-side strong { max-width:85% }
  .match-preview { padding:0 }
 }
+#damageContract{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:44px;margin:10px 0 0;
+ background:#12211f;border-left:2px solid #576d60;cursor:pointer;font-size:13px;color:var(--ink)}
+#damageContract:has(input:checked){border-color:var(--accent)}
+#damageContract input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);margin:0}
+#damageContract span{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+#damageContract small{font-size:12px;line-height:1.35;color:#c4cfc5}
+@media(max-height:520px){#damageContract{padding:4px 8px;margin-top:5px}}
 #opponentScale{flex:1;font:600 12px var(--mono);color:var(--accent);line-height:1.45}
 .match-side img.unit.outfit{max-width:none;max-height:none;object-position:center bottom;align-self:start;padding:0}
 .dossier-emblem{display:flex;align-items:center;gap:14px;color:var(--accent);font:700 13px var(--mono);margin-top:18px}
@@ -249,6 +256,7 @@ html:has(.story-dialog[open]){overflow:hidden}
 .masthead nav a,.masthead .quiet{
  display:grid;place-items:center;min-height:44px;font:600 14px Arial,sans-serif;color:#d4dfd5;
 }
+#optiqueVeilbreak{min-width:44px}
 .masthead :is(nav a,.quiet):hover{color:var(--brass)}
 .signal{font:10px var(--mono);letter-spacing:1.6px;color:#afd1bf}
 .signal i{display:inline-block;width:6px;height:6px;background:var(--cyan);margin-right:8px}
@@ -495,7 +503,8 @@ select option,select optgroup{background:#10221f}
  .dossier-portrait{float:none;margin:0 0 12px;width:82px}
 }
 @media(max-width:365px){
- .masthead nav{gap:12px}
+ .masthead nav,.masthead-right{gap:6px}
+ .masthead .quiet{padding-inline:1px;min-width:44px}
  .field-title h2{width:78px;font-size:8px}
  .lineup span{font-size:7.5px}
  .lineup button{height:58px}

@@ -344,8 +344,9 @@
         }
       }
     }
-    function paint(ctx, record, phase, options) {
-      for (const item of record.images) {
+    function paint(ctx, record, phase, options, start=0, end=record.images.length) {
+      for (let i=start;i<end;i++) {
+        const item=record.images[i];
         const {layer, image} = item;
         if (layer.phase !== phase) continue;
         const transform = layerTransform(layer, options), motion = layer.motion || {};
@@ -400,14 +401,29 @@
       ctx.restore();
     }
     function drawBackground(ctx, stage, value) {
+      // Adaptive backdrops can be drawn on a smaller target. Pin this
+      // exact frame for the display that will draw its full-size foreground.
+      const display = value?.display || ctx;
       const record = recordFor(stage);
-      if (!ready(record)) { releaseFrame(ctx, record); return false; }
-      touch(record); releaseFrame(ctx, record);
+      if (!ready(record)) { releaseFrame(display, record); return false; }
+      touch(record); releaseFrame(display, record);
       const options = optionsFor(value, reduced());
-      ctx.save(); ctx.fillStyle = record.stage.opaqueBackingColor || record.stage.fillColor || '#101820'; ctx.fillRect(0, 0, WIDTH, HEIGHT); ctx.restore();
-      paint(ctx, record, 'background', options);
+      // Cache the opaque prefix only. From the first moving or pulsing
+      // plane on, preserve the native draw order and blend on every frame.
+      const render=(target,end)=>{
+        target.save();target.fillStyle=record.stage.opaqueBackingColor || record.stage.fillColor || '#101820';
+        target.fillRect(0,0,WIDTH,HEIGHT);target.restore();
+        paint(target,record,'background',options,0,end);
+      };
+      const moving=options.animate?record.images.findIndex(({layer})=>layer.phase==='background'&&
+        (layer.motion||layer.railScroll||options.allowAmbientLuminance&&layer.localLuminance?.enabled)):-1;
+      const limit=moving<0?record.images.length:moving;
+      const copied=value?.fight&&!options.preview&&limit>0&&
+        root.CQC_OPTIQUE?.stillBackground?.(ctx,record.images,options.camera,options.zoom,target=>render(target,limit),limit,stage);
+      if(!copied)render(ctx);
+      else if(moving>0)paint(ctx,record,'background',options,moving);
       record.pins++;
-      frame.set(ctx, { record, options });
+      frame.set(display, { record, options });
       return true;
     }
     function drawForeground(ctx, stage, value) {

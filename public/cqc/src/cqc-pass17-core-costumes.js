@@ -35,6 +35,16 @@
     const worldHeight=root.CQC_PASS19_WORLD_SCALE?.displayHeightFor?.(fighter.uid,fighter.costume,'core',entry);
     const height=Number.isFinite(worldHeight)&&worldHeight>0?worldHeight:entry.coreDisplayHeight||root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[fighter.uid]?.coreDisplayHeight||entry.displayHeight;
     const drawPose=Number.isFinite(worldHeight)&&worldHeight>0?{...pose,worldScaleApplied:true}:pose;
+    // Core moves a walking actor directly from held input, without setting
+    // vx. Use the same rounded world coordinate as its duel renderer.
+    if(pose.walk&&(actor.animKey==='walkForward'||actor.animKey==='walkBackward')&&
+       Number.isFinite(actor.x)&&Number.isFinite(actor.speed)&&actor.input&&
+       renderer.hasStride?.(fighter,entry.actions?.walk?.frames?.[0])){
+      const direction=Number(!!actor.input.right)-Number(!!actor.input.left);
+      drawPose.reducedMotion=!!root.document?.body?.classList?.contains('reduced-motion');
+      drawPose.nativeSpriteMotion={worldX:Math.round(actor.x),velocityX:direction*actor.speed,
+        nativeWorldScale:height/entry.displayHeight,source:'engine-core-costume'};
+    }
     c.save();try{if(actor.cloak>0)c.globalAlpha*=.42;renderer.draw(c,fighter,0,0,actor.facing===-1?-1:1,height/entry.displayHeight,drawPose);}finally{c.restore();}
     // Launch waits for both decoded sheets. A mapped native costume never flashes procedural fallback.
     return true;

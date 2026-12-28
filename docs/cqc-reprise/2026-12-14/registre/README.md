@@ -12,6 +12,22 @@
 
 [Tenues officielles ou adaptées](../insigne/Insigne.xlsx) · [Essais et galerie Insigne](../insigne/README.md) · [Collection Zombie](../horde/Zombie.xlsx) · [Essais et galerie](../horde/README.md)
 
+## Impulsion · 27 décembre 2026
+
+**Par commande** ventile les 34 140 commandes par famille, type et geste. Le seuil de trois dessins hors repos dans les deux sens passe de 30 077 à 34 140 commandes. Les 26 assemblages animés uniquement par pièces restent dans **Pièces**.
+
+**Enchaînements** reprend les 678 tenues qui restaient à améliorer au [relevé précédent](https://github.com/darknigthmare/shadow-codec-ops/commit/bf05326441471e9dbc1fa4b0bcd11eeb7b0603d9). Un clic sur le nom ouvre les dix commandes de la tenue. Les huit tenues auxquelles il manquait un seul geste figurent en tête. **À enrichir** est vide pour ce critère.
+
+[Essais en duel](../impulsion/README.md) · [Seuils précédents](commandes-bf053264.csv) · [Contrôle des contacts et des durées](contacts.py)
+
+## Rythmes · 27 décembre 2026
+
+**Rythmes** compare les 504 tenues modifiées depuis [7bf6c0a1](https://github.com/darknigthmare/shadow-codec-ops/commit/7bf6c0a171a8451511f4a3ef23c01e1936b789b8). Un clic sur le nom ouvre les dix commandes de la tenue dans **Phases initiales** ou dans la feuille du lot concerné, d’Élan à Flux. Les trois temps de chaque commande ont gardé leur durée. Les onglets **Lot** conservent les chiffres de leur livraison.
+
+À cette étape, la feuille **À enrichir** recensait 678 apparences avec au moins une commande à un ou deux dessins hors repos sur un côté. Sur les 34 140 commandes des apparences dessinées, 30 077 utilisaient au moins trois dessins hors repos dans chaque sens, contre 26 831 avant. Les 26 assemblages animés uniquement par pièces sont suivis séparément.
+
+[Voir les contrôles et la comparaison de Parallaxe](../rythmes/README.md)
+
 ## Dité et châssis · 26 décembre 2026
 
 **Les 3 440 apparences équipables ont des gestes.** Les 370 lignes de **Dernier lot** correspondent aux 188 tenues Dité et aux 182 châssis qui restaient au repos après Rétro. Les [381 vues de référence](repos-5d1cca12.csv) incluent onze vues du côté opposé. La feuille **Phases** décrit les dix commandes de chaque tenue à partir des [1 880 enchaînements de référence](commandes-dite.csv) des 188 incarnations concernées.
@@ -920,6 +936,8 @@ python3 -B comparaison.py --armature
 python3 -B comparaison.py --soiree
 python3 -B comparaison.py --furry
 python3 -B comparaison.py --retro
+python3 -B comparaison.py --dite
+python3 -B comparaison.py --rythmes
 python3 -B comparaison.py
 ```
 

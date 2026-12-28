@@ -50,6 +50,11 @@ def join(cache):
                         if field=='actions':
                             seen.update(cells)
                         face[field][track]=[i+size for i in cells]
+                for command in face['phases'].values():
+                    for runs in command.values():
+                        for pair in runs:
+                            assert 0<=pair[0]<n and pair[1]>0
+                            pair[0]+=size
         assert seen==set(range(n)),offset
         size+=n
         if n:

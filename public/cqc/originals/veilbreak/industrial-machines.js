@@ -195,6 +195,10 @@
     c.fillRect(230, 379, 38, 43);
     bearing(c, 231, 400, 23, angle, true);
     c.restore();
+    s.pin?.(0,1218,421);
+    s.pin?.(2,689,446);
+    const drive=follow(s,2,883,710);
+    s.pin?.(1,drive.x,drive.y,drive.yaw);
     dial(c, 689, 446, 39, s.dead ? 0 : .27 + s.load * .59 + s.idle * .05 + s.phase * .05, true);
     for (const [x, y, r, sign] of [[314, 615, 19, 1], [851, 650, 18, -1], [1299, 663, 16, 1]]) {
       bearing(c, x, y, r, sign * ((s.step ?? sin(s.gait)) * 1.8 + s.load * .82), true);
@@ -216,11 +220,14 @@
     vent(c, 381, 368, 239, 117, -.077, relief);
     dial(c, 843, 482, 29, s.dead ? 0 : clamp(.37 + s.load * .5 - s.purge * .3 + s.idle * .04 + .055 * s.phase), true);
     lamp(c, s, 1238, 240, 13);
+    s.pin?.(0,1238,240);
+    s.pin?.(2,496,414);
     // Three guide collars follow the chrome shafts in alternating diagonals.
     for (const [x, y, dx, dy, sign,index] of [[200,755,30,-52,-1,0],[720,762,-27,-68,1,2],[1266,750,-40,-62,-1,3]]) {
       const t = .45 + .29 * (s.step ?? sin(s.gait)) * sign + .15 * s.load;
       c.save();
       const pin=follow(s,index,x+dx*t,y+dy*t);
+      if(index===2)s.pin?.(1,pin.x,pin.y,pin.yaw);
       c.translate(pin.x,pin.y);
       c.rotate(atan2(dy,dx)+pin.yaw);
       c.fillStyle = metal(c, -20, 40, true);
@@ -261,6 +268,9 @@
   }
   function counterweight(c, s) {
     if (!s.legs) auxiliaryGauge(c,s);
+    s.pin?.(0,...gripPin(s,0,1192,241),pivots[0][2]*(s.grip||0));
+    s.pin?.(1,518,668+(s.slide||0));
+    s.pin?.(2,738,270);
     const step = (s.step ?? sin(s.gait));
     crank(c, 1133, 304, 29, -.62 + 2.1 * s.load - .54 * s.purge + .28 * step, ...gripPin(s,0,1084,225),49);
     crank(c, 318, 616, 28, .37 - 2.2 * s.load + .55 * s.purge - .3 * step, ...gripPin(s,3,361,791),113);
@@ -324,6 +334,10 @@
       bearing(c, x, y, 26, angle);
     }
     lamp(c, s, 1363, 339, 15);
+    const drive=follow(s,3,962,510);
+    s.pin?.(0,1363,339);
+    s.pin?.(1,drive.x,drive.y,drive.yaw);
+    s.pin?.(2,350,236);
     for (const x of [1264, 1453]) {
       if (s.dead) {
         c.fillStyle = '#27282e';
@@ -617,6 +631,7 @@
     c.restore();
     s.legs.forEach((leg,i)=>suspension(c,image,bounds,masks.legs[i],leg,s.sink));
     c.translate(0,s.sink);
+    s.pin=p.pin;
     render(c,s);
     c.restore();
   }
@@ -888,7 +903,7 @@
         ctx.save();
         ctx.scale(pose.width / w, pose.height / h);
         ctx.translate(-x, -y);
-        render(ctx, signals(pose));
+        render(ctx, {...signals(pose),pin:pose.pin});
         ctx.restore();
       }
     }

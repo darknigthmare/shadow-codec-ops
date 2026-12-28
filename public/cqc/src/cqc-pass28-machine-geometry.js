@@ -16,6 +16,8 @@
   return right>left&&bottom>top?{left,top,right,bottom,width:right-left,height:bottom-top,measuredParts:measured}:null;
  }
  function sourcePoint(machine,parts,state,descriptor){
+  // A folded tool and its deployed pose can occupy different source rectangles.
+  descriptor=descriptor.posePins?.find(pin=>state.flags?.[pin.when])||descriptor;
   const part=machine.parts.find(part=>part.id===descriptor.part);if(!part)return null;
   const attached={...state,flags:{...state.flags},channels:{...state.channels}};
   // A destroyed HP target remains at its last attached joint, never follows flying debris.

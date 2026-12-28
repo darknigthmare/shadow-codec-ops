@@ -173,7 +173,27 @@
     if(!beat)return null;
     const clips=sheet(fighter,face);
     if(!clips)return null;
-    const {code,start,end}=reduced?beats(fighter,type).at(-1):beat;
+    let {code,start,end}=reduced?beats(fighter,type).at(-1):beat;
+    // Keep every authored walk. Otherwise fit the original gestures
+    // between a short entrance and the cut, or before a retreat. The
+    // selection camera has no world travel. Its timing stays unchanged.
+    if(!reduced&&(type==='selection'||type==='retrait')){
+      const step=clips.choices.w;
+      if(step?.action==='walk'&&step.clip.frames.length===1&&root.CQC_COMBAT_SPRITES.hasStride?.(fighter,step.clip.frames[0])){
+        const enter=type==='selection',duration=durations[type],length=enter?7:5;
+        const first=enter?0:duration-length;
+        const insert=age<duration&&!beats(fighter,type).some(b=>b.code==='w');
+        if(code==='w'||(insert&&age>=first&&age<first+length)){
+          const t=insert?(age-first)/length:(age-start)/(end-start);
+          return {...step.pose,time:0,motion:false,frame:0,actionTime:0,
+            stridePhase:enter?t:1-t};
+        }
+        if(insert){
+          age=(age-(enter?length:0))*duration/(duration-length);
+          ({code,start,end}=beatAt(fighter,type,age));
+        }
+      }
+    }
     const selected=clips.choices[code];
     if(!selected)return null;
     const {clip,action}=selected;
