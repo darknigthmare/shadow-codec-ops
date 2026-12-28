@@ -1,0 +1,266 @@
+/* Stand-alone operations. Keep the entire 16:9 encounter and its controls in
+   separate regions, even in a short embedded view or around display cutouts. */
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;background:#061015;color:#efeee5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,fieldset{margin:0}
+button,select{background:#102329;color:#edf0e8;font:inherit;border:1px solid #334d50;border-radius:2px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #f4d796;outline-offset:3px}
+button:disabled{opacity:.5;cursor:progress}
+@media (hover:hover){button:hover,select:hover{border-color:#b9c9c4;background-color:#1a3033}}
+.operation-room{
+  --gold:#eed08a;--wash:#183831;--accent:#a9dfca;--edge:#365752;
+  --gutter:clamp(16px,4vw,82px);--gap:clamp(16px,2.4vw,40px);
+  --mono:ui-monospace,Consolas,monospace;
+  min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 68% 12%,var(--wash),transparent 66%),#071418;
+}
+.mgr32{--wash:#402330;--accent:#ffabb2;--edge:#67434b}
+.mast,main{max-width:1780px;margin:auto;padding-inline:var(--gutter)}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:clamp(14px,2.8vh,26px);
+  background:#061217b3;border-bottom:1px solid #88a6a735}
+.operation-room small,.stage-name,.selection h2,.setup label,legend,.primary,.history,.exits button{
+  font:700 12px/1.45 var(--mono);letter-spacing:.11em;text-transform:uppercase;
+}
+.mast small{color:var(--gold);font-size:11px}
+.mast h1{font-size:clamp(24px,2.7vw,46px);line-height:1.15;letter-spacing:-.04em}
+.mast h1 span{color:#b4c6c3;font-weight:400}
+.exits,.overlay-actions{display:flex;gap:10px}
+.exits button{padding:10px 16px;letter-spacing:.07em;color:#d9e3df;background:#0412159e}
+main{display:grid;grid-template-columns:clamp(290px,25vw,420px) minmax(0,1fr);align-items:start;gap:var(--gap);padding-block:clamp(20px,4vh,48px)}
+.selection{display:grid;align-content:start;gap:15px}
+.selection h2,.setup label,legend{color:#c4d2cb}
+.lineup{display:grid;gap:8px}
+.choice{
+  display:grid;grid-template-columns:34% 1fr;gap:clamp(10px,1vw,18px);align-items:center;
+  text-align:left;padding:4px 10px 4px 4px;background:linear-gradient(110deg,#0d2024,#0a171c);overflow:hidden;
+}
+.miniature,.portrait{display:block;aspect-ratio:5/3;background:url('../assets/arsenal/registre-machines.webp') no-repeat;background-size:700% 500%}
+.miniature{background-color:#233b3d73}
+.choice small{color:var(--accent);font-size:11px}
+.choice strong{display:block;font-size:clamp(14px,1.1vw,20px);line-height:1.18}
+.choice.active,fieldset .active{border-color:var(--gold);color:var(--gold);background:linear-gradient(115deg,#31342d,#16252a)}
+.choice.active{box-shadow:inset 4px 0 var(--gold)}
+.setup{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 20px}
+.setup fieldset{border:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;grid-column:1/-1}
+legend{padding:0 0 7px}
+.setup button,.setup select{padding:8px 10px;font-size:14px;font-weight:600;min-height:39px}
+.setup select{font:600 13px var(--mono);width:100%}
+.operation,.advice,.history{color:#becbc7;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400}
+.operation{grid-column:1/-1;min-height:2.9em}
+.primary{border:1px solid var(--gold);color:#07191c;background:var(--gold);padding:15px 20px;font-size:13px;font-weight:800}
+.primary:hover{background:#ffe5a8;color:#061118}
+.history{display:grid;gap:2px;border-top:1px solid #8da49e40;padding-top:12px;font-size:12px}
+.stat{display:flex;justify-content:space-between}
+.stat b{color:#e2e8dd}
+.arena{min-width:0}
+.frame{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--edge);background:#091519;aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;outline:none}
+.briefing{position:absolute;inset:0;display:flex;align-items:end;overflow:hidden;
+  background:linear-gradient(0deg,#020d11 1%,#031116de 12%,transparent 58%),linear-gradient(90deg,#020d11bb,#03111621 63%,#03111630)}
+.portrait{position:absolute;width:72%;right:-2%;top:3%;filter:drop-shadow(0 16px 13px #001015c9)}
+.stage-name{position:absolute;left:4%;top:6%;padding:7px 10px;max-width:85%;color:#e8e7d8;background:#051015d9;border-left:3px solid var(--gold);font-size:11px}
+.sheet{position:relative;width:100%;padding:3.5% 4.5%;background:linear-gradient(0deg,#020d11,#031116d6 45%,transparent)}
+.sheet small{color:var(--gold)}
+.sheet h2{font-size:clamp(28px,3.8vw,60px);letter-spacing:-.043em;line-height:1.12;margin:3px 0 12px;text-wrap:balance}
+.sheet p{font-size:clamp(14px,1.25vw,21px);line-height:1.45;max-width:60ch;color:#e3e7e2;text-shadow:0 1px 3px #010811}
+#arsenalNativeSceneStatus{color:var(--gold)}
+.sheet .primary{display:none}
+.advice{padding:18px 20px;border:1px solid var(--edge);border-top:0;background:#061317ba}
+.console,.transmission{display:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#021116a6;text-align:center;padding:8px}
+.overlay-card{background:#091b21f7;border:1px solid #66837b;padding:clamp(12px,3vw,40px);width:min(96%,600px);max-height:100%;overflow:auto}
+.overlay h2{font-size:clamp(20px,3.2vw,40px);line-height:1.1;letter-spacing:-.025em;color:var(--gold)}
+.overlay p{margin:1em auto;color:#d3dcd9}
+.overlay-actions{justify-content:center;flex-wrap:wrap}
+.overlay-actions button{padding:12px 18px;font:700 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+@media(max-width:980px){
+  .operation-room{--gutter:18px}
+  main{grid-template-columns:260px minmax(0,1fr)}
+  .frame{min-height:365px}
+  .frame canvas{object-fit:cover}
+  .sheet h2{font-size:31px}
+  .portrait{width:85%;top:7%}
+  .history{font-size:11px}
+}
+@media(max-width:740px){
+  .operation-room{--gutter:14px}
+  .mast{padding-block:12px}
+  .mast small{display:none}
+  .mast h1{font-size:22px}
+  .mast h1 span{display:none}
+  .exits{gap:6px}
+  .exits button{font-size:10px;padding:10px 8px}
+  main{display:contents}
+  .operation-room{display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+  .mast{width:100%;margin:0 auto}
+  .arena,.selection{display:contents}
+  .selection>h2{display:none}
+  .lineup,.frame,.setup,.selection>.primary,.history,.advice{margin:0 var(--gutter)}
+  .lineup{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .choice{display:block;text-align:center;padding:4px 5px 7px}
+  .choice.active{box-shadow:inset 0 -3px var(--gold)}
+  .choice strong{font-size:12px}
+  .choice small{font-size:9px}
+  .miniature{margin:auto;max-height:56px}
+  .frame{order:1;min-height:265px}
+  .portrait{top:3%;width:73%;max-width:430px}
+  .stage-name{top:4%;font-size:9px;max-width:65%;padding:4px 6px}
+  .sheet{background:linear-gradient(0deg,#020d11,#031116f2 68%,transparent)}
+  .sheet small{font-size:10px}
+  .sheet h2{font-size:clamp(24px,6.6vw,32px);margin-bottom:5px}
+  .sheet p{font-size:13px}
+  .setup{order:2;gap:6px 12px}
+  .operation{min-height:0;font-size:13px}
+  .selection>.primary{order:3}
+  .advice{order:4;border:0;padding:6px 0;background:none;font-size:13px}
+  .history{order:5}
+}
+.operation-room.engaged{
+  --controls:86px;--padX:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --padY:max(6px,env(safe-area-inset-bottom),env(safe-area-inset-top));
+  position:fixed;inset:0;min-height:0;display:grid;place-items:center;
+  padding:var(--padY) var(--padX);background:#030b0f;
+  user-select:none;touch-action:none;-webkit-touch-callout:none;
+}
+.engaged .mast,.engaged .selection,.engaged .advice{display:none}
+.engaged main{display:contents}
+.engaged .arena{
+  width:min(100%,(100dvh - var(--controls) - 2 * var(--padY))*16/9);
+  display:grid;gap:8px;
+}
+.engaged .frame{order:initial;min-height:0;border:0;margin:0}
+.engaged canvas{object-fit:contain}
+.engaged .console{
+  display:grid;gap:clamp(6px,1vw,22px);grid-template-columns:5fr 1fr 5fr;order:1;
+}
+.console :is(.movement,.weapons){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.console button{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;line-height:1;
+  background:#10232b;min-width:0;min-height:62px;padding:4px 1px;color:#d4dedb;
+  touch-action:none;-webkit-tap-highlight-color:transparent;
+}
+.weapons button{background:#152c2a;border-color:var(--edge)}
+.mgr32 .weapons button{background:#271e24}
+.console kbd{font:bold 17px var(--mono);color:var(--accent)}
+.console [data-action="Escape"] kbd{font-size:13px;color:var(--gold)}
+.console .key-label{font-size:clamp(10px,1vw,14px);font-weight:600;white-space:nowrap}
+.console .pressed{background:var(--gold)!important;color:#061216}
+.console .pressed kbd{color:#061216}
+.console button.priority{border-color:var(--gold);box-shadow:inset 0 -3px var(--gold);color:var(--gold)}
+.console button.priority.pressed{color:#061216}
+.intel{display:none}
+.engaged .transmission{display:block;position:absolute;overflow:hidden;clip-path:inset(100%);height:1px;width:1px}
+.engaged:has(.overlay:not([hidden])) .console{visibility:hidden}
+@media(min-aspect-ratio:6/5) and (max-height:660px){
+  .engaged .arena{display:contents}
+  .operation-room.engaged{
+    --rail:clamp(58px,10vw,112px);
+    grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);gap:clamp(4px,1vw,12px);
+    grid-template-rows:repeat(6,1fr);row-gap:3px;
+  }
+  .engaged .frame{
+    grid-column:2;grid-row:1/-1;
+    width:min(100%,(100dvh - 2 * var(--padY))*16/9);
+  }
+  .engaged .console{display:contents}
+  .console :is(.movement,.weapons){
+    grid-column:1;grid-row:2/-1;align-self:stretch;width:100%;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));
+  }
+  .console .weapons{grid-column:3}
+  .console button{min-height:0;min-width:0;padding:2px;gap:1px}
+  .console [data-action="Escape"]{grid-column:1;grid-row:1;justify-self:stretch;align-self:stretch}
+  .console kbd{font-size:14px}
+  .console [data-action="Escape"] kbd{font-size:11px}
+  .console .key-label{font-size:clamp(9px,1.3vw,12px)}
+}
+@media(max-aspect-ratio:6/5),(max-width:760px) and (min-height:661px){
+  .operation-room.engaged{--controls:244px}
+  .engaged .arena{gap:12px}
+  .engaged .console{grid-template-columns:1fr 1fr;gap:8px}
+  .console :is(.movement,.weapons){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .console button{min-height:clamp(46px,7dvh,60px)}
+  .console :is([data-action="KeyR"],[data-action="ShiftLeft"],[data-action="Escape"]){grid-column:1/-1;flex-direction:row;gap:9px}
+  .console :is([data-action="KeyR"],[data-action="ShiftLeft"]){min-height:44px}
+  .console [data-action="Escape"]{grid-row:2;min-height:40px}
+  .console .key-label{font-size:clamp(11px,3vw,14px)}
+  .engaged .overlay{position:fixed;z-index:1}
+}
+@media(min-aspect-ratio:6/5) and (max-height:330px){
+  .console :is([data-action^="Key"],[data-action="Escape"],[data-action="ShiftLeft"]) kbd{display:none}
+}
+@media(max-aspect-ratio:6/5) and (min-height:540px){
+  .operation-room.engaged{--controls:365px}
+  .engaged .intel{
+    order:-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;
+    font:600 clamp(12px,2.1vw,16px)/1.35 var(--mono);
+    border-block:1px solid var(--edge);padding:10px 4px;color:#c1d6d2;
+  }
+  .intel strong{color:var(--accent)}
+  .intel :is(span:last-child,b){text-align:right}
+  .intel span:last-child{font-size:.92em;white-space:pre}
+  .intel b{color:var(--gold)}
+  .engaged .transmission{
+    position:static;clip-path:none;width:auto;height:2.6em;
+    text-align:center;font:700 13px/1.3 var(--mono);color:var(--gold);
+  }
+  .engaged .key-label{font-size:clamp(12px,3.8vw,16px)}
+  .engaged .console button{min-height:clamp(42px,8dvh,68px)}
+  .engaged .console :is([data-action="KeyR"],[data-action="ShiftLeft"],[data-action="Escape"]){min-height:44px}
+}
+@media(min-width:981px) and (max-height:800px){
+  .mast{padding-block:12px}
+  main{padding-block:18px}
+  .selection{gap:12px}
+  .choice{grid-template-columns:29% 1fr}
+  .history{padding-top:8px;font-size:11px}
+}
+@media(min-width:741px) and (max-width:980px){
+  .operation-room:not(.engaged) .frame{width:100%;min-width:0}
+}
+@media(max-width:540px) and (min-height:540px){
+  .engaged .intel{grid-template-columns:1fr 1fr}
+  .intel span{grid-column:1/-1}
+  .intel span:last-child{text-align:left}
+}
+@media(min-aspect-ratio:6/5) and (max-height:540px) and (min-width:500px){
+  .operation-room:not(.engaged){--gutter:12px;display:block;padding-bottom:8px}
+  .mast{padding-block:6px;min-height:44px}
+  .mast small,.mast h1 span,.selection h2,.setup legend{display:none}
+  .exits button{padding:7px 10px;font-size:10px}
+  .mast h1{font-size:20px}
+  main{
+    display:grid;grid-template-columns:clamp(205px,31vw,300px) minmax(0,1fr);
+    gap:6px 12px;padding-block:6px;
+  }
+  .selection,.arena,.setup{display:contents}
+  .lineup,.operation-room:not(.engaged) .frame,.setup,.selection>.primary,.history,.advice{order:initial;margin:0}
+  .lineup{grid-column:1;grid-row:1;display:grid;grid-auto-flow:row;gap:4px}
+  .choice{
+    display:grid;grid-template-columns:24% minmax(0,1fr);text-align:left;
+    padding:3px 4px;gap:8px;min-height:41px;line-height:1;
+  }
+  .choice strong{font-size:clamp(12px,1.55vw,15px)}
+  .choice small{font-size:10px}
+  .miniature{width:100%;max-height:50px}
+  .operation-room:not(.engaged) .frame{
+    grid-column:2;grid-row:1/5;min-width:0;min-height:calc(100dvh - 60px);
+    width:100%;aspect-ratio:auto;align-self:stretch;
+  }
+  .operation-room:not(.engaged) .frame canvas{position:absolute;inset:0;object-fit:cover}
+  .stage-name{top:5%;left:4%;padding:5px 8px;font-size:9px;max-width:75%}
+  .portrait{top:3%;width:68%}
+  .sheet h2{font-size:clamp(20px,3.8vw,32px);margin:3px 0 6px}
+  .sheet small{font-size:10px}
+  .sheet p{font-size:clamp(12px,1.55vw,14px)}
+  .setup fieldset{grid-row:2;grid-column:1}
+  .setup label,.setup select{grid-row:3;grid-column:1;align-self:center}
+  .setup label{font-size:10px}
+  .setup select{width:63%;justify-self:end}
+  .setup button,.setup select{min-height:34px;padding:3px 8px;font-size:12px}
+  .selection>.primary{grid-column:1;grid-row:4;padding:10px;font-size:12px}
+  .operation,.history,.advice{grid-column:1;padding:2px 0;font-size:12px}
+  .operation{grid-row:5;min-height:0}
+  .advice{grid-column:2;grid-row:5/7;border:none;background:none}
+  .history{grid-row:6}
+}

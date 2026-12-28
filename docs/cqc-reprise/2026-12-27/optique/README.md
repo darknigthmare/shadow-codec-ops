@@ -143,13 +143,39 @@ Les cibles sont des zones de jeu. Les trois attaches du silo matérialisent les 
 | Combat autonome | Le pilote de test a terminé chacune des 35 missions par les commandes du moteur. Il a neutralisé 138 pièces sur 42 unités, renforts compris, en 64 486 pas. |
 | Appuis et cibles | 111 attaques suivies depuis trois places sur 24 864 pas, avec 623 poses et 2 085 cibles mesurées sur le rendu. Le cadre et les appuis restent fixes. |
 | Portée et esquive | Chaque attaque a été testée contre dix positions au sol. Les 111 possèdent une position exposée et une esquive depuis cet endroit. Une arme neutralisée avant son tir ne cause aucun dégât. Sur 67 attaques à distance, 66 peuvent atteindre le point de départ. Le rail fixe de Chaioth rencontre la cible à 820 unités. |
-| Duels spécialisés | Les 420 premiers pas de deux rencontres Ac!d et trois de Revengeance ont été rejoués. Sur 175 comparaisons, déplacer uniquement le joueur ne déplace aucune pièce. Ce sont des contrôles supplémentaires sur des modèles déjà comptés dans l'Arsenal. |
+| Duels spécialisés | Les cinq combats sont gagnés par les commandes du jeu. Ils ont leur propre rythme et leur propre sauvegarde. Ces adversaires figurent aussi dans les 35 fiches de l’Arsenal. |
 
 Dans **Pause → Réglages de l’image**, neuf options partagées commandent le fond, les ombres, la météo, la lumière des tirs et les impacts. Une destruction part de la dernière position intacte de la pièce. Les fragments restent sur le terrain entre les vagues et disparaissent au redémarrage. Le mouvement réduit place directement les débris au repos. Les sept rencontres dont le décor prévoit de la pluie, de la neige, de la poussière ou des braises reprennent la météo du lieu. Seul l'arrière-plan change de résolution avec la charge. L'opérateur, la machine, le premier plan et les indications restent en 1 280 × 720.
 
 Les essais des 35 impacts passent sur Canvas et WebGL2 logiciel, y compris en mouvement réduit. Sur les sept rencontres exposées à la météo et sur REX, deux allers-retours entre les profils à la même image de l'explosion restituent exactement la vue initiale stabilisée. Sur GRAD, les trois premières lectures de WebGL logiciel diffèrent déjà entre elles en Classique. Le rapport les conserve séparément. Douze formats tactiles ont été vérifiés dans Chromium. Les dix commandes de jeu ont également été pressées à 844 × 390.
 
-Les feuilles **Arsenal**, **Attaques** et **Défis** du [classeur](Maree.xlsx) détaillent chaque série. La feuille **Attaques** donne les abscisses et les esquives réussies depuis la position de référence.
+Les feuilles **Arsenal** et **Attaques** du [classeur](Maree.xlsx) détaillent les résultats de chaque mission, les abscisses et les esquives réussies depuis la position de référence.
+
+### Défis d’AC!D et de Revengeance
+
+Choisissez le combat dans les opérations de machines. **Duel** donne accès à une cible. En **Chronique**, AC!D classe le résultat du dossier choisi. L’**Archive** de Revengeance enchaîne RAY, GRAD et EXCELSUS, dans cet ordre. Chaque mission renouvelle les réserves du joueur.
+
+| Action | AC!D | Revengeance |
+| --- | --- | --- |
+| I | Tirer une carte | Frapper à portée ou enchaîner les coupes en mode Lame |
+| J | Déployer un leurre ou une impulsion EMP | Parer |
+| K | Changer de cible | Activer le mode Lame ou utiliser une impulsion EMP contre GRAD |
+| L | Utiliser une ration | Appliquer une nanopâte |
+| R ou ↓ + I | Recharger au relais à gauche | Changer de cible |
+
+Les flèches servent à se déplacer, sauter et s’accroupir. Maintenez **Maj** pour courir. **Échap** suspend le combat. En paysage sur un petit écran, les commandes encadrent l’arène. En portrait, la santé, la cible et les réserves figurent au-dessus du jeu.
+
+Le décor, les pièces et l’opérateur de l’épisode doivent être prêts avant le lancement. Un changement de cible annule le départ en attente. En cas d’interruption du chargement, le bouton de lancement permet de reprendre. Les lieux utilisent les illustrations disponibles de l’épisode. Les effets de profondeur, les distances de combat et les points faibles sont adaptés à l’arène 2D.
+
+Les feuilles **Défis** et **Écrans** reprennent les essais réalisés dans Chromium sur ordinateur, avec émulation tactile pour les gestes.
+
+| Vérification | Mesure |
+| --- | --- |
+| Cinq combats complets | 6 485 pas avec un opérateur, un fond et un premier plan dessinés à chaque pas. Les 543 comparaisons à temps égal conservent les appuis quand le joueur change de côté. |
+| Lames | Les traits des 24 coupes traversent le point visé. L’écart géométrique est inférieur à 0,000001 unité de jeu avant arrondi à l’écran. Les douze variantes du combat d’EXCELSUS se terminent sans attaque issue d’une lame détruite. |
+| Contact au sol | À position identique, la première zone de Kodoque retire 620 points au joueur resté à terre. Le joueur qui saute conserve ses 10 000 points. |
+| Archive | La série de trois victoires, le temps cumulé et l’ordre des rencontres sont conservés au rechargement. |
+| Commandes | Les onze boutons restent accessibles sur chacune des deux pages dans quinze formats. Saut bref, course à deux doigts, annulation du toucher, pause, perte de focus, changement de cible et reprise après interruption du chargement sont rejoués dans chaque page. |
 
 ### Décors en mouvement
 
@@ -233,6 +259,10 @@ node "$cdossier/vignettes.mjs"
 node "$cdossier/navigation-arsenal.mjs" --captures
 node "$cdossier/arsenal.mjs" --missions
 node "$cdossier/duels-machines.mjs"
+node "$cdossier/operations-machines.mjs"
+node "$cdossier/operations-machines.mjs" --contacts
+node "$cdossier/operations-machines.mjs" --archive
+node "$cdossier/navigation-defis.mjs"
 node "$cdossier/effets-arsenal.mjs" --captures
 node "$cdossier/effets-arsenal.mjs" --gpu
 node "$cdossier/tempete.mjs" --all --matrix

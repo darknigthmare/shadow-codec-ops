@@ -49,6 +49,8 @@
     core__old_snake:Object.freeze({metres:1.80,evidence:'secondary-community-transcription-of-in-game-profile',sources:Object.freeze(['https://mgcvt.com/character/c55']),scope:'Old Snake MGS4 only; secondary transcription of ACT1 MkII DATA PROFILE180cm.'})
   });
   const poseActions=['idle','walk','guard','hit','ko','shoot','reload','jump','blade','parry'];
+  const cardActions=[...poseActions,'crouch','deploy','recover'];
+  const actionsFor=def=>def?.weapon==='cards'?cardActions:poseActions;
   const clocks=new WeakMap(),metrics={drawn:0,pendingDraws:0,unsupportedDraws:0,gateRequests:0,gateFailures:0,byUID:{},byAction:{},calibratedDraws:0,fallbackDraws:0,calibrationByUID:{}};
   let installed=false,rejected=[],pending=null,dialog=null,serial=0,focusBefore=null;
   const finite=(value,fallback=0)=>Number.isFinite(value)?value:fallback;
@@ -70,7 +72,7 @@
       // Private routing keys expose already reviewed actions to the existing renderer.
       // Raw catalogue, UIDs, geometry, source sheets, pivots and physical actor remain unchanged.
       const actionMap={...entry.actionMap};
-      for(const action of poseActions)if(entry.actions?.[action])actionMap['arsenal_'+action]=action;
+      for(const action of cardActions)if(entry.actions?.[action])actionMap['arsenal_'+action]=action;
       const routed={...entry,actionMap};
       if(renderer.validateEntry(uid,routed))entries[uid]=routed;else rejected.push(uid);
     }
@@ -82,7 +84,7 @@
   function requirements(def){
     const uid=resolve(def),entry=uid&&loader()?.getEntry(uid);
     if(!entry)return [];
-    const possible=poseActions.filter(action=>entry.actions[action]&&
+    const possible=actionsFor(def).filter(action=>entry.actions[action]&&
       (!['blade'].includes(action)||def.weapon==='blade')&&
       (action!=='shoot'||def.weapon!=='blade'));
     return possible.flatMap(action=>[1,-1].map(face=>({uid,action,face})));
@@ -105,15 +107,17 @@
     if(tick>clock.tick){clock.walk=Math.abs(finite(p.x)-clock.x)>.1;clock.x=finite(p.x);clock.tick=tick;}
     if(shots>clock.shots){clock.shotAt=tick;clock.shots=shots;}
     const playerHit=s.fx?.some(effect=>effect.kind==='player'&&finite(effect.t)>0)===true;
+    const card=s.def.weapon==='cards'&&p.card;
     let desired=p.hp<=0?'ko':playerHit?'hit':finite(p.parry)>0?'parry':finite(p.reload)>0?'reload':
+      card==='recover'||card==='deploy'?card:p.crouch?'crouch':
       tick-clock.shotAt<18?(s.def.weapon==='blade'?'blade':'shoot'):
       finite(p.vy)!==0?'jump':clock.walk||finite(p.dash)>0?'walk':'idle';
     // A missing dedicated pose remains the same native operator. No guessed edition or CSS body.
     const action=entry.actions[desired]?desired:desired==='parry'&&entry.actions.guard?'guard':'idle';
     if(action!==clock.action){clock.action=action;clock.actionAt=tick;}
     const pose={time,actionTime:Math.max(0,tick-clock.actionAt)/60,entityKey:clock.key,
-      ko:action==='ko',hit:action==='hit',jump:action==='jump',walk:action==='walk',guard:action==='guard'};
-    if(!['idle','ko','hit','jump','walk','guard'].includes(action)){
+      ko:action==='ko',hit:action==='hit',jump:action==='jump',walk:action==='walk',guard:action==='guard',crouch:action==='crouch'};
+    if(!['idle','ko','hit','jump','walk','guard','crouch'].includes(action)){
       pose.attack=true;pose.animationActive=true;pose.moveSlot='arsenal_'+action;
     }
     return{uid,entry,pose,action,desired,face:p.face===-1?-1:1};
@@ -198,7 +202,7 @@
     return(data?.machines||[]).map(def=>{
       const uid=resolve(def),entry=uid&&loader()?.getEntry(uid);
       return{id:def.id,ep:def.ep,hero:def.hero,uid,admitted:!!entry,ready:ready(def),sources:sources(def),
-        missingPoses:poseActions.filter(action=>!entry?.actions?.[action]&&
+        missingPoses:actionsFor(def).filter(action=>!entry?.actions?.[action]&&
           (action!=='blade'||def.weapon==='blade')&&(action!=='shoot'||def.weapon!=='blade')),
         uprightPresentationPixels:200*(statureHeightRecords[uid]?.metres||1.8)/1.8,
         heightEvidence:statureHeightRecords[uid]?.evidence||'historical-unattested-incarnation-comparison-reference',canonicalBodyHeightCertified:false};
