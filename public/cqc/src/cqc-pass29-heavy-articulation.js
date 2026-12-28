@@ -121,6 +121,8 @@
       const sources=JSON.stringify(machine.sources), oldIDs=machine.parts.map(item=>item.id), edits=[];
       if (machine.id==='excelsus_mgr2013') {
         bind(part(machine,'hull'),'y','pass32ExcelsusSeat',-1);
+        bind(part(machine,'near_blade'),'rotation','nearWristSwing');
+        bind(part(machine,'far_blade'),'rotation','farWristSwing');
         const joints=[['front_near',510,[1090,538]],['front_far',798,[406,831]],
           ['middle_near',798,[1079,837]],['middle_far',1105,[386,1151]],
           ['rear_near',1097,[1012,1142]],['rear_far',1097,[1167,1144]]];
@@ -272,12 +274,48 @@
       axialRecoil(channels,'pass32Kodoque'+label+'Recoil',side==='near'?[-98,-27]:[-91,-27],turn,selected?recoil*.3:0);
     }
     if (id==='excelsus_mgr2013') {
+      // Six leg chains share four destructible groups. The lowest opaque point
+      // of the hull is 222 source units above the loaded rear foot. Settle the
+      // common parent in source space; the camera and detached pieces stay put.
+      const fallen=[0,1,2,3].every(i=>flags['part'+i+'Destroyed']);
+      let drop=0,fold=0;
+      if(fallen){
+        const age=Math.min(...[0,1,2,3].map(i=>value(channels['destroy'+i+'Frames'])));
+        const t=p.reducedMotion?1:clamp(age/42,0,1);
+        const rebound=!p.reducedMotion&&age>42&&age<54?6*Math.sin((age-42)*Math.PI/12):0;
+        drop=222*t*t-rebound;
+        fold=smooth(t);
+        channels.nearBladeSwing=-28*fold;
+        channels.farBladeSwing=-40*fold;
+      }
       for(const event of clocks(state,['sweep'])){
         const progress=event.warn>0?event.age/event.warn:1,activeAge=event.age-event.warn,
           duration=Math.max(1,value(event.active)),q=clamp(activeAge/duration,0,1);
-        const swing=progress<1?-16*smooth(progress):q<.35?-16+54*smooth(q/.35):38*(1-smooth((q-.35)/.65));
-        if((event.sources||[]).includes(4)||(event.id==='blade-sweep'&&event.side!==1))channels.nearBladeSwing=dead?0:swing;
-        if((event.sources||[]).includes(5)||(event.id==='blade-sweep'&&event.side===1))channels.farBladeSwing=dead?0:-swing;
+        const near=event.sources?.includes(4)||(event.id==='blade-sweep'&&event.side!==1);
+        const far=event.sources?.includes(5)||(event.id==='blade-sweep'&&event.side===1);
+        if(fallen){
+          // Finish the cut on the first dangerous tick. The two shoulders
+          // face different directions. Their wrists compensate independently.
+          const strike=(rest,windup,contact)=>{
+            if(progress<.7)return rest+(windup-rest)*smooth(progress/.7);
+            if(progress<1)return windup+(contact-windup)*smooth((progress-.7)/.3);
+            const recover=event.recovery>0?(activeAge-duration)/event.recovery:(q-.5)*2;
+            return contact+(rest-contact)*smooth(clamp(recover,0,1));
+          };
+          if(near&&!flags.part4Destroyed){
+            const high=event.id==='blade-sweep';
+            channels.nearBladeSwing=strike(-28,high?-20:-53,high?-54:-22)*fold;
+            channels.nearWristSwing=strike(0,high?4:-6,high?15:19)*fold;
+          }
+          if(far&&!flags.part5Destroyed){
+            channels.farBladeSwing=strike(-40,-63,-36)*fold;
+            channels.farWristSwing=strike(0,-6,28)*fold;
+          }
+        }else{
+          const swing=progress<1?-16*smooth(progress):q<.35?-16+54*smooth(q/.35):38*(1-smooth((q-.35)/.65));
+          if(near)channels.nearBladeSwing=dead?0:swing;
+          if(far)channels.farBladeSwing=dead?0:-swing;
+        }
       }
       const geometry={"front_near":[[-47.87096774193548,-102.09216589861751],[-31.328,-68.352]],"front_far":[[-50.15,-87.125],[-38.04114285714286,-78.676]],"middle_near":[[-58.42926829268293,-100.31219512195122],[-39.882075471698116,-78.50471698113208]],"middle_far":[[-46.55885167464115,-87.94449760765549],[-35.41063829787234,-74.04042553191489]],"rear_near":[[-53,-119.25],[-33.13138686131387,-110.43795620437956]],"rear_far":[[40.57483443708609,-114.56423841059602],[18.179457364341083,-100.28023255813953]]};
       const motion=p.machineMotion||state?.machineMotion,realTravel=finite(motion?.travelX),direction=motion?.direction===-1?-1:1,cycleDistance=12/.65,
@@ -314,12 +352,15 @@
           // ankle in X would slide it despite an otherwise correct distance phase.
           seat=Math.max(seat,-Math.sqrt(Math.max(0,reach*reach-x*x))-y);}
       }
-      channels.pass32ExcelsusSeat=seat;
+      channels.pass32ExcelsusSeat=fallen?drop:seat;
       for(const {prefix,first,second,stride,lift}of targets){
         const joint=plantedJoint(first,second,dead?0:stride,dead?0:lift+seat);
         channels[prefix+'Swing']=joint.upper;channels[prefix+'Knee']=joint.lower;
         channels['pass29_'+prefix+'FootLevel']=joint.foot;
       }
+      // The native rear contact lies 12 units above the rig origin.
+      if([0,1,2,3,4,5].some(i=>flags['part'+i+'Destroyed']))p.looseAssembly={floor:-12};
+      if(fold>.75)p.frontParts=['far_sword_arm','far_blade'];
       p={...p,excelsus35MotionSupport:{mode:realTravel?'explicit-native-root-distance':'nominal-frame-presentation',realTravel,worldContactQualified:realTravel&&moving&&contacts.every(row=>!row.destroyed),travelX:realTravel?motion.travelX:null,walking:moving,cycleDistance,legs:contacts}};
     }
     channels.pass29GripOpen=dead?0:clamp(Math.max(value(channels.shieldOpen),brace),0,1);

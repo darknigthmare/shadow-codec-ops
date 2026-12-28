@@ -146,7 +146,8 @@ try{
           if(!p.attackCd)attack();
         }
         let ticks=0,previous=null,cuts=0,miss=0;
-        let zone;
+        const changes=[0,0], phases=new Set();
+        let zone,parryPrompts=0,landed=0;
         const scenery=game.getImage().scene, pilot=()=>acid?
           CQC_PASS27_ARSENAL_NATIVE_PLAYER.status().metrics:game.getPilotStatus().metrics;
         const initial=pilot();
@@ -178,6 +179,30 @@ try{
           for(const q of s.projectiles||[])check(point(q),'projectile');
           positions.add(Math.round(s.player.x));
           stages.add(s.phase);
+          if(id==='excelsus'){
+            if(s.transitionT>0){
+              const label=document.querySelector('.intel').textContent;
+              check(label.includes(s.transitionLabel)&&label.includes('Phase '+s.nextPhase),'stale phase');
+              if(before.transitionT>0){
+                check(before.t===s.t,'timer in transition');
+                check(s.machineClock>before.machineClock,'machine frozen in transition');
+              }
+              phases.add(s.nextPhase);
+              changes[s.nextPhase-2]++;
+              if(s.nextPhase===2){
+                const age=s.machineClock-s.eventLog.at(-1).tick;
+                if(age>=54){
+                  const pose=R.mgrPresentation(s).pose;
+                  check(pose.channels.pass32ExcelsusSeat===222,'hull not grounded');
+                  landed++;
+                }
+              }
+            }
+            if(document.querySelector('[data-action="KeyJ"]').classList.contains('priority')){
+              check(s.hazards.some(h=>h.parryable&&!h.hit&&h.warn>0&&h.warn<.28),'false parry cue');
+              parryPrompts++;
+            }
+          }
           if(id==='excelsus'&&s.phase===2){
             for(const h of s.hazards)if(h.id==='blade-sweep'&&!s.blades[h.side])check(false,'severed blade '+h.side);
             if(previous)for(let k=0;k<2;k++)if(!previous.blades[k]&&s.blades[k]>0)check(false,'repaired blade '+k);
@@ -204,7 +229,14 @@ try{
         check(final.pendingDraws===initial.pendingDraws&&final.drawn-initial.drawn===ticks,'operator');
         check(wreckage.every(point),'wreckage');
         if(!acid)check(cuts===s.stats.cuts,'uncounted cut');
+        if(id==='excelsus'){
+          check(phases.size===2&&changes.every(n=>n>=131)&&landed>65,'incomplete transition');
+          const parts=s.eventLog.filter(e=>e.event==='destroy').map(e=>e.part);
+          check(parts.length===6&&new Set(parts).size===6&&Math.min(...parts)===0&&Math.max(...parts)===5,'break history');
+          check(parryPrompts>0,'missing parry cue');
+        }
         return {id,mode,seed,zone,art,stageID:scene.last.stageID,miss,layers,actors:final.drawn-initial.drawn,
+          change:id==='excelsus'?{changes,landed,parryPrompts}:undefined,
           destroyed:wreckage.length,errors:[...new Set(errors)],ticks,win,hp:s.player.hp,secs:s.startedAt-s.t,shots:s.shots??s.stats.shots,hits:s.hits??s.stats.hits,parries:s.stats?.parries,cuts:s.stats?.cuts,body:s.body,head:s.head,blades:s.blades,battery:s.battery,core:s.core,positions:positions.size,poses:poses.size,
           attacks:[...attacks],stages:[...stages],probes,releases,warnings,maxProjectiles};
       },{api:config.api,id,mode,seed,contacts});

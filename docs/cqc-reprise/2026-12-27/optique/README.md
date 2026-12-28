@@ -140,7 +140,7 @@ Les cibles sont des zones de jeu. Les trois attaches du silo matérialisent les 
 | Vérification | Mesure |
 | --- | --- |
 | Couverture du menu | Les 35 fiches et les 16 dossiers s'ouvrent. Les trois missions du nouveau dossier ont été enchaînées avec rechargement après la première. |
-| Combat autonome | Le pilote de test a terminé chacune des 35 missions par les commandes du moteur. Il a neutralisé 138 pièces sur 42 unités, renforts compris, en 64 486 pas. |
+| Combat autonome | Le pilote de test a terminé chacune des 35 missions par les commandes du moteur. Il a neutralisé 138 pièces sur 42 unités, renforts compris, en 64 519 pas. |
 | Appuis et cibles | 111 attaques suivies depuis trois places sur 24 864 pas, avec 623 poses et 2 085 cibles mesurées sur le rendu. Le cadre et les appuis restent fixes. |
 | Portée et esquive | Chaque attaque a été testée contre dix positions au sol. Les 111 possèdent une position exposée et une esquive depuis cet endroit. Une arme neutralisée avant son tir ne cause aucun dégât. Sur 67 attaques à distance, 66 peuvent atteindre le point de départ. Le rail fixe de Chaioth rencontre la cible à 820 unités. |
 | Duels spécialisés | Les cinq combats sont gagnés par les commandes du jeu. Ils ont leur propre rythme et leur propre sauvegarde. Ces adversaires figurent aussi dans les 35 fiches de l’Arsenal. |
@@ -167,12 +167,18 @@ Les flèches servent à se déplacer, sauter et s’accroupir. Maintenez **Maj**
 
 Le décor, les pièces et l’opérateur de l’épisode doivent être prêts avant le lancement. Un changement de cible annule le départ en attente. En cas d’interruption du chargement, le bouton de lancement permet de reprendre. Les lieux utilisent les illustrations disponibles de l’épisode. Les effets de profondeur, les distances de combat et les points faibles sont adaptés à l’arène 2D.
 
-Les feuilles **Défis** et **Écrans** reprennent les essais réalisés dans Chromium sur ordinateur, avec émulation tactile pour les gestes.
+Les repères orange délimitent la zone de danger. Leurs traits inférieurs se rejoignent à l'impact. Pour une lame haute, baissez-vous ou parez. Pour la lame basse, sautez ou parez. La touche **Parade** se détache pendant la fenêtre de réaction si le personnage peut agir. Une parade ouvre la lame aux frappes. Quand elle est fragilisée, enclenchez **Lame** puis répétez **Coupe**.
+
+La jauge générale d’EXCELSUS additionne ses appuis, ses deux lames et son cœur. Les barres courtes détaillent la phase en cours. Quand le dernier appui cède, le chronomètre du duel s'arrête pendant la transition. Le châssis descend pendant 42 pas puis absorbe le choc en 12 pas. En mouvement réduit, il prend directement sa position finale. Bras et lames pivotent autour de leur centre commun après rupture. Le contact avec le sol utilise les contours de découpe des pièces.
+
+Les feuilles **Défis**, **Écrans** et **EXCELSUS** reprennent les essais réalisés dans Chromium sur ordinateur, avec émulation tactile pour les gestes. Les séquences d'appuis et de lames utilisent des ruptures et des attaques simulées. Les parties complètes sont pilotées au clavier. Les trajectoires et les masses projetées constituent une adaptation en deux dimensions.
 
 | Vérification | Mesure |
 | --- | --- |
-| Cinq combats complets | 6 485 pas avec un opérateur, un fond et un premier plan dessinés à chaque pas. Les 543 comparaisons à temps égal conservent les appuis quand le joueur change de côté. |
+| Cinq combats complets | 6 486 pas sur cette exécution, avec un opérateur, un fond et un premier plan dessinés à chaque pas. Les 543 comparaisons à temps égal conservent les appuis quand le joueur change de côté. |
 | Lames | Les traits des 24 coupes traversent le point visé. L’écart géométrique est inférieur à 0,000001 unité de jeu avant arrondi à l’écran. Les douze variantes du combat d’EXCELSUS se terminent sans attaque issue d’une lame détruite. |
+| Appuis d’EXCELSUS | 24 ordres des appuis × 2 ordres des lames × 2 réglages de mouvement. Sur 3 276 poses et 5 184 contrôles des articulations, l'écart maximal mesuré est inférieur à 0,00003 pixel. Dans la bande de contrôle, le dernier pixel d'opacité supérieure à 45 sur 255 atteint la ligne 589. Le sol est à 590. |
+| Poignets | Pendant les 84 pas actifs observés, la hauteur de la pointe reste dans la tranche annoncée. L'autre lame reste en place. Le test porte sur la hauteur. L'onde de coupe conserve sa portée propre. |
 | Contact au sol | À position identique, la première zone de Kodoque retire 620 points au joueur resté à terre. Le joueur qui saute conserve ses 10 000 points. |
 | Archive | La série de trois victoires, le temps cumulé et l’ordre des rencontres sont conservés au rechargement. |
 | Commandes | Les onze boutons restent accessibles sur chacune des deux pages dans quinze formats. Saut bref, course à deux doigts, annulation du toucher, pause, perte de focus, changement de cible et reprise après interruption du chargement sont rejoués dans chaque page. |
@@ -262,6 +268,7 @@ node "$cdossier/duels-machines.mjs"
 node "$cdossier/operations-machines.mjs"
 node "$cdossier/operations-machines.mjs" --contacts
 node "$cdossier/operations-machines.mjs" --archive
+node "$cdossier/appuis-excelsus.mjs"
 node "$cdossier/navigation-defis.mjs"
 node "$cdossier/effets-arsenal.mjs" --captures
 node "$cdossier/effets-arsenal.mjs" --gpu

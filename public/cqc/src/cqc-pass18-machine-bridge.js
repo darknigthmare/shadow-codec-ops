@@ -300,7 +300,8 @@
    const frame=Math.max(0,finite(state?.machineClock,(finite(state?.startedAt)-finite(state?.t))*60)),box={x:boss==='excelsus'?620:760,y:boss==='excelsus'?205:180,width:boss==='excelsus'?590:440,height:boss==='excelsus'?385:410,padding:0,alignBottom:true},basis=fittedBasis(id,box);
    const events=(state?.hazards||[]).map(h=>{const warn=finite(h.initialWarn,h.warn),active=finite(h.initialActive,h.active),age=h.warn>0?warn-h.warn:warn+active-h.active;
     const kind=/stomp|appui/.test(h.id)?'stomp':/tail|blade/.test(h.id)?'sweep':/plasma|laser/.test(h.id)?'beam':h.id==='ram'?'ram':'shock';
-    return {...h,kind,sources:[finite(h.side)],age:age*60,warn:warn*60,active:active*60,recovery:18,x:h.x+h.w/2,y:h.y+h.h/2,aimTarget:h.machineAimTarget,aimAngle:h.machineAimAngle};});
+    const source=boss!=='excelsus'||h.id==='leg-stomp'?finite(h.side):h.id==='blade-sweep'?4+finite(h.side):6;
+    return {...h,kind,sources:[source],age:age*60,warn:warn*60,active:active*60,recovery:18,x:h.x+h.w/2,y:h.y+h.h/2,aimTarget:h.machineAimTarget,aimAngle:h.machineAimAngle};});
    for(const e of state?.machineEvents||[])events.push({...e,age:Math.max(0,frame-e.startedFrame)});
    const surrogate={tick:frame,hp,max:hp,def:{id:boss==='ray'?'ray_mgR':boss},boss:{exposure:(state?.headOpen||state?.batteryOpen||state?.bladeOpenT||0)>0?1:0},events,status:state?.won?'result':'fight',won:state?.won,revision:finite(state?.phase),destroyOwner:state||null,motionState:state,_machineBasis:basis};
    return {id,box,basis,surrogate,pose:arsenalPose(surrogate,id)};

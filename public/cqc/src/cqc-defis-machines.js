@@ -87,6 +87,49 @@
     }
     c.restore();
   }
+  // Keep the entire hit area visible without hiding the pilot. The side
+  // markers close as the warning expires. They never shorten the hitbox.
+  function threat(c,h,opts){
+    const {x,y,w,h:height}=h,wait=h.warn??h.t??0,warning=wait>0;
+    if(![x,y,w,height].every(Number.isFinite)||w<=0||height<=0)return;
+    const ink=warning?'#ffd172':'#ff846b';
+    const elapsed=opts.reducedMotion?1:1-Math.min(1,wait/Math.max(.01,h.initialWarn||1));
+    c.save();
+    const wash=c.createLinearGradient(0,y,0,y+height);
+    wash.addColorStop(0,ink+'54');wash.addColorStop(.24,ink+'1c');
+    wash.addColorStop(.76,ink+'13');wash.addColorStop(1,ink+'4f');
+    c.fillStyle=wash;c.fillRect(x,y,w,height);
+    if(!warning)root.CQC_PASS18_VFX?.drawBoxHazard(c,h,opts);
+    c.lineWidth=1.5;c.strokeStyle=ink;
+    c.setLineDash(warning?[10,8]:[]);
+    c.strokeRect(x,y,w,height);c.setLineDash([]);
+    const leg=Math.min(height/2,13),reach=Math.min(19,w/4);
+    c.beginPath();
+    for(const dir of [-1,1]){
+      const start=dir===1?x:x+w;
+      for(const sign of [-1,1]){
+        const edge=sign===1?y:y+height;
+        c.moveTo(start,edge+leg*sign);c.lineTo(start,edge);c.lineTo(start+reach*dir,edge);
+      }
+      if(warning){
+        const left=start+dir*(reach+3);
+        c.moveTo(left,y+height);c.lineTo(left+dir*(w/2-reach-3)*elapsed,y+height);
+      }
+    }
+    c.lineWidth=6;c.strokeStyle='#130e07a8';c.stroke();
+    c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    if(warning&&w>=340){
+      const cue=[h.low?'SAUT':h.high?'SE BAISSER':'',h.parryable?'PARADE':''].filter(Boolean).join('   /   ');
+      if(cue){
+        const cx=x+w*.42,cy=y-22;
+        c.font='bold 17px monospace';c.textAlign='center';c.textBaseline='middle';
+        const half=c.measureText(cue).width/2+17;
+        c.fillStyle='#061017ef';c.fillRect(cx-half,cy-14,half*2,28);
+        c.fillStyle=ink;c.fillRect(cx-half,cy-14,3,28);c.fillText(cue,cx,cy+1);
+      }
+    }
+    c.restore();
+  }
   function diagnostics(s){
     const v=s&&views.get(s);
     return {scene:scenes.diagnostics(),tick:v?.tick,files:v?.def.id,quality:v?.image?.settings.quality,
@@ -238,24 +281,28 @@
     function sync(s,name,time,blade=false){
       const p=s.player,cut=p.bladeModeT>0;
       const near=p.grounded&&p.x<165;
-      const priority=acid?(!p.ammo?keys.extra:null):cut?keys.fire:blade&&p.fc>=25?keys.special:null;
-      for(const b of [keys.extra,keys.fire,keys.special]){
+      const parry=!acid&&!cut&&!p.parryT&&!p.parryCd&&!p.attackT&&!p.healT&&p.inv<.9&&
+        s.hazards.some(h=>h.parryable&&!h.hit&&h.warn>0&&h.warn<.28);
+      const priority=acid?(!p.ammo?keys.extra:null):cut?keys.fire:parry?keys.sub:blade&&p.fc>=25?keys.special:null;
+      for(const b of [keys.extra,keys.fire,keys.special,keys.sub]){
         if(b.classList.contains('priority')!==(b===priority))b.classList.toggle('priority',b===priority);
       }
       label(keys.fire,acid?'Carte':cut?'Coupe':'Frappe');
       label(keys.special,acid?'Cible':s.boss==='grad'&&!cut&&!blade&&p.emp>0?'EMP':'Lame');
       set(health,(acid?'Snake':'Raiden')+' · '+Math.ceil(p.hp/p.maxHp*100)+' %');
       set(countdown,time);
-      set(target,'Phase '+s.phase+' · '+name);
+      set(target,s.transitionT>0?'Phase '+s.nextPhase+' · '+s.transitionLabel:'Phase '+s.phase+' · '+name);
       set(supplies,acid?p.ammo+' cartes  /  '+p.sub+' '+(s.boss==='kodoque'?'chaff':'EMP')+'  /  '+p.rations+' rations':
         cut?'Coupe '+p.bladeCuts+' / '+p.bladeNeed:'FC '+Math.floor(p.fc)+'  /  '+p.nano+' soins');
-      if(!s.messageT){
+      if(s.transitionT>0)set(ui.log,s.nextPhase===2?'Parez le balayage pour ouvrir la garde.':'Frappez le cœur puis passez en mode Lame.');
+      else if(!(s.messageT>0)){
         const tip=acid?(!p.ammo?(near?'Rechargez votre main.':'Rejoignez le relais à gauche.'):p.cost>84?'Attendez la baisse du coût.':''):
-          cut?'Répétez Frappe pour trancher.':blade?'Activez le mode Lame.':p.x<600?'Approchez-vous pour frapper.':'';
+          cut?'Répétez Coupe pour trancher.':blade?'Activez le mode Lame.':p.x<600?'Approchez-vous pour frapper.':
+          s.boss==='excelsus'&&s.phase===2?(s.bladeOpenT>0?'Frappez la lame exposée.':'Parez le balayage pour exposer la lame.'):'';
         set(ui.log,tip);
       }
     }
     return {cancel,preview,wait,engage,sync};
   }
-  root.CQC_DEFIS_MACHINES=Object.freeze({controls,install,impact,operator,background,foreground,diagnostics});
+  root.CQC_DEFIS_MACHINES=Object.freeze({controls,install,impact,operator,background,foreground,threat,diagnostics});
 })(globalThis);
