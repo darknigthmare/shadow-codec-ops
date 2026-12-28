@@ -90,7 +90,9 @@ Le [classeur Marée](Maree.xlsx) permet de retrouver une tenue, sa marche, son p
 
 Choisir **Tenues et gestes** pour examiner une incarnation et sa garde-robe sans changer le duel en préparation. Rechercher un nom ou un épisode, choisir la technique, puis retourner la vue, lire au ralenti ou avancer image par image. Une pression sur le portrait arrête la lecture et ouvre la vue agrandie. Échap revient au même instant du geste.
 
-Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 640 tenues de Versus, dont 390 ont plusieurs dessins de marche. Les 250 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Le contrôle des deux sens examine 33 102 images et vérifie aussi le retour au geste. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
+Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 960 tenues de Versus sur 3 441. Parmi elles, 710 ont plusieurs dessins de marche. Les 250 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
+
+Les 320 marches ajoutées au lecteur proviennent des planches du vestiaire déjà utilisées en combat. Le contrôle ouvre le dossier de chaque tenue, vérifie les empreintes des planches, puis lit le cycle à sa cadence propre dans les deux sens. Il compare ensuite la technique, l’image et les sélections au point de départ. Sur 47 610 images contrôlées dans le lecteur, 14 508 viennent de ces 320 tenues. Les résultats par tenue figurent dans **Appuis**.
 
 Dans **Galerie**, filtrer les séries et feuilleter les portraits. L’ouverture d’un portrait utilise la définition de sa planche. La galerie affiche les peintures locales même si la source de combat distante tarde à répondre. Le chargement de la tenue intervient au retour aux gestes.
 
@@ -258,6 +260,18 @@ En déplacement au niveau allégé, la médiane baisse de 45,2 % sur Canvas. Ave
 
 En Classique à caméra fixe, 117 images sur 120 prennent au plus 16,67 ms avec Canvas, contre 107 auparavant. Les pics varient selon les passages. Le 95ᵉ percentile de l’explosion sur Canvas augmente de 85,9 à 142,5 ms malgré la baisse de la médiane. Le profil avancé demande encore des optimisations et une vérification sur téléphone.
 
+### Ciel fixe et ombres mobiles
+
+Sur un plan fixe entièrement dessiné, les couleurs du ciel ne changent pas avec la pose des combattants. WebGL 2 reprend la partie haute de l’image éclairée et traite à nouveau la bande du sol où les ombres se déplacent. L’éclairage des personnages, la météo, la fumée et les reflets restent animés. Changer de scène, de lumière, de focale, de résolution ou d’option visuelle renouvelle l’image.
+
+Une surface de 3 686 400 octets peut être allouée en 1 280 × 720 et 960 × 540. En 640 × 360, son coût de copie annule souvent le gain. Ce niveau conserve donc le calcul direct. Si la carte graphique refuse la surface, le jeu continue avec les ombres et l’éclairage WebGL 2. La perte du contexte complet bascule vers Canvas en attendant le retour de WebGL.
+
+Les contrôles de l’onglet **Ciel** comparent les 921 600 pixels de chaque image avec le calcul direct. Ils couvrent la marche, la garde, un saut, un impact, le travelling, le zoom et le repos sur chaque résolution. Le test vérifie séparément les changements d’éclairage, de brume, de rayons, de courbe filmique et d’ombres.
+
+`cadence.mjs --ciel --gpu` alterne la version `c1618477` et le calcul du ciel fixe, 48 images par version et par situation. Sous SwiftShader, les médianes de déplacement passent de 333,0 à 260,8 ms en définition complète et de 248,8 à 236,0 ms en définition intermédiaire. Sur l’explosion intermédiaire, la médiane passe de 274,3 à 251,6 ms.
+
+La série complète est dans **Rendu**. Même les témoins fluctuent. En allégé, sans réutilisation du ciel, la médiane du duel passe de 195,7 à 209,6 ms. En travelling intermédiaire, le 95ᵉ percentile monte de 579,2 à 837,6 ms. Le test inclut la lecture synchrone d’un pixel et utilise un GPU émulé. Il reste à mesurer la régularité des images sur appareil.
+
 ### Éclairage en mouvement · mesures de Ressac
 
 Les sources sans influence sur les pixels visibles sont écartées avant le calcul des matières. Les réflecteurs tiennent compte de la présence de métal. Pour chaque profil, 192 images sont comparées à la révision `ac0dffe7`. Les quatre profils Chromium, Canvas et WebGL2 logiciel sur ordinateur et écran tactile émulé, donnent 768 images et 707 788 800 pixels identiques.
@@ -312,6 +326,7 @@ node "$cdossier/ressac.mjs" --maree
 node "$cdossier/portraits.mjs"
 node "$cdossier/galerie.mjs"
 node "$cdossier/pas.mjs"
+node "$cdossier/pas.mjs" --natifs
 node "$cdossier/articulations.mjs" --extremes
 CQC_ARSENAL_REPORT="$CQC_CAPTURE/tirs-arsenal.json" npm run cqc:machines:check
 node "$cdossier/vignettes.mjs"
@@ -333,9 +348,11 @@ node "$cdossier/cadence.mjs" --gpu
 node "$cdossier/cadence.mjs" --zone
 node "$cdossier/cadence.mjs" --plans
 node "$cdossier/cadence.mjs" --plans --gpu
+node "$cdossier/cadence.mjs" --ciel --gpu
 node "$cdossier/plans.mjs" --all
 node "$cdossier/textures.mjs"
 node "$cdossier/textures.mjs" --gpu
+node "$cdossier/textures.mjs" --gpu --sans-ciel
 node "$cdossier/projections.mjs"
 node "$cdossier/munitions.mjs"
 node "$cdossier/munitions.mjs" --gpu

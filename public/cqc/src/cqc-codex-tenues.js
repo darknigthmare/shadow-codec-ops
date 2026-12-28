@@ -40,7 +40,9 @@
   // Only offer the cycle supplied by this outfit. A static walk tile
   // needs a calibrated pair of legs, including the correct source hash.
   function cycle(){
-    if(rig||runtime.CQC_NATIVE_WARDROBE.known(fighter.uid,fighter.costume))return;
+    if(rig)return;
+    // load() has already decoded this costume. Reading the private entry
+    // is enough to time the preview, without equipping it on either side.
     const sprites=runtime.CQC_COMBAT_SPRITES,entry=sprites.getPlayableEntry(fighter.uid,fighter);
     const clip=entry?.actions.walk;
     if(!clip?.frames.length)return;

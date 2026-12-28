@@ -5,13 +5,13 @@ import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../public/cqc/src/cqc-optique.js',import.meta.url),'utf8');
 
-function renderer(parallax=0) {
+function renderer(parallax=0,gl=null) {
   const calls=[], surfaces=[];
   function makeCanvas(){
     const canvas={dataset:{},addEventListener(){},getContext(type,options){
       if(options)canvas.read=options.willReadFrequently;
       calls.push([type]);
-      return type==='2d'?ctx:null;
+      return type==='2d'?ctx:type==='webgl2'?gl:null;
     }};
     const ctx={canvas,save(){},restore(){},clearRect(){},
       fillRect(){calls.push(['fill',this.globalCompositeOperation]);},
@@ -320,8 +320,8 @@ test('Rotated, overlapping, transformed and misidentified sprites preserve the f
   }
 });
 
-function stillCamera(){
-  const rig=renderer(),{screen,api}=rig;
+function stillCamera(gl){
+  const rig=renderer(0,gl),{screen,api}=rig;
   const transform={a:1,b:0,c:0,d:1,e:0,f:0};
   Object.assign(screen,{getTransform:()=>transform,imageSmoothingEnabled:true,
     imageSmoothingQuality:'low',globalAlpha:1,globalCompositeOperation:'source-over'});
@@ -357,6 +357,60 @@ test('A still camera amortizes only the background, and keeps one plate for all 
     assert.equal(pass(doors,56,.96),true);
   }
   assert.equal(new Set(paints).size,1);
+});
+
+function litCamera(available=true){
+  let bound,targets=0;
+  const calls=[];
+  const gl=new Proxy({
+    FRAMEBUFFER_COMPLETE:1,getProgramParameter:()=>true,isContextLost:()=>false,
+    createFramebuffer:()=>++targets,createTexture:()=>({}),
+    bindFramebuffer:(_,next)=>{bound=next;},
+    checkFramebufferStatus:()=>bound===1||available?1:0
+  },{get:(state,key)=>state[key]??((...args)=>{calls.push([key,...args]);})});
+  const {screen,api,resize,planes,stage}=stillCamera(gl);
+  screen.canvas.dataset.stageArtState='ready';
+  const count=fn=>calls.filter(([k])=>fn===k).length;
+  function draw(q,options={},camera=0,place=stage){
+    resize(1-q*.25);
+    api.stillBackground(screen,planes,camera,1,()=>{},planes.length,place);
+    api.stage(screen,place,{quality:q,lighting:true,...options},camera);
+    assert.equal(api.status().backend,'webgl2');
+    return api.status().background;
+  }
+  return {draw,count};
+}
+
+test('A complete fixed sky is reused only at the two higher resolutions and with the same lighting',()=>{
+  const {draw,count}=litCamera();
+  for(let i=0;i<6;i++)assert.equal(draw(2).skyBytes,0);
+  assert.equal(count('blitFramebuffer'),0);
+  for(let i=0;i<3;i++)assert.equal(draw(1).skyReuses,0);
+  const renders=count('drawArrays');
+  assert.equal(draw(1).skyReuses,1);
+  assert.equal(count('drawArrays'),renders);
+  assert.equal(draw(1,{filmic:true}).skyReuses,1);
+  assert.equal(draw(1,{filmic:true}).skyReuses,2);
+  assert.equal(draw(1,{filmic:true},0,{id:'arctic'}).skyReuses,2);
+  assert.equal(draw(1,{},15).skyReuses,2);
+  for(let i=0;i<3;i++)assert.equal(draw(0).skyReuses,2);
+  const full=draw(0);
+  assert.equal(full.skyReuses,3);
+  assert.equal(full.skyBytes,1280*720*4);
+  assert.equal(count('blitFramebuffer'),7);
+});
+
+test('A rejected spare surface leaves the main GPU pass usable and releases its two handles',()=>{
+  const {draw,count}=litCamera(false);
+  for(let i=0;i<7;i++){
+    const stats=draw(0);
+    assert.equal(stats.skyReuses,0);
+    assert.equal(stats.skyBytes,0);
+  }
+  assert.equal(count('deleteTexture'),1);
+  assert.equal(count('deleteFramebuffer'),1);
+  assert.equal(count('drawArrays'),7);
+  assert.equal(count('blitFramebuffer'),0);
 });
 
 test('Moving cameras, compositing effects, foreign transforms and unavailable targets never copy old pixels',()=>{

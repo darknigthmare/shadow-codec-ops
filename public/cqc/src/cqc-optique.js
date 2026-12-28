@@ -168,7 +168,7 @@
   // Wait for a still camera, so a travelling lens does not build a cache.
   const planeTokens=new WeakMap();
   let plate,plateFor,stable=0,painted=false,complete;
-  const stats={copies:0,builds:0,textureReuses:0};
+  const stats={copies:0,builds:0,textureReuses:0,skyReuses:0};
   function stillBackground(ctx,planes,camera,zoom,draw,limit=planes?.length,stage){
     if(!ctx?.getTransform||!Array.isArray(planes)||!planes.length||!Number.isFinite(camera)||!Number.isFinite(zoom)||
        ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over'||
@@ -464,6 +464,32 @@
     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   }
+  // Keep the lit scene off the presentation buffer. A browser can discard
+  // that buffer between frames. Share a target across the two larger views
+  // only after the stage has supplied a complete and stable painting.
+  function skyTarget(){
+    if(pipeline.target!==undefined)return pipeline.target;
+    pipeline.target=null;
+    if(typeof gl.blitFramebuffer!=='function')return null;
+    const target=gl.createFramebuffer(),color=gl.createTexture();
+    try{
+      if(!target||!color)return null;
+      gl.activeTexture(gl.TEXTURE0+4);
+      gl.bindTexture(gl.TEXTURE_2D,color);
+      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,W,H);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);
+      if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return null;
+      pipeline.target=target;
+      return target;
+    }finally{
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      if(!pipeline.target){
+        if(color)gl.deleteTexture(color);
+        if(target)gl.deleteFramebuffer(target);
+      }
+    }
+  }
   function gpu(ctx,o,lit,withShadow,source,version){
     if(!setup()||gl.isContextLost())return false;
     const {write,render:r,actors,backgrounds,lightMap}=pipeline;
@@ -492,12 +518,31 @@
     gl.uniform1i(r.shadows,withShadow?1:0);
     // A shadow-only pass has no reason to shade or re-quantize the sky.
     const floorOnly=withShadow&&!o.lighting&&!o.atmosphere&&!o.rays&&!o.filmic;
-    if(floorOnly){
+    // At 640 × 360 the copy costs about as much as the fragment pass.
+    // A device staying in the lowest tier never needs the extra surface.
+    const target=version&&!floorOnly&&width>W/2?skyTarget():null;
+    const previous=pipeline.sky;
+    // The full-screen pass uses the immutable palette, the measured light
+    // position and these four switches. Only the ground samples the actors.
+    const flags=(o.lighting?1:0)|(o.atmosphere?2:0)|(o.filmic?4:0)|(o.rays?8:0)|(withShadow?16:0);
+    const reuse=target&&previous?.version===version&&previous.width===width&&previous.flags===flags&&
+      previous.tint===lit.tint&&previous.sx===lit.sx&&previous.sy===lit.sy;
+    pipeline.sky=null;
+    if(target)gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    const groundOnly=floorOnly||(reuse&&withShadow);
+    if(groundOnly){
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(0,H-height,width,(H-FLOOR)*ratio);
     }
-    gl.drawArrays(gl.TRIANGLES,0,3);
-    if(floorOnly)gl.disable(gl.SCISSOR_TEST);
+    if(!reuse||withShadow)gl.drawArrays(gl.TRIANGLES,0,3);
+    if(groundOnly)gl.disable(gl.SCISSOR_TEST);
+    if(target){
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      gl.blitFramebuffer(0,H-height,width,H,0,H-height,width,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+      if(reuse)stats.skyReuses++;
+      pipeline.sky={version,width,flags,tint:lit.tint,sx:lit.sx,sy:lit.sy};
+    }
     if(gl.isContextLost())return false;
     if(floorOnly)ctx.drawImage(canvasGL,0,FLOOR*ratio,width,(H-FLOOR)*ratio,0,FLOOR,W,H-FLOOR);
     else if(source!==ctx.canvas&&width<W&&ctx.canvas.width===W&&ctx.canvas.height===H&&
@@ -622,7 +667,7 @@
   }
   root.CQC_OPTIQUE=Object.freeze({
     stage,adapt,cadence,backdrop,stillBackground,begin,actor,measure,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
-      background:{...stats,bytes:plate?plate.canvas.width*plate.canvas.height*4:0},
+      background:{...stats,bytes:plate?plate.canvas.width*plate.canvas.height*4:0,skyBytes:pipeline?.target?W*H*4:0},
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });

@@ -10,10 +10,13 @@ import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs'
 
 const region=process.argv.includes('--zone');
 const planes=process.argv.includes('--plans');
-assert.ok(!(region&&planes));
-const reference=planes?'45c86c043bc6d1c7e20e77eef6ca944795662488':
+const sky=process.argv.includes('--ciel');
+assert.ok([region,planes,sky].filter(Boolean).length<=1);
+const reference=sky?'c161847738ac6cfcb03e0ae7410168cbcf582c38':
+  planes?'45c86c043bc6d1c7e20e77eef6ca944795662488':
   region?'685ec7fbadd10dd4e6e39f3a302f37e2d983c7bd':'1509f78355970820680c47e9e4764b1ecc0627ad';
 const gpu=process.argv.includes('--gpu'),quick=process.argv.includes('--court');
+if(sky)assert.ok(gpu,'--ciel requires --gpu');
 const count=quick?6:gpu?12:30,rounds=quick?2:4;
 const previous=new Map(['','-matieres','-volume','-gpu'].map(s=>{
   const file='cqc-optique'+s+'.js';
@@ -35,9 +38,11 @@ async function setup(old){
     await page.route('**/src/'+file,r=>r.fulfill({body,contentType:'text/javascript'}));
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-  await page.evaluate(async ({old,region,planes})=>{
+  await page.evaluate(async ({old,region,planes,sky})=>{
     const game=__CQC055Versus,id='oc__parallaxe',opt=CQC_OPTIQUE_OPTIONS,api=CQC_OPTIQUE;
-    if(!!(planes?api.stillBackground:region?api.measure:api.backdrop)===old)throw Error('Incorrect lighting version');
+    const current=sky?api.status().background?.skyReuses!==undefined:
+      !!(planes?api.stillBackground:region?api.measure:api.backdrop);
+    if(current===old)throw Error('Incorrect lighting version');
     game.select(id,id);
     if(!await game.start(id,id,3,'local'))throw Error('Tanker unavailable');
     game.pause(true);
@@ -56,7 +61,7 @@ async function setup(old){
       opt.preset(scene.startsWith('classique')?'classic':'next');
     };
     window.sample=(scene,n)=>{
-      const times=[],copies=api.status().background?.copies||0;
+      const times=[],start=api.status().background;
       for(let i=0;i<n;i++){
         s.frame=100+i;
         const pan=scene.endsWith(' mobile');
@@ -73,9 +78,10 @@ async function setup(old){
         if(pixel[3]!==255)throw Error('Incomplete stage');
       }
       const status=api.status();
-      return {times,backend:status.backend,weather:status.weather,copies:(status.background?.copies||0)-copies};
+      const delta=k=>(status.background?.[k]||0)-(start?.[k]||0);
+      return {times,backend:status.backend,weather:status.weather,copies:delta('copies'),skies:delta('skyReuses')};
     };
-  },{old,region,planes});
+  },{old,region,planes,sky});
   const client=await page.context().newCDPSession(page);
   await client.send('Performance.enable',{timeDomain:'threadTicks'});
   const cpu=async()=>(await client.send('Performance.getMetrics')).metrics.find(m=>m.name==='ThreadTime').value;
@@ -85,33 +91,36 @@ try{
   const runs=[await setup(true),await setup(false)],report=[];
   const scenes=[['repos',2],['duel',2],['feu',2],['duel',0],['classique',0]];
   if(planes)scenes.push(['duel mobile',2],['classique mobile',0]);
+  if(sky)scenes.push(['duel',1],['feu',1],['repos',0],['duel mobile',1]);
   for(const [scene,q] of scenes){
-    const stats=runs.map(()=>({wall:[],thread:[],copies:0}));
+    const stats=runs.map(()=>({wall:[],thread:[],copies:0,skies:0}));
     for(const {page} of runs)await page.evaluate(([scene,q])=>{prepare(scene,q);sample(scene,6);},[scene,q]);
     for(let i=0;i<rounds;i++)for(const ix of i%2?[1,0]:[0,1]){
       const {page,cpu}=runs[ix];
       const start=await cpu();
-      const {times,backend,weather,copies}=await page.evaluate(([scene,n])=>sample(scene,n),[scene,count]);
+      const {times,backend,weather,copies,skies}=await page.evaluate(([scene,n])=>sample(scene,n),[scene,count]);
       stats[ix].thread.push(1000*((await cpu())-start)/count);
       stats[ix].wall.push(...times);
       stats[ix].copies+=copies;
+      stats[ix].skies+=skies;
+      if(sky)assert.equal(skies,ix&&q<2&&!scene.startsWith('classique')&&!scene.endsWith(' mobile')?count:0,scene);
       if(planes)assert.equal(copies,ix&&!scene.endsWith(' mobile')?count:0,scene);
       if(!scene.startsWith('classique')){
         assert.equal(backend,gpu?'webgl2':'canvas2d');assert.equal(weather,'rain');
       }
     }
-    const [before,after]=stats.map(({wall,thread,copies})=>{
+    const [before,after]=stats.map(({wall,thread,copies,skies})=>{
       wall.sort((a,b)=>a-b);
       const fixed=t=>+t.toFixed(2);
       return {threadMs:fixed(thread.reduce((a,b)=>a+b)/thread.length),
         p50:fixed(wall[Math.floor(wall.length*.50)]),p95:fixed(wall[Math.floor(wall.length*.95)]),
-        withinBudget:wall.filter(t=>t<=1000/60).length,frames:wall.length,copies};
+        withinBudget:wall.filter(t=>t<=1000/60).length,frames:wall.length,copies,...(sky?{skies}:{})};
     });
     const row={scene,quality:q,before,after};
     report.push(row);console.log(JSON.stringify(row));
   }
   assert.deepEqual(errors,[]);
-  const file=(planes?'plans-':region?'zone-':'')+(gpu?'cadence-gl.json':'cadence-2d.json');
+  const file=(sky?'ciel-':planes?'plans-':region?'zone-':'')+(gpu?'cadence-gl.json':'cadence-2d.json');
   if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,file),
     JSON.stringify({reference,report},null,2)+'\n');
 }finally{await browser.close();server.close();}
