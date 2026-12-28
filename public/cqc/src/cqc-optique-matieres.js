@@ -276,7 +276,7 @@
   }
   function half(l){return {...l,x:l.x*.5,y:l.y*.5,radius:l.radius*.5};}
   // Read only the actor layer. A translucent cloak keeps its exact alpha.
-  function shade(ctx,actor,scene,options,lights=[]){
+  function shade(ctx,actor,scene,options,lights=[],region){
     quality=options.quality===2?2:options.quality===1?1:0;
     skinPixels=0;
     const scatter=options.subsurface&&!actor.machine;
@@ -288,7 +288,12 @@
     let x=Number.isFinite(actor.x)?actor.x:w/2, y=Number.isFinite(actor.y)?actor.y:h;
     let left=clamp(Math.floor(x-span),0,w),top=clamp(Math.floor(y-1.42*height),0,h);
     let width=clamp(Math.ceil(x+span),0,w)-left;
-    const bottom=clamp(Math.ceil(y+height*.48),0,h);
+    let bottom=clamp(Math.ceil(y+height*.48),0,h);
+    const x0=left,y0=top,x1=left+width,y1=bottom;
+    if(region){
+      left=Math.max(left,region.left);top=Math.max(top,region.top);
+      width=Math.min(x1,region.right)-left;bottom=Math.min(bottom,region.bottom);
+    }
     if(width<=0||bottom<=top)return;
     let image;
     try{image=ctx.getImageData(left,top,width,bottom-top);}
@@ -299,7 +304,7 @@
     // the incident light. Never use an actor's hurtbox to clip weapons.
     const coverage=options.adaptive&&options.quality>0&&options.weather&&!actor.machine?
       {left:left+area.left,top:top+area.top,w:area.w,h:area.h,
-        x0:left,y0:top,x1:left+width,y1:bottom}:undefined;
+        x0,y0,x1,y1}:undefined;
     let full;
     const gpu=root.CQC_OPTIQUE_GPU;
     if(quality===2&&options.adaptive&&area.w*area.h>16384&&
@@ -466,14 +471,15 @@
   // separate from their reflections by the same foreshortened jump height.
   const floor=568, depth=152, factor=.54;
   let mirror;
-  function reflect(layer){
+  function reflect(layer,copy){
     if(!mirror){
       const canvas=root.document.createElement('canvas');
       canvas.width=1280;canvas.height=depth;mirror=canvas.getContext('2d');
     }
     mirror.save();
     mirror.setTransform(1,0,0,-factor,0,floor*factor);
-    mirror.drawImage(layer.canvas,0,0);
+    if(copy)mirror.drawImage(layer.canvas,...copy,...copy);
+    else mirror.drawImage(layer.canvas,0,0);
     mirror.restore();
   }
   function water(ctx,lights,surface,quality=0){

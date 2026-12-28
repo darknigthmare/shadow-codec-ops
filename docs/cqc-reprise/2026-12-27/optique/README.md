@@ -196,19 +196,37 @@ Les 141 arènes de Versus et les 20 sites de Veilbreak comprennent 515 élément
 
 **Lumière volumétrique** ajoute la fumée et l’éclairage local des explosions. Les éclats créent des ondes en atteignant un sol mouillé. Les réglages de réduction des mouvements et des flashes restent indépendants. Les tests parcourent chaque terrain dans Chromium, en Canvas et en WebGL2 logiciel. Un contrôle numérique séparé combine 256 configurations, trois niveaux de qualité et deux états de chargement des illustrations, soit 247 296 cas.
 
+### Salve · Munitions et entraînement
+
+Les trois Box-Tank en tenue d’origine conservent leurs deux opérateurs et leurs quatre bottes. Le tube s’oriente sur son embase, recule à chaque départ et revient dans son logement. Le bord du canon suit le mouvement du tube. La visée est fixe pour chaque dessin. Elle ne suit pas la cible. Chaque obus part de la bouche visible au moment du tir, y compris les deux départs retardés de la salve.
+
+La munition explosive laisse une traînée chaude. Deux bandes vertes et une onde froide identifient l’anesthésiant. Le fumigène a une bande claire et laisse un nuage qui épouse le sol. La fumée de fond se déporte avec le vent quand les volumes sont actifs. La zone de couverture reste fixe. Les munitions fumigènes et anesthésiantes ne déclenchent plus d’incendie du décor. **Sans flash** et la réduction des mouvements masquent l’éclair de bouche.
+
+En entraînement, ouvrir **Pause → Dojo → Collisions et trajectoires**. Les points indiquent le trajet d’une grenade déjà lancée. Les points élargis marquent les rebonds. Le compte à rebours donne le délai de détonation en secondes de jeu. Le cadre représente la zone de touche et l’ellipse représente la couverture de fumée. Plusieurs obus visant le même point partagent le compte à rebours le plus proche. Les tirs guidés, ceux qui reviennent et ceux qui quittent le terrain sans exploser restent sans prévision.
+
+Les trois onglets du [classeur](Maree.xlsx) détaillent ces essais.
+
+| Onglet | Mesure |
+| --- | --- |
+| Munitions | Les 96 essais sur Canvas et WebGL logiciel couvrent 192 départs et autant d’impacts. Écart maximal de 0,000023 pixel entre le centre de bouche dessiné et le départ de l’obus avant arrondi à l’écran. |
+| Distances | Deux cartons au sol, sans déplacement initial. Pour chaque portée entière de 160 à 1 000, les dégâts et la somnolence concordent entre J1 et J2. Les points d’impact restent à moins de 0,009 unité de différence horizontale et 2,62 de différence verticale. Les 100 920 projections concordent avec les 20 184 points d’impact sur ces 10 092 duels. |
+| Projections | Sur 180 images de Parallaxe, la copie ciblée des silhouettes donne les mêmes pixels que la couche complète. Les rectangles couvrent en moyenne 5,4 % de la surface des deux couches. |
+
 ### Éclairage du duel · mesures de Marée
 
 `cadence.mjs` alterne les modules d’éclairage du commit `1509f783` et ceux de Marée sur le même pont sous la pluie. Les deux versions utilisent le même moteur de combat, les mêmes poses et les mêmes effets. La mesure inclut la lecture d’un pixel sur une surface indépendante. Chaque version dessine 120 images par scène avec Canvas et 48 avec WebGL2 logiciel. Le test utilise Chromium avec une fenêtre tactile de 844 × 390. Les médianes ci-dessous sont en millisecondes par image. L’onglet **Rendu** fournit aussi le temps CPU et le 95ᵉ percentile.
 
 | Scène | Canvas avant | Canvas après | SwiftShader avant | SwiftShader après |
 | --- | ---: | ---: | ---: | ---: |
-| Repos, allégé | 66,0 | 45,7 | 273,2 | 215,4 |
-| Déplacement, allégé | 72,4 | 50,1 | 281,0 | 214,7 |
-| Explosion, allégé | 73,4 | 53,5 | 271,2 | 212,2 |
-| Déplacement, complet | 85,2 | 81,2 | 328,9 | 317,9 |
-| Classique | 13,8 | 14,6 | 66,6 | 71,6 |
+| Repos, allégé | 77,5 | 41,7 | 273,2 | 215,4 |
+| Déplacement, allégé | 76,7 | 42,0 | 281,0 | 214,7 |
+| Explosion, allégé | 84,2 | 47,1 | 271,2 | 212,2 |
+| Déplacement, complet | 97,1 | 92,5 | 328,9 | 317,9 |
+| Classique | 18,0 | 16,4 | 66,6 | 71,6 |
 
-En déplacement au niveau allégé, la médiane baisse de 30,8 % sur Canvas et de 23,6 % avec SwiftShader. Aucun des rendus Nouvelle génération ne tient les 16,67 ms sur cette machine. Le témoin Classique conserve le même rendu et varie lui aussi entre les passages. Sur Canvas, 105 puis 82 images sur 120 respectent ce budget. Une mesure sur téléphone physique est nécessaire pour connaître la cadence sur cet appareil.
+En déplacement au niveau allégé, la médiane baisse de 45,2 % sur Canvas. Avec SwiftShader, le gain précédent était de 23,6 %. La copie ciblée des silhouettes intervient uniquement sur Canvas 2D. Les rendus Nouvelle génération dépassent encore les 16,67 ms sur cette machine. Le témoin Classique conserve le même rendu et varie aussi entre les passages. Sur Canvas, 35 puis 69 images sur 120 respectent ce budget. Une mesure sur téléphone physique est nécessaire pour connaître la cadence sur cet appareil.
+
+`cadence.mjs --zone` isole la dernière modification par rapport à `685ec7fb`. Sur les deux niveaux allégés de Canvas, un dessin unique permet de restreindre les copies au rectangle du combattant avec trois pixels de marge. Les compositions multiples, les ombres portées sur la source, les filtres et les rotations gardent une couche complète. En déplacement au niveau le plus léger, la médiane passe de 55,9 à 43,6 ms. En qualité complète, le témoin varie de 92,4 à 99,9 ms. Ces mesures indépendantes subissent la charge de la machine.
 
 ### Éclairage en mouvement · mesures de Ressac
 
@@ -282,6 +300,11 @@ node "$cdossier/tempete.mjs" --all --gpu
 node "$cdossier/fluidite.mjs"
 node "$cdossier/cadence.mjs"
 node "$cdossier/cadence.mjs" --gpu
+node "$cdossier/cadence.mjs" --zone
+node "$cdossier/projections.mjs"
+node "$cdossier/munitions.mjs"
+node "$cdossier/munitions.mjs" --gpu
+node "$cdossier/distances.mjs" --all
 node "$cdossier/variantes.mjs" 0 382 --complet --strict --base
 node "$cdossier/commandes.mjs" "$CQC_CAPTURE"/integrales-all-*.jsonl
 # Vérifier le relevé livré sans relancer le navigateur

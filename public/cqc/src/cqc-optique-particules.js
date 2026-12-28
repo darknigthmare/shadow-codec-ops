@@ -129,6 +129,7 @@
       const f=s.fx[j],blast=f.kind==='blast';
       const guard=f.kind==='guard'||(f.kind==='ring'&&(f.tag==='counter'||f.tag==='shield'));
       if(!blast&&!guard&&f.kind!=='hit')continue;
+      if(f.tag==='smoke'||f.tag==='tranq'&&blast)continue;
       const age=f.max-f.t,life=blast?24:guard?14:18;
       if(!(age>=0 && age<life && f.t>0))continue;
       const x=toX(f.x),y=toY(f.y);
@@ -136,7 +137,7 @@
       // Birth frame and world position survive pauses, camera shifts and replay seeks.
       let seed=Math.imul(s.frame-age,73856093)^Math.imul(f.x,19349663)^Math.imul(f.y,83492791);
       const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-      const cool=guard||['electric','emp','rail','cold','shield'].includes(f.tag);
+      const cool=guard||['tranq','electric','emp','rail','cold','shield'].includes(f.tag);
       const metal=['blade','knife','spear','armor','precision'].includes(f.tag);
       const n=blast?24:guard?10:14,turn=random()*Math.PI*2;
       for(let k=0;k<n && count<limit;k++){

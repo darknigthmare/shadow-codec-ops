@@ -278,3 +278,44 @@ test('Both reduced lighting targets reuse their storage and leave the display an
   assert.ok(calls.some(([type,img,x,y,w,h])=>type==='image'&&img===small.canvas&&w===1280&&h===720));
   assert.equal(calls.at(-1)[1],action.canvas);
 });
+
+test('Adaptive Canvas measures a single atlas projection on either side, with a transparent border',()=>{
+  const {screen,api,stage,calls}=renderer();
+  api.stage(screen,stage,{lighting:true});
+  assert.equal(api.status().backend,'canvas2d');
+  for(const [a,d,e,f,expected] of [
+    [1,1,84.5,460.25,[51,307,107,157]],
+    [-1,1,84.5,460.25,[11,307,107,157]],
+    [2,2,1220,740,[1157,437,123,283]],
+    [-.5,.5,20,60,[0,0,38,63]]
+  ]){
+    const c=api.begin(screen,stage,{adaptive:true,quality:2,lighting:true,shadows:true});
+    const body=api.actor(c),key={};
+    body.getTransform=()=>({a,b:0,c:0,d,e,f});
+    api.measure(body,key,-30,-150,100,150);
+    calls.length=0;
+    api.place(c,body,false,{nativePose:{nativeSpriteMotion:key}});
+    const copies=calls.filter(op=>op[0]==='image'&&op[1]===body.canvas);
+    assert.equal(copies.length,2);
+    for(const copy of copies)assert.deepEqual(copy.slice(2),[...expected,...expected]);
+  }
+});
+
+test('Rotated, overlapping, transformed and misidentified sprites preserve the full layer',()=>{
+  const {screen,api,stage,calls}=renderer();
+  api.stage(screen,stage,{lighting:true});
+  for(const mode of ['machine','stale','rotation','multiple','shadow','filter','native','absent','bad','offscreen']){
+    const c=api.begin(screen,stage,{adaptive:true,quality:mode==='native'?0:1,lighting:true,shadows:true});
+    const body=api.actor(c),key={};
+    body.getTransform=()=>({a:1,b:mode==='rotation'?.2:0,c:0,d:1,e:mode==='offscreen'?-170:20,f:mode==='bad'?NaN:45});
+    body.filter=mode==='filter'?'blur(9px)':'none';
+    body.shadowOffsetX=mode==='shadow'?22:0;
+    if(mode!=='absent')api.measure(body,key,0,0,24,90);
+    if(mode==='multiple')api.measure(body,key,100,0,13,35);
+    calls.length=0;
+    api.place(c,body,true,{machine:mode==='machine',nativePose:{nativeSpriteMotion:mode==='stale'?{}:key}});
+    const copies=calls.filter(op=>op[0]==='image'&&op[1]===body.canvas);
+    assert.equal(copies.length,2);
+    for(const copy of copies)assert.deepEqual(copy.slice(2),[0,0],mode);
+  }
+});

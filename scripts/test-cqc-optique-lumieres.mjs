@@ -123,3 +123,22 @@ test('Additive glow only paints the local disc and restores prior compositing st
   draw(c,[]);draw(c,lights);
   assert.deepEqual(ops,['save','paint','restore']);
 });
+
+test('Each box salvo pulse uses the live, recoiling barrel and suppresses invalid sockets',()=>{
+  let age=2,visible=true;
+  const {collect}=setup({
+    CQC_PASS35_PW_BOX_ARTICULATION:{ownsProjectile:p=>p===actor,fireAge:()=>age},
+    CQC_PASS19_VERSUS_SPATIAL:{projectileOrigin:()=>({
+      forward:127,height:114,reviewKind:visible?'source-native-pw-cardboard-tube-shared-render-emission':'estimated'
+    })}
+  });
+  const scene={a:actor,frame:98};
+  const first=collect(scene,view);
+  assert.equal(first.length,1);
+  assert.equal(first[0].x,view.toX(actor.x-127));
+  assert.equal(first[0].y,view.toY(actor.y-114));
+  assert.equal(collect(scene,{...view,reducedMotion:true}).length,0);
+  assert.equal(collect(scene,{...view,noFlash:true}).length,0);
+  age=null;assert.equal(collect(scene,view).length,0);
+  age=0;visible=false;assert.equal(collect(scene,view).length,0);
+});

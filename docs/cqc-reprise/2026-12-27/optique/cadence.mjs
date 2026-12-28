@@ -8,7 +8,8 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 
-const reference='1509f78355970820680c47e9e4764b1ecc0627ad';
+const region=process.argv.includes('--zone');
+const reference=region?'685ec7fbadd10dd4e6e39f3a302f37e2d983c7bd':'1509f78355970820680c47e9e4764b1ecc0627ad';
 const gpu=process.argv.includes('--gpu'),quick=process.argv.includes('--court');
 const count=quick?6:gpu?12:30,rounds=quick?2:4;
 const previous=new Map(['','-matieres','-volume','-gpu'].map(s=>{
@@ -31,9 +32,9 @@ async function setup(old){
     await page.route('**/src/'+file,r=>r.fulfill({body,contentType:'text/javascript'}));
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
-  await page.evaluate(async old=>{
+  await page.evaluate(async ({old,region})=>{
     const game=__CQC055Versus,id='oc__parallaxe',opt=CQC_OPTIQUE_OPTIONS,api=CQC_OPTIQUE;
-    if(!!api.backdrop===old)throw Error('Incorrect lighting version');
+    if(!!(region?api.measure:api.backdrop)===old)throw Error('Incorrect lighting version');
     game.select(id,id);
     if(!await game.start(id,id,3,'local'))throw Error('Tanker unavailable');
     game.pause(true);
@@ -69,7 +70,7 @@ async function setup(old){
       }
       return {times,backend:api.status().backend,weather:api.status().weather};
     };
-  },old);
+  },{old,region});
   const client=await page.context().newCDPSession(page);
   await client.send('Performance.enable',{timeDomain:'threadTicks'});
   const cpu=async()=>(await client.send('Performance.getMetrics')).metrics.find(m=>m.name==='ThreadTime').value;
@@ -101,6 +102,7 @@ try{
     report.push(row);console.log(JSON.stringify(row));
   }
   assert.deepEqual(errors,[]);
-  if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,
-    gpu?'cadence-gl.json':'cadence-2d.json'),JSON.stringify({reference,report},null,2)+'\n');
+  const file=(region?'zone-':'')+(gpu?'cadence-gl.json':'cadence-2d.json');
+  if(process.env.CQC_CAPTURE)await writeFile(join(process.env.CQC_CAPTURE,file),
+    JSON.stringify({reference,report},null,2)+'\n');
 }finally{await browser.close();server.close();}

@@ -183,6 +183,9 @@
     for(const q of s.projectiles||[]){
       if(q.dead||q.delay>0||q.age===0||q.life<=0||!Number.isFinite(q.x+q.y))continue;
       const prev=d.shots.get(q),m=q.def||{},tag=m.tag||q.kind;
+      // An inert canister may pass through a fuel prop and over a lamp.
+      // Its visual trail must never light a fuse or leave a permanent scar.
+      if(tag==='smoke'||tag==='tranq')continue;
       const x=prev?.x??q.x-(q.vx||0),y=prev?.y??q.y-(q.vy||0);
       for(const p of d.props){
         if(!p.hp||p.seen.has(q))continue;
@@ -195,6 +198,7 @@
     for(const f of s.fx||[]){
       const blast=f.kind==='blast';
       if((!blast&&f.kind!=='hit')||f.t<=0||!Number.isFinite(f.x+f.y))continue;
+      if(f.tag==='smoke'||f.tag==='tranq')continue;
       if(blast&&!d.blasts.has(f)){
         d.blasts.add(f);
         if(Math.abs(floor-f.y)<175)mark(d,f.x,47);
@@ -918,6 +922,29 @@
     }
     c.restore();
   }
+  // The cover ellipse is fixed in world coordinates. Only the fine structure
+  // inside it rolls with the weather. Keep this layer behind both fighters.
+  function cover(c,f,wind,quality){
+    const age=f.max-f.t,rx=f.radius,ry=f.verticalRadius;
+    if(age<0||f.t<=0||!Number.isFinite(f.x+f.y+rx+ry+age)||rx<=0||ry<=0)return;
+    const alpha=Math.min(1,(age+3)/13,f.t/26);
+    const count=[11,8,6][quality]||6;
+    c.save();c.translate(f.x,f.y-floor);
+    c.beginPath();c.rect(-rx,-ry,2*rx,Math.min(2*ry,ry+floor-f.y+3));c.clip();
+    c.scale(rx,ry);
+    // Density decays at the periphery, with a bright upper lobe and a
+    // shadowed underside. A gust can never push cover into an open lane.
+    const drift=Math.sin((wind?.travel(age)??age*.26)*.04)*.085;
+    puff(c,0,0,1.05,.08,0,.4*alpha);
+    for(let i=0;i<count;i++){
+      const a=i*2.4+(f.id||0)*.65,life=age*(.008+i*.0006);
+      const x=.53*Math.cos(a)+drift+.04*Math.cos(life+a);
+      const y=.5*Math.sin(a)-.085*Math.sin(life+a);
+      const r=.39+.064*Math.sin(.047*age+i)+.06*(i%3);
+      puff(c,x,y,r,a+life*.35,i%3===0?0:3,alpha*(.53-y*.27));
+    }
+    c.restore();
+  }
   function draw(c,s,view,settings={},stage=s?.stage,sources=[],action,scene){
     if(!s||!view)return;
     const d=world(s,stage),z=view.zoom||1;
@@ -926,7 +953,8 @@
     // Warm up during the intro. A replay starting on an explosion finishes
     // any remaining rows synchronously and displays exactly the same cloud.
     if(!atlas&&settings.volumes&&!view.reducedMotion&&!plumes)atlas=bakeCloud(4);
-    if(!props&&!plumes)return;
+    const smoke=settings.volumes&&!view.reducedMotion&&s.fx?.some(f=>f.kind==='smoke-cloud');
+    if(!props&&!plumes&&!smoke)return;
     const muted=view.noFlash||view.reducedMotion;
     const climate=settings.weather&&environment(scene);
     const wind=settings.weather&&!view.reducedMotion?root.CQC_OPTIQUE_METEO?.flow?.(stage,scene?.weather,d.frame):null;
@@ -934,6 +962,7 @@
     c.save();
     try{
       c.translate(view.toX(0),view.toY(floor));c.scale(z,z);
+      if(smoke)for(const f of s.fx)if(f.kind==='smoke-cloud')cover(c,f,wind,settings.quality||0);
       if(plumes)for(const b of d.clouds){
         // A drum already supplies the volume at its own ignition point.
         if(props&&d.props.some(p=>p.fuel&&p.brokenAt===b.start&&Math.hypot(b.x-p.x,b.y-p.y+p.h*.5)<76))continue;

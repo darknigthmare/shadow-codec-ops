@@ -70,3 +70,10 @@ test('GPU fallback is lazy, does not repeatedly request an unavailable context, 
   }
   assert.equal(attempts,1);
 });
+
+test('Pressure bursts and smoke release no fire sparks',()=>{
+  const {draw,c}=setup();
+  for(const tag of ['tranq','smoke']){
+    assert.equal(draw(c,{frame:50,fx:[{...effect,kind:'blast',tag,max:26,t:25}]},view),0);
+  }
+});

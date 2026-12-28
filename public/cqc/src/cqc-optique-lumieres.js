@@ -51,7 +51,15 @@
       const a=p?.attack,m=a?.def;
       if(!m||p.life<=0||p.hit>0||a.t<m.startup)continue;
       let age=a.t-m.startup;
-      if(m.kind==='projectile'&&firearm(m.tag)){
+      const tube=root.CQC_PASS35_PW_BOX_ARTICULATION;
+      if(tube?.ownsProjectile?.(p,m)){
+        const shot=tube.fireAge(p);
+        if(shot==null)continue;
+        const origin=muzzle(p,m,s.frame,combat,spatial);
+        if(origin?.reviewKind!=='source-native-pw-cardboard-tube-shared-render-emission')continue;
+        const tint=m.tag==='smoke'?[.77,.87,.94]:projectile[m.tag]||amber;
+        add(toX(p.x)+p.face*origin.forward*zoom,toY(p.y)-origin.height*zoom,81,tint,.5*pulse(shot,9));
+      }else if(m.kind==='projectile'&&firearm(m.tag)){
         // A delayed round leaves its barrel on the first step with age 1.
         if(a.id!=null&&m.count>1)for(const q of shots){
           if(!q.dead&&!q.delay&&q.age>0&&q.burstId===a.id&&q.owner===p.slot&&!q.reflections)

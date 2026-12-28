@@ -11,12 +11,12 @@
   'All 224 admitted physical source frames and both native cameras are retained. Their existing keypose selection is the locomotion and action animation; no original-game animation extraction is claimed.',
   'Carton/visible lower-limb regions are complementary source-space ownership cuts. Concealed thighs, knees, torso backs and surfaces behind closed cardboard are absent and are not fabricated.',
   'Boot contact coordinates describe each native pose and its existing camera depth. Continuous world-ground locking or a complete hidden human walking skeleton is not certified by these two drawn walking keyposes.',
-  'Only the calibrated square barrel translates on firing. Its recoil and emitted point use the same native transform; the three real salvo departures read their age from the existing owner attack. Printed cardboard wheels never rotate as mechanical tracks.',
+  'Only the calibrated square barrel pivots and recoils. The drawn tube and launch share a fixed sight for each native camera. The mount never follows the opponent. Printed wheels stay with the carton.',
   'Four emission views are admitted: the two preserved Pass20 active points and two newly measured visible recovery tube points. Twenty-six unobscured Box Tank tube regions and two clearly measured closed idle side panels are isolated. Raised-arm tube views stay integrated when the source boundary is occluded; closed panels receive no invented hinge opening or interior.',
   'The fourteen physical KO figures remain the original frozen source poses, including their already drawn open carton interiors and two/four boots. No independently moving entangled fallen limb is fabricated.',
   'Original source pixels, display heights, crop/pivots, costume entries, health, damages, action timing, saves and loadout identities are unchanged. Absolute 1:1 certification is not asserted.',
   'The salvo retains its authored CQC scalar launch speed and gravity; the admitted native tube sets the initial direction. Shared tube points and recoil do not certify an extracted original-game firing arc.',
-  'A neutral render uses the original full source in one draw. During firing only the moving barrel is removed and redrawn by complementary Canvas clips, avoiding seams along static operator partitions.'
+  'A neutral render uses the original full source in one draw. The turret retains the source overlap at its socket. Separate masks include the protruding muzzle rim, even in the asymmetrical side views.'
  ]);
  const tankUIDs=Object.freeze(['pass19__box_tank_pw','pass19__box_tank_stun_pw','pass19__box_tank_smoke_pw']);
  function ownsProjectile(actor,move){return tankUIDs.includes(actor?.f?.uid)&&(!actor.f.costume||actor.f.costume==='original')&&move?.kind==='projectile';}
@@ -33,29 +33,78 @@
  function halfPlane(poly,x,left){const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],ia=left?a[0]<=x:a[0]>=x,ib=left?b[0]<=x:b[0]>=x;if(ia)r.push(a.slice());if(ia!==ib){const t=(x-a[0])/(b[0]-a[0]);r.push([x,a[1]+(b[1]-a[1])*t]);}}return r;}
  function atSource(xy,frame,factor,shift=[0,0]){return[(xy[0]-frame.rect[2]*frame.pivot[0]+shift[0])*factor,(xy[1]-frame.rect[3]*frame.pivot[1]+shift[1])*factor];}
  function requestedPose(pose,requested){return requested||pose.requested||pose.action||(pose.ko?'ko':pose.jump?'jump':pose.walk?'walk':'idle');}
+ // Source pixels, in the unscaled frame. The first shot and the following two
+ // use different drawings. Measure the trunnion at the hull, not at the first
+ // unobstructed sample of the bore. The left wind-up is already horizontal.
+ // Elevation is positive downrange towards the ground. No target is consulted.
+ const sights=new Map([
+  ['808,559,653,428',{pivot:457,degrees:.65,travel:8,
+   tube:[[457,30],[645,6],[650,86],[482,89],[457,86]],
+   opening:[[456,30],[652,5],[652,88],[480,88]]}],
+  ['845,550,661,426',{pivot:204,degrees:-.05,travel:11,
+   tube:[[3,56],[145,57],[207,55],[214,99],[207,104],[146,111],[3,129]],
+   opening:[[1,54],[145,58],[147,112],[1,130]]}],
+  ['847,93,618,423',{pivot:432,degrees:-1.95,travel:9,
+   tube:[[432,28],[616,6],[616,83],[456,86],[432,84]],
+   opening:[[430,27],[617,5],[617,85],[455,86]]}],
+  ['839,62,636,438',{pivot:197,degrees:.05,travel:9,
+   tube:[[0,27],[149,34],[197,35],[197,85],[142,89],[0,97]],
+   opening:[[0,26],[151,36],[139,90],[0,98]]}],
+  ['833,83,621,432',{pivot:419,degrees:.65,travel:0,
+   tube:[[419,30],[607,1],[607,73],[446,83],[419,83]],
+   opening:[[423,29],[609,0],[609,74],[447,84]]}]
+ ]);
+ const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+ function joint(row,frame,pose,ready,active,progress){
+  const b=row.barrel,sight=sights.get(frame.rect.join(','));
+  const dx=b.tip[0]-b.base[0],dy=b.tip[1]-b.base[1],rest=Math.atan2(dy,dx);
+  const age=finite(pose.boxFireAge)?pose.boxFireAge:progress*8;
+  const recoil=active?(sight?.travel??9)*Math.exp(-age*.75):0;
+  let turn=0;
+  if(ready&&sight){
+   if(active)turn=1-smooth((age-1)/7);
+   if(pose.attackPhase==='startup')turn=smooth((progress-.52)/.48);
+   const a=pose.versusAttack,m=pose.versusMove;
+   if(pose.attackPhase==='recovery'&&a&&m?.count>1&&m.interval>0){
+    const elapsed=a.t-m.startup;
+    if(elapsed>=0&&elapsed<(m.count-1)*m.interval)
+     turn=Math.max(turn,smooth(1-(m.interval-elapsed%m.interval)/5));
+   }
+  }
+  const pivot=sight?[sight.pivot,b.tip[1]+(sight.pivot-b.tip[0])*dy/dx]:b.base.slice();
+  if(!turn&&!recoil)return {pivot,rotation:0,slide:[0,0],angle:rest,translation:[0,0],recoil:0};
+  const target=(sight?.degrees||0)*Math.PI/180;
+  const delta=(dx<0?Math.PI-target:target)-rest;
+  const rotation=Math.atan2(Math.sin(delta),Math.cos(delta))*turn;
+  const angle=rest+rotation,slide=[-recoil*Math.cos(angle),-recoil*Math.sin(angle)];
+  const x=b.tip[0]-pivot[0],y=b.tip[1]-pivot[1],cs=Math.cos(rotation),sn=Math.sin(rotation);
+  const translation=[x*(cs-1)-y*sn+slide[0],x*sn+y*(cs-1)+slide[1]];
+  return {pivot,rotation,slide,angle,translation,recoil};
+ }
  function inspect(uid,frame,pose={},options={}){
   if(!owns(uid,frame))return null;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3],factor=finite(options.factor)&&options.factor>0?options.factor:1,
    requested=requestedPose(pose,options.requested),ko=row.ko||pose.ko===true||/^(ko|dead|collapse)$/.test(requested),
-   active=!ko&&pose.hit!==true&&row.barrel?.emitterAdmitted===true&&requested==='shoot'&&(finite(pose.boxFireAge)&&pose.boxFireAge>=0&&pose.boxFireAge<=8||(pose.boxFireAge===undefined&&row.barrel.emitterAttested===true&&(pose.attackPhase==='active'||pose.phase==='active'))),
-   progress=clamp(finite(pose.phaseProgress)?pose.phaseProgress:0,0,1),recoil=active?9*Math.exp(finite(pose.boxFireAge)?-pose.boxFireAge*.75:-progress*4.5):0,
-   bore=row.barrel?{x:row.barrel.tip[0]-row.barrel.base[0],y:row.barrel.tip[1]-row.barrel.base[1]}:null,
-   length=bore?Math.hypot(bore.x,bore.y):0,barrelShift=length>1e-6?[-bore.x/length*recoil,-bore.y/length*recoil]:[0,0],
+   ready=!ko&&pose.hit!==true&&requested==='shoot',
+   active=ready&&row.barrel?.emitterAdmitted===true&&(finite(pose.boxFireAge)&&pose.boxFireAge>=0&&pose.boxFireAge<=8||(pose.boxFireAge===undefined&&row.barrel.emitterAttested===true&&(pose.attackPhase==='active'||pose.phase==='active'))),
+   progress=clamp(finite(pose.phaseProgress)?pose.phaseProgress:0,0,1),
+   mounting=row.barrel?joint(row,frame,pose,ready,active,progress):null,
+   moving=mounting&&(mounting.recoil>0||mounting.rotation!==0)?sights.get(frame.rect.join(',')):null,
    seam=row.seam.map(p=>[p[0],Math.min(h-Math.SQRT2/8192,p[1]+Math.SQRT2/8192)]),shell=[[0,0],[w,0],...seam.slice().reverse()],below=[...seam,[w,h],[0,h]],parts=[];
   for(let index=0;index<row.footCuts.length-1;index++){
    const support=row.supports[index],poly=halfPlane(halfPlane(below,row.footCuts[index],false),row.footCuts[index+1],true);
    parts.push({id:support.id,kind:'source-visible-operator-lower-limb',sourcePolygon:poly,exclude:[],translation:[0,0],sourceVisible:support.sourceVisible,sourceContact:support.sourceLocalXY?.slice()||null,continuousWorldContactCertified:false});
   }
-  const excluded=[row.barrel?.polygon,row.hatch?.polygon].filter(Boolean).map(clone);
+  const excluded=[moving?.opening||row.barrel?.polygon,row.hatch?.polygon].filter(Boolean).map(clone);
   parts.push({id:'carton_shell',kind:'native-cardboard-and-visible-upper-operator',sourcePolygon:shell,exclude:excluded,translation:[0,0],sourceVisible:true});
   if(row.hatch)parts.push({id:'closed_side_panel',kind:'measured-closed-native-panel',sourcePolygon:clone(row.hatch.polygon),exclude:[],translation:[0,0],sourceVisible:true,independentOpeningAttested:false});
-  if(row.barrel)parts.push({id:'cardboard_cannon_tube',kind:'native-square-cardboard-tube',sourcePolygon:clone(row.barrel.polygon),exclude:[],translation:barrelShift,sourceVisible:true,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null});
+  if(row.barrel)parts.push({id:'cardboard_cannon_tube',kind:'native-square-cardboard-tube',sourcePolygon:clone(moving?.tube||row.barrel.polygon),exclude:[],pivot:mounting.pivot,rotation:mounting.rotation,translation:mounting.slide,sourceVisible:true,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null});
   const wm=options.worldMotion||pose.boxMotion||pose.worldMotion||{},worldScale=finite(wm.worldScale)&&wm.worldScale>0?wm.worldScale:1,
    contacts=row.supports.filter(p=>p.sourceVisible&&p.sourceLocalXY).map(p=>{const local=atSource(p.sourceLocalXY,frame,factor);return{id:p.id,nativeSourceXY:[frame.rect[0]+p.sourceLocalXY[0],frame.rect[1]+p.sourceLocalXY[1]],localXY:local,
     worldXY:finite(wm.worldX)&&finite(wm.worldY)?[wm.worldX+local[0]*worldScale,wm.worldY+local[1]*worldScale]:null,
     grounded:!ko&&requested!=='jump'&&pose.jump!==true,quality:'native-pose-support-at-source-camera-depth',continuousWorldContactCertified:false};});
   return{schema:'cqc.pass35.pw-box-source-parts/1',uid,key:row.key,sourceSHA256:row.sha256,sourceFile:frame.file,sourceRect:frame.rect.slice(),nativeFacing:row.side,uniformFactor:factor,requested,ko,parts,
-   barrel:row.barrel?{part:'cardboard_cannon_tube',sourceBaseXY:row.barrel.base.slice(),sourceTipXY:row.barrel.tip.slice(),translation:barrelShift,angle:Math.atan2(bore.y,bore.x),recoil,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null,localPoint:atSource(row.barrel.tip,frame,factor,barrelShift)}:null,
+   barrel:row.barrel?{part:'cardboard_cannon_tube',sourceBaseXY:row.barrel.base.slice(),sourceTipXY:row.barrel.tip.slice(),...mounting,emitterAttested:row.barrel.emitterAttested,emitterAdmitted:row.barrel.emitterAdmitted,emissionQualification:row.barrel.emissionQualification||null,localPoint:atSource(row.barrel.tip,frame,factor,mounting.translation)}:null,
    support:{contacts,worldTravelProvided:finite(wm.travelX)||finite(wm.worldTravelX),worldTravelX:finite(wm.travelX)?wm.travelX:finite(wm.worldTravelX)?wm.worldTravelX:null,rootClockReadOnly:true,continuousWorldContactCertified:false},sourcePixelsChanged:false,simulationMutation:false};
  }
  function path(context,polygon,frame,factor){context.moveTo(...atSource(polygon[0],frame,factor));for(const p of polygon.slice(1))context.lineTo(...atSource(p,frame,factor));context.closePath();}
@@ -64,10 +113,14 @@
   const {entry,frame,image,factor,pose={},requested}=args;
   if(!context||!image||!finite(factor)||factor<=0||!owns(entry,frame))return false;
   const q=inspect(entry.uid,frame,pose,{factor,requested,worldMotion:args.worldMotion});
-  if(!q?.barrel||q.barrel.recoil<=0||q.ko){whole(context,image,frame,factor);return true;}
-  const row=byKey.get(q.key),polygon=row.barrel.polygon,w=frame.rect[2],h=frame.rect[3];
-  context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,polygon,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}
-  context.save();try{context.translate(q.barrel.translation[0]*factor,q.barrel.translation[1]*factor);context.beginPath();path(context,polygon,frame,factor);context.clip();whole(context,image,frame,factor);}finally{context.restore();}
+  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){whole(context,image,frame,factor);return true;}
+  const sight=sights.get(frame.rect.join(',')),w=frame.rect[2],h=frame.rect[3];
+  const [x,y]=atSource(q.barrel.pivot,frame,factor),[sx,sy]=q.barrel.slide;
+  context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,sight.opening,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}
+  context.save();try{
+   context.translate(x+sx*factor,y+sy*factor);context.rotate(q.barrel.rotation);context.translate(-x,-y);
+   context.beginPath();path(context,sight.tube,frame,factor);context.clip();whole(context,image,frame,factor);
+  }finally{context.restore();}
   return true;
  }
  function weaponPoint(uid,frame,pose={},factor=1){const q=inspect(uid,frame,pose,{factor,requested:'shoot'});if(!q?.barrel?.emitterAdmitted||q.ko||pose.hit===true)return null;return{x:q.barrel.localPoint[0],y:q.barrel.localPoint[1],angle:q.barrel.angle,part:q.barrel.part,nativeXY:[frame.rect[0]+q.barrel.sourceTipXY[0],frame.rect[1]+q.barrel.sourceTipXY[1]],sourceFile:q.sourceFile,sourceSHA256:q.sourceSHA256,sourceRect:q.sourceRect,sourceTranslation:q.barrel.translation.slice(),recoil:q.barrel.recoil,worldScaleApplied:false,pinsVerified:true,emissionQualification:q.barrel.emissionQualification,reviewKind:'source-native-pw-cardboard-tube-shared-render-emission'};}

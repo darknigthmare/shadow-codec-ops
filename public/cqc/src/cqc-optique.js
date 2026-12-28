@@ -210,28 +210,53 @@
     }
     return action;
   }
+  // The sprite renderer calls this only for a single unmodified atlas
+  // rectangle. Never infer the reach of a weapon from the collision box.
+  let footprint;
+  function measure(ctx,key,x,y,w,h){
+    if(ctx!==body||!software(settings))return;
+    // Unknown or multiple passes must keep the entire layer. A three-pixel
+    // transparent border around a single image protects filtered samples.
+    const first=footprint===undefined;
+    footprint=null;
+    if(!first||!key||!ctx.getTransform||ctx.filter&&ctx.filter!=='none'||
+       ctx.shadowBlur||ctx.shadowOffsetX||ctx.shadowOffsetY)return;
+    const m=ctx.getTransform();
+    if(m.b||m.c||!m.a||!m.d)return;
+    const x0=m.a*x+m.e,y0=m.d*y+m.f,x1=x0+w*m.a,y1=y0+h*m.d;
+    if(!Number.isFinite(x0+y0+x1+y1))return;
+    const left=Math.max(0,Math.floor(Math.min(x0,x1))-3),top=Math.max(0,Math.floor(Math.min(y0,y1))-3);
+    const right=Math.min(W,Math.ceil(Math.max(x0,x1))+3),bottom=Math.min(H,Math.ceil(Math.max(y0,y1))+3);
+    if(right>left&&bottom>top)footprint={key,left,top,right,bottom};
+  }
   function actor(ctx){
     if(ctx!==action)return ctx;
+    footprint=undefined;
     body.clearRect(0,0,W,H);
     return body;
   }
   function place(ctx,layer,flash,actorInfo={}){
     if(layer===ctx)return;
-    if(settings.accessories)root.CQC_OPTIQUE_ACCESSOIRES?.paint(layer,actorInfo,scene,settings);
+    const changed=settings.accessories&&root.CQC_OPTIQUE_ACCESSOIRES?.paint(layer,actorInfo,scene,settings);
+    const region=layer===body&&!changed&&!actorInfo.machine&&footprint&&
+      actorInfo.nativePose?.nativeSpriteMotion===footprint.key?footprint:null;
+    footprint=null;
     if(actorInfo.state?.options?.machineDamage&&actorInfo.machine)root.CQC_MACHINES_DEGATS?.draw(layer,actorInfo);
+    const copy=region?[region.left,region.top,region.right-region.left,region.bottom-region.top]:null;
     const materials=root.CQC_OPTIQUE_MATIERES;
     if(settings.shadows){
       const shear=clamp((.5-scene.sx)*1.12,-.57,.57);
       casters.save();
       casters.setTransform(.5,0,-shear*.5,-.5,shear*FLOOR*.5,FLOOR*.5);
-      casters.drawImage(layer.canvas,0,0);
+      if(copy)casters.drawImage(layer.canvas,...copy,...copy);
+      else casters.drawImage(layer.canvas,0,0);
       casters.restore();
     }
-    const coverage=materials?.shade(layer,actorInfo,scene,settings,sources);
+    const coverage=materials?.shade(layer,actorInfo,scene,settings,sources,region);
     const damage=settings.damage&&actorInfo.machine&&root.CQC_OPTIQUE_BLINDAGE?.paint(layer,actorInfo,settings);
     const contact=settings.weather&&root.CQC_OPTIQUE_METEO?.paint(layer,actorInfo,scene,settings,coverage);
     if(settings.occlusion||settings.volumes)root.CQC_OPTIQUE_VOLUME?.actor(layer,actorInfo);
-    if(settings.reflections&&scene.wet)materials.reflect(layer);
+    if(settings.reflections&&scene.wet)materials.reflect(layer,copy);
     // Screen needs the opaque background. On this transparent layer, brighten
     // the actor only, preserving the original alpha for cloaking and shadows.
     if(flash){
@@ -241,7 +266,8 @@
       layer.fillRect(0,0,W,H);
       layer.restore();
     }
-    ctx.drawImage(layer.canvas,0,0);
+    if(copy)ctx.drawImage(layer.canvas,...copy,...copy);
+    else ctx.drawImage(layer.canvas,0,0);
     if(contact){
       if(contact.wet)wakes.push(contact);
       root.CQC_OPTIQUE_METEO.emit(ctx,contact);
@@ -522,7 +548,7 @@
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,adapt,cadence,backdrop,begin,actor,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+    stage,adapt,cadence,backdrop,begin,actor,measure,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})
   });

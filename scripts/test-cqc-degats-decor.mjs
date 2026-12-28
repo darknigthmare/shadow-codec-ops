@@ -564,3 +564,33 @@ test('A quick second impact carries forward the current wheel angle and paid-out
     }
   }
 });
+
+test('Smoke, drowsy hits and stun bursts never ignite fuel or leave scorch marks',()=>{
+  for(const tag of ['smoke','tranq']){
+    const api=renderer(),s=state();api.record(s);
+    const before=api.status(s);
+    assert.ok(before.props.length>=3);
+    for(const p of before.props){
+      s.projectiles.push({...bullet(),x:p.x,y:p.y-5,def:{tag,fuse:55}});
+      s.fx.push({...blast(),tag,x:p.x,y:p.y-5},{kind:'hit',tag,x:p.x,y:p.y-5,max:40,t:30});
+    }
+    api.record(s);
+    const {props,broken,clouds,marks,pending}=api.status(s);
+    assert.deepEqual(props,before.props);
+    assert.deepEqual([broken,clouds,marks,pending],[0,0,0,0]);
+  }
+});
+
+test('A cover cloud stays on the deck with scene damage off and respects reduced motion',()=>{
+  const api=renderer(),s=state(),settings={sceneryDamage:false,volumes:true};
+  const f={kind:'smoke-cloud',tag:'smoke',id:71,x:560,y:547,radius:100,verticalRadius:115,max:240,t:203};
+  s.fx=[f];
+  const snapshot=JSON.stringify(s),normal=picture(api,s,{},settings);
+  assert.ok(normal.some(([op,x,y,w,h])=>op==='rect'&&x===-100&&y===-115&&w===200&&h===139));
+  assert.deepEqual(normal,picture(api,s,{},settings));
+  assert.deepEqual(picture(api,s,{reducedMotion:true},settings),[]);
+  assert.deepEqual(picture(api,s,{},{...settings,volumes:false}),[]);
+  assert.equal(JSON.stringify(s),snapshot);
+  f.t=0;
+  assert.ok(!picture(api,s,{},settings).some(a=>a[0]==='rect'));
+});
