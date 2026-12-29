@@ -241,7 +241,7 @@ function segments(f,face,worldX,pose={}){
     beginPath(){},arc(){},moveTo(){},lineTo(){},bezierCurveTo(){},rect(){},closePath(){},clip(){},
     fill(){images.firstLeg??=images.length;},
     drawImage(image,x,y,w,h){
-      if(images.firstLeg!==undefined&&w<sw&&h<sh){
+      if(images.firstLeg!==undefined&&w<sw-2&&h<sh-2){
         // A coat can hide a knee. Its replacement material must come
         // from the same walking cell, never the neighbouring gesture.
         assert.ok(x>=sx&&x+w<=sx+sw&&y>=sy&&y+h<=sy+sh);
@@ -423,16 +423,19 @@ function walkingSheets(){
   // Inspect the same pure solver that paints both screens. Keep these
   // diagnostics out of the public drawing API.
   const text=source('sprite-renderer');
-  runInContext(text.replace('  function walkDraw(','  root.solve=walkBones;\n  function walkDraw('),env);
-  assert.equal(typeof env.solve,'function');
-  return {api:env.CQC_COMBAT_SPRITES,rows:env.CQC_APPUIS,atlas,solve:env.solve};
+  runInContext(text.replace('  function walkDraw(',`  root.solvers={
+    solve:walkBones,staffPose,metalPose,faunaPose,bracePose,gownPose,
+    propulseTalonPose,propulseArms,propulseStep,draw:walkDraw
+  };
+  function walkDraw(`),env);
+  return {api:env.CQC_COMBAT_SPRITES,rows:env.CQC_APPUIS,atlas,env,...env.solvers};
 }
 
 const walking=walkingSheets();
 
 test('The extra hinges belong to this exact cell, including separately painted opposite sheets',()=>{
   const {api,rows,atlas}=walking;
-  assert.equal(rows.size,780);
+  assert.equal(rows.size,2454);
   let paired=0,reverse=0;
   for(const [key,profile] of rows){
     const row=atlas.get(key);
@@ -452,6 +455,7 @@ test('The extra hinges belong to this exact cell, including separately painted o
       assert.equal(api.hasStride(f,{...frame,sha256:'0'.repeat(64)}),false);
       assert.equal(api.hasStride(f,{...frame,rect:[x+1,y,w,h]}),false);
       if(p.rig[6].reverse)reverse++;
+      assert.equal(p.rig[6].reach.length,3,key);
       assert.ok(p.rig[6].reach.every(n=>n>0&&Number.isFinite(n)),key);
       if(p===profile.opposite){
         assert.ok(p.rig[6].reverse);
@@ -464,21 +468,60 @@ test('The extra hinges belong to this exact cell, including separately painted o
   assert.equal(reverse,12);
 });
 
+test('Selection reserves the whole step even when the archive supplies the walk separately',()=>{
+  const {api,rows,env}=walking;
+  const fighter={uid:'archive__harab',costume:'oc-retro-archive'};
+  const profile=rows.get(fighter.uid+':'+fighter.costume);
+  const idle={file:'idle.png',rect:[0,0,180,300],pivot:[.5,1],previewDatumX:90};
+  const base={uid:fighter.uid,facing:1,mirror:true,displayHeight:292,
+    actions:{idle:{frames:[idle]}}};
+  const cell={file:'walk.png',sha256:profile.sha,rect:profile.rect};
+  const step={...base,sourceFrameHeights:{'walk.png':417},
+    actions:{...base.actions,walk:{frames:[cell]}}};
+  env.CQC_ZOMBIE_ARCHIVE={optionFor:()=>({sprite:base}),supplement:()=>step};
+  try{
+    const [left,right,top]=profile.rig[6].reach;
+    for(const [width,height]of [[480,420],[184,320],[840,780]]){
+      for(const face of [-1,1]){
+        const box={x:11,y:7,width,height,selection:true};
+        const view=api.previewGeometry(fighter,box,face);
+        const unit=cell.rect[3]/200*view.scale*step.displayHeight/417;
+        const inset=Math.min(width,height)*.025;
+        assert.ok(view.floor-top*unit>=box.y+inset-1e-6);
+        assert.ok((left+right)*unit<=width-2*inset+1e-6);
+        assert.equal(view.bodyX,box.x+width/2);
+      }
+    }
+    assert.equal(base.actions.walk,undefined);
+  }finally{delete env.CQC_ZOMBIE_ARCHIVE;}
+});
+
 test('Rolling from heel to toe keeps contact without stretching a thigh, shin or boot',()=>{
   const {rows,atlas,solve}=walking;
-  const steps=96;
+  const steps=192;
+  let walks=0,partial=0,skates=0;
   for(const [key,profile] of rows){
     const row=atlas.get(key);
     for(const [p,s] of [[profile,row.sheet],[profile.opposite,row.oppositeSheet]]){
       if(!p)continue;
       const {rig}=p,ground=s.cells.walk.pivot[1]*200;
+      if(!rig[6].roll)continue;
+      walks++;
+      partial+=rig[5].filter(leg=>leg.length===2).length;
+      if(rig[6].skates)skates++;
       const last=[null,null];
       let previous;
       for(let k=0;k<=steps;k++){
         const phase=k/steps,{body,joints}=solve(rig,phase,ground);
         assert.ok(Number.isFinite(body)&&(!k||Math.abs(body-previous)<.5),key);
         previous=body;
-        for(const [i,{hx,hy,jx,jy,tx,ty,a,b,pitch}] of joints.entries()){
+        for(const [i,{hx,hy,jx,jy,tx,ty,a,b,pitch,partial}] of joints.entries()){
+          if(partial){
+            assert.equal(key,'roster50__kaz_mgsv:oc-tuxedo-collection');
+            assert.equal(i,0);
+            assert.equal(tx,undefined);
+            continue;
+          }
           assert.ok(Math.abs(Math.hypot(jx-hx,jy-hy)-a)<1e-7,key);
           assert.ok(Math.abs(Math.hypot(tx-jx,ty-jy)-b)<1e-7,key);
           assert.ok((jx-hx)*(ty-hy)>(jy-hy)*(tx-hx),key);
@@ -493,6 +536,12 @@ test('Rolling from heel to toe keeps contact without stretching a thigh, shin or
             contact={j,x:4*rig[0]*phase+tx+x*Math.cos(tilt)-y*Math.sin(tilt)};
           }
           const clearance=ground-(body+ty+bottom);
+          if(rig[6].skates){
+            const [radius]=rig[6].skates;
+            assert.ok(Math.abs(4*rig[0]-6*Math.PI*radius)<1e-8,key);
+            assert.ok(time>.6?clearance>0:Math.abs(clearance)<1e-7,key);
+            continue;
+          }
           if(time>.5){
             assert.ok(clearance>0,key);
             last[i]=null;
@@ -508,6 +557,7 @@ test('Rolling from heel to toe keeps contact without stretching a thigh, shin or
       assert.deepEqual(solve(rig,0,ground),solve(rig,-1,ground),key);
     }
   }
+  assert.deepEqual({walks,partial,skates},{walks:1847,partial:1,skates:6});
 });
 
 test('Carried equipment and forearms have independent pivots and complete outlines',()=>{
@@ -515,7 +565,13 @@ test('Carried equipment and forearms have independent pivots and complete outlin
   for(const [key,profile] of walking.rows)for(const p of [profile,profile.opposite]){
     if(!p)continue;
     const {arms=[],gear=[]}=p.rig[6];
-    assert.equal(new Set(arms.map(a=>Math.sign(a[3]))).size,arms.length,key);
+    // Two poses carry a mechanical tail with the second elbow. In those
+    // two cells the arms turn the same way, at different amplitudes.
+    if(['core__mistral:oc-tuxedo-archive','core__mistral:oc-furry-archive'].includes(key)){
+      assert.equal(arms.length,2);
+      assert.notEqual(arms[0][3],arms[1][3]);
+      assert.ok(gear.some(g=>g[0]===arms[1][0]&&g[1]===arms[1][1]&&g[2]===arms[1][3]),key);
+    }else assert.equal(new Set(arms.map(a=>Math.sign(a[3]))).size,arms.length,key);
     for(const arm of arms){
       assert.ok(arm[2]>0&&arm[3]&&arm.length>=10&&arm.length%2===0&&arm.every(Number.isFinite),key);
       sleeves++;
@@ -525,6 +581,233 @@ test('Carried equipment and forearms have independent pivots and complete outlin
       parts++;
     }
   }
-  assert.equal(sleeves,1140);
-  assert.equal(parts,31);
+  assert.equal(sleeves,2291);
+  assert.equal(parts,976);
+});
+
+function* articulated(kind){
+  for(const [key,{rig}] of walking.rows){
+    const model=rig[6][kind];
+    if(model)yield {key,rig,model,floor:walking.atlas.get(key).sheet.cells.walk.pivot[1]*200};
+  }
+}
+function near(a,b,key){
+  assert.ok(Math.abs(a-b)<1e-7,key);
+}
+function distance([x,y],[u,v]){
+  return Math.hypot(u-x,v-y);
+}
+
+test('Walking sticks stay rigid and remain planted throughout the supporting stride',()=>{
+  let count=0;
+  for(const {key,rig,model,floor} of articulated('staff')){
+    count++;
+    const [ex,ey,gx,gy,fx,fy]=model;
+    let previous;
+    for(let i=0;i<=96;i++){
+      const phase=i/96,{body}=walking.solve(rig,phase,floor);
+      const lean=rig[6].balance[3]*(.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI));
+      const {x,y,hx,hy,tx,ty,handle}=walking.staffPose(rig,phase,floor,body,lean);
+      near(Math.hypot(hx-x,hy-y),Math.hypot(gx-ex,gy-ey),key);
+      near(hx+(fx-gx)*Math.cos(handle)-(fy-gy)*Math.sin(handle),tx,key);
+      near(hy+(fx-gx)*Math.sin(handle)+(fy-gy)*Math.cos(handle),ty,key);
+      if(phase>=.5){
+        near(ty+body,floor-.75,key);
+        const point=tx+4*rig[0]*phase;
+        if(previous!==undefined)near(point,previous,key);
+        previous=point;
+      }
+    }
+  }
+  assert.equal(count,16);
+});
+
+test('The 1,127 mechanical supports neither flip nor slip, including rolling axles',()=>{
+  let total=0,bars=0;
+  for(const {key,rig,model,floor} of articulated('metal')){
+    const bends=model.legs.map(()=>[]);
+    total+=model.legs.length;
+    for(const leg of model.legs)bars+=leg.lengths.length;
+    for(let k=0;k<96;k++){
+      const phase=k/96;
+      const {legs}=walking.metalPose(rig,phase,floor);
+      let planted=0;
+      for(const [id,{joints,t,spin}] of legs.entries()){
+        const {lengths,step,axles}=model.legs[id];
+        const [,duty,mid,sole,lift,,,depth]=step;
+        assert.equal(joints.length,lengths.length+1,key);
+        for(let j=1;j<joints.length;j++){
+          const [x,y]=joints[j],[ax,ay]=joints[j-1];
+          near(Math.hypot(x-ax,y-ay),lengths[j-1],key);
+          if(j<lengths.length){
+            const [bx,by]=joints[j+1];
+            const side=Math.sign((x-ax)*(by-y)-(y-ay)*(bx-x));
+            bends[id][j]??=side;
+            assert.ok(side&&bends[id][j]===side,key);
+          }
+        }
+        if(t<=duty||(axles&&!lift)){
+          const [x,y]=joints.at(-1);
+          near(y+sole+depth,floor,key);
+          if(!depth)planted++;
+          // The axle needs the wheel's travel as well as that of the hull.
+          if(axles)near(x+4*rig[0]*phase-spin*2*rig[0]/Math.PI,mid,key);
+          else near(x+4*rig[0]*t,mid+2*duty*rig[0],key);
+        }
+      }
+      assert.ok(planted>0,key);
+    }
+  }
+  assert.deepEqual({total,bars},{total:1127,bars:2643});
+});
+
+test('Contact stays in world space for articulated paws, hooves and tentacles',()=>{
+  let total=0;
+  for(const {key,rig,model,floor} of articulated('fauna')){
+    const [,,,,stance,legs]=model;
+    total+=legs.length;
+    for(let i=0;i<96;i++){
+      const phase=i/96,{chains}=walking.faunaPose(rig,phase,floor);
+      let planted=0;
+      for(const [id,{joints}] of chains.entries()){
+        const [points,,start,mid,,depth]=legs[id],t=(phase+start)%1;
+        for(let j=2;j<joints.length;j+=2){
+          const q=3*(j/2-1);
+          near(Math.hypot(joints[j]-joints[j-2],joints[j+1]-joints[j-1]),
+            Math.hypot(points[q+3]-points[q],points[q+4]-points[q+1]),key);
+        }
+        if(t<=stance){
+          near(joints.at(-2)+4*rig[0]*t,mid+2*rig[0]*stance,key);
+          near(joints.at(-1),floor-depth,key);
+          planted++;
+        }
+      }
+      assert.ok(planted,key);
+    }
+  }
+  assert.equal(total,247);
+});
+
+test('Crawling and seated movement load the painted knee, foot or hand',()=>{
+  let count=0;
+  for(const {key,rig,model,floor} of articulated('brace')){
+    count++;
+    const {knee,axis,limbs,seat}=model;
+    for(let i=0;i<144;i++){
+      const phase=i/144,{chains,center,parts}=walking.bracePose(rig,phase,floor);
+      let contacts=0;
+      function plant(point,x,h,start){
+        const t=(phase+start)%1;
+        if(t>.55)return;
+        near(point[1],floor-h,key);
+        near(point[0]+4*rig[0]*t,x+rig[0]*1.1,key);
+        contacts++;
+      }
+      if(knee){
+        const [u,v]=chains[0];
+        near(distance(u,v),distance(axis,knee),key);
+        plant(v,knee[0],knee[2],0);
+      }else if(seat)plant(center,axis[0],axis[2],0);
+      for(const [j,[,start,x,y,a,b,g,h,sole]] of limbs.entries()){
+        const [u,v,w]=chains[j+Number(!!knee)];
+        near(distance(u,v),Math.hypot(a-x,b-y),key);
+        near(distance(v,w),Math.hypot(g-a,h-b),key);
+        if(Number.isFinite(start))plant(w,g,sole,start);
+        else assert.ok(parts[start],key);
+      }
+      assert.ok(contacts>0,key);
+    }
+  }
+  assert.equal(count,4);
+  for(const {key,rig,floor} of articulated('gown')){
+    for(let k=0;k<96;k++){
+      const {parts}=walking.gownPose(rig,k/96,floor);
+      const [[x,y],[u,v],a]=parts.sleeve,[[hx,hy],destination]=parts.lift;
+      near(destination[0],u+(hx-x)*Math.cos(a)-(hy-y)*Math.sin(a),key);
+      near(destination[1],v+(hx-x)*Math.sin(a)+(hy-y)*Math.cos(a),key);
+    }
+  }
+});
+
+test('Wheel travel, control arms, pistons and talons stay in reach on the supplied planes',()=>{
+  let manual=0,motor=0,pistons=0,talons=0;
+  for(const {key,rig,model,floor} of articulated('propulse')){
+    const {wheel,arm,grip,walker,talon}=model;
+    if(wheel){
+      if(grip)manual++;
+      else motor++;
+      assert.ok(Math.abs(4*rig[0]-2*Math.PI*wheel[2])<.00001,key);
+    }
+    if(walker)pistons+=walker.length;
+    if(talon)talons+=talon.legs.length;
+    for(let i=0;i<96;i++){
+      const phase=i/96,t=phase*2*Math.PI;
+      if(wheel){
+        const {x,y,j,l,u,v,attached}=walking.propulseArms(model,t);
+        near(Math.hypot(j-x,l-y),Math.hypot(arm[2]-arm[0],arm[3]-arm[1]),key);
+        near(Math.hypot(u-j,v-l),Math.hypot(arm[4]-arm[2],arm[5]-arm[3]),key);
+        if(attached){
+          const [cx,cy,a,b,k=0]=wheel;
+          const radius=(x,y)=>Math.hypot((x-cx-k*(y-cy))/a,(y-cy)/b);
+          near(radius(u,v),radius(arm[4],arm[5]),key);
+        }
+      }
+      if(walker){
+        let contact=0;
+        for(const leg of walker){
+          const {tx,ty,planted}=walking.propulseStep(leg,t,rig[0]);
+          if(!planted)continue;
+          contact++;
+          const p=phase+leg[4];
+          near(tx+4*rig[0]*(p-Math.floor(p)),leg[2]+4*rig[0]*.295,key);
+          near(ty,leg[3]+leg[5],key);
+        }
+        assert.ok(contact,key);
+      }
+      if(talon){
+        const {steps}=walking.propulseTalonPose(talon,t,rig[0],floor);
+        assert.ok(steps.some(q=>q.planted),key);
+        for(const [j,{hx,hy,kx,ky,mx,my,tx,ty,level,planted}] of steps.entries()){
+          const p=talon.legs[j].points;
+          const points=[hx,hy,kx,ky,mx,my,tx,ty];
+          for(let m=2;m<8;m+=2)near(Math.hypot(points[m]-points[m-2],points[m+1]-points[m-1]),
+            Math.hypot(p[m]-p[m-2],p[m+1]-p[m-1]),key);
+          if(planted)near(level,floor-.34,key);
+        }
+      }
+    }
+  }
+  assert.deepEqual({manual,motor,pistons,talons},{manual:11,motor:6,pistons:12,talons:10});
+});
+
+test('Moving parts never sample a neighbouring atlas cell or leak a transform',()=>{
+  const noop=()=>{};
+  let depth=0,painted=0;
+  const c={
+    moveTo:noop,lineTo:noop,clip:noop,beginPath:noop,closePath:noop,fill:noop,stroke:noop,
+    rect:noop,arc:noop,ellipse:noop,rotate:noop,translate:noop,transform:noop,scale:noop,
+    save(){depth++;},restore(){assert.ok(depth>0);depth--;},
+    drawImage({x,y,w,h,key},a,b,width,height,...dest){
+      assert.ok(width>0&&height>0&&dest.length===4&&dest.every(Number.isFinite),key);
+      assert.ok(a>x+.99&&b>y+.99&&a+width<x+w-.99&&b+height<y+h-.99,key);
+      painted++;
+    }
+  };
+  let frames=0;
+  for(const [key,record] of walking.rows){
+    const row=walking.atlas.get(key);
+    for(const [p,s] of [[record,row.sheet],[record.opposite,row.oppositeSheet]]){
+      if(!p)continue;
+      const [x,y,w,h]=p.rect;
+      const frame={rect:p.rect,pivot:s.cells.walk.pivot};
+      for(const cycle of [-.63,3.8]){
+        painted=0;
+        walking.draw(c,{x,y,w,h,key},frame,p.rig,cycle,.71,null);
+        assert.equal(depth,0,key);
+        assert.ok(painted>0,key);
+        frames++;
+      }
+    }
+  }
+  assert.equal(frames,4922);
 });

@@ -31,7 +31,9 @@ try{
       for(const {uid,id} of r.CQC_NATIVE_WARDROBE_INDEX.entries)keys.push({uid,costume:id,native:true});
     }else for(const f of r.__CQC055Versus.fighters){
       for(const costume of new Set(['original',...r.CQC_COSTUMES_PASS17.optionsFor(f.uid).map(o=>o.id)])){
-        if(costume==='original'&&r.CQC_PASS18_MACHINES.hasComposite(f.uid))continue;
+        const assembly=costume==='original'?r.CQC_PASS18_MACHINES.hasComposite(f.uid):
+          r.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.has({uid:f.uid,costume});
+        if(assembly){keys.push({uid:f.uid,costume,machine:true});continue;}
         if(r.CQC_NATIVE_WARDROBE.known(f.uid,costume))continue;
         const actor={...f,costume},s=r.CQC_COMBAT_SPRITES;
         const clip=s.getPlayableEntry(f.uid,actor)?.actions?.walk;
@@ -57,7 +59,7 @@ try{
       }
       return {h,border,mass};
     }
-    window.examine=async({uid,costume},measure)=>{
+    window.examine=async({uid,costume,machine},measure)=>{
       const a=el('fighter'),b=el('look'),m=el('move'),button=el('walk');
       // Some shipped outfits already have a catalogue entry when their
       // decoded library record is still dormant. Loading it discovers that
@@ -73,7 +75,7 @@ try{
       }
       if(button.hidden||plan.dataset.uid!==uid||plan.dataset.costume!==costume)return {error:'control'};
       const state=()=>r.CQC_NATIVE_WARDROBE.state(uid,costume);
-      const info={};
+      const info={label:button.textContent};
       if(native){
         const clip=r.CQC_COMBAT_SPRITES.getPlayableEntry(uid,{uid,costume})?.actions?.walk;
         if(!clip?.loop||clip.fps<=0||clip.frames.length<2)return {error:'cycle'};
@@ -86,6 +88,8 @@ try{
       pick(m,'special');step(4);
       const at=t.value,last=t.max,hash=read().h;
       button.click();
+      if(button.textContent!=='Retour au geste'||!button.hasAttribute('data-active')||
+        !el('phase').textContent.startsWith(info.label+' '))return {error:'movement label'};
       const ticks=+t.max+1,unique=[];
       // Reconstruct the union on the right, independently of any
       // already-installed camera. Keep both far ends of the step.
@@ -127,9 +131,11 @@ try{
         unique.push(views.size);el('face').click();
       }
       button.click();
-      if(t.value!==at||t.max!==last||hash!==read().h||plan.dataset.pose==='walk'||m.value!=='special')
+      if(t.value!==at||t.max!==last||hash!==read().h||plan.dataset.pose==='walk'||m.value!=='special'||
+        button.textContent!==info.label||button.hasAttribute('data-active'))
         return {error:'restore'};
       if(native&&(option()!==previous||state().published!==info.published||ticks!==Math.ceil(60*info.frames/info.fps)))return {error:'native'};
+      if(machine&&unique.some(count=>count!==ticks))return {error:'duplicate',ticks,unique};
       return {ticks,unique,blank,edges,...info};
     };
     return {keys,missing,additional:r.CQC_APPUIS?.size||0};
@@ -187,7 +193,16 @@ try{
     assert.notEqual(await p.locator('#tenue-plan').getAttribute('data-pose'),'walk');
     await p.selectOption('#tenue-fighter','pass19__hammerhead_mgr');
     await p.waitForSelector(ready+'[data-uid="pass19__hammerhead_mgr"]');
-    assert.ok(await button.isHidden());
+    assert.ok(await button.isVisible());
+    assert.equal(await button.textContent(),'Survol');
+    await button.click();
+    await p.waitForSelector(ready+'[data-pose="walk"]');
+    await p.emulateMedia({reducedMotion:'reduce'});
+    await button.waitFor({state:'hidden'});
+    assert.equal(await p.textContent('#tenue-play'),'Lire');
+    assert.notEqual(await p.locator('#tenue-plan').getAttribute('data-pose'),'walk');
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    await button.waitFor({state:'visible'});
   }else assert.equal(keys.length,320);
   assert.deepEqual(errors,[]);
   if(process.argv.includes('--ecran'))break;
@@ -208,7 +223,10 @@ try{
   if(dir)await writeFile(join(dir,stem+(native?'-natifs':'')+'.json'),JSON.stringify(results));
   if(!native){
     assert.deepEqual(missing,[]);
-    assert.equal(keys.length,640+additional);
+    assert.equal(keys.filter(k=>!k.machine).length,640+additional);
+    assert.equal(keys.filter(k=>k.machine&&k.costume==='original').length,25);
+    assert.equal(keys.filter(k=>k.machine&&k.costume==='retro-msx').length,2);
+    assert.equal(keys.length,667+additional);
     assert.equal(keys.filter(k=>k.rig).length,250+additional);
   }
   assert.equal(new Set(results.map(k=>k.uid+':'+k.costume)).size,subset?subset.size:keys.length);

@@ -37,17 +37,150 @@
   let runtime,roster=[],fighter,ready=false,face=1,request,raf=0,stamp=0,playing=false,progress=0;
   let rig=false,fullPortrait,camera;
   let gait,heldTick=null;
-  // Only offer the cycle supplied by this outfit. A static walk tile
-  // needs a calibrated pair of legs, including the correct source hash.
+  // Suspension half-strokes use the native units of the model. The same
+  // gait function drives the return stroke and contact duration in combat.
+  const drives={
+    core__khamsin:[84,12,'L’exosquelette avance sous le poids de la hache. Les deux mains restent sur le manche.'],
+    archive__dwalker:[52,8,'Les deux jambes alternent leurs appuis sous le viseur mobile.'],
+    archive__walker_gear:[62,8,'Les vérins du marcheur se replient au passage du pied opposé.'],
+    completion__mk2_mgs4:[44,5,'La caméra suit la progression du robot sur ses deux petites jambes.'],
+    completion__mk3_mgs4:[48,5,'Le mât optique balaie le terrain au rythme des appuis.'],
+    completion__gekko_mgs4:[60,8,'Les jambes organiques absorbent la charge pendant le transfert d’appui.'],
+    completion__dwarf_gekko_mgs4:[42,6,'Deux paumes portent la coque. Le troisième bras équilibre la marche.'],
+    pass19__gekko_suicide_mgs4:[52,8,'Le capteur surveille le terrain entre deux foulées.'],
+    pass19__gekko_missile_mgs4:[66,8,'Le lanceur reste solidaire de la coque pendant la marche.'],
+    pass19__gekko_mgr:[48,8,'La jambe arrière se replie avant de reprendre appui.'],
+    pass19__dwarf_gekko_trenchcoat_mgs4:[64,8,'Sous le manteau, les unités se coordonnent pour imiter un passant.'],
+    pass19__dwarf_gekko_humanoid_mgr:[56,8,'Les bras compensent le transfert de poids de l’unité inférieure.']
+  };
+  function machineCycle(uid){
+    const row=drives[uid];
+    if(row){
+      const [ticks,stride,note]=row;
+      const travel=runtime.CQC_PASS34_LIGHT_ARTICULATION?.gait?.(0,0,stride,0)?.cycle;
+      if(travel>0)return {ticks,travel,note};
+    }
+    if(uid==='pass19__fenrir_mgr')return {ticks:54,note:'Les pattes se relaient en diagonale sous le rail du canon.'};
+    if(uid==='core__cunningham')return {ticks:126,label:'Survol',note:'La plateforme tient son altitude pendant que ses armes corrigent leur visée.'};
+    if(uid==='pass19__hammerhead_mgr')return {ticks:80,label:'Survol',note:'Les plans canards compensent le tangage. Le canon suit sa ligne de mire.'};
+    if(uid==='archive__virgil_at9')return {ticks:94,label:'Balayage',note:'Le viseur parcourt sa glissière pendant l’ouverture des évents du terminal.'};
+    if(/^npc53__(reptile|avian|arthropod|mammal)_pod_pw$/.test(uid))
+      return {ticks:80,label:'Analyse',note:'Le voyant et les circuits de la nacelle suivent un cycle de détection.'};
+    if(/^npc53__(al|gw|jd|tj|tr)_ai_mgs4$/.test(uid))
+      return {ticks:96,label:'Signal',note:'Le signal parcourt les liaisons de cette projection fixe.'};
+  }
+  function cyclePose(base,t){
+    const phase=t/gait.ticks;
+    const p={...base,action:'walk',walk:true,stridePhase:phase};
+    if(!gait.machine)return p;
+    // Keep the rider on the platform. Its height regulator runs at
+    // three radians per second on the native 60 Hz presentation clock.
+    if(fighter.uid==='core__cunningham'){
+      p.frame=40*Math.PI*phase;
+      p.nearWeaponAimDegrees=face*7*Math.sin(phase*2*Math.PI);
+      p.farWeaponAimDegrees=face*5*Math.sin(phase*2*Math.PI-.47);
+    }else p.frame=t;
+    p.machineMotion={codexPhase:phase,direction:face};
+    if(gait.travel)p.machineMotion.travelX=phase*face*gait.travel;
+    return p;
+  }
+  // Scrubbing can visit points out of order. Feed the native, stateless
+  // solver one full set of contacts per tick. The two diagonal pairs
+  // exchange support on the same 100-unit cycle.
+  function pawCycle(model,side,phase){
+    const facing=side===1?'right':'left',position=[0,0],feet={};
+    const t=2*Math.PI*phase;
+    const neutral=model.sample({position,facing});
+    for(const {name,foot} of neutral.feet){
+      const front=name.startsWith('front'),far=name.endsWith('far');
+      const q=(phase+(front!==far?0:.5))%1,u=Math.max(0,(q-.62)/.38);
+      const slide=100*(.31-q+u*u*(3-2*u));
+      feet[name]={position:[foot[0]+side*slide,foot[1]-(front?29:26)*Math.sin(Math.PI*u)**2],contact:q<=.62};
+    }
+    return model.sample({position,facing,feet,time:.084*Math.sin(2*t+.13),velocityX:side*100/.9,
+      target:[side*600,-210+5*Math.sin(t-.36)]});
+  }
+  // Fenrir owns a special renderer with two separate views. While this
+  // dossier is open the native renderer checks all the original file pins,
+  // sharing the three decoded plates between the views.
+  let pursuit=null;
+  async function openPursuit(signal){
+    const native=runtime.CQC_PASS40_FENRIR_CANDIDATE,data=runtime.CQC_PASS40_FENRIR_DATA;
+    const images=new Map(),transfers=new Map();
+    const options={
+      // Each plate occurs in both view manifests. Split its response
+      // before either view consumes it. Both loaders still check the pins.
+      async fetch(url,init){
+        const copy=transfers.get(url);
+        if(copy){transfers.delete(url);return (await copy)[1];}
+        const pair=runtime.fetch(url,init).then(r=>[r,r.clone()]);
+        transfers.set(url,pair);
+        return (await pair)[0];
+      }
+    };
+    if(typeof createImageBitmap==='function'){
+      options.decode=(bytes,source)=>{
+        if(!images.has(source.sha256))images.set(source.sha256,createImageBitmap(new Blob([bytes],{type:'image/png'})));
+        return images.get(source.sha256);
+      };
+    }
+    const registry=runtime.CQC_MACHINE_PARTS.create(data.catalog,options);
+    signal.addEventListener('abort',()=>{registry.dispose();images.clear();transfers.clear();},{once:true});
+    await Promise.all(registry.ids().map(id=>registry.load(id,{signal})));
+    if(!signal.aborted)pursuit={native,registry};
+  }
+  function drawPursuit(p,box){
+    const {native,registry}=pursuit,model=native.controller,rig=runtime.CQC_PASS18_MACHINES.physical(fighter.uid,face);
+    const pose=p.walk?pawCycle(model,face,p.stridePhase):native.sample(p.entityKey,face,p);
+    const b=native.neutralBounds(face),pad=box.padding;
+    const sc=Math.min((box.width-pad*2)/b.width,(box.height-pad*2)/b.height);
+    c.save();
+    try{
+      c.translate(box.x+box.width/2-sc*(b.left+b.width/2),box.y+box.height-pad-sc*b.bottom);
+      c.scale(sc,sc);c.translate(-pose.root[0],-pose.root[1]);
+      return registry.draw(c,rig,{origin:[pose.root[0],-pose.root[1]],channels:model.channels(pose),flags:pose.flags});
+    }finally{c.restore();}
+  }
+
+  // Describe the movement of this outfit. An alternate chassis may
+  // travel on wheels even when the regular uniform walks on two feet.
+  function movement(){
+    const item=runtime.CQC_APPUIS?.get(fighter.uid+':'+fighter.costume)?.rig[6];
+    if(!item)return;
+    const p=item.propulse;
+    if(p?.rotor)return {label:'Survol',note:'Le rotor tourne au-dessus de la cellule. Le canon suit sa propre ligne de mire.'};
+    if(p?.wings)return {label:'Vol',note:'Les volets corrigent l’assiette pendant que les réacteurs orientent la poussée.'};
+    if(p?.talon)return {note:'Les pointes portent la charge à tour de rôle. Les articulations se replient pour dégager le sol.'};
+    if(p?.walker)return {note:'Les vérins prennent le relais à chaque appui.'};
+    if(p?.wheel)return {label:'Roulage',note:p.grip?
+      'La main entraîne la roue puis relâche la jante entre deux poussées.':
+      'Le levier commande la progression du fauteuil motorisé.'};
+    if(p?.display)return {label:'Signal',note:'Le signal se propage dans les circuits de la projection.'};
+    if(p?.eye)return {label:'Balayage',note:'L’optique parcourt le secteur. Les capteurs se réorientent à son passage.'};
+    if(p?.eye===null)return {label:'Analyse',note:'La nacelle reste en place pendant le cycle de ses panneaux mobiles.'};
+    if(item.metal?.legs.some(leg=>leg.axles))return {label:'Roulage',note:'Le châssis repose sur ses essieux. Les roues suivent la progression au sol.'};
+    if(item.skates)return {label:'Glisse',note:'Un patin porte le poids du corps pendant que l’autre revient sous la hanche.'};
+    if(item.brace)return {label:'Appuis',note:item.brace.knee?
+      'Le genou reste au sol pendant le transfert du poids vers l’avant.':
+      'La poussée rapproche le bassin du point d’appui.'};
+    if(item.staff)return {note:'La pointe reste au sol pendant que le bras accompagne le pas.'};
+    if(item.threads)return {note:'Les fils suivent la main qui porte la marionnette.'};
+    if(item.gown)return {note:'La main relève les plis de la robe pour dégager le pas.'};
+  }
+  // Only offer a single-cell cycle for its calibrated source hash.
   function cycle(){
-    if(rig)return;
+    if(rig||runtime.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.has(fighter)){
+      const spec=runtime.CQC_COMBAT_SPRITES.strideEnabled()&&machineCycle(fighter.uid);
+      if(spec)return {...spec,machine:true};
+      return;
+    }
     // load() has already decoded this costume. Reading the private entry
     // is enough to time the preview, without equipping it on either side.
     const sprites=runtime.CQC_COMBAT_SPRITES,entry=sprites.getPlayableEntry(fighter.uid,fighter);
     const clip=entry?.actions.walk;
     if(!clip?.frames.length)return;
     if(clip.frames.length===1){
-      if(sprites.hasStride(fighter,clip.frames[0])&&sprites.strideEnabled())return {ticks:36,articulated:true};
+      if(sprites.hasStride(fighter,clip.frames[0])&&sprites.strideEnabled())return {ticks:36,articulated:true,...movement()};
     }else if(clip.loop&&clip.fps>0){
       return {ticks:Math.ceil(60*clip.frames.length/clip.fps),articulated:false};
     }
@@ -55,7 +188,7 @@
   function setWalk(tick){
     heldTick=tick;
     walk.toggleAttribute('data-active',tick!==null);
-    walk.textContent=tick===null?'Marche':'Retour au geste';
+    walk.textContent=tick===null?gait?.label||'Marche':'Retour au geste';
   }
   function enable(active){
     for(const id of ['enlarge','face','move','speed','prev','next','tick','play'])el(id).disabled=!active;
@@ -64,7 +197,7 @@
     cancelAnimationFrame(raf);playing=false;play.textContent='Lire';
   }
   function clear(){
-    stop();request?.abort();ready=false;
+    stop();request?.abort();ready=false;pursuit=null;
     gait=null;setWalk(null);walk.hidden=true;
     enable(false);el('retry').hidden=true;
     canvas.dataset.ready='false';portrait.dataset.ready='false';delete portrait.dataset.kind;
@@ -77,7 +210,7 @@
   function pose(t){
     const slot=move.value,m=fighter.combat.moves[slot];
     const base={time:t/60,actionTime:t/60,face,entityKey:'codex-'+fighter.uid+'-'+face};
-    if(heldTick!==null)return {...base,action:'walk',walk:true,stridePhase:t/gait.ticks};
+    if(heldTick!==null)return cyclePose(base,t);
     if(!m)return {...base,action:'idle'};
     // The scrubber can jump directly to a delayed round or run backwards.
     // Reconstruct that instant from the move, without starting a real attack.
@@ -100,23 +233,27 @@
     const p=pose(t);
     const box={x:0,y:0,width:840,height:780,padding:rig?64:95,selection:!!(p.walk&&gait.articulated)};
     c.clearRect(0,0,840,780);
-    // Use one measured frame for the whole repertoire. The horizontal
-    // offset follows the incoming side, including separately painted views.
-    if(camera){
-      const [k,x,y]=camera;
+    // The combat camera centres the reach of long attacks. Single-cell
+    // movement has its own bounds for the whole step in selectionGeometry.
+    // Combining both offsets can push the other end of the chassis out.
+    const framing=!box.selection&&camera;
+    if(framing){
+      const [k,x,y]=framing;
       c.save();
       c.setTransform(k,0,0,k,420*(1-k)+face*x,390*(1-k)+y);
     }
     let painted;
     try{
-      painted=rig?runtime.CQC_PASS18_MACHINES.drawFitted(c,fighter.uid,box,face,p):
+      const riding=p.walk&&fighter.uid==='core__cunningham';
+      painted=pursuit?drawPursuit(p,box):
+        rig?runtime.CQC_PASS18_MACHINES.drawFitted(c,fighter.uid,box,face,riding?{...p,action:'idle',walk:false}:p):
         runtime.CQC_NATIVE_WARDROBE.known(fighter.uid,fighter.costume)?
           runtime.CQC_NATIVE_WARDROBE.drawPreview(c,fighter,box,face,p):
           runtime.CQC_COMBAT_SPRITES.drawFitted(c,fighter,box,face,p);
-    }finally{if(camera)c.restore();}
+    }finally{if(framing)c.restore();}
     if(!painted){failed();return;}
     timeline.value=t;
-    const name=p.walk?'Marche':{startup:'Préparation',active:'Action',recovery:'Reprise'}[p.attackPhase]||'Repos';
+    const name=p.walk?gait.label||'Marche':{startup:'Préparation',active:'Action',recovery:'Reprise'}[p.attackPhase]||'Repos';
     phase.textContent=name+'  ·  '+(t+1)+' / '+(+timeline.max+1);
     timeline.setAttribute('aria-valuetext',phase.textContent);
     canvas.dataset.ready='true';canvas.dataset.pose=p.walk?'walk':p.attackPhase||'idle';
@@ -275,7 +412,9 @@
       const painting=art.lookup(uid,costume);
       const decoded=painting&&decode(painting.file);
       const library=runtime.CQC_NATIVE_WARDROBE;
-      if(rig){
+      if(rig&&uid===runtime.CQC_PASS40_FENRIR_CANDIDATE?.uid){
+        await openPursuit(own.signal);
+      }else if(rig){
         if(!await parts.whenReadyComposite(uid,{retry:true})||!parts.ready(uid,{face}))throw Error('Machine indisponible');
       }else if(library.known(uid,costume)){
         await library.ensure(uid,costume,{retry:true,signal:own.signal});
@@ -468,7 +607,7 @@
     if(heldTick!==null){technique(false,heldTick);return;}
     stop();setWalk(+timeline.value);
     timeline.max=gait.ticks-1;
-    el('note').textContent='Un cycle sur place. Avance image par image pour examiner les appuis.';
+    el('note').textContent=gait.note||'Un cycle sur place. Avance image par image pour examiner les appuis.';
     render(0);
     if(!reduced.matches)start();
   };
@@ -483,6 +622,7 @@
     const next=cycle();
     if(!next&&heldTick!==null)technique(false,heldTick);
     gait=next;walk.hidden=!gait;
+    if(heldTick===null)setWalk(null);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 })();

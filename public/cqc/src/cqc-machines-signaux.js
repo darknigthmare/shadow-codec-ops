@@ -1,6 +1,7 @@
 /* Command feedback for the nine fixed emitters. Coordinates refer to the
  * original projected nodes and indicator lights, in percent of the art.
- * The display reads the attack clock and never schedules a second event. */
+ * The display reads the attack clock and never schedules a second event.
+ * In the Codex a scrubbed cycle also drives sights and control surfaces. */
 (function(root){
   'use strict';
   const projectors={
@@ -21,7 +22,47 @@
     special:[4,3,1,.72],specialDown:[2,4,-1,.62],specialForward:[1,2,1,.94],
     specialBack:[0,4,-1,.76],super:[0,5,1,1],utility:[4,5,-1,.38]
   };
+  // The dossier can seek to any tick. Read one closed cycle from the
+  // supplied phase while retaining the joints and flags of the live rig.
+  function inspect(id,p,q){
+    const a=2*Math.PI*q,side=p.machineMotion.direction===-1?-1:1;
+    const c=p.channels,shape=projectors[id],pod=pods[id];
+    if(shape||pod){
+      const gain=Math.sin(Math.PI*q)**2,pressure=.59+.21*Math.sin(a-.44);
+      const signal={first:0,count:shape?5:3,progress:q,load:Math.min(1,7*gain),pressure,shape,pod,face:side};
+      if(shape)return {...p,signal,channels:{...c,terminalPulse:-1.4*gain}};
+      // Only the three cylindrical caps can telescope into their seats.
+      if(!pod[4])return {...p,signal};
+      const joints={top_cap:{y:-pod[4]*gain}};
+      return {...p,signal,support:{id,joints},channels:{...c,podCapLift:0}};
+    }
+    if(id==='virgil_at9_survive2018'){
+      const lift=3.8*(1-Math.cos(a-.52));
+      const joints={top_cap:{y:lift},red_vents:{y:.63*lift},red_optic:{y:14*Math.sin(a),rotation:side*8*Math.cos(a)}};
+      return {...p,support:{id,joints},channels:{...c,terminalPulse:-.85*(1+Math.cos(2*a))}};
+    }
+    if(id.startsWith('pass19__hammerhead_mgr')){
+      const pitch=side*(.83+1.85*Math.sin(a)),trim=-pitch+side*2*Math.sin(a-.91);
+      const joints={near_canard:{rotation:trim},far_canard:{rotation:trim}};
+      return {...p,support:{id,joints},channels:{...c,hammerheadPitch:pitch,
+        hammerheadHover:2.1*Math.cos(a-.16),pass34HammerheadAim:-pitch+side*2.7*Math.sin(a-.53)}};
+    }
+    if(id==='dwarf_gekko_mgs4_ps3_2008'){
+      return {...p,channels:{...c,arm2Swing:side*12*Math.sin(a+.33),arm2Bend:4*Math.cos(a-.27)}};
+    }
+    const scan=side*3*Math.sin(a-.16);
+    if(id.startsWith('pass19__dwarf_gekko_')){
+      const lean=side*(id.includes('trenchcoat')?9:13)*Math.cos(a-.53);
+      return {...p,channels:{...c,cameraSweep:scan,nearArmSwing:lean,farArmSwing:-lean,
+        nearArmBend:3.2*Math.cos(a-1),farArmBend:-3.2*Math.cos(a-1)}};
+    }
+    // A sight can finish its scan without moving a planted foot.
+    if(c.cameraSweep!=null)return {...p,channels:{...c,cameraSweep:scan}};
+    return p;
+  }
   function prepare(id,p){
+    const q=p.machineMotion?.codexPhase;
+    if(Number.isFinite(q)&&!p.reducedMotion&&q>=0&&q<1)return inspect(id,p,q);
     if(!p.animationActive||!p.versusMove||!p.attackPhase||!Object.hasOwn(patterns,p.moveSlot)||
       p.hit||p.ko||p.defeated||p.flags?.part0Destroyed||p.channels?.collapse>0)return p;
     const shape=projectors[id],pod=pods[id];
