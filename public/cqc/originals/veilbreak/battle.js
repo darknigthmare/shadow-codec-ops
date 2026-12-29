@@ -208,6 +208,10 @@ function updateBosses(){
   }
   p.f=next;
   bossState.set(p,{index,phase,round:state.round});
+  if(old>=0){
+   sound.phaseCue?.(state,p,index);
+   globalThis.VeilbreakFlight?.phaseCue?.(state,p,index);
+  }
   state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;
   phaseMessage={name:p.f.name+' / '+phase.name,...phaseCue(source,index),until:state.frame+260};
  }
@@ -289,18 +293,20 @@ function updateHUD(){if(!state)return;guide.tick(state,dojo.recording);
 function cover(image,ctx){const scale=Math.max(1280/image.width,720/image.height),w=image.width*scale,h=image.height*scale;ctx.drawImage(image,(1280-w)/2,(720-h)/2,w,h);}
 const tagColors={ballistic:'#efd48a',precision:'#b9dfed',tranq:'#83dbc0',rail:'#8ddce4',electric:'#93e4ef',emp:'#93e4ef',rocket:'#eda475',explosive:'#eda475',fire:'#ec9775',wire:'#dac6a1',snare:'#c6ae8c',blade:'#e5dfcd'};
 function spriteFor(p){return sprites.get(p.slot+':'+p.f.id);}
-function currentPose(p,art){
+function currentPose(p,art,still=fx.reducedMotion()){
  const packs={poses:posePacks,walk:walkPacks,defense:defensePacks,low:lowPacks,signs:signPacks,jump:jumpPacks};
- return cadence.pose(state,p,art,packs,fx.reducedMotion())||
-   window.VeilbreakLow.frame(lowPacks,p,art,fx.reducedMotion())||
-   window.VeilbreakDefense.frame(defensePacks,p,art,fx.reducedMotion())||
+ return cadence.pose(state,p,art,packs,still)||
+   window.VeilbreakLow.frame(lowPacks,p,art,still)||
+   window.VeilbreakDefense.frame(defensePacks,p,art,still)||
    window.VeilbreakPoses.frame(posePacks,p,art)||
-   window.VeilbreakMobility.pose(p,art,packs,fx.reducedMotion())||
-   window.VeilbreakWalk.frame(walkPacks,p,art,fx.reducedMotion());
+   window.VeilbreakPosture?.frame(p,art,packs,still)||
+   window.VeilbreakMobility.pose(p,art,packs,still)||
+   window.VeilbreakWalk.frame(walkPacks,p,art,still);
 }
 function drawActor(p,ctx,view){
  const art=spriteFor(p);if(!art)return;
- const cell=currentPose(p,art);
+ const still=view.reducedMotion||fx.reducedMotion();
+ const cell=currentPose(p,art,still);
  const b=Engine.box(p),s=space.shape(p),z=s.zoom,rect=space.visible(p,b);
  // Low poses are already crouching in their illustration. Keep the standing
  // reference for the artwork and the lower contact box for the simulation.
@@ -371,16 +377,17 @@ function drawActor(p,ctx,view){
   if(p.life<=0)body.filter='brightness(.45) saturate(.35)';
  }else if(cell?.action){/* Profiles already contain their complete body pose. */}
  else if(p.life<=0){body.translate(0,-w/2);body.rotate(-Math.PI/2);}
- else if(p.hit&&!cell?.defense)body.rotate(-.07);
- else if(!cell&&p.attack&&p.attack.t<p.attack.def.startup)body.rotate(.035);
  if(helping)body.globalAlpha=assist.phase==='attack'?.94:.68;
  if(p.buffs.cloak)body.globalAlpha*=.45;
  if(p.flash&&!cell?.action&&!view.noFlash&&!view.reducedMotion)body.filter='brightness(1.65) sepia(.2)';
  const src=art.bounds;
  body.translate(-s.pivot*w,-h);
- const rigged=s.machine&&window.VeilbreakMachinery.draw(body,machinePacks,p,art,w,h,state.frame,bossState.get(p)?.index,fx.reducedMotion());
- if(cell)window.VeilbreakPoses.draw(body,cell,w,h,s.pivot);
- else if(!rigged)body.drawImage(art.image,src.x,src.y,src.w,src.h,0,0,w,h);
+ const rigged=s.machine&&window.VeilbreakMachinery.draw(body,machinePacks,p,art,w,h,state.frame,bossState.get(p)?.index,still);
+ const articulated=!s.machine&&window.VeilbreakPosture?.draw(body,p,art,cell,w,h,s.pivot,state.frame,still);
+ if(!rigged&&!articulated){
+  if(cell)window.VeilbreakPoses.draw(body,cell,w,h,s.pivot);
+  else body.drawImage(art.image,src.x,src.y,src.w,src.h,0,0,w,h);
+ }
  if(body!==ctx){
   body.restore();
   ctx.save();ctx.resetTransform();
@@ -398,6 +405,7 @@ function drawActor(p,ctx,view){
   ctx.strokeStyle=p.buffs.barrier?'#8ec8dcaa':'#d4c7a3aa';ctx.lineWidth=3/z;
   ctx.beginPath();ctx.ellipse(rect.x+w/2,rect.y+h/2,w*.5+10,h*.52,0,0,Math.PI*2);ctx.stroke();
  }
+ flight.actor?.(ctx,state,p,b,view);
  const hb=state.phase==='fight'&&Engine.hitbox(p);if(hb)fx.attack(ctx,p,hb,cell?.contact);
  if(p.attack&&p.life>0&&state.phase==='fight'){
   const a=p.attack,m=a.def,windup=a.t<m.startup;

@@ -78,7 +78,46 @@
   });
   if(elapsed>2-1e-8)s.parked=true;
  }
+ // Horizontal drive and suspension in native units, two neck hinges in
+ // degrees, and the reach and clearance of the main striking paw.
+ const gestures={
+  light:[7,4,-3,8,36,37],heavy:[16,12,16,19],low:[9,17,7,10,46,16],
+  throw:[11,8,-14,-13,28,47],special:[0,0,9,6],specialDown:[-4,12,11,15],
+  specialForward:[9,10,-8,-6],specialBack:[-6,9,3,-11],super:[0,0,16,9],utility:[-4,7,-9,-17]
+ };
+ function gesture(input,pose,motion){
+  const [drive,drop,bow,nod,reach=0,rise=0]=gestures[pose.moveSlot];
+  const {facing,position:[x,y]}=input,side=facing==='right'?1:-1;
+  const stride=root.CQC_MACHINES_SIGNAUX.transfer(motion,35,23);
+  const feet={};
+  pads[facing]??=model.sample({position:[0,0],facing}).feet;
+  for(const {name,foot} of pads[facing]){
+   const front=name.startsWith('front'),primary=name==='front_near';
+   const step=stride?.[front!==name.endsWith('far')?0:1];
+   const lift=step?step.lift:primary?rise*motion.arm:0;
+   const shift=step?step.shift:primary?side*reach*motion.tip:0;
+   feet[name]={position:[x+foot[0]+shift,y-lift],contact:lift<1e-8};
+  }
+  // Ask the native leg solver for these endpoints. Anchor its answer to
+  // the actor so a shoulder lunge cannot translate all four planted paws.
+  // The firing gestures leave the rail and its support geometry untouched.
+  const body=[x+side*drive*motion.arm,y+drop*motion.load];
+  const p=model.sample({...input,position:body,action:'idle',feet});
+  const neck=p.parts.get('neck'),head=p.parts.get('head');
+  neck.angle+=side*bow*motion.tool*Math.PI/180;
+  head.position=controller.transformPoint(neck,neck.spec.nativeEnd);
+  head.angle+=side*nod*motion.tip*Math.PI/180;
+  return {...p,root:input.position.slice(),action:input.action,canFire:input.action!=='guard',
+   flags:{},debris:[],reachLimitedFeet:p.feet.filter(f=>f.reachLimited).map(f=>f.name),
+   gaitPhase:motion.progress||0,authoritativePosition:input.position.slice()};
+ }
  function grounded(session,input,pose,actor,scale){
+  const motion=pose.versusMove&&root.CQC_MACHINES_SIGNAUX?.command({...pose,face:input.facing==='right'?1:-1});
+  if(motion&&!input.airborne){
+   trails.delete(session);
+   session.sample(input);
+   return gesture(input,pose,motion);
+  }
   const {time,position:[x,y],facing}=input,speed=Math.abs(input.velocityX*scale/60);
   let s=trails.get(session);
   const moving=speed>1e-5&&(pose.walk||actor?.state==='walk'||pose.crouch||pose.guard);

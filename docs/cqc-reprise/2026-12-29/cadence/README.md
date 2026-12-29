@@ -32,3 +32,164 @@ Le volume général et le volume des bruitages se multiplient. Le réglage à z�
 Versus, Arsenal, Core, AC!D et Revengeance partagent les modules de son, de vol et de contact. Veilbreak garde ses propres tirs et ses propres sons. Le mouvement réduit stabilise les effets. La suppression des éclairs laisse les dessins d’impact lisibles. Dans Veilbreak, les trois géants ont été rejoués dans les deux modes, avec et sans l’exercice sur les ouvertures. Les quatre relevés sont dans [le dossier des géants](../../2026-12-12/elevation/giants/).
 
 Ces relevés utilisent Chromium et le rendu logiciel. Le contrôle numérique du mixage ne mesure ni la latence du haut-parleur ni le débit d’un téléphone physique.
+
+## Comment compter les poses
+
+Une cellule est une région dessinée dans une planche. Une pose peut combiner plusieurs cellules et leurs articulations. Maintenir cette pose pendant quatre pas à 60 Hz dure environ 67 ms. Les résultats visuels ci-dessous se comptent séparément pour chaque commande, tenue et orientation. Ils ne mesurent ni le débit d’un écran physique ni un nombre de dessins inédits.
+
+### Les huit tenues de Parallaxe
+
+Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé ont chacun 86 dessins sur onze planches. Chaque sens a son propre encrage. Les 14 planches de direct et de coude avaient porté le total à 400 dessins. Les 24 nouvelles planches de prise, de capteur et de carabine ajoutent 288 dessins pour atteindre 688. La tenue de base de Parallaxe conserve sa série distincte.
+
+| Commande | Préparation | Action | Retour | Dessins par côté | Poses rendues par côté |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 7 | 3 | 13 | 6 | 9 |
+| Coup de coude | 16 | 5 | 28 | 8 | 15 |
+| Balayage | 13 | 4 | 24 | 7 | 20 |
+| Prise | 9 | 2 | 35 | 7 | 18 |
+| Leurre local | 30 | 1 | 27 | 8 | 20 |
+| Rappel du leurre | 12 | 1 | 18 | 6 | 12 |
+| Carabine | 18 | 1 | 29 | 9 | 19 |
+| Décrochage | 8 | 10 | 18 | 7 | 17 |
+| Trace optique | 22 | 1 | 28 | 7 | 17 |
+| Croisement de trajectoires | 38 | 1 | 34 | 12 | 31 |
+
+Le test des images sources parcourt chaque phase des dix commandes à 60 Hz. Il retrouve tous les nouveaux dessins en jeu. La pose active reste celle du contact ou de l’émission à l’instant prévu. Le décrochage se poursuit pendant le déplacement. Pour les collisions et les limites de l’arène, le moteur conserve la silhouette de référence de chaque phase.
+
+Dans le Codex, les 160 séquences couvrent 7 296 pas. En additionnant les signatures propres à chaque séquence, on passe de 2 080 à 2 848 poses en mouvement normal. Les 720 retours sur une position passée retrouvent la même vue. Le contrôle en mouvement réduit compte 1 232 vues. Aucun contact avec le cadre dans les deux séries. Certaines poses de garde ou de repos servent à plusieurs commandes.
+
+En duel au clavier, le premier état observable arrive après un pas. Les huit tenues et les deux côtés représentent donc 7 136 pas observables. Les deux opérateurs s’écartent pour le contrôle du tir complet, car à distance de départ les balles interrompent le rangement de la carabine. Un essai distinct mesure la sortie réelle de la balle. Sur les huit pas suivants, le point de bouche et son angle sont projetés depuis le dessin de recul. Le test vérifie 256 alignements en classique et en nouvelle génération, ainsi que l’extinction de l’éclair si cette option est désactivée.
+
+Les canons des 24 variantes de Tank Box ont aussi été rejoués après l’ajout des articulations. Les 384 scénarios Canvas et les 384 scénarios WebGL donnent des relevés identiques à leur référence. Les 1 536 départs et impacts et les 10 624 vues contrôlées gardent un écart de pointe inférieur à 0,000024 pixel.
+
+```sh
+node --test scripts/test-cqc-ressac.mjs
+node docs/cqc-reprise/2026-12-27/optique/ressac.mjs --maree
+```
+
+### Machines du Versus
+
+Le [relevé des assemblages](assemblages.csv) couvre 25 combattants, deux tenues supplémentaires, dix commandes et les deux directions. Les 540 séquences totalisent 28 038 pas, dont 27 996 états visuels distincts au sein de leur séquence. La mesure utilise le rendu Chromium du Codex à 840 × 780, lu à 210 × 195. La suspension, le bras, l’outil et la pointe ont leurs propres temps de départ et de rappel. Les 3 020 extrémités de phase vérifiées concordent entre Codex et Versus. Les 2 700 retours au même pas donnent les mêmes pixels.
+
+Les vérifications des appuis portent sur les déplacements libres. Les 29 326 contacts consécutifs mesurés restent fixes à moins de 0,000001 unité. Les 200 départs de projectile gardent leur position et leur instant. Le plus grand écart angulaire de cette révision vaut 30,3° sur l’avant-bras éloigné du double Tripod en manteau, pendant les six pas de préparation du coup léger.
+
+### Veilbreak
+
+Le [relevé des duels](veilbreak.csv) suit dix commandes par silhouette et les phases supplémentaires des boss. Les 800 séquences des dix agents en huit tenues passent de 1 à 4 cellules et de 2 à 47 poses en médiane. Le maintien le plus long passe de 55 à 4 pas. Les 390 séquences humaines adverses passent de 2 à 49,5 poses médianes sur leur illustration initiale.
+
+Les 410 séquences de machines passent de 51 à 53 poses médianes. Sur ce groupe, 107 en gagnent, 254 gardent le même nombre et 49 en perdent. Par exemple, la première phase du Rail Warden passe de 7 à 54,5. Les poses comptent ici les transformations des cellules arrondies au dixième de pixel, caméra et déplacement du personnage exclus. Les deux rotors vectoriels du Hover Lens ont été vérifiés séparément sur 515 pas. Les 83 408 états de simulation et les 276 pas de lancement observés concordent avant et après.
+
+Dans le CSV, `horloge` donne les durées de préparation, de contact et de reprise. `temps` compte les pas rendus après mise à jour, `phase` le palier du boss, `gel` le plus long maintien consécutif. `calme` porte sur sept instants de contrôle en mouvement réduit.
+
+Pour rejouer les contrôles ciblés depuis la racine du dépôt
+
+```sh
+node --test scripts/test-cqc-appuis-machines.mjs scripts/test-cqc-ressac.mjs scripts/test-cqc-veilbreak-posture.mjs
+node docs/cqc-reprise/2026-12-27/optique/ressac.mjs --tenue=ressac
+```
+
+## Appuis et tempo à 60 pas par seconde
+
+Un **dessin** désigne une région d’une planche. Une **pose** associe un dessin à la position de ses pièces. Une **vue** est le résultat peint, comparé à cadrage constant dans le Codex. Plusieurs pas peuvent conserver une même pose, y compris au contact ou pendant une interruption. Une hausse du nombre de vues ne mesure ni les performances du GPU ni le nombre de nouveaux dessins.
+
+### Attaques et appuis
+
+- Le Versus et le Core lisent les repères par empreinte de planche et rectangle. Le registre de la première passe compte 30 765 cellules réparties en 4 779 groupes sur 4 668 planches distinctes pour la taille, le col, l’avant-bras et les éléments suspendus. Les ajouts de Parallaxe portent ce registre à 31 137 cellules sur 4 706 planches distinctes. Les pivots suivent le sens du dessin. Les figures, les armes et les fils utilisent leurs points d’attache propres.
+- Les jambes utilisent un transfert de poids quand les deux appuis sont séparables. Le solveur à deux segments conserve les longueurs et verrouille les chevilles. Les repères couvrent 8 015 cellules de 1 884 tenues. 7 017 de ces dessins disposent en plus de lignes de coupe inclinées sur 8 683 genoux. Une posture sans séparation fiable garde sa base solidaire.
+- Sur 48 090 rendus de ces cellules, les pixels aux semelles sont les mêmes que dans le rendu neutre de la cadence. Par rapport à la source brute, 26 des 149 contrôles rapprochés diffèrent déjà par l’échantillonnage du rendu neutre. La ligne de contact ne change pas. Le contrôle numérique de continuité porte sur 777 455 positions. La planche de Cunningham a permis de rectifier 23 plis sur 16 poses.
+- Les machines et créatures ont deux registres spécialisés, 3 050 cellules d’archive et 735 cellules des séries dessinées. Les cartons utilisent le pli de la coque et laissent les appuis au sol. Sur Tank Box d’origine, les vues du léger, du lourd, de la commande avant, de la spéciale et du super passent respectivement à 9, 13, 17, 22 et 27 vers la droite. Les armes en rafale retrouvent leur pose de référence aux départs de coup.
+- Sur les 27 assemblages, l’écart angulaire maximal entre deux pas du double trépied en manteau descend de 30,3 à 23,0 degrés. Celui du modèle nain descend de 26,4 à 22,8 degrés. Les 540 séquences conservent leurs 28 038 pas et leurs 200 départs. Le relevé antérieur `assemblages.csv` reste disponible comme référence.
+- Le premier contrôle du Codex en mouvement normal couvre 40 tenues dont les neuf cartons, soit 800 séquences et 39 694 pas. On compte 13 034 vues en additionnant les signatures propres à chaque séquence, au moins neuf par séquence, et 3 838 retours sur une position passée. Aucun contact avec le cadre. Le réglage du super à visière ouverte et celui de la commande arrière de Little Gray déplacent la caméra, à échelle constante. Le contrôle des deux tenues entières passe sur 1 906 pas.
+
+### Trois autres terrains de combat
+
+Dans le **Core**, la posture suit le temps propre du combattant, y compris lors des chocs et des pauses. Une action très courte retrouve son dessin d’entrée disponible dès la première mise à jour. La comparaison de développement sur 94 combattants de base et 2 214 séquences donne 2,75 puis 11,62 configurations de dessin par séquence en moyenne. Les configurations comptent les paramètres articulés au centième. Les 103 164 pas de simulation et 748 départs concordent. Un contrôle de rendu séparé couvre 30 séquences en navigateur et les quatre moyens de réduire le mouvement.
+
+Dans **l’Arsenal et les défis**, le pilote dissocie ses appuis, son geste et son arme. Les articulations de veille ont leur horloge propre et libèrent les pièces pendant le tir. COCOON oriente les batteries, Gander ses tourelles et Battle Gear son viseur. Le radôme de REX cesse de pivoter à sa destruction. Les deux grilles de refroidissement d’EXCELSUS et du bulldozer utilisent les ailettes de leurs dessins. Arsenal Gear conserve ses trappes fermées au repos pour réserver leur ouverture au signal d’attaque.
+
+Les 835 séquences d’opérateur et 142 attaques de machine contrôlées présentent plusieurs poses. Le suivi des six veilles sur 96 pas en mission donne de 45 à 96 états de rendu et 12 images distinctes sur 12 prises espacées pour chaque machine. Sur les sept missions de comparaison, 50 347 matrices et 84 vues proches du contact conservent les repères attendus. Les pilotes de test terminent les 35 missions en 64 519 pas et les 12 parcours supplémentaires d’EXCELSUS en 16 397 pas.
+
+Dans **Veilbreak**, les contours des manches, du gant, de la cape et de la botte suivent mieux les articulations. Les mesures d’ouverture, de collision et de géométrie des arènes ont été rejouées. Le contrôle de la salle d’entraînement couvre 16 formats, 80 présentations et 360 images.
+
+### Reproduire les mesures de cadence
+
+```sh
+node --test scripts/test-cqc-cadence.mjs scripts/test-cqc-cadence-machine.mjs scripts/test-cqc-transfert.mjs scripts/test-cqc-cadence-core.mjs scripts/test-cqc-arsenal-gestes.mjs scripts/test-cqc-appuis-machines.mjs
+mkdir -p captures
+CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/variantes.mjs 0 8 --complet --strict --base --cadence
+```
+
+Le dernier appel couvre les huit premiers combattants et produit `cadence-all-0-8.jsonl`. Décaler les deux bornes de huit jusqu’à 382 pour couvrir le registre. Le mode normal mesure chaque pas sur le canevas de la fiche, relève les vues sur un échantillon de 84 × 78 pixels et rejoue des positions dans l’ordre inverse. La mesure en mouvement réduit reste disponible en retirant `--cadence`.
+
+## Lire et entendre les tirs
+
+### Préparation
+
+Dans Versus, le signal sonore et la fermeture du réticule se produisent ensemble, de six à onze pas avant le contact selon la durée de préparation. Le repère de la lame suit la portée du premier au dernier pas actif. Un missile guidé indique seulement son axe initial sur un horizon maximal de 22 pas. L’avertissement s’arrête au départ, à l’interruption ou au changement de technique. Le mouvement réduit conserve le trait et fixe le réticule.
+
+Le contrôle en navigateur porte sur 191 tenues et 37 commandes avec avertissement. En comptant chaque côté, 642 axes de tir et 22 portées de lame sont vérifiés. Les 32 022 mesures de préparation et 5 976 rendus comprennent les deux orientations et le réglage de mouvement réduit. Le premier projectile est mesuré **au moment de la création**, avant le guidage ou la gravité. L’écart maximal observé sur sa position et sa direction est nul. Le contrôle de la lame compare la géométrie des zones actives.
+
+### Vol, renvoi et armement
+
+Les 664 commandes de lancer et de brouillage du registre ont été rejouées dans les deux sens. Les 1 328 essais conservent les mêmes états de simulation sur 126 318 pas et 3 304 départs. La traînée raccorde désormais les 16 ricochets et 14 retours auparavant invisibles à l’inversion. Lors des 302 rebonds au sol, la partie entrante reste attachée au point de contact puis se dissipe. Le sol sec, la neige, la poussière et la pluie donnent des réactions différentes. Un renvoi conserve le dessin de l’objet et change l’attribution de la touche.
+
+Les 33 commandes de piège conservent leurs zones et leurs délais sur 13 518 pas. Deux utilisent leurs dessins propres. Les 31 autres ouvrent leurs appuis à l’armement. Sur 2 112 rendus échantillonnés, le nombre de rectangles de secours passe de 1 984 à zéro. Les fragments du brouilleur suivent les événements de coupe en temps réel. Pour retrouver les fragments dans une relecture, il faut rejouer l’événement.
+
+### Son et éclairage
+
+La banque Web Audio de Versus passe de 51 à 71 timbres procéduraux. Aux 18 charges déjà présentes s’ajoutent 53 repères de préparation ou de verrouillage. La comparaison des états finaux couvre 665 essais, lame incluse. Le relevé par commande retrouve les 1 652 départs au pas attendu. L’impact dans le décor, le renvoi et l’interception suivent la position du contact.
+
+Le calcul des matières économise des lectures de pixels sur les lignes peu occupées. Les contrôles numériques couvrent 672 configurations. Sur le banc isolé de l’éclairage réduit, le temps médian d’attaque passe de 7,03 à 5,61 ms et celui de l’explosion de 7,15 à 5,90 ms. En jeu complet, seuls 17 blocs sur 24 sont plus rapides sur ordinateur et 14 sur 24 au format mobile émulé. Certaines médianes de marche et d’attaque sur mobile régressent. Ces mesures en navigateur logiciel ne garantissent pas 60 images par seconde sur téléphone.
+
+```sh
+node --test scripts/test-cqc-visee.mjs scripts/test-cqc-bruitages.mjs scripts/test-cqc-projectile-rebonds.mjs scripts/test-cqc-optique-matieres.mjs
+mkdir -p captures
+CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/visee.mjs
+```
+
+## Signaux de combat de Veilbreak et du Core
+
+Dans Veilbreak, le tir, la traînée, le point de contact et le son suivent le même événement. Un lest marque son demi-tour. Le grappin déploie son crochet. Un tir intercepté donne deux éclats séparés. Quand une action est interrompue, sa préparation disparaît avec elle. Le premier et le deuxième changement de phase des vingt boss ont des signaux différents. Les réglages de mouvement réduit ou sans flash gardent les informations de fusée et écartent les nouveaux effets lumineux.
+
+| Contrôle de Veilbreak | Résultat |
+| --- | --- |
+| 50 profils, 53 commandes, 93 départs | 17 timbres au lieu de 7, 17 traînées distinctes au lieu de 11 |
+| Annonce avant le tir | 47 commandes longues ou de précision et les ruées de 11 machines |
+| Deux tirs rapprochés de Switchback | Les deux départs sont audibles à 100 ms d’intervalle même sur huit pas rattrapés |
+| Contact de 13 types sans fusée dans les deux sens | 26 points au bord de la cible, 208 états du signal |
+| Deux seuils de 20 boss, deux orientations | 80 transitions, 1 576 images locales sur 1 576 pas actifs |
+| Géants | 12 duels, 35 820 pas sur les quatre parcours de contrôle, dont un en mouvement réduit |
+
+Les images locales sont les empreintes des pixels de l’effet seul, comparées au sein de chaque séquence. Les volumes, la direction et les timbres sont calculés dans la banque Web Audio du jeu. Les 324 essais de charge entre 32 et 96 kHz ne montrent pas d’écrêtage.
+
+Dans le Core, le registre du mode intégré contient 66 éléments et celui du défi autonome en contient 64. La vérification contrôle les deux machines nécessaires dans chaque registre et leurs paramètres. Les deux opérations AC!D peuvent se lancer sans que les autres entrées invalident leur pilote.
+
+Le son conserve la priorité des échantillons chargés par le joueur. Les tirs déclenchés puis détruits au contact pendant un seul pas ont désormais le timbre de leur arme. Sur les 95 combattants de base à deux distances, le contrôle couvre 380 commandes et 302 tirs. Il ne reste aucune des 68 erreurs de timbre repérées au contact. Sur quinze boss, les 88 alertes, 243 pas de création de dangers et 36 explosions se font entendre. Les vérifications ciblées du Core en navigateur ont écarté les trois galeries hors parcours. La page autonome AC!D a été chargée intégralement.
+
+```sh
+node --test scripts/test-cqc-veilbreak-echos.mjs scripts/test-cqc-veilbreak-relief.mjs
+node --test scripts/test-cqc-acid-registre.mjs scripts/test-cqc-core-bruitages.mjs
+```
+
+## Lire et entendre les machines
+
+Les 35 machines de l’Arsenal utilisent leur portée et leur orientation réelles pour prévenir le joueur. Sur les 111 attaques, 107 avertissements ont évolué. Les quatre canons possédaient déjà leur propre affichage. Les 111 avertissements sont lisibles sur la prise à 640 × 360. Le choc se place à la première intersection avec le volume atteint. Les tests comparent les deux règles de collision du jeu sur 1 920 segments.
+
+| Zone | Séquences rejouées | Pas par version | Contrôle |
+| --- | ---: | ---: | --- |
+| Arsenal | 111 | 7 748 | États de combat identiques à chaque pas |
+| AC!D et Revengeance | 15 | 1 350 | RAY annonce les 78 unités de hauteur du rayon. Le rail et les missiles ont un préavis. |
+| Mêmes duels depuis le Core | 15 | 1 350 | Sur les 14 contacts, mêmes dégâts et mêmes 33 éléments d’effets |
+| Autres géants du Core | 22 | 4 787 | Les 18 anciens cadres de chute disparaissent après la dernière munition. |
+
+La projection d’un missile est limitée à son trajet rectiligne et à sa durée restante. Le joueur peut encore l’intercepter. La commande de mouvement réduit garde la lecture de la menace, sans la faire pulser.
+
+Les deux pilotes AC!D du Core reprennent les corps et les postures de leurs salles autonomes, à 82 pixels au repos. Les trois rencontres de Revengeance gardent leur équipement de chapitre et ses gestes à environ 102 pixels. Les commandes de reprise restent accessibles pendant le rechargement. Un décodage tardif de l’ancienne salle ne peut plus changer de pilote.
+
+Sur 71 séquences de ces cinq combats, 2 965 pas gardent les mêmes états et volumes avant et après. La somme des images distinctes par séquence passe de 118 à 2 780. Ce total compte des rendus de pièces articulées. Les quatre arrêts sur défaite restent fixes. La réduction du mouvement fige bien les 213 prélèvements de contrôle. Les contrôles ciblés du Core ont omis les galeries hors parcours.
+
+Les cinq nouveaux timbres d’Arsenal et des salles autonomes demandent ensemble 227 840 octets de son mono une fois tous chargés. Sur les séquences d’essai, 36 contacts ne sonnent plus en double. Les trois tirs du Harrier aux pas 40, 43 et 46 conservent leurs intervalles de 50 ms même quand le navigateur rattrape quinze pas. Les 24 981 relectures d’un état déjà sonorisé sont silencieuses. Six chargements à froid et 85 mélanges de charge à pleine puissance ont servi à contrôler la pause, la sourdine, la reprise et les crêtes.
+
+```sh
+node --test scripts/test-cqc-machines-alertes.mjs scripts/test-cqc-pilotes-core.mjs scripts/test-cqc-bruitages.mjs
+```

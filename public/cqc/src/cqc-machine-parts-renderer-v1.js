@@ -480,9 +480,9 @@
         const p=rootLocal.get(part.id);history.attached.set(part.id,{...p,matrix:p.matrix.slice(),pivot:p.pivot.slice(),rect:p.rect?.slice() || null,basis:basisMatrix(state.detachmentBasis)?.slice() || null});
       }
       history.frame=frame;
-      return paint(context,entry,transforms,state.frontParts);
+      return paint(context,entry,transforms,state.frontParts,state.paintPiece);
     }
-    function paint(context,entry,transforms,front) {
+    function paint(context,entry,transforms,front,paintPiece) {
       // The arms on the far side can reach in front of the hull after a
       // collapse. Preserve the authored layer order within each plane.
       const order=entry.machine.paintOrder;
@@ -501,7 +501,8 @@
             });
             context.closePath();context.clip();
           }
-          context.drawImage(image,...r,-p.pivot[0]*p.imageScale,-p.pivot[1]*p.imageScale,r[2]*p.imageScale,r[3]*p.imageScale);
+          if(typeof paintPiece!=='function'||!paintPiece(context,part.id,p,image,r))
+            context.drawImage(image,...r,-p.pivot[0]*p.imageScale,-p.pivot[1]*p.imageScale,r[2]*p.imageScale,r[3]*p.imageScale);
         }
         finally { context.restore(); }
       }

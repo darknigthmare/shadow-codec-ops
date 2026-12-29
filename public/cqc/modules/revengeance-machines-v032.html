@@ -106,6 +106,7 @@
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
 <script src="../src/cqc-projectile-flight.js"></script>
+<script src="../src/cqc-machines-alertes.js"></script>
 <script src="../src/cqc-machine-parts-renderer-v1.js"></script>
 <script src="../src/cqc-machine-parts-catalog-v1.js"></script>
 <script src="../src/cqc-pass16-machine-catalog.js"></script>
@@ -169,6 +170,7 @@
 <script src="../src/cqc-pass35-bladewolf-articulation.js"></script>
 <script src="../src/cqc-pass35-pw-box-articulation.js"></script>
 <script src="../src/cqc-pass31-raiden-r00.js"></script>
+<script src="../src/cqc-arsenal-gestes.js"></script>
 <script src="../src/cqc-pass27-arsenal-native-player.js"></script>
 <script src="../src/cqc-optique-options.js"></script>
 <script src="../src/cqc-optique-particules.js"></script>
@@ -301,7 +303,7 @@ function start(){
  if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'raiden',opponent:id,source:'mgr32',difficulty},start))return;
  resetState();running=true;paused=false;controls.clear();
  ui.result.hidden=ui.pause.hidden=true;room.engage(id);
- window.CQC_BRUITAGES?.challenge(state);
+ window.CQC_BRUITAGES?.challenge(state,null,machineRayFor,bossPoint);
  ui.log.textContent=defs[id].episode+' · '+defs[id].name;
  draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -415,7 +417,7 @@ function onParry(source){
  state.stats.parries++;state.player.fc=clamp(state.player.fc+22,0,100);showMessage('PARADE PARFAITE',1.1);if(state.boss==='ray'){const idx=source.side===1?1:0;if(!state.legDone[idx]){state.legs[idx]=Math.max(0,state.legs[idx]-700);if(state.legs[idx]<=0){state.activeLeg=idx;state.headOpen=4.2;state.target=2;showMessage('APPUI RETOURNÉ · TÊTE EXPOSÉE',1.8)}}}
  else if(state.boss==='grad'){state.batteryOpen=3.7;state.target=1;showMessage('CHARGE RETOURNÉE · BATTERIE EXPOSÉE',1.8)}
  else if(state.boss==='excelsus'&&state.phase===2&&state.blades[source.side]>0){state.bladeOpen=source.side;state.bladeOpenT=4.2;state.target=state.bladeOpen;showMessage(`LAME ${state.target+1} RETOURNÉE`,1.8)}}
-function damagePlayer(amount,source){const p=state.player;if(p.inv>0)return false;if(source&&source.high&&p.crouch)return false;if(source&&source.low&&!p.onGround&&p.y<535)return false;if(source&&source.parryable&&p.parryT>0){onParry(source);source.hit=true;return false}plate.impact(state,{x:p.x,y:p.y-(p.crouch?26:48)},'player');p.hp=Math.max(0,p.hp-amount);p.inv=.48;p.healT=0;p.attackT=0;state.stats.damageTaken+=Math.round(amount);showMessage(`IMPACT · -${Math.round(amount)}`,.7);if(p.hp<=0)finish(false,'RAIDEN HORS COMBAT');return true}
+function damagePlayer(amount,source,point=null){const p=state.player;if(p.inv>0)return false;if(source&&source.high&&p.crouch)return false;if(source&&source.low&&!p.onGround&&p.y<535)return false;if(source&&source.parryable&&p.parryT>0){onParry(source);source.hit=true;return false}plate.impact(state,point||{x:p.x,y:p.y-(p.crouch?26:48)},'player');p.hp=Math.max(0,p.hp-amount);p.inv=.48;p.healT=0;p.attackT=0;state.stats.damageTaken+=Math.round(amount);showMessage(`IMPACT · -${Math.round(amount)}`,.7);if(p.hp<=0)finish(false,'RAIDEN HORS COMBAT');return true}
 function updatePlayer(dt){const p=state.player;p.attackCd=Math.max(0,p.attackCd-dt);p.parryCd=Math.max(0,p.parryCd-dt);p.parryT=Math.max(0,p.parryT-dt);p.inv=Math.max(0,p.inv-dt);p.bladeCutCd=Math.max(0,p.bladeCutCd-dt);p.fc=clamp(p.fc+dt*(p.bladeModeT>0?0:7),0,100);p.crouch=keys.has('ArrowDown')&&p.onGround&&p.bladeModeT<=0;
  if(p.healT>0){p.healT-=dt;if(p.healT<=0){p.nano--;p.hp=clamp(p.hp+2000,0,p.maxHp);state.stats.heals++;showMessage('NANOPÂTE APPLIQUÉE',1)}}
  if(p.bladeModeT>0){p.bladeModeT-=dt;p.bladeCutCd=Math.max(0,p.bladeCutCd-dt);if(p.bladeModeT<=0&&p.bladeCuts<p.bladeNeed)failBlade()}
@@ -427,7 +429,7 @@ function updateProjectiles(dt){for(const pr of state.projectiles){
  if(pr.nativePending){pr.delay=Math.max(0,pr.delay-dt);if(pr.delay>0)continue;pr.nativePending=false;const v=globalThis.CQC_PASS18_MACHINES?.mgrWeaponVector?.(state,{kind:'shot'});if(v?.axisVisible&&Number.isFinite(v.angle)){const speed=Math.hypot(pr.vx,pr.vy);pr.x=v.x;pr.y=v.y;pr.vx=Math.cos(v.angle)*speed;pr.vy=Math.sin(v.angle)*speed;pr.nativeSourcePart=v.part;pr.nativeOrigin={x:pr.x,y:pr.y};pr.nativeEmissionAngle=v.angle;}}
  pr.life-=dt;if(pr.side==='player'&&pr.kind==='rocket'){const tp=bossPoint(),dx=tp.x-pr.x,dy=tp.y-pr.y,l=Math.hypot(dx,dy)||1;pr.vx=pr.vx*.94+dx/l*32;pr.vy=pr.vy*.94+dy/l*32}
  pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;if(pr.kind==='missile'&&pr.side==='boss'&&Math.hypot(pr.x-pr.targetX,pr.y-pr.targetY)<28){pr.life=0;addHazard({x:pr.targetX-55,y:505,w:110,h:80,warn:0,active:.28,damage:pr.damage,id:'missile-explosion'})}
- if(pr.side==='boss'){const r=playerRect();if(pr.x+pr.r>r.x&&pr.x-pr.r<r.x+r.w&&pr.y+pr.r>r.y&&pr.y-pr.r<r.y+r.h){if(damagePlayer(pr.damage,pr))pr.life=0;else pr.life=0}}
+ if(pr.side==='boss'){const r=playerRect();if(pr.x+pr.r>r.x&&pr.x-pr.r<r.x+r.w&&pr.y+pr.r>r.y&&pr.y-pr.r<r.y+r.h){if(damagePlayer(pr.damage,pr,window.CQC_MACHINES_ALERTES?.contact(r,pr)))pr.life=0;else pr.life=0}}
  }
  state.projectiles=state.projectiles.filter(pr=>pr.life>0&&pr.x>-100&&pr.x<1380&&pr.y>-120&&pr.y<820)}
 function machineRayFor(h){
@@ -449,7 +451,7 @@ function updateHazards(dt){for(const h of state.hazards){if(h.warn>0){h.warn-=dt
    state.machineEvents.push({kind:'sweep',id:h.id,side:h.side,sources:[4+h.side],
      startedFrame:state.machineClock-1,warn:0,active:1,recovery:18});
  }
- if(h.active>0&&!h.hit){const r=playerRect(),native=machineRayFor(h),hit=native?rayHitsRect(native,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit){if(damagePlayer(h.damage,h))h.hit=true;else h.hit=true}}}state.hazards=state.hazards.filter(h=>h.warn>0||h.active>0)}
+ if(h.active>0&&!h.hit){const r=playerRect(),native=machineRayFor(h),hit=native?rayHitsRect(native,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit){if(damagePlayer(h.damage,h,window.CQC_MACHINES_ALERTES?.contact(r,h,native)))h.hit=true;else h.hit=true}}}state.hazards=state.hazards.filter(h=>h.warn>0||h.active>0)}
 function update(dt){if(!state||paused)return;const machineFrame=state.machineClock||0;state.machineEvents=(state.machineEvents||[]).filter(e=>{e.age=Math.max(0,machineFrame-e.startedFrame);return e.age<e.warn+e.active+e.recovery});const p=state.player,slow=p.bladeModeT>0?.24:1,world=dt*slow;if(state.messageT>0)state.messageT-=dt;for(const s of state.slashes)s.life-=dt;state.slashes=state.slashes.filter(s=>s.life>0);
  updatePlayer(dt);
  if(state.transitionT>0){
@@ -472,12 +474,15 @@ function finish(win,label){if(!running)return;
  if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;ui.resultTitle.textContent=label||'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label||'OPÉRATION ÉCHOUÉE';ui.resultText.textContent=summary;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#07080c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#657682';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*clamp(val/max,0,1),h-4);ctx.fillStyle='#edf4f7';ctx.font='bold 13px monospace';ctx.fillText(label,x,y-7)}
 function drawPlayer(){
- const selected=nativePilotPose(),calibration=pilotCalibration(selected.face);
+ const selected=nativePilotPose(),face=window.CQC_ARSENAL_GESTES?.finishFace(state,selected)??selected.face;
+ const calibration=pilotCalibration(face);
  if(!pilotReady()||!calibration){nativePilotMetrics.pendingDraws++;return}
- const {p,action,pose,face}=selected;
+ const {p,action,pose}=selected;
  ctx.save();
  if(p.inv>0&&Math.floor(p.inv*20)%2===0)ctx.globalAlpha=.35;
- const drawn=window.CQC_COMBAT_SPRITES.draw(ctx,nativePilotFighter(),p.x+calibration.xOffset,p.y+calibration.yOffset,face,calibration.scale,pose);
+ const fighter=nativePilotFighter(),x=p.x+calibration.xOffset,y=p.y+calibration.yOffset;
+ const drawn=window.CQC_ARSENAL_GESTES?.pilot(ctx,state,fighter,x,y,face,calibration.scale,pose,action)
+   ??window.CQC_COMBAT_SPRITES.draw(ctx,fighter,x,y,face,calibration.scale,pose);
  ctx.restore();
  if(drawn){nativePilotMetrics.drawn++;nativePilotMetrics.byAction[action]=(nativePilotMetrics.byAction[action]||0)+1;nativePilotMetrics.last={action,face,costume:nativePilotFighter().costume,x:p.x,y:p.y,scale:calibration.scale,actionTime:pose.actionTime}}
  else nativePilotMetrics.pendingDraws++;
@@ -497,9 +502,10 @@ function draw(){
  drawPlayer();
  plate.foreground(ctx,state,bossPoint());
  room.sync(state,targetName(),formatTime(state.t),canBlade());
- for(const h of state.hazards){const warn=h.warn>0,native=machineRayFor(h);if(native){ctx.save();ctx.strokeStyle=warn?'#ffd05ba0':'#ff895b';ctx.lineWidth=warn?2:native.radius*2;ctx.setLineDash(warn?[12,8]:[]);if(warn||!window.CQC_PASS18_VFX?.drawBeam(ctx,native.from,native.to,'fire-projectile',(h.initialActive-h.active)*60,{width:native.radius*2,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})){ctx.beginPath();ctx.moveTo(native.from.x,native.from.y);ctx.lineTo(native.to.x,native.to.y);ctx.stroke();}ctx.restore();continue;}plate.threat(ctx,h,{episode:'mgr',attackKind:state.attackKind,time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})}
- for(const pr of state.projectiles){if(pr.nativePending||pr.delay>0)continue;if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#9ff5ff':'#ff6b78';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#e6ffff':'#ffd0d5';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.07,pr.y-pr.vy*.07);ctx.stroke()}
- for(const s of state.slashes){ctx.save();ctx.globalAlpha=clamp(s.life/.45,0,1);ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.scale(s.scale||1,s.scale||1);if(!window.CQC_PASS18_VFX?.paint(ctx,'hf-blue-slash',(.45-s.life)*60,1,{noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches},27)){ctx.strokeStyle='#f5ffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-70,0);ctx.lineTo(70,0);ctx.stroke();}ctx.restore()}
+ for(const h of state.hazards){const warn=h.warn>0,native=machineRayFor(h);if(native){if(window.CQC_MACHINES_ALERTES?.beam(ctx,h,native,'mgr'))continue;ctx.save();ctx.strokeStyle=warn?'#ffd05ba0':'#ff895b';ctx.lineWidth=warn?2:native.radius*2;ctx.setLineDash(warn?[12,8]:[]);if(warn||!window.CQC_PASS18_VFX?.drawBeam(ctx,native.from,native.to,'fire-projectile',(h.initialActive-h.active)*60,{width:native.radius*2,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches})){ctx.beginPath();ctx.moveTo(native.from.x,native.from.y);ctx.lineTo(native.to.x,native.to.y);ctx.stroke();}ctx.restore();continue;}plate.threat(ctx,h,{episode:'mgr',attackKind:state.attackKind,time:state.startedAt-state.t,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches})}
+ window.CQC_MACHINES_ALERTES?.departures(ctx,state);
+ for(const pr of state.projectiles){if(pr.nativePending||pr.delay>0)continue;if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#9ff5ff':'#ff6b78';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#e6ffff':'#ffd0d5';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.07,pr.y-pr.vy*.07);ctx.stroke()}
+ for(const s of state.slashes){ctx.save();ctx.globalAlpha=clamp(s.life/.45,0,1);ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.scale(s.scale||1,s.scale||1);if(!window.CQC_PASS18_VFX?.paint(ctx,'hf-blue-slash',(.45-s.life)*60,1,{noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches},27)){ctx.strokeStyle='#f5ffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-70,0);ctx.lineTo(70,0);ctx.stroke();}ctx.restore()}
  const p=state.player,d=defs[state.boss];
  bar(42,42,420,23,p.hp,p.maxHp,'#69d583','RAIDEN');
  let bossVal=state.head,bossMax=state.headMax;
@@ -532,7 +538,7 @@ function drawPreview(){
  stop();state=null;room.preview(selectedBoss,selectedMode);
 }
 function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);
- window.CQC_BRUITAGES?.challenge(state);
+ window.CQC_BRUITAGES?.challenge(state,null,machineRayFor,bossPoint);
  draw();if(running)raf=requestAnimationFrame(loop)}
 const plate=window.CQC_DEFIS_MACHINES,room=plate.install('mgr32',root,ui);
 const controls=plate.controls(root,keys,{

@@ -40,7 +40,7 @@ async function coreRuntime() {
     vm.runInContext(declaration + '\n' + assignment, root);
   }
   const late = scripts.slice(scripts.indexOf(pilotPublisher), scripts.indexOf(pilotInstaller) + 1);
-  assert.deepEqual(late, [pilotPublisher, 'src/cqc-pass31-raiden-r00.js', pilotInstaller]);
+  assert.deepEqual(late, [pilotPublisher, 'src/cqc-pass31-raiden-r00.js', 'src/cqc-arsenal-gestes.js', pilotInstaller]);
   return {root, late};
 }
 
@@ -63,6 +63,9 @@ test('real late Core Arsenal installation preserves Quiet, all 95 profiles, full
   for (const entry of costumesBefore.values()) assert.ok(entry);
 
   for (const file of late) await load(root, file);
+  for (const action of ['pilot', 'machine', 'finishFace']) {
+    assert.equal(typeof root.CQC_ARSENAL_GESTES[action], 'function', action + ': gestures loaded before the pilot');
+  }
   const player = root.CQC_PASS27_ARSENAL_NATIVE_PLAYER;
   assert.equal(player.status().installed, true);
   assert.deepEqual(plain(player.status().rejected), []);

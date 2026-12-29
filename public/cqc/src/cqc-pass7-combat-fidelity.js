@@ -157,7 +157,8 @@
       if(q.y>=E.FLOOR-10){q.y=E.FLOOR-10;q.vy=-Math.abs(q.vy)*.46;q.vx*=.7;}
       const foe=[s.a,s.b][1-q.owner],hit=E.hitbox(foe);
       if(hit&&E.overlap(hit,{x:q.x-16,y:q.y-12,w:32,h:24})){
-        q.dead=true;addEvent(s,'chaffDestroyed',foe,{id:q.id});continue;
+        q.dead=true;addEvent(s,'chaffDestroyed',foe,{id:q.id});
+        root.CQC_PROJECTILE_FLIGHT?.chaffCut?.(state,s.events.at(-1),q);continue;
       }
       if(q.x<30||q.x>1250||q.y>E.FLOOR+100||q.y<(root.CQC_PASS19_VERSUS_SPATIAL?.worldCeiling(s)??-140)){q.dead=true;continue;}
       if(q.age>=(q.def.fuse||62)||q.life<=0)disperse(s,q);
@@ -216,14 +217,14 @@
     c.strokeStyle='#c4cbcb';c.lineWidth=zoom;c.strokeRect(-5*zoom,-8*zoom,10*zoom,16*zoom);
     c.fillStyle='#383f42';c.fillRect(-4*zoom,-10*zoom,8*zoom,2*zoom);c.restore();return true;
   }
-  function drawChaff(c,s,toX,toY,zoom=1){
+  function drawChaff(c,s,toX,toY,zoom=1,opts={}){
     const fields=s.pass7Chaff?.fields||[];if(!fields.length||!Number.isFinite(zoom)||zoom<=0)return false;
     c.save();
     for(const field of fields){
       const alpha=Math.min(1,field.life/25),r=field.radius*zoom;c.strokeStyle=`rgba(196,203,202,${.32*alpha})`;c.lineWidth=1.5*zoom;
       c.beginPath();c.arc(toX(field.x),toY(field.y),r,0,Math.PI*2);c.stroke();
       c.fillStyle=`rgba(215,220,214,${.55*alpha})`;
-      for(let n=0;n<18;n++){const angle=n*2.399963+(s.frame-field.id)*.006,d=r*(.25+.75*((n*7)%19)/19),x=toX(field.x)+Math.cos(angle)*d,y=toY(field.y)+Math.sin(angle)*d;c.fillRect(x,y,3*zoom,1*zoom);}
+      for(let n=0;n<18;n++){const angle=n*2.399963+(opts.reducedMotion?0:(s.frame-field.id)*.006),d=r*(.25+.75*((n*7)%19)/19),x=toX(field.x)+Math.cos(angle)*d,y=toY(field.y)+Math.sin(angle)*d;c.fillRect(x,y,3*zoom,1*zoom);}
     }
     c.restore();return true;
   }

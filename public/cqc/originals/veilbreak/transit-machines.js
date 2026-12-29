@@ -379,6 +379,35 @@
     }
   }
 
+  // The field gun turns inside the top collar. The cryogenic nozzle can
+  // only slide along its sleeve. The strip exposed behind either moving end
+  // stays inside the original barrel width. No second muzzle stays on the cab.
+  const barrels={
+    [rail]:{cut:[995,206,1164,206,1164,243,1010,235,995,230],
+      x:995,y:221,travel:23,angle:.105,radius:7},
+    [rime]:{cut:[1620,416,1690,406,1691,519,1642,519,1620,520],
+      x:1620,y:468,travel:11,angle:0,radius:43}
+  };
+  function barrel(c,tex,p,tool){
+    const {cut,x,y,travel,angle,radius:r}=tool;
+    // During a ranged wind-up the muzzle settles back on the native aim
+    // before release. At discharge the rig uses the complete original hull.
+    const slide=p.stroke.slide;
+    c.save();
+    hinge(c,x,y,angle*slide);
+    if(slide>0){
+      const len=2+travel*slide;
+      const metal=c.createLinearGradient(x,y-r,x,y+r);
+      metal.addColorStop(0,'#383534');metal.addColorStop(.21,'#b8ad96');
+      metal.addColorStop(.37,'#747065');metal.addColorStop(.76,'#242324');
+      metal.addColorStop(1,'#494744');
+      c.fillStyle=metal;c.fillRect(x-2,y-r,len+2,2*r);
+    }
+    c.translate(travel*slide,0);
+    plate(c,cut,tex);
+    c.restore();
+  }
+
   const guards={
     vb_boss_aerie_09:[
       [[1112,539,1069,503,1126,467,1234,488,1355,552,1335,574,1165,571,1119,568,1134,540],1330,554,1380],
@@ -417,7 +446,7 @@
   function draw(c,image,b,p) {
     const animate=!p.still && !p.dead && !!lamps[p.id];
     const tex=animate && texture(c,image);
-    const motion=!animate ? 0 : p.recover ? 1-clamp(p.recover) : p.strike ? 1 : clamp(p.windup);
+    const motion=!animate ? 0 : p.stroke?.guide ?? (p.recover ? 1-clamp(p.recover) : p.strike ? 1 : clamp(p.windup));
     // The covers follow the cab, never the wheel trucks or blade shafts.
     const distance=Number.isFinite(p.distance) ? p.distance*b.h/p.height :
       (p.walk || 0)*.8*b.h/TAU*(p.direction || 1);
@@ -467,7 +496,9 @@
         drive(c,tex,p,distance);
         c.restore();
         c.translate(0,compression);
-        hull(c,image,b,p,[truck]);
+        const tool=p.stroke&&barrels[p.id];
+        hull(c,image,b,p,tool?[truck,tool.cut]:[truck]);
+        if(tool)barrel(c,tex,p,tool);
         if(p.id===rime) {
           handwheel(c,tex,535,454,18,1.4*motion);
           handwheel(c,tex,1169,435,20,-1.4*motion);

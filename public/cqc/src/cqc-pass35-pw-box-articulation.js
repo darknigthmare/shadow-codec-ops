@@ -246,11 +246,49 @@
   }finally{c.restore();}
   return true;
  }
+ // The operators take the weight under the lower edge of the box.
+ // Their visible boots stay on the original sheet. The lid, panels and
+ // any stowed weapon move as one, never on a calibrated firing stroke.
+ function suspension(c,args,q){
+  const {cadence,frame,image,factor,entry,pose={}}=args;
+  if(!cadence||q.ko||pose.jump||pose.versusMove?.kind==='projectile'||
+     (q.requested==='shoot'&&!pose.versusMove)||finite(pose.boxFireAge))return false;
+  const load=cadence.score(entry.uid,pose);
+  if(!load||(!load.tilt&&!load.drop))return false;
+  const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
+  const seam=row.seam,center=w/2;
+  const right=seam.findIndex(p=>p[0]>=center);
+  if(right<1)return false;
+  const [x0,y0]=seam[right-1],[x1,y1]=seam[right];
+  const y=y0+(y1-y0)*(center-x0)/(x1-x0);
+  const cap=.028*h/w,sign=row.side==='left'?-1:1;
+  const tilt=sign*clamp(load.tilt*Math.PI/360,-cap,cap);
+  const press=h*load.drop*.0038;
+  const [u,v]=atSource([center,y],frame,factor);
+  const underlap=h*.008;
+  c.save();
+  try{
+   // Follow the moving hem across both ends. The overlap is concealed
+   // by the upper sheet, including the sloped wall of an open flap.
+   const cs=Math.cos(tilt),sn=Math.sin(tilt);
+   const lower=seam.map(([a,b])=>[a,b+(a-center)*sn+(b-y)*(cs-1)+press-underlap]);
+   c.beginPath();path(c,[...lower,[w,h],[0,h]],frame,factor);c.clip();
+   whole(c,image,frame,factor);
+  }finally{c.restore();}
+  c.save();
+  try{
+   c.translate(u,v+press*factor);c.rotate(tilt);c.translate(-u,-v);
+   c.beginPath();path(c,q.parts.find(part=>part.id==='carton_shell').sourcePolygon,frame,factor);
+   c.clip();whole(c,image,frame,factor);
+  }finally{c.restore();}
+  return true;
+ }
  function drawSourceParts(context,args={}){
   const {entry,frame,image,factor,pose={},requested}=args;
   if(!context||!image||!finite(factor)||factor<=0)return false;
   if(!owns(entry,frame))return drawArchive(context,args);
   const q=inspect(entry.uid,frame,pose,{factor,requested,worldMotion:args.worldMotion});
+  if(q&&!q.barrel?.recoil&&!q.barrel?.rotation&&suspension(context,args,q))return true;
   if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){whole(context,image,frame,factor);return true;}
   const sight=sights.get(frame.rect.join(',')),w=frame.rect[2],h=frame.rect[3];
   const [x,y]=atSource(q.barrel.pivot,frame,factor),[sx,sy]=q.barrel.slide;

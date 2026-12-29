@@ -42,7 +42,9 @@
   const selected=poseFor(state),cal=selected&&calibration(selected.face),player=state?.player;
   if(!installed||!selected||!cal||!context||!player){metrics.pendingDraws++;return true;}
   const x=Number.isFinite(player.x)?player.x:0,y=Number.isFinite(player.y)?player.y:0;
-  const painted=renderer().draw(context,fighter(),x+cal.xOffset,y+cal.yOffset,selected.face,cal.scale,selected.pose);
+  const actor=fighter(),px=x+cal.xOffset,py=y+cal.yOffset;
+  const painted=root.CQC_ARSENAL_GESTES?.pilot(context,state,actor,px,py,selected.face,cal.scale,selected.pose,selected.desired)
+    ??renderer().draw(context,actor,px,py,selected.face,cal.scale,selected.pose);
   if(painted){metrics.drawn++;metrics.byAction[selected.action]=(metrics.byAction[selected.action]||0)+1;metrics.last={costume:COSTUME,action:selected.action,desired:selected.desired,physicalPoseAlias:selected.physicalPoseAlias,face:selected.face,scale:cal.scale,uprightArenaUnits:200};}
   else metrics.pendingDraws++;
   // Correct native body stays absent while decoding, never replaced with the black body.

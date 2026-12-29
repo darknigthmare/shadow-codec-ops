@@ -109,6 +109,52 @@
     }
   };
 
+  // The travelling end of the tool stays clear of the armour cut and
+  // the struts. Use native pixels and the same bearing as the lamp socket.
+  const tools={
+    vb_enemy_tripod_tug:[
+      {pivot:[1281,369],angle:.29,cut:part([1274,350,1314,315,1468,315,1468,397,
+        1395,397,1381,371,1345,367,1331,390,1304,390,1301,379,1274,372])},
+      {pivot:[1282,438],angle:-.27,cut:part([1277,439,1302,434,1306,418,1322,418,
+        1345,445,1388,449,1401,418,1468,413,1468,490,1288,490,1277,464])}
+    ],
+    vb_enemy_ceiling_crawler:[
+      {pivot:[1030,438],angle:.125,eye:true,cut:part([1023,450,1025,435,1064,391,
+        1194,385,1234,406,1213,481,1043,501,1021,487])}
+    ],
+    vb_enemy_harpoon_drone:[
+      {pivot:[1220,547],angle:-.08,slide:[25,5],cut:part([1217,528,1247,531,1250,486,
+        1356,486,1356,641,1228,641,1229,584,1214,570])}
+    ],
+    vb_enemy_countermine_beetle:[
+      {pivot:[1384,621],angle:0,slide:[14,16],cut:part([1367,627,1386,601,
+        1441,602,1441,681,1419,682,1381,641])}
+    ]
+  };
+  function implement(c,image,tool,p,signal,rig){
+    const {cut,pivot:[x,y],angle,slide,eye}=tool;
+    const drive=p.stroke.slide,dx=(slide?.[0]||0)*drive,dy=(slide?.[1]||0)*drive;
+    if(slide){
+      // A short shaft rides behind a retracting bit or harpoon.
+      const size=slide[0]>18?24:17;
+      line(c,x,y,x+dx,y+dy,size,'#231e1d');
+      line(c,x,y-2,x+dx,y+dy-2,size*.57,'#847466');
+      line(c,x,y-4,x+dx,y+dy-4,2,'#d4c7a9');
+    }else{
+      c.save();clip(c,cut);
+      if(eye)oval(c,x+55,y,111,58,'#242527');
+      else oval(c,x,y,31,25,'#232021');
+      c.restore();
+    }
+    c.save();turn(c,x,y,angle*drive,dx,dy);
+    layer(c,image,cut);
+    if(eye){
+      p.pin?.(0,rig.eye[0],rig.eye[1]);
+      lamps(c,p,signal,...rig.eye);
+    }
+    c.restore();
+  }
+
   // One cosmetic access cover per machine. Each contour follows a real seam
   // in the source PNG. The pin, signed play and landing lane are independent.
   // The sentry cover belongs to the swivelling shell, not the fixed support.
@@ -463,8 +509,12 @@
     const frame=active?p.frame:0;
     const distance=active?(p.distance==null?(p.walk||0)*p.direction*b.h*.8/tau:p.distance/sy):0;
     const brace=p.brace??Number(p.guard),kick=p.kick??Number(p.hit);
-    const effort=active ? p.windup*.6+(p.strike ? .6+.4*sin(Math.PI*p.strike) : 0)
-      +(p.recover ? .6*(1-p.recover) : 0) : 0;
+    const effort=active ? p.stroke?.effort ?? (p.windup*.6+(p.strike ? .6+.4*sin(Math.PI*p.strike) : 0)
+      +(p.recover ? .6*(1-p.recover) : 0)) : 0;
+    const movingTools=active&&p.stroke?tools[p.id]:null;
+    // The carrier changes direction while its support is still under load.
+    // Keep the scanner rail and both pads independent from that motion.
+    const slide=active&&p.stroke?p.stroke.slide:0;
     const load=active?brace-kick+.38*effort:0;
     const signal={
       color:p.hit?'#ff7754':p.guard?'#79eeff':p.strike?'#fff5b0':p.windup?'#ff9b3b':'#ffc060',
@@ -479,6 +529,7 @@
       c.beginPath();c.rect(-8,-8,p.width+16,p.height+16);
       c.save();c.scale(sx,sy);c.translate(-b.x,-b.y);
       if(articulate)for(const leg of rig.legs)shape(c,leg.cut);
+      if(movingTools)for(const tool of movingTools)shape(c,tool.cut);
       if(damage&&!(active&&rig.carrier))shape(c,panel.cut);
       if(active&&rig.head)shape(c,rig.head);
       if(rig.pads&&travel)for(const pad of rig.pads)shape(c,pad.cut);
@@ -499,7 +550,7 @@
     // A front leg, the near duct or the near wheel carries the drive plate.
     // The sentry charger slides inside its turning head, over a fixed base.
     const drive=rig.legs?.[rig===rigs.vb_enemy_tripod_tug?1:rig.legs.length-1];
-    if(!active||!rig.head&&!rig.plate&&!rig.arch){
+    if(!active||!rig.head&&!rig.plate&&!rig.arch&&!movingTools?.[0].eye){
       if(rig.carrier)p.pin?.(0,362,297);
       else if(rig.plate)p.pin?.(0,1100,345);
       else p.pin?.(0,rig.eye[0],rig.eye[1]);
@@ -518,7 +569,7 @@
       for(const leg of rig.legs)strut(c,image,leg,step(leg,distance,stride,tripod?2/3:.5,travel,load),leg===drive?p.pin:null);
     }
     if(rig.ducts&&active){
-      const bank=.043*sin(frame*.058)+.082*load+.029*sin(distance*.012);
+      const bank=.043*sin(frame*.058)+.082*load+.029*sin(distance*.012)+.034*slide;
       c.save();clip(c,rig.ducts[0].shell);
       line(c,1147,284,1293,363,61,'#403931');
       line(c,1243,348,1305,418,63,'#302c28');
@@ -530,12 +581,13 @@
     if(rig.wheels&&active)for(const part of rig.wheels)wheel(c,part,distance);
     if(active&&rig.plate){
       track(c,image,distance);
-      shield(c,image,rig,p,signal,-.058-.052*load-.026*sin(frame*.046),.042*load+.018*sin(frame*.046));
+      shield(c,image,rig,p,signal,-.058-.052*load-.026*sin(frame*.046)-.046*slide,.042*load+.018*sin(frame*.046)-.029*slide);
     }else if(active&&rig.arch){
-      gantry(c,image,rig,p,signal,14+8*sin(frame*.052)+9*load,56+54*sin(frame*.063+effort));
+      gantry(c,image,rig,p,signal,14+8*sin(frame*.052)+9*load-6*slide,56+54*sin(frame*.063+effort+.43*slide));
     }else if(active&&rig.head){
-      housing(c,image,rig,p,signal,tilt,load+.22*sin(frame*.049),damage);
-    }else lamps(c,p,signal,...rig.eye);
+      housing(c,image,rig,p,signal,tilt,load+.22*sin(frame*.049)+(rig.carrier?.42*slide:0),damage);
+    }else if(!movingTools?.[0].eye)lamps(c,p,signal,...rig.eye);
+    if(movingTools)for(const tool of movingTools)implement(c,image,tool,p,signal,rig);
     if(damage){
       c.save();
       if(active&&rig.carrier)turn(c,...rig.pivot,tilt);

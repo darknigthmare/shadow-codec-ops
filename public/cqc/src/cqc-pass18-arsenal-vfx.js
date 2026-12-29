@@ -130,10 +130,21 @@
   return api()?.drawAt(c,effect,b.x,b.y,phase,1,{...options,angle:Math.atan2(b.vy,b.vx)})===true;
  }
  const events={shield:'block',parry:'parry',destroy:'explosion',hit:'armor',player:'hit'};
- function impact(c,f){
+ const facings=new WeakMap();
+ function impact(c,f,s){
   if(!f||![f.x,f.y,f.t].every(Number.isFinite)||!Object.hasOwn(durations,f.kind))return false;
   const effect={...f,max:durations[f.kind],type:events[f.kind]};
-  root.CQC_IMPACTS?.core(effect,{facing:f.kind==='parry'?1:-1});
+  // Some machines fire from the left. Retain the struck side through a
+  // subsequent turn or a target change. Stand-alone rooms keep their default.
+  let facing=facings.get(f);
+  if(!facing){
+   const guard=f.kind==='parry',onPilot=guard||f.kind==='player';
+   const from=onPilot?s?.boss?.x:s?.player?.x;
+   const dir=Math.sign(f.x-from)||(onPilot?-1:1);
+   facing=f.kind==='player'?dir:-dir;
+   facings.set(f,facing);
+  }
+  root.CQC_IMPACTS?.core(effect,{facing});
   return api()?.drawFX(c,effect,f.x,f.y,1,opts())===true;
  }
  function event(c,e,state){if(!e||e.age<e.warn)return false;const age=e.age-e.warn;if(e.kind==='beam'){const id=['raymass','ray_mgR'].includes(state?.def?.id)?'fire-projectile':'heavy-rail';return api()?.drawBeam(c,e.from,{x:e.x,y:e.y},id,age,{...opts(),width:10})===true;}if(e.kind==='stomp'||e.kind==='sweep')return api()?.drawAt(c,e.kind==='sweep'?'steel-slash':'dust-plume',e.x,590,age,1,opts())===true;return false;}

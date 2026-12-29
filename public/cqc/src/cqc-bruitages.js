@@ -15,6 +15,38 @@
     ({from, to, ms, gain, offset, rise, grit});
   const air = (...args) => ({...tone(...args), air:true});
   const sounds = {
+    // Turbine winding up, gas valve opening, and metal links tearing loose.
+    turbine: [air(590,2180,369,.265,0,114), tone(107,291,312,.126,0,96,1.67), tone(462,981,306,.069,32,110,.48), air(3140,620,245,.297,135,53)],
+    vent: [air(5470,960,79,.385), tone(559,182,112,.132,0,2,1.94), air(890,5290,412,.421,9,92), air(4250,395,406,.364,134,85)],
+    rupture: [air(6250,415,119,.69), tone(153,51,295,.366,0,1.3,1.1), tone(569,148,227,.173,14,7,2.38), air(2580,380,251,.493,57,3), tone(1170,792,139,.147,112,1,1.82), air(4410,1510,98,.37,174), tone(870,491,96,.115,212,1,1.55)],
+    // Pressure release, fracture, escalating launch alarm and an arming pin.
+    piston: [air(560,4270,123,.37,0,9), tone(224,51,149,.235,0,2,1.58), air(5160,960,127,.51,72), tone(660,311,79,.115,101,2,1.63)],
+    fracture: [air(6340,1400,77,.61), tone(2560,1820,144,.127,3,1,.6), air(3740,8120,109,.28,47), tone(3872,2260,161,.068,67), tone(1400,730,108,.127,95,2,1.86)],
+    siren: [tone(188,584,223,.169,0,16,.47), air(1140,2780,237,.25,0,12), tone(359,986,176,.142,191,9,.61), air(3710,850,113,.29,267)],
+    pin: [air(4820,1730,29,.42), tone(1430,1050,61,.111,0,1.2,1.32), air(7350,3400,37,.28,55), tone(880,245,68,.143,54,1.8,1.74)],
+    // Short, quiet wind-ups. Each lock decays before the next live muzzle tick.
+    sight: [air(910,3210,174,.27,0,42), air(3340,710,87,.21,39,9), tone(409,272,81,.079,46,3,.6)],
+    sear: [air(6670,2040,32,.39), tone(2010,1240,47,.11), air(4180,530,61,.38,23), tone(866,460,69,.13,24,1,1.2)],
+    winding: [air(410,3320,193,.22,0,69), tone(88,477,202,.13,0,85,1.35), tone(225,980,156,.062,37,45,.8)],
+    coil: [tone(320,1250,91,.144,0,35,1.17), air(3600,7900,71,.29,5,24), air(6700,1470,51,.34,50), tone(1830,620,49,.09,51,2,2.1)],
+    lock: [air(3860,750,39,.32), tone(1640,1270,56,.115,0,1.4,.74), tone(810,650,46,.118,36,1.2,.3), air(5380,3210,35,.23,36)],
+    draw: [air(1230,7160,102,.27,0,25), tone(2210,1590,131,.067,21,5), tone(3760,3220,86,.034,24,4)],
+    steel: [air(5140,2200,39,.43), tone(3110,2850,95,.107), tone(1080,970,92,.137,2,1.4,.33)],
+    // A turn is audible at the far end of the throw.
+    arc: [air(1040,4580,130,.39,0,43), tone(411,1070,112,.079,4,36,.94), air(3900,670,77,.36,83,4), air(2980,890,69,.24,137,6)],
+    rebound: [air(4430,1770,35,.43), tone(410,224,69,.166), tone(1310,1095,108,.099,3), air(5340,2080,31,.27,33)],
+    splash: [air(480,3390,96,.44,0,8), tone(244,103,105,.123), air(6050,930,74,.29,27), air(5040,2390,45,.23,81)],
+    intercept: [air(6730,1430,53,.71), tone(2010,1150,96,.156,0,1,1.74), tone(311,152,125,.221,8), air(5310,870,94,.47,33), air(5860,2660,45,.29,88)],
+    redirect: [air(7710,1840,53,.69), tone(1510,1370,165,.194), tone(2873,2620,137,.13,2), tone(764,367,211,.185,31,2,1.2), air(1330,7040,114,.49,34,19), air(6300,1310,105,.38,105)],
+    screen: [air(1930,7260,47,.51,0,9), tone(837,570,145,.154,0,2,2.1), tone(378,113,179,.224,6,2,.61), air(6910,761,135,.42,17)],
+    jam: [air(7100,1420,49,.4), tone(1030,210,90,.116,0,2,4.7), air(4340,800,86,.36,41), tone(431,124,91,.1,49,1,2.5)],
+    disperse: [air(4610,1700,148,.32,0,6), air(1270,7100,189,.25,17,37), air(2950,650,162,.23,62,11)],
+    // The energy of a hit belongs to one surface-specific transient.
+    spall: [air(7810,2050,47,.84), tone(331,152,126,.356,0,1,1.6), tone(2360,2170,107,.124,1), tone(938,865,184,.137,2), air(4710,840,111,.47,9), air(6090,2540,45,.32,64)],
+    clash: [air(7030,2700,65,.66), tone(1060,878,249,.168), tone(2460,2060,193,.15,3), air(4320,640,164,.57,8), tone(290,136,135,.25,9,1,1.2)],
+    vest: [air(5500,890,52,.73), tone(220,82,121,.36,0,1,.65), air(1600,320,124,.57,4), tone(435,277,78,.091,6), air(2870,660,74,.42,31)],
+    puncture: [air(7020,1340,37,.62), tone(357,115,74,.227,0,1,1.54), air(2670,460,99,.48,5), tone(134,67,108,.134,12)],
+    frost: [air(6790,3560,46,.54), tone(2450,1890,116,.111,0,1,.4), tone(4080,3230,86,.061,12), air(5630,550,197,.45,13), tone(297,98,93,.19,21), air(7290,2760,43,.23,67)],
     step: [air(2550,300,42,.35), tone(167,72,81,.16), air(1320,610,56,.3,25,5)],
     wet: [air(1430,200,74,.32), tone(129,69,105,.15), air(980,6700,72,.25,7,23), air(3650,1250,66,.22,46), air(5200,3100,27,.14,93)],
     tread: [air(3830,740,52,.37), tone(132,75,118,.2), tone(452,401,142,.104,3), tone(1170,1030,92,.065,14), air(2670,280,73,.28,52)],
@@ -65,6 +97,9 @@
     link: [air(3600,7100,82,.31,0,13), tone(1270,701,123,.112,0,2,1.54), air(2690,590,110,.29,26)],
     relay: [tone(708,211,95,.135,0,2,.83), air(1140,5140,166,.48,0,54), tone(250,738,171,.133,35,7,.63)],
     engage: [air(1950,480,112,.54), tone(249,106,173,.265,0,1,.62), air(5860,810,65,.35,76), tone(821,623,112,.14,76)],
+    // Ceramic shield fragments, then a stressed hinge cut by a heavy blade.
+    splinters: [air(7420,1590,113,.623), tone(307,104,161,.28,0,1.3,1.9), tone(1970,1660,146,.118,5), air(2650,430,185,.525,17), air(6960,2710,127,.363,63), tone(3190,2110,133,.073,95), air(5920,2140,73,.267,162)],
+    shear: [air(1830,7990,84,.52,0,11), tone(921,328,148,.214,0,3,2.4), tone(2140,2230,125,.09,7), air(6530,380,177,.679,23), tone(180,49,283,.356,34,2,1.46), tone(608,347,173,.173,84,1,1.57), air(4230,721,139,.314,158)],
     knockout: [tone(176,39,497,.43,0,1,.45), air(3730,175,357,.71,0,18), tone(629,157,327,.15,39,3,1.89), air(2300,250,254,.43,102)]
   };
 
@@ -109,11 +144,19 @@
   const gain = .5;
   // Build frequent transients between paints, after unlocking. No timer
   // fallback on browsers where only synchronous rendering is available.
-  function warm(ctx) {
-    if (!root.requestIdleCallback) return;
-    const queue = ['step','swipe','hit','guard','pistol','rifle','jump','land','swing','blade','rocket','blast'];
+  const warming = new WeakSet();
+  function warm(ctx, live = enabled) {
+    if (!root.requestIdleCallback || warming.has(ctx)) return;
+    warming.add(ctx);
+    const queue = live === enabled && root.ArsenalEngine ?
+      ['engage','warning','rifle','pistol','plating','rocket','slam','blast','rupture','siren','turbine'] :
+      ['step','swipe','hit','guard','pistol','rifle','jump','land','swing','blade','rocket','blast'];
+    if (live !== enabled) queue.unshift('pin','engage','warning','dash','piston');
+    if (root.CQCCombat048Pass8) queue.push('sight','sear','spall','coil');
+    if (live === enabled && root.CQC_DEFIS_MACHINES)
+      queue.splice(0,queue.length,'engage','warning','rocket','blade','slam','beam','clash','cut','shear','breach','splinters');
     function next(deadline) {
-      if (disposed || !enabled() || root.document.hidden) return;
+      if (disposed || !live() || root.document?.hidden) { warming.delete(ctx); return; }
       if (deadline.timeRemaining() > 3) {
         try { buffer(ctx, queue.shift()); } catch { return; }
       }
@@ -122,12 +165,13 @@
     root.requestIdleCallback(next);
   }
   const active = new Set(), recent = new Map();
-  let context, bus, output, button, disposed = false, available = !!Context;
+  let context, bus, output, button, lastCue, disposed = false, available = !!Context;
   let muted = false, level = 0, count = 0;
   const enabled = () => available && !muted && level > 0;
   function silence() {
     for (const stop of active) stop();
     recent.clear();
+    lastCue = null;
     feet = new WeakMap();
   }
   function refresh() {
@@ -190,29 +234,44 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { disposed = !e.persisted; silence(); });
   }
-  function play(name, x = 640, side = 0, frame) {
+  function play(name, x = 640, side = 0, frame, timing) {
     if (!name || disposed || !enabled() || context?.state !== 'running' || root.document.hidden) return;
     const key = name + '/' + side, prior = recent.get(key);
     const now = context.currentTime;
     let at = now;
+    const quiet = timing === 'detail';
+    // At most 15 ticks per Arsenal advance. Do not collapse the last
+    // rounds of a vehicle burst when another cue opens that same batch.
+    const lead = timing === 'arsenal' ? .25 : .15;
+    // Multiple Versus steps may arrive in the same display frame. The
+    // lock and launch must retain their order even with different voices.
+    if (timing && lastCue) {
+      const elapsed = frame - lastCue.frame;
+      if (elapsed >= 0 && elapsed < 16) at = clamp(lastCue.at + elapsed / 60, now, now + lead);
+    }
     if (prior) {
       // A late paint can run multiple simulation ticks at once. Preserve
       // the spacing of actual burst releases without queuing a whole replay.
       const distance = frame - prior.frame;
-      if (distance > 0 && distance < 16) at = Math.min(now + .15, Math.max(now, prior.at + distance / 60));
+      if (distance > 0 && distance < 16) at = Math.min(now + lead, Math.max(at, prior.at + distance / 60));
       const gap = name === 'denied' ? .22 : ['step','wet','tread'].includes(name) ? .095 : .02;
       if (at - prior.at < gap) return;
     }
+    if (quiet && active.size >= 8) return;
     if (active.size >= 12) {
-      if (name !== 'knockout' && name !== 'debris') return;
-      active.values().next().value();
+      let retire;
+      for (const stop of active) if (stop.quiet) { retire = stop; break; }
+      if (!retire && name !== 'knockout' && name !== 'debris') return;
+      (retire || active.values().next().value)();
     }
     try {
       const sound = buffer(context, name);
       if (!sound) return;
       const source = context.createBufferSource(), pan = context.createStereoPanner?.();
       source.buffer = sound;
-      source.playbackRate.value = 1 + ((count * 7) % 11 - 5) * .009;
+      // Replaying the same tick keeps its pitch even after a muted passage.
+      const take = timing ? Math.abs(frame * 7 + side * 3) : count * 7;
+      source.playbackRate.value = 1 + (take % 11 - 5) * .009;
       if (pan) {
         pan.pan.value = Number.isFinite(x) ? clamp((x - 640) / 800, -.74, .74) : 0;
         source.connect(pan);
@@ -230,6 +289,8 @@
       }
       source.onended = release;
       source.start(at);
+      if (timing) lastCue = {frame, at};
+      stop.quiet = quiet;
       active.add(stop);
       recent.set(key, {at:Math.max(at, context.currentTime), frame});
       count++;
@@ -255,6 +316,8 @@
     bind:'pulse', voice:'pulse', object:'throw', hawk:'swing', puppet:'spin', metal:'plating', chaff:'throw'
   };
   function launch(q, owner, move) {
+    // An EMP grenade releases its charge at the fuse.
+    if (move?.tag === 'emp' && move.fuse && move.gravity) return 'throw';
     // On contact in the release tick, the simulation may already have removed the round.
     const round = q && !q.dead ? q : {def:move, owner:owner.slot, age:1, x:owner.x, y:owner.y};
     const effect = root.CQC_PROJECTILE_FLIGHT?.effect?.(round, owner) || root.CQC_PASS18_VFX?.versusEffect?.(round);
@@ -264,8 +327,8 @@
   const gestures = {
     jump:'jump', dash:'dash', trapPlaced:'latch', trapDestroyed:'debris', mineMiss:'denied',
     reload:'reload', recover:'heal', observe:'scan', mark:'scan', denied:'denied', teamDenied:'denied',
-    observeMiss:'denied', reflect:'parry', parry:'parry', barrier:'parry', throwTech:'parry',
-    projectileDestroyed:'ricochet', chaffDestroyed:'ricochet', chaffProjectile:'throw',
+    observeMiss:'denied', reflect:'redirect', parry:'parry', barrier:'screen', throwTech:'parry',
+    projectileDestroyed:'intercept', chaffDestroyed:'intercept', chaffProjectile:'throw',
     chaffDispersed:'emp', assistStart:'relay', tagComplete:'relay', knockoutTag:'relay',
     tagStart:'link', tagInterrupted:'breach', assistInterrupted:'breach', knockoutPending:'knockout',
     comboEscape:'dash', confirmCancel:'link', signature:'spark', detonator:'latch', selfDamage:'hit',
@@ -273,13 +336,79 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
-  const pending = new Set(), airborne = new WeakSet(), losses = new WeakMap();
+  // Visible aim is keyed to the live attack. A pause, interruption or tag
+  // cannot leave a future lock playing on an independent audio timer.
+  function windup(p, screen, frame) {
+    const a = p?.attack, m = a?.def;
+    if (!m?.telegraph || a.activated || p.hit || p.life <= 0 || a.t >= m.startup) return;
+    const early = m.startup >= 30 && a.name !== 'super' && a.t === Math.floor(m.startup / 3);
+    const lock = a.t === (root.CQC_VISEE?.verrou(m.startup) ?? m.startup - clamp(Math.round(m.startup * .2), 6, 11));
+    if ((!early && !lock) || heard.get(a) === a.t) return;
+    heard.set(a, a.t);
+    // Some rail-tagged shots use an ordinary scope and rifle in the atlas.
+    const family = m.kind === 'melee' ? 'blade' : launch(null, p, m);
+    const clip = family === 'blade' ? early ? 'draw' : 'steel' :
+      family === 'rail' || family === 'spark' ? early ? 'winding' : 'coil' :
+      family === 'beam' || family === 'rocket' ? early ? 'winding' : 'lock' :
+      early ? 'sight' : 'sear';
+    play(clip, screen(p.x), p.slot, frame, 'detail');
+  }
+  function burstClip(f) {
+    if (f.kind === 'smoke-cloud') return 'mist';
+    switch (f.tag) {
+      case 'wire': case 'snare': return 'bolt';
+      case 'tranq': case 'decoy': return 'disperse';
+      case 'emp': return 'emp';
+      case 'fire': return 'jet';
+      case 'drone': case 'barricade': return 'debris';
+      case 'puppet': return 'pulse';
+      default: return 'blast';
+    }
+  }
+  function contactClip(e, p, target, contact, armoured) {
+    const tag = e.tag, visual = target.f.visual;
+    const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
+      visual?.material === 'metal' || visual?.outfit === 'cyborg';
+    const edge = cutting(tag) || tag === 'shuriken' || tag === 'boomerang' ||
+      (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) &&
+        k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
+    const round = tag === 'ballistic' || tag === 'precision' || tag === 'rail' || tag === 'bolt';
+    if (tag === 'rocket') {
+      const id = p.f.combat.moves[e.slot]?.id;
+      return root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[id]?.effect === 'rocket-arm' ? 'plating' : 'blast';
+    }
+    if (metal) return edge ? 'clash' : round ? 'spall' : 'plating';
+    if (edge) return 'cut';
+    if (tag === 'metal') return 'plating';
+    if (tag === 'cold') return 'frost';
+    if (tag === 'mist' || tag === 'swarm' || tag === 'fire') return 'disperse';
+    if (tag === 'tranq' || tag === 'card') return 'puncture';
+    if (round && (visual?.material === 'armor' || visual?.material === 'segmented-suit')) return 'vest';
+    return e.amount >= 800 || tag === 'grapple' ? 'slam' : 'hit';
+  }
+  function floorContact(s, q, screen) {
+    // Both Pass8 and the separate Chaff adapter clamp a bouncing centre
+    // ten units above the floor. Ignore the last sub-unit settling motion.
+    if (!(q.def.gravity || q.kind === 'chaff') || q.y !== (root.CQCCombat048Pass8?.FLOOR ?? 568) - 10 ||
+        !(q.vy < -.8) || heard.get(q) === q.age) return;
+    heard.set(q, q.age);
+    const wet = s.stage && root.CQC_OPTIQUE_MATIERES?.wet?.(s.stage);
+    play(wet ? 'splash' : 'rebound', screen(q.x), q.owner, s.frame, 'detail');
+  }
+
+  const pending = new Map(), expiring = new Set(), knives = [];
+  const airborne = new WeakSet(), losses = new WeakMap();
+  let canisters, heard = new WeakMap();
   let lastState, lastFrame, phase, feet = new WeakMap();
   function versus(s, camera) {
     if (lastState === s && lastFrame === s.frame) return;
     if (s !== lastState || s.frame < lastFrame) {
       silence();
       pending.clear();
+      expiring.clear();
+      knives.length = 0;
+      canisters = undefined;
+      heard = new WeakMap();
       phase = null;
       lastState = s;
     }
@@ -290,26 +419,82 @@
     let view;
     const screen = x => camera && context?.state === 'running' && enabled() ? (view ||= camera(s)).toX(x) : x;
     const actor = i => i === 1 ? s.b : s.a;
-    const fire = (q, p, move) => play(launch(q, p, move), screen(q ? q.x - q.vx : p.x), p.slot, s.frame);
+    const fire = (q, p, move) => {
+      // A point-blank reflection already belongs to the defender here.
+      const out = q?.reflections ? null : q, clip = launch(out, p, move);
+      // A gala knife still has a ballistic tag. Retain its identity through
+      // reflection or a team switch, even when it hits on the release tick.
+      if (clip === 'blade' && move?.tag === 'ballistic') knives.push({q, slot:move.slot, owner:p.slot});
+      play(clip, screen(out ? out.x - out.vx : p.x), p.slot, s.frame, 'action');
+    };
     // A volley is registered in one tick. Keep the actual delayed round
     // through its first tick so even a point-blank collision makes one sound.
-    for (const q of pending) {
-      if (q.age === 1) fire(q, root.CQC_P74_TEAMS?.owner(s,q) || actor(q.owner), q.def);
+    for (const [q, p] of pending) {
+      if (q.age === 1) fire(q, p, q.def);
     }
     pending.clear();
-    for (const q of s.projectiles) {
-      if (q.age === 0 && q.delay === 0) pending.add(q);
-      if (q.def.gravity && q.y === 558 && q.vy < -.8) play('latch', screen(q.x), q.owner);
+    // Only a cloud or jet running its full lifetime dissipates here.
+    // Impacts, parries, round changes and off-screen removals have their
+    // own ending. A sustained stream gets a single tail on its last wisp.
+    for (const q of expiring) {
+      if (s.phase !== 'fight' || !q.dead || q.life !== 0 || Object.keys(q.hitTargets || {}).length ||
+          s.projectiles.some(n => n.owner === q.owner && n.burstId === q.burstId && n.def === q.def)) continue;
+      const x = screen(q.x);
+      if (x >= 0 && x <= 1280) play('disperse', x, q.owner, s.frame, 'detail');
     }
-    const burst = s.fx.filter(f => f.t === f.max && (f.kind === 'blast' || f.kind === 'smoke-cloud'));
-    for (const f of burst) {
-      const clip = f.kind === 'smoke-cloud' ? 'mist' : ['wire','snare'].includes(f.tag) ? 'bolt' :
-        f.tag === 'fire' ? 'jet' : 'blast';
-      play(clip, screen(f.x), f.owner);
+    expiring.clear();
+    for (const q of s.projectiles) {
+      if (q.delay > 0) continue;
+      if (q.age === 0) {
+        pending.set(q, root.CQC_P74_TEAMS?.owner(s,q) || actor(q.owner));
+        continue;
+      }
+      if (q.life === 1 && ['fire','swarm','mist','cold'].includes(q.def.tag)) expiring.add(q);
+      floorContact(s, q, screen);
+    }
+    if (s.pass7Chaff) for (const q of s.pass7Chaff.grenades) floorContact(s, q, screen);
+    // A device triggered immediately on arming is already gone. Its
+    // detonation, release or plume is then the only sound on this tick.
+    if (s.traps) for (const tr of s.traps) {
+      if (tr.age !== tr.arm || tr.dead || heard.get(tr) === tr.age) continue;
+      heard.set(tr, tr.age);
+      const signal = ['drone','decoy','puppet'].includes(tr.def.tag) ? 'lock' : 'sear';
+      play(signal, screen(tr.x), tr.owner, s.frame, 'detail');
+    }
+
+    // Events and contact drawings have the same ordering, including
+    // simultaneous hits. Consume each drawing once without marking it.
+    let hit = s.fx.length;
+    while (hit && s.fx[hit - 1].t === s.fx[hit - 1].max) hit--;
+    let ring = hit;
+    const point = f => root.CQC_IMPACTS?.point?.(f) || f;
+    const nextHit = () => {
+      while (hit < s.fx.length) {
+        const f = s.fx[hit++];
+        if (f.kind === 'hit' || f.kind === 'guard') return point(f);
+      }
+    };
+    const nextRing = () => {
+      while (ring < s.fx.length) {
+        const f = s.fx[ring++];
+        if (f.kind !== 'ring' || (f.tag !== 'counter' && f.tag !== 'shield')) continue;
+        // A buff can draw another ring immediately before a real contact.
+        const marker = root.CQC_IMPACTS?.point;
+        const mark = marker ? marker(f) : f;
+        if (mark) return mark;
+      }
+    };
+    const burst = [];
+    for (let i = hit; i < s.fx.length; i++) {
+      const f = s.fx[i];
+      if (f.kind !== 'blast' && f.kind !== 'smoke-cloud') continue;
+      burst.push(f);
+      const x = screen(f.x);
+      play(burstClip(f), x, f.owner ?? (x > 640 ? 1 : 0), s.frame, 'action');
     }
     let first = s.events.length;
     while (first && s.events[first - 1].frame === s.frame) first--;
-    let broken = -1, armored = -1;
+    let broken = -1, armored = -1, shock = -1;
     for (let i = first; i < s.events.length; i++) {
       const e = s.events[i], target = actor(e.target), support = s.teams?.[e.actor]?.assist?.actor;
       const p = support?.attack && support.attack.name === e.slot && support.attack.t === support.attack.def.startup ?
@@ -326,34 +511,76 @@
       if (e.type.startsWith('buff:')) name = e.type === 'buff:cloak' ? 'mist' : 'scan';
       if (e.type === 'heal' && p.attack?.def.kind === 'heal') name = 'heal';
       if (e.type === 'drowsy' && e.gauge >= 100) { name = 'mist'; x = target.x; }
+      if (e.type === 'trapPlaced') {
+        const trap = s.traps?.find(t => t.age <= 1 && t.owner === e.actor && t.def.slot === e.slot);
+        x = trap?.x ?? e.targetPosition ?? x;
+      }
       if (e.type === 'trapRecall') name = e.recalled ? 'latch' : 'denied';
       if (e.type === 'return' || e.type === 'ricochet') {
-        name = e.type === 'return' ? 'spin' : 'ricochet';
+        name = e.type === 'return' ? 'arc' : 'ricochet';
         x = s.projectiles.find(q => q.id === e.id)?.x ?? x;
       }
       if (e.type === 'projectile' && !e.index) {
         const q = s.projectiles.find(q => q.id === e.id);
-        const owner = q && root.CQC_P74_TEAMS?.owner(s,q) || p;
+        const owner = q && !q.reflections && root.CQC_P74_TEAMS?.owner(s,q) || p;
         fire(q, owner, q?.def || owner.f.combat.moves[e.slot]);
+      }
+      if (e.type === 'reflect' || e.type === 'parry' || e.type === 'barrier' ||
+          e.type === 'projectileDestroyed' || e.type === 'throwTech') {
+        const mark = nextRing();
+        x = mark?.x ?? x;
+        if (e.type === 'parry' && mark?.projectile) name = 'intercept';
+      }
+      if (e.type === 'trapDestroyed') x = nextHit()?.x ?? x;
+      if (e.type === 'chaffProjectile') {
+        const q = s.pass7Chaff?.grenades.find(q => q.id === e.id);
+        if (q) x = q.x - q.vx;
+      }
+      // Pass7 mutates the capsule, then filters the array. Its previous
+      // list still holds the exact interception point for this tick.
+      if (e.type === 'chaffDestroyed') x = canisters?.find(q => q.id === e.id)?.x ?? x;
+      if (e.type === 'chaffElectronics') {
+        // The cloud can reach a machine well after its initial spread.
+        if (!s.events.some(a => a.frame === s.frame && a.type === 'chaffDispersed' && a.actor === e.actor)) {
+          play('jam', screen(target.x), e.actor, s.frame, 'detail');
+        }
+      }
+      if (e.type === 'emp' || e.type === 'shock') {
+        shock = e.target;
+        if (burst.some(f => f.tag === 'emp')) name = null;
       }
       // Blocking produces both block and damage. A guard break replaces the guard.
       if (e.type === 'guardBreak') broken = 1 - e.actor;
       if (e.type === 'armor' || e.type === 'reactive') armored = e.actor;
       if (e.type === 'damage') {
-        x = target.x;
-        const parts = root.CQC_MACHINES_DEGATS?.condition(target);
+        const mark = nextHit();
+        const reserve = s.teams?.[e.target]?.assist?.actor;
+        const body = reserve?.lastHit === s.frame && (target.lastHit !== s.frame ||
+          Math.abs(mark?.x - reserve.x) < Math.abs(mark?.x - target.x)) ? reserve : target;
+        x = mark?.x ?? body.x;
+        const parts = root.CQC_MACHINES_DEGATS?.condition(body);
         const lost = parts ? Object.values(parts).filter(part => part.broken).length : 0;
-        const fracture = lost > (losses.get(target) || 0);
-        if (parts) losses.set(target, lost);
+        const fracture = lost > (losses.get(body) || 0);
+        if (parts) losses.set(body, lost);
         if (fracture) name = 'debris';
         else if (e.blocked) name = broken === e.target ? 'breach' : 'guard';
-        else if (hard(target) || armored === e.target) name = 'plating';
-        else if (!burst.some(f => f.tag === e.tag)) name = cutting(e.tag) ? 'cut' :
-          e.amount >= 800 || e.tag === 'grapple' ? 'slam' : 'hit';
-        broken = armored = -1;
+        else if (shock !== e.target && !burst.some(f => f.tag === e.tag && !mark?.projectile)) {
+          name = contactClip(e, p, body, mark, armored === e.target);
+        }
+        broken = armored = shock = -1;
       }
       if (['disarm','emp','shock','signature'].includes(e.type)) x = target.x;
-      if (name) play(name, e.type === 'roundEnd' ? 640 : screen(x), e.actor);
+      if (name) play(name, e.type === 'roundEnd' ? 640 : screen(x), e.actor, s.frame, 'action');
+    }
+    canisters = s.pass7Chaff?.grenades;
+    for (let i = knives.length - 1; i >= 0; i--) {
+      const q = knives[i].q;
+      if (!q || q.dead || !s.projectiles.includes(q)) knives.splice(i, 1);
+    }
+    if (s.phase === 'fight') {
+      windup(s.a, screen, s.frame);
+      windup(s.b, screen, s.frame);
+      if (s.teams) for (const team of s.teams) windup(team.assist?.actor, screen, s.frame);
     }
     for (const p of [s.a, s.b]) {
       if (root.CQC_PROVOCATION?.age(s,p) === 0) play('link', screen(p.x), p.slot);
@@ -416,7 +643,7 @@
 
   // Arsenal and the standalone missions use different clocks. Follow the
   // objects themselves, including cancelled warnings and reflected rounds.
-  const noticed = new WeakSet(), released = new WeakSet();
+  const noticed = new WeakSet(), released = new WeakSet(), redirected = new WeakSet();
   const impacts = {shield:'guard', hit:'plating', destroy:'debris', player:'slam', parry:'parry'};
   const attacks = {
     beam:'beam', stomp:'slam', sweep:'swing', flame:'jet', shot:'cannon', volley:'rocket',
@@ -425,92 +652,350 @@
     rail:'rail', plasma:'beam', wave:'spark', line:'beam', zone:'blast', tail:'swing', shock:'spark', ram:'slam'
   };
   let previous;
-  function impact(kind, x) { play(impacts[kind], x); }
+  function impact(kind, x, s, part) {
+    // The autonomous rooms already know the exact socket at collision.
+    // Replace the generic plate cue, never stack a second damage observer.
+    let name = impacts[kind];
+    if (s && (kind === 'hit' || kind === 'destroy')) {
+      if (s.boss === 'kodoque' || s.boss === 'chaioth') {
+        if (kind === 'destroy') name = s.body > 0 ? 'splinters' : 'debris';
+        else if (s.boss === 'chaioth' && s.phase === 2 && part === 1) name = 'jam';
+        else name = 'breach';
+      } else if (s.stats) {
+        if (kind === 'destroy') name = 'shear';
+        else if (s.boss === 'grad' && (part === 0 || !s.batteryOpen && s.shield > 0)) name = 'guard';
+        else name = 'clash';
+      }
+    }
+    play(name, x);
+  }
   function arsenal(s) {
-    if (previous?.s === s && previous.tick === s.tick) return;
-    const p = s.player, boss = s.boss;
-    const old = previous?.s === s ? previous : null;
+    // Observe the completed step, including every round of a skipped burst.
+    if (s.paused || previous?.s === s && previous.tick === s.tick) return;
+    const p = s.player, boss = s.boss, id = s.def.id;
+    const old = previous?.s === s && previous.tick < s.tick ? previous : null;
     previous = {s,tick:s.tick, target:s.target, shots:s.stats.shots, reloads:s.stats.reloads, air:p.y<598,
       rations:p.rations, dash:p.dashCd, action:boss.actionCd, lock:boss.lock, blocked:s.stats.blocked,
-      parry:p.parryCd, interrupts:s.stats.interrupts};
+      parry:p.parryCd, interrupts:s.stats.interrupts, destroyed:s.stats.destroyed, transition:s.transition,
+      unit:s.unit, nuke:s.nuke, launch:s.launch, terminal:s.terminal, terminalCue:old?.terminalCue};
     if (!old) { silence(); play('engage'); return; }
     let camera;
-    const screen = x => {
+    const cue = (name, x, side = 0, frame = s.tick, detail = false) => {
+      if (!name || !enabled() || !context || root.document.hidden) return;
       camera ||= root.CQC_PASS28_ARSENAL_PRESENTATION?.camera(s) || {tx:0,zoom:1};
-      return x * camera.zoom + camera.tx;
+      play(name, x * camera.zoom + camera.tx, side, frame, detail ? 'detail' : 'arsenal');
     };
     if (old.shots < s.stats.shots) {
       const kind = s.def.weapon === 'blade' ? 'blade' : p.cd > 18 ? 'rocket' :
         s.def.weapon === 'cards' ? 'card' : 'pistol';
-      play(kind, screen(p.x));
+      cue(kind, p.x + 28 * (p.face || 0));
     }
-    if (old.reloads < s.stats.reloads) play('reload', screen(p.x));
-    if (old.air !== previous.air) play(previous.air ? 'jump' : 'land', screen(p.x));
-    if (old.dash < p.dashCd) play('dash', screen(p.x));
-    if (old.rations > p.rations) play('heal', screen(p.x));
-    if (old.interrupts < s.stats.interrupts) play('emp', screen(p.x));
-    if (old.parry < p.parryCd) play('latch', screen(p.x));
-    if (old.action < boss.actionCd) play(s.def.id === 'grad' ? 'emp' : 'scan', screen(p.x));
-    if (s.target !== old.target || (old.lock < 90 && boss.lock >= 90)) play('scan', screen(p.x));
+    if (old.reloads < s.stats.reloads) cue('reload', p.x);
+    if (old.air !== previous.air) cue(previous.air ? 'jump' : 'land', p.x);
+    if (old.dash < p.dashCd) cue('dash', p.x);
+    if (old.rations > p.rations) cue('heal', p.x);
+    if (old.interrupts < s.stats.interrupts) cue('emp', 610);
+    if (old.parry < p.parryCd) cue('latch', p.x);
+    if (old.action < boss.actionCd) cue(id === 'grad' ? 'emp' : 'scan', p.x);
+    if (old.lock < 90 && boss.lock >= 90) cue('lock', p.x);
+    else if (s.target !== old.target && s.stats.destroyed === old.destroyed) cue('scan', p.x);
+
+    // Independent countdowns. A temporary stop of the nuclear launch can
+    // be followed by a fresh alarm. Terminal progress can also recede.
+    if ((!old.nuke && s.nuke) || (old.launch > 600 && s.launch <= 600)) cue('siren', boss.x, 1);
+    if ((old.nuke > 180 && s.nuke > 0 && s.nuke <= 180) || (old.launch > 180 && s.launch <= 180)) cue('warning', boss.x, 1);
+    if (old.terminal < 15 && s.terminal >= 15 && s.tick - (old.terminalCue ?? -60) >= 45) {
+      previous.terminalCue = s.tick;
+      cue('pin', 610, 0, s.tick, true);
+    }
+    if (s.unit > old.unit) cue('relay', boss.x, 1, s.tick, true);
+    if (old.transition && !s.transition) cue(id === 'dwarf_swarm' ? 'swarm' : id === 'walker_column' ? 'tread' : 'piston', boss.x, 1);
+    for (const cloud of s.clouds) {
+      if (!noticed.has(cloud)) {
+        noticed.add(cloud);
+        cue('vent', cloud.x, 1, s.tick, true);
+      }
+      if (cloud.t < 195 && !released.has(cloud)) {
+        released.add(cloud);
+        cue('mist', cloud.x, 1);
+      }
+    }
     for (const e of s.events) {
       if (!noticed.has(e)) {
         noticed.add(e);
-        play('warning', screen(e.from.x));
+        cue('warning', e.from.x, 1);
+        if (e.vehicleWeapon === 'harrier-cannon') cue('turbine', e.from.x, 1, s.tick, true);
       }
       if (e.age < e.warn || e.vehicleWeapon || e.kind === 'volley' || released.has(e)) continue;
       released.add(e);
-      play(attacks[e.kind], screen(e.kind === 'stomp' ? e.x : e.from.x), 1);
+      // A grounded hit also creates a player flash below. It owns the
+      // transient at the pilot; a missed stomp still sounds at the foot.
+      if (e.kind === 'stomp' && e.hit && s.fx.some(f => f.kind === 'player' && !released.has(f))) continue;
+      cue(attacks[e.kind], e.kind === 'stomp' ? e.x : e.from.x, 1);
     }
-    // A spread lives for one tick, shorter than an animation frame on
-    // slower displays. Its three surviving pellets share a source list.
+    let returned = false;
     for (const b of s.bullets) {
+      if (b.owner === 'player') {
+        if (b.sources && !redirected.has(b)) { redirected.add(b); returned = true; }
+        if (b.kind === 'rocket' || b.kind === 'missile' || b.kind === 'shell') (previous.heavy ||= []).push(b);
+        continue;
+      }
+      // A fan of pellets shares one source list. Each vehicle round has its
+      // own tick. px is still the muzzle on the release tick and the next.
       const shot = b.vehicleWeapon ? b : b.sources;
       if (!shot || released.has(shot)) continue;
       released.add(shot);
+      const age = Math.max(0, s.tick - (b.releaseTick ?? s.tick) - 1);
       const clip = b.kind === 'shell' ? 'cannon' : b.kind === 'missile' ? 'rocket' : 'rifle';
-      play(clip, screen(b.px), 1, b.releaseTick);
+      cue(clip, age ? b.px - age * b.vx : b.px, 1, b.releaseTick);
     }
     for (const f of s.fx) {
       if (released.has(f)) continue;
       released.add(f);
-      if (f.kind === 'hit' && s.fx.some(d => d.kind === 'destroy' && d.x === f.x && d.y === f.y)) continue;
-      impact(f.kind, screen(f.x));
+      let name = impacts[f.kind];
+      if (f.kind === 'hit') {
+        // The break supersedes the last hit at that exact socket.
+        if (s.fx.some(d => d.kind === 'destroy' && !released.has(d) && d.x === f.x && d.y === f.y)) continue;
+        if (s.def.weapon === 'blade') name = 'steel';
+        if (old.heavy?.some(b => b.t === 0 && b.revision === s.revision &&
+            Math.hypot(f.x-b.x, f.y-b.y) <= f.r + Math.hypot(b.vx,b.vy))) name = 'blast';
+      } else if (f.kind === 'parry' && returned) name = 'redirect';
+      else if (f.kind === 'destroy') {
+        if (id === 'mk2' || id === 'mk3' || id === 'dwarf_swarm') name = 'fracture';
+        else if (s.transition || s.status === 'fight') name = 'rupture';
+      }
+      cue(name, f.x);
     }
-    if (s.stats.blocked > old.blocked && !s.fx.some(f => f.kind === 'shield')) play('guard', screen(boss.x));
-    if (s.status === 'result') play('knockout');
+    if (s.stats.blocked > old.blocked && !s.fx.some(f => f.kind === 'shield')) cue('guard', boss.x);
+    if (s.status === 'result') play('knockout', 640, 0, s.tick, 'arsenal');
   }
 
-  function challenge(s) {
-    const p = s.player, old = previous?.s === s ? previous : null;
+  // Autonomous rooms emit their contacts through impact(). The copies in
+  // Core supply their bank's output and use the counters for those contacts.
+  function challenge(s, output, ray, target) {
+    const p = s.player, old = previous?.s === s ? previous : null, stats = s.stats || s;
+    const local = !output && !!s.boss;
     previous = {s, target:s.target, ground:p.grounded ?? p.onGround, ammo:p.ammo, heals:p.nano ?? p.rations,
-      shots:s.shots ?? s.stats?.shots, sub:p.sub ?? p.emp, cuts:s.stats?.cuts, blade:p.bladeModeT, parry:p.parryT};
-    if (!old) { silence(); play('engage'); return; }
-    if (old.shots < previous.shots) play(s.stats ? 'blade' : 'rocket', p.x);
-    if (old.cuts < previous.cuts) play('cut', s.slashes.at(-1)?.x);
-    if (old.sub > previous.sub) play('emp', p.x);
-    if (old.parry < p.parryT) play('latch', p.x);
-    if (old.blade < p.bladeModeT) play('charge', p.x);
-    if (old.heals > previous.heals) play('heal', p.x);
-    if (old.ground !== previous.ground) play(previous.ground ? 'land' : 'jump', p.x);
-    if (old.ammo < p.ammo) play('reload', p.x);
-    if (old.target !== s.target) play('scan', p.x);
+      shots:stats.shots, sub:p.sub ?? p.emp, cuts:stats.cuts, blade:p.bladeModeT, parry:p.parryT,
+      hits:stats.hits, overload:s.overload, heal:p.healT, phase:s.phase, parries:stats.parries, damage:stats.damageTaken};
+    if (output) {
+      previous.interrupts = s.interrupts;
+      previous.broken = 0;
+      const parts = s.parts || s.legs;
+      if (parts) for (const health of parts) if (health === 0) previous.broken++;
+      previous.shield = s.shield;
+    } else if (local) {
+      previous.transition = s.transitionT;
+      previous.head = s.headOpen;
+      previous.leg = s.activeLeg;
+      previous.exposed = s.batteryOpen || s.bladeOpenT;
+    }
+    const emit = output || play;
+    if (!old) { if (!output) silence(); emit('engage'); return; }
+    if (old.shots < previous.shots) emit(s.stats ? 'blade' : 'rocket', p.x);
+    // The last successful cut already struck the socket in completeBladeMode.
+    const finalCut = local && p.bladeModeT <= 0 && p.bladeCuts >= p.bladeNeed;
+    if (old.cuts < previous.cuts && !finalCut) emit('cut', s.slashes.at(-1)?.x);
+    if (old.sub > previous.sub) emit('emp', p.x);
+    if (old.parry < p.parryT) emit('latch', p.x);
+    if (old.blade < p.bladeModeT) emit('charge', p.x);
+    if (old.heals > previous.heals) emit('heal', p.x);
+    if (old.ground !== previous.ground) emit(previous.ground ? 'land' : 'jump', p.x);
+    if (old.ammo < p.ammo) emit('reload', p.x);
+    if (old.target !== s.target && old.hits === stats.hits && old.blade === p.bladeModeT &&
+        old.sub === previous.sub && (!local || old.parries === stats.parries && old.phase === s.phase &&
+        old.leg === s.activeLeg)) emit('scan', p.x);
+    if (old.heal < p.healT && p.healT > 0) emit('pin', p.x);
+    if (output) {
+      if (old.parries < stats.parries) emit('parry', p.x);
+      if (old.damage < stats.damageTaken) emit('slam', p.x);
+      if (old.blade > 0 && p.bladeModeT <= 0) emit(p.bladeCuts < p.bladeNeed ? 'denied' : 'debris', target()?.x);
+      if (old.hits < stats.hits) {
+        const broken = old.broken < previous.broken || old.shield > 0 && s.shield <= 0;
+        emit(old.interrupts < s.interrupts ? 'jam' : broken ? 'debris' : 'plating', target(old.target, old.phase)?.x);
+      }
+      if (old.phase !== s.phase) emit('piston', target()?.x);
+    } else if (local) {
+      if (old.blade > 0 && p.bladeModeT <= 0 && !finalCut) emit('denied', target?.()?.x);
+      if (old.phase !== s.phase && (old.transition > 0 || old.hits < stats.hits)) emit('piston', target?.()?.x);
+      if (old.head <= 0 && s.headOpen > 0) emit('lock', target?.()?.x);
+      if (old.head > 0 && !s.headOpen && old.leg >= 0 && s.activeLeg < 0) emit('piston', target?.()?.x);
+      if (old.exposed > 0 && !previous.exposed && !p.bladeModeT && old.cuts === stats.cuts) emit('latch', target?.()?.x);
+      // The return stroke has no hitbox. It starts only when a live arm
+      // actually enters recovery, independently of the visible frame rate.
+      if (s.boss === 'excelsus') for (const e of s.machineEvents || []) {
+        if (e.id !== 'blade-sweep' || e.warn || !e.recovery || released.has(e)) continue;
+        released.add(e);
+        emit('arc', root.CQC_PASS18_MACHINES?.mgrTargetPoint?.(s,e.side)?.x, 1);
+      }
+    }
+    if (!old.overload && s.overload) emit('siren', target?.()?.x);
     for (const q of s.projectiles) {
-      if (q.side !== 'boss' || q.nativePending || released.has(q)) continue;
+      if (q.side !== 'boss' || released.has(q)) continue;
+      if (q.nativePending) {
+        if ((local || output) && !noticed.has(q)) {
+          noticed.add(q);
+          const muzzle = local && root.CQC_PASS18_MACHINES?.mgrWeaponVector?.(s,{kind:'shot'});
+          emit('warning', muzzle?.x ?? q.x);
+        }
+        continue;
+      }
       released.add(q);
-      play(q.id === 'cannon' ? 'cannon' : q.kind === 'missile' ? 'rocket' :
-        q.type === 'orb' ? 'pulse' : 'swarm', q.x, 1);
+      emit(q.id === 'cannon' ? 'cannon' : q.kind === 'missile' ? 'rocket' :
+        q.type === 'orb' ? 'pulse' : 'swarm', q.nativeOrigin?.x ?? q.x, 1);
     }
     for (const h of s.hazards) {
-      const wait = h.warn ?? h.t, x = h.nativeWeapon ? 940 : h.x + h.w / 2;
-      if (!noticed.has(h)) {
+      const wait = h.warn ?? h.t, pending = !noticed.has(h);
+      const firing = wait <= 0 && h.active !== h.initialActive && !released.has(h);
+      if (!pending && !firing) continue;
+      const axis = ray?.(h);
+      if (local && h.nativeWeapon && ray && !axis) continue;
+      const x = axis?.from?.x ?? (h.nativeWeapon ? 940 : h.x + h.w / 2);
+      if (pending) {
         noticed.add(h);
-        if (wait > 0) play('warning', x, 1);
+        if (wait > 0) emit('warning', x, 1);
       }
-      if (wait > 0 || h.active === h.initialActive || released.has(h)) continue;
+      if (!firing) continue;
       released.add(h);
       const kind = h.nativeWeapon?.kind || h.id || (h.nativeSupport && h.type === 'zone' ? 'stomp' :
         ['plasma','sweep','wave'].includes(s.attackKind) ? s.attackKind : h.type);
-      play(attacks[kind], x, 1);
+      // player damage already reached impact() on the contact tick.
+      if (local && h.hit && attacks[kind] === 'slam' && old.damage < stats.damageTaken) continue;
+      emit(attacks[kind], x, 1);
+    }
+  }
+
+  // Core publishes some events without sound keys. Read the completed tick,
+  // leaving the move, projectile list and replay stream entirely untouched.
+  const coreDetails = {
+    jump:'jump', land:'land', dash:'dash', reload:'reload', ration:'heal', heal:'heal',
+    shatter:'fracture', guardbreak:'breach', armor:'vest', explosion:'blast',
+    teleport:'pulse', zgBlink:'pulse', zgGrenadeKick:'rebound', zgMineArmed:'pin',
+    zgMineDisarmed:'latch', zgMineTriggered:'lock', zgRecovered:'heal', zgSprintCancel:'link',
+    cardSelected:'card', cardGuard:'guard', cardDecoy:'pulse', outerRescueInterrupted:'jam',
+    legacyCharged:'charge', charged:'coil', cooled:'mist', photosynthesis:'heal',
+    puppetReturned:'arc', supplyCalled:'relay', shgStall:'piston', shgSignal:'scan',
+    bossPhase:'debris', shgPhase:'debris', zekeModule:'debris', pwLaunch:'blast', pwLaunchStop:'jam'
+  };
+  const beamCues = {
+    laser:'beam', water:'jet', high:'beam', low:'beam', aimed:'beam', rail:'rail',
+    electric:'spark', napalm:'jet', fire:'jet', plume:'jet', pillars:'breach', whip:'swing',
+    stride:'piston', leap:'piston', charge:'tread', dive:'jet', rush:'tread', step:'piston'
+  };
+  const hazardCues = {
+    missile:'rocket', rayMissile:'rocket', seeker:'rocket', mortar:'cannon',
+    bullet:'rifle', rayBullet:'rifle', shock:'slam', rayWave:'slam', wave:'slam'
+  };
+  // Imported audio still takes precedence. A sedative or a nearby detonation
+  // already supplies a dedicated impact, with its own position and envelope.
+  function coveredHit(details, s) {
+    return !!details && !!s?.events?.some(e => e.slot === details.slot && (
+      e.type === 'explosion' && Math.abs(e.x - details.x) <= 144 ||
+      e.type === 'tranquilize' && e.target === details.target && !details.damage ||
+      e.type === 'pwLaunch'
+    ));
+  }
+  const coreHistory = new WeakMap();
+  function observeCore(s, moveFor, send) {
+    if (s.paused) return;
+    let history = coreHistory.get(s);
+    if (!history || history.frame > s.frame || history.round !== s.round) {
+      history = {round:s.round, actors:[], rounds:new WeakMap(), seen:new WeakSet()};
+      coreHistory.set(s, history);
+    }
+    if (history.frame === s.frame) return;
+    history.frame = s.frame;
+    const boss = s.boss, hazards = boss?.hazards, attack = boss?.attack, events = s.events;
+    const has = (kind, slot) => events.some(e => e.type === kind && (slot === undefined || e.slot === slot));
+    const machineX = attack?.from?.x ?? boss?.x ?? s.fighters[1]?.x;
+    // Ignore duplicate cues for the same object on a held frame. Separate
+    // simultaneous salvos are grouped at their source, like a shotgun spread.
+    const {seen, rounds, actors} = history;
+    for (const e of events) {
+      const x = e.x ?? (boss && e.slot === 1 ? machineX : s.fighters[e.slot]?.x);
+      if (e.type === 'bossWarning') {
+        send(e.kind === 'launch' ? 'siren' : 'warning', x);
+      } else if (e.type === 'unavailable' || e.type === 'objectiveImmune') {
+        // A buffered command can be refused on eight consecutive ticks.
+        const f = s.fighters[e.slot];
+        if (f && !seen.has(f.command || e) && s.frame > (actors[e.slot]?.denied ?? -20) + 12) {
+          seen.add(f.command || e);
+          (actors[e.slot] ||= {}).denied = s.frame;
+          send('denied', x);
+        }
+      } else if (e.type === 'detonate' && e.count) {
+        send('pin', x);
+      } else if (coreDetails[e.type]) {
+        send(coreDetails[e.type], x);
+      }
+    }
+    if (s.phase !== 'fight' && !events.length) return;
+    if (boss) {
+      // A gun which already emitted a legacy shot must keep that one sample.
+      let released = has('shot', 1);
+      if (hazards?.length) for (const q of hazards) {
+        if (seen.has(q)) continue;
+        seen.add(q);
+        const voice = hazardCues[q.kind];
+        if (!voice || released) continue;
+        released = true;
+        // Vertical missiles are first seen over their target, far from the launcher.
+        const source = (q.kind === 'missile' && !q.vx || q.kind === 'mortar') ? machineX : q.px ?? q.x;
+        // Ground shock and simultaneous damage share the same heavy transient.
+        if (voice === 'slam' && (has('grappleImpact') || events.some(e => e.type === 'hit' && e.slot === 1 && e.damage >= 800))) continue;
+        send(voice, source);
+      }
+      // A late charge cue follows the live wind-up. An interrupted railgun
+      // or stopped nuclear sequence has no queued timer to cancel.
+      if (attack && attack.t === attack.windup - 12 && history.lock !== attack &&
+          ['launch','rail','railgun'].includes(attack.kind)) {
+        history.lock = attack;
+        send(attack.kind === 'launch' ? 'lock' : 'coil', machineX);
+      }
+      if (attack && attack.t === attack.windup && !seen.has(attack)) {
+        seen.add(attack);
+        const kind = attack.kind;
+        const voice = kind === 'cannon' && boss.id === 'cocoon' ? 'cannon' :
+          kind === 'stomp' && !released ? 'piston' : beamCues[kind];
+        if (voice) send(voice, machineX);
+      }
+    }
+    for (const f of s.fighters) {
+      if (boss && f.slot === 1) continue;
+      const p = actors[f.slot] ||= {}, a = f.attack;
+      if (p.f === f && !p.grounded && f.y === 0 && !has('land', f.slot)) send('land', f.x);
+      if (p.f === f && boss && f.health > p.health && !has('heal') && !has('ration')) send('heal', f.x);
+      p.f = f;
+      p.grounded = f.y === 0;
+      p.health = f.health;
+      if (boss || !a) { p.attack = null; continue; }
+      if (a !== p.attack) { p.attack = a; p.move = moveFor(f, a.name); p.t = -1; }
+      if (p.t === a.t) continue;
+      p.t = a.t;
+      const m = p.move;
+      if (m.telegraph && a.t < m.startup) {
+        const rail = m.projectile?.kind === 'rail' || m.projectile?.kind === 'fissure';
+        const lock = m.startup - clamp(Math.round(m.startup / 5), 6, 11);
+        if (a.t === Math.floor(m.startup / 3)) send(rail ? 'winding' : 'sight', f.x);
+        if (a.t === lock) send(rail ? 'coil' : 'sear', f.x);
+      }
+      if (a.t === m.startup && !m.projectile && !m.utility && !has('grab', f.slot) &&
+          !has('hit', f.slot) && !has('block') && !has('parry')) {
+        send(m.blade ? 'blade' : m.rank >= 3 || a.name === 'throw' ? 'swing' : 'swipe', f.x);
+      }
+    }
+    if (boss) return;
+    for (const q of s.projectiles) {
+      if (q.kind === 'ricochet') {
+        const old = rounds.get(q);
+        if (old > q.bounces) send('ricochet', q.x);
+        rounds.set(q, q.bounces);
+      } else if (q.kind === 'grenade' || q.kind === 'zgGrenade') {
+        // Ignore the tiny secondary hops as the shell settles at floor height.
+        const old = rounds.get(q);
+        if (!q.exploding && q.y === 8 && q.vy > .7 && old < 0) send('rebound', q.x);
+        rounds.set(q, q.vy);
+      }
     }
   }
 
@@ -537,20 +1022,29 @@
   };
   const names = new Map();
   for (const [clip, list] of Object.entries(legacy)) for (const event of list.split(' ')) names.set(event, clip);
-  function core(ctx, event, details, match) {
+  function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
     if (event === 'shot' && details && match) {
-      const hazard = details.slot === 1 && match.boss?.hazards?.at(-1);
-      const p = hazard || match.projectiles?.findLast?.(q =>
-        (q.owner === details.slot || (q.owner === 2 && !details.slot)) && (q.age ?? 0) <= 1);
-      const type = root.CQC_PASS18_VFX?.coreEffect?.(p, match.fighters?.[details.slot]);
+      const slot = details.slot, owner = match.fighters?.[slot], boss = match.boss;
+      const hazard = slot === 1 && boss?.hazards?.at(-1);
+      const shot = hazard || match.projectiles?.findLast?.(q =>
+        (q.owner === slot || (q.owner === 2 && !slot)) && (q.age ?? 0) <= 1);
+      // A point-blank hit can remove the bullet on its very first tick.
+      // Keep the firing pose and the card it actually used as the source.
+      const current = owner?.attack;
+      const pose = coreHistory.get(match)?.actors[slot];
+      const firing = current || (pose?.f === owner && pose.attack);
+      const def = !boss && firing && (firing === pose?.attack ? pose.move : moveFor?.(owner, firing.name));
+      const p = def?.projectile ? {kind:def.projectile.kind,move:firing.name,x:details.x,y:details.y} : shot;
+      const type = root.CQC_PASS18_VFX?.coreEffect?.(p, owner);
       name = launches[type] || name;
     }
+    if (event === 'tranquilize' && details?.target !== undefined) name = 'puncture';
     if (event === 'hit' && details?.damage >= 800) name = 'slam';
     return buffer(ctx, name);
   }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, volume, channel,
+    result:() => play('knockout'), core, observeCore, coveredHit, warm, effect:buffer, volume, channel,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });
 })(globalThis);
