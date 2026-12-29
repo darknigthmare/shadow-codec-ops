@@ -136,6 +136,7 @@
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
 <script src="../src/cqc-projectile-flight.js"></script>
+<script src="../src/cqc-machines-alertes.js"></script>
 <script src="../src/cqc-stage-layer-data.js"></script>
 <script src="../src/cqc-pass12-stage-data.js"></script>
 <script src="../src/cqc-pass14-rex-stage-data.js"></script>
@@ -214,7 +215,7 @@ function start(){
  if(window.CQC_PASS16_ACID_ART?.deferStart(selectedBoss,start,{mode:selectedMode,difficulty:ui.difficulty.value}))return;
  resetState();running=true;paused=false;controls.clear();
  ui.result.hidden=ui.pause.hidden=true;room.engage(id);
- window.CQC_BRUITAGES?.challenge(state);
+ window.CQC_BRUITAGES?.challenge(state,null,machineRayFor,bossTarget);
  ui.log.textContent=defs[id].episode+' · '+defs[id].name;
  draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -240,7 +241,7 @@ function fire(){if(!running||paused||state.player.action>0)return;const p=state.
 function subAction(){if(!running||paused||state.player.action>0)return;const p=state.player;if(p.sub<=0){flash('CONTRE-MESURES ÉPUISÉES');return}p.sub--;p.card='deploy';p.action=.3;p.cost=Math.min(100,p.cost+12);state.subUsed++;if(state.boss==='kodoque'){state.projectiles=state.projectiles.filter(x=>x.side!=='boss');state.hazards=[];state.machineEvents=[];flash('CHAFF · GUIDAGES ROMPUS')}else{state.attackClock=Math.max(state.attackClock,1.5);state.machineEvents=state.machineEvents.filter(e=>e.kind!=='rail');state.hazards=state.hazards.filter(h=>!h.rail);state.projectiles=state.projectiles.filter(x=>x.side!=='boss'||x.type==='wave');state.interrupts++;flash('EMP · CHARGE RETARDÉE')}}
 function heal(){if(!running||paused||state.player.action>0)return;const p=state.player;if(p.rations<=0||p.hp>=p.maxHp){flash(p.rations?'VIE DÉJÀ PLEINE':'RATIONS ÉPUISÉES');return}p.card='recover';p.action=.7;p.rations--;p.cost=Math.min(100,p.cost+22);p.hp=Math.min(p.maxHp,p.hp+1800);flash('RATION · +1800')}
 function reload(){const p=state.player,d=defs[state.boss];if(p.action>0||p.ammo>=d.ammo)return;p.card='reload';p.action=1.05;p.ammo=d.ammo;p.cost=Math.max(0,p.cost-15);flash('REPLANIFICATION · MAIN RECOMPOSÉE')}
-function damagePlayer(amount){const p=state.player;if(p.inv>0)return;plate.impact(state,{x:p.x,y:p.y-(p.crouch?26:48)},'player');p.hp=Math.max(0,p.hp-amount*state.scale);p.inv=.65;state.damageTaken+=Math.round(amount*state.scale);flash(`IMPACT · -${Math.round(amount*state.scale)}`);if(p.hp<=0)finish(false,'OPÉRATION ÉCHOUÉE')}
+function damagePlayer(amount,point=null){const p=state.player;if(p.inv>0)return;plate.impact(state,point||{x:p.x,y:p.y-(p.crouch?26:48)},'player');p.hp=Math.max(0,p.hp-amount*state.scale);p.inv=.65;state.damageTaken+=Math.round(amount*state.scale);flash(`IMPACT · -${Math.round(amount*state.scale)}`);if(p.hp<=0)finish(false,'OPÉRATION ÉCHOUÉE')}
 function hitBoss(pr){if(pr.targetPhase!==state.phase)return false;const d=defs[state.boss];if(state.phase===1){const idx=pr.targetIndex%d.parts.length;if(state.parts[idx]<=0)return false;const dmg=Math.min(pr.damage,state.parts[idx]);state.parts[idx]-=dmg;state.hits++;if(state.parts[idx]<=0){if(state.target===idx&&state.parts[1-idx]>0)state.target=1-idx;flash(`${d.partNames[idx]} NEUTRALISÉ`)}if(state.parts.every(v=>v<=0)){state.phase=2;state.target=0;state.projectiles=state.projectiles.filter(x=>x.side!=='boss');state.hazards=[];state.machineEvents=[];state.attackClock=2.2;flash(state.boss==='kodoque'?'BARRIÈRE ROMPUE · NOYAU EXPOSÉ':'APPROCHE BRISÉE · CŒUR EXPOSÉ')}return true}
  if(state.boss==='chaioth'&&pr.targetIndex===1){if(state.attackKind==='rail'&&state.attackStage==='warn'){state.attackClock=1.8;state.attackKind='';state.attackStage='';state.hazards=state.hazards.filter(h=>!h.rail);state.machineEvents=state.machineEvents.filter(e=>e.kind!=='rail');state.interrupts++;state.hits++;flash('RAILGUN INTERROMPU');return true}return false}
  const dmg=Math.min(pr.damage,state.body);state.body-=dmg;state.hits++;if(state.boss==='chaioth'&&!state.overload&&state.body<=state.bodyMax/2){state.overload=true;state.attackClock=.8;flash('SURCHARGE · CADENCE ACCÉLÉRÉE')}if(state.body<=0)finish(true,'MACHINE NEUTRALISÉE');return true}
@@ -274,10 +275,10 @@ function update(dt){if(!state||paused)return;const p=state.player,d=defs[state.b
     const broken=pr.targetPhase===1?state.parts[pr.targetIndex]===0:state.body===0;
     plate.impact(state,target,broken?'destroy':'hit',pr.targetIndex);
    }}
-  if(pr.side==='boss'){const r=playerRect();if(pr.x+pr.r>r.x&&pr.x-pr.r<r.x+r.w&&pr.y+pr.r>r.y&&pr.y-pr.r<r.y+r.h){pr.life=0;damagePlayer(pr.damage)}}
+  if(pr.side==='boss'){const r=playerRect();if(pr.x+pr.r>r.x&&pr.x-pr.r<r.x+r.w&&pr.y+pr.r>r.y&&pr.y-pr.r<r.y+r.h){pr.life=0;damagePlayer(pr.damage,window.CQC_MACHINES_ALERTES?.contact(r,pr))}}
  }
  state.projectiles=state.projectiles.filter(pr=>pr.life>0&&pr.x>-80&&pr.x<1360&&pr.y>-100&&pr.y<800);
- const r=playerRect();for(const h of state.hazards){h.t-=dt;if(h.t<=0&&h.active>0){h.active-=dt;const ray=machineRayFor(h),hit=h.nativeWeapon?!!ray&&rayHitsRect(ray,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit&&!h.hit){h.hit=true;damagePlayer(h.damage)}}}
+ const r=playerRect();for(const h of state.hazards){h.t-=dt;if(h.t<=0&&h.active>0){h.active-=dt;const ray=machineRayFor(h),hit=h.nativeWeapon?!!ray&&rayHitsRect(ray,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit&&!h.hit){h.hit=true;damagePlayer(h.damage,window.CQC_MACHINES_ALERTES?.contact(r,h,ray))}}}
  state.hazards=state.hazards.filter(h=>h.t>0||h.active>0);state.attackStage=state.hazards.some(h=>h.t>0)?'warn':state.hazards.some(h=>h.active>0)?'active':'';
 }
 function finish(win,label){if(!running)return;
@@ -291,8 +292,9 @@ function draw(){
  plate.operator(ctx,state);
  plate.foreground(ctx,state,bossTarget());
  room.sync(state,targetName(),formatTime(state.t));
- for(const h of state.hazards){const warn=h.t>0,ray=machineRayFor(h);if(h.nativeWeapon){if(!ray)continue;ctx.save();ctx.strokeStyle=warn?'#ffcf5ba0':'#ff9595';ctx.lineWidth=warn?2:ray.radius*2;ctx.setLineDash(warn?[10,8]:[]);if(warn||!window.CQC_PASS18_VFX?.drawBeam(ctx,ray.from,ray.to,'fire-projectile',(h.initialActive-h.active)*60,{width:ray.radius*2,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})){ctx.beginPath();ctx.moveTo(ray.from.x,ray.from.y);ctx.lineTo(ray.to.x,ray.to.y);ctx.stroke()}ctx.restore();continue}plate.threat(ctx,h,{episode:'acid',attackKind:state.attackKind,time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})}
- for(const pr of state.projectiles){if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#fff0a0':'#ff7777';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#d6ffdd':'#ffd0d0';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.08,pr.y-pr.vy*.08);ctx.stroke()}
+ for(const h of state.hazards){const warn=h.t>0,ray=machineRayFor(h);if(h.nativeWeapon){if(!ray)continue;if(window.CQC_MACHINES_ALERTES?.beam(ctx,h,ray,'acid'))continue;ctx.save();ctx.strokeStyle=warn?'#ffcf5ba0':'#ff9595';ctx.lineWidth=warn?2:ray.radius*2;ctx.setLineDash(warn?[10,8]:[]);if(warn||!window.CQC_PASS18_VFX?.drawBeam(ctx,ray.from,ray.to,'fire-projectile',(h.initialActive-h.active)*60,{width:ray.radius*2,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches})){ctx.beginPath();ctx.moveTo(ray.from.x,ray.from.y);ctx.lineTo(ray.to.x,ray.to.y);ctx.stroke()}ctx.restore();continue}plate.threat(ctx,h,{episode:'acid',attackKind:state.attackKind,time:state.startedAt-state.t,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches})}
+ window.CQC_MACHINES_ALERTES?.departures(ctx,state);
+ for(const pr of state.projectiles){if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:window.CQC_MACHINES_ALERTES?.reduced()??matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#fff0a0':'#ff7777';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#d6ffdd':'#ffd0d0';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.08,pr.y-pr.vy*.08);ctx.stroke()}
  const d=defs[state.boss];bar(42,42,430,24,state.player.hp,state.player.maxHp,'#85ca74','SNAKE');bar(808,42,430,24,state.body,state.bodyMax,'#d86462',d.name);bar(42,94,300,16,state.player.cost,100,'#e9bd64',`COST ${Math.round(state.player.cost)}`);
  ctx.fillStyle='#eef4d7';ctx.font='bold 20px monospace';ctx.fillText(formatTime(state.t),610,58);ctx.font='bold 15px monospace';ctx.fillText(`MUNITIONS ${state.player.ammo} · CONTRE-MESURES ${state.player.sub} · RATIONS ${state.player.rations}`,42,132);ctx.fillText(`CIBLE ${targetName()} · PHASE ${state.phase}`,808,96);
  if(state.phase===1){for(let i=0;i<state.parts.length;i++)bar(808,125+i*34,300,15,state.parts[i],state.partsMax[i],i===state.target?'#ffd66e':'#8ea487',d.partNames[i])}
@@ -302,7 +304,7 @@ function drawPreview(){
  stop();state=null;room.preview(selectedBoss,selectedMode);
 }
 function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);
- window.CQC_BRUITAGES?.challenge(state);
+ window.CQC_BRUITAGES?.challenge(state,null,machineRayFor,bossTarget);
  draw();if(running)raf=requestAnimationFrame(loop)}
 const plate=window.CQC_DEFIS_MACHINES,room=plate.install('acid31',root,ui);
 const controls=plate.controls(root,keys,{

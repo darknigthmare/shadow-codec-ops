@@ -170,3 +170,26 @@ Le son conserve la priorité des échantillons chargés par le joueur. Les tirs 
 node --test scripts/test-cqc-veilbreak-echos.mjs scripts/test-cqc-veilbreak-relief.mjs
 node --test scripts/test-cqc-acid-registre.mjs scripts/test-cqc-core-bruitages.mjs
 ```
+
+## Lire et entendre les machines
+
+Les 35 machines de l’Arsenal utilisent leur portée et leur orientation réelles pour prévenir le joueur. Sur les 111 attaques, 107 avertissements ont évolué. Les quatre canons possédaient déjà leur propre affichage. Les 111 avertissements sont lisibles sur la prise à 640 × 360. Le choc se place à la première intersection avec le volume atteint. Les tests comparent les deux règles de collision du jeu sur 1 920 segments.
+
+| Zone | Séquences rejouées | Pas par version | Contrôle |
+| --- | ---: | ---: | --- |
+| Arsenal | 111 | 7 748 | États de combat identiques à chaque pas |
+| AC!D et Revengeance | 15 | 1 350 | RAY annonce les 78 unités de hauteur du rayon. Le rail et les missiles ont un préavis. |
+| Mêmes duels depuis le Core | 15 | 1 350 | Sur les 14 contacts, mêmes dégâts et mêmes 33 éléments d’effets |
+| Autres géants du Core | 22 | 4 787 | Les 18 anciens cadres de chute disparaissent après la dernière munition. |
+
+La projection d’un missile est limitée à son trajet rectiligne et à sa durée restante. Le joueur peut encore l’intercepter. La commande de mouvement réduit garde la lecture de la menace, sans la faire pulser.
+
+Les deux pilotes AC!D du Core reprennent les corps et les postures de leurs salles autonomes, à 82 pixels au repos. Les trois rencontres de Revengeance gardent leur équipement de chapitre et ses gestes à environ 102 pixels. Les commandes de reprise restent accessibles pendant le rechargement. Un décodage tardif de l’ancienne salle ne peut plus changer de pilote.
+
+Sur 71 séquences de ces cinq combats, 2 965 pas gardent les mêmes états et volumes avant et après. La somme des images distinctes par séquence passe de 118 à 2 780. Ce total compte des rendus de pièces articulées. Les quatre arrêts sur défaite restent fixes. La réduction du mouvement fige bien les 213 prélèvements de contrôle. Les contrôles ciblés du Core ont omis les galeries hors parcours.
+
+Les cinq nouveaux timbres d’Arsenal et des salles autonomes demandent ensemble 227 840 octets de son mono une fois tous chargés. Sur les séquences d’essai, 36 contacts ne sonnent plus en double. Les trois tirs du Harrier aux pas 40, 43 et 46 conservent leurs intervalles de 50 ms même quand le navigateur rattrape quinze pas. Les 24 981 relectures d’un état déjà sonorisé sont silencieuses. Six chargements à froid et 85 mélanges de charge à pleine puissance ont servi à contrôler la pause, la sourdine, la reprise et les crêtes.
+
+```sh
+node --test scripts/test-cqc-machines-alertes.mjs scripts/test-cqc-pilotes-core.mjs scripts/test-cqc-bruitages.mjs
+```

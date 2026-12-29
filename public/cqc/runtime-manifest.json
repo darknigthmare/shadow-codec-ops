@@ -31853,8 +31853,8 @@
     },
     {
       "path": "modules/acid-machines-v031.html",
-      "bytes": 31773,
-      "sha256": "bb62d3248d5b546fcfdc963a5d954b3009e668ebecbda21e037cfd815b6e28d3"
+      "bytes": 32232,
+      "sha256": "95ac5625f1e1f05f45b0e348073f021d6c1d7a33db0d957a879f5fc7ce258f88"
     },
     {
       "path": "modules/arcade-chronicles-v055.html",
@@ -31878,8 +31878,8 @@
     },
     {
       "path": "modules/arsenal-files-v044.html",
-      "bytes": 131012,
-      "sha256": "99c8923df239332b3a8587cb97cf6f57abf0243de0298d384b6bf4a9f64da1d9"
+      "bytes": 131197,
+      "sha256": "5ad42d54a07a40c19a1aa3304a7c23d94d83e54b69d16ce89425d56876e3956c"
     },
     {
       "path": "modules/atelier-v056.html",
@@ -31908,8 +31908,8 @@
     },
     {
       "path": "modules/core-v032.html",
-      "bytes": 1590301,
-      "sha256": "9bde851768e44638d68b8882f5fbaa7e9548115ae52ceb0b85ed5014625c3f73"
+      "bytes": 1596794,
+      "sha256": "c9486b189e13e21bcb9f153fdedf3e5d5668183823e67076cd00fc46175055be"
     },
     {
       "path": "modules/costume-archives-v074.html",
@@ -31948,8 +31948,8 @@
     },
     {
       "path": "modules/revengeance-machines-v032.html",
-      "bytes": 56273,
-      "sha256": "ce7901c1cf15831a6818bdbd41581a228433765c3932a863923baca65683e65b"
+      "bytes": 56775,
+      "sha256": "1bb1a2fd76569deecc45e847b3b95b087552a134829a8d3d7cfe1ee222c5ce6a"
     },
     {
       "path": "modules/rival-files-v039.html",
@@ -36668,8 +36668,8 @@
     },
     {
       "path": "src/cqc-bruitages.js",
-      "bytes": 55368,
-      "sha256": "7b2a420bc378b2d8251e4b04f31699990baaa26a8e4d778eddf21c6ad486a76b"
+      "bytes": 62296,
+      "sha256": "52a43d4a89cc013f5ecdc156cabc75056a72d3ee3afc5c66f010651bbd24e67a"
     },
     {
       "path": "src/cqc-cadence-machine-data.js",
@@ -36748,8 +36748,8 @@
     },
     {
       "path": "src/cqc-defis-machines.js",
-      "bytes": 15445,
-      "sha256": "42de2d97401a7008d48812dd82f9b128af991099b4fc0b850dbb5d1223bf2b9f"
+      "bytes": 15452,
+      "sha256": "5c6a51937e16897f3f9fa0b60462e6247a4568240f9037b86005214abd971f15"
     },
     {
       "path": "src/cqc-degats-decor.js",
@@ -36880,6 +36880,11 @@
       "path": "src/cqc-machine-parts-renderer-v1.js",
       "bytes": 39254,
       "sha256": "abaf2ddc62b9ea0a4f54bbdf33aa75787fff182bba45958289fa0ab495efab8d"
+    },
+    {
+      "path": "src/cqc-machines-alertes.js",
+      "bytes": 15656,
+      "sha256": "d6216133e14c7831ba234fedb1cbd23bb888dbf4d06bf822cda275a59b80c4fc"
     },
     {
       "path": "src/cqc-machines-degats.js",
@@ -37218,8 +37223,8 @@
     },
     {
       "path": "src/cqc-pass18-arsenal-vfx.js",
-      "bytes": 7390,
-      "sha256": "41a8a1bb486aa7a694ba3f826d838017546f0d948e27af676a5020a774df4073"
+      "bytes": 7826,
+      "sha256": "024eadfe1d0e5194dee34764f56e337612ba152690d10d79bce98cb4174b012b"
     },
     {
       "path": "src/cqc-pass18-articulated-idles.js",
@@ -38457,7 +38462,7 @@
       "sha256": "6e50272dbd7244c9be4f0a9c39b5d63512fa397167e9eb6a0c325206e138ad02"
     }
   ],
-  "totalBytes": 8230320831,
+  "totalBytes": 8230351497,
   "references": [
     {
       "from": "assets/combat-costumes-pass21/archive__big_mama/retro/costume-v2.json",
@@ -42597,6 +42602,10 @@
     },
     {
       "from": "modules/acid-machines-v031.html",
+      "to": "src/cqc-machines-alertes.js"
+    },
+    {
+      "from": "modules/acid-machines-v031.html",
       "to": "src/cqc-missing-canyon-m1-20261203.js"
     },
     {
@@ -43222,6 +43231,10 @@
     {
       "from": "modules/arsenal-files-v044.html",
       "to": "src/cqc-machine-parts-renderer-v1.js"
+    },
+    {
+      "from": "modules/arsenal-files-v044.html",
+      "to": "src/cqc-machines-alertes.js"
     },
     {
       "from": "modules/arsenal-files-v044.html",
@@ -44181,6 +44194,10 @@
     },
     {
       "from": "modules/core-v032.html",
+      "to": "src/cqc-arsenal-gestes.js"
+    },
+    {
+      "from": "modules/core-v032.html",
       "to": "src/cqc-bb-nextgen-costumes-20261210.js"
     },
     {
@@ -44302,6 +44319,10 @@
     {
       "from": "modules/core-v032.html",
       "to": "src/cqc-machine-parts-renderer-v1.js"
+    },
+    {
+      "from": "modules/core-v032.html",
+      "to": "src/cqc-machines-alertes.js"
     },
     {
       "from": "modules/core-v032.html",
@@ -45414,6 +45435,10 @@
     {
       "from": "modules/revengeance-machines-v032.html",
       "to": "src/cqc-machine-parts-renderer-v1.js"
+    },
+    {
+      "from": "modules/revengeance-machines-v032.html",
+      "to": "src/cqc-machines-alertes.js"
     },
     {
       "from": "modules/revengeance-machines-v032.html",

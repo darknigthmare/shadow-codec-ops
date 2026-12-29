@@ -208,6 +208,151 @@ test('Arsenal keeps short volleys audible during catch-up and drops interrupted 
   assert.equal(r.played.length,n+1);
 });
 
+function arsenalRoom(id, muzzle) {
+  const r = rig();
+  r.unlock();
+  const html = read('modules/arsenal-files-v044.html');
+  const data = JSON.parse(html.match(/<script>const DATA = (.+);/)[1]);
+  const engine = html.split('/* Pure fixed-step combat simulation. No DOM, no storage, no real-time callbacks. */')[1].split('</script>')[0];
+  const def = data.machines.find(m => m.id === id);
+  if (muzzle) r.root.CQC_PASS18_MACHINES = {arsenalWeaponVector:muzzle};
+  runInNewContext(read('src/cqc-pass36-vehicle-weapons.js'),r.root);
+  runInNewContext(engine,r.root);
+  const a = r.root.ArsenalEngine, s = a.create(def,{seed:1964});
+  s.boss.clock = 100000;
+  r.api.arsenal(s);
+  function step(n,input={}) {
+    let calls = 0;
+    for (let left=n;left>0;left-=15) {
+      const frames = Math.min(15,left);
+      r.ctx.currentTime += frames/60;
+      for (const v of r.played) if (v.at+v.buffer.duration < r.ctx.currentTime) v.onended?.();
+      const advanced = a.advance(s,a.STEP*frames,input,current => {
+        const before = JSON.stringify(current);
+        r.api.arsenal(current);
+        const count = r.played.length;
+        r.api.arsenal(current);
+        assert.equal(r.played.length,count);
+        assert.equal(JSON.stringify(current),before);
+        calls++;
+      });
+      assert.equal(advanced,frames);
+    }
+    assert.equal(calls,n);
+  }
+  const clips = name => r.played.filter(v => v.buffer === r.api.effect(r.ctx,name));
+  return {r,s,a,step,clips};
+}
+
+test('Arsenal emits every admitted muzzle at its own tick through 15-step catch-up',()=>{
+  for (const [id,kind,clip,n] of [['m1tank','shot','cannon',1],['harrier','volley','rifle',3]]) {
+    const {a,s,r,step,clips} = arsenalRoom(id,v=>({x:800+v.tick,y:333,angle:Math.PI,axisNative:true}));
+    a.schedule(s,a.patterns(s).find(t=>t.kind===kind));
+    const {warn} = s.events[0];
+    step(warn-1);
+    assert.equal(clips(clip).length,0);
+    step(15);
+    const shots = clips(clip);
+    assert.equal(shots.length,n);
+    for (let i=0;i<n;++i) {
+      assert.equal(shots[i].pan,(800+warn+3*i-640)/800);
+      assert.ok(Math.abs((shots[i].at-shots[0].at)-i*.05)<1e-6);
+    }
+    assert.ok(r.api.status().active<=12);
+    r.api.silence();
+    assert.ok(shots.every(v=>v.stopped));
+    s.paused=true;
+    assert.equal(a.advance(s,a.STEP*15,{},r.api.arsenal),0);
+    s.paused=false;
+    step(1);
+    assert.equal(clips(clip).length,n);
+  }
+  const {s,a,step,clips} = arsenalRoom('m1tank',()=>null);
+  a.schedule(s,a.patterns(s).find(t=>t.kind==='shot'));
+  step(65);
+  assert.equal(clips('cannon').length,0);
+});
+
+test('Arsenal retains a round consumed inside the batch and distinguishes a reflected shell',()=>{
+  for (const parry of [false,true]) {
+    const {s,a,step,clips} = arsenalRoom('m1tank',()=>({x:316,y:520,angle:Math.PI,axisNative:true}));
+    a.schedule(s,a.patterns(s).find(t=>t.kind==='shot'));
+    step(s.events[0].warn-1);
+    step(15,{action:parry});
+    assert.equal(clips('cannon').length,1);
+    const result = clips(parry?'redirect':'slam');
+    assert.equal(result.length,1);
+    assert.ok(Math.abs((result[0].at-clips('cannon')[0].at)-1/60)<1e-6);
+    assert.equal(clips('parry').length,0);
+    if (parry) assert.equal(s.bullets[0].owner,'player');
+    else assert.equal(s.bullets.length,0);
+  }
+});
+
+test('Arsenal follows both countdowns, the terminal and the live gas threshold',()=>{
+  const {s,a,step,clips} = arsenalRoom('peacewalker');
+  a.damagePart(s,0,s.hp[0]);step(3);
+  assert.equal(clips('siren').length,0);
+  a.damagePart(s,1,s.hp[1]);step(1);
+  assert.equal(clips('siren').length,1);
+  s.player.x=610;
+  step(44,{actionHold:true});
+  assert.equal(clips('pin').length,1);
+  assert.equal(clips('emp').length,0);
+  step(1,{actionHold:true});
+  assert.equal(clips('emp').length,1);
+  s.nukeNext=s.tick+1;
+  step(1);
+  assert.equal(clips('siren').length,2);
+  const missile=arsenalRoom('bic');
+  missile.s.launch=601;missile.step(1);
+  assert.equal(missile.clips('siren').length,1);
+  missile.s.launch=181;missile.step(1);
+  assert.equal(missile.clips('warning').length,1);
+  const gas=arsenalRoom('sahel');
+  gas.s.tick=379;gas.step(1);
+  assert.equal(gas.clips('vent').length,1);
+  gas.step(44);assert.equal(gas.clips('mist').length,0);
+  gas.step(1);assert.equal(gas.clips('mist').length,1);
+  gas.step(25);assert.equal(gas.clips('mist').length,1);
+});
+
+test('Arsenal separates shield, material, explosive, break and reinforcement events',()=>{
+  for (const [id,arrival] of [['raymass','piston'],['walker_column','tread'],['dwarf_swarm','swarm']]) {
+    const {s,a,step,clips}=arsenalRoom(id);
+    s.hp.fill(0);s.hp[s.hp.length-1]=1;
+    a.damagePart(s,s.hp.length-1,1);
+    step(99);
+    assert.equal(clips('relay').length,1);
+    assert.equal(clips('plating').length,0);
+    assert.equal(clips(id==='dwarf_swarm'?'fracture':'rupture').length,1);
+    assert.equal(clips(arrival).length,0);
+    step(1);
+    assert.equal(clips(arrival).length,1);
+  }
+  for (const [heavy,target,clip] of [[false,0,'plating'],[true,0,'blast'],[true,1,'guard']]) {
+    const {s,step,clips}=arsenalRoom('rex');
+    step(1,{fire:true,heavy,target});
+    step(65);
+    assert.equal(clips(clip).length,1);
+    assert.equal(clips('plating').length+clips('blast').length+clips('guard').length,1);
+    assert.equal(s.stats.shots,1);
+  }
+});
+
+test('A missed stomp and a direct hit each own just one impact',()=>{
+  for (const avoid of [false,true]) {
+    const {s,a,step,clips}=arsenalRoom('rex');
+    a.schedule(s,{kind:'stomp',sources:[0]});
+    const {warn}=s.events[0];
+    step(warn-1);
+    if (avoid) s.player.x+=300;
+    step(1);
+    assert.equal(s.stats.incoming>0,!avoid);
+    assert.equal(clips('slam').length,1);
+  }
+});
+
 test('mission warnings, delayed cannon, cancelled hazard and reused draws are independent',()=>{
   const r=rig();r.unlock();
   const p={x:280,grounded:true,ammo:2,sub:3,rations:1};
@@ -242,6 +387,103 @@ test('mission warnings, delayed cannon, cancelled hazard and reused draws are in
   step();step();
   assert.equal(r.played.length,6);
   assert.ok(r.played.at(-1).pan<0);
+});
+
+function autonomousRoom(boss) {
+  const r=rig();
+  r.unlock();
+  runInNewContext(read('src/cqc-defis-machines.js'),r.root);
+  const p={x:170,y:590,grounded:true,ammo:2,sub:3,rations:1,parryT:0,healT:0,bladeModeT:0,bladeCuts:0,bladeNeed:3};
+  const s={boss,player:p,shots:0,hits:0,phase:1,body:10000,projectiles:[],hazards:[],machineEvents:[],target:0,slashes:[]};
+  if (!['chaioth','kodoque'].includes(boss)) s.stats={shots:0,cuts:0,parries:0,hits:0,damageTaken:0};
+  let x=1000;
+  const ray=()=>x?{from:{x}}:null;
+  const target=()=>({x:930,y:320});
+  const sample=()=>{
+    r.ctx.currentTime+=.1;
+    const before=JSON.stringify(s);
+    r.api.challenge(s,null,ray,target);
+    const count=r.played.length;
+    r.api.challenge(s,null,ray,target);
+    assert.equal(r.played.length,count);
+    assert.equal(before,JSON.stringify(s));
+  };
+  sample();
+  const clips=name=>r.played.filter(v=>v.buffer===r.api.effect(r.ctx,name));
+  const contact=(kind,part=0)=>r.root.CQC_DEFIS_MACHINES.impact(s,target(),kind,part);
+  return {r,s,p,sample,clips,aim:value=>{x=value;},contact};
+}
+
+test('Standalone beams follow the live axis and a cancelled GRAD chamber stays silent',()=>{
+  const {s,sample,clips,aim}=autonomousRoom('kodoque');
+  const beam={nativeWeapon:{kind:'beam'},active:.45,initialActive:.45,t:.4};
+  s.hazards.push(beam);sample();
+  assert.equal(clips('warning')[0].pan,(1000-640)/800);
+  aim(1080);beam.t=0;sample();
+  assert.equal(clips('beam').length,0);
+  beam.active-=.02;sample();sample();
+  assert.equal(clips('beam').length,1);
+  assert.equal(clips('beam')[0].pan,(1080-640)/800);
+  aim(null);s.hazards=[{...beam}];sample();
+  assert.equal(clips('beam').length,1);
+  const grad=autonomousRoom('grad');
+  const shell={side:'boss',id:'cannon',nativePending:true,x:998};
+  grad.s.projectiles.push(shell);grad.sample();grad.sample();
+  assert.equal(grad.clips('warning').length,1);
+  grad.s.projectiles=[];grad.sample();
+  assert.equal(grad.clips('cannon').length,0);
+  grad.s.projectiles.push({...shell,nativePending:false,nativeOrigin:{x:823},x:814});
+  grad.sample();grad.sample();
+  assert.equal(grad.clips('cannon')[0].pan,(823-640)/800);
+});
+
+test('Standalone AC!D uses the impact callback once for broken shields, rail cut and overload',()=>{
+  const {s,sample,contact,clips}=autonomousRoom('chaioth');
+  s.phase=2;s.hits++;contact('destroy',1);sample();
+  assert.equal(clips('splinters').length,1);
+  assert.equal(clips('piston').length,1);
+  s.hits++;contact('hit',1);sample();
+  assert.equal(clips('jam').length,1);
+  s.hits++;s.overload=true;contact('hit',0);sample();sample();
+  assert.equal(clips('breach').length,1);
+  assert.equal(clips('siren').length,1);
+  assert.equal(clips('plating').length,0);
+  s.body=0;contact('destroy',0);sample();
+  assert.equal(clips('debris').length,1);
+});
+
+test('Standalone Revengeance separates blade failure, last strike, retraction and interrupted treatment',()=>{
+  const {s,p,sample,clips,contact}=autonomousRoom('excelsus');
+  p.healT=.72;sample();p.healT=0;sample();
+  assert.equal(clips('pin').length,1);
+  assert.equal(clips('heal').length,0);
+  p.bladeModeT=2;sample();p.bladeModeT=0;sample();sample();
+  assert.equal(clips('denied').length,1);
+  p.bladeModeT=2;sample();
+  p.bladeCuts=1;s.stats.cuts++;s.slashes.push({x:810});sample();
+  p.bladeCuts=3;s.stats.cuts++;contact('destroy');p.bladeModeT=0;sample();
+  assert.equal(clips('cut').length,1);
+  assert.equal(clips('shear').length,1);
+  assert.equal(clips('debris').length,0);
+  assert.equal(clips('denied').length,1);
+  s.machineEvents.push({id:'blade-sweep',warn:0,recovery:18});sample();sample();
+  assert.equal(clips('arc').length,1);
+  for (const [id,fn] of [['acid-machines-v031','bossTarget'],['revengeance-machines-v032','bossPoint']]) {
+    const source=read('modules/'+id+'.html');
+    assert.equal(source.split('challenge(state,null,machineRayFor,'+fn+')').length-1,2);
+  }
+});
+
+test('Standalone heavy contacts do not double their attack transient',()=>{
+  for (const hit of [false,true]) {
+    const {s,contact,sample,clips}=autonomousRoom('grad');
+    const ram={id:'ram',warn:.2,active:.28,initialActive:.28,x:100,w:790};
+    s.hazards.push(ram);sample();
+    ram.warn=0;ram.active=.27;ram.hit=hit;
+    if (hit) { contact('player');s.stats.damageTaken+=1250; }
+    sample();sample();
+    assert.equal(clips('slam').length,1);
+  }
 });
 
 test('finisher phase edges and final blow retain priority at the voice limit',()=>{

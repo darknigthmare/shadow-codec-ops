@@ -24,7 +24,7 @@
   }
   function impact(s,point,kind='hit',part=s.target){
     if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
-    root.CQC_BRUITAGES?.impact(kind,point.x);
+    root.CQC_BRUITAGES?.impact(kind,point.x,s,part);
     const owner=view(s),hit={x:point.x,y:point.y+shift,part,tick:clock(s),unit:0};
     owner.fx.push({...hit,kind,t:durations[kind]});
     if(kind==='destroy')owner.wreckage.push(hit);
