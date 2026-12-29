@@ -11,6 +11,7 @@ const gitBlob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update
 const docs='docs/cqc-reprise/2026-12-12/';
 const here=docs+'kinetics/archive/';
 const undeadBridge='docs/cqc-reprise/2026-12-28/parc/fenrir-undead-bridge.txt';
+const controllerArchive='docs/cqc-reprise/2026-12-29/cadence/fenrir-p50-controller.txt';
 const currentBridge='public/cqc/src/cqc-pass40-fenrir-native-v1.js';
 const summary=json(here+'summary.json');
 const proof=json(here+'covered.json');
@@ -53,7 +54,13 @@ test('Fenrir has two independently defined native views on the same historical s
   const scope={};
   for(const [file,pin] of Object.entries(proof.nativeFiles)) {
     const adapter=file.endsWith('/cqc-pass40-fenrir-native-v1.js');
-    const bytes=read(adapter?here+'fenrir-p50-bridge.txt':file);
+    const controller=file.endsWith('/cqc-pass40-fenrir-controller-v1.js');
+    const bytes=read(adapter?here+'fenrir-p50-bridge.txt':controller?controllerArchive:file);
+    if(controller){
+      const runtime=json('public/cqc/runtime-manifest.json').files.find(e=>'public/cqc/'+e.path===file);
+      assert.equal(runtime.sha256,sha(read(file)),file);
+      assert.equal(runtime.bytes,read(file).length);
+    }
     if(adapter){
       // P50 and the later zombie admission retain their byte-exact adapters.
       // Grounded walking has its own live pin and motion checks below.
@@ -87,6 +94,29 @@ test('Fenrir has two independently defined native views on the same historical s
   for(const camera of live.views){
     assert.equal(camera.rootReview,approval.rootReviewSHA256);
     for(const src of camera.sources)assert.equal(sha(read('public/cqc/'+src.file)),src.sha256);
+  }
+});
+
+test('The live Fenrir controller preserves the P50 joints, feet and weapon outside reduced motion',()=>{
+  const rig=path=>{
+    const env={};
+    for(const file of ['public/cqc/src/cqc-pass40-fenrir-data-v1.js',path]){
+      runInNewContext(read(file).toString(),env,{filename:file});
+    }
+    return env.FENRIR_V3_CONTROLLER.create(env.CQC_PASS40_FENRIR_DATA.map);
+  };
+  const old=rig(controllerArchive),current=rig('public/cqc/src/cqc-pass40-fenrir-controller-v1.js');
+  const snapshot=p=>JSON.stringify({...p,parts:[...p.parts].map(([key,{spec,...part}])=>[key,part])});
+  for(const facing of ['left','right']){
+    const legacy=old.createSession(),live=current.createSession();
+    for(let i=0;i<120;i++){
+      const sign=facing==='right'?1:-1;
+      const direction=i<30||i>=90?0:i<60?1:-1;
+      const x=600+sign*Math.min(30,Math.max(0,i-30),Math.max(0,90-i))*3;
+      const state={time:i/60,position:[x,568],facing,velocityX:direction*sign*180,
+        action:i<90?'idle':'melee',actionAge:Math.max(0,(i-90)/60),target:[x+400*sign,455]};
+      assert.equal(snapshot(live.sample(state)),snapshot(legacy.sample(state)),facing+' '+i);
+    }
   }
 });
 

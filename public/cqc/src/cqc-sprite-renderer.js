@@ -3351,7 +3351,7 @@
     // Single-frame contacts above and dedicated weapon renderers below
     // remain authoritative. The simulation always owns the projectile.
     const cadence=!pose.reducedMotion && pose.motion!==false &&
-      (pose.animationActive||pose.hit||pose.guard||pose.crouch) && walkEnabled() ? root.CQC_CADENCE : null;
+      (pose.animationActive||pose.hit||pose.guard||pose.crouch||Number.isFinite(pose.restFrame)) && walkEnabled() ? root.CQC_CADENCE : null;
     if(cadence && move?.kind==='projectile' && move.count>1){
       const fire=cadence.sustain(directionalEntry,pose,selected,selectFrame);
       if(fire!==selected && getImage(fire.frame).state==='ready')selected=fire;
@@ -3381,6 +3381,7 @@
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
         ||root.CQC_PASS35_PW_BOX_ARTICULATION?.drawSourceParts(c,sourceArgs))return true;
+      if(pose.ritual&&walkEnabled()&&root.CQC_RITUELS_MATCH?.articulate?.(c,entry,frame,image,factor,pose))return true;
       if(cadence&&cadence.draw(c,entry,selected,image,factor,pose))return true;
       if (frame.clipPolygon) {
         c.beginPath();

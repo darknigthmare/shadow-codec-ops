@@ -193,3 +193,24 @@ Les cinq nouveaux timbres d’Arsenal et des salles autonomes demandent ensemble
 ```sh
 node --test scripts/test-cqc-machines-alertes.mjs scripts/test-cqc-pilotes-core.mjs scripts/test-cqc-bruitages.mjs
 ```
+
+## Portrait, repos et gestes de manche
+
+Les entrées et sorties suivent le choix de chaque côté. Le portrait sortant reste visible tant que le remplaçant attend son image. Changer de tenue, faire pivoter le téléphone ou revenir sur le même combattant ne réactive pas un chargement périmé. Les gardes et accroupissements réutilisent les articulations de la tenue choisie.
+
+Le banc de sélection a inclus une réponse retardée de 900 ms et dix-huit changements à 84 ms d’intervalle. La surface du calque entrant à la première mesure passe de 0 à 132 069 pixels opaques ou partiellement opaques, fond compris. Sur quatre combattants, la somme des images distinctes par groupe passe de 5 à 73 à l’entrée et de 7 à 26 au retrait, hors caméra, fond et motif. Chaque groupe conserve son dessin source.
+
+Les introductions, provocations et fins de manche gardent les mêmes décisions, durées et cellules aux 461 360 pas comparés. Sur quinze apparences et 105 séquences, la somme des vues distinctes par séquence hors motifs passe de 608 à 2 934 pour les mêmes 9 480 pas. Sur ces quinze apparences, la plus longue tenue du même rendu vivant descend de 56 à 9 pas. Sur l’inventaire de 5 110 séquences, la plus longue tenue des mêmes instructions de pose descend de 60 à 9 pas. Ce second relevé porte sur les ordres du moteur, avant affichage.
+
+Les 4 802 repères de repos s’ajoutent uniquement aux cellules absentes des repères de combat. Ils comprennent 2 857 attaches de col et 40 attaches de marionnettes sur vingt dessins. Le moteur réserve ces repères au repos, y compris lors de la lecture dans le Codex. Il laisse la priorité aux mouvements des armes, aux gestes de manche et aux assemblages dédiés. La période du curseur suit celle de la tenue.
+
+Les 27 assemblages ont été repris à part. Sur les deux faces, le nombre de vues au repos qui changent au fil du temps passe de 22 à 27 tenues. Les 54 côtés donnent 21 poses sur les 21 instants échantillonnés. Le mouvement réduit fige les mécanismes indépendants, y compris depuis les préférences du Codex et du Versus. Les 6 440 demandes hors repos restent identiques. Une pose désigne ici un rendu à l’écran, plusieurs poses pouvant partager le même dessin.
+
+Pour contrôler un lot du Codex, les bornes du dernier appel sont des indices, fin exclue. Sans bornes, il parcourt tout l’effectif. L’option `--selection=choix.json` accepte une liste de clés `uid:tenue`.
+
+```sh
+node --test scripts/test-cqc-rituels-mouvement.mjs scripts/test-cqc-respiration.mjs scripts/test-cqc-veille-machines.mjs scripts/test-cqc-repos-reduit-machines.mjs
+node docs/cqc-reprise/2026-12-27/optique/repos.mjs 0 16
+```
+
+Le [contrôleur P50 de Fenrir](fenrir-p50-controller.txt) garde les octets du relevé initial. Le test d’archives contrôle leur empreinte et celle du script actif dans le manifeste. En mouvement normal, les deux contrôleurs donnent les mêmes articulations, les mêmes quatre appuis et la même visée sur 120 pas de chaque côté. Le mode réduit fige le balancement au repos sans arrêter le temps de simulation.

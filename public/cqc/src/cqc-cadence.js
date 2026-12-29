@@ -31,11 +31,45 @@
     const [lean,hand,eyes,sink]=approach[cue?.[1]]||[1,1,1,1];
     const wait=(lead.match(/[A-Z]/g)||[]).length;
     a={lean:lean*(/^w/i.test(lead)?1.07:1),hand:hand*(/^g/i.test(lead)?1.15:1),
+      period:clamp(23+2*lead.length+wait+Math.round(4*sink-2*hand),26,50),
+      look:parts[0]?.length*3+tail.length||0,
       eyes,sink:sink*(/^c/i.test(lead)?1.2:1),hold:clamp(.5+.045*wait+.018*lead.length,.51,.77),
       finish:/c/i.test(tail)?1.14:/w/i.test(tail) ? .87 : 1};
     if(cue)actors.set(uid,a);
     return a;
   }
+  // Timed from the owning simulation. The Core supplies its own animation
+  // counter so that the stance is held during a hit stop or a pause.
+  function resting(pose){
+    return Number.isFinite(pose.restFrame)&&pose.restFrame>=0&&!!pose.nativeSpriteMotion&&
+      !pose.ritual&&!pose.ko&&!pose.getup&&!pose.hit&&!pose.attack&&!pose.animationActive&&
+      !pose.guard&&!pose.crouch&&!pose.jump&&!pose.walk&&!pose.moveSlot;
+  }
+  function rest(a,frame,kind){
+    // One exposure every four simulation ticks. Count the actor's opening
+    // beats for the breath. A short two-beat look crosses the longer cycle.
+    const n=Math.floor(frame/4),tau=2*Math.PI;
+    const t=tau*(n%a.period)/a.period;
+    const u=((n+a.look)%(a.period*2))/a.period;
+    const lift=.5-.5*Math.cos(t);
+    const look=u>.86&&u<1.38 ? .5-.5*Math.cos(tau*(u-.86)/.52) : 0;
+    if(kind==='metal'||kind==='walker'||kind==='wings'){
+      // Reorient, lock, then let the actuator settle on its stops.
+      const bend=Math.sin(t)*.55+.45*Math.sin(2*t-.2);
+      return {tilt:a.lean*(2.2*bend-2.6*look),arm:0,nod:0,drop:1.55*lift+.55*look};
+    }
+    if(kind==='fauna'||kind==='talon'){
+      const sniff=Math.sin(3*t)*lift;
+      return {tilt:a.lean*(1.9*Math.sin(t)+sniff),arm:0,nod:-1.6*sniff,drop:2.1*lift+.7*look};
+    }
+    // A trained guard lets the head lead the collar. Operators who enter
+    // low load their knees a little more before rising to scan the field.
+    const lean=a.lean*(1.22*Math.sin(t-.16)+.41*Math.sin(2*t)+.59*look);
+    const grip=a.hand*(1.28*Math.sin(t-.71)-1.12*look);
+    const gaze=a.eyes*(-.94*Math.sin(t+.38)-1.55*look);
+    return {tilt:lean,arm:grip,nod:gaze,drop:a.sink*(.16+1.24*lift+.24*look)};
+  }
+
   // An exposure starts exactly on a phase boundary. A three-tick jab
   // holds its contact, then follows through. A sweep can take more poses.
   function timing(pose){
@@ -73,11 +107,13 @@
     const at=pose.versusMove.startup/60;
     const fire=select(entry,{...pose,attackPhase:'active',attack:true,phaseProgress:0,
       attackTime:at,actionTime:at});
-    return fire?.frame&&lookup(fire.frame)?fire:selected;
+    const model=fire?.frame&&lookup(fire.frame);
+    return model&&!model.restOnly?fire:selected;
   }
-  function score(uid,pose,selected){
+  function score(uid,pose,selected,kind){
     if(pose.ko||pose.getup||pose.reducedMotion||pose.motion===false)return null;
     const a=actor(uid);
+    if(resting(pose))return rest(a,pose.restFrame,kind);
     let angle=0,arm=0,neck=0,sink=0;
     if(pose.hit){
       if(!Number.isFinite(pose.hitTime)||pose.hitTime<0)return null;
@@ -166,13 +202,14 @@
   }
   // Units are 1/200 of the selected cell. The prepared profile faces
   // forward. Return to the source orientation only at sampling time.
-  function register(sheet){
+  function register(sheet,restOnly=false){
     for(const [sha,sign,kind,...rows] of sheet){
       let entries=clips.get(sha);
       if(!entries){entries=new Map();clips.set(sha,entries);}
       for(const row of rows){
         const [left,top,w,h,body,neck,arm]=row;
-        entries.set([left,top,w,h].join(','),{sign,kind,body,neck,arm});
+        const key=[left,top,w,h].join(',');
+        if(!restOnly||!entries.has(key))entries.set(key,{sign,kind,body,neck,arm,restOnly});
       }
     }
   }
@@ -313,7 +350,9 @@
         if(neck)c.rect(neck[2],-5,neck[3]-neck[2],neck[1]+4);
         c.clip('evenodd');
       }
-      sample(true);c.restore();
+      if(pose?.ritualHead)pose.ritualHead(c,sample,pose);
+      else sample(true);
+      c.restore();
       if(arm){
         const [ex,ey,y0,y1]=arm;
         c.save();joint(ex,ey,shoulder);
@@ -360,11 +399,19 @@
   }
   function draw(c,entry,selected,image,factor,pose){
     if(!selected?.frame||entry.pixelArt||entry.costumeParts||pose.ko||pose.getup)return false;
-    if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch)return false;
+    const idle=resting(pose);
+    if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch&&!idle)return false;
+    if(idle){
+      const rig=root.CQC_PASS18_ARTICULATED_IDLES;
+      if(rig?.uid===entry.uid&&Object.values(rig.geometries||{}).some(g=>
+        g.file===selected.frame.file&&g.sha256===selected.frame.sha256&&
+        g.rect.every((v,i)=>v===selected.frame.rect[i])))return false;
+    }
     const model=lookup(selected.frame);
     if(!model||selected.frame.clipPolygon&&!model.mask)return false;
-    const velocity=score(entry.uid,pose,selected);
+    if(model.restOnly&&!idle)return false;
+    const velocity=score(entry.uid,pose,selected,model.kind);
     return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose);
   }
-  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel});
+  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,restTicks:uid=>8*actor(uid).period});
 })(globalThis);

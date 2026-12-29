@@ -171,7 +171,9 @@ try{
       report.ankles++;
       report.overlap[side]=Math.min(report.overlap[side],best);
     }
-    let art=[],anchor=null,probe=null;
+    let art=[],anchor=null,probe=null,person=null,masks=0;
+    const clip=c.clip.bind(c),partsMasks=new WeakMap();
+    c.clip=(...args)=>{masks++;clip(...args);};
     // Retain the real renderer, including all joints, clips and source rectangles.
     c.drawImage=(source,...args)=>{
       const bitmap=window.rigTexture(source);
@@ -180,15 +182,37 @@ try{
       const id=bitmap||new URL(path).pathname.slice(1);
       const {a,b,c:cy,d,e,f}=c.getTransform();
       art.push({id,args,m:[a,b,cy,d,e,f],opacity:c.globalAlpha,filter:c.filter});
-      if(probe&&!bitmap){
-        // The support includes both a segmented motor and its solid footboard.
-        deck.drawImage(canvas,probe.x-90,probe.y-60,180,120,0,0,180,120);
-        pilot.setTransform(a,b,cy,d,90+e-probe.x,60+f-probe.y);
-        pilot.globalAlpha=c.globalAlpha;
-        pilot.drawImage(source,...args);
-        pilot.resetTransform();
-      }
+      partsMasks.set(art.at(-1),masks);
       image(source,...args);
+    };
+    const S=CQC_COMBAT_SPRITES,drawSprite=S.draw;
+    S.draw=function(ctx,f,x,y,face,scale,pose){
+      if(ctx!==c||f.uid!=='core__cunningham')return drawSprite.apply(this,arguments);
+      check(x===0&&y===0&&scale===1,'Displaced pilot');
+      const {a,b,c:cy,d,e:tx,f:ty}=c.getTransform();
+      if(probe){
+        // Capture the board before the first mask. Repeat the actual pilot
+        // draw on its own layer so the gap includes all masks and joints.
+        deck.drawImage(canvas,probe.x-90,probe.y-60,180,120,0,0,180,120);
+        pilot.save();
+        pilot.setTransform(a,b,cy,d,90+tx-probe.x,60+ty-probe.y);
+        pilot.globalAlpha=c.globalAlpha;
+        check(drawSprite.call(this,pilot,f,x,y,face,scale,pose),'Missing pilot contact');
+        pilot.restore();
+      }
+      const entry=S.getPlayableEntry(f.uid,f);
+      const dir=entry.facing===face?entry:{...entry,actions:entry.oppositeActions};
+      const {frame}=S.selectFrame(dir,pose),start=art.length;
+      const ok=drawSprite.apply(this,arguments);
+      const pieces=art.slice(start),count=pieces.length;
+      check(count===1||(count>=2&&count<=16&&pose.ritual&&!pose.reducedMotion&&
+        CQC_CADENCE.lookup(frame)),'Pilot pieces',count);
+      for(const [i,piece] of pieces.entries()){
+        check(piece.id===frame.file&&frame.rect.every((n,j)=>piece.args[j]===n),'Pilot source');
+        if(i)check(partsMasks.get(piece)>partsMasks.get(pieces[i-1]),'Repeated whole pilot');
+      }
+      person={tx,ty,count};
+      return ok;
     };
     const playable=M.drawPlayable;
     M.drawPlayable=function(ctx,f,x,y,face,scale,frame){
@@ -222,7 +246,7 @@ try{
         const draw=(type,age,{reduced=false,fitted=false,dx=0,dy=0}={})=>{
           const key=label+' '+face+' '+type+' '+age;
           const x=240+dx,y=canvas.height-44+dy,scale=body?1:.5,frame=R.machinePose(f,face,type,age,reduced);
-          art=[];anchor=null;
+          art=[];anchor=null;person=null;
           probe=body&&!fitted?{x,y:y-M.accessoryHeight()*scale,scale}:null;
           if(probe){deck.clearRect(0,0,180,120);pilot.clearRect(0,0,180,120)}
           c.clearRect(0,0,canvas.width,canvas.height);
@@ -232,14 +256,14 @@ try{
           check(c.getTransform().isIdentity,'Leaked canvas transform',key);
           const parts=art.filter(item=>allowed.has(item.id));
           const kept=art.filter(item=>item.id===retained?.sha256&&retained.rects.includes(String(item.args.slice(0,4))));
-          check(parts.length>0&&art.length===parts.length+kept.length+(body?1:0),'Texture substitution',key,
+          check(parts.length>0&&art.length===parts.length+kept.length+(person?.count||0),'Texture substitution',key,
             art.filter(item=>!parts.includes(item)&&!kept.includes(item)).map(o=>o.id+' '+o.args.slice(0,4)));
           if(body){
-            const person=art.at(-1);
-            check(person.id===body,'Wrong pilot or layer order',key,person.id);
+            check(person&&art.slice(-person.count).every(piece=>piece.id===body),
+              'Wrong pilot or layer order',key,body);
             report.pilot++;
             if(!fitted){
-              const [, , , ,px,py]=person.m;
+              const {tx:px,ty:py}=person;
               check(Math.abs(px-x)<.01&&Math.abs(py-probe.y)<4*scale,'Detached pilot',key,px,py);
               const distance=gap();
               check(distance>=-10&&distance<=0,'Detached from footboard',key,distance);
@@ -301,6 +325,7 @@ try{
       // Empty only the renderer cache between tests, avoiding the normal 12 s retention interval.
       M.dispose();
     }
+    S.draw=drawSprite;
     M.drawPlayable=playable;
     return report;
   },{sources,hashes});

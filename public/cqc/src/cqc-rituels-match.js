@@ -207,6 +207,152 @@
       Math.min(last,Math.floor(elapsed*Math.max(clip.fps/60,(last+1)/(end-start))));
     return {...selected.pose,time:0,motion:false,frame:0,actionTime:clip.fps?(index+.25)/clip.fps:0};
   }
+  // Match scores retain every original exposure. These accents move the
+  // torso about the registered belt, the gaze at the collar and the arm
+  // about its own pivot. Values are peak timing, reach, glance and weight.
+  const accents={
+    etincelle:[.26,1.22,.84,.97],oeil:[.45,.72,1.37,.78],ondelette:[.38,.98,.92,1.16],
+    trace:[.31,1.09,.94,1.15],faille:[.25,1.29,.70,1.08],reflet:[.48,.89,1.28,.82],
+    reseau:[.42,.84,1.18,.88],echo:[.58,.78,1.18,1.08],cristal:[.52,.62,.84,1.22],
+    coeur:[.36,.98,.77,1.12],aile:[.31,1.31,.84,.78],neige:[.53,.73,1.02,1.24],
+    cadran:[.50,.79,1.14,1.04],cible:[.36,.68,1.29,.72],griffe:[.29,1.12,1.04,1.18],
+    sable:[.43,.78,.85,1.27],plume:[.39,1.24,1.05,.68],brume:[.54,.87,.96,1.10],
+    carte:[.28,1.19,1.07,.91],onde:[.45,.84,.76,.80],spirale:[.34,1.16,.81,1.20],
+    note:[.37,1.20,.83,.76],fleur:[.49,.94,1.14,.90],eclair:[.23,1.17,1.12,1.07]
+  };
+  const strength={intro:.93,victoire:1.04,defaite:.84,nul:.72,ko:1,provocation:1.18,resultat:1};
+  const smooth=t=>t*t*(3-2*t);
+  function lift(t,peak){
+    return smooth(t<peak?t/peak:(1-t)/(1-peak));
+  }
+  function gesture(f,frame,type,age,reduced,extra=0){
+    if(reduced||!strength[type]||frame.ko||frame.defeated||age>=durations[type]+extra)return;
+    const track=beats(f,type),beat=beatAt(f,type,age);
+    if(!beat||beat.code==='k')return;
+    const {code,start,end}=beat;
+    const index=track.indexOf(beat),next=track[index+1]?.code;
+    const span=end-start+(next?0:extra);
+    // Hold each accent for two or three simulation ticks. The first
+    // exposure is always the authored drawing, as is the final release.
+    const count=Math.max(3,Math.round(span/(code==='h'?2:code==='i'?3.5:2.75)));
+    const sample=Math.floor((age-start)*count/span);
+    if(sample<=0||sample>=count-1)return;
+    const u=sample/(count-1);
+    const [peak,reach,eyes,weight]=accents[info(f)[1]];
+    const crest=code==='h'?.22:peak;
+    const lead=lift(u,crest*.72),body=lift(u,crest),arm=lift(u,crest+.13);
+    const release=lift(u,.78),catchUp=release*(1-body);
+    const worn=type==='ko'||type==='defaite',salute=type==='victoire'||type==='resultat';
+    let tilt,nod,hand,sink;
+    switch(code){
+      case 'g':
+        tilt=2.8*body-1.6*catchUp;hand=-6.7*arm+2*catchUp;
+        nod=-1.9*lead;sink=1.65*body;break;
+      case 'c':
+        tilt=3.35*body-1.1*release;hand=3.9*arm-3*catchUp;
+        nod=-3*lead+1.6*catchUp;sink=2.55*body;break;
+      case 'w': {
+        const step=track[index-1]?.code==='c'?-1:1;
+        tilt=1.9*body-.88*catchUp;hand=step*(3.25*arm-2.8*release);
+        nod=-1.45*lead;sink=1.4*body;break;
+      }
+      case 'a':
+        tilt=3.7*body-2.25*catchUp;hand=-6.55*arm+4.4*catchUp;
+        nod=-1.92*lead;sink=1.55*body;break;
+      case 'u':
+        tilt=-2.4*body+1.74*release;hand=-5.4*arm+3*catchUp;
+        nod=3.25*lead-2.1*release;sink=.98*body;break;
+      case 'h':
+        tilt=-4.5*body+3.4*release;hand=-7.55*arm+4.6*release;
+        nod=-2.7*lead+2.6*release;sink=1.3*body+1.28*release;break;
+      default:
+        tilt=.96*body-.65*release;hand=1.65*arm-1.3*catchUp;
+        nod=-1.3*lead+1.05*release;sink=.89*body;
+    }
+    // A win lifts the chin, a loss releases the guard. Move towards
+    // the following cue without changing the order of the cells.
+    if(salute){tilt-=1.7*body;hand-=1.8*arm;nod-=1.7*release;}
+    else if(worn){tilt+=1.75*release;hand+=1.8*release;nod+=1.85*arm;sink+=.75*release;}
+    else if(type==='provocation'){hand-=1.6*lead;nod-=1.55*catchUp;}
+    if(next==='c'||next==='k'){tilt+=1.32*release;sink+=.95*release;}
+    if(next==='g'||next==='a')hand-=1.35*release;
+    const force=strength[type];
+    frame.ritual={
+      tilt:clamp(tilt*weight*force,-5.5,5.5),arm:clamp(hand*reach*force,-10,10),
+      nod:clamp(nod*eyes*force,-4,4),drop:clamp(sink*weight*force,0,3.8)
+    };
+  }
+  // Elsie's two cords start at the cap, above the white collar. Keep
+  // both ties with the head, clear of the sleeves and their own cords.
+  // All cuts and pivots refer to the unreflected pixels of one idle cell.
+  const capLeft={
+    sha:'d1a5abeabe9f51761cf8e65264deda2934ee087d4f0c37bf41c3effad4ad5a7d',
+    rect:'100,19,169,327',sign:-1,width:169,height:327,collar:[78,85],overlap:13,nod:1,
+    crown:[-2,-2,171,-2,171,123,146,123,144,106,141,96,138,84,135,80,134,74,
+      130,70,118,66,108,66,102,72,97,77,91,81,84,85,76,88,67,90,61,87,56,81,
+      51,74,41,71,26,76,-2,76],
+    ties:[
+      [63,23,.88,[17,17,60,17,63,23,56,31,42,45,43,73,18,74]],
+      [116,46,1,[116,36,165,36,165,123,147,123,146,110,142,101,140,87,134,79,134,71,118,61]]
+    ]
+  };
+  const capRight={
+    sha:'159118635365e0f2eb2bd5dd005fe80bbace81f2e8977e939be47e50a55cccf6',
+    rect:'97,16,155,302',sign:1,width:155,height:302,collar:[87,75],overlap:9.5,nod:2/3,
+    crown:[-2,-2,157,-2,157,94,137,94,128,88,126,76,120,66,114,61,112,65,108,73,
+      105,78,99,81,94,82,84,78,77,74,72,69,65,62,60,55,55,51,48,50,37,55,35,62,
+      33,78,35,94,33,111,-2,111],
+    ties:[
+      [60,33,1,[14,23,57,23,60,33,54,46,39,55,35,62,33,78,34,94,33,111,12,111]],
+      [119,38,.68,[119,33,146,33,146,94,131,94,126,85,128,72,121,63,119,51]]
+    ]
+  };
+  function capAndCords(c,sample,{cap:rig,ritual:v}){
+    const k=200/rig.height,rad=Math.PI/180;
+    const x=u=>100+(u-rig.width*.5)*k*rig.sign;
+    // Leave the root of each fine thread underneath its rotating end.
+    function trace(points,overlap=0,tie){
+      const cover=rig.overlap;
+      const bound=u=>!tie?u:tie[0]<rig.width*.5?Math.min(u,tie[0]-cover):Math.max(u,tie[0]+cover);
+      c.moveTo(x(bound(points[0])),points[1]*k+overlap);
+      for(let i=2;i<points.length;i+=2)c.lineTo(x(bound(points[i])),points[i+1]*k+overlap);
+      c.closePath();
+    }
+    function roll(u,y,angle){
+      const tx=x(u),ty=y*k;
+      c.translate(tx,ty);c.rotate(angle*rad);c.translate(-tx,-ty);
+    }
+    const turn=rig.nod*clamp(1.95*v.nod+.55*v.tilt,-4,4);
+    c.save();
+    c.beginPath();c.rect(-100,-10,400,225);trace(rig.crown,-.83);
+    c.clip('evenodd');sample(true);c.restore();
+    c.save();roll(...rig.collar,turn);
+    c.save();c.beginPath();trace(rig.crown,.44);c.clip();
+    c.beginPath();c.rect(-100,-10,400,225);
+    for(const tie of rig.ties)trace(tie[3],0,tie);
+    c.clip('evenodd');sample();c.restore();
+    for(const [u,y,weight,edge]of rig.ties){
+      const swing=weight*clamp(-.85*turn+1.12*v.arm-1.6*v.tilt,-5,5);
+      c.save();roll(u,y,swing);
+      c.beginPath();trace(edge);c.clip();sample();c.restore();
+    }
+    c.restore();
+  }
+  function articulate(c,entry,frame,image,factor,pose){
+    if(!pose.ritual||pose.reducedMotion||entry.pixelArt||entry.costumeParts||
+       pose.ko||pose.getup||!pose.inMatch)return false;
+    const bench=root.CQC_CADENCE,model=bench?.lookup(frame);
+    if(!model||frame.clipPolygon&&!model.mask)return false;
+    if(entry.uid==='npc53__elsie_frances_acid'&&!model.neck&&!model.arm){
+      const cap=model.sign===-1?capLeft:capRight;
+      if(frame.sha256===cap.sha&&String(frame.rect)===cap.rect){
+        return bench.paint(c,frame,image,factor,model,pose.ritual,null,{motion:true,ritualHead:capAndCords,cap,ritual:pose.ritual});
+      }
+    }
+    // The leg solver is allowed to bend the knee, never to move the sole.
+    return bench.paint(c,frame,image,factor,model,pose.ritual,null,{motion:true});
+  }
+
   // Use the articulated bridge, including its paired cameras, textures and
   // support points. Each score modulates a continuous clock. A hold slows the
   // mechanism instead of rewinding its limbs at every change of instruction.
@@ -228,7 +374,7 @@
   // Each beat settles smoothly into the next one. Electronic projections
   // use this signal for their light, pods for their lids, walkers for flexion.
   const pressure={i:.12,g:.38,w:.57,c:.93,u:.78,a:.68,h:1,k:0};
-  function machinePose(f,face,type,age,reduced=false){
+  function machinePose(f,face,type,age,reduced=false,extra=0){
     if(!rigs.has(f?.uid)||(face!==1&&face!==-1)||!root.CQC_PASS18_MACHINES?.hasComposite(f))return null;
     if(f.costume && f.costume!=='original' && !(f.costume==='retro-msx'&&
         ['completion__mk2_mgs4','completion__dwarf_gekko_mgs4'].includes(f.uid)))return null;
@@ -242,7 +388,10 @@
       tick+=Math.min(t-b.start,b.end-b.start)*tempo[b.code];
     }
     const phaseProgress=(t-beat.start)/Math.max(1,beat.end-beat.start-1);
-    const frame=tick*rigs.get(f.uid);
+    // The first entrance has a ten-tick hand-off after the score.
+    // Keep clock-driven props turning while releasing the last support.
+    const settle=reduced?0:clamp(age-t,0,extra);
+    const frame=(tick+settle*tempo[beat.code])*rigs.get(f.uid);
     const code=beat.code;
     // Keep both parts of the pilot together. His own sprite time remains
     // independent of the platform's continuous hover time.
@@ -265,7 +414,7 @@
     }
     const index=track.indexOf(beat),from=index?pressure[track[index-1].code]:0;
     const ease=phaseProgress*phaseProgress*(3-2*phaseProgress);
-    const cueLevel=reduced?0:from+(pressure[code]-from)*ease;
+    const cueLevel=reduced?0:(from+(pressure[code]-from)*ease)*(settle?1-smooth(settle/extra):1);
     return {...instruction,frame,time:frame/60,phaseProgress,defeated:code==='k',reducedMotion:reduced,
       cueLevel,stepSide:track.slice(0,index).filter(b=>b.code==='w').length%2};
   }
@@ -284,12 +433,13 @@
     root.CQC_MOTIFS?.draw(c,info(f)[1],type,beat,age/durations[type],
       (age-beat.start)/(beat.end-beat.start),x,y,height,face);
   }
-  function drawActor(c,actor,x,y,scale,type,age,reduced=false){
-    const f=actor.f,face=actor.face,assembly=machinePose(f,face,type,age,reduced);
+  function drawActor(c,actor,x,y,scale,type,age,reduced=false,extra=0){
+    const f=actor.f,face=actor.face,assembly=machinePose(f,face,type,age,reduced,extra);
     const frame=assembly||pose(f,face,type,age,reduced);
     const height=root.CQC_COMBAT_SPRITES?.getEntry(f.uid,f)?.displayHeight||200;
     accent(c,f,face,type,age,x,y,scale*height,reduced);
     if(!frame)return false;
+    if(!assembly||f.uid==='core__cunningham')gesture(f,frame,type,age,reduced,extra);
     frame.inMatch=true;
     frame.entityKey='rituel-'+(actor.actorId??actor.slot);
     if(assembly){
@@ -331,7 +481,8 @@
         const t=cue.age;
         y=toY(reduced?568:Math.min(568,p.y+Math.max(0,p.vy)*t+.36*t*(t+1)));
       }
-      return drawActor(c,p,x,y,1.12*zoom,cue.type,cue.age,reduced);
+      const extra=cue.type==='intro'&&s.round===1?10:0;
+      return drawActor(c,p,x,y,1.12*zoom,cue.type,cue.age,reduced,extra);
     }
     if(s.phase!=='fight' || s.finished)return false;
     const age=root.CQC_PROVOCATION?.age(s,p);
@@ -372,10 +523,12 @@
       cards.set(canvas,card);
       canvas.hidden=true;
     }
-    if(!paused)card.elapsed+=Math.min(100,now-card.last);
+    if(!paused&&!card.paused)card.elapsed+=Math.min(100,now-card.last);
+    card.paused=paused;
     card.last=now;
     const age=reduced?100:Math.min(100,Math.floor(card.elapsed*.06));
-    if(age===card.frame && card.reduced===reduced)return;
+    if(age===card.frame && card.reduced===reduced && !card.loading)return;
+    card.loading=false;
     card.frame=age;card.reduced=reduced;
     const actors=[s.a,s.b],parts=[];
     for(const p of actors){
@@ -394,7 +547,13 @@
         continue;
       }
       const sprites=root.CQC_COMBAT_SPRITES,action=sprites.actionName(frame,playable(p.f));
-      if(!sprites.status(p.f.uid,{costume:p.f.costume,action,face}).ready)continue;
+      const status=sprites.status(p.f.uid,{costume:p.f.costume,action,face});
+      if(!status.ready){
+        // The last drawing may still be decoding when reduced motion
+        // selects it immediately. Retry on the existing display clock.
+        if(status.states?.includes('loading'))card.loading=true;
+        continue;
+      }
       parts.push({p,face,frame,type});
     }
     if(!parts.length || (s.winner>=0 && !parts.some(({p})=>p.slot===s.winner))){canvas.hidden=true;return;}
@@ -426,6 +585,7 @@
       c.fillStyle='#01100cb3';c.beginPath();c.ellipse(x+span/2,h-26,136,11,0,0,Math.PI*2);c.fill();
       const box={x:x+10,y:4,width:span-20,height:h-18,padding:6};
       if(win)accent(c,p.f,face,type,age,x+span/2,h-26,h-42,reduced);
+      if(!articulated||p.f.uid==='core__cunningham')gesture(p.f,frame,type,age,reduced);
       const drawn=articulated?drawMachineFitted(c,p.f,box,face,frame):
         root.CQC_COMBAT_SPRITES.drawFitted(c,p.f,box,face,{...frame,inMatch:true,entityKey:'resultat-'+p.slot});
       shown=drawn||shown;
@@ -434,5 +594,5 @@
     canvas.hidden=!shown;
   }
   root.CQC_RITUELS_MATCH=Object.freeze({eligible:(fighter,face)=>!!sheet(fighter,face),
-    tauntFrames,durations,beats,beatAt,pose,machinePose,drawMachineFitted,accent,drawActor,stageCue,actor,banner,result,finish});
+    tauntFrames,durations,beats,beatAt,pose,articulate,machinePose,drawMachineFitted,accent,drawActor,stageCue,actor,banner,result,finish});
 })(globalThis);

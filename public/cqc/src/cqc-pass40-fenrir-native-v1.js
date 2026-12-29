@@ -118,6 +118,13 @@
    session.sample(input);
    return gesture(input,pose,motion);
   }
+  // Stop decorative suspension and head corrections, not the clock that
+  // owns the feet, the target vector, shot origins or hit reactions.
+  if(input.action==='idle'&&(!pose.action||pose.action==='idle')&&!pose.machineAim&&
+     !input.airborne&&!input.velocityX&&!actor?.attack&&!pose.animationActive&&
+     !pose.walk&&!pose.attack&&!pose.crouch&&!pose.guard&&!pose.versusMove&&!Number.isFinite(pose.cueLevel)&&
+     (pose.reducedMotion||pose.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false))
+   input={...input,stillIdle:true};
   const {time,position:[x,y],facing}=input,speed=Math.abs(input.velocityX*scale/60);
   let s=trails.get(session);
   const moving=speed>1e-5&&(pose.walk||actor?.state==='walk'||pose.crouch||pose.guard);

@@ -123,9 +123,50 @@
     if(c.cameraSweep!=null)return {...p,channels:{...c,cameraSweep:scan}};
     return p;
   }
+  // The dossier loops after 90 frames. Return to the unlit, unloaded
+  // drawing at every join. Frame zero also belongs to the static portraits.
+  function standbyPhase(p){
+    if(p.action!=='idle'||!Number.isFinite(p.frame)||p.frame<0||p.animationActive||p.versusMove||
+       p.attack||p.attacking||p.guard||p.crouch||p.jump||p.walk||p.hit||p.ko||p.defeated||
+       p.motionEvent||p.motionState||p.motionPhase||p.machineAim||p.support||p.flags?.part0Destroyed||p.flags?.part1Destroyed||
+       p.channels?.collapse>0||Number.isFinite(p.cueLevel)||Number.isFinite(p.machineMotion?.codexPhase))return;
+    if(p.reducedMotion||p.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false)return 0;
+    const beat=p.frame%90/90,pass=Math.floor(p.frame/90)%3;
+    // Successive scans accelerate, then linger on the return. The velocity
+    // and position at each join stay the same as in the dossier loop.
+    return beat+(pass===0?0:pass===1?.075:-.075)*Math.sin(Math.PI*beat)**2;
+  }
+
+  function standby(id,p,phase,shape,pod){
+    const angle=tau*phase,weight=Math.sin(Math.PI*phase);
+    // A projector is a single printed circuit. Keep its silhouette opaque.
+    // The light follows the existing connections, one branch per cycle.
+    const c=p.channels;
+    if(!phase)return !pod&&c?.terminalPulse?{...p,channels:{...c,terminalPulse:0}}:p;
+    const gain=weight*weight,sweep=Math.sin(angle);
+    if(!pod&&!shape){
+      // Virgil's central sight runs independently of the vent collar.
+      const lift=gain*(3.5-.7*sweep);
+      const joints={top_cap:{y:lift},red_vents:{y:lift*(.56+.12*sweep)},
+        red_optic:{y:7.8*sweep-6.4*gain,rotation:7*sweep+3*Math.sin(2*angle)}};
+      return {...p,support:{id,joints},channels:{...c,terminalPulse:-gain*(1.55-.35*sweep)}};
+    }
+    const signal={shape,pod,load:weight,standby:phase,branch:Math.floor(p.frame/90)};
+    if(shape)return {...p,signal,channels:{...c,terminalPulse:0}};
+    if(!pod[4])return {...p,signal};
+    // The top ring can only travel inwards. It stays behind the stationary
+    // case and returns to its seat without pulling apart a row of lamps.
+    const depth=pod[4]*gain*(.35+.07*sweep);
+    signal.collar=depth/2.45;
+    return {...p,signal,support:{id,joints:{top_cap:{y:-depth}}}};
+  }
   function prepare(id,p){
     const q=p.machineMotion?.codexPhase;
     if(Number.isFinite(q)&&!p.reducedMotion&&q>=0&&q<1)return inspect(id,p,q);
+    if(p.action==='idle'&&(projectors[id]||pods[id]||id==='virgil_at9_survive2018')){
+      const phase=standbyPhase(p);
+      if(phase!==undefined)return standby(id,p,phase,projectors[id],pods[id]);
+    }
     if(!p.animationActive||!p.versusMove||!p.attackPhase||!Object.hasOwn(patterns,p.moveSlot)||
       p.hit||p.ko||p.defeated||p.flags?.part0Destroyed||p.channels?.collapse>0)return p;
     const shape=projectors[id],pod=pods[id];
@@ -149,6 +190,68 @@
     al:[[50,9],[85,23],[90,45],[10,45],[15,23]]
   };
   const tau=Math.PI*2;
+  // Local coordinates on the original emblems. Dim tracking reflections
+  // stay inside the instrument, separate from the firing arcs below.
+  const avianLEDs=[[[67.3,12.5],[66.5,19.5],[65.4,26.6]],[[64.6,50],[63.2,54.8],[62.6,59.2]]];
+  function pilotLights(c,id,s,color){
+    const {shape,pod,standby:q,branch}=s,a=tau*q;
+    function spot(x,y,r){
+      const light=c.createRadialGradient(x,y,0,x,y,r);
+      light.addColorStop(0,'#ffffe8');light.addColorStop(.21,color);
+      light.addColorStop(1,color+'00');
+      c.fillStyle=light;c.fillRect(x-r,y-r,2*r,2*r);
+    }
+    if(pod){
+      const [x,y,r]=pod;
+      if(id==='mammal_pod_pw2010'){
+        // Reflections of the internal scan on the curved, one-piece lens.
+        spot(x+r*.51*Math.sin(a),y-r*.36*Math.cos(a),r*.45);
+        spot(x-r*.39*Math.sin(a),y+r*.28*Math.cos(a),r*.21);
+      }else if(id==='avian_pod_pw2010'){
+        spot(x+.9*Math.cos(a),y-.85*Math.sin(a),r*.75);
+        const row=avianLEDs[branch%2];
+        for(let i=0;i<3;i++){
+          const level=1-Math.abs(2.6*q-.3-i);
+          if(level>0)spot(row[i][0],row[i][1]+(!i&&row===avianLEDs[0]?s.collar:0),2.7*level);
+        }
+      }else if(id==='arthropod_pod_pw2010'){
+        spot(x,y+.9*Math.sin(a),r*(.58+.18*Math.cos(a)));
+        const shift=4.8*Math.sin(a);
+        spot(60+shift,8.5+s.collar,3.2);spot(60-shift,75.4,3.4);
+      }else{
+        spot(x+.66*Math.sin(a),y,r*(.83-.17*Math.cos(a)));
+        const band=3.1*Math.sin(a);
+        spot(52+band,8.2+s.collar,4.1);spot(52-band,74.9,3.8);
+      }
+      return;
+    }
+    function link(x,y,u,v,t){
+      const dx=u-x,dy=v-y,k=Math.max(0,t-.16);
+      c.beginPath();c.moveTo(x+k*dx,y+k*dy);c.lineTo(x+t*dx,y+t*dy);
+      c.strokeStyle='#e7ffd396';c.lineWidth=.85;c.stroke();
+      spot(x+t*dx,y+t*dy,4.25);
+    }
+    if(shape==='gw'){
+      // Opposite edges of a single layer, from the front to the back.
+      const y=26+11.45*(branch%5);
+      link(8,y,50,y+15.4,q);link(92,y,50,y-15.4,q);
+    }else if(shape==='tr'){
+      spot(50+36.5*Math.cos(a),50.7+33.8*Math.sin(a),4.8);
+      spot(50-26*Math.cos(a),50.7+23.8*Math.sin(a),3.7);
+    }else if(shape==='al'){
+      const b=nodes.al[branch%5],fork=b[1]<30?48.6:64.3;
+      if(q<.35)link(50,87,50,fork,q/.35);
+      else link(50,fork,b[0],b[1],(q-.35)/.65);
+    }else if(shape==='tj'){
+      const k=branch%6,points=nodes.tj;
+      link(...points[k],...points[(k+2)%6],q);
+      link(...points[(k+3)%6],...points[(k+5)%6],q);
+    }else{
+      const k=branch%5,points=nodes.jd;
+      link(50,55.6,...points[k],.49+.51*q);
+      link(50,55.6,...points[(k+2)%5],1-.51*q);
+    }
+  }
   function paint(c,def,state,parts){
     const s=state.signal,id=def.id;
     if(!s?.load)return;
@@ -163,6 +266,7 @@
       c.translate(-50,-50);
       c.globalAlpha*=p.opacity*s.load;
       c.lineCap='round';c.lineJoin='round';
+      if(s.standby){pilotLights(c,id,s,color);return;}
       function arc(x,y,r,width=1,angle=0,length=tau){
         c.beginPath();c.arc(x,y,r,angle,angle+length);c.lineWidth=width;c.stroke();
       }
@@ -221,5 +325,5 @@
       if(shape!=='al')arc(50,shape==='jd'?54:50,5+pressure*load*13,.72+pressure);
     }finally{c.restore();}
   }
-  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer});
+  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer,standbyPhase});
 })(globalThis);

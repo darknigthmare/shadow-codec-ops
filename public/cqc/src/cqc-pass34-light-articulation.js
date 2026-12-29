@@ -309,6 +309,20 @@
   c.pass34LightCompression=0;c.pass34LightAim=move&&!target?move.aim:0;
   c.pass34LightRecoilX=0;c.pass34LightRecoilY=0;
   for(const leg of legs)for(const segment of ['upper','lower','foot'])c['pass34Light_'+leg.key+'_'+segment]=0;
+  // The two original Gekkos have straight hip/knee/ankle socket chains.
+  // Square the load before solving them so that the knees decelerate at
+  // full extension. Only the left-view dome is a separate drawing.
+  let settle=0;
+  if(!state&&!dead&&!walking&&!attacking&&!target&&!move&&(id==='gekko_mgs4_ps3_2008'||id==='gekko_mgs4_right')){
+   const phase=root.CQC_MACHINES_SIGNAUX?.standbyPhase?.(p);
+   if(phase){
+    const angle=phase*Math.PI*2,sweep=Math.sin(angle),load=.5-.5*Math.cos(angle);
+    settle=(load*(.95+.13*sweep))**2;
+    const side=id==='gekko_mgs4_right'?1:-1;
+    c.pass34LightAim=side*(2.9*sweep-1.6*load);
+    if(side<0)result.support={id,joints:{optic:{rotation:4.6*sweep+1.6*Math.sin(2*angle)}}};
+   }
+  }
   // A presentation step is made on the spot. Never convert the screen
   // coordinate or the other player's movement into travel for these feet.
   const inPlace=finite(p.cueLevel),flex=inPlace?clamp(p.cueLevel,0,1)*4.5:0;
@@ -317,8 +331,8 @@
   // Keep the fold towards the front of the current view throughout gait.
   const limbMotion=p.commandMotion;
   const advance=move&&root.CQC_MACHINES_SIGNAUX?.transfer(limbMotion,34,Math.max(14,lift));
-  const bend=(activeWalking||limbMotion)&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
-  const neutral=root.CQC_MACHINE_PARTS.pose(def,result),compression=dead?0:flex+(activeWalking&&!inPlace?(id==='battle_gear_mgsv2015'?12:3):0)+(move?move.compression:brace*2.4);c.pass34LightCompression=compression;const current=root.CQC_MACHINE_PARTS.pose(def,result),diagnostics=[];
+  const bend=(activeWalking||limbMotion||settle)&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
+  const neutral=root.CQC_MACHINE_PARTS.pose(def,result),compression=dead?0:settle+flex+(activeWalking&&!inPlace?(id==='battle_gear_mgsv2015'?12:3):0)+(move?move.compression:brace*2.4);c.pass34LightCompression=compression;const current=root.CQC_MACHINE_PARTS.pose(def,result),diagnostics=[];
   for(const [index,leg]of legs.entries()){const disabled=dead||result.flags['part'+(/far/.test(leg.key)?1:0)+'Destroyed']===true||value(c[leg.key+'Damage'])>0;if(disabled)continue;const offset=legs.length===4?{front_near:0,rear_far:0,front_far:.5,rear_near:.5}[leg.key]:index*.5,g=advance?advance[leg.key==='near'?0:1]:activeWalking?(inPlace?
     {phase:progress,stance:index!==p.stepSide,shift:0,lift:index===p.stepSide&&!p.reducedMotion?lift*Math.sin(progress*Math.PI):0}:
     gait(travel,offset,stride,lift)):{phase:0,stance:true,shift:0,lift:0},event=result.motionEvent,stomp=event&&/stomp|step|kick/.test(event.kind||event.id||'')&&(event.sources||[0]).some(i=>(i%2?'far':'near')===(/far/.test(leg.key)?'far':'near')),eventLift=stomp&&result.motionPhase==='windup'?Math.sin(clamp(value(event.age)/Math.max(1,value(event.warn)),0,1)*Math.PI)*16:0,

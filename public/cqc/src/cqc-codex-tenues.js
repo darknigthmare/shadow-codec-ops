@@ -213,11 +213,30 @@
     c.clearRect(0,0,canvas.width,canvas.height);head.clearRect(0,0,424,424);
     phase.textContent='';notice.textContent='';
   }
+  // A full cycle includes the shorter glance between breaths. Align its
+  // end to the native sheet without changing the speed of its drawings.
+  function restLength(){
+    const sprites=runtime.CQC_COMBAT_SPRITES;
+    if(!sprites.strideEnabled()||rig||runtime.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.has(fighter))return 90;
+    const cycle=runtime.CQC_CADENCE?.restTicks?.(fighter.uid);
+    if(!cycle)return 90;
+    const clip=sprites.getPlayableEntry(fighter.uid,fighter)?.actions.idle;
+    if(!clip?.loop||!(clip.frames.length>1&&clip.fps>0))return cycle;
+    const length=60*clip.frames.length/clip.fps;
+    return Math.max(1,Math.round(length*Math.max(1,Math.round(cycle/length))));
+  }
   function pose(t){
     const slot=move.value,m=fighter.combat.moves[slot];
     const base={time:t/60,actionTime:t/60,face,entityKey:'codex-'+fighter.uid+'-'+face};
     if(heldTick!==null)return cyclePose(base,t);
-    if(!m)return {...base,action:'idle'};
+    if(!m){
+      if(!runtime.CQC_COMBAT_SPRITES.strideEnabled())return {...base,action:'idle'};
+      if(rig||runtime.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.has(fighter))return {...base,action:'idle',frame:t};
+      const cycle=runtime.CQC_CADENCE?.restTicks?.(fighter.uid);
+      if(!cycle)return {...base,action:'idle'};
+      return {...base,action:'idle',frame:t,restFrame:Math.floor(t*cycle/(Number(timeline.max)+1)),
+        nativeSpriteMotion:{worldX:420,velocityX:0,nativeWorldScale:1.12,source:'codex'}};
+    }
     // The scrubber can jump directly to a delayed round or run backwards.
     // Reconstruct that instant from the move, without starting a real attack.
     const boxes=runtime.CQC_PASS35_PW_BOX_ARTICULATION;
@@ -398,7 +417,7 @@
     stop();setWalk(null);
     const m=fighter.combat.moves[move.value];
     el('role').textContent=[fighter.ep,look.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
-    timeline.max=m?Math.max(0,m.startup+m.active+m.recovery-1):89;
+    timeline.max=m?Math.max(0,m.startup+m.active+m.recovery-1):restLength()-1;
     el('note').textContent=m?m.counterplay||fighter.role:'';
     if(ready){render(tick??(auto?0:m?.startup||0));if(auto&&!reduced.matches)start();}
   }
@@ -632,7 +651,10 @@
     const next=cycle();
     if(!next&&heldTick!==null)technique(false,heldTick);
     gait=next;walk.hidden=!gait;
-    if(heldTick===null)setWalk(null);
+    if(heldTick===null){
+      setWalk(null);
+      if(move.value==='idle')technique(false,Math.min(+timeline.value,restLength()-1));
+    }
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 })();

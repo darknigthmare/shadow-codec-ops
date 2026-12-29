@@ -13,11 +13,12 @@ function create(map){
   const facing=opts.facing||'right';if(!['right','left'].includes(facing))throw Error('unknown native facing');
   const f=facing==='right'?1:-1,t=Number(opts.time||0),velocity=Number(opts.velocityX||0),anchor=opts.position;if(!Array.isArray(anchor)||anchor.length!==2||!anchor.every(Number.isFinite))throw Error('authoritative actor position required');const root=anchor.slice(),parts=new Map(),spec=new Map(map.facings[facing].map(p=>[p.id,p]));
   if(![t,velocity,...anchor].every(Number.isFinite))throw Error('invalid world state');
-  const action=opts.action||'idle',actionAge=Math.max(0,Number(opts.actionAge||0)),bob=velocity?Math.sin(t/.9*TAU*2)*2:Math.sin(t*TAU*.7)*1.2,posture=action==='guard'?12:action==='defeated'?Math.min(1,actionAge/.8)*65:0,body=add(root,[action==='stagger'?Math.sin(actionAge*24)*4*Math.max(0,1-actionAge/.45):0,-178+bob+posture]);
+  const sway=opts.stillIdle?0:t;
+  const action=opts.action||'idle',actionAge=Math.max(0,Number(opts.actionAge||0)),bob=velocity?Math.sin(t/.9*TAU*2)*2:Math.sin(sway*TAU*.7)*1.2,posture=action==='guard'?12:action==='defeated'?Math.min(1,actionAge/.8)*65:0,body=add(root,[action==='stagger'?Math.sin(actionAge*24)*4*Math.max(0,1-actionAge/.45):0,-178+bob+posture]);
   const put=(id,position,angle=0)=>{const p={id,spec:spec.get(id),position,angle,opacity:1};parts.set(id,p);return p;};
   put('hull',body);
-  const neckPos=add(body,f===1?[137,-31]:[-136,-17]);const neckAngle=Math.sin(t*1.2)*.012;
-  const neck=put('neck',neckPos,neckAngle);const headPos=transformPoint(neck,spec.get('neck').nativeEnd);put('head',headPos,neckAngle+Math.sin(t*.8)*.015);
+  const neckPos=add(body,f===1?[137,-31]:[-136,-17]);const neckAngle=Math.sin(sway*1.2)*.012;
+  const neck=put('neck',neckPos,neckAngle);const headPos=transformPoint(neck,spec.get('neck').nativeEnd);put('head',headPos,neckAngle+Math.sin(sway*.8)*.015);
   const base=put('support_base',add(body,f===1?[-35,-66]:[12,-40]));const link=put('support_link',transformPoint(base,spec.get('support_base').nativeEnd));
   const gunPos=transformPoint(link,spec.get('support_link').nativeEnd);const target=opts.target||add(gunPos,[f*500,0]);
   const nativeBore=nativeAngle(spec.get('railgun'));let desired=vectorAngle(sub(target,gunPos));const relative=Math.atan2(Math.sin(desired-(f===1?0:Math.PI)),Math.cos(desired-(f===1?0:Math.PI)));const aim=clamp(relative,-.38,.30);desired=(f===1?0:Math.PI)+aim;
@@ -63,7 +64,7 @@ function create(map){
   }
   return {reset(){last=null;phase=0;face=null;feet.clear();events.clear();owners.clear();cached=null;cachedKey=null;},sample(opts={}){
    if(!Array.isArray(opts.position)||opts.position.length!==2||!opts.position.every(Number.isFinite)||!Number.isFinite(opts.time))throw Error('finite authoritative actor position and independent clock required');
-   const key=JSON.stringify([opts.time,opts.position,opts.facing,opts.action,opts.actionAge,opts.target,opts.destroyedParts,opts.airborne]);if(key===cachedKey)return cached;
+   const key=JSON.stringify([opts.time,opts.position,opts.facing,opts.action,opts.actionAge,opts.target,opts.destroyedParts,opts.airborne,!!opts.stillIdle]);if(key===cachedKey)return cached;
    if(last&&opts.time<last.time){this.reset();}
    updateFeet(opts);const pose=sample({...opts,feet:Object.fromEntries(feet)});
    // A foot beyond fixed native limb reach must lift and recover; source pieces never stretch.
