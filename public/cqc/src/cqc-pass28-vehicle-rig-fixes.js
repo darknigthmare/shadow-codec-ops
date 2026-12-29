@@ -18,6 +18,26 @@ function seatCarrier(m,p,edits){
   part.imageScale=Math.hypot(x,y)/Math.hypot(u,v);
   part.textureRotation=((Math.atan2(y,x)-Math.atan2(v,u))/DEG+540)%360-180;
  }
+ // The camera plates put their bearings on opposite ends of some
+ // drawings. Register each rigid shell to its existing bone, including
+ // the forearm on the far side. Keep the unposed catalogue dimensions
+ // used for reference bounds, body contacts and the player camera.
+ const pins=right?{
+  near:[[1005,554],[848,617],[1460,559],[1202,585]],
+  far:[[561,725],[701,783],[817,729],[1103,743]]
+ }:{
+  near:[[1016,544],[869,600],[1441,556],[1224,572]],
+  far:[[589,722],[699,779],[854,720],[1081,747]]
+ };
+ for(const [side,[shoulder,sleeve,elbow,wrist]] of Object.entries(pins)){
+  const upper=p(side+'_upper_arm'),lower=p(side+'_forearm'),grip=p(side+'_red_grip');
+  for(const [piece,a,b,next] of [[upper,shoulder,sleeve,lower],[lower,elbow,wrist,grip]]){
+   const variant={rect:piece.rect,when:'khamsinBearings'};
+   register(variant,a,b,next.offset[0],-next.offset[1]);
+   (piece.variants??=[]).push(variant);
+   edits.push({part:piece.id,kind:'carrier-bearing',pins:[a,b],sourcePixelsChanged:false});
+  }
+ }
  for(const [side,[hip,knee,socket,ankle,toe]] of Object.entries(carriers[right?'right':'left'])){
   const upper=p(side+'_upper'),lower=p(side+'_lower'),foot=p(side+'_foot'),near=side==='near';
   pin(foot,toe);
@@ -115,6 +135,87 @@ const carrierCommands={
  special:[1,.11,19],specialDown:[.31,.31,13],specialForward:[.38,.05,12],
  specialBack:[.17,.17,5],super:[.96,.29,24],utility:[.09,.09,16]
 };
+// The angle is measured at the two grips. The teeth have to finish
+// descending during contact, while the hips are still under load.
+// Windup height, first touch, follow-through and fraction spent lifting.
+// The last two columns, where present, fold the shoulder, forearm and
+// wrist on short strokes. Values are absolute angle offsets in degrees
+// after the carrier's .7 reduction, for the right and left cameras.
+// Their bodies have different widths and different grip clearances.
+const carrierAmplitude=.7;
+const strokes={
+ light:[.114,-.143,-.203,.30,[-38,-6,3],[-91,-32,7]],
+ medium:[.33,-.153,-.233,.35,null,[-54,-16,10]],
+ heavy:[.66,-.147,-.274,.45,null,[-62,-14,7]],
+ low:[.046,-.258,-.294,.20,null,[-69,-14,5]],
+ special:[.85,-.162,-.284,.49],
+ super:[.92,-.179,-.285,.52],
+ airLight:[.082,-.108,-.147,.27,[-45,-7,-2],[-88,-31,3]],
+ airHeavy:[.31,-.129,-.208,.33,[-8,-2,-2],[-61,-19,4]],
+ launcher:[.064,-.234,-.025,.19,[-47,-4,6],[-90,-30,10]],
+ rush:[.17,-.135,-.184,.33,[-30,-2,3],[-86,-31,8]]
+};
+function driveAxe(id,p,m,c,phase){
+ if(m.kind!=='melee'||!(m.startup>0&&m.active>0&&m.recovery>0))return false;
+ const key=Object.hasOwn(strokes,m.name)?m.name:p.moveSlot;
+ if(!Object.hasOwn(strokes,key))return false;
+ const profile=strokes[key];
+ const [height,touch,finish,rise]=profile;
+ const side=id.endsWith('_left')?-1:1;
+ // Left and right are separate paintings. The low tooth projects
+ // farther below the socket in the left drawing.
+ const offset=side<0 ? .045 : 0;
+ // Core's long blade attacks use a mid-level contact box throughout.
+ const middle=m.reach>300;
+ const first=touch+offset+(middle ? .012 : 0),last=finish+offset+(middle ? .04 : 0);
+ const peak=p.commandMotion?height:0;
+ const phaseName=p.attackPhase;
+ const wind=p.commandMotion?m.startup*rise:0,drop=m.startup-wind;
+ const tail=Math.min(2,m.recovery*.12),duration=m.active+tail;
+ const velocity=(last>first ? .72 : 1.86)*(last-first)/duration;
+ const smooth=t=>t*t*(3-2*t);
+ let angle,lead;
+ if(phaseName==='startup'){
+  const t=m.startup*phase;
+  if(t<wind){
+   const z=t/wind;
+   angle=peak*smooth(z);
+   lead=13*peak*z*(1-z);
+  }else{
+   const z=(t-wind)/drop;
+   // Match wrist velocity at the first contact, including the first
+   // rendered frame after a stop. The shoulder starts down first.
+   angle=peak+(first-peak)*smooth(z)-drop*velocity*z*z*(1-z);
+   lead=-(16*peak+4)*z*(1-z);
+  }
+ }else{
+  const time=phaseName==='active'?m.active*phase:m.active+m.recovery*phase;
+  if(time<duration){
+   const z=time/duration;
+   angle=first+(last-first)*smooth(z)+duration*velocity*z*(1-z)*(1-z);
+   lead=-4*z*(1-z);
+  }else{
+   const z=(time-duration)/(m.recovery-tail);
+   angle=last*(1-smooth(z));
+   lead=8*z*(1-z);
+  }
+ }
+ if(!p.commandMotion)lead=0;
+ c.nearAxeRaise=side*(64*angle+lead);
+ c.nearAxeElbow=side*(26*angle-1.6*lead);
+ c.axeSwing=side*(42*angle+.6*lead);
+ const fold=profile[side>0?4:5];
+ if(fold&&m.reach>0&&m.reach<200){
+  const load=phaseName==='startup'?smooth(phase):phaseName==='active'?1:1-smooth(phase);
+  const k=side*load/carrierAmplitude;
+  c.nearAxeRaise+=k*fold[0];
+  c.nearAxeElbow+=k*(fold[1]-fold[0]);
+  c.axeSwing+=k*(fold[2]-fold[1]);
+ }
+ p.axeContact={slot:p.moveSlot,name:m.name||p.moveSlot,phase:phaseName,
+   active:phaseName==='active',progress:phase};
+ return true;
+}
 // AT-9 retains its rigid cylinder and bolted pedestal. The optical carriage
 // slides on the front rail. The two nested heat shields lift as one stack.
 // Each triplet is cap travel, sensor travel and sensor inclination.
@@ -212,6 +313,7 @@ function actuate(id,p,joints,channels){
  if(id.startsWith('khamsin_')&&Object.hasOwn(carrierCommands,slot)){
   const [raise,lower,travel]=carrierCommands[slot];
   const m=p.versusMove;
+  if(driveAxe(id,p,m,channels,phase))return load*travel;
   let swing=p.attackPhase==='startup'?amount*raise:p.attackPhase==='active'?
     raise+(lower-raise)*curve:amount*lower;
   if(p.commandMotion&&p.attackPhase!=='startup'&&m.kind!=='projectile'){
@@ -322,24 +424,41 @@ function presentationPose(id,pose){if(!pose||typeof pose!=='object')return pose;
 const command=pose.versusMove&&root.CQC_MACHINES_SIGNAUX?.command(pose);
 if(command)pose={...pose,commandMotion:command};
 pose=supports(id,pose);
-if(id==='hind_d_mgs1_ps1_1998'){const flags={...(pose.flags||{})},channels={...(pose.channels||{})};for(let i=0;i<4;i++)delete flags['hindMainRotorFrame'+i];let frame=finite(pose.frame)?pose.frame:finite(pose.time)?pose.time*60:finite(channels.rotorSpin)?channels.rotorSpin/18:0;const stopped=pose.reducedMotion===true||flags.part0Destroyed===true;flags['hindMainRotorFrame'+(stopped?0:Math.floor(Math.max(0,frame)/3)%4)]=true;return{...pose,flags,channels};}if(!/^khamsin_mgr2013_/.test(id))return pose;let m=definitions?.get(id),api=root.CQC_MACHINE_PARTS;if(!m||!api?.pose)return pose;const prior=pose.pass28KhamsinGrip;if(prior?.machineID===id&&prior.appliedAngles&&Object.entries(prior.appliedAngles).every(([key,value])=>(pose.channels||{})[key]===value))return pose;let c={...(pose.channels||{})},flags={...(pose.flags||{})};for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]*=.7;if(id.endsWith('left'))for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]=-Math.abs(c[key]);let adjusted={...pose,channels:c,flags},ps=api.pose(m,adjusted),ua=m.parts.find(p=>p.id==='far_upper_arm'),fa=m.parts.find(p=>p.id==='far_forearm'),gr=m.parts.find(p=>p.id==='far_red_grip'),shaft=ps.get('axe_haft').matrix,parent=ps.get(ua.parent).matrix;
+if(id==='hind_d_mgs1_ps1_1998'){const flags={...(pose.flags||{})},channels={...(pose.channels||{})};for(let i=0;i<4;i++)delete flags['hindMainRotorFrame'+i];let frame=finite(pose.frame)?pose.frame:finite(pose.time)?pose.time*60:finite(channels.rotorSpin)?channels.rotorSpin/18:0;const stopped=pose.reducedMotion===true||flags.part0Destroyed===true;flags['hindMainRotorFrame'+(stopped?0:Math.floor(Math.max(0,frame)/3)%4)]=true;return{...pose,flags,channels};}if(!/^khamsin_mgr2013_/.test(id))return pose;let m=definitions?.get(id),api=root.CQC_MACHINE_PARTS;if(!m||!api?.pose)return pose;const prior=pose.pass28KhamsinGrip;if(prior?.machineID===id&&prior.appliedAngles&&Object.entries(prior.appliedAngles).every(([key,value])=>(pose.channels||{})[key]===value))return pose;let c={...(pose.channels||{})},flags={...(pose.flags||{}),khamsinBearings:true};for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]*=carrierAmplitude;if(id.endsWith('left')&&!pose.axeContact)for(const key of ['nearAxeRaise','nearAxeElbow','axeSwing'])if(finite(c[key]))c[key]=-Math.abs(c[key]);let adjusted={...pose,channels:c,flags},ps=api.pose(m,adjusted),ua=m.parts.find(p=>p.id==='far_upper_arm'),fa=m.parts.find(p=>p.id==='far_forearm'),gr=m.parts.find(p=>p.id==='far_red_grip'),shaft=ps.get('axe_haft').matrix,parent=ps.get(ua.parent).matrix;
 const s=[ua.offset[0],-ua.offset[1]],v1=[fa.offset[0],-fa.offset[1]],v2=[gr.offset[0],-gr.offset[1]],a=Math.hypot(...v1),b=Math.hypot(...v2),gripY=id.endsWith('left')?-6:6;let gripX=-165;const distanceAt=x=>{let local=inverse(parent,transform(shaft,[x,gripY]));return Math.hypot(local[0]-s[0],local[1]-s[1]);};
- // Leave some flexion in the far elbow on a rising strike. At full
- // extension a small change of reach turns the upper arm in one tick.
- const reserve=pose.commandMotion&&pose.versusMove.kind!=='projectile'?
-  Math.min(16,.8*Math.abs(c.nearAxeRaise)):0;
- const reach=a+b-.0001-reserve;
- if(distanceAt(gripX)>reach&&distanceAt(-45)<reach){
-  let lo=-165,hi=-45;
-  for(let i=0;i<30;i++){
-   const mid=(lo+hi)/2;
-   if(distanceAt(mid)>reach)lo=mid;else hi=mid;
+ // The far hand slides along a 120-unit reach of the original haft.
+ // A folded stroke can put both ends out of reach while the middle
+ // remains valid. Project the shoulder onto the shaft and solve for
+ // both limits, keeping a little flexion in the elbow at each end.
+ if(pose.axeContact){
+  const inner=distanceAt(-45)**2,outer=distanceAt(-165)**2;
+  const centre=105+(inner-outer)/240;
+  const nearest=distanceAt(-clamp(centre,45,165));
+  const reserve=Math.min(16,6+Math.abs(c.nearAxeRaise)*.38,.55*Math.max(0,a+b-nearest));
+  const span=Math.sqrt(Math.max(0,(a+b-.0001-reserve)**2-inner+(45-centre)**2));
+  // Let the forward hand slide in before full extension. Waiting
+  // for the reach clamp snaps the elbow at the top of the stroke.
+  const degrees=(id.endsWith('left')?-1:1)*(c.nearAxeRaise+c.nearAxeElbow+c.axeSwing);
+  const reach=165-.015*Math.max(0,degrees-4)**2;
+  gripX=-clamp(clamp(reach,centre-span,centre+span),45,165);
+ }else{
+  // Leave some flexion in the far elbow on a rising strike. At full
+  // extension a small change of reach turns the upper arm in one tick.
+  const reserve=pose.commandMotion&&pose.versusMove.kind!=='projectile'?
+   Math.min(16,.8*Math.abs(c.nearAxeRaise)):0;
+  const reach=a+b-.0001-reserve;
+  if(distanceAt(gripX)>reach&&distanceAt(-45)<reach){
+   let lo=-165,hi=-45;
+   for(let i=0;i<30;i++){
+    const mid=(lo+hi)/2;
+    if(distanceAt(mid)>reach)lo=mid;else hi=mid;
+   }
+   gripX=hi;
   }
-  gripX=hi;
  }
  const wrist=transform(shaft,[gripX,gripY]),target=inverse(parent,wrist);let dx=target[0]-s[0],dy=target[1]-s[1],dist=Math.hypot(dx,dy),d=clamp(dist,Math.abs(a-b)+.0001,a+b-.0001),base=Math.atan2(dy,dx),phi=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));let old=-(c.farAxeRaise||0)*DEG+Math.atan2(v1[1],v1[0]);let candidates=[base-phi,base+phi];const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
  // The native rear arm must not turn through its shaft when the
  // procedural shoulder passes between the two valid elbow solutions.
- let angle=pose.commandMotion?candidates[id.endsWith('left')?0:1]:candidates.sort((x,y)=>Math.abs(wrap(x-old))-Math.abs(wrap(y-old)))[0],t=[s[0]+dx*(d/(dist||1)),s[1]+dy*(d/(dist||1))],el=[s[0]+a*Math.cos(angle),s[1]+a*Math.sin(angle)],bAngle=Math.atan2(t[1]-el[1],t[0]-el[0]);c.farAxeRaise=-(angle-Math.atan2(v1[1],v1[0]))/DEG;c.farAxeElbow=-(bAngle-Math.atan2(v2[1],v2[0]))/DEG-c.farAxeRaise;return{...adjusted,channels:c,pass28KhamsinGrip:{target:wrist,reachable:Math.abs(dist-d)<.001,requestedDistance:dist,clampedDistance:d,upperLength:a,lowerLength:b,sourceGeometryOnly:true,shaftGripNativeGameXY:[gripX,gripY],sourceGripSlideRange:[-165,-45],motionAmplitudeFactor:.7,machineID:id,appliedAngles:Object.fromEntries(['nearAxeRaise','nearAxeElbow','axeSwing','farAxeRaise','farAxeElbow'].map(key=>[key,c[key]]))}};}
+ let angle=pose.commandMotion||pose.axeContact?candidates[id.endsWith('left')?0:1]:candidates.sort((x,y)=>Math.abs(wrap(x-old))-Math.abs(wrap(y-old)))[0],t=[s[0]+dx*(d/(dist||1)),s[1]+dy*(d/(dist||1))],el=[s[0]+a*Math.cos(angle),s[1]+a*Math.sin(angle)],bAngle=Math.atan2(t[1]-el[1],t[0]-el[0]);c.farAxeRaise=-(angle-Math.atan2(v1[1],v1[0]))/DEG;c.farAxeElbow=-(bAngle-Math.atan2(v2[1],v2[0]))/DEG-c.farAxeRaise;return{...adjusted,channels:c,pass28KhamsinGrip:{...(pose.axeContact?{contact:pose.axeContact}:{}),target:wrist,reachable:Math.abs(dist-d)<.001,requestedDistance:dist,clampedDistance:d,upperLength:a,lowerLength:b,sourceGeometryOnly:true,shaftGripNativeGameXY:[gripX,gripY],sourceGripSlideRange:[-165,-45],motionAmplitudeFactor:carrierAmplitude,machineID:id,appliedAngles:Object.fromEntries(['nearAxeRaise','nearAxeElbow','axeSwing','farAxeRaise','farAxeElbow'].map(key=>[key,c[key]]))}};}
 root.CQC_PASS28_VEHICLE_RIG_FIXES=Object.freeze({apply,presentationPose,targetParts,audit:Object.freeze({schema:'cqc.pass28-vehicle-rig-audit/1',ids:GROUP,limits,targetParts,absolute1to1Certified:false})});
 })(globalThis);

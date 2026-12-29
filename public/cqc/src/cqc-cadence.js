@@ -338,21 +338,28 @@
     // back can change which texel reaches the floor. Keep the clipping
     // plane but sample the grounded drawing in its original coordinates.
     const feet=pose?.plantedFacing&&c.setTransform&&c.getTransform?.();
-    // Only the optional Codex layer can supply an observation point.
-    // Read it on the moving forearm if the weapon belongs to that clip.
-    const tip=motion?.source==='codex'&&!frame.muzzle&&pose?.entityKey?.startsWith('codex-')&&motion.codexMuzzle?.(frame);
+    // Observe the flash on the actual moving slice, including the first
+    // generation of guns whose source points are stored on the move.
+    const codex=typeof pose?.entityKey==='string'&&pose.entityKey.startsWith('codex-');
+    const tip=motion&&!frame.muzzle&&(
+      codex&&motion.source==='codex'&&motion.codexMuzzle?.(frame)||
+      (codex||motion.source==='engine-versus-owner')&&root.CQC_PROJECTILE_FLIGHT?.authoredTip?.(frame,sign,factor,pose,motion));
     let grip=false;
     if(tip&&arm){
       const u=(tip[0]-x)/w,v=(tip[1]-y)*200/h;
       grip=left+(sign>0?u:1-u)*width>=arm[0]+1&&v>=arm[2]&&v<=arm[3];
     }
-    const sample=(torso=false,lower=false,forearm=false)=>{
+    const readEdge=motion&&pose?.attackPhase==='active'&&pose.versusMove?.kind==='melee'&&
+      root.CQC_TRANCHANT?.reader(frame,pose,uid);
+    const sample=(torso=false,lower=false,forearm=false,mount='')=>{
       const native=lower&&feet;
       if(sign<0||mask||native)c.save();
       if(sign<0){c.translate(200,0);c.scale(-1,1);}
       if(mask&&!native)c.clip(mask);
       if(torso&&frame.muzzle)barrel(c,frame,motion,sign,left,0,width,200);
       if(tip&&(grip?forearm:torso))barrel(c,{rect:frame.rect,muzzle:tip},motion,sign,left,0,width,200);
+      if(readEdge&&(torso||forearm||lower||mount))
+        readEdge(c,forearm?'A':lower?'L':mount||'T',left,0,width,200);
       if(region)region(left,0,width,200);
       if(native){
         c.setTransform(feet);

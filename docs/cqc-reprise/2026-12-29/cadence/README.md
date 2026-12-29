@@ -339,3 +339,25 @@ node docs/cqc-reprise/2026-12-27/optique/chocs.mjs 0 1 --detail
 Le contrôle détaillé des réactions accepte une liste d'apparences par `--selection=fichier.json`. Le parcours sans cette option lit la tranche de combattants demandée. La mesure exhaustive du repos et la sélection ciblée de chocs couvrent des gestes différents.
 
 Les 18 tailles de fenêtre testées, de 280 à 1 366 pixels de large, laissent les 19 commandes accessibles. Un second parcours a repéré le recul de Fortune en tenue cyborg contre le bord. Les réactions disposent maintenant de leur propre cadrage pour cette tenue, le châssis de Big Boss de MG1 et Owl en tenue d'origine. Les 2 292 lectures détaillées de ces trois apparences conservent une marge minimale de 14 pixels dans le relevé à 210 × 195. Aucun déplacement de la caméra en cours de réaction, aucune modification du cadrage des attaques. Le contrôle détaillé comptabilise désormais aussi les séquences animées dans son bilan de sortie.
+
+## Tranchants et départs de tir
+
+À arme égale, deux cadres peuvent montrer une pièce différente. Le rendu part de la cellule affichée et de sa propre matrice. Une lame peinte reçoit son reflet, une chaîne ses maillons, un poing ou une crosse un déplacement d'air. Aucune étincelle de contact n'est créée sur une attaque dans le vide.
+
+| Contrôle | Résultat et limites |
+|---|---|
+| Profil des coups | 104 cellules originales annotées sur 84 feuilles, 260 lectures de geste, 1 276 pas actifs et 3 987 positions contrôlées dans le dessin. Distance maximale au pixel visible le plus proche inférieure à 0,71 pixel sur le banc de mesure. Chaque pointe suit sa propre pièce, y compris les doubles lames. |
+| Codex | 37 combattants, 133 techniques, 266 passages en comptant les deux faces. Les 1 302 pas actifs sont couverts, y compris les deux armes à chaîne articulées. Aucun effet ne déplace le combattant ou ne touche le bord du cadre. 798 relectures stables. La démonstration de la coupe qui exige une ouverture simule celle-ci sur la cible d'étude seulement. La vérification en duel conserve la condition normale. |
+| Hache articulée | 44 parcours au clavier. Sur les 28 impliquant la hache, au moins une des quatre dents suivies traverse la zone de contact à chacun des 138 pas de frappe, contre aucun auparavant. Dans le Codex, les 2 300 poses de contrôle restent dans le cadre. |
+| Archives mécaniques | 68 tenues de 11 machines. Sur les 250 départs des deux côtés, les écarts médian et maximal au repère passent de 134,17 et 418,72 pixels à moins de 0,001 pixel dans la caméra de test à 0,91. Cette mesure compare les coordonnées aux repères de la feuille. Elle ne mesure pas leur précision artistique. |
+| Canons et visée | Dans le Codex, 58 émissions et 54 lueurs sur six machines suivent leur bouche. Dans le duel, 52 lueurs et lumières locales suivent les canons. Le Gekko n'ajoute plus une rotation de huit degrés à une visée déjà résolue. Le Hammerhead garde sa butée mécanique de dix degrés. Le D-Walker conserve son tir de tranquillisant sans faux flash au centre du châssis. |
+| Recul | 64 couples de technique et de face sur 16 acteurs. Les 272 positions relevées pour les munitions de Meryl restent identiques. Les 80 lueurs sur canon visible suivent la pose à moins de 0,001 pixel. Les 64 états de retour sans canon visible éteignent la lueur. |
+| Bruitages | Cinq nouveaux timbres synthétisés. Sur 30 parcours du Core, les 60 transitions de vulnérabilité deviennent audibles, dont 51 précédemment muettes. Les 14 retombées donnent 14 chocs au lieu de 21. Les 25 fins testées distinguent 13 expirations et 12 K.-O. Les 772 pas pertinents de la vérification des événements conservent leurs données. |
+
+```sh
+node --test scripts/test-cqc-balancier.mjs scripts/test-cqc-tranchant.mjs scripts/test-cqc-codex-visee.mjs scripts/test-cqc-codex-ecoute.mjs
+node --test scripts/test-cqc-feu-recul.mjs scripts/test-cqc-ligne-de-feu.mjs scripts/test-cqc-bruitages-volets.mjs
+node docs/cqc-reprise/2026-12-27/optique/tranchant.mjs
+```
+
+Le parcours Chromium accepte `--selection=fichier.json` pour filtrer les identifiants. Il met en regard les pas actifs avec les effets désactivés et activés, puis revient au dernier, au premier et à un pas central de la séquence.

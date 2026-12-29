@@ -117,6 +117,8 @@
   }
   function drawPlayableRig(ctx,id,pose){
    const result=registry.draw(ctx,id,pose);
+   if(result&&pose.pass28KhamsinGrip?.contact?.active)
+    root.CQC_TRANCHANT?.captureAxe(ctx,pose,definitions.get(id),parts);
    if(result&&pose.signal)root.CQC_MACHINES_SIGNAUX?.paint(ctx,definitions.get(id),pose,parts);
    return result;
   }
@@ -403,6 +405,15 @@
     root.CQC_GARDE?.core(state,f,pose);
     root.CQC_CHOC?.core(state,f,pose);
    }
+   // Core's short visual copy omits the match during attacks. Restore
+   // the actual contact interval for the original weapon rig alone.
+   if(state?.phase==='fight'&&!state.grapple&&f.attack&&pose.animationActive&&pose.moveSlot&&
+      !pose.hit&&!pose.defeated&&!pose.ko){
+    const move=hooks.getMove?.(f,f.attack.name);
+    if(move?.damage>0&&move.reach>0&&!move.projectile&&move.startup>0&&move.active>0&&move.recovery>0)
+     pose.versusMove={kind:'melee',slot:pose.moveSlot,name:f.attack.name,reach:move.reach,
+       startup:move.startup,active:move.active,recovery:move.recovery};
+   }
    const motion=free&&pose.walk&&sprites?.strideMotion?.(f,pose,state,sc,'engine-core-machine');
    if(motion)pose.machineMotion={travelX:motion.worldX/sc,direction:1,nativeWorldScale:sc};
    else if(free&&pose.walk)pose.walk=false;
@@ -422,6 +433,8 @@
     ctx.scale(sc,sc);ctx.translate(-(b.left+b.width/2),-(b.top+b.height));
     const drawn=registry.draw(ctx,id,{...frame,detachmentOwner:f,
      detachmentBasis:[sc,0,0,sc,finite(f.x)-sc*(b.left+b.width/2),finite(f.y)-sc*(b.top+b.height)]});
+    if(drawn&&frame.pass28KhamsinGrip?.contact?.active&&hooks.renderOptions&&!hooks.renderOptions.preview)
+     root.CQC_TRANCHANT?.core(ctx,frame,definitions.get(id),parts,hooks.renderOptions);
     if(drawn&&motion){
      markSupport(motion,frame);
      root.CQC_BRUITAGES?.coreFoot?.(state,f,motion);

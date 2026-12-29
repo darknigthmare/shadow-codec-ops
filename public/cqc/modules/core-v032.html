@@ -306,6 +306,8 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-pass20-mechanical-costumes.js"></script>
 <link rel="stylesheet" href="../src/cqc-pass17-costumes.css">
 <script src="../src/cqc-impacts.js"></script>
+<script src="../src/cqc-tranchant.js"></script>
+<script src="../src/cqc-tranchant-reperes.js"></script>
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass19-new-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
@@ -8857,6 +8859,22 @@ function stageAudioX(x){
  if(PW_AI_IDS.includes(id)&&view.zoom===.74&&view.x===800)return 35+.74*x;
  return 640+(x-view.x)*view.zoom;
 }
+// Share the actual vulnerability tests and articulated feet with audio.
+// An interrupted attack never opens on a separate timer.
+function machineSoundPoint(s){
+ const r=s.boss,a=r.attack;
+ switch(r.id){
+  case 'ray':return rayJawOpen(s)&&rayTarget(s,'jaw');
+  case 'gander':
+   if(a?.kind==='stomp')return ganderLeg(s,a.leg);
+   return a&&ganderPortOpen(s,a.kind)&&ganderPort(s,a.kind);
+  case 'raxa':
+   if(a?.kind==='step')return raxaLeg(s,a.leg);
+   return a&&raxaPodOpen(s,a.kind)&&raxaPod(s,a.kind);
+  case 'sahelanthropus':return sahelEmitterOpen(s)&&(a.beam?.from||sahelTarget(s,'emitter'));
+  case 'shagohod':return r.phase===1 ? r.stall>0&&shgTarget(s,'engine') : shgExposed(s)&&shgTarget(s,'volgin');
+ }
+}
 function combatEffect(name,x){audioBank.effect(name,stageAudioX(x),match.frame);}
 function beep(kind,slot=null,details){if(!soundOn)return;
  const x=details?.x??(slot!==null?match.fighters[slot]?.x:undefined);
@@ -8921,7 +8939,7 @@ function bindMachinePanel(root,{close,running,paused,suspend,ray,target,keys,lea
    if(document.hidden)pause(true);
   },
   observe,stop,pause,
-  finish(s){observe(s);send('knockout');}
+  finish(s){observe(s);window.CQC_BRUITAGES?.result?.(s,send);}
  };
  toggle.addEventListener('click',()=>{
   if(root.hidden)return;
@@ -8984,7 +9002,7 @@ function tick(p){
   }
   if(e.type==='ko')announce(roundResultLabel(match.roundResult)+(e.winner===null?'':'. '+match.fighters[e.winner].name+' remporte la manche.'));
  }
- window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect);
+ window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect,machineSoundPoint);
  if(match.options.mode==='training'){
   if(p[0].press.length){inputLog.push(coreInputHistory(match.frame,p[0]));if(inputLog.length>20)inputLog.shift();}
   if(updateTrial(trial,match.events)&&!profile.trials.includes(trial.id)){const next=mergeProfiles(readProfile(),profile);next.trials.push(trial.id);writeProfile(next);toast('Défi validé : '+TRIALS.find(t=>t.id===trial.id).name);}

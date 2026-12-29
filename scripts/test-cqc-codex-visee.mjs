@@ -92,6 +92,27 @@ test('A denied move, a throw and a shot crossing the training reference never an
   }
 });
 
+test('Zandatsu uses the opening in the isolated Codex only. A duel still requires a real hit',()=>{
+  const {CQC_CODEX_VISEE:v,CQCCombat048Pass8:E}=runtime();
+  const f=fighter({kind:'melee',level:'mid',tag:'zandatsu',requiresStagger:true,
+    startup:12,active:3,recovery:36,reach:112,restoreEnergy:30,heal:240},'core__raiden');
+  f.combat.moves.throw={...f.combat.moves.special,slot:'throw'};
+  for(const face of [-1,1]){
+    const s=E.create(f,f,{training:true,freeMeter:true,freeResource:true});
+    const p=face===1?s.a:s.b;
+    const before=JSON.stringify(s);
+    for(const t of [14,12,11,15,13,12]){
+      const q=v.sample(f,'throw',t,face);
+      assert.equal(q.actor.attack.t,t);
+      assert.equal(!!E.hitbox(q.actor),t>=12&&t<=14);
+      assert.ok(!q.events.some(e=>/hit|damage|heal|restore|extract/i.test(e.type)));
+      assert.equal(q.projectiles.length,0);
+    }
+    assert.equal(JSON.stringify(s),before);
+    assert.ok(!E.start(s,p,'throw'));
+  }
+});
+
 function layers(){
   const r=runtime(),v=r.CQC_CODEX_VISEE,draws=[],calls=[];
   const canvas={},ctx={canvas:{},save(){},restore(){},rotate(){},scale(){},translate(...coords){draws.push(coords);}};

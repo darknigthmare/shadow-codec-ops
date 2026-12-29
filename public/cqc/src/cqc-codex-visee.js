@@ -19,6 +19,12 @@
       const range=root.CQC_PASS19_VERSUS_SPATIAL?.actorLimits?.(state,reference);
       if(range)reference.x=face>0?range.right:range.left;
     }
+    // A Zandatsu needs a prior opening. Prime only the isolated training
+    // reference, just long enough for start() to apply the normal rule.
+    // No synthetic hit, energy reward or stagger is sent to the duel.
+    if(move.kind==='melee'&&move.requiresStagger&&move.tag==='zandatsu'&&move.level!=='throw'){
+      reference.lastHit=state.frame;reference.hit=1;
+    }
     owner.meter=100;
     if(!engine.start(state,owner,slot))return null;
     if(move.kind==='projectile')root.CQC_PASS19_NATIVE_AIM?.prepare?.(owner,move,
@@ -156,8 +162,9 @@
   // Active poses use the same directional entry and clock as drawFitted.
   function bearing(fighter,slot,face){
     const m=fighter?.combat?.moves?.[slot];
-    if(m?.kind!=='projectile'||!['ballistic','precision','tranq'].includes(m.tag)||
-       fighter.costume&&fighter.costume!=='original'||m.projectileOrigin?.[face])return null;
+    if(fighter?.costume&&fighter.costume!=='original')
+      return root.CQC_PROJECTILE_FLIGHT?.rack?.(fighter,m,face);
+    if(m?.kind!=='projectile'||!['ballistic','precision','tranq'].includes(m.tag)||m.projectileOrigin?.[face])return null;
     const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getPlayableEntry?.(fighter.uid,fighter);
     if(!entry||!sprites.selectFrame)return null;
     const opposite=face!==entry.facing&&entry.oppositeActions;
@@ -182,6 +189,55 @@
     return b&&!b.dark?{source:'codex',codexMuzzle:frame=>frame===b.frame?b.point:null}:{};
   }
 
+  // The viewed move owns an isolated native lock. The unequipped viewer
+  // and archive drawings never borrow it. In particular a constrained
+  // helicopter cannon keeps the limited launch axis supplied by the duel.
+  function orient(fighter,slot,tick,face){
+    const move=fighter?.combat?.moves?.[slot];
+    if(!move?.aimAtBody||move.kind!=='projectile'||fighter.costume&&fighter.costume!=='original'||
+       !root.CQC_PASS18_MACHINES?.hasComposite?.(fighter.uid))return;
+    const actor=sample(fighter,slot,tick,face)?.actor;
+    if(!actor?.attack)return;
+    const lock=root.CQC_PASS19_NATIVE_AIM?.solve?.(actor,move,{frame:tick});
+    if(!lock?.valid||!lock.target)return;
+    return {weaponAim:lock.weaponAim,machineAim:lock.machineAim,versusAttack:actor.attack};
+  }
+
+  // Resolve the socket on the exact posed parts, not on the neutral chassis.
+  // Only fully verified native axes use this projection. Missing or hidden
+  // launchers keep their ordinary engine geometry.
+  function socket(actor,move,pose,g){
+    if(!g.rig||!pose||move.kind!=='projectile')return null;
+    const tag=move.tag==='rocket'?'missile':move.tag==='rail'?'rail':
+      ['ballistic','precision','tranq'].includes(move.tag)?'ballistic':null;
+    if(!tag)return null;
+    const {f,face}=actor;
+    const pin=root.CQC_PASS18_MACHINES?.rigSourcePoint?.(f.uid,tag,face,pose);
+    if(!pin?.visible||!pin.pinsVerified||!Number.isFinite(pin.x+pin.y))return null;
+    const b=g.rig;
+    return {rig:true,forward:face*(pin.x-b.left-b.width/2)*g.native,height:(b.top+b.height-pin.y)*g.native};
+  }
+
+  // A later shot can have its own recoil or a changing rack height. Keep
+  // each round tied to its own release. Reconstruct that exposure on a
+  // direct seek, without running a second simulation or moving a live shot.
+  const sockets=new WeakMap();
+  function departure(s,first,move,g,quiet,current){
+    if(current?.rig){sockets.set(first,{quiet,mark:current});return current;}
+    const cached=sockets.get(first);
+    if(cached&&cached.quiet===quiet)return cached.mark;
+    const {actor,slot,tick,face}=s;
+    const t=tick-move.startup,active=t<move.active,age=active?t:t-move.active;
+    const phase=active?'active':'recovery';
+    const pose={face,time:tick/60,actionTime:age/60,versusMove:move,moveSlot:slot,
+      moveKind:move.kind,moveTag:move.tag,attackPhase:phase,animationActive:true,
+      attackTime:tick/60,attack:active,phaseProgress:age/Math.max(1,move[phase])};
+    if(!quiet)Object.assign(pose,orient(actor.f,slot,tick,face));
+    const mark=socket(actor,move,pose,g);
+    if(mark)sockets.set(first,{quiet,mark});
+    return mark;
+  }
+
   // drawFitted bypasses the in-match world scale wrapper. Reapply the
   // inverse here so one unit of the isolated duel lands on the same pixel
   // as the character. The pose canvas, its alpha and its bounds stay intact.
@@ -200,7 +256,7 @@
       if(!b)return null;
       const scale=Math.min(w/b.width,h/b.height);
       const native=parts.motionContext?.(actor,1.12)?.nativeWorldScale||1.12*world?.pixels/b.height;
-      return {x,y:box.y+(wolf?box.height-pad:(box.height+scale*b.height)/2),zoom:scale/native};
+      return {x,y:box.y+(wolf?box.height-pad:(box.height+scale*b.height)/2),zoom:scale/native,rig:!wolf&&b,native};
     }
     const g=root.CQC_COMBAT_SPRITES?.previewGeometry?.(f,box,face);
     return g&&{x:g.x,y:g.y,scale:g.scale,zoom:g.scale/(1.12*(world?.ratio||1))};
@@ -220,7 +276,7 @@
 
   function muzzle(c,s,move,engine,view,pose,opts,mark){
     const p=s.actor,flight=root.CQC_PROJECTILE_FLIGHT,spatial=root.CQC_PASS19_VERSUS_SPATIAL;
-    if(!s.lastShot||mark?.dark||opts.reducedMotion||opts.noFlash||!flight?.armed(p,move))return false;
+    if(!s.lastShot||mark?.dark||pose?.nativeSpriteMotion?.muzzleHidden||opts.reducedMotion||opts.noFlash||!flight?.armed(p,move))return false;
     const age=s.tick-s.lastShot.tick;
     if(age<0||age>8)return false;
     const p46=root.CQC_PASS46_NATIVE_ORIGINS,native=p46?.owns?.(p);
@@ -229,7 +285,7 @@
     const tip=age>0&&pose?.nativeSpriteMotion?.barrel;
     // Release-only fallback when the painted rifle has already lowered
     // and no moving barrel has been reported for this cell.
-    if(mark&&age>0&&!tip)return false;
+    if(mark&&!mark.rig&&age>0&&!tip)return false;
     const {x,y,zoom}=view;
     const visualOrigin=tip?{forward:(tip.x-x)*p.face/zoom,height:(y-tip.y)/zoom}:
       mark||special||spatial?.projectileOrigin(p,move,{h:engine.box(p).h/(spatial.ratio(p)||1)},{frame:s.tick});
@@ -260,7 +316,8 @@
     let painted=false;
     c.save();
     try{
-      const b=bearing(fighter,slot,face);
+      const now=s.telegraph||s.shots.length||s.lastShot&&tick-s.lastShot.tick<=8;
+      const b=g.rig?(now&&socket(actor,move,pose,g)):bearing(fighter,slot,face);
       const mark=b?.point&&g.scale?{dark:b.dark,forward:face*b.dx*g.scale/g.zoom,height:-b.dy*g.scale/g.zoom}:b;
       const source=mark&&Number.isFinite(mark.forward)?{x:x+face*mark.forward*zoom,y:y-mark.height*zoom}:null;
       if(s.telegraph){
@@ -270,7 +327,8 @@
         painted=root.CQC_VISEE?.draw(c,state,actor,engine,view);
         c.restore();
       }
-      if(hit&&root.CQC_IMPACTS){
+      if(hit&&root.CQC_TRANCHANT?.draw(c,pose?.nativeSpriteMotion,opts))painted=true;
+      else if(hit&&root.CQC_IMPACTS){
         // Only the free sweep. The impact fan belongs to a confirmed hit.
         const phase=(tick-move.startup)/move.active;
         const ratio=root.CQC_PASS19_VERSUS_SPATIAL?.ratio(actor)||1;
@@ -281,9 +339,13 @@
       if(move.kind==='projectile'&&muzzle(c,s,move,engine,view,pose,opts,mark))painted=true;
       for(const q of s.projectiles){
         c.save();
-        if(source){
-          const first=s.lastShot.shots[0];
-          c.translate(source.x+(q.x-first.x+first.vx)*zoom,source.y+(q.y-first.y+first.vy)*zoom);
+        const at=tick-q.age+1;
+        const fire=(source||g.rig)&&sample(fighter,slot,at,face);
+        const first=fire&&fire.shots.find(v=>v.id===q.id);
+        const launch=first&&(g.rig?departure(fire,first,move,g,opts.reducedMotion,at===tick&&mark):mark);
+        if(launch){
+          c.translate(toX(fire.actor.x+face*launch.forward+q.x-first.x+first.vx),
+            toY(fire.actor.y-launch.height+q.y-first.y+first.vy));
         }else c.translate(toX(q.x),toY(q.y));
         projectile(c,q,actor,zoom,opts,state);c.restore();painted=true;
       }
@@ -300,5 +362,5 @@
       return !!painted;
     }finally{c.restore();}
   }
-  root.CQC_CODEX_VISEE=Object.freeze({sample,prepare,motion,draw});
+  root.CQC_CODEX_VISEE=Object.freeze({sample,prepare,motion,orient,draw});
 })(globalThis);

@@ -39,6 +39,13 @@
     vent: [air(5470,960,79,.385), tone(559,182,112,.132,0,2,1.94), air(890,5290,412,.421,9,92), air(4250,395,406,.364,134,85)],
     rupture: [air(6250,415,119,.69), tone(153,51,295,.366,0,1.3,1.1), tone(569,148,227,.173,14,7,2.38), air(2580,380,251,.493,57,3), tone(1170,792,139,.147,112,1,1.82), air(4410,1510,98,.37,174), tone(870,491,96,.115,212,1,1.55)],
     // Pressure release, fracture, escalating launch alarm and an arming pin.
+    // Short cues for the moving hardware. The
+    // opening breath rises, the return stroke ends in a mechanical catch.
+    unseal: [air(4560,720,47,.34), tone(425,269,59,.12,0,1.3,1.9), air(560,4940,214,.46,13,35), tone(132,507,156,.114,26,34,2.7), air(3180,990,79,.31,121,4)],
+    seal: [air(4610,530,151,.37,0,26), tone(744,171,127,.09,7,28,2.3), air(5750,1250,58,.51,72), tone(312,94,133,.25,72,1.1,1.55), tone(1077,881,89,.094,77,1.4,.74)],
+    hoist: [air(270,1270,278,.48,0,31), tone(65,176,262,.21,4,43,2.75), air(2770,708,58,.34,24), air(610,4160,230,.37,34,59), tone(365,870,145,.071,112,21,3.8)],
+    squelch: [air(7700,1640,77,.36,0,7), tone(1830,372,89,.069,5,3,4.7), air(1410,520,97,.31,49), air(6020,2020,28,.26,83)],
+    grit: [air(3740,240,93,.59), tone(150,47,133,.2,0,1,1.8), air(2440,740,87,.43,11), air(5250,1660,46,.41,34), air(3670,710,74,.32,69)],
     piston: [air(560,4270,123,.37,0,9), tone(224,51,149,.235,0,2,1.58), air(5160,960,127,.51,72), tone(660,311,79,.115,101,2,1.63)],
     fracture: [air(6340,1400,77,.61), tone(2560,1820,144,.127,3,1,.6), air(3740,8120,109,.28,47), tone(3872,2260,161,.068,67), tone(1400,730,108,.127,95,2,1.86)],
     siren: [tone(188,584,223,.169,0,16,.47), air(1140,2780,237,.25,0,12), tone(359,986,176,.142,191,9,.61), air(3710,850,113,.29,267)],
@@ -913,7 +920,7 @@
     rail:'rail', plasma:'beam', wave:'spark', line:'beam', zone:'blast', tail:'swing', shock:'spark', ram:'slam'
   };
   let previous;
-  function impact(kind, x, s, part) {
+  function plateSound(kind, s, part) {
     // The autonomous rooms already know the exact socket at collision.
     // Replace the generic plate cue, never stack a second damage observer.
     let name = impacts[kind];
@@ -928,7 +935,10 @@
         else name = 'clash';
       }
     }
-    play(name, x);
+    return name;
+  }
+  function impact(kind, x, s, part) {
+    play(plateSound(kind, s, part), x);
   }
   function arsenal(s) {
     // Observe the completed step, including every round of a skipped burst.
@@ -939,6 +949,12 @@
       rations:p.rations, dash:p.dashCd, action:boss.actionCd, lock:boss.lock, blocked:s.stats.blocked,
       parry:p.parryCd, interrupts:s.stats.interrupts, destroyed:s.stats.destroyed, transition:s.transition,
       unit:s.unit, nuke:s.nuke, launch:s.launch, terminal:s.terminal, terminalCue:old?.terminalCue};
+    // Query the same selected part as damagePart. A new target, an
+    // unpowered part and a destroyed plate do not make a closing noise.
+    const engine = root.ArsenalEngine;
+    if ((id === 'rex' && s.target === 1 || id === 'ray_mgR' && s.target === 2 ||
+         id === 'grad' || id === 'chrysalis' && s.target < 4) &&
+        engine?.baseUnlocked?.(s, s.target)) previous.open = engine.isUnlocked(s, s.target);
     if (!old) { silence(); play('engage'); return; }
     let camera;
     const cue = (name, x, side = 0, frame = s.tick, detail = false) => {
@@ -958,8 +974,33 @@
     if (old.interrupts < s.stats.interrupts) cue('emp', 610);
     if (old.parry < p.parryCd) cue('latch', p.x);
     if (old.action < boss.actionCd) cue(id === 'grad' ? 'emp' : 'scan', p.x);
-    if (old.lock < 90 && boss.lock >= 90) cue('lock', p.x);
-    else if (s.target !== old.target && s.stats.destroyed === old.destroyed) cue('scan', p.x);
+    if (id === 'harrier') {
+      // A marginal lock oscillates across 90 even on a lightly tapped
+      // button. Announce acquisition once until it has really been lost.
+      previous.lockAt = old.lockAt;
+      if (boss.lock >= 90) {
+        if (old.lock < 90 && old.lockAt == null) {
+          cue('lock', p.x);
+          previous.lockAt = s.tick;
+        }
+      } else if (old.lockAt != null) {
+        previous.lostAt = old.lostAt ?? s.tick;
+        if (s.tick - previous.lostAt >= 8) {
+          if (previous.lostAt - old.lockAt >= 12 && s.status === 'fight') cue('squelch', p.x, 0, s.tick, true);
+          previous.lockAt = undefined;
+        }
+      }
+    }
+    if (s.target !== old.target && s.stats.destroyed === old.destroyed) cue('scan', p.x);
+    if (s.status === 'fight' && !s.transition && old.target === s.target &&
+        previous.open != null && old.open != null && old.open !== previous.open) {
+      // Radar and EMP activation and a successful parry already own a cue.
+      if (id === 'chrysalis') {
+        if (!previous.open) cue('squelch', p.x, 0, s.tick, true);
+      } else if (!previous.open || id === 'rex' && !boss.exposure) {
+        cue(previous.open ? 'unseal' : 'seal', engine.partPoint(s, s.target)?.x, 1, s.tick, true);
+      }
+    }
 
     // Independent countdowns. A temporary stop of the nuclear launch can
     // be followed by a fresh alarm. Terminal progress can also recede.
@@ -1028,7 +1069,17 @@
       cue(name, f.x);
     }
     if (s.stats.blocked > old.blocked && !s.fx.some(f => f.kind === 'shield')) cue('guard', boss.x);
-    if (s.status === 'result') play('knockout', 640, 0, s.tick, 'arsenal');
+    if (s.status === 'result') {
+      // A living pilot can lose to the mission clock or nuclear countdown.
+      const timeout = !s.won && p.hp > 0;
+      play(timeout ? 'timeout' : 'knockout', 640, 0, s.tick, 'arsenal');
+    }
+  }
+
+  // The standalone pages finish inside the simulation step, before their
+  // next observation. The previous snapshot keeps the live room reference.
+  function result(s = previous?.s, send = play) {
+    send(s?.t <= 0 && s.player?.hp > 0 ? 'timeout' : 'knockout');
   }
 
   // Autonomous rooms emit their contacts through impact(). The copies in
@@ -1039,24 +1090,28 @@
     previous = {s, target:s.target, ground:p.grounded ?? p.onGround, ammo:p.ammo, heals:p.nano ?? p.rations,
       shots:stats.shots, sub:p.sub ?? p.emp, cuts:stats.cuts, blade:p.bladeModeT, parry:p.parryT,
       hits:stats.hits, overload:s.overload, heal:p.healT, phase:s.phase, parries:stats.parries, damage:stats.damageTaken};
+    previous.transition = s.transitionT;
+    previous.head = s.headOpen;
+    previous.leg = s.activeLeg;
+    previous.exposed = s.batteryOpen || s.bladeOpenT;
     if (output) {
+      // A card can hit long after the cursor has moved. The visual
+      // receipt retains the accepted socket before a forced retarget.
+      const last = root.CQC_MACHINES_ALERTES?.latest;
+      previous.operator = last?.(s, true);
+      previous.plate = last?.(s, false);
       previous.interrupts = s.interrupts;
       previous.broken = 0;
       const parts = s.parts || s.legs;
       if (parts) for (const health of parts) if (health === 0) previous.broken++;
       previous.shield = s.shield;
-    } else if (local) {
-      previous.transition = s.transitionT;
-      previous.head = s.headOpen;
-      previous.leg = s.activeLeg;
-      previous.exposed = s.batteryOpen || s.bladeOpenT;
     }
     const emit = output || play;
     if (!old) { if (!output) silence(); emit('engage'); return; }
     if (old.shots < previous.shots) emit(s.stats ? 'blade' : 'rocket', p.x);
     // The last successful cut already struck the socket in completeBladeMode.
-    const finalCut = local && p.bladeModeT <= 0 && p.bladeCuts >= p.bladeNeed;
-    if (old.cuts < previous.cuts && !finalCut) emit('cut', s.slashes.at(-1)?.x);
+    const finalCut = p.bladeModeT <= 0 && p.bladeNeed > 0 && p.bladeCuts >= p.bladeNeed;
+    if (old.cuts < previous.cuts && !finalCut) emit('cut', output ? target?.()?.x : s.slashes.at(-1)?.x);
     if (old.sub > previous.sub) emit('emp', p.x);
     if (old.parry < p.parryT) emit('latch', p.x);
     if (old.blade < p.bladeModeT) emit('charge', p.x);
@@ -1064,24 +1119,34 @@
     if (old.ground !== previous.ground) emit(previous.ground ? 'land' : 'jump', p.x);
     if (old.ammo < p.ammo) emit('reload', p.x);
     if (old.target !== s.target && old.hits === stats.hits && old.blade === p.bladeModeT &&
-        old.sub === previous.sub && (!local || old.parries === stats.parries && old.phase === s.phase &&
-        old.leg === s.activeLeg)) emit('scan', p.x);
+        old.sub === previous.sub && old.parries === stats.parries && old.phase === s.phase &&
+        old.leg === s.activeLeg) emit('scan', p.x);
     if (old.heal < p.healT && p.healT > 0) emit('pin', p.x);
     if (output) {
-      if (old.parries < stats.parries) emit('parry', p.x);
-      if (old.damage < stats.damageTaken) emit('slam', p.x);
-      if (old.blade > 0 && p.bladeModeT <= 0) emit(p.bladeCuts < p.bladeNeed ? 'denied' : 'debris', target()?.x);
-      if (old.hits < stats.hits) {
-        const broken = old.broken < previous.broken || old.shield > 0 && s.shield <= 0;
-        emit(old.interrupts < s.interrupts ? 'jam' : broken ? 'debris' : 'plating', target(old.target, old.phase)?.x);
+      const operator = previous.operator !== old.operator && previous.operator;
+      const hit = previous.plate !== old.plate && previous.plate;
+      if (old.parries < stats.parries) emit('parry', operator?.x ?? p.x);
+      if (old.damage < stats.damageTaken) emit('slam', operator?.x ?? p.x);
+      if (old.blade > 0 && finalCut) {
+        // A lesser cut can hurt the head without severing it. On a
+        // decisive hit the panel can finish before the visual queue flushes.
+        const broken = s.boss === 'excelsus' || s.head === 0 || s.battery === 0;
+        emit(plateSound(broken ? 'destroy' : 'hit', s, s.target), hit?.x ?? target?.()?.x);
+      } else if (old.hits < stats.hits) {
+        const jam = old.interrupts < s.interrupts;
+        const broken = hit ? hit.type === 'explosion' : s.body === 0 ||
+          old.broken < previous.broken && s.boss !== 'ray' || old.shield > 0 && s.shield <= 0;
+        const part = s.boss === 'grad' && old.shield <= 0 || jam ? 1 : old.target;
+        const x = hit?.x ?? target?.(s.body === 0 ? 0 : part, old.phase)?.x;
+        emit(jam ? 'jam' : plateSound(broken ? 'destroy' : 'hit', s.boss && s, part), x);
       }
-      if (old.phase !== s.phase) emit('piston', target()?.x);
-    } else if (local) {
+    }
+    if (local || output) {
       if (old.blade > 0 && p.bladeModeT <= 0 && !finalCut) emit('denied', target?.()?.x);
       if (old.phase !== s.phase && (old.transition > 0 || old.hits < stats.hits)) emit('piston', target?.()?.x);
-      if (old.head <= 0 && s.headOpen > 0) emit('lock', target?.()?.x);
+      if (old.head <= 0 && s.headOpen > 0 && !p.bladeModeT) emit('lock', target?.()?.x);
       if (old.head > 0 && !s.headOpen && old.leg >= 0 && s.activeLeg < 0) emit('piston', target?.()?.x);
-      if (old.exposed > 0 && !previous.exposed && !p.bladeModeT && old.cuts === stats.cuts) emit('latch', target?.()?.x);
+      if (old.exposed > 0 && !previous.exposed && !p.bladeModeT && old.cuts === stats.cuts) emit('seal', target?.()?.x);
       // The return stroke has no hitbox. It starts only when a live arm
       // actually enters recovery, independently of the visible frame rate.
       if (s.boss === 'excelsus') for (const e of s.machineEvents || []) {
@@ -1090,13 +1155,13 @@
         emit('arc', root.CQC_PASS18_MACHINES?.mgrTargetPoint?.(s,e.side)?.x, 1);
       }
     }
-    if (!old.overload && s.overload) emit('siren', target?.()?.x);
+    if (!old.overload && s.overload && s.body !== 0) emit('siren', target?.()?.x);
     for (const q of s.projectiles) {
       if (q.side !== 'boss' || released.has(q)) continue;
       if (q.nativePending) {
         if ((local || output) && !noticed.has(q)) {
           noticed.add(q);
-          const muzzle = local && root.CQC_PASS18_MACHINES?.mgrWeaponVector?.(s,{kind:'shot'});
+          const muzzle = s.boss === 'grad' && root.CQC_PASS18_MACHINES?.mgrWeaponVector?.(s,{kind:'shot'});
           emit('warning', muzzle?.x ?? q.x);
         }
         continue;
@@ -1110,7 +1175,7 @@
       const firing = wait <= 0 && h.active !== h.initialActive && !released.has(h);
       if (!pending && !firing) continue;
       const axis = ray?.(h);
-      if (local && h.nativeWeapon && ray && !axis) continue;
+      if (h.nativeWeapon && ray && !axis) continue;
       const x = axis?.from?.x ?? (h.nativeWeapon ? 940 : h.x + h.w / 2);
       if (pending) {
         noticed.add(h);
@@ -1120,9 +1185,12 @@
       released.add(h);
       const kind = h.nativeWeapon?.kind || h.id || (h.nativeSupport && h.type === 'zone' ? 'stomp' :
         ['plasma','sweep','wave'].includes(s.attackKind) ? s.attackKind : h.type);
-      // player damage already reached impact() on the contact tick.
-      if (local && h.hit && attacks[kind] === 'slam' && old.damage < stats.damageTaken) continue;
-      emit(attacks[kind], x, 1);
+      // The hit flag alone can also mean immunity. The parry or actual
+      // damage counter owns the transient when the two coincide.
+      if (h.hit && attacks[kind] === 'slam' &&
+          (old.damage < stats.damageTaken || old.parries < stats.parries)) continue;
+      // An evaded foot still compresses its piston on the ground.
+      emit(kind === 'leg-stomp' || kind === 'stomp' ? 'piston' : attacks[kind], x, 1);
     }
   }
 
@@ -1169,6 +1237,7 @@
   }
   // Core reports the defensive timing and the outcome separately. Pick the
   // final contact before routing it through the player's sample bank.
+  const groundStrikes = new Set(['stomp','ray-stomp','gander-stomp','raxa-step','zeke-foot','shg-screw']);
   function coreCue(e, s) {
     const same = type => s.events.find(v => v.slot === e.slot && v.type === type);
     if (e.type === 'grab' && e.kind === 'counter' && (same('parry') || same('cqcIntercept'))) return;
@@ -1186,6 +1255,11 @@
       }
     }
     if (!s.boss) return e;
+    // A stomp reports both the foot landing and any direct damage. Keep
+    // the direct contact when present, the foot otherwise. A later wave
+    // remains a separate event, even at the same screen position.
+    if (e.type === 'grappleImpact' && s.events.some(v =>
+        v.type === 'hit' && v.slot === 1 && v.target === 0 && groundStrikes.has(v.move))) return;
     // A component event names the owner, its paired hit has the position.
     // Keep one break even when that last component defeats the machine.
     if (e.type === 'hit' || e.type === 'mgdLegHit') {
@@ -1193,6 +1267,12 @@
     }
     if (collapse.has(e.type) &&
         s.events.some(v => v.type === 'ko' || v.type === 'roundEnd' || brokenPart.has(v.type))) return;
+    // The operator does not own the railgun's point of cover contact.
+    if (e.type === 'sahelCoverHit' || e.type === 'sahelRailgun') {
+      const beam = s.boss.attack?.beam;
+      const point = e.type === 'sahelCoverHit' ? beam?.clipped : beam?.from;
+      if (point) return {...e, x:point.x};
+    }
     if (!Number.isFinite(e.x)) {
       const point = e.type === 'ganderLegHit' ? same('explosion') :
         collapse.has(e.type) ? s.events.find(v => v.type === 'hit' && v.target === 1) : partContact(e, s.events);
@@ -1202,7 +1282,8 @@
   }
   // Some machines announce the break before the generic contact, others
   // immediately afterwards. Never borrow the hit from a second weapon.
-  const partOrder = {rayJawHit:1, rayStagger:1, pwRadarDown:1, ganderModuleDown:-1, raxaPartDown:-1};
+  const partOrder = {rayJawHit:1, rayStagger:1, pwRadarDown:1, pwRailBreak:1, pwLaunchStop:1,
+    sahelTankDown:1, sahelInterrupt:1, zekeModule:-1, ganderModuleDown:-1, raxaPartDown:-1};
   function partContact(e, events) {
     if (e.type === 'mgdLegDisabled') return events.find(v => v.type === 'mgdLegHit' && v.target === e.leg);
     const step = partOrder[e.type];
@@ -1298,7 +1379,42 @@
     p.shift = s.frame;
     h.send(gestureClip(f, key === 'crouch' ? 'c' : 'g'), f.x);
   }
-  function observeCore(s, moveFor, send) {
+  function machineParts(s, h, readPoint, consecutive, send, has) {
+    const b = s.boss, a = b.attack;
+    const active = s.phase === 'fight' && !b.transition && !b.collapse && !b.defeated;
+    const part = active && readPoint?.(s);
+    const foot = b.id === 'gander' && a?.kind === 'stomp' || b.id === 'raxa' && a?.kind === 'step';
+    if (active && consecutive) {
+      if (foot) {
+        if (part && h.part && h.part.key === part.key && part.y > h.part.y && h.lift !== a) {
+          h.lift = a;
+          send('hoist', part.x);
+        }
+      } else if (part && !h.part && !has('rayStagger') && !has('shgStall')) {
+        send('unseal', part.x);
+      } else if (!part && h.part && !h.foot && !has('ganderModuleDown') && !has('raxaPartDown') &&
+                 !has('sahelInterrupt') && !has('sahelRailgun')) {
+        send('seal', h.part.x);
+      }
+    }
+    h.part = part;
+    h.foot = foot;
+    // These engines retire blocked rockets without emitting a hit. Require
+    // both the armour counter and the actual resolved collision. A miss,
+    // manual cancellation or lost guidance must never confirm contact.
+    if (b.id !== 'gander' && b.id !== 'raxa' && b.id !== 'sahelanthropus') return;
+    if (consecutive && b.armored > h.armored && h.rockets) {
+      for (const q of h.rockets) {
+        if (!q.resolved || q.ttl > 0 || q.owner !== 0 ||
+            s.events.some(e => e.type === 'hit' && e.slot === 0 && e.x === q.x && e.y === q.y)) continue;
+        send('guard', q.x);
+        break;
+      }
+    }
+    h.armored = b.armored;
+    h.rockets = s.projectiles;
+  }
+  function observeCore(s, moveFor, send, readPoint) {
     if (s.paused) return;
     let history = coreHistory.get(s);
     if (!history || history.frame > s.frame || history.round !== s.round) {
@@ -1306,11 +1422,17 @@
       coreHistory.set(s, history);
     }
     if (history.frame === s.frame) return;
+    const consecutive = history.frame === s.frame - 1;
     history.frame = s.frame;
     history.send = send;
     const boss = s.boss, hazards = boss?.hazards, attack = boss?.attack, events = s.events;
     const has = (kind, slot) => events.some(e => e.type === kind && (slot === undefined || e.slot === slot));
-    const machineX = attack?.from?.x ?? boss?.x ?? s.fighters[1]?.x;
+    if (boss) machineParts(s, history, readPoint, consecutive, send, has);
+    // Falling rockets first appear over their target. RAXA's two launch
+    // pods move in flight, so take each new round from the live open port.
+    const socketX = boss?.id !== 'shagohod' ? history.part?.x : undefined;
+    const machineX = socketX ?? (attack?.kind === 'railgun' ? attack.beam?.from?.x : attack?.from?.x) ??
+      boss?.x ?? s.fighters[1]?.x;
     // Ignore duplicate cues for the same object on a held frame. Separate
     // simultaneous salvos are grouped at their source, like a shotgun spread.
     const {seen, rounds, actors} = history;
@@ -1335,7 +1457,7 @@
       } else if (e.type === 'detonate' && e.count) {
         send('pin', x);
       } else if (coreDetails[e.type]) {
-        send(coreDetails[e.type], x);
+        send(coreDetails[e.type], partContact(e, events)?.x ?? x);
       }
     }
     if (s.phase !== 'fight' && !events.length) return;
@@ -1365,7 +1487,7 @@
         seen.add(attack);
         const kind = attack.kind;
         const voice = kind === 'cannon' && boss.id === 'cocoon' ? 'cannon' :
-          kind === 'stomp' && !released ? 'piston' : beamCues[kind];
+          kind === 'stomp' && !released && !has('grappleImpact') ? 'piston' : beamCues[kind];
         if (voice) send(voice, machineX);
       }
     }
@@ -1446,6 +1568,7 @@
     zgShuriken:'blade', whip:'blade', boomerang:'blade', dagger:'knife', missile:'rocket', seeker:'rocket'
   };
   function coreContact(e, s, moveFor) {
+    if (s.boss && e.slot === 1 && groundStrikes.has(e.move)) return 'slam';
     const owner = s.fighters[e.slot], target = s.fighters[e.target];
     const pose = coreHistory.get(s)?.actors[e.slot];
     const def = !s.boss && owner && e.move && (pose?.f === owner && pose.attack?.name === e.move ?
@@ -1479,6 +1602,7 @@
       match?.events?.some(v => v.type === 'voiceHit' && v.target === details.target) ? 'disperse' : 'puncture';
     if (event === 'hit') name = details && match?.fighters ? coreContact(details, match, moveFor) :
       details?.damage >= 800 ? 'slam' : 'hit';
+    if (event === 'sahelCoverHit') name = details?.hp === 0 ? 'fracture' : 'grit';
     if (event === 'ko') name = verdict(match, details);
     if (collapse.has(event)) name = 'debris';
     return buffer(ctx, name);
@@ -1511,7 +1635,7 @@
     });
   }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, choice, stamp:() => play('stamp'), versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, plantIndex, markSupport, coveredHit, coreCue, warm, effect:buffer, volume, channel,
+    result, core, observeCore, coreFoot, markFoot, plantIndex, markSupport, coveredHit, coreCue, warm, effect:buffer, volume, channel,
     preview:e => e?.isTrusted && enabled() && !disposed ? mixer(root, e) : null,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });

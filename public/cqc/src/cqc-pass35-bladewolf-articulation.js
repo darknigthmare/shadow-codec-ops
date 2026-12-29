@@ -120,6 +120,8 @@
     [pin('chainsaw_receiver'),pin('rear_near_knee_bearing'),pin('body',-d.nativeBodyHeight*.78)]);
   }
   context.save();try{context.scale(factor,factor);
+   if(nativePose.attackPhase==='active'&&nativePose.nativeSpriteMotion)
+    root.CQC_TRANCHANT?.saw(context,nativePose,d.facing,tr.get('chainsaw_blade'));
    for(const part of parts){const g=groups.get(d.id).get(part.group),m=tr.get(part.group);context.save();try{context.transform(...m);context.beginPath();for(const ring of part.rings){ring.forEach(([x,y],i)=>i?context.lineTo(x-g.pivot[0],y-g.pivot[1]):context.moveTo(x-g.pivot[0],y-g.pivot[1]));context.closePath();}context.clip('evenodd');const [sx,sy,sw,sh]=part.rect;context.drawImage(source,sx,sy,sw,sh,sx-g.pivot[0],sy-g.pivot[1],sw,sh);}finally{context.restore();}}
   }finally{context.restore();}
   return true;

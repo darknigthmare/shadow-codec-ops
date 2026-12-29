@@ -298,7 +298,10 @@
    if(move.pan)result.support={id,joints:{[head]:{rotation:move.pan}}};
    // The launcher follows its own trunnion. A missile discharge is not
    // a machine-gun shot and must not cycle the coaxial gun.
-   if(move.pod)result.support.joints.paired_missile_pod={rotation:move.pod};
+   // The live body lock has already elevated this socket through the
+   // native weapon channel. Do not add the free preview tilt a second time.
+   const locked=p.versusAttack?.pass19BodyAimTarget&&Number.isFinite(p.weaponAim);
+   if(move.pod&&!locked)result.support.joints.paired_missile_pod={rotation:move.pod};
    c.weaponRecoilImpulse=move.impulse;
    c.weaponRecoil=0;
    c.cameraSweep=0;

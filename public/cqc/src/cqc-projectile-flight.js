@@ -69,6 +69,151 @@
     const entry=root.CQC_COMBAT_SPRITES?.getEntry?.(p.f.uid,p.f);
     return entry?.visualFirearmPresent!==false&&entry?.visualBallisticMuzzlePresent!==false;
   }
+  // Archive weapons have their own measured bearings. The same cell can
+  // carry an underwing rack, a separate gun or a pre-painted muzzle flash.
+  // Require exact sheet, crop, owner, costume and weapon together.
+  const racks={
+    "9b6ff48e0329abb8a59bdf983e98ea829ebc60b11ac1df35037e45ad13229f6f:39,601,433,353":["pass19__hammerhead_mgr","zombie-archive",{"ballistic":[386,340.5],"rocket":[296.5,288.5]}],
+    "250fa1e961760a8bd667074e53ef0cc9bf5b6f74ff6fdab208cf8b83f4b112d1:49,584,433,392":["pass19__hammerhead_mgr","oc-furry-archive",{"ballistic":[373,380],"rocket":[265,320.5]}],
+    "7c0b41eb9f40ba74d602ffaf9b5e6377d7b1f3fa0e98995c12245b5e0c64fd7a:38,607,463,338":["pass19__hammerhead_mgr","oc-metalgear-archive",{"ballistic":[453.5,308],"rocket":[348.5,94.5]}],
+    "269e2cb79c604df698a675bc1a0172f99e5590f3afe8c525804176658e4670da:53,611,409,350":["pass19__hammerhead_mgr","oc-retro-archive",{"ballistic":[370,336],"rocket":[274,283]}],
+    "4c9edf2250ed4dea36331da9c23cd1b092b9087c6380ff781404e40fbde8ea9e:41,627,416,333":["pass19__hammerhead_mgr","oc-survive-archive",{"ballistic":[398,319.5],"rocket":[305,269.5]}],
+    "46b4ce209ef3f20a7a634147c89742fa0393abfafc34f45e018cd67397c1a5c4:59,602,414,363":["pass19__hammerhead_mgr","oc-tuxedo-archive",{"ballistic":[376,348.5],"rocket":[272.5,295]}],
+    "97e1cfd5c7296836ec4947e9f52e5ec3045eccee28f9e86c99f2520a23d596fe:69,525,418,464":["pass19__gekko_mgr","zombie-archive",{"ballistic":[324,90.5]}],
+    "c2f50540433b496c4839aac27e7357c9e2c70a06562f087c482955e784292f2e:47,515,440,474":["pass19__gekko_mgr","oc-furry-archive",{"ballistic":[330.5,130.5]}],
+    "1958eb5239e022b123c82e42034a00751efcb50d8144a79149b69a1b86055e18:81,530,392,468":["pass19__gekko_mgr","oc-metalgear-archive",{"ballistic":[341,102]}],
+    "5ba3643d5e38a451e9676418312cd1f680e690c45e0a0b0ec4e2cb51bebdd315:87,532,376,434":["pass19__gekko_mgr","oc-retro-archive",{"ballistic":[289.5,81]}],
+    "21e881c2c04c2bca2510f61f980780bec61f17ced21e3dab84f83b73af67ab03:71,518,431,471":["pass19__gekko_mgr","oc-survive-archive",{"ballistic":[335,92]}],
+    "6b25eb68e4c0dee3cc00854d3604d88d979422cb93ce80d4b244e9607539b9d7:74,531,396,455":["pass19__gekko_mgr","oc-tuxedo-archive",{"ballistic":[309.5,77]}],
+    "d556b5422f452997e9ac80be4a6ed571dec17b1ef08a3fd35215d79f1b1c3d6e:52,566,453,417":["pass19__gekko_missile_mgs4","zombie-archive",{"rocket":[417,100]}],
+    "a873f501c2e27ec95f21da1ba4cdf2baa41545a5d02a656ec00c15d5d0e91997:48,566,441,418":["pass19__gekko_missile_mgs4","oc-furry-archive",{"rocket":[392,109.5]}],
+    "7ded9618d733fe2e54a35cb3b112b27314a22a83eb4400cfac681317049126b6:29,574,474,403":["pass19__gekko_missile_mgs4","oc-metalgear-archive",{"rocket":[437,111]}],
+    "62746eda520eb63db6cb8a51640730d109e5f036b2aa75fe2945451a6e438409:51,557,455,421":["pass19__gekko_missile_mgs4","oc-retro-archive",{"rocket":[402.5,95.5]}],
+    "6db3cb9ff57175e2242baa4368e139fc6206fd6f43058d73e2d6f80a222a1295:41,540,466,419":["pass19__gekko_missile_mgs4","oc-survive-archive",{"rocket":[428.5,98.5]}],
+    "02214368e43840a9bbfad65ece4fe521790a6da2f73ad5647037ef7cbe1e1ee5:40,564,444,428":["pass19__gekko_missile_mgs4","oc-tuxedo-archive",{"rocket":[413,102.5]}],
+    "010976465294cfee86a06f9216da9732303864967806af777d538116edb2ea0c:5,577,502,407":["archive__dwalker","zombie-archive",{"tranq":[485,85],"ballistic":[485,85]}],
+    "08e27146ab81081939be388e1f597f8f7fbf07ce9a85d502374993c45a430cba:22,588,502,387":["archive__dwalker","official--flamethrower",{"tranq":[485,144.5],"ballistic":[485,144.5]}],
+    "7fb38e37e4bf3ab10cb5c29a7bcf1fd1b340c4ea1b9363719cd1353dd1f8a314:52,650,469,269":["archive__dwalker","official--fulton-ballista",{"tranq":[457,146.5],"ballistic":[457,146.5]}],
+    "a1f03dffd1be81aef82f9c7584ba734b931ca3246db04c3cff29e6bf09119a45:33,630,474,307":["archive__dwalker","oc-furry-archive",{"tranq":[459,82.5],"ballistic":[459,82.5]}],
+    "28bc037c24e6d90a21e2f09003eb49c466810d5b4448fa44ae06d52a874645a2:41,616,440,319":["archive__dwalker","oc-metalgear-archive",{"tranq":[409.5,86.5],"rocket":[319,38.5],"ballistic":[409.5,86.5]}],
+    "ac66c0a6f684d4b970c2136e0b52da2f9ed7a0a3c8ee3e7422e2ea417e50eb76:35,601,438,349":["archive__dwalker","oc-retro-archive",{"tranq":[409.5,93],"ballistic":[409.5,93]}],
+    "154fd4cb7263f6e7911df2590e7833de4fc6824c7729aace143b5c5c93e479d3:45,608,458,313":["archive__dwalker","oc-survive-archive",{"tranq":[444.5,76.5],"ballistic":[444.5,76.5]}],
+    "1f4df21a90ecbe3c6663d6c1b663cb30fd450d81ec339ff5ad45d53dafbf03a1:67,621,410,314":["archive__dwalker","oc-tuxedo-archive",{"tranq":[395,99],"ballistic":[395,99]}],
+    "cc26c9141050ebce1e3be8e74bf792577dc5595b10dddee21f870d2206225c1d:11,574,504,399":["archive__walker_gear","zombie-archive",{"ballistic":[424,111.5,1]}],
+    "46f951759d8e2383ab62510be109e2bcdd5f7cc6a7ac5126b509276e3ac9f673:115,556,325,385":["archive__walker_gear","official--pf-slate-rocket",{"ballistic":[272,78.5],"rocket":[167.5,132]}],
+    "dda0945e55e34915a9274f94ccb2b7799c0018b440d9f89ec4dcec4027616145:100,553,373,410":["archive__walker_gear","official--pf-tan-rocket",{"ballistic":[299,80],"rocket":[178.5,144]}],
+    "18741edf0386e4c8ec1daaf7f856aec760ea2db3dd94185c61aaf247ced5051e:36,609,455,323":["archive__walker_gear","oc-furry-archive",{"ballistic":[430,105.5]}],
+    "3bca0e164a7f885ee90c9ea212a383659c494f7536d485f32b7308011f088fe9:65,595,412,343":["archive__walker_gear","oc-metalgear-archive",{"ballistic":[385.5,218]}],
+    "bb84400840e4f8a8a110aacc24e0ee1a717aa376e041764db51f92117c9c7efa:51,600,456,354":["archive__walker_gear","oc-retro-archive",{"ballistic":[431,105.5]}],
+    "96d2dd3a4c08ad98942c5f625a68dec41fead40b514951ed59783dcc9386fb4a:43,603,461,372":["archive__walker_gear","oc-survive-archive",{"ballistic":[444.5,96]}],
+    "12eb6bc701d28506fac0fb0dfc34cfb22a4f42bce7f8c9f49549c3027ce203c6:30,611,460,324":["archive__walker_gear","oc-tuxedo-archive",{"ballistic":[449.5,102]}],
+    "59964b3f2651b827cce7bcd85b2fa912d3f226daa63e3bba59eafde90f596541:27,574,421,329":["pass19__slider_mgr","zombie-archive",{"rocket":[397.5,310]}],
+    "b030ba74a04f14cab54e07c04dfbd8446bbdc0791ea878beca996bb7dfc01279:36,586,419,318":["pass19__slider_mgr","oc-furry-archive",{"rocket":[346.5,304]}],
+    "ef43e5deb3bfa9c6580410cc286a982d2c09c9d9115ed3afd480cb02115c49d8:34,573,464,371":["pass19__slider_mgr","oc-metalgear-archive",{"rocket":[391,193]}],
+    "3089f731f26de9d4abaef2cf6939ad9bfc2aa1ec90cd6c4e798ba1f3107f40a4:44,569,381,319":["pass19__slider_mgr","oc-retro-archive",{"rocket":[201.5,254]}],
+    "c57efa1560b31e8ba227d64a0021f580138311bef488219fc51004348a9c2960:34,579,436,309":["pass19__slider_mgr","oc-survive-archive",{"rocket":[412,227]}],
+    "5604d49f7cd974302b084f86df12d60255e72293fba648e5c141227edc96928e:45,557,389,331":["pass19__slider_mgr","oc-tuxedo-archive",{"rocket":[219,272]}],
+    "bd4bf65ed5373ea04f161771d027e03473d70350d2c99bb230f80a08e8786269:33,527,460,468":["completion__gekko_mgs4","zombie-archive",{"ballistic":[324.5,91.5]}],
+    "0b47631aa51e151f620487ab932a39af175e72bc4c1041b27f76ca6b77693bc6:41,592,460,334":["completion__gekko_mgs4","oc-furry-archive",{"ballistic":[408,84.5]}],
+    "e6c6b8ce44cecf3edebaad6fe357e2cb5742d5297ad8a158bb0306264a1a6733:38,594,512,340":["completion__gekko_mgs4","oc-metalgear-archive",{"ballistic":[424.5,61]}],
+    "63d97a8297496cc14435cc3101dfc352e532b317d8859bb399be7698bb3db589:108,569,340,393":["completion__gekko_mgs4","oc-retro-archive",{"ballistic":[281,52.5]}],
+    "74463cf74ea25f1cec98e7bd35a3e16b85e0b9caa2f5e66004a312db48c0ca0f:53,549,427,428":["completion__gekko_mgs4","oc-survive-archive",{"ballistic":[312,57]}],
+    "67cbccfe3cc2aea47d742d37b3519a61946cd93489f60277fe70c0161a16496b:63,614,450,333":["completion__gekko_mgs4","oc-tuxedo-archive",{"ballistic":[392,65]}],
+    "a8db94009bc9f31d65cdd4e8e03df75106bb3678ddf942bca189a55312613455:96,533,359,417":["completion__gekko_mgs4","official--original-archives",{"ballistic":[350.5,66.5]}],
+    "2ee1cc6bccb24ee21b7886974dc6202094197ca463abb7fce8ae429979676cab:45,606,475,308":["pass19__fenrir_mgr","zombie-archive",{"rail":[412.5,39.5]}],
+    "6b608a0c47ac6d4fe247a8e266da3e3f8d49d1d4cb139a6c463f209146d47981:16,614,515,287":["pass19__fenrir_mgr","oc-furry-archive",{"rail":[452,38]}],
+    "8515a74742ab04f4a0bed3f5408eb3bcd4d8750b792d4c22025da27c5b996f93:20,606,494,328":["pass19__fenrir_mgr","oc-metalgear-archive",{"rail":[454.5,78]}],
+    "8212bb84aa674190c7651f92bc467cc9167caf9cf309374890a232e8ed85c22f:26,588,463,322":["pass19__fenrir_mgr","oc-retro-archive",{"rail":[443.5,61]}],
+    "97cce4171a025bd8dd403f24127d31971a1be0c8b354490de69dd9d594695d81:20,593,523,310":["pass19__fenrir_mgr","oc-survive-archive",{"rail":[459,57]}],
+    "27b5cdb8a098c717fd35fbc5a9dd3564ddc08cbb67fac8f2a8a1a96dc8b4b626:33,622,484,307":["pass19__fenrir_mgr","oc-tuxedo-archive",{"rail":[431,45]}],
+    "ff577dce180d4e97dbea986fce3a90a8cd0d7d40b7e7b665a9ce35922942c23d:38,610,477,287":["core__crying_wolf","retro",{"rail":[446.5,80]}],
+    "adaba4c75ca32e9488828e33452ac5cc693b8b64f65e5b99b0e6355188ccb0cd:24,620,496,291":["core__crying_wolf","cyborg",{"rail":[446.5,48]}],
+    "b7cb11172f0301c594f96d3467f5d3180c7c8bdc9a12692f553855d491e2f5d5:18,614,487,295":["core__crying_wolf","survive",{"rail":[429,53]}],
+    "4782b0f6b7d74526c74ffefb10a2b3a6f99b9a5e146063894339280645c3f198:21,629,497,285":["core__crying_wolf","metalgear",{"rail":[473,41.5]}],
+    "c1dab8af4bdd89525272e4702df5cb0fb6ece5aedf9d450c869e2c8edf1f7a66:9,607,528,302":["core__crying_wolf","tuxedo",{"rail":[443,27]}],
+    "99072fb3e656e7285a6edcaf6c1f5f771ae02068d9e4e22d8e400edcccadf10e:27,628,519,304":["core__crying_wolf","zombie",{"rail":[465.5,40]}],
+    "6f0268c7627dfdda76a9317c4c3c4568edd02638856ddebd6a06296819ea1760:6,617,528,269":["core__crying_wolf","furry",{"rail":[473.5,32.5]}],
+    "291167b393cf21cdcc177e7c67d29279c00266e334b543468480f2b9cff18d4a:19,607,491,292":["core__crying_wolf","mgs4-nextgen",{"rail":[445,27]}],
+    "731522f4b8fd29602381274e5820378cc3fec6a9bc8cce898a00741075491ebb:27,605,520,329":["core__khamsin","oc-metalgear-archive",{"rocket":[284,58.5]}],
+    "ea05afe657ed05a9183d7f4388fda523a41f1909d06b454b1faba4c8df38a53f:24,570,519,407":["pass19__raptor_mgr","zombie-archive",{"rocket":[390.5,58]}],
+    "f48bd53cbbbcde5fa24a35a0c0a1c72ddf79fd12b3635f5b2c008738091e6a09:37,595,478,365":["pass19__raptor_mgr","oc-furry-archive",{"rocket":[381,50.5]}],
+    "607036135a44691b11c4b5b74bb36e020b471a2a689b486ba6a601ca630d2d7d:27,622,473,345":["pass19__raptor_mgr","oc-metalgear-archive",{"rocket":[385,55]}],
+    "375a95bd73e62009b2f9244c66717248ba92f3bf3cc28da3f1071bd757ea5ac6:36,592,468,349":["pass19__raptor_mgr","oc-retro-archive",{"rocket":[355,45]}],
+    "ac07d7f735f1fbdec7a2937952b4a78d5e2be4e7a7239de8fb66d072b06b8bb0:39,598,473,349":["pass19__raptor_mgr","oc-survive-archive",{"rocket":[355,51]}],
+    "15baaeb09143034cd4954b1ae567f391bac6d418c7d28aaa6f334699a18f0fd8:24,628,475,335":["pass19__raptor_mgr","oc-tuxedo-archive",{"rocket":[406.5,61]}]
+  };
+  const archiveGunners=new Set(Object.values(racks).map(item=>item[0]));
+  function rack(fighter,move,face){
+    const uid=fighter?.uid;
+    if(!archiveGunners.has(uid)||!fighter.costume||fighter.costume==='original'||
+       move?.kind!=='projectile'||!['ballistic','precision','tranq','rail','rocket'].includes(move.tag))return null;
+    const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getPlayableEntry?.(uid,fighter);
+    if(!entry||!sprites.selectFrame)return null;
+    const opposite=face!==entry.facing&&entry.oppositeActions;
+    const source=opposite?{...entry,actions:opposite}:entry;
+    const frame=sprites.selectFrame(source,{face,animationActive:true,attack:true,attackPhase:'active',
+      moveSlot:move.slot,moveKind:move.kind,moveTag:move.tag,versusMove:move,time:move.startup/60,
+      attackTime:move.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    const owner=frame&&racks[frame.sha256+':'+frame.rect];
+    if(!owner||owner[0]!==uid||owner[1]!==fighter.costume)return null;
+    const mark=owner[2][move.tag];
+    if(!mark)return null;
+    const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+    const unit=entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
+    const reflect=face!==entry.facing&&(!opposite||frame.reflected===true);
+    return {frame,dark:!!mark[2],point:[x+mark[0],y+mark[1],0],
+      dx:(mark[0]-w*px)*unit*(reflect?-1:1),dy:(mark[1]-h*py)*unit};
+  }
+
+  // Match lights and the short ignition use the same mounted gun. The
+  // simulated round, its sight line and collision volume remain in world
+  // coordinates. An archive cell certifies the instant of release only.
+  function displayMuzzle(p,m,age,frame){
+    const f=p?.f;
+    if(!f||!(age>=0&&age<=8)||m?.kind!=='projectile'||
+       !['ballistic','precision','tranq'].includes(m.tag)||!archiveGunners.has(f.uid))return;
+    const spatial=root.CQC_PASS19_VERSUS_SPATIAL;
+    if(f.costume&&f.costume!=='original'){
+      const point=rack(f,m,p.face);
+      if(!point)return;
+      if(point.dark||age>0)return {dark:true};
+      const scale=1.12*(root.CQC_PASS19_WORLD_SCALE?.height?.(f)?.ratio||1);
+      return {forward:p.face*point.dx*scale,height:-point.dy*scale};
+    }
+    // The historical dart starts inside the chassis. The separate rotary
+    // cannon is not a dart tube. Keep the dart itself and omit that flare.
+    if(f.uid==='archive__dwalker'&&m.tag==='tranq'&&!m.projectileOrigin?.[p.face])return {dark:true};
+    return spatial?.machineOrigin?.(p,m,{frame,pose:{face:p.face,versusMove:m,versusAttack:p.attack}});
+  }
+
+  // The original CQC pistol/rifle drawings predate frame.muzzle. Their
+  // projectileOrigin was measured from the pivot, at the pre-camera 1.12
+  // scale. Invert that projection only on the exact owning release cell.
+  // The caller observes a moving flash, never a new projectile origin.
+  function authoredTip(frame,face,factor,pose,motion){
+    const m=pose?.versusMove,origin=m?.projectileOrigin?.[face];
+    if(!origin||m.kind!=='projectile'||!['ballistic','precision','tranq'].includes(m.tag)||
+       pose.attackPhase!=='recovery'||!(factor>0)||frame.reflected||
+       typeof m.id!=='string'||typeof m.slot!=='string'||m.slot!==pose.moveSlot)return null;
+    const uid=m.id.slice(0,-m.slot.length-2),api=root.CQC_COMBAT_SPRITES;
+    const entry=api?.getPlayableEntry?.(uid);
+    if(!entry||!api.selectFrame||m.id!==uid+'::'+m.slot)return null;
+    const actions=face===entry.facing?entry.actions:entry.oppositeActions;
+    if(!actions)return null;
+    const fire=api.selectFrame({...entry,actions},{face,animationActive:true,attack:true,
+       attackPhase:'active',moveSlot:m.slot,moveKind:m.kind,moveTag:m.tag,versusMove:m,
+       time:m.startup/60,attackTime:m.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    if(fire!==frame){
+      // A new recovery drawing can put the hand far above the old bore.
+      // Hide only the afterglow, and only on the owning original sheet.
+      if(motion&&fire&&Object.values(actions).some(a=>a?.frames?.includes(frame)))motion.muzzleHidden=true;
+      return null;
+    }
+    const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+    const u=w*px+face*origin.forward/(1.12*factor),v=h*py-origin.height/(1.12*factor);
+    if(!(u>=0&&u<w&&v>=0&&v<h)||Math.abs(u-Math.round(u))+Math.abs(v-Math.round(v))>1e-5)return null;
+    return [x+u,y+v,0];
+  }
   function release(p,shots){
     const a=p.attack,m=a.def;
     let age=a.t-m.startup,angle=0;
@@ -869,5 +1014,5 @@
     }
     draw(c,id,q,q.age,zoom,opts,ticks,1,s);
   }
-  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,armed,effect,release,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
+  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
 })(globalThis);

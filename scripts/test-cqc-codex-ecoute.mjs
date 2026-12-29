@@ -211,7 +211,12 @@ test('Le viseur, la capsule et le camouflage suivent les événements de la tech
   assert.equal(chaff.length,1);assert.equal(chaff[0].tick,24);r.is(chaff[0],'throw');
   const cloak=r.move(corrected[1],'specialBack');
   assert.equal(cloak.length,1);assert.equal(cloak[0].tick,27);r.is(cloak[0],'mist');
-  assert.equal(r.move(r.who('raiden'),'throw').length,0);
+  // The isolated target now provides the opening for Zandatsu. The
+  // extraction remains silent in the absence of a confirmed contact.
+  for(const face of [-1,1]){
+    const cut=r.move(r.who('raiden'),'throw',face);
+    assert.deepEqual(cut.map(v=>v.tick),[12]);r.is(cut[0],'blade');
+  }
   assert.equal(r.move(r.who('crying_wolf'),'specialForward').length,0);
 });
 

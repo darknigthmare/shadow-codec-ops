@@ -414,7 +414,13 @@
     if(!ready)return;
     erase();
     const p=pose(t);
-    if(on&&p.versusMove?.kind==='projectile')p.nativeSpriteMotion=runtime.CQC_CODEX_VISEE?.motion?.(fighter,p.moveSlot,face)||{};
+    if(on&&p.versusMove?.kind==='projectile'){
+      const view=runtime.CQC_CODEX_VISEE;
+      p.nativeSpriteMotion=view?.motion?.(fighter,p.moveSlot,face)||{};
+      if(rig&&p.versusMove.aimAtBody&&!reduced.matches&&runtime.CQC_COMBAT_SPRITES.strideEnabled())
+        Object.assign(p,view?.orient?.(fighter,p.moveSlot,t,face));
+    }
+    if(on&&p.versusMove?.kind==='melee'&&p.attackPhase==='active')p.nativeSpriteMotion={source:'codex'};
     const box={x:0,y:0,width:840,height:780,padding:rig?64:95,selection:!!(p.walk&&gait.articulated)};
     c.clearRect(0,0,840,780);
     // The combat camera centres the reach of long attacks. Single-cell

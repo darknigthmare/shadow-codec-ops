@@ -3440,6 +3440,8 @@
       if(!root.CQC_PASS19_PIXEL_STYLE?.drawSource(c,sourceArgs) && !root.CQC_PASS19_COSTUME_PARTS?.drawSourceParts(c,sourceArgs) && !root.CQC_PASS18_ARTICULATED_IDLES?.drawSourceParts(c,sourceArgs)){
         const left=-w*frame.pivot[0],top=-h*frame.pivot[1];
         if(frame.muzzle)root.CQC_CADENCE?.barrel?.(c,frame,pose.nativeSpriteMotion,face,left,top,w,h);
+        if(pose.attackPhase==='active'&&pose.versusMove?.kind==='melee')
+          root.CQC_TRANCHANT?.reader(frame,pose,entry.uid)?.(c,'*',left,top,w,h);
         c.drawImage(image,sx,sy,sw,sh,left,top,w,h);
         if(pose.nativeSpriteMotion)root.CQC_OPTIQUE?.measure?.(c,pose.nativeSpriteMotion,left,top,w,h);
       }

@@ -10,11 +10,15 @@
   const ramp=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
   const pulse=(age,duration)=>ramp((age+1)/3)*ramp(1-age/duration);
 
-  function muzzle(p,m,frame,combat,spatial){
+  function muzzle(p,m,frame,combat,spatial,age){
     // Use the same reviewed socket as drawMuzzle. A missing reviewed socket
     // means the weapon is no longer visible in this pose.
     const native=root.CQC_PASS46_NATIVE_ORIGINS;
     if(native?.owns?.(p))return native.presentationOrigin(p,m,{frame});
+    if(age!=null&&!root.VeilbreakSpace){
+      const mounted=root.CQC_PROJECTILE_FLIGHT?.displayMuzzle?.(p,m,age,frame);
+      if(mounted)return mounted.dark?null:mounted;
+    }
     const body=combat?.box?.(p);
     if(root.VeilbreakSpace&&spatial?.projectilePoint&&body){
       const pt=spatial.projectilePoint(p,m,body);
@@ -67,7 +71,7 @@
             age=Math.min(age,q.age-1);
         }
         if(age>8)continue;
-        const origin=muzzle(p,m,s.frame,combat,spatial);
+        const origin=muzzle(p,m,s.frame,combat,spatial,age);
         if(!origin)continue;
         add(toX(p.x)+p.face*origin.forward*zoom,toY(p.y)-origin.height*zoom,103,
           m.tag==='tranq'?projectile.tranq:amber,.66*pulse(age,9));
