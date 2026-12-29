@@ -320,6 +320,90 @@
     if(t<startup+active)return {attackPhase:'active',phaseProgress:clamp((t-startup)/Math.max(1,active))};
     return {attackPhase:'recovery',phaseProgress:clamp((t-startup-active)/Math.max(1,recovery))};
   }
+  // On a one-tick command Core first paints t=1. A reload would skip
+  // the drawing of the loose magazine and aim for the whole command.
+  // Time the three authored phases over this non-damaging action only.
+  function serviceTiming(f,pose,move,entry){
+    if(move.startup!==1||move.active!==1||move.recovery<20||move.damage||
+       move.projectile||(f.costume&&f.costume!=='original'))return null;
+    const action=entry?.actionMap?.[pose.moveSlot];
+    if(!(move.utility==='reload'&&action==='reload')&&
+       !(move.utility==='legacyCharge'&&action==='recover'))return null;
+    const phases=entry.phaseMap?.[action];
+    if(!phases?.startup?.length||!phases.active?.length||!phases.recovery?.length||
+       phases.startup[0]===phases.active[0]||loader()?.strideEnabled?.()===false)return null;
+    const total=move.startup+move.active+move.recovery;
+    const startup=Math.round(total*(phases.active[0]===phases.recovery[0] ? .52 : .29));
+    const recovery=Math.round(total*.28);
+    return {startup,active:total-startup-recovery,recovery};
+  }
+  // Core advances the burst inside its active window. Leave the muzzle
+  // on the source cell for the release and the preceding tick. Knives,
+  // thrown explosives, beams and continuous jets have no firearm recoil.
+  const recoil=[1,.42,.16,.05];
+  function burstPulse(age,p){
+    if(!['bullet','ohBuckshot','tranq'].includes(p?.kind)||!Number.isInteger(p.count)||p.count<2||
+       !Number.isInteger(p.interval)||p.interval<3)return null;
+    const t=age%p.interval;
+    if(!t||t===p.interval-1||age>=(p.count-1)*p.interval)return 0;
+    return recoil[Math.floor((t-1)/2)]||0;
+  }
+  // Only the Core renderer supplies renderOptions. Physics also calls poseFor
+  // to locate a weapon at release, without a renderer or a secondary clock.
+  function combatMotion(pose,f,move,entry,state,options){
+    if(!options||options.preview||pose.reducedMotion||state.phase!=='fight'||state.finale?.transition>0)return;
+    if(pose.ko||pose.getup||pose.walk||f.animKey==='getup')return;
+    if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch)return;
+    pose.cadenceCore=true;
+    if(pose.hit){
+      if(f.stunKind!=='recovery'){
+        // Keep the first eight ticks of the reaction sharp. Ease the
+        // remaining ten animation ticks over the rest of a longer stun.
+        const t=finite(f.animFrame),tail=Math.max(10,t+finite(f.hitstun)-8);
+        pose.hitTime=(t<=8?t:8+(t-8)*10/tail)/60;
+      }
+      return;
+    }
+    if(!pose.animationActive){
+      if((pose.guard||pose.crouch)&&!pose.jump&&!f.blockstun){
+        // Costume and original layers share the actor's local clock. It
+        // stops during hitstop even if the global frame counter advances.
+        pose.frame=finite(f.animFrame);
+        pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,source:'engine-core-owner'};
+      }
+      return;
+    }
+    // Scripted boss weapons, the contact interval of a blow and the entire
+    // sight line stay on the original drawing. Some bursts extend beyond
+    // the active window. Keep their source through the last release too.
+    if(state.boss||!move||!pose.moveSlot)return;
+    const service=serviceTiming(f,pose,move,entry);
+    if(service)Object.assign(pose,attackPhase(Math.max(0,f.attack.t-1),service));
+    else if(pose.attackPhase==='active'){
+      const pulse=burstPulse(f.attack.t-move.startup,move.projectile);
+      if(pulse===null)return;
+      pose.cadencePulse=pulse;
+    }else if(pose.attackPhase==='startup'){
+      if(f.attack.t===move.startup-1&&burstPulse(0,move.projectile)===0){
+        pose.cadencePulse=0;
+        return;
+      }
+      if(move.telegraph)return;
+    }
+    const {startup,active,recovery}=service||move;
+    const {projectile,utility}=move;
+    if(projectile&&pose.attackPhase==='recovery'&&
+       f.attack.t<=startup+((projectile.count||1)-1)*(projectile.interval||1))return;
+    const kind=projectile?'projectile':
+      move.parry||/parry|deflect|guard|shield/i.test(utility)?'parry':
+      /roll|dash|retreat|sprint|teleport|blink/i.test(utility)?'mobility':
+      /reload|cylinder|outerShells/i.test(utility)?'reload':
+      utility?'recover':'melee';
+    const tag=projectile?.kind||(move.level==='throw'||move.grapple?'grapple':move.blade?'blade':'strike');
+    // Supply phase lengths to the articulation only. Core's slot aliases,
+    // reviewed costume actions and frame map still select the native cell.
+    pose.versusMove={startup,active,recovery,kind,tag,lowProfile:!!move.lowProfile};
+  }
   function poseFor(f,t,state={},hooks={}){
     const uid=uidFor(f.id),entry=metadata(uid),key=f.animKey||'idle',attack=f.attack;
     const move=attack?hooks.getMove?.(f,attack.name):null,clock=Math.max(0,finite(f.animFrame));
@@ -328,6 +412,8 @@
       hit:['hurt','hurtLow','launched','grabbed','thrown'].includes(key)||finite(f.hitstun)>0,
       jump:['jumpRise','jumpFall'].includes(key),guard:!!(f.blocking||f.blockstun)||['guard','guardLow'].includes(key),
       crouch:!!f.crouch||key==='crouch',walk:['walkForward','walkBackward','dash'].includes(key)};
+    const options=hooks.renderOptions;
+    if(options&&(options.reducedMotion||root.document?.body?.classList?.contains?.('reduced-motion')))pose.reducedMotion=true;
     if(state.grapple){
       const g=state.grapple;
       if(f.slot===g.owner){
@@ -354,6 +440,7 @@
       if(action)pose.moveSlot=matchingSlot(entry,action)||pose.moveSlot;
       pose.moveSlot=coreOutfitSlot(f,pose.moveSlot,move);
     }
+    combatMotion(pose,f,move,entry,state,options);
     return pose;
   }
   function drawActor(c,f,t,state={},hooks={}){
@@ -367,12 +454,14 @@
     c.save();
     try{
       if(f.cloak>0)c.globalAlpha*=.42;
-      const hovering=f.id==='cunningham',floatY=hovering?-(root.CQC_PASS18_MACHINES?.accessoryHeight?.()||34)+Math.sin(finite(t)*3)*3:0;
-      if(hovering){c.translate(f.hitstun?-8:0,floatY);hooks.accessory?.(c,f,t,'under');}
+      const hovering=f.id==='cunningham';
+      const hoverTime=hovering&&(pose.reducedMotion||loader()?.strideEnabled?.()===false)?0:t;
+      const floatY=hovering?-(root.CQC_PASS18_MACHINES?.accessoryHeight?.()||34)+Math.sin(finite(hoverTime)*3)*3:0;
+      if(hovering){c.translate(f.hitstun?-8:0,floatY);hooks.accessory?.(c,f,hoverTime,'under');}
       const nativeHeight=finite(metadata(uid)?.displayHeight,265);
       const targetHeight=finite(metadata(uid)?.coreDisplayHeight,nativeHeight);
       loader()?.draw(c,{uid},0,0,face,targetHeight/(nativeHeight>0?nativeHeight:265),pose);
-      if(hovering)hooks.accessory?.(c,f,t,'over');
+      if(hovering)hooks.accessory?.(c,f,hoverTime,'over');
     }finally{c.restore();}
     // Decoded readiness is required before launch. A mapped native fighter never flashes a procedural fallback.
     return true;

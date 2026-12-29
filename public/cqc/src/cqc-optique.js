@@ -291,6 +291,36 @@
     body.clearRect(0,0,W,H);
     return body;
   }
+  // A joint can bring the tip of a blade outside the original cell.
+  // Accumulate all transformed corners in device pixels before cropping
+  // the software layer. An invalid transform cancels the entire crop.
+  function articulated(ctx,key){
+    if(ctx!==body||!software(settings))return;
+    const first=footprint===undefined;
+    footprint=null;
+    if(!first||!key||!ctx.getTransform||ctx.filter&&ctx.filter!=='none'||
+       ctx.shadowBlur||ctx.shadowOffsetX||ctx.shadowOffsetY)return;
+    const region={key,left:W,top:H,right:0,bottom:0};
+    let invalid=false;
+    return (x,y,w,h)=>{
+      if(invalid)return;
+      const {a,b,c,d,e,f}=ctx.getTransform();
+      const px=x*a+y*c+e,py=x*b+y*d+f;
+      const ax=a*w,ay=b*w,bx=c*h,by=d*h;
+      if(!Number.isFinite(px+py+ax+ay+bx+by)){
+        invalid=true;
+        footprint=null;
+        return;
+      }
+      const minX=px+Math.min(0,ax)+Math.min(0,bx),maxX=minX+Math.abs(ax)+Math.abs(bx);
+      const minY=py+Math.min(0,ay)+Math.min(0,by),maxY=minY+Math.abs(ay)+Math.abs(by);
+      region.left=Math.max(0,Math.min(region.left,Math.floor(minX)-3));
+      region.top=Math.max(0,Math.min(region.top,Math.floor(minY)-3));
+      region.right=Math.min(W,Math.max(region.right,Math.ceil(maxX)+3));
+      region.bottom=Math.min(H,Math.max(region.bottom,Math.ceil(maxY)+3));
+      if(region.right>region.left&&region.bottom>region.top)footprint=region;
+    };
+  }
   function place(ctx,layer,flash,actorInfo={}){
     if(layer===ctx)return;
     const changed=settings.accessories&&root.CQC_OPTIQUE_ACCESSOIRES?.paint(layer,actorInfo,scene,settings);
@@ -666,7 +696,7 @@
     return screen;
   }
   root.CQC_OPTIQUE=Object.freeze({
-    stage,adapt,cadence,backdrop,stillBackground,begin,actor,measure,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
+    stage,adapt,cadence,backdrop,stillBackground,begin,actor,measure,articulated,place,finish,present,invalidate,status:()=>({backend,lost,wet:!!scene?.wet,weather:scene?.weather||'none',
       background:{...stats,bytes:plate?plate.canvas.width*plate.canvas.height*4:0,skyBytes:pipeline?.target?W*H*4:0},
       air:scene&&(settings.volumes||settings.occlusion)?root.CQC_OPTIQUE_VOLUME?.status():null,
       water:water?.counts||null,quality,lights:sources?.length||0,cache:root.CQC_OPTIQUE_MATIERES?.status?.()})

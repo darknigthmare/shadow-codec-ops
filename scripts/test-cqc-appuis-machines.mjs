@@ -215,3 +215,28 @@ test('Fenrir plants a diagonal pair in reverse and keeps the live rail geometry'
     assert.equal(live.canFire,original.canFire);
   }
 });
+
+test('A quick Tripod stroke and both rolling steps keep the forearm speed bounded',()=>{
+  for(const face of [-1,1])for(const [uid,slot,startup,active,recovery,travel,bone] of [
+    ['pass19__dwarf_gekko_trenchcoat_mgs4','light',6,3,12,0,'far_forearm'],
+    ['completion__dwarf_gekko_mgs4','specialForward',7,18,25,7,'arm1_forearm'],
+    ['completion__dwarf_gekko_mgs4','specialBack',4,18,23,-7,'arm1_forearm']
+  ]){
+    const m={id:uid+'::'+slot,slot,kind:travel?'mobility':'melee',startup,active,recovery,travel};
+    const machine=catalog.get(actors.physical(uid,face));
+    const unit=actors.motionContext({f:{uid},face,x:400,vx:0}).nativeWorldScale;
+    let before,peak=0;
+    for(let t=0;t<startup+active+recovery;t++){
+      const worldX=400+face*travel*Math.max(0,Math.min(active,1+t-startup));
+      const extra={frame:t,walk:!!travel,machineMotion:{travelX:worldX/unit,worldX,nativeWorldScale:unit}};
+      const p=actors.inspectPlayablePose(uid,face,1,commandPose(m,face,t,extra));
+      const a=parts.pose(machine,p).get(bone).matrix;
+      if(before){
+        const angle=Math.atan2(Math.abs(a[0]*before[1]-a[1]*before[0]),a[0]*before[0]+a[1]*before[1]);
+        peak=Math.max(peak,angle*180/Math.PI);
+      }
+      before=a;
+    }
+    assert.ok(peak>12&&peak<24,uid+' '+slot+' '+face+' peak '+peak);
+  }
+});

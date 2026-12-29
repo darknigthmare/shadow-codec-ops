@@ -90,9 +90,11 @@ Le [classeur Marée](Maree.xlsx) permet de retrouver une tenue, sa marche, son p
 
 Choisir **Tenues et gestes** pour examiner une incarnation et sa garde-robe sans changer le duel en préparation. Rechercher un nom ou un épisode, choisir la technique, puis retourner la vue, lire au ralenti ou avancer image par image. Une pression sur le portrait arrête la lecture et ouvre la vue agrandie. Échap revient au même instant du geste.
 
-Le bouton **Marche** montre les appuis de la tenue sélectionnée. **Retour au geste** retrouve la technique et l’image où elle a été interrompue. Le bouton apparaît pour 1 740 tenues de Versus sur 3 441 (50,6 %). Parmi elles, 710 ont plusieurs dessins de marche. Les 1 030 autres utilisent les jambes articulées et respectent le réglage de mouvement réduit. Les machines assemblées et les tenues sans cycle compatible ne proposent pas cette commande.
+La commande de mouvement prend le nom du geste de la tenue. **Marche**, **Roulage** ou **Glisse** montre le transfert du poids. **Survol** et **Vol** permettent d’inspecter les appareils. Pour les systèmes fixes, **Analyse**, **Balayage** ou **Signal** fait fonctionner les panneaux, les optiques ou les projections. **Retour au geste** retrouve la technique et l’image où elle a été interrompue.
 
-Les 320 marches ajoutées au lecteur proviennent des planches du vestiaire déjà utilisées en combat. Le contrôle ouvre le dossier de chaque tenue, vérifie les empreintes des planches, puis lit le cycle à sa cadence propre dans les deux sens. Il compare ensuite la technique, l’image et les sélections au point de départ. Sur 103 770 images contrôlées dans le lecteur, 14 508 viennent de ces 320 tenues. Les résultats par tenue figurent dans **Appuis**.
+Les 3 441 apparences de Versus disposent d’un cycle dans le lecteur lorsque le mouvement est activé. Parmi elles, 710 ont plusieurs dessins de marche, 2 704 articulent une pose existante et 27 utilisent le système de pièces de la machine. **Mouvement réduit** conserve la pose de référence et retire les cycles articulés. Les 27 machines regroupent 25 modèles d’origine et les versions rétro du Mk. II et du Dwarf Gekko.
+
+Le contrôle parcourt les deux sens, revient à la technique suspendue et vérifie l’image, le nom du geste et la sélection. Sur 228 134 images examinées, 14 508 proviennent des 320 planches chargées à la demande dans le vestiaire, et 3 836 des 27 machines. L’onglet **Appuis** détaille les durées et le nombre de vues différentes. Plusieurs rendus d’un même dessin restent un seul dessin source.
 
 Dans **Galerie**, filtrer les séries et feuilleter les portraits. L’ouverture d’un portrait utilise la définition de sa planche. La galerie affiche les peintures locales même si la source de combat distante tarde à répondre. Le chargement de la tenue intervient au retour aux gestes.
 
@@ -126,17 +128,31 @@ La tenue d’origine conserve ses 72 dessins. Ressac, Nouvelle génération, Ch�
 
 Les 32 duels au clavier vérifient la tenue au démarrage, les quatre appuis, le contact avec la garde, le départ des tirs et les deux balises. Sur le pont du tanker, l’écart maximal mesuré au canon reste inférieur à 0,30 pixel dans les deux sens. La simulation place les balises à 72 et 120 unités.
 
-### Du talon à la pointe
+### Déroulé, déplacement et mécanismes
 
-Les nouvelles marches couvrent 780 tenues de 267 combattants. Elles utilisent le dessin de marche de la tenue équipée. Les sept tenues de Raiden et Sam qui disposent de deux profils utilisent leur propre planche pour chaque côté. Le contrôle vérifie la tenue, l’empreinte de la planche et le rectangle du dessin avant de l’articuler. Les cinq planches orientées vers la gauche gardent leur sens d’origine.
+Les 780 premières tenues du lot et les 1 674 suivantes couvrent 381 combattants. Le moteur vérifie l’incarnation, la tenue, l’empreinte de la planche et la cellule avant de l’articuler. Sept tenues de Raiden et Sam possèdent deux profils peints séparément, ce qui porte le total à 2 461 dessins. Cinq autres planches sont orientées à gauche. Le moteur conserve leur sens d’origine.
 
-Les 787 dessins ont deux chaînes de hanche, genou et cheville. Chaque semelle possède ses points d’appui. Le talon touche le sol, le poids passe au milieu du pied, puis la pointe se soulève. Le pas suit la distance réellement parcourue. Sa hauteur et l’inclinaison du buste varient selon le dessin et la charge. Il s’interrompt à la garde, au saut, à l’impact et au début d’une technique. **Mouvement réduit** conserve la pose et retire la commande des cycles articulés.
+| Mouvement | Dessins | Ce qui se déplace |
+| --- | ---: | --- |
+| Déroulé du pied | 1 847 | Les hanches, genoux et chevilles transfèrent le poids du talon à la pointe. Six variantes de Fatman roulent sur leurs patins. Le bras de Miller guide la béquille, y compris dans sa tenue sans prothèse. La main de Meryl soulève sa robe pendant le pas. |
+| Châssis et porteurs | 452 | Les 1 127 appuis suivent les articulations des pieds ou des roues. Sur les cartons-chars, les deux porteurs marchent sous la coque. |
+| Créatures et unités à plusieurs pattes | 70 | Les 247 membres suivent leur propre cycle, avec des décalages entre les pattes, les mains ou les tentacules. |
+| Fauteuils, appareils et systèmes fixes | 88 | Les essieux, pales, volets, vérins et capteurs ont chacun leur mouvement. Le lancement d’un cycle de signal ne déplace pas la nacelle. |
+| Postures basses | 4 | Le personnage assis, à genoux ou au sol pousse sur ses mains, ses pieds ou ses genoux. |
 
-Les découpes isolent 1 140 avant-bras et 31 éléments supplémentaires, parmi lesquels des lames, des fourreaux et des pans de vêtement. Les armes tenues à deux mains restent solidaires du buste. Le réglage conserve le jeu de coups et les zones de contact.
+Les découpes isolent aussi 2 291 avant-bras et 976 éléments portés, dont des lames, des fourreaux et des pans de vêtement. La marche suit la distance parcourue dans le monde, indépendamment du zoom. Elle s’interrompt à la garde, au saut, à l’impact et au début d’une technique. Les vitesses, les commandes et les zones de contact sont conservées.
 
-L’onglet **Déroulé** donne les mesures par tenue et par sens. Chaque orientation fournit 36 vues de marche distinctes. Sur les 56 160 vues, les appuis varient de −1 à +1 pixel. Les contrôles incluent 24 960 vues en 184 × 320 pixels. Les séquences d’entrée et de retrait produisent respectivement 12 922 et 8 936 vues distinctes en additionnant les mesures par tenue et par sens.
+L’onglet **Mécanismes** donne les limites de chaque cycle à partir du pivot. Le cadrage de sélection tient compte des deux côtés avant l’entrée, dès la pose de repos. Dans le lecteur, le décalage destiné aux longues attaques ne s’ajoute plus au cadrage du pas. Les échantillons des pièces restent dans la cellule source, même avec le filtrage des pixels sur une rotation.
 
-Pour chaque dessin, le test des articulations examine 97 positions, retour au départ compris. Il compare les longueurs des deux segments et le déplacement au sol du point porteur entre deux instants consécutifs. À une hauteur normalisée de 200 pixels, le décalage entre ces deux mesures reste inférieur à 0,016 pixel tant que le même point porte le poids. Le passage du talon à la pointe change ce point. Ces résultats mesurent la continuité du mouvement. Ils ne constituent pas une certification artistique des costumes.
+L’onglet **Déroulé** rassemble les mesures par tenue et par sens. Les 4 908 orientations produisent chacune 36 vues de mouvement différentes. Sur les 176 688 vues, le dernier pixel visible se situe entre −1 et +2 pixels de la ligne de sol. Les contrôles incluent aussi 78 528 vues dans un cadre de 184 × 320 pixels. En additionnant les compteurs par tenue et par sens, on mesure 41 396 vues d’entrée et 27 492 de retrait.
+
+Pour les semelles, le test des articulations examine 193 positions, retour au départ compris. Il compare les longueurs des segments et la position du point porteur entre deux instants consécutifs. À une hauteur normalisée de 200 pixels, le décalage entre ces deux mesures reste inférieur à 0,03 pixel tant que le même point de la semelle porte le poids. Les patins suivent la rotation des roulettes. Le contrôle automatique mesure la continuité et la visibilité. La fidélité du dessin reste à juger à l’œil.
+
+### Changement d’appui des machines
+
+Fenrir posait parfois les quatre pattes en retard lors du changement de diagonale. Sur 448 poses en déplacement, 206 n’avaient aucun appui. Après correction, chaque pose conserve au moins deux appuis et les 1 072 intervalles de contact ont une cible fixe. Le contrôle à vitesse variable couvre aussi 24 000 poses avec inversions et arrêts. Le contrôleur d’origine et les séquences de tir conservent leurs données. Le pont précédent est conservé dans [l’archive des contrôles](../../2026-12-28/parc/fenrir-undead-bridge.txt).
+
+Pour les Gekko, la jambe proche et la jambe éloignée conservent leur branche de flexion au passage du corps. Le Dwarf Gekko transmet la charge par les paumes. Les tests parcourent chaque côté, chaque appui et le retour au début du cycle.
 
 ### Marches et gestes mécaniques
 
@@ -391,7 +407,7 @@ Une fois les cadrages installés, rejouer les marches et les gestes. L’option 
 ### Autres contrôles
 
 ```sh
-node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs scripts/test-cqc-lucarne.mjs scripts/test-cqc-ressac.mjs
+node --test scripts/test-cqc-optique*.mjs scripts/test-cqc-appuis-machines.mjs scripts/test-cqc-machines-degats.mjs scripts/test-cqc-degats-decor.mjs scripts/test-cqc-lucarne.mjs scripts/test-cqc-ressac.mjs
 node docs/cqc-reprise/2026-12-27/optique/tenues.mjs --all
 node docs/cqc-reprise/2026-12-27/optique/variantes.mjs --local
 # Le lot natif utilise curl pour les fichiers distants du dépôt

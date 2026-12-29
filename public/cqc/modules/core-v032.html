@@ -379,6 +379,14 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-pass19-native-wardrobe-binding.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-launch.js"></script>
 <script src="../src/cqc-wardrobe-focus-20261212.js"></script>
+<script src="../src/cqc-gestes.js"></script>
+<script src="../src/cqc-cadence.js"></script>
+<script src="../src/cqc-cadence-reperes.js"></script>
+<script src="../src/cqc-cadence-machine.js"></script>
+<script src="../src/cqc-cadence-machine-data.js"></script>
+<script src="../src/cqc-cadence-machine-native.js"></script>
+<script src="../src/cqc-transfert.js"></script>
+<script src="../src/cqc-transfert-reperes.js"></script>
 <script src="../src/cqc-pass16-core-sprites.js"></script>
 <script src="../src/cqc-pass16-selection-dossiers.js"></script>
 <script src="../src/cqc-pass17-match-flow.js"></script>
@@ -6450,7 +6458,7 @@ function createRenderer(canvas) {
     if(layer==='under'){outline(c,[[-76,-6],[-55,-29],[64,-29],[85,-3],[55,16],[-52,16]],shade,4);rect(c,-62,-18,128,7,base);for(const x of [-47,47]){rect(c,x-14,6,29,12,light);poly(c,[[x-11,18],[x+10,18],[x,33+Math.sin(t*18)*7]],'#8bcfe1');}}
     c.restore();
   }
-  function pass16SpriteHooks(){return {getMove,manualImported:id=>artBank.status().some(row=>row.id===id),accessory:pass16CunninghamAccessory,portraitAccessory:(c,id,layer)=>pass16CunninghamAccessory(c,{...actor(id,0),id,facing:1},0,layer)};}
+  function pass16SpriteHooks(){return {getMove,renderOptions:nativeRenderOptions,manualImported:id=>artBank.status().some(row=>row.id===id),accessory:pass16CunninghamAccessory,portraitAccessory:(c,id,layer)=>pass16CunninghamAccessory(c,{...actor(id,0),id,facing:1},0,layer)};}
 
   function fighter(c,f,t) {
     if(!pass16SpriteHooks().manualImported(f.id)&&window.CQC_PASS18_MACHINES?.drawCoreMachine(c,f,t,{},pass16SpriteHooks()))return;

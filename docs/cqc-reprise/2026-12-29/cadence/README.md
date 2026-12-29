@@ -61,3 +61,36 @@ Pour rejouer les contrôles ciblés depuis la racine du dépôt
 node --test scripts/test-cqc-appuis-machines.mjs scripts/test-cqc-ressac.mjs scripts/test-cqc-veilbreak-posture.mjs
 node docs/cqc-reprise/2026-12-27/optique/ressac.mjs --tenue=ressac
 ```
+
+## Appuis et tempo à 60 pas par seconde
+
+Un **dessin** désigne une région d’une planche. Une **pose** associe un dessin à la position de ses pièces. Une **vue** est le résultat peint, comparé à cadrage constant dans le Codex. Plusieurs pas peuvent conserver une même pose, y compris au contact ou pendant une interruption. Une hausse du nombre de vues ne mesure ni les performances du GPU ni le nombre de nouveaux dessins.
+
+### Attaques et appuis
+
+- Le Versus et le Core lisent les repères par empreinte de planche et rectangle. Le registre de la première passe compte 30 765 cellules sur 4 779 planches pour la taille, le col, l’avant-bras et les éléments suspendus. Les pivots suivent le sens du dessin. Les figures, les armes et les fils utilisent leurs points d’attache propres.
+- Les jambes utilisent un transfert de poids quand les deux appuis sont séparables. Le solveur à deux segments conserve les longueurs et verrouille les chevilles. Les repères couvrent 8 015 cellules de 1 884 tenues. 7 017 de ces dessins disposent en plus de lignes de coupe inclinées sur 8 683 genoux. Une posture sans séparation fiable garde sa base solidaire.
+- Sur 48 090 rendus de ces cellules, les pixels aux semelles sont les mêmes que dans le rendu neutre de la cadence. Par rapport à la source brute, 26 des 149 contrôles rapprochés diffèrent déjà par l’échantillonnage du rendu neutre. La ligne de contact ne change pas. Le contrôle numérique de continuité porte sur 777 455 positions. La planche de Cunningham a permis de rectifier 23 plis sur 16 poses.
+- Les machines et créatures ont deux registres spécialisés, 3 050 cellules d’archive et 735 cellules des séries dessinées. Les cartons utilisent le pli de la coque et laissent les appuis au sol. Sur Tank Box d’origine, les vues du léger, du lourd, de la commande avant, de la spéciale et du super passent respectivement à 9, 13, 17, 22 et 27 vers la droite. Les armes en rafale retrouvent leur pose de référence aux départs de coup.
+- Sur les 27 assemblages, l’écart angulaire maximal entre deux pas du double trépied en manteau descend de 30,3 à 23,0 degrés. Celui du modèle nain descend de 26,4 à 22,8 degrés. Les 540 séquences conservent leurs 28 038 pas et leurs 200 départs. Le relevé antérieur `assemblages.csv` reste disponible comme référence.
+- Le premier contrôle du Codex en mouvement normal couvre 40 tenues dont les neuf cartons, soit 800 séquences et 39 694 pas. On compte 13 034 vues en additionnant les signatures propres à chaque séquence, au moins neuf par séquence, et 3 838 retours sur une position passée. Aucun contact avec le cadre. Le réglage du super à visière ouverte et celui de la commande arrière de Little Gray déplacent la caméra, à échelle constante. Le contrôle des deux tenues entières passe sur 1 906 pas.
+
+### Trois autres terrains de combat
+
+Dans le **Core**, la posture suit le temps propre du combattant, y compris lors des chocs et des pauses. Une action très courte retrouve son dessin d’entrée disponible dès la première mise à jour. La comparaison de développement sur 94 combattants de base et 2 214 séquences donne 2,75 puis 11,62 configurations de dessin par séquence en moyenne. Les configurations comptent les paramètres articulés au centième. Les 103 164 pas de simulation et 748 départs concordent. Un contrôle de rendu séparé couvre 30 séquences en navigateur et les quatre moyens de réduire le mouvement.
+
+Dans **l’Arsenal et les défis**, le pilote dissocie ses appuis, son geste et son arme. Les articulations de veille ont leur horloge propre et libèrent les pièces pendant le tir. COCOON oriente les batteries, Gander ses tourelles et Battle Gear son viseur. Le radôme de REX cesse de pivoter à sa destruction. Les deux grilles de refroidissement d’EXCELSUS et du bulldozer utilisent les ailettes de leurs dessins. Arsenal Gear conserve ses trappes fermées au repos pour réserver leur ouverture au signal d’attaque.
+
+Les 835 séquences d’opérateur et 142 attaques de machine contrôlées présentent plusieurs poses. Le suivi des six veilles sur 96 pas en mission donne de 45 à 96 états de rendu et 12 images distinctes sur 12 prises espacées pour chaque machine. Sur les sept missions de comparaison, 50 347 matrices et 84 vues proches du contact conservent les repères attendus. Les pilotes de test terminent les 35 missions en 64 519 pas et les 12 parcours supplémentaires d’EXCELSUS en 16 397 pas.
+
+Dans **Veilbreak**, les contours des manches, du gant, de la cape et de la botte suivent mieux les articulations. Les mesures d’ouverture, de collision et de géométrie des arènes ont été rejouées. Le contrôle de la salle d’entraînement couvre 16 formats, 80 présentations et 360 images.
+
+### Reproduire les mesures de cadence
+
+```sh
+node --test scripts/test-cqc-cadence.mjs scripts/test-cqc-cadence-machine.mjs scripts/test-cqc-transfert.mjs scripts/test-cqc-cadence-core.mjs scripts/test-cqc-arsenal-gestes.mjs scripts/test-cqc-appuis-machines.mjs
+mkdir -p captures
+CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/variantes.mjs 0 8 --complet --strict --base --cadence
+```
+
+Le dernier appel couvre les huit premiers combattants et produit `cadence-all-0-8.jsonl`. Décaler les deux bornes de huit jusqu’à 382 pour couvrir le registre. Le mode normal mesure chaque pas sur le canevas de la fiche, relève les vues sur un échantillon de 84 × 78 pixels et rejoue des positions dans l’ordre inverse. La mesure en mouvement réduit reste disponible en retirant `--cadence`.

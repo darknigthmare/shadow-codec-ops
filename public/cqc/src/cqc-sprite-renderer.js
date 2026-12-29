@@ -3347,6 +3347,15 @@
         selected=selectFrame(directionalEntry,pose);
       }
     }
+    // Keep an admitted firing cell until the final round of a burst.
+    // Single-frame contacts above and dedicated weapon renderers below
+    // remain authoritative. The simulation always owns the projectile.
+    const cadence=!pose.reducedMotion && pose.motion!==false &&
+      (pose.animationActive||pose.hit||pose.guard||pose.crouch) && walkEnabled() ? root.CQC_CADENCE : null;
+    if(cadence && move?.kind==='projectile' && move.count>1){
+      const fire=cadence.sustain(directionalEntry,pose,selected,selectFrame);
+      if(fire!==selected && getImage(fire.frame).state==='ready')selected=fire;
+    }
     const frame = selected.frame, loaded = getImage(frame);
     if (loaded.state !== 'ready') return false;
     if(entry.costumeParts && (root.CQC_PASS19_COSTUME_PARTS?.sources?.(entry)||[]).some(source=>{const loadedSource=getImage(source);return loadedSource.state!=='ready'||loadedSource.image.naturalWidth!==source.width||loadedSource.image.naturalHeight!==source.height;}))return false;
@@ -3368,10 +3377,11 @@
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       if(requested==='walk' && directionalEntry.actions.walk?.frames.length===1 &&
           drawStride(c,image,fighter,frame,pose,face,factor))return true;
-      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,
+      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
         ||root.CQC_PASS35_PW_BOX_ARTICULATION?.drawSourceParts(c,sourceArgs))return true;
+      if(cadence&&cadence.draw(c,entry,selected,image,factor,pose))return true;
       if (frame.clipPolygon) {
         c.beginPath();
         frame.clipPolygon.forEach((p, i) => {

@@ -292,6 +292,8 @@
     vb_morrow_6:{'low-active':62,'low-anticipation':60},
     vb_switchback:{rise:55}
   };
+  const openGlove=[82,22,76,29,71,37,75,43,78,46,87,49];
+  const fringe=[68,9,64,16,63,23,66,31,68,36,72,37];
   const neutral=[50,43,44,45];
 
   function draw(c,p,art,cell,w,h,pivot,frame,still){
@@ -308,12 +310,17 @@
     const scale=cell?h*cell.ratio/cell.h:1;
     const x=cell?pivot*w+h*cell.offset-cell.sole*scale:0,y=cell?h-cell.h*scale:0;
     const u=(cell?cell.w*scale:w)/100,v=(cell?cell.h*scale:h)/100;
-    const [cx,cy,hem,front,ex,ey,gain,arm,left]=cut;
-    const coat=cell?.phase==='recovery'&&art.path.endsWith('vb_rookglass_derive.png');
-    const rear=coat?80:hems[p.f.id]?.[cell?.phase]||hem;
+    const [cx,cy,hem,front,ex,ey,gain,sleeveCut,left]=cut;
+    const coat=(cell?.phase==='recovery'||cell?.phase==='active')&&art.path.endsWith('vb_rookglass_derive.png');
+    const glove=cell?.phase==='low-active'&&art.path.endsWith('vb_rookglass_revenant.png');
+    const hand=cell?.phase==='low-anticipation'&&(art.path.endsWith('vb_rookglass_derive.png')||
+      art.path.endsWith('vb_rookglass_gala.png'));
+    const cuff=cell?.phase==='active'&&art.path.endsWith('vb_breakwater_revenant.png');
+    const arm=hand?openGlove:cuff?fringe:sleeveCut;
+    const rear=coat?80:glove?72:hems[p.f.id]?.[cell?.phase]||hem;
     const hip=x+cx*u,waist=y+cy*v;
     const seam=!cell&&rearSeams[p.f.id],ballast=!cell&&p.f.id==='vb_boss_deadweight_oren';
-    const tail=coat?12:!cell&&p.f.id==='vb_redline'?23:17;
+    const tail=coat||glove?12:!cell&&p.f.id==='vb_redline'?23:17;
     const show=()=>{
       if(cell)root.VeilbreakPoses.draw(c,cell,w,h,pivot);
       else{
@@ -359,12 +366,15 @@
       const top=rest?44:42;
       c.moveTo(x+88*u,y+top*v);c.lineTo(x+104*u,y+top*v);
       c.lineTo(x+104*u,y+80*v);c.lineTo(x+49*u,y+80*v);
-      c.lineTo(x+51*u,y+59*v);c.lineTo(x+61*u,y+55*v);
+      if(art.path.endsWith('vb_switchback_derive.png')){
+        c.lineTo(x+53*u,y+60*v);c.lineTo(x+57*u,y+58*v);
+      }else c.lineTo(x+51*u,y+59*v);
+      c.lineTo(x+61*u,y+55*v);
       c.lineTo(x+66*u,y+51*v);c.lineTo(x+79*u,y+47*v);
       c.closePath();c.clip('evenodd');
     }
     c.save();belt(true);
-    if(left||!cell&&p.f.id==='vb_boss_switch_queen')sleeve(true);
+    if(left||hand||!cell&&p.f.id==='vb_boss_switch_queen')sleeve(true);
     if(kicking)boot(true);
     show();c.restore();
     if(kicking){

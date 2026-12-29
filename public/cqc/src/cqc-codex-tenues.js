@@ -35,7 +35,13 @@
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let runtime,roster=[],fighter,ready=false,face=1,request,raf=0,stamp=0,playing=false,progress=0;
-  let rig=false,fullPortrait,camera;
+  let rig=false,fullPortrait,camera,shifts;
+  // Extra reach in the articulated follow-through, in pixels facing right.
+  // Shift the full command, including wind-up and recovery, at its usual scale.
+  const commandShifts={
+    'completion__little_gray_mgs4:original':{specialBack:38},
+    'core__fox:official--visiere-ouverte':{super:-20}
+  };
   let gait,heldTick=null;
   // Suspension half-strokes use the native units of the model. The same
   // gait function drives the return stroke and contact duration in combat.
@@ -236,11 +242,13 @@
     // The combat camera centres the reach of long attacks. Single-cell
     // movement has its own bounds for the whole step in selectionGeometry.
     // Combining both offsets can push the other end of the chassis out.
-    const framing=!box.selection&&camera;
+    const shift=shifts?.[p.moveSlot];
+    const dx=shift&&runtime.CQC_CADENCE&&runtime.CQC_COMBAT_SPRITES.strideEnabled()?shift:0;
+    const framing=!box.selection&&(camera||dx);
     if(framing){
-      const [k,x,y]=framing;
+      const [k,x,y]=camera||[1,0,0];
       c.save();
-      c.setTransform(k,0,0,k,420*(1-k)+face*x,390*(1-k)+y);
+      c.setTransform(k,0,0,k,420*(1-k)+face*(x+dx),390*(1-k)+y);
     }
     let painted;
     try{
@@ -405,7 +413,9 @@
     const own=request=new AbortController();
     fighter={...original,costume:look.value};
     const {uid,costume}=fighter,parts=runtime.CQC_PASS18_MACHINES;
-    camera=window.CQC_CODEX_CADRAGES?.[uid+':'+costume];
+    const key=uid+':'+costume;
+    camera=window.CQC_CODEX_CADRAGES?.[key];
+    shifts=commandShifts[key];
     rig=costume==='original'&&parts.hasComposite(uid);
     const loading=setTimeout(()=>{if(!own.signal.aborted)notice.textContent='Ouverture du dossier…';},220);
     try{

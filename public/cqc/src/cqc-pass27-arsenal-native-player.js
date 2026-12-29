@@ -146,7 +146,9 @@
     const calibration=statureCalibration(uid,entry,face),scale=calibration.scale;
     metrics.calibrationByUID[uid]||={};metrics.calibrationByUID[uid][face===1?'right':'left']={...calibration};
     if(calibration.calibrated)metrics.calibratedDraws++;else metrics.fallbackDraws++;
-    const painted=loader().draw(c,{uid,costume:'original'},finite(p.x)+calibration.xOffset,finite(p.y)+calibration.yOffset,face,scale,pose);
+    const fighter={uid,costume:'original'},x=finite(p.x)+calibration.xOffset,y=finite(p.y)+calibration.yOffset;
+    const painted=root.CQC_ARSENAL_GESTES?.pilot(c,s,fighter,x,y,face,scale,pose,selected.desired)
+      ??loader().draw(c,fighter,x,y,face,scale,pose);
     if(painted){metrics.drawn++;metrics.byUID[uid]=(metrics.byUID[uid]||0)+1;metrics.byAction[action]=(metrics.byAction[action]||0)+1;}
     else metrics.pendingDraws++;
     // The caller never paints a procedural actor while the same native image decodes.

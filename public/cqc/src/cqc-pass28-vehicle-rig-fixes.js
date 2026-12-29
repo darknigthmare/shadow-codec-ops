@@ -173,7 +173,12 @@ function actuate(id,p,joints,channels){
   const side=id.endsWith('_right')?1:-1;
   for(const [limb,i] of [['near',0],['far',2]]){
    const raise=angles[i]-rest[i],swing=angles[i+1]-rest[i+1];
-   const shoulder=raise*(i?arm:load),elbow=swing*tool;
+   // The joined forearm can travel over 120 degrees in six ticks.
+   // Spend those short strokes closer to cruise speed, with a brief
+   // lead from the shoulder. Keep contact and return angles intact.
+   const rapid=p.commandMotion&&p.attackPhase==='startup'&&p.versusMove.startup<=8;
+   const stroke=rapid&&Math.abs(swing)>=90?tool*.28+phase*.72:tool;
+   const shoulder=raise*(i?arm:load),elbow=swing*stroke;
    joints[limb+'_upper_arm']={rotation:side*shoulder};
    joints[limb+'_forearm']={rotation:side*(elbow-shoulder)};
    joints[limb+'_hand']={rotation:side*(angles[i+1]*.6*tip-elbow)};
@@ -240,7 +245,7 @@ function supports(id,pose){
  if(dead||pose.flags?.part0Destroyed||pose.flags?.part1Destroyed)return pose;
  const walking=/^(walk|dash|run)$/.test(pose.action),still=finite(pose.cueLevel);
  const motion=pose.commandMotion,travel=pose.machineMotion?.travelX,moving=walking&&!reduced&&!motion;
- const advance=root.CQC_MACHINES_SIGNAUX?.transfer(motion,small?44:sphere?53:30,small?8:sphere?17:15,
+ const advance=root.CQC_MACHINES_SIGNAUX?.transfer(motion,small?44:sphere?50:30,small?8:sphere?10:15,
   !sphere||motion?.advance>0);
  const gait=root.CQC_PASS34_LIGHT_ARTICULATION?.gait;
  if(!gait)return pose;
@@ -261,9 +266,9 @@ function supports(id,pose){
  const stride=small?5:sphere?6:carrier?12:8,lift=small?5:carrier?13:8;
  const distance=finite(travel)?travel:t*.42;
  const breath=reduced?0:(1-Math.cos(t*.045))*.5;
- // The sphere needs another unit of flexion for the palm to stay
- // within reach at full stride, including the native retro view.
- const seating=advance?(small?8:sphere?4:0)*motion.load:0;
+ // Lower the sphere at speed to avoid a straight-arm snap at the
+ // end of the step, including the native retro view.
+ const seating=advance?(small?8:sphere?15:0)*motion.load:0;
  const depth=(stroke??0)+seating+(reduced||motion?0:still?pose.cueLevel*3:moving?(sphere?10:3):breath*(small?1.2:2));
 
  c.idleBreath=0;

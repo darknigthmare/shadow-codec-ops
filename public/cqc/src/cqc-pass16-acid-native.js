@@ -129,7 +129,7 @@
     key=state?.boss||key;if(!IDS[key])return false;
     if(ready(key)){
       const adapter=pose(state,key);
-      return adapter?registry.draw(context,IDS[key],adapter):false;
+      return adapter?registry.draw(context,IDS[key],root.CQC_ARSENAL_GESTES?.machine(IDS[key],adapter,state)||adapter):false;
     }
     context.save();
     try{

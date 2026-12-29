@@ -169,6 +169,7 @@
 <script src="../src/cqc-pass35-bladewolf-articulation.js"></script>
 <script src="../src/cqc-pass35-pw-box-articulation.js"></script>
 <script src="../src/cqc-pass31-raiden-r00.js"></script>
+<script src="../src/cqc-arsenal-gestes.js"></script>
 <script src="../src/cqc-pass27-arsenal-native-player.js"></script>
 <script src="../src/cqc-optique-options.js"></script>
 <script src="../src/cqc-optique-particules.js"></script>
@@ -472,12 +473,15 @@ function finish(win,label){if(!running)return;
  if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;ui.resultTitle.textContent=label||'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label||'OPÉRATION ÉCHOUÉE';ui.resultText.textContent=summary;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#07080c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#657682';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*clamp(val/max,0,1),h-4);ctx.fillStyle='#edf4f7';ctx.font='bold 13px monospace';ctx.fillText(label,x,y-7)}
 function drawPlayer(){
- const selected=nativePilotPose(),calibration=pilotCalibration(selected.face);
+ const selected=nativePilotPose(),face=window.CQC_ARSENAL_GESTES?.finishFace(state,selected)??selected.face;
+ const calibration=pilotCalibration(face);
  if(!pilotReady()||!calibration){nativePilotMetrics.pendingDraws++;return}
- const {p,action,pose,face}=selected;
+ const {p,action,pose}=selected;
  ctx.save();
  if(p.inv>0&&Math.floor(p.inv*20)%2===0)ctx.globalAlpha=.35;
- const drawn=window.CQC_COMBAT_SPRITES.draw(ctx,nativePilotFighter(),p.x+calibration.xOffset,p.y+calibration.yOffset,face,calibration.scale,pose);
+ const fighter=nativePilotFighter(),x=p.x+calibration.xOffset,y=p.y+calibration.yOffset;
+ const drawn=window.CQC_ARSENAL_GESTES?.pilot(ctx,state,fighter,x,y,face,calibration.scale,pose,action)
+   ??window.CQC_COMBAT_SPRITES.draw(ctx,fighter,x,y,face,calibration.scale,pose);
  ctx.restore();
  if(drawn){nativePilotMetrics.drawn++;nativePilotMetrics.byAction[action]=(nativePilotMetrics.byAction[action]||0)+1;nativePilotMetrics.last={action,face,costume:nativePilotFighter().costume,x:p.x,y:p.y,scale:calibration.scale,actionTime:pose.actionTime}}
  else nativePilotMetrics.pendingDraws++;
