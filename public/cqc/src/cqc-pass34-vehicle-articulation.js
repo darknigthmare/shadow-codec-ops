@@ -164,14 +164,17 @@
        p.hit||p.ko||p.motionEvent||p.flags.hammerheadRotorDestroyed||p.flags.hammerheadEngineDestroyed)return;
     const t=clamp(value(p.phaseProgress),0,1),k=t*t*(3-2*t);
     const amount=p.attackPhase==='startup'?k:p.attackPhase==='active'?1:1-k;
-    const [pitch,height,wing,aim]=approach[p.moveSlot],signed=(id.endsWith('_right')?1:-1)*amount;
+    const [pitch,height,wing,aim]=approach[p.moveSlot],side=id.endsWith('_right')?1:-1;
+    const motion=p.commandMotion,rigid=p.versusMove.kind==='projectile';
+    const signed=side*(!rigid&&motion?motion.arm:amount);
+    const flap=side*(motion?.tip??amount)*wing;
     const joints={};
-    if(!p.flags.hammerheadNearWingDestroyed)joints.near_canard={rotation:signed*wing};
-    if(!p.flags.hammerheadFarWingDestroyed)joints.far_canard={rotation:signed*wing};
+    if(!p.flags.hammerheadNearWingDestroyed)joints.near_canard={rotation:flap};
+    if(!p.flags.hammerheadFarWingDestroyed)joints.far_canard={rotation:flap};
     p.support={id,joints};
     if(!p.reducedMotion){
       p.channels.hammerheadPitch+=signed*pitch;
-      p.channels.hammerheadHover+=amount*height;
+      p.channels.hammerheadHover+=(!rigid&&motion?motion.load:amount)*height;
     }
     if(p.flags.hammerheadGunDestroyed)return 0;
     if(!finite(p.channels.weaponAimDegrees))p.channels.pass34HammerheadAim=signed*aim;
@@ -179,6 +182,12 @@
     const age=p.attackPhase==='active'?0:p.attackPhase==='recovery'?1+t*(p.versusMove.recovery||1):6;
     return Math.max(0,1-age/6)**2;
   }
+  // The hover platform shares a single bilateral camera. The two
+  // independently hinged weapons clear the deck under the seated pilot.
+  const platform={
+    light:[8,3],heavy:[11,8],low:[-10,-7],throw:[-2,11],special:[10,5],
+    specialDown:[-9,6],specialForward:[4,-8],specialBack:[-7,10],super:[12,12],utility:[-4,-9]
+  };
   function presentationPose(id,p,state=null){if(!p||!ids.includes(id))return p;const result={...p,channels:{...(p.channels||{})},flags:{...(p.flags||{})}},c=result.channels,dead=p.defeated===true||/^(dead|ko)$/.test(p.action||''),reduced=p.reducedMotion===true,frame=finite(p.frame)?p.frame:finite(p.time)?p.time*60:0,
     attacking=p.attacking===true||p.attack===true||/shoot|attack|heavy|light|special|super|slash/.test(p.action||''),firing=!p.motionEvent||/^(beam|rail|gun|volley|shot|gatling|cannon|fire)$/.test(p.motionEvent.kind),impulse=dead||!firing?0:finite(c.weaponRecoilImpulse)?clamp(c.weaponRecoilImpulse,0,1):attacking?Math.max(0,Math.sin(clamp(finite(p.phaseProgress)?p.phaseProgress:.5,0,1)*Math.PI)):0;
     if(id==='hind_d_mgs1_ps1_1998'){c.pass34HindHover=reduced||dead?0:Math.sin(frame*.035)*1.5;const gear=finite(p.landingProgress)?clamp(p.landingProgress,0,1):0;c.pass34HindGearNear=gear*3;c.pass34HindGearFar=-gear*2;}
@@ -191,7 +200,13 @@
       const kick=dead?0:flight(id,result)??impulse;
       recoil(c,'pass34HammerheadRecoil',id.endsWith('_right')?[213,41]:[-272,58],kick*3);
     }
-    else if(id==='cunningham_hover_platform_mpo2006'){c.pass34CunninghamNearAim=dead?0:clamp(value(p.nearWeaponAimDegrees ?? c.weaponAim),-12,12);c.pass34CunninghamFarAim=dead?0:clamp(value(p.farWeaponAimDegrees ?? c.weaponAim),-12,12);}
+    else if(id==='cunningham_hover_platform_mpo2006'){c.pass34CunninghamNearAim=dead?0:clamp(value(p.nearWeaponAimDegrees ?? c.weaponAim),-12,12);c.pass34CunninghamFarAim=dead?0:clamp(value(p.farWeaponAimDegrees ?? c.weaponAim),-12,12);
+      if(!dead&&p.commandMotion){
+        const [near,far]=platform[p.moveSlot];
+        if(!finite(p.nearWeaponAimDegrees))c.pass34CunninghamNearAim=near*p.commandMotion.arm;
+        if(!finite(p.farWeaponAimDegrees))c.pass34CunninghamFarAim=-far*p.commandMotion.tip;
+      }
+    }
     if(!dead)solveAim(id,result,state);result.pass34VehicleArticulation={machineID:id,pureClock:true,sourcePNGBytesChanged:false,simulationMutation:false};return result;
   }
   const api=Object.freeze({schema:'cqc.pass34.vehicle-articulation/1',apply,presentationPose,ids,limits,sourcePoints,aimAxes,weaponPoints,audit:Object.freeze({absolute1to1Certified:false,sourcePNGBytesChanged:false,simulationMutation:false})});root.CQC_PASS34_VEHICLE_ARTICULATION=api;if(typeof module==='object'&&module.exports)module.exports=api;

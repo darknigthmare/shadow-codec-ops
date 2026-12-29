@@ -14,7 +14,7 @@
     const gait = frozen || p.walk == null ? 0 : p.walk * (p.direction || 1);
     // Keep the rotary parts indexed to distance when the gait stops or reverses.
     const travel = frozen ? 0 : p.distance == null ? gait : p.distance * turn / (.8 * p.height);
-    const charge = p.strike ? 1 : p.recover ? 1 - smooth(p.recover) : smooth(p.windup || 0);
+    const charge = p.stroke?.load ?? (p.strike ? 1 : p.recover ? 1 - smooth(p.recover) : smooth(p.windup || 0));
     const release = p.recover > 0 && p.recover < 1 ? sin(PI * p.recover) : 0;
     const phase = p.dead ? 0 : p.phase || 0;
     const load = frozen ? 0 : clamp(charge + .34*(p.brace ?? Number(!!p.guard)) - .23*(p.kick ?? Number(!!p.hit)));

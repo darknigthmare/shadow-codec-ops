@@ -57,6 +57,11 @@
   function neutralBounds(id){const machine=definitions?.get(id);if(!machine)return null;if(root.CQC_PASS28_MACHINE_GEOMETRY)return root.CQC_PASS28_MACHINE_GEOMETRY.bounds(machine,parts);const poses=parts.pose(machine,{origin:[0,0],channels:{},flags:{},reducedMotion:true});let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;for(const p of poses.values()){if(!p.visible||p.opacity<=0)continue;const source=machine.sources.get(p.source),r=p.rect||[0,0,source.width,source.height],angle=(p.textureRotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);for(const [u,v]of [[0,0],[r[2],0],[r[2],r[3]],[0,r[3]]]){const a=(u-p.pivot[0])*p.imageScale,b=(v-p.pivot[1])*p.imageScale,x=a*c-b*sn,y=a*sn+b*c,m=p.matrix,px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}}return{left,top,right,bottom,width:right-left,height:bottom-top};}
   const boundsCache=new Map();function bounds(id){if(!boundsCache.has(id))boundsCache.set(id,neutralBounds(id));return boundsCache.get(id);}
   function animation(pose={},hp=[],mapped=null,adapt=true){pose=pose&&typeof pose==='object'?pose:{};
+   // The Codex supplies elapsed attack time and a separate phase-local
+   // clock. The latter resets twice and cannot drive the machine joints.
+   if(pose.versusMove&&pose.animationActive&&!Number.isFinite(pose.frame)&&Number.isFinite(pose.attackTime)&&
+      !pose.reducedMotion&&!reduced()&&root.CQC_COMBAT_SPRITES?.strideEnabled?.()!==false)
+    pose={...pose,frame:Math.round(60*pose.attackTime)};
    // Versus supplies booleans and a move slot; preserve explicit action callers.
    if(typeof pose.action!=='string'||!pose.action){
     const dead=pose.defeated===true||pose.ko===true,hit=pose.hit===true,locomotion=pose.moveKind==='mobility',parry=pose.moveKind==='parry',

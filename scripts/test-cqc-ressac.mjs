@@ -42,7 +42,38 @@ test('Every unique authored cell has an independent rectangle in a verified tran
     const key=[file,x,y].join('/');
     assert.ok(!seen.has(key));seen.add(key);
   }
-  assert.equal(seen.size,38);
+  assert.equal(seen.size,50);
+  assert.equal(files.size,8);
+});
+test('Jab and elbow have independent wind-up and recovery on both sides, with the original contact windows',()=>{
+  const keys=new Set();
+  for(const [side,actions] of [entry.actions,entry.oppositeActions].entries()){
+    const directional={...entry,actions};
+    for(const [slot,action,span,frames,contact] of [
+      ['light','attack',[7,3,13],6,side?[525,34,486,458]:[12,33,487,459]],
+      ['heavy','heavy',[16,5,28],8,side?[790,527,340,489]:[778,523,349,494]]
+    ]){
+      const poses=new Set(),length=span.reduce((s,n)=>s+n,0);
+      assert.equal(actions[action].frames.length,frames);
+      for(let t=0;t<length;t++){
+        const i=t<span[0]?0:t<span[0]+span[1]?1:2;
+        const phase=['startup','active','recovery'][i],start=[0,span[0],span[0]+span[1]][i];
+        const pose={attackPhase:phase,animationActive:true,moveSlot:slot,phaseProgress:(t-start)/span[i],attackTime:t/60};
+        const {frame}=renderer.selectFrame(directional,pose);
+        const key=frame.file+'/'+frame.rect;
+        assert.equal(frame.pivot[1],1-2/frame.rect[3]);
+        assert.equal(String(frame.rect)===String(contact),i===1,slot+' at '+t);
+        if(i===1)assert.equal(frame.file,'assets/ressac/'+(slot==='light'?'contact':side?'gauche':'droite')+'.png');
+        if(/\/(direct|coude)\.png$/.test(frame.file)){
+          keys.add(key);
+          assert.equal(frame.rect[1]>=512,side===1,slot+' side');
+        }
+        poses.add(key);
+      }
+      assert.equal(poses.size,frames);
+    }
+  }
+  assert.equal(keys.size,12);
 });
 test('Ten moves per side use the intended contact, aim and instrument cells',()=>{
   for(const [face,actions] of [[1,entry.actions],[-1,entry.oppositeActions]]){
@@ -50,7 +81,8 @@ test('Ten moves per side use the intended contact, aim and instrument cells',()=
     for(const [slot,action] of Object.entries(entry.actionMap)){
       for(const [tick,phase] of ['startup','active','recovery'].entries()){
         const selection=renderer.selectFrame({...entry,actions},{attackPhase:phase,animationActive:true,moveSlot:slot});
-        assert.deepEqual(selection.frame.rect,actions[action].frames[tick].rect,slot+' '+phase);
+        const index=slot==='light'||slot==='heavy'?[0,3,4][tick]:tick;
+        assert.deepEqual(selection.frame.rect,actions[action].frames[index].rect,slot+' '+phase);
       }
     }
     const m={slot:'specialForward',kind:'projectile',tag:'ballistic'};
@@ -62,7 +94,7 @@ test('Ten moves per side use the intended contact, aim and instrument cells',()=
     assert.equal(root.CQC_PASS19_NATIVE_ORIGINS.projectile({f,face},{slot:'special',kind:'trap'}),null);
   }
 });
-test('The seven original designs and Ressac use 48 different sheets and 304 disjoint source drawings',()=>{
+test('The seven original designs and Ressac use 50 different sheets and 316 disjoint source drawings',()=>{
   const roster=root.CQC_PARALLAXE_STATIC_COSTUMES;
   assert.equal(roster.coverage,'action-frames');
   assert.deepEqual(Array.from(roster.ids).sort(),['cyborg','furry','metalgear','nextgen','survive','tuxedo','zombie']);
@@ -85,7 +117,7 @@ test('The seven original designs and Ressac use 48 different sheets and 304 disj
     assert.equal(sprite.coverage,'action-frames');
     assert.equal(sprite.displayHeight,230);
     const groups=Object.groupBy(sprite.nativeDirectionRegions.regions,r=>r.file);
-    assert.equal(Object.keys(groups).length,6);
+    assert.equal(Object.keys(groups).length,costume===id?8:6);
     for(const [file,cells] of Object.entries(groups)){
       const buffer=read(file),sha=createHash('sha256').update(buffer).digest('hex');
       assert.ok(!sheets.has(file)&&!digests.has(sha));
@@ -103,7 +135,7 @@ test('The seven original designs and Ressac use 48 different sheets and 304 disj
     for(const [face,actions] of [[1,sprite.actions],[-1,sprite.oppositeActions]]){
       const drawings=new Set(cells.filter(c=>c.face===face).map(c=>c.file+'/'+c.rect));
       const used=new Set(Object.values(actions).flatMap(a=>a.frames.map(c=>c.file+'/'+c.rect)));
-      assert.equal(drawings.size,19);
+      assert.equal(drawings.size,costume===id?25:19);
       assert.deepEqual(used,drawings,costume);
       assert.equal(new Set(actions.walk.frames.map(c=>c.file+'/'+c.rect)).size,4);
       assert.equal(Object.keys(sprite.actionMap).length,10);
@@ -111,7 +143,8 @@ test('The seven original designs and Ressac use 48 different sheets and 304 disj
         const sequence=new Set();
         for(const [i,phase] of ['startup','active','recovery'].entries()){
           const {frame}=renderer.selectFrame({...sprite,actions},{attackPhase:phase,animationActive:true,moveSlot:slot});
-          assert.equal(frame,actions[action].frames[i]);
+          const index=costume===id&&(slot==='light'||slot==='heavy')?[0,3,4][i]:i;
+          assert.equal(frame,actions[action].frames[index]);
           sequence.add(frame.file+'/'+frame.rect);
         }
         assert.ok(sequence.size>=2,costume+' '+slot);
@@ -124,7 +157,7 @@ test('The seven original designs and Ressac use 48 different sheets and 304 disj
       assert.equal(origin.worldScaleApplied,false);
     }
   }
-  assert.equal(sheets.size,48);
+  assert.equal(sheets.size,50);
 });
 
 test('Codex paintings belong to an incarnation and a costume, including the second mechanical suits',()=>{

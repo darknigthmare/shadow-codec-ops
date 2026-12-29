@@ -158,6 +158,47 @@ async function check(costume){
   assert.deepEqual(contact.frames.map(d=>d[0]),['contact.png','gauche.png']);
   if(legacy)assert.deepEqual(contact.frames,[['contact.png',12,33,487,459],['gauche.png',58,526,314,490]]);
   await capture('contact');
+  if(legacy){
+    // At range both actors can finish their clips without hit stop. Observe
+    // real keyboard inputs, the simulation clock and both atlas rectangles.
+    for(const [slot,keys,span,expected] of [
+      ['light',['KeyJ','KeyF'],[7,3,13],6],
+      ['heavy',['KeyK','KeyG'],[16,5,28],8]
+    ]){
+      const trace=await page.evaluate(async({slot,keys})=>{
+        const {game,start,input,redraw,draws}=qaRessac;
+        game.abort();
+        const s=await start('tanker_deck'),result=[];
+        input(1,...keys);
+        for(let i=0;i<80&&s.a.attack;i++){
+          if([s.a,s.b].some(p=>p.attack?.name!==slot||p.attack.t!==s.a.attack.t))throw Error('Unsynchronised '+slot);
+          redraw();
+          const cells=draws.sort((a,b)=>a.e-b.e).map(d=>[d.file,...d.args.slice(0,4)]);
+          result.push([s.a.attack.t,...cells]);
+          input(1);
+        }
+        return result;
+      },{slot,keys});
+      const [startup,active,recovery]=span;
+      assert.equal(trace.length,startup+active+recovery-1);
+      for(const side of [0,1]){
+        const seen=new Set(),contacts=slot==='light'?
+          [['contact.png',12,33,487,459],['contact.png',525,34,486,458]]:
+          [['droite.png',778,523,349,494],['gauche.png',790,527,340,489]];
+        for(const [i,row] of trace.entries()){
+          assert.equal(row.length,3);
+          const t=row[0],cell=row[1+side];
+          assert.equal(t,i+1);
+          if(t>=startup&&t<startup+active)assert.deepEqual(cell,contacts[side]);
+          else assert.notDeepEqual(cell,contacts[side]);
+          if(['direct.png','coude.png'].includes(cell[0]))assert.equal(cell[2]>=512,side===1);
+          seen.add(cell.join(','));
+        }
+        assert.equal(seen.size,expected);
+      }
+      console.log(slot,trace.length,'ticks',expected,'drawings per side');
+    }
+  }
   const march=await page.evaluate(async()=>{
     const {game,start,input,redraw,draws}=qaRessac;
     game.abort();

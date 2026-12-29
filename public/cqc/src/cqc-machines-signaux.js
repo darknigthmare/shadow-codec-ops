@@ -22,6 +22,69 @@
     special:[4,3,1,.72],specialDown:[2,4,-1,.62],specialForward:[1,2,1,.94],
     specialBack:[0,4,-1,.76],super:[0,5,1,1],utility:[4,5,-1,.38]
   };
+  // Drive joints in order on the original move timeline. The loaded
+  // silhouette is reached on the first active tick, even for one-tick moves.
+  // During contact the suspension unloads before the wrist or the sight.
+  const ease=t=>t*t*(3-2*t);
+  function command(p){
+    const m=p.versusMove;
+    if(!m||!p.animationActive||p.hit||p.ko||p.defeated||p.reducedMotion||p.motionEvent||
+       !Object.hasOwn(patterns,p.moveSlot)||!Number.isFinite(p.phaseProgress)||
+       !(m.startup>0&&m.active>0&&m.recovery>0)||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false)return;
+    const t=Math.max(0,Math.min(1,p.phaseProgress));
+    const start=p.attackPhase==='startup',active=p.attackPhase==='active',end=p.attackPhase==='recovery';
+    if(!start&&!active&&!end)return;
+    const push=t*(1-t),release=m.active/(m.active+3);
+    const stroke=(lead,loss)=>start?ease(t+lead*push):
+      active?1-loss*release*ease(t):(1-loss*release)*(1-ease(t+(.28-lead)*push));
+    const result={load:stroke(.49,.26),arm:stroke(.18,.13),tool:stroke(-.14,.11),tip:stroke(-.46,.22)};
+    if(Number.isFinite(m.travel)&&m.travel!==0&&m.active>=4&&!p.jump){
+      const face=p.face===-1?-1:1;
+      // The Codex has no simulation actor. Ask the same display geometry
+      // for native units before camera zoom, as in the actual match.
+      let unit=p.machineMotion?.nativeWorldScale;
+      if(!(unit>0)){
+        const uid=m.id?.split('::')[0];
+        unit=root.CQC_PASS18_MACHINES?.motionContext?.({f:{uid},face,x:0,vx:0})?.nativeWorldScale;
+      }
+      if(unit>0){
+        // Pass8 moves the actor on the first active tick. The last active
+        // tick returns the supports to neutral before recovery begins.
+        const count=active?Math.min(m.active,1+t*m.active):end?m.active:0;
+        result.advance=face*m.travel*m.active/unit;
+        result.progress=count/m.active;
+        result.ticks=m.active;
+      }
+    }
+    return result;
+  }
+
+  // A pair takes one complete stride per cycle. During stance, world travel
+  // and the local support offset exactly cancel. The opposite endpoint
+  // swings over the floor and arrives with zero world velocity.
+  function transfer(motion,span,lift,nearFirst=true){
+    if(!motion?.advance)return;
+    const {ticks,advance,progress}=motion;
+    // Round each landing to a simulation tick. Both supports touch down
+    // together before the next release, including odd-length attacks.
+    const n=Math.max(1,Math.min(Math.floor(ticks/4),Math.ceil(Math.abs(advance)/(2*span))));
+    const tick=progress*ticks;
+    let first=0,last;
+    for(let i=1;i<=n;i++){
+      last=Math.round(i*ticks/n);
+      if(tick<=last+1e-8)break;
+      first=last;
+    }
+    const mid=Math.round((first+last)/2),second=tick>mid;
+    const t=second?(tick-mid)/(last-mid):(tick-first)/(mid-first);
+    const sweep=(last-first)*advance/ticks,shift=(first-tick)*advance/ticks;
+    const h=lift*Math.sin(Math.PI*t)**2;
+    const phase=(+second+t)*.5;
+    const lead={phase,stance:second||h<1e-8,shift:shift+(second?1:ease(t))*sweep,lift:second?0:h};
+    const trail={phase,stance:!second||h<1e-8,shift:shift+(second?ease(t):0)*sweep,lift:second?h:0};
+    return nearFirst?[lead,trail]:[trail,lead];
+  }
+
   // The dossier can seek to any tick. Read one closed cycle from the
   // supplied phase while retaining the joints and flags of the live rig.
   function inspect(id,p,q){
@@ -158,5 +221,5 @@
       if(shape!=='al')arc(50,shape==='jd'?54:50,5+pressure*load*13,.72+pressure);
     }finally{c.restore();}
   }
-  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint});
+  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer});
 })(globalThis);

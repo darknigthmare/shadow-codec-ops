@@ -42,6 +42,7 @@
   }
   function impulse(p){
     if(p.still||p.dead)return 0;
+    if(p.stroke)return p.stroke.impulse;
     if(p.windup)return -.32*ease(p.windup);
     if(p.strike)return 1.32*ease(Math.min(1,p.strike*1.35))-.32;
     return p.recover?1-ease(p.recover):0;

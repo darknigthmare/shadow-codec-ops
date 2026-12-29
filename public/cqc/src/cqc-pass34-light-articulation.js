@@ -277,15 +277,21 @@
   const shot=p.versusMove.kind==='projectile';
   const age=p.attackPhase==='active'?0:p.attackPhase==='recovery'?1+t*(p.versusMove.recovery||1):6;
   const impulse=shot?Math.max(0,1-age/6)**2:0;
-  const reach=step*load;
+  const motion=p.commandMotion;
+  // Do not move a live muzzle. Sight and chassis follow through on
+  // separate hinges. A travelling attack uses the whole step below.
+  const brace=!shot&&motion?motion.load:load;
+  const aim=!shot&&motion?motion.arm:load;
+  const panAmount=motion?.tool??load;
+  const reach=motion?.advance?0:step*(motion?.tip??load);
   const missile=key==='missile'&&p.moveSlot==='special';
-  return {compression:load*travel,aim:sign*angle*load,pan:sign*pan*load,
-   x:sign*reach,y:lift*load,impulse:missile?0:impulse,pod:missile?sign*load*8:0};
+  return {compression:brace*travel,aim:sign*angle*aim,pan:sign*pan*panAmount,
+   x:sign*reach,y:motion?.advance?0:lift*(motion?.arm??load),impulse:missile?0:impulse,pod:missile?sign*load*8:0};
  }
  function aim(def,result,state,a){if(!a)return;const request=result.machineAim||state?.machineAim,kind=request?.kind||result.motionEvent?.kind;if(kind&&!aimAxes[def.id]?.byAttackKind?.[kind])return;const c=result.channels,target=request?.targetRig;if(Array.isArray(target)&&target.length===2&&target.every(finite)){const poses=root.CQC_MACHINE_PARTS.pose(def,result),base=sourceXY(poses.get(a.part),a.baseNativeXY),tip=sourceXY(poses.get(a.part),a.tipNativeXY),joint=poses.get(a.jointPart).matrix,pivot=[joint[4],joint[5]],u=[tip[0]-base[0],tip[1]-base[1]],length=Math.hypot(...u),distance=Math.hypot(target[0]-pivot[0],target[1]-pivot[1]);if(length>1e-6&&distance>1e-6){const theta=Math.atan2(u[1],u[0]),normal=[-u[1]/length,u[0]/length],offset=[base[0]-pivot[0],base[1]-pivot[1]],side=offset[0]*normal[0]+offset[1]*normal[1],wanted=wrap((theta-Math.atan2(target[1]-pivot[1],target[0]-pivot[0])+Math.asin(clamp(side/distance,-1,1)))/DEG);c.pass34LightAim=clamp(wanted,a.minDegrees,a.maxDegrees);result.machineAimSolution={part:a.part,channel:a.channel,requestedDegrees:wanted,actualDegrees:c.pass34LightAim,limited:Math.abs(wanted-c.pass34LightAim)>1e-6,sourceNativeAxis:true};}}
   const recoil=clamp(Math.max(value(c.weaponRecoilImpulse)*2.4,-value(c.weaponRecoil)*.4),0,2.4);if(recoil<=0)return;const poses=root.CQC_MACHINE_PARTS.pose(def,result),base=sourceXY(poses.get(a.part),a.baseNativeXY),tip=sourceXY(poses.get(a.part),a.tipNativeXY),p=def.parts.find(p=>p.id===a.part),parent=p.parent?poses.get(p.parent).matrix:[def.scale[0],0,0,def.scale[1],0,0],length=Math.hypot(tip[0]-base[0],tip[1]-base[1]),x=-(tip[0]-base[0])/length*recoil,y=-(tip[1]-base[1])/length*recoil,d=parent[0]*parent[3]-parent[1]*parent[2];c.pass34LightRecoilX=(parent[3]*x-parent[2]*y)/d;c.pass34LightRecoilY=-(-parent[1]*x+parent[0]*y)/d;
  }
- function presentationPose(id,p,state=null){const def=definitions.get(id),legs=chains.get(id);if(!def||!p)return p;const result={...p,channels:{...(p.channels||{})},flags:{...(p.flags||{})}},c=result.channels,dead=p.defeated===true||p.ko===true||/^(dead|collapse|ko)$/.test(p.action||'')||value(c.collapse)>0,walking=!dead&&(/walk|dash|run/.test(p.action||'')||p.walk===true),motion=p.machineMotion||state?.machineMotion,realTravel=finite(motion?.travelX),activeWalking=walking&&(!p.reducedMotion||realTravel),stride=id==='battle_gear_mgsv2015'?6:8,lift=id.includes('gekko')?10:7,travel=realTravel?motion.travelX:value(p.frame)*.38,attacking=!dead&&(p.attacking===true||/attack|shoot|heavy|light|special|super/.test(p.action||'')),progress=clamp(value(p.phaseProgress),0,1),brace=dead?0:clamp(value(c.weaponBrace)||(attacking?Math.sin(progress*Math.PI):0),0,1);
+ function presentationPose(id,p,state=null){const def=definitions.get(id),legs=chains.get(id);if(!def||!p)return p;const result={...p,channels:{...(p.channels||{})},flags:{...(p.flags||{})}},c=result.channels,dead=p.defeated===true||p.ko===true||/^(dead|collapse|ko)$/.test(p.action||'')||value(c.collapse)>0,walking=!dead&&(/walk|dash|run/.test(p.action||'')||p.walk===true),motion=p.machineMotion||state?.machineMotion,realTravel=finite(motion?.travelX),activeWalking=walking&&!p.commandMotion&&(!p.reducedMotion||realTravel),stride=id==='battle_gear_mgsv2015'?6:8,lift=id.includes('gekko')?10:7,travel=realTravel?motion.travelX:value(p.frame)*.38,attacking=!dead&&(p.attacking===true||/attack|shoot|heavy|light|special|super/.test(p.action||'')),progress=clamp(value(p.phaseProgress),0,1),brace=dead?0:clamp(value(c.weaponBrace)||(attacking?Math.sin(progress*Math.PI):0),0,1);
   const move=dead?null:command(id,p,progress);
   if(move){
    const head=id.startsWith('pass19__gekko_')?'optic':'sensor';
@@ -309,9 +315,11 @@
   // The two MGS4 drawings have collinear hip, knee and ankle sockets.
   // The closest solution can flip the knee as the foot passes the hip.
   // Keep the fold towards the front of the current view throughout gait.
-  const bend=activeWalking&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
+  const limbMotion=p.commandMotion;
+  const advance=move&&root.CQC_MACHINES_SIGNAUX?.transfer(limbMotion,34,Math.max(14,lift));
+  const bend=(activeWalking||limbMotion)&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
   const neutral=root.CQC_MACHINE_PARTS.pose(def,result),compression=dead?0:flex+(activeWalking&&!inPlace?(id==='battle_gear_mgsv2015'?12:3):0)+(move?move.compression:brace*2.4);c.pass34LightCompression=compression;const current=root.CQC_MACHINE_PARTS.pose(def,result),diagnostics=[];
-  for(const [index,leg]of legs.entries()){const disabled=dead||result.flags['part'+(/far/.test(leg.key)?1:0)+'Destroyed']===true||value(c[leg.key+'Damage'])>0;if(disabled)continue;const offset=legs.length===4?{front_near:0,rear_far:0,front_far:.5,rear_near:.5}[leg.key]:index*.5,g=activeWalking?(inPlace?
+  for(const [index,leg]of legs.entries()){const disabled=dead||result.flags['part'+(/far/.test(leg.key)?1:0)+'Destroyed']===true||value(c[leg.key+'Damage'])>0;if(disabled)continue;const offset=legs.length===4?{front_near:0,rear_far:0,front_far:.5,rear_near:.5}[leg.key]:index*.5,g=advance?advance[leg.key==='near'?0:1]:activeWalking?(inPlace?
     {phase:progress,stance:index!==p.stepSide,shift:0,lift:index===p.stepSide&&!p.reducedMotion?lift*Math.sin(progress*Math.PI):0}:
     gait(travel,offset,stride,lift)):{phase:0,stance:true,shift:0,lift:0},event=result.motionEvent,stomp=event&&/stomp|step|kick/.test(event.kind||event.id||'')&&(event.sources||[0]).some(i=>(i%2?'far':'near')===(/far/.test(leg.key)?'far':'near')),eventLift=stomp&&result.motionPhase==='windup'?Math.sin(clamp(value(event.age)/Math.max(1,value(event.warn)),0,1)*Math.PI)*16:0,
     near=leg.key==='near'&&move,kick=!move&&id.includes('gekko')&&leg.key==='near'&&attacking&&/heavy|light|kick|attack/.test(p.action||'')&&!/stomp|shot|gun|gatling|beam|volley|rail/.test(event?.kind||'')?Math.sin(progress*Math.PI):0,

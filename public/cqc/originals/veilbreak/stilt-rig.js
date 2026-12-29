@@ -138,8 +138,8 @@
     // Load the counterweight, then begin the descent before the active tick.
     const windup = pose.windup || 0;
     const fall = strike ? .75+.25*smooth(strike*3) : .75*smooth((windup-.7)/.3);
-    const prepare = still ? 0 : (1-fall)*(strike ? 1 : smooth(windup/.7));
-    const drive = still ? 0 : recovery ? 1-smooth(recovery) : fall;
+    const prepare = still ? 0 : pose.stroke?.prepare ?? (1-fall)*(strike ? 1 : smooth(windup/.7));
+    const drive = still ? 0 : pose.stroke?.drive ?? (recovery ? 1-smooth(recovery) : fall);
     const low = pose.actor?.attack?.def?.level === 'low' ? drive : 0;
     const guard = still ? 0 : (1-drive)*(pose.brace ?? Number(!!pose.guard));
     const brace = guard*.57 + drive + dead;

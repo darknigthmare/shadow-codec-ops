@@ -17,20 +17,26 @@
     balise:{file:'assets/ressac/balise.png',sha256:'a501f8e8154a182f295806c3e4e1aabfcd03aa8c466e96e17b6df4fd87e46fe3',height:495,
       muzzles:[[405,114.5],[620,114.5]],
       cells:[[23,20,386,494,186],[617,20,383,494,838],[9,625,488,317,166],[530,625,485,317,859],[17,1137,404,348,155.409938],[594,1137,413,348,858.590062]]},
+    direct:{file:'assets/ressac/direct.png',sha256:'eb883c5b8edb97fadfcda2ff28bc8095e732198517c8fa63cceb9f3cb26b7f5a',height:538,
+      cells:[[20,11,411,491,222],[519,14,433,488,732],[1032,13,447,490,1245],
+        [54,520,444,495,283],[548,521,465,493,798],[1062,522,460,493,1307]]},
+    coude:{file:'assets/ressac/coude.png',sha256:'8ea096b4ce9d1853c1402dba8aca044f8759dcf6be108205245a37a37fa11c52',height:528,
+      cells:[[25,16,440,483,243],[526,12,449,485,755],[1036,9,473,489,1269],
+        [41,529,462,490,272],[545,526,434,492,766],[1029,523,492,496,1277]]},
     contact:{file:'assets/ressac/contact.png',sha256:'fc1b347d7a244a57bc938e7316140a98eff4a3002c5f2c1df0125988b8c7ec31',height:508,
       cells:[[12,33,487,459,218],[525,34,486,458,805],[12,565,477,380,191],[531,568,480,377,832],[112,980,295,546,252],[617,980,295,546,772]]}
   };
   const sources=[{url:'https://github.com/darknigthmare/shadow-codec-ops/blob/ac0dffe7c249f7783013c2061570abb933cc38be/public/cqc/originals/parallaxe/PROFILE.json',
     scope:'Station Méridien, optique amovible gauche et terminal de terrain'}];
   const design={originalDesign:true,canonicalAppearanceAttested:false,sourceUID:uid};
-  const review={reviewer:'CQC · Ressac · contrôle des deux orientations',reviewedAt:'2026-12-27'};
+  const review={reviewer:'CQC · Ressac · contrôle des deux orientations',reviewedAt:'2026-12-29'};
   const sprite={
     uid,name:'PARALLAXE',game:'CQC · Station Méridien',incarnation:'Parallaxe · Ressac',
     ...root.CQC_PARALLAXE_ACTIONS(uid,pages),
     costumeConcept:{schema:'cqc.costume-design/1',family,...design},
     review:{...review,status:'approved',sourceKind:'original-character',sources,
       checks:{identity:true,costume:true,equipment:true,anatomicalSides:true,singleFigure:true,transparentBackground:true},
-      limits:['Quatre dessins de marche par direction. Les dix gestes réemploient leurs poses de transition.']}
+      limits:['Par direction, quatre dessins de marche, six pour le direct et huit pour le coude. Les gestes partagent des transitions.']}
   };
   wardrobe.registerBatch([{uid,option:{id,label:'Ressac · Essais en mer',family,sprite,
     provenance:{kind:'original-character-costume',...design,sources},
