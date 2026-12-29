@@ -79,8 +79,12 @@
     const span=m[phase];
     if(!Number.isInteger(span)||span<1||!Number.isFinite(pose.phaseProgress))return null;
     const t=clamp(Math.round(span*pose.phaseProgress),0,span-1);
+    // A long load or field dressing can exceed nine six-tick holds.
+    // Do not alter Core command boundaries or the independent sight lock.
+    const winds=phase==='startup'&&span>54&&!pose.cadenceCore?
+      Math.ceil(span/6):9;
     const count=phase==='active'?Math.min(6,Math.ceil(span/2)):
-      phase==='startup'?Math.min(9,Math.ceil(span/(span<=10?2.45:3.75))):
+      phase==='startup'?Math.min(winds,Math.ceil(span/(span<=10?2.45:3.75))):
         Math.min(10,Math.ceil(span/(span<=13?3.5:4.7)));
     const i=Math.floor(t*count/span);
     return {t,count,i,u:count>1?i/(count-1):phase==='startup' ? .66 : 0};
@@ -310,7 +314,8 @@
     const limitTilt=planted?Math.min(.056,4.4/(r+Math.hypot(hx-bx,hy-by)||1)):5.8/(r||1);
     const raw=(tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1);
     const fit=gain===100&&!strings&&pose?.plantedFacing!==-sign;
-    const lean=fit&&(planted||kind==='roll')&&!neck?
+    const shell=kind==='box'&&uid==='pass19__assassin_box_pw'&&pose?.versusMove?.kind==='melee'&&!pose.cadenceCore;
+    const lean=fit&&(planted||kind==='roll'||shell)&&!neck?
       spread(raw,limitTilt,radians*(rigidity ? .78 : 1),planted?'cane':null,uid,pose):
       clamp(raw,-limitTilt,limitTilt);
     const fall=planted?0:drop*(rigidity ? .65 : 1);
@@ -497,7 +502,9 @@
       pose={...pose,plantedFacing:reflected?-face:face};
     }
     const velocity=score(entry.uid,pose,selected,model.kind);
+    if(!velocity&&pose.versusMove?.telegraph&&root.CQC_CADENCE_VISEURS)
+      return root.CQC_CADENCE_VISEURS.draw(c,entry,selected,image,factor,pose,model.sign);
     return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose,entry.uid);
   }
-  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,actor,restTicks:uid=>8*actor(uid).period});
+  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,spread,paint,draw,barrel,actor,restTicks:uid=>8*actor(uid).period});
 })(globalThis);

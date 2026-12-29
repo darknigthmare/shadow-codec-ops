@@ -52,7 +52,7 @@
  function presentationPose(id,pose,state=null){const d=definitions[id];if(!d)return pose;const p=pose||{},channels={...(p.channels||{})},flags={...(p.flags||{})},dead=p.defeated===true||p.ko===true||/^(dead|ko)$/.test(p.action||'')||number(channels.collapse)>0;
   const action=p.action||'',moveSlot=typeof p.moveSlot==='string'?p.moveSlot:'',normalMatchActive=p.attack===true||(p.animationActive===true&&moveSlot.length>0),active=/shoot|attack|heavy|light|special|super|slash|shock/.test(action)||p.attacking===true||normalMatchActive||Math.abs(number(channels.weaponRecoil))>1e-9;
   const phase=finite(p.phaseProgress)?clamp(p.phaseProgress,0,1):.5,motion=p.commandMotion,
-   wave=active&&!dead?(motion?.arm??Math.sin(phase*Math.PI)):0;
+   wave=active&&!dead?(motion?.arm??p.gripHold??Math.sin(phase*Math.PI)):0;
   const service=!dead&&(flags.pass30MkService===true||/^(service|repair|inspect)$/.test(action));
   // Only the manipulator salvo deploys the hand in Arsenal. Reserve the
   // extended lead for the shock sweep and keep it folded on a core shot.

@@ -14,6 +14,10 @@
   const tone = (from, to, ms, gain, offset = 0, rise = 1.5, grit = 0) =>
     ({from, to, ms, gain, offset, rise, grit});
   const air = (...args) => ({...tone(...args), air:true});
+  // Sliding band-pass noise gives an edge its own whistle. A small
+  // modulation models the teeth on a moving chain, inside this one source.
+  const wake = (from, to, ms, gain, offset, rise, width, teeth = 0) =>
+    ({from, to, ms, gain, offset, rise, width, teeth});
   const sounds = {
     // Low-level costume and movement sounds. One gesture gets one accent.
     cloth: [air(570,3490,139,.304,0,45), air(3990,730,108,.239,42,18), air(1140,2140,73,.169,86,24)],
@@ -83,6 +87,53 @@
     jump: [tone(81,189,86,.18), air(400,4580,134,.43,0,13), air(1670,590,83,.26,35,11)],
     land: [tone(136,47,197,.31), air(2220,250,138,.62), air(3600,340,65,.4,27), tone(172,65,123,.14,31)],
     dash: [air(320,5300,136,.53,0,28), air(3190,190,154,.61,33,16), tone(172,70,94,.12,37)],
+    // Passing edges, with no strike at the end of the envelope. Two
+    // crossed blades share one buffer, including the second short wake.
+    foil: [air(1020,6710,74,.38,0,22), wake(4210,810,121,.24,16,16,820), wake(2740,2020,138,.135,34,11,109)],
+    twin: [air(990,6610,76,.32,0,23), wake(3710,610,100,.27,20,12,770), wake(2460,1810,117,.094,22,14,144),
+      air(750,5520,81,.34,70,21), wake(2970,510,109,.26,83,9,630), wake(1750,1280,119,.095,91,5,131)],
+    shears: [air(267,3120,102,.345,0,27), wake(1170,146,153,.254,19,21,258), tone(397,116,132,.184,22,13,1.52),
+      air(501,4750,117,.361,66,34), wake(1540,170,164,.235,84,20,359), tone(605,118,156,.164,84,16,2.4)],
+    prongs: [air(2210,7210,59,.337,0,17), wake(5370,2160,109,.242,8,11,721), wake(4100,2480,98,.091,14,9,142),
+      air(1640,6900,71,.334,61,23), wake(4540,1560,117,.241,78,11,669), wake(3770,2470,105,.116,88,9,193)],
+    shaft: [air(391,2190,119,.389,0,33), wake(486,1910,133,.25,0,43,188), tone(182,93,110,.13,31,21,.31),
+      wake(2100,301,174,.223,53,27,321), wake(3580,1760,131,.152,89,13,256)],
+    // Powered edges, short knives, grips and talons.
+    hf: [air(740,8520,91,.38,0,26), wake(810,4270,89,.205,0,33,136), tone(1620,4210,86,.092,0,29,.59),
+      wake(4910,1050,122,.199,34,11,490), wake(3230,1730,132,.147,41,10,132), wake(4920,3880,105,.102,63,12,210)],
+    hfArc: [air(740,7160,121,.35,0,36), wake(477,3540,117,.224,0,39,204), tone(577,2520,115,.14,0,39,.63),
+      wake(4230,882,159,.175,42,18,560), wake(2520,572,172,.188,53,19,183), tone(1910,510,161,.075,56,20,.78), wake(4210,3280,142,.118,78,18,249)],
+    crimson: [air(630,3820,81,.369,0,18), wake(298,1590,82,.25,0,24,223), tone(245,1250,92,.143,0,24,1.8),
+      wake(1790,208,122,.225,26,9,233), wake(4210,1490,97,.14,31,9,726)],
+    cleaver: [air(370,3190,132,.42,0,42), wake(156,835,147,.236,1,39,142), tone(110,697,139,.158,3,33,1.17),
+      wake(996,112,178,.26,47,19,178), wake(3510,647,151,.14,58,14,760), tone(519,102,171,.14,50,17,1.9)],
+    point: [air(2660,7850,47,.45,0,12), wake(6710,2390,78,.258,10,8,1210), wake(4570,3480,86,.147,13,9,212)],
+    slice: [air(1930,7150,66,.35,0,20), wake(6310,1840,149,.235,24,14,1140), wake(3960,2870,131,.152,48,13,213)],
+    stock: [air(320,1490,104,.472,0,29), wake(1180,184,136,.231,24,10,438), tone(204,88,102,.15,28,12,1.19),
+      air(4280,910,64,.405,79,4), tone(832,415,56,.15,80,3,2.38), air(2810,970,43,.27,101,4)],
+    claws: [wake(2860,1020,98,.24,0,12,540), air(6710,1710,65,.32,0,13), wake(2310,960,90,.23,39,9,430),
+      air(5790,1420,64,.32,41,8), wake(2070,743,102,.231,75,9,383), air(5310,713,76,.31,77,10)],
+    // Mechanical teeth pass the air intake as the arm accelerates.
+    chain: [air(970,3710,145,.23,0,39), wake(824,2430,133,.293,0,35,389,45), tone(237,903,113,.135,0,33,4.36),
+      wake(5110,1390,154,.271,44,21,1140,45), wake(1450,330,151,.314,44,24,349,45), tone(693,136,156,.152,43,11,3.66),
+      wake(2830,660,111,.213,119,10,427,45)],
+    saw: [air(520,3120,154,.25,0,42), wake(410,1450,181,.296,0,49,397,32), tone(146,546,136,.169,0,48,4.21),
+      wake(3590,1170,184,.278,61,23,702,32), wake(1460,184,182,.31,61,26,351,32), tone(473,119,177,.163,64,25,4.16),
+      wake(2230,672,123,.225,124,39,387,32), tone(672,238,93,.083,153,16,4.2)],
+    haft: [air(310,2860,129,.44,0,30), wake(148,477,113,.243,0,34,172,26), tone(112,447,111,.169,0,27,2.4),
+      wake(730,165,146,.255,32,12,282,26), wake(2960,510,113,.173,59,10,735), tone(352,89,117,.136,34,17,2.7)],
+    axe: [air(250,2040,168,.453,0,47), wake(119,430,168,.266,0,59,243,21), tone(69,253,159,.224,0,46,2.2),
+      wake(644,118,188,.306,54,29,296,21), wake(2140,393,147,.175,91,36,711,21), tone(210,49,175,.226,73,28,2.62),
+      wake(904,182,106,.222,143,17,304,21)],
+    // Leg, hoof, flexible arm and live electrode. The discharge remains
+    // tied to a real connection, never to the passing electrode itself.
+    kick: [air(490,4930,108,.56,0,29), tone(129,58,145,.179,25,20,.58), wake(1610,180,167,.241,43,14,531)],
+    hoof: [air(221,1730,158,.52,0,50), wake(297,725,131,.202,0,52,306), tone(191,63,153,.188,41,19,1.05),
+      wake(1220,138,169,.194,57,15,511), air(2940,740,97,.37,102,12), tone(811,560,71,.091,134,8,2.2)],
+    lash: [air(691,5910,151,.391,0,56), wake(178,1270,114,.229,0,62,123), tone(171,1127,122,.122,0,54,.43),
+      air(6670,620,99,.443,64,5), wake(1240,173,116,.242,68,6,196)],
+    induction: [air(790,6170,95,.29,0,33), wake(611,3670,106,.194,0,50,198,92), tone(526,3250,121,.207,1,51,2.08),
+      wake(3470,1120,119,.232,57,14,425,92), tone(2470,792,106,.141,55,9,2.21)],
     swipe: [air(1350,6840,72,.71,0,27), air(4700,770,78,.63,26,10)],
     swing: [air(550,4320,145,.7,0,44), tone(179,72,128,.15,26,19), air(2340,240,157,.75,41,23)],
     grab: [air(530,2500,91,.58,0,12), air(3640,560,71,.52,29), tone(199,99,115,.19,32,1,1.2)],
@@ -154,10 +205,22 @@
       const first = Math.floor(p.offset * rate / 1000), n = Math.floor(p.ms * rate / 1000);
       const rise = p.rise * rate / 1000, decay = Math.exp(-4.8 / (n - rise));
       const glide = (p.to / p.from) ** (1 / n);
+      const pole = p.width ? Math.exp(-Math.PI * p.width / rate) : 0;
+      const scale = pole && Math.sqrt(1 - pole * pole);
       let omega = 2 * Math.PI * p.from / rate, phase = 0, gain = p.gain, low = 0, body = 0;
       for (let i = 0; i < n; i++, omega *= glide) {
         let v;
-        if (p.air) {
+        if (pole) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const band = seed / 2147483648 - 1 + 2 * pole * Math.cos(omega) * low - pole * pole * body;
+          v = (band - body) * scale;
+          body = low;
+          low = band;
+          if (p.teeth) {
+            const bite = .5 + .5 * Math.sin(i * 2 * Math.PI * p.teeth / rate);
+            v *= .15 + 1.12 * bite * bite;
+          }
+        } else if (p.air) {
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           low += (seed / 2147483648 - 1 - low) * omega / (1 + omega);
           body += (low - body) * omega / (5 + omega);
@@ -376,6 +439,56 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
+  // One moving implement per activation. The first active drawing wins,
+  // even when a follow-through changes hands. No image or draw call is
+  // needed here. A missing atlas can still fall back to the move itself.
+  const strokes = {
+    steel:['foil','blade'], hf:['hf','hfArc'], red:['crimson','cleaver'], knife:['point','slice'],
+    saw:['chain','saw'], axe:['haft','axe'], fist:['swipe','swing'], claw:'claws', stock:'stock',
+    spear:'shaft', electric:'induction', kick:'kick', hoof:'hoof', tentacle:'lash'
+  };
+  const blunt = part => part === 'fist' || part === 'stock' || part === 'kick';
+  function motion(f, slot, tag, face, broad, core = false) {
+    if (tag === 'grapple') return 'grab';
+    const edge = cutting(tag);
+    const surface = edge && root.CQC_TRANCHANT?.material?.(f, slot, core ? undefined : tag, face, true);
+    let part = surface?.group;
+    if (surface?.twin) {
+      if (part === 'steel') return 'twin';
+      if (part === 'red') return 'shears';
+      if (part === 'knife') return 'prongs';
+    }
+    if (!part && f.id === 'khamsin' && ['light','heavy','low','special','super'].includes(slot)) part = 'axe';
+    if (f.id === 'blade_wolf' && slot === 'light' && !edge) part = 'claw';
+    if (part === 'steel' && tag === 'spear') part = 'spear';
+    if (!part && edge) {
+      if (f.id === 'blade_wolf') part = 'saw';
+      else if (f.id === 'raptor_mgr') part = 'claw';
+      else if (tag === 'knife' || tag === 'spear') part = tag;
+      else if (f.id === 'sam' || f.id === 'sundowner') part = 'red';
+      else if (tag === 'zandatsu' || ['raiden','raiden_mgs4','raiden_mgs2','fox','monsoon'].includes(f.id)) part = 'hf';
+      else part = 'steel';
+    }
+    const key = part || tag;
+    const voice = Object.hasOwn(strokes, key) ? strokes[key] : strokes.fist;
+    return typeof voice === 'string' ? voice : voice[broad ? 1 : 0];
+  }
+  // Core names these attacks independently. Use the actual blade flag,
+  // notably on a weapon change, instead of treating every heavy as steel.
+  function coreSlot(f, name, m) {
+    return name === f.special ? 'special' : name === f.secondary ? 'specialDown' :
+      name === f.backSpecial ? 'specialBack' : name === f.forwardSpecial ? 'specialForward' :
+      name === 'super' || name === 'throw' ? name : name === 'sweep' || m.level === 'low' ? 'low' :
+      name === 'light' || name === 'airLight' ? 'light' : 'heavy';
+  }
+  function coreMotion(f, name, m) {
+    if (m.parry) return 'latch';
+    const broad = m.rank >= 3 || name === 'throw';
+    if (!m.blade && f.id !== 'khamsin' && f.id !== 'blade_wolf') return broad ? 'swing' : 'swipe';
+    const tag = !m.blade ? 'strike' : f.id === 'mistral' ? 'spear' :
+      ['vamp','vamp_mgs4','gene','teliko'].includes(f.id) ? 'knife' : 'blade';
+    return motion(f, coreSlot(f, name, m), tag, f.facing, broad, true);
+  }
   // Only actual changes of portrait reach this channel, never rollover,
   // paging, duplicate selections or a delayed redraw of the same identity.
   function choice(f, side, kind) {
@@ -495,7 +608,10 @@
     heard.set(a, a.t);
     // Some rail-tagged shots use an ordinary scope and rifle in the atlas.
     const family = m.kind === 'melee' ? 'blade' : launch(null, p, m);
-    const clip = family === 'blade' ? early ? 'draw' : 'steel' :
+    const hand = m.kind === 'melee' && root.CQC_TRANCHANT?.material?.(p.f, a.name, m.tag, p.face);
+    const clip = blunt(hand) ? early ? 'cloth' : 'strap' :
+      hand === 'claw' ? early ? 'cloth' : 'skid' :
+      family === 'blade' ? early ? 'draw' : 'steel' :
       family === 'rail' || family === 'spark' ? early ? 'winding' : 'coil' :
       family === 'beam' || family === 'rocket' ? early ? 'winding' : 'lock' :
       early ? 'sight' : 'sear';
@@ -529,7 +645,10 @@
     const tag = e.tag, visual = target.f.visual;
     const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
       visual?.material === 'metal' || visual?.outfit === 'cyborg';
-    const edge = cutting(tag) || tag === 'shuriken' || tag === 'boomerang' ||
+    const held = cutting(tag) && !projectile && !contact?.projectile && p.f.combat.moves[e.slot]?.kind === 'melee' &&
+      root.CQC_TRANCHANT?.material?.(p.f, e.slot, tag, p.face);
+    const edge = (cutting(tag) && !blunt(held)) ||
+      tag === 'shuriken' || tag === 'boomerang' ||
       (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) && (!projectile || !k.q || k.q === projectile) &&
         k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
     if (tag === 'rocket') {
@@ -654,11 +773,21 @@
     }
     let first = s.events.length;
     while (first && s.events[first - 1].frame === s.frame) first--;
-    let broken = -1, armored = -1, shock = -1;
+    let broken = -1, armored = -1, shock = -1, shooter;
     for (let i = first; i < s.events.length; i++) {
-      const e = s.events[i], target = actor(e.target), support = s.teams?.[e.actor]?.assist?.actor;
-      const p = support?.attack && support.attack.name === e.slot && support.attack.t === support.attack.def.startup ?
-        support : actor(e.actor);
+      const e = s.events[i], target = actor(e.target), team = s.teams?.[e.actor];
+      const support = team?.assist?.actor, a = support?.attack;
+      let p = a && a.name === e.slot && a.t === a.def.startup ? support : actor(e.actor);
+      if (team && e.actorId) p = team.members?.find(m => m.actorId === e.actorId) || p;
+      else if (team && e.type === 'activate' && e.name) {
+        // At a trade or bell the attack may be gone. A shared move name
+        // does not identify a teammate. Action tick one is the start tick.
+        p = team.members?.find(m => {
+          const move = m.f.combat.moves[e.slot];
+          return move?.name === e.name && move.kind === e.kind && m.lastStarted === e.slot &&
+            m.lastOffense + move.startup === s.frame + 1;
+        }) || p;
+      }
       let name = gestures[e.type], x = e.x ?? p.x;
       if (e.type === 'jump') name = launchStep(p.f, wetFloor(s));
       // The end of the round cancels the queued replacement in teams.
@@ -675,10 +804,15 @@
       if (e.type === 'start' && e.slot === 'super') name = 'charge';
       if (e.type === 'activate') {
         const move = p.f.combat.moves[e.slot], tag = move?.tag;
+        // Burst allocations immediately follow this activation. A close
+        // hit or the bell can remove every round before the audio pass.
+        if (e.kind === 'projectile') shooter = p;
         // A simultaneous throw escape has one shared point, no successful grip.
         if (move?.level === 'throw' && s.events.some(v => v.frame === s.frame && v.type === 'throwTech')) continue;
-        if (e.kind === 'melee') name = cutting(tag) ? 'blade' : tag === 'grapple' ? 'grab' :
-          ['heavy','super'].includes(e.slot) ? 'swing' : 'swipe';
+        if (e.kind === 'melee') {
+          const broad = e.slot === 'heavy' || e.slot === 'super' || (cutting(tag) && move.startup >= 16);
+          name = motion(p.f, e.slot, tag, p.face, broad);
+        }
         if (e.kind === 'mobility') name = tag === 'psychic' ? 'pulse' : 'dash';
         if (e.kind === 'parry') name = 'latch';
       }
@@ -696,7 +830,8 @@
       }
       if (e.type === 'projectile' && !e.index) {
         const q = s.projectiles.find(q => q.id === e.id);
-        const owner = q && !q.reflections && root.CQC_P74_TEAMS?.owner(s,q) || p;
+        const owner = q && !q.reflections && root.CQC_P74_TEAMS?.owner(s,q) ||
+          (shooter?.slot === e.actor ? shooter : p);
         fire(q, owner, q?.def || owner.f.combat.moves[e.slot]);
       }
       if (e.type === 'reflect' || e.type === 'parry' || e.type === 'barrier' ||
@@ -739,7 +874,8 @@
         if (fracture) name = 'debris';
         else if (e.blocked) name = broken === e.target ? 'breach' : 'guard';
         else if (shock !== e.target && !burst.some(f => f.tag === e.tag && !mark?.projectile)) {
-          name = contactClip(e, p, body, mark, armored === e.target, projectile);
+          const source = mark?.actorId && s.teams?.[e.actor]?.members?.find(a => a.actorId === mark.actorId);
+          name = contactClip(e, source || p, body, mark, armored === e.target, projectile);
         }
         broken = armored = shock = -1;
       }
@@ -1513,7 +1649,7 @@
       // attacking pose. A projectile gets its own flag, so a delayed hit
       // from the same fighter cannot swallow this missed swing.
       if (a.t === m.startup && !m.projectile && !m.utility && !a.touched) {
-        send(m.parry ? 'latch' : m.blade ? 'blade' : m.rank >= 3 || a.name === 'throw' ? 'swing' : 'swipe', f.x);
+        send(coreMotion(f, a.name, m), f.x);
       }
     }
     if (boss) return;
@@ -1578,7 +1714,9 @@
     const metal = (s.boss && e.target === 1) || (target && (gear(target) === 'servo' || support(target)?.metal));
     if (tag === 'rocket' && !metal) return 'blast';
     if (tag === 'fissure') return 'fracture';
-    return strike(tag, e.damage, metal, def?.blade || cutting(tag), target && gear(target) === 'buckle');
+    const hand = def?.blade && !def.projectile &&
+      root.CQC_TRANCHANT?.material?.(owner, coreSlot(owner, e.move, def), undefined, owner.facing);
+    return strike(tag, e.damage, metal, (def?.blade && !blunt(hand)) || cutting(tag), target && gear(target) === 'buckle');
   }
   function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);

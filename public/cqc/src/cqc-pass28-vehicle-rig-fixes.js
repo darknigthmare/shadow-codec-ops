@@ -124,6 +124,13 @@ const tripodCommands={
  special:[21,33,-7,6],specialDown:[37,23,19,10],specialForward:[45,-25,-14,18],
  specialBack:[13,-32,-26,13],super:[8,39,12,16],utility:[17,-9,23,8]
 };
+// The lower Tripod carries a second pair of hands. The leading palm
+// intercepts below the upper unit, the rear hand stays planted. On the
+// coated model the whole terminal drawing pivots with the forearm.
+const lowerPalm={
+ light:[22,56],heavy:[30,73],low:[18,12],throw:[16,51],special:[19,62],
+ specialDown:[14,30],specialForward:[32,56],specialBack:[12,43],super:[31,76]
+};
 const scoutCommands={
  light:[9,3],heavy:[16,7],low:[24,10],throw:[10,8],special:[19,5],
  specialDown:[29,3],specialForward:[-13,8],specialBack:[-23,5],super:[-16,9],utility:[11,11]
@@ -260,6 +267,16 @@ const duoCommands={
   super:[73,102,85,66,20],utility:[5,16,-7,-13,10]
  }
 };
+// The left and right cameras show different physical arm sockets. Seat
+// the suspension before the two fingers close. A Mk.III viewed from the
+// left has the shortest hand and its mount lies furthest behind the wheel.
+const gripTravel={light:46,heavy:36,low:52};
+// At reduced motion a Tripod can strike with its leading support instead
+// of turning the third arm almost half a circle over the opposite lens.
+const tripodContact={light:[58,46,6,9,34],heavy:[60,22,12,12,51],low:[63,36,4,14,22]};
+// A display cue with only a slot has no contact volume. Keep its two
+// supports and its original joint angles until a measured blow is given.
+const closeMove=p=>p.versusMove?.kind==='melee'&&p.versusMove.reach>0;
 function actuate(id,p,joints,channels){
  if(!p.animationActive||!p.versusMove||!p.attackPhase||p.hit||p.pass28KhamsinGrip)return null;
  const slot=p.moveSlot,phase=clamp(finite(p.phaseProgress)?p.phaseProgress:0,0,1);
@@ -290,13 +307,31 @@ function actuate(id,p,joints,channels){
   return load*angles[4];
  }
  if(id==='dwarf_gekko_mgs4_ps3_2008'&&Object.hasOwn(tripodCommands,slot)){
-  const [upper,bend,palm,travel]=tripodCommands[slot];
+  const drive=closeMove(p)&&Object.hasOwn(tripodContact,slot)&&tripodContact[slot];
+  const [upper,bend,palm,travel]=drive||tripodCommands[slot];
   const left=p.face===-1;
   // The unreflected third arm starts above and to the right of the lens.
-  // Cross the crown for a left strike. Keep both weight-bearing hands down.
-  joints.arm2_upper={rotation:arm*(left?upper+47:-upper)};
-  joints.arm2_forearm={rotation:tool*(left?bend:-bend)};
-  joints.arm2_hand={rotation:tip*(left?palm:-palm)};
+  // Both hands stay down while the third arm crosses the crown.
+  if(drive&&!p.commandMotion){
+   const tilt=(left?-1:1)*amount;
+   joints.arm2_upper={rotation:tilt*7};
+   joints.arm2_forearm={rotation:-tilt*5};
+   joints.arm2_hand={rotation:-tilt*9};
+  }else if(drive){
+   // The short left stroke has to clear the lens in six ticks. Ramp
+   // almost linearly and let the palm finish below the elbow.
+   const fast=slot==='light'&&p.attackPhase==='startup';
+   const reach=fast?phase*.85+amount*.15:amount;
+   const follow=p.attackPhase==='startup'?0:p.attackPhase==='active'?curve:amount;
+   const side=left?1:-1;
+   joints.arm2_upper={rotation:side*((upper+(left?68:0))*reach+(slot==='heavy'?7:2)*follow)};
+   joints.arm2_forearm={rotation:side*bend*reach};
+   joints.arm2_hand={rotation:side*(palm*reach+5*follow)};
+  }else{
+   joints.arm2_upper={rotation:arm*(left?upper+47:-upper)};
+   joints.arm2_forearm={rotation:tool*(left?bend:-bend)};
+   joints.arm2_hand={rotation:tip*(left?palm:-palm)};
+  }
   channels.arm2Swing=channels.arm2Bend=0;
   return load*travel;
  }
@@ -308,6 +343,14 @@ function actuate(id,p,joints,channels){
   joints.camera_stalk={rotation:tilt};
   joints.camera={rotation:-aim*direction*tool*.62};
   channels.cameraSweep=0;
+  if(closeMove(p)&&Object.hasOwn(gripTravel,slot)){
+   if(!p.commandMotion)p.gripHold=amount;
+   const left=direction>0,third=id.startsWith('mk3_');
+   const [shoulder,wrist]=left?(third?[4,9]:[17,-25]):(third?[-14,-11]:[-22,-4]);
+   joints.manipulator_mount_native={rotation:-direction*shoulder*arm};
+   joints.manipulator_wrist_native={rotation:-direction*wrist*tool};
+   return (gripTravel[slot]+(left&&third?14:0))*amount;
+  }
   return load*travel;
  }
  if(id.startsWith('khamsin_')&&Object.hasOwn(carrierCommands,slot)){
@@ -401,10 +444,20 @@ function supports(id,pose){
   });
   supportCache.set(m,legs);
  }
+ const slot=pose.moveSlot,close=stroke!==null&&!advance&&closeMove(pose);
+ let palm;
+ if(close&&(coat||human)&&Object.hasOwn(lowerPalm,slot)){
+  const [reach,rise]=lowerPalm[slot];
+  const hold=motion?0:stroke/duoCommands[coat?'coat':'pair'][slot][4];
+  palm={index:0,shift:(id.endsWith('_right')?1:-1)*reach*(motion?.tip??hold),lift:rise*(motion?.arm??hold)};
+ }else if(close&&sphere&&!motion&&Object.hasOwn(tripodContact,slot)){
+  const hold=stroke/tripodContact[slot][3],side=pose.face===-1?-1:1;
+  palm={index:side<0?0:1,shift:side*hold*(slot==='light'?4:9),lift:tripodContact[slot][4]*hold};
+ }
  joints[key]={y:-depth-seat};
  for(const [i,leg] of legs.entries()){
   const {side,a,b,foot,l1,l2,a1,a2,sign}=leg;
-  const step=advance?advance[i]:moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
+  const step=palm?.index===i?palm:advance?advance[i]:moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
   // Only walking contacts with a real world position are audible.
   if(moving&&!still&&finite(travel)&&step.stance)animated.machineStance=(animated.machineStance||0)|(1<<i);
   if(!sphere){c[side+'Swing']=0;c[side+'Knee']=0;c[side+'Foot']=0;c[side+'Lift']=0;}

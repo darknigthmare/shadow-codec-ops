@@ -41,7 +41,7 @@ function rig(){
   for(const name of ['pass7-combat-fidelity','pass8-combat-fidelity','impacts','pass18-vfx-catalog',
     'pass19-new-vfx-catalog','pass18-vfx-bridge','projectile-flight','pass19-smoke-mechanics',
     'pass19-new-vfx-routes','p74-tag-team','pass8-combat-engine','visee','gestes','provocation',
-    'sprite-renderer','bruitages','codex-visee'])runInContext(lib(name),view,{filename:name});
+    'sprite-renderer','tranchant','tranchant-reperes','bruitages','codex-visee'])runInContext(lib(name),view,{filename:name});
   const fx=view.CQC_BRUITAGES,engine=view.CQCCombat048Pass8;
   view.CQC_PASS19_NEW_EFFECTS.registerFighters(roster);
   view.CQC_PASS7_COMBAT_FIDELITY.attachEngine(engine);
@@ -215,7 +215,7 @@ test('Le viseur, la capsule et le camouflage suivent les événements de la tech
   // extraction remains silent in the absence of a confirmed contact.
   for(const face of [-1,1]){
     const cut=r.move(r.who('raiden'),'throw',face);
-    assert.deepEqual(cut.map(v=>v.tick),[12]);r.is(cut[0],'blade');
+    assert.deepEqual(cut.map(v=>v.tick),[12]);r.is(cut[0],face===1?'hf':'swipe');
   }
   assert.equal(r.move(r.who('crying_wolf'),'specialForward').length,0);
 });

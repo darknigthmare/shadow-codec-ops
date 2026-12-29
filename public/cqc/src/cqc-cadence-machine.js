@@ -122,6 +122,13 @@
     });
   }
 
+  // On these three drawings the optic or front limb reaches its own
+  // stop as the hull bottoms out. Do not retime a working accessory.
+  const stops=new Map([
+    ['607036135a44691b11c4b5b74bb36e020b471a2a689b486ba6a601ca630d2d7d',[558,54,414,405,'heavy','startup']],
+    ['f09832d1c0f06194eae519e5874dee27b6feb622530efdc3aeebf0f8661ba015',[39,948,291,268,'heavy','recovery']],
+    ['922614d9c5b5748a82ef82714a4e8d0add5775df6d870654f96b1b7859ab962a',[564,162,411,259,'throw','recovery']]
+  ]);
   function paint(c,{frame,model,velocity,sample,uid,pose,spread}={}){
     if(frame?.rect?.length!==4||!model||!velocity||typeof sample!=='function')return false;
     const row=lookup(frame,model.kind);
@@ -134,7 +141,10 @@
     const seated=kind==='wheel',animal=kind==='fauna';
     const load=free ? .47 : seated ? .73 : animal ? .9 : .67;
     const cap=(free?1.26:seated?2.36:3.26)/Math.max(14,r);
-    const fixed=!lens.length&&row.length===9&&(free||seated||animal||kind==='metal');
+    const stop=pose?.versusMove?.kind==='melee'&&!pose.cadenceCore&&stops.get(frame.sha256);
+    const fitted=stop&&stop[4]===pose.moveSlot&&stop[5]===pose.attackPhase&&
+      stop[0]===row[0]&&stop[1]===row[1]&&stop[2]===row[2]&&stop[3]===row[3];
+    const fixed=fitted||!lens.length&&row.length===9&&(free||seated||animal||kind==='metal');
     const raw=deg*(tilt+(free ? .15*arm : 0))*load;
     const pitch=fixed&&spread?spread(raw,cap,deg*load,free?'air':null,uid,pose):limit(raw,cap);
     const compression=free?0:drop*(seated ? .28 : animal ? .64 : .52);

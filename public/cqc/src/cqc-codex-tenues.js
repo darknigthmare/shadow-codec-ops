@@ -151,6 +151,8 @@
   // the opposite half of the frame. Use a single transform throughout
   // each defensive sequence, including the return to standing.
   const reactionFrames={
+    'completion44__gru_heavy_44:original':[.922,13,0],
+    'core__teliko:cyborg':[.95,6,0],
     'core__fortune:cyborg':[.934,-6,0],
     'core__bigboss_mg1:oc-metalgear-archive':[1,72,0],
     'core__owl:original':[.93,-79,20]

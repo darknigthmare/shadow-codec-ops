@@ -54,14 +54,45 @@
     keep(pose.nativeSpriteMotion,measure(ctx,'saw',side,matrix,pose.phaseProgress));
   }
   const sheets=new Map();
-  function register(entries){
+  // Sound belongs to the first active drawing, even when the next
+  // exposure switches hands. Read it without painting or loading an atlas.
+  const surfaces=new Map();
+  const surfaceKey=(uid,costume,slot,side)=>uid+':'+costume+':'+slot+':'+side;
+  function movementMaterial(f,slot,tag,face,detail=false){
+    if(!f||!slot||(face!==1&&face!==-1))return;
+    const owner=f.uid||(f.id&&'core__'+f.id);
+    const part=surfaces.get(surfaceKey(owner,f.costume||'original',slot,face));
+    // Core has slot names and blade flags, but no Versus move tag.
+    if(!part||(tag!=null&&part.tag!==tag))return;
+    return detail?part:part.group;
+  }
+  function register(entries,costume='original',mirrored=false){
     for(const [owner,sha,...cells] of entries){
       const album=new Map();
       for(const row of cells){
         const [x,y,w,h,side,group,moves,carriers,...ink]=row;
+        for(const [slot,tag] of moves){
+          const key=surfaceKey(owner,costume,slot,side);
+          const part=Object.freeze({tag,group,twin:ink.length>6});
+          if(!surfaces.has(key))surfaces.set(key,part);
+          if(mirrored){
+            const reverse=surfaceKey(owner,costume,slot,-side);
+            if(!surfaces.has(reverse))surfaces.set(reverse,part);
+          }
+        }
         album.set([x,y,w,h].join(','),{owner,w,h,side,group,moves,carriers,ink});
       }
       sheets.set(sha,album);
+    }
+  }
+  // Some sheets already contain an opaque sweep. Follow the actual
+  // stroke through all its mounting planes instead of drawing a second
+  // sector across the face. The material of the hit does not change.
+  function painted(rows){
+    for(const [sha,rect,tint,carriers,...ink] of rows){
+      const cell=sheets.get(sha)?.get(rect.join(','));
+      if(!cell||typeof tint!=='string'||carriers.length!==17||ink.length!==34)continue;
+      cell.tint=tint;cell.carriers=carriers;cell.ink=ink;
     }
   }
   // The source is clipped in several coordinate systems. E.g. a held
@@ -88,13 +119,13 @@
         points[j]=[x,y];count++;
       }
       if(count!==carriers.length)return;
-      const all=[];
-      for(let j=0;j<points.length;j+=3){
-        const path=points.slice(j,j+3),[pin,,tip]=path;
+      const all=[],stride=cell.tint?points.length:3;
+      for(let j=0;j<points.length;j+=stride){
+        const path=points.slice(j,j+stride),pin=path[0],tip=path.at(-1);
         const arm=Math.hypot(tip[0]-pin[0],tip[1]-pin[1]);
         if(!(arm>.1&&arm<6000))return;
         const facing=m.a*m.d-m.b*m.c<0?-side:side;
-        all.push({group,path,pin,arm,progress,side:facing,slot});
+        all.push({group,path,pin,arm,progress,side:facing,slot,tint:cell.tint});
       }
       traces.set(token,all);
     };
@@ -133,16 +164,31 @@
     try{
       c.setTransform(1,0,0,1,0,0);
       c.lineCap='round';c.lineJoin='round';
+      if(edge.tint){
+        // A single, continuous reflection runs inside the existing ink.
+        // Limiting it to the inner samples preserves the painted endpoints.
+        const u=(.09+.81*t)*(path.length-1);
+        const point=n=>{
+          const i=Math.floor(n),f=n-i;
+          const a=path[i],b=path[i+1];
+          return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+        };
+        const glint=[point(u-1.22),point(u-.7),point(u),point(u+.56)];
+        if(!quiet)trace(glint,edge.tint,.46*strength,length*2.35);
+        trace(glint.slice(1),'#fcffff',.98*strength,Math.min(length*1.03,4));
+        return true;
+      }
       // Some techniques bearing a blade tag show a fist, a foot or
       // the stock of a rifle. Air streaks follow the outside of that
       // silhouette. No false blade, bullet or impact spark.
       if(group==='kick'||group==='fist'||group==='stock'){
         const dx=(tip[0]-pin[0])/arm,dy=(tip[1]-pin[1])/arm;
         const gap=Math.min(arm*.30,22),reach=Math.min(98,arm*force);
-        for(const k of [-1,1]){
+        for(const lane of [-1,1]){
+          const k=lane*side;
           const u=tip[0]-dy*gap*k,v=tip[1]+dx*gap*k;
           const point=(d,n)=>[u-dx*reach*d-dy*k*gap*n,v-dy*reach*d+dx*k*gap*n];
-          const n=(t+(k===1 ? .4:0))%1;
+          const n=(t+(lane===1 ? .4:0))%1;
           trace([point(.9-n*.3,.26),point(.44-n*.22,.08),point(.13-n*.12,0)],hue,.56*strength,length*.89);
           if(!quiet)trace([point(.92-n*.3,.57),point(.53-n*.32,.4)],hue,.31*strength,length*.6);
         }
@@ -210,5 +256,5 @@
   function core(ctx,pose,machine,parts,options){
     return paint(ctx,axe(ctx,pose,machine,parts,pose.pass28KhamsinGrip?.contact),options);
   }
-  root.CQC_TRANCHANT=Object.freeze({register,reader,captureAxe,saw,draw,core});
+  root.CQC_TRANCHANT=Object.freeze({register,material:movementMaterial,painted,reader,captureAxe,saw,draw,core});
 })(globalThis);

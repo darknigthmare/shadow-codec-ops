@@ -76,6 +76,8 @@
       const effect=kind==='armour'||kind==='reactive'||kind==='metal'?'metal-hit':splash&&result==='hit'?'cqc-impact':null;
       const mark=bind(f,kind,face,power,tag,{x,y,angle,metal,low,effect,
         projectile:!!q,detonation:kind==='blast',floor:d.onGround?d.y:null});
+      // Two allied melee strikes may share a slot and tag on this tick.
+      if(a.actorId&&!q&&m.kind==='melee')mark.actorId=a.actorId;
       // A stopped projectile disappears before scenery observes this step.
       // Keep its identity off the effect and retain the original point.
       if(q)rounds.set(f,q);

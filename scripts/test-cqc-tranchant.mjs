@@ -172,3 +172,122 @@ test('Une scie articulée suit sa propre matrice. Une scie absente ne laisse auc
     assert.equal(E.core(c,{...q,defeated:true},machine,rig),false);
   }
 });
+
+const extra=[],coated=new Map();
+env.CQC_TRANCHANT={
+  register(data,look,mirror=false){extra.push({data,look,mirror});E.register(data,look,mirror);},
+  painted(data){
+    for(const [sha,rect,tone,parts,...xy]of data){
+      const key=[sha,...rect].join(',');
+      assert.equal(coated.has(key),false);
+      coated.set(key,{tone,parts,xy});
+    }
+    E.painted(data);
+  }
+};
+run('tranchant-tenues');
+env.CQC_TRANCHANT=E;
+
+function alternateCells(){
+  const cells=[];
+  for(const {data,look,mirror}of extra)for(const [uid,sha256,...rows]of data)for(const row of rows){
+    const [x,y,w,h,sign,group,moves,carriers,...ink]=row;
+    const frame={sha256,rect:[x,y,w,h],pivot:[.5,.96]};
+    const id=[sha256,...frame.rect].join(',');
+    cells.push({uid,frame,look,group,moves,sign,carriers,ink,id,mirror,glow:coated.get(id)});
+  }
+  return cells;
+}
+
+test('Les apparences disposent de leur propre sens, surface et découpe, sans confondre deux dessins avec leur reflet',()=>{
+  const owners=new Set(),looks=new Set(),ids=new Set(),shared=new Set(),separate=new Set();
+  let double=0,marks=0;
+  for(const {uid,frame,look,sign,moves,carriers,ink,id,group,mirror,glow}of alternateCells()){
+    const model=cd.lookup(frame);
+    assert.ok(model&&model.sign===sign,uid+'/'+look);
+    assert.ok(look&&look!=='original');
+    assert.equal(ids.has(id),false);
+    owners.add(uid);looks.add(uid+':'+look);ids.add(id);
+    assert.ok(ink.length===6||ink.length===12);
+    double+=+(ink.length===12);
+    marks+=ink.length/2;
+    const valid=(points,parts)=>{
+      assert.equal(parts.length*2,points.length);
+      assert.match(parts,/^[TAL0]+$/);
+      for(const [i,n]of points.entries())assert.ok(n>0&&n<frame.rect[2+i%2]&&n%1===.5);
+    };
+    valid(ink,carriers);
+    if(glow){
+      valid(glow.xy,glow.parts);
+      assert.equal(glow.parts.length,17);
+      assert.equal(group,'hf');
+    }
+    for(const [slot,tag]of moves)for(const face of mirror?[1,-1]:[sign]){
+      const key=[uid,look,slot,face].join(':');
+      (mirror?shared:separate).add(key);
+      if(E.material){
+        assert.equal(E.material({uid,costume:look},slot,tag,face),group,key);
+        assert.equal(E.material({uid,costume:look},slot,'invalid',face),undefined);
+      }
+    }
+  }
+  for(const key of shared)assert.equal(separate.has(key),false);
+  assert.deepEqual([owners.size,looks.size,ids.size,shared.size,separate.size,marks,double,coated.size],
+    [37,316,511,1810,538,1611,26,60]);
+});
+
+test('Les tranchants des tenues restent solidaires des pièces en mouvement et inversent la courbe au retournement',()=>{
+  let paths=0;
+  for(const {uid,frame,moves,sign,mirror,glow,group}of alternateCells()){
+    const model=cd.lookup(frame);
+    for(const [slot,tag]of moves){
+      let prior;
+      for(const face of mirror?[sign,-sign]:[sign]){
+        const sample=pose(slot,tag,.54);
+        sample.face=face;
+        const motion=sample.nativeSpriteMotion,c=canvas();
+        c.translate(420,698);c.scale(face*sign*1.21,1.21);
+        const before=c.getTransform(),datum=JSON.stringify(sample);
+        assert.equal(cd.paint(c,frame,{},224/frame.rect[3],model,{arm:2.4,nod:-1.6,tilt:1.75,drop:1.2},motion,sample,uid),true);
+        assert.deepEqual(c.getTransform(),before);
+        assert.equal(JSON.stringify(sample),datum);
+        const [strokes,polygons]=replay(motion);
+        const [soft,hulls]=replay(motion,{noFlash:true});
+        assert.ok(strokes.length>0&&soft.length>0);
+        assert.equal(hulls.length,0);
+        if(glow){
+          assert.equal(polygons.length,0);
+          assert.equal(strokes.length,2);
+          assert.equal(strokes[0].ink,glow.tone);
+          assert.equal(soft.length,1);
+        }else if(['fist','kick','stock'].includes(group))assert.equal(polygons.length,0);
+        else assert.ok(polygons.length>=5);
+        if(prior){
+          assert.equal(strokes.length,prior.length);
+          for(let j=0;j<prior.length;j++)for(const [i,[x,y]]of prior[j].line.entries()){
+            const point=strokes[j].line[i];
+            assert.ok(Math.abs(point[0]+x-840)<1e-6&&Math.abs(point[1]-y)<1e-6,JSON.stringify({uid,look:frame.sha256.slice(0,8),slot,group,face,j,i,x,y,point}));
+          }
+        }
+        prior=strokes;
+        paths++;
+      }
+    }
+  }
+  assert.equal(paths,2350); // One cut changes drawing on its last active tick, both ways.
+});
+
+test('Les arcs peints gardent le même reflet sans mouvement et le font voyager avec la cadence normale',()=>{
+  for(const {uid,frame,glow,moves}of alternateCells().filter(q=>q.glow)){
+    function draw(t,options){
+      const sample=pose(moves[0][0],moves[0][1],t);
+      E.reader(frame,sample,uid)(canvas(),'*',0,0,frame.rect[2],frame.rect[3]);
+      return replay(sample.nativeSpriteMotion,options)[0];
+    }
+    assert.deepEqual(draw(.12,{noFlash:true}),draw(.75,{reducedMotion:true}));
+    const start=draw(.01),end=draw(1);
+    assert.notDeepEqual(start[0].line,end[0].line);
+    assert.equal(start[0].ink,glow.tone);
+    assert.deepEqual(start,draw(.01));
+  }
+});

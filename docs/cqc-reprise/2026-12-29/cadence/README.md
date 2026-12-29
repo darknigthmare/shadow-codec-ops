@@ -361,3 +361,23 @@ node docs/cqc-reprise/2026-12-27/optique/tranchant.mjs
 ```
 
 Le parcours Chromium accepte `--selection=fichier.json` pour filtrer les identifiants. Il met en regard les pas actifs avec les effets désactivés et activés, puis revient au dernier, au premier et à un pas central de la séquence.
+
+## Visée, prises et armement des autres tenues
+
+Un pas désigne ici une mise à jour à 60 Hz. Un dessin est un rectangle précis sur une feuille identifiée par son empreinte. Tourner l'avant-bras, déplacer le canon ou éclairer une arête donne une autre pose visible sans ajouter un dessin.
+
+| Vérification | Mesure |
+|---|---|
+| Rythme des gestes | 695 lectures ciblées, 66 756 pas par version. Le cumul de poses passe de 12 383 à 15 676, sans immobilité au-delà de six pas dans cet échantillon. Les 2 018 pas de verrouillage et les 2 780 contrôles en mode réduit restent inchangés. Pour les 44 lectures rejouées en Chromium, le maximum passe de 25 à 6 pas, le cumul de poses de 771 à 968 pour 3 850 pas et 308 recherches par version. |
+| Départs de tir | 632 séquences complètes et 61 932 pas, 644 projectiles, 2 994 lueurs de bouche et 9 286 éclairages inchangés. Les retours de pièces secondaires ne déplacent pas le départ de tir. |
+| Contact mécanique | Sur 11 machines, les 116 trajectoires corrigées portent la pièce au contact pendant 574 pas contre 238. La simulation est identique sur les 252 commandes de 22 assemblages. Les 64 essais de charge, répartis entre quatre distances, deux sens et les deux réglages de mouvement, passent de 36 glissements à zéro. |
+| Tranchants des tenues | 511 dessins annotés sur 380 feuilles, 37 combattants, 316 tenues alternatives, 1 174 couples de tenue et de commande. Les deux sens donnent 1 810 vues par symétrie et 538 à dessin orienté. Deux vues utilisent une seconde cellule en cours d'action. Les reflets suivent 17 points de l'arc déjà peint sur 60 dessins. |
+| Suivi graphique | 44 238 relevés au voisinage des pixels peints et des articulations sur 11 454 pas, distance maximale de 1,52 pixel. Le lecteur Chromium retrouve le support sur les 11 454 pas des 2 348 vues et vérifie 7 044 retours dans la séquence. La marge minimale est de deux pixels. |
+| Impact ou esquive | Dans le Codex, l'appareil photo de Teliko en châssis et du soldat lourd GRU d'origine garde respectivement au moins 15 et 9 pixels de marge pendant les réactions. |
+| Sons | 21 timbres supplémentaires, les 108 tampons précédents conservés. Le choix dépend du poing, de la crosse, de la botte ou de la lame visible. Quand deux adversaires portent le même nom, le son suit le côté et le personnage actif. Vérification des 1 528 affectations sur les 382 combattants, dont 232 homonymes, et de 288 rencontres en équipe rejouées sur 17 280 pas. |
+
+### Dessins sources
+
+Depuis la racine, `node docs/cqc-reprise/2026-12-27/optique/mesure-dessins.mjs` vérifie le relevé `Maree-dessins.jsonl.gz`. Le collecteur `dessins.mjs` mesure la cellule retenue par le lecteur du jeu, en préparation, pendant l'activité et pendant le retour, sans compter plusieurs fois le même rectangle. Pour les machines assemblées il n'existe pas de rectangle unique représentatif de l'ensemble.
+
+Les 3 441 apparences donnent 68 820 lectures sur 3 470 742 pas. Les 27 assemblages couvrent 540 de ces lectures. Pour les autres, 4 687 feuilles et 26 700 rectangles distincts alimentent les 68 280 lectures, dont 68 120 avec trois dessins et 160 avec six à douze dessins. Ces dernières correspondent aux huit tenues de Parallaxe. C'est l'état de référence avant l'enrichissement des transitions. Les articulations et les effets ont leur propre mesure, indépendante de ces nombres.

@@ -251,8 +251,25 @@
  // any stowed weapon move as one, never on a calibrated firing stroke.
  function suspension(c,args,q){
   const {cadence,air,walkMotion,frame,image,factor,entry,pose={}}=args;
-  if((!air&&!walkMotion&&!cadence)||q.ko||(!air&&pose.jump)||pose.versusMove?.kind==='projectile'||
+  if((!air&&!walkMotion&&!cadence)||q.ko||(!air&&pose.jump)||
      (q.requested==='shoot'&&!pose.versusMove)||finite(pose.boxFireAge))return false;
+  // Brace under a stowed tube. The measured sight, recoil and every
+  // round in a burst retain the original socket, even when seeking.
+  const m=pose.versusMove;
+  let loadFactor=1;
+  if(m?.kind==='projectile'){
+   const a=pose.versusAttack;
+   if(!cadence||air||walkMotion||pose.cadenceCore||pose.hit||pose.getup||!pose.animationActive||
+      q.requested!=='shoot'||!tankUIDs.includes(entry.uid)||!a||a.def!==m||!finite(a.t))return false;
+   if(pose.attackPhase==='startup'){
+    const end=sights.has(frame.rect.join(','))?Math.floor(.52*m.startup)+1:m.startup-2;
+    loadFactor=smooth(Math.ceil((end-a.t)/2)/3);
+   }else if(pose.attackPhase==='recovery'){
+    const last=m.count>1&&m.interval>0?(m.count-1)*m.interval:0;
+    loadFactor=smooth(Math.ceil((a.t-m.startup-last-8)/2)/3);
+   }else return false;
+   if(!loadFactor)return false;
+  }
   const load=air ? air.upper:walkMotion||cadence.score(entry.uid,pose);
   if(!load||(!load.tilt&&!load.drop))return false;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
@@ -266,8 +283,11 @@
   // then tip the opposite edge down ahead of their feet. A clamped
   // torso signal alone stalls at the crest of the jump.
   const rock=air&&(.78*Math.sin(2*Math.PI*air.u) + .13*air.fold*air.travel - .08*air.land);
-  const tilt=sign*(air?cap*rock:clamp(load.tilt*Math.PI/360,-cap,cap));
-  const press=h*load.drop*.0038;
+  const raw=load.tilt*Math.PI/360;
+  const stroke=!air&&!walkMotion&&m?.kind==='melee'&&!pose.cadenceCore&&cadence.spread;
+  const tilt=sign*loadFactor*(air?cap*rock:stroke?
+   stroke(raw,cap,Math.PI/360,null,entry.uid,pose):clamp(raw,-cap,cap));
+  const press=h*load.drop*.0038*loadFactor;
   const [u,v]=atSource([center,y],frame,factor);
   const underlap=h*.008;
   c.save();
