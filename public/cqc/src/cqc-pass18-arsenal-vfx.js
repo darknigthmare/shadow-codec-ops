@@ -3,7 +3,7 @@
  */
 (function(root){'use strict';
  const api=()=>root.CQC_PASS18_VFX;
- const projectileEffects={bullet:'rifle-tracer',rocket:'stinger-missile',missile:'stinger-missile',card:'acid-card',slash:'hf-blue-slash'};
+ const projectileEffects={bullet:'rifle-tracer',rocket:'stinger-missile',missile:'stinger-missile',card:'acid-card',slash:'hf-blue-slash',shell:'launcher-grenade'};
  const motion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
  let prefs={};
  function sync(){
@@ -112,8 +112,30 @@
   return root.CQC_OPTIQUE_PARTICULES?.draw(c,{fx,frame:s.tick},{...frame.view,zoom,
    toX:x=>tx+x*zoom,toY:y=>ty+y*zoom,instancing:frame.settings.instancing})||0;
  }
- function projectile(c,b){const effect=projectileEffects[b?.kind];if(!effect||![b.x,b.y,b.vx,b.vy,b.t].every(Number.isFinite))return false;return api()?.drawAt(c,effect,b.x,b.y,Math.max(0,(b.owner==='enemy'?160:125)-b.t),1,{...opts(),angle:Math.atan2(b.vy,b.vx)})===true;}
- function impact(c,f){if(!f||![f.x,f.y,f.t].every(Number.isFinite))return false;const effect=f.kind==='shield'||f.kind==='parry'?'guard-impact':f.kind==='destroy'?'explosion':f.kind==='hit'?'metal-hit':f.kind==='player'?'cqc-impact':null;if(!effect)return false;const duration=f.kind==='destroy'?55:f.kind==='parry'?30:f.kind==='shield'?13:f.kind==='hit'?18:17;return api()?.drawAt(c,effect,f.x,f.y,Math.max(0,duration-f.t),1,opts())===true;}
+ // The lifetime can be extended in large arenas and reset by a parry.
+ // Keep it off the gameplay object and capture it before any render skips.
+ const launches=new WeakMap();
+ function launch(b){if(b&&Number.isFinite(b.t))launches.set(b,b.t);}
+ function projectile(c,b,tick){
+  const effect=projectileEffects[b?.kind];
+  if(!effect||![b.x,b.y,b.vx,b.vy,b.t].every(Number.isFinite)||b.t<=0)return false;
+  const vehicle=b.owner==='enemy'&&b.vehicleWeapon&&Number.isFinite(tick)&&Number.isFinite(b.releaseTick);
+  const start=launches.get(b)??(b.owner==='enemy'?160:125);
+  const phase=Math.max(0,vehicle?tick-b.releaseTick:start-b.t),options=opts();
+  if(!options.reducedMotion){
+   c.save();c.translate(b.x,b.y);
+   root.CQC_PROJECTILE_FLIGHT?.draw(c,effect,b,phase,1,options);
+   c.restore();
+  }
+  return api()?.drawAt(c,effect,b.x,b.y,phase,1,{...options,angle:Math.atan2(b.vy,b.vx)})===true;
+ }
+ const events={shield:'block',parry:'parry',destroy:'explosion',hit:'armor',player:'hit'};
+ function impact(c,f){
+  if(!f||![f.x,f.y,f.t].every(Number.isFinite)||!Object.hasOwn(durations,f.kind))return false;
+  const effect={...f,max:durations[f.kind],type:events[f.kind]};
+  root.CQC_IMPACTS?.core(effect,{facing:f.kind==='parry'?1:-1});
+  return api()?.drawFX(c,effect,f.x,f.y,1,opts())===true;
+ }
  function event(c,e,state){if(!e||e.age<e.warn)return false;const age=e.age-e.warn;if(e.kind==='beam'){const id=['raymass','ray_mgR'].includes(state?.def?.id)?'fire-projectile':'heavy-rail';return api()?.drawBeam(c,e.from,{x:e.x,y:e.y},id,age,{...opts(),width:10})===true;}if(e.kind==='stomp'||e.kind==='sweep')return api()?.drawAt(c,e.kind==='sweep'?'steel-slash':'dust-plume',e.x,590,age,1,opts())===true;return false;}
- root.CQC_PASS18_ARSENAL_VFX={projectile,impact,event,prepare,ground,emission,sparks,projectileEffects:Object.freeze({...projectileEffects}),sourceLimits:'Native shared projectile and impact families; Arsenal attack clocks, hit areas and original warnings are retained. Individual beam weapon geometry is not certified 1:1.'};
+ root.CQC_PASS18_ARSENAL_VFX={launch,projectile,impact,event,prepare,ground,emission,sparks,projectileEffects:Object.freeze({...projectileEffects}),sourceLimits:'Native shared projectile and impact families; Arsenal attack clocks, hit areas and original warnings are retained. Individual beam weapon geometry is not certified 1:1.'};
 })(globalThis);

@@ -482,7 +482,7 @@ function draw(){
   if(!flight.trail(ctx,q,view))fx.trail(ctx,q,actors);
   if(!flight.body(ctx,q,objectArt.get(q.def.asset_id),view))drawProjectile(q,ctx);
  }
- fx.impacts(ctx,state);
+ fx.impacts(ctx,state,view);
  flight.impacts(ctx,state,view);
  if(showBoxes){ctx.strokeStyle='#d5c18580';ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,568);ctx.lineTo(width,568);ctx.stroke();}
  ctx.restore();

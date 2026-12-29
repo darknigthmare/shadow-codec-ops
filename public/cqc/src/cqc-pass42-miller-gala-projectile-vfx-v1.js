@@ -57,7 +57,7 @@
     if(q.dead||q.delay>0||![q.x,q.y,q.age,q.vx,q.vy].every(finite))return true;
     if(!reviewed(owner.f)){art.suppressed++;return true;}
     // Host has already translated to the projectile's rendered world position.
-    return paint(context,0,0,q.age,zoom,opts.rotationHandled?0:Math.atan2(q.vy,q.vx),'versus',{projectileID:q.id,burstID:q.burstId,ownerSlot:q.owner,uid:UID,costume:ID,slot:SLOT});
+    return paint(context,0,0,opts.reducedMotion?0:q.age,zoom,opts.rotationHandled?0:Math.atan2(q.vy,q.vx),'versus',{projectileID:q.id,burstID:q.burstId,ownerSlot:q.owner,uid:UID,costume:ID,slot:SLOT});
   }
   function readyForSupport(state,slot){return slot===SLOT&&reviewed(selected(state))&&art.state==='native-ready';}
   function markSupportShot(state,shot,slot){

@@ -60,9 +60,10 @@
         const tint=m.tag==='smoke'?[.77,.87,.94]:projectile[m.tag]||amber;
         add(toX(p.x)+p.face*origin.forward*zoom,toY(p.y)-origin.height*zoom,81,tint,.5*pulse(shot,9));
       }else if(m.kind==='projectile'&&firearm(m.tag)){
+        if(root.CQC_PROJECTILE_FLIGHT?.armed(p,m)===false)continue;
         // A delayed round leaves its barrel on the first step with age 1.
         if(a.id!=null&&m.count>1)for(const q of shots){
-          if(!q.dead&&!q.delay&&q.age>0&&q.burstId===a.id&&q.owner===p.slot&&!q.reflections)
+          if(!q.dead&&!q.delay&&q.age>0&&q.burstId===a.id&&q.owner===p.slot&&!q.reflections&&(!q.ownerActorId||q.ownerActorId===p.actorId))
             age=Math.min(age,q.age-1);
         }
         if(age>8)continue;
@@ -75,8 +76,10 @@
         if(!tint)continue;
         const box=combat?.hitbox?.(p),scale=zoom*(spatial?.ratio?.(p)||1);
         const reach=m.reach*Math.min(1.25,Math.max(.85,p.f?.reach||1));
-        const y=box?toY(box.y+box.h/2):toY(p.y)-(m.height||130)*scale;
-        const x=root.VeilbreakSpace&&box?toX(box.x+box.w*.5):toX(p.x)+p.face*reach*.45*scale;
+        const line=!root.VeilbreakSpace&&box&&root.CQC_IMPACTS?.line;
+        const y=box?toY(line?line(box,m):box.y+box.h/2):toY(p.y)-(m.height||130)*scale;
+        const start=line?(p.face>0?box.x:box.x+box.w):p.x;
+        const x=root.VeilbreakSpace&&box?toX(box.x+box.w*.5):toX(start)+p.face*reach*.45*scale;
         add(x,y,118,tint,.55*ramp((age+1)/2)*ramp((m.active-age)/2));
       }
     }
@@ -84,10 +87,15 @@
       const f=effects[i],age=f.max-f.t;
       if(f.t<=0||age<0)continue;
       if(f.kind==='blast'){
+        if(root.CQC_IMPACTS?.point(f)?.secondary)continue;
         const tint=Object.hasOwn(projectile,f.tag)?projectile[f.tag]:ember;
         add(toX(f.x),toY(f.y),175+45*age/f.max,tint,.88*pulse(age,f.max));
+      }else if(f.kind==='guard'||f.kind==='ring'&&f.tag==='counter'){
+        const point=root.CQC_IMPACTS?.point(f);
+        if(point)add(toX(point.x),toY(point.y),80,point.kind==='break'?ember:blue,.32*pulse(age,11));
       }else if(f.kind==='hit'&&(firearm(f.tag)||['fire','electric','rail','laser'].includes(f.tag))){
-        add(toX(f.x),toY(f.y),72,projectile[f.tag],.42*pulse(age,12));
+        const point=root.CQC_IMPACTS?.point(f)||f;
+        add(toX(point.x),toY(point.y),72,projectile[f.tag],.42*pulse(age,12));
       }
     }
     for(let i=shots.length-1;i>=0&&lights.length<6;i--){

@@ -45,7 +45,7 @@
    // A pending native source is handled without a one-frame procedural substitute.
    if(['not-requested','loading'].includes(item.status)){counts.suppressedPending++;return true;}
    if(item.status!=='ready'){counts.failedFallbacks++;return false;}
-   const index=phaseIndex(age,opts,duration),frame=a.frames[index],[x,y,w,h]=frame.rect,
+   const index=phaseIndex(age,opts,duration),frame=root.CQC_PROJECTILE_FLIGHT?.cell(a,index)||a.frames[index],[x,y,w,h]=frame.rect,
     unit=a.displayWidth/a.sourceScaleReferenceWidth*scale,dw=w*unit,dh=h*unit;
    c.save();
    // Bright artwork remains localized; noFlash dims it instead of replacing it with flashes.
@@ -75,8 +75,10 @@
   function readiness(fighters=[],opts={}){const files=filesFor(fighters,opts),companion=root.CQC_PASS18_COMPANION_VFX?.readiness(fighters,opts);return{ready:files.every(file=>images.get(file).status==='ready')&&(!companion||companion.ready),files,atlasCount:files.length,decodedPixelBytes:files.reduce((n,file)=>{const a=images.get(file);return n+a.width*a.height*4;},0),companion};}
   function whenReady(fighters=[],opts={}){return Promise.all([...filesFor(fighters,opts).map(file=>request(images.get(file),!!opts.retry)),root.CQC_PASS18_COMPANION_VFX?.whenReady(fighters,opts)??true]).then(results=>results.every(Boolean));}
   function versusEffect(q){const d=q?.def,r=catalog.versusMoveEffects[d?.id];
-   if(!r||d.kind!=='projectile'||d.tag!==r.tag||q.dead||q.delay>0||!Number.isFinite(q.x)||!Number.isFinite(q.y))return null;
-   return r.effect;
+   if(d?.kind!=='projectile'||q.dead||q.delay>0||!Number.isFinite(q.x)||!Number.isFinite(q.y))return null;
+   // The optional OC uses the same ballistics atlas as the preloaded muzzle.
+   if(d.id==='oc__parallaxe::specialForward'&&d.tag==='ballistic')return 'rifle-tracer';
+   return r&&d.tag===r.tag?r.effect:null;
   }
   // Both rounds use the same reviewed launcher frame. Place the ammunition
   // bands in tube space, after rotation and before restoring the projectile.
@@ -122,6 +124,8 @@
    const drawn=counts.nativeDraws;
    const ok=paint(c,id,q.age,zoom,opts);
    if(counts.nativeDraws>drawn&&(id==='smoke-shell'||id==='stun-shell'))shell(c,id,q.age||0,zoom,opts);
+   if(counts.nativeDraws>drawn&&id==='chaff-cloud'&&q.def.fuse)
+    root.CQC_PROJECTILE_FLIGHT?.canister(c,opts.reducedMotion?0:q.age,zoom);
    c.restore();if(ok)counts.projectile++;return ok;
   }
   function coreEffect(p,owner){
@@ -134,38 +138,68 @@
    }
    if(p.kind==='debris'&&/mantis|tretij/.test(id))return'telekinetic-fragment';
    if(p.kind==='puppet'&&/screaming|mantis/.test(id))return'mantis-doll';
-   if(p.kind==='grenade'&&/mg1|mg2/.test(id))return'pineapple-grenade';
+   if(p.kind==='mgdGrenade'||p.kind==='grenade'&&/mg1|mg2/.test(id))return'pineapple-grenade';
    return catalog.coreKinds[p.kind]||null;
   }
   function drawCoreProjectile(c,p,owner,opts={}){
    const id=coreEffect(p,owner);if(!id)return false;
+   p=root.CQC_PROJECTILE_FLIGHT?.coreShot(p,owner)||p;
    const visualY=p.exploding?(p.kind==='zgGrenade'?Math.max(87,p.y):p.kind==='zgMine'?75:65):p.y;
-   c.save();c.translate(p.x,-visualY);if(!catalog.effects[id].grounded&&!p.exploding)c.rotate(Math.atan2(-(p.vy||0),p.vx||1));
+   c.save();c.translate(p.x,-visualY);
    const scale=p.kind==='puppet'?3:1,age=p.exploding?Math.max(0,9-p.exploding):p.age??(opts.time||0)*60;
+   if(!catalog.effects[id].grounded&&!p.exploding){
+    root.CQC_PROJECTILE_FLIGHT?.draw(c,id,p,age,scale,opts,age,-1);
+    c.rotate(Math.atan2(-(p.vy||0),p.vx??1));
+   }
    const ok=paint(c,id,age,scale,opts,p.exploding?9:undefined);c.restore();if(ok)counts.coreProjectile++;return ok;
   }
   function drawBossProjectile(c,p,opts={}){
    if(!p||p.dead||p.hit||p.delay>0||p.ttl<=0||p.life<=0||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
-   const kind=p.kind||p.type||opts.kind,id=catalog.bossKinds[kind]||(kind==='rocket'?'stinger-missile':null);
-   if(!id)return false;const flipY=opts.coordinateY==='down'?1:-1;
-   c.save();c.translate(p.x,flipY*p.y);if(!catalog.effects[id].grounded)c.rotate(Math.atan2(flipY*(p.vy||0),p.vx||1));
-   const ok=paint(c,id,p.age??(opts.time||0)*60,opts.scale||1,opts);c.restore();if(ok)counts.bossProjectile++;return ok;
+   const kind=p.kind||p.type||opts.kind,id=catalog.bossKinds[kind]||(kind==='nikita'?'nikita-missile':kind==='rocket'?'stinger-missile':null);
+   if(!id||p.nativePending)return false;
+   const flipY=opts.coordinateY==='down'?1:-1,scale=opts.scale||1;
+   const age=root.CQC_PROJECTILE_FLIGHT?.elapsed(p,kind,opts)??p.age??(opts.time||0)*60;
+   c.save();c.translate(p.x,flipY*p.y);
+   if(!catalog.effects[id].grounded){
+    root.CQC_PROJECTILE_FLIGHT?.draw(c,id,p,age,scale,opts,p.trail?.length??age,flipY);
+    c.rotate(Math.atan2(flipY*(p.vy||0),p.vx??1));
+   }
+   const ok=paint(c,id,age,scale,opts);c.restore();if(ok)counts.bossProjectile++;return ok;
   }
   function effectFor(f){
    if(f?.kind==='text')return null;
    if(f?.kind==='blast'&&f.tag==='tranq')return 'guard-impact';
-   if(f?.kind==='blast'||f?.type==='explosion'||f?.type==='shieldBlast')return'explosion';
+   // Devices with no thermal charge keep their own material at the trigger.
+   if(f?.kind==='blast')return catalog.fxTags[f.tag]||'explosion';
+   if(f?.type==='explosion'||f?.type==='shieldBlast')return'explosion';
    if(f?.kind==='guard'||['block','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
    if(['shatter','armor','nanoArmor','shieldCut','disarm'].includes(f?.type))return'metal-hit';
    if(['teleport','splitEvade','nanoRepair'].includes(f?.type))return'stealth-distortion';
    return catalog.fxTags[f?.tag]||'cqc-impact';
   }
   function drawFX(c,f,x,y,zoom=1,opts={}){
-   const id=effectFor(f);if(!id||![x,y,zoom].every(Number.isFinite))return false;
-   const age=f.max!==undefined?f.max-f.t:Math.max(0,(.65-(f.life||0))*60),duration=f.max||39;
+   const mark=root.CQC_IMPACTS?.point(f),id=mark?.effect||effectFor(f);
+   if(!id||![x,y,zoom].every(Number.isFinite)||zoom<=0)return false;
+   const age=f.max!==undefined?f.max-f.t:Math.max(0,Math.round((.65-(f.life||0))*60));
+   // Compress only the four source exposures. The simulation owns f.t and the text clock.
+   const duration=mark?Math.min(mark.duration,f.max||39):f.max||39;
+   if(mark&&(age<0||age>=duration))return true;
+   const scale=mark?Math.max(.56,zoom)*mark.power:zoom;
    c.save();c.translate(x,y);
-   const ok=paint(c,id,age,zoom,opts,duration);
-   if(ok&&f.kind==='blast'&&f.tag==='tranq'){
+   if(mark){
+    if(mark.floor!=null&&mark.floor-mark.y<130){
+     c.beginPath();c.rect(-220*scale,-220*scale,440*scale,220*scale+(mark.floor-mark.y)*zoom);c.clip();
+    }
+    c.scale(mark.face,1);
+    if(mark.angle&&f.kind==='hit')c.rotate(mark.angle);
+    c.globalAlpha*=Math.min(1,(duration-age)/Math.min(7,duration));
+   }
+   const before=counts.nativeDraws;
+   const ok=paint(c,id,age,scale,opts,duration);
+   if(mark&&!mark.secondary&&!opts.compact&&counts.nativeDraws>before){
+    c.save();c.scale(scale,scale);root.CQC_IMPACTS.draw(c,mark,age/duration,opts);c.restore();
+   }
+   if(counts.nativeDraws>before&&f.kind==='blast'&&f.tag==='tranq'){
     // A cold pressure front, distinct from the thermal explosion. Draw the
     // ring on the centre of the actual burst even after a camera shift.
     const t=opts.reducedMotion?.5:Math.min(1,Math.max(0,age/duration));
@@ -193,23 +227,35 @@
    let id=tag==='tentacle'?'tentacle-motion':tag==='electric'?'electrical-contact':tag==='fire'?'fire-projectile':
     ['blade','knife','machete','spear'].includes(tag)?(/sam/.test(uid)?'hf-red-slash':/raiden.*mgr|blade_wolf|wolf_robot/.test(uid)?'hf-blue-slash':'steel-slash'):'cqc-impact';
    if(/blade_wolf/.test(uid)&&tag==='blade')id='chainsaw-sparks';
-   c.save();c.translate((move.reach||0)*.45*zoom,0);const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24);c.restore();if(ok)counts.melee++;return ok;
+   const before=counts.nativeDraws;
+   c.save();c.translate((move.reach||0)*.45*zoom,0);
+   if(root.CQC_IMPACTS&&id==='cqc-impact')c.globalAlpha*=.32;
+   const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24);
+   c.restore();
+   if(counts.nativeDraws>before)root.CQC_IMPACTS?.melee(c,move,phase,zoom,opts);
+   if(ok)counts.melee++;return ok;
   }
   function drawMuzzle(c,actor,move,age,zoom=1,opts={}){
-   const tube=root.CQC_PASS35_PW_BOX_ARTICULATION;
+   if(opts.noFlash||opts.reducedMotion)return false;
+   const tube=root.CQC_PASS35_PW_BOX_ARTICULATION,drawn=counts.nativeDraws;
    if(tube?.ownsProjectile?.(actor,move)){
     const shot=tube.fireAge(actor),p=opts.position,o=opts.visualOrigin;
-    if(shot==null||opts.reducedMotion||opts.noFlash||o?.reviewKind!=='source-native-pw-cardboard-tube-shared-render-emission'||
+    if(shot==null||o?.reviewKind!=='source-native-pw-cardboard-tube-shared-render-emission'||
        ![p?.x,p?.y,o.forward,o.height,o.angle].every(Number.isFinite))return false;
     c.save();c.translate(p.x+actor.face*o.forward*zoom,p.y-o.height*zoom);c.rotate(o.angle);
     const ok=paint(c,'muzzle-flash',shot,zoom*.8,opts,9);
+    if(counts.nativeDraws>drawn)root.CQC_PROJECTILE_FLIGHT?.muzzle(c,move,shot,zoom,opts);
     c.restore();if(ok)counts.muzzle++;return ok;
    }
    if(!actor||!move||move.kind!=='projectile'||!['ballistic','precision','tranq'].includes(move.tag)||!Number.isFinite(age)||age<0||age>8)return false;
    const pos=opts.position,face=actor.face||actor.facing||1;
    if(!pos||![pos.x,pos.y].every(Number.isFinite))return false;
    const origin=opts.visualOrigin||move.projectileOrigin?.[face],forward=origin?.forward??52,height=origin?.height??move.height??140;
-   c.save();c.translate(pos.x+face*forward*zoom,pos.y-height*zoom);c.scale(face,1);const ok=paint(c,'muzzle-flash',age,zoom,opts,8);c.restore();if(ok)counts.muzzle++;return ok;
+   c.save();c.translate(pos.x+face*forward*zoom,pos.y-height*zoom);c.scale(face,1);
+   if(Number.isFinite(opts.shotAngle))c.rotate(opts.shotAngle);
+   const ok=paint(c,'muzzle-flash',age,zoom,opts,8);
+   if(counts.nativeDraws>drawn)root.CQC_PROJECTILE_FLIGHT?.muzzle(c,move,age,zoom,opts);
+   c.restore();if(ok)counts.muzzle++;return ok;
   }
   function drawAt(c,id,x,y,age=0,scale=1,opts={}){
    if(![x,y].every(Number.isFinite))return false;c.save();c.translate(x,y);if(Number.isFinite(opts.angle))c.rotate(opts.angle);const ok=paint(c,id,age,scale,opts);c.restore();return ok;
@@ -218,7 +264,7 @@
    if(!from||!to||![from.x,from.y,to.x,to.y].every(Number.isFinite))return false;const a=catalog.effects[id];if(!a)return false;
    const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy);if(length<=0||length>2400)return false;const item=images.get(a.file);
    if(item.status==='not-requested')void request(item);if(['not-requested','loading'].includes(item.status)){counts.suppressedPending++;return true;}if(item.status!=='ready')return false;
-   const index=phaseIndex(age,opts),[x,y,w,h]=a.frames[index].rect,height=Math.max(2,Math.min(40,opts.width||10));
+   const index=phaseIndex(age,opts),[x,y,w,h]=(root.CQC_PROJECTILE_FLIGHT?.cell(a,index)||a.frames[index]).rect,height=Math.max(2,Math.min(40,opts.width||10));
    c.save();c.translate(from.x,from.y);c.rotate(Math.atan2(dy,dx));if(a.bright&&opts.noFlash!==false)c.globalAlpha*=.46;if(a.bright&&opts.reducedMotion)c.globalAlpha*=.78;
    c.drawImage(item.image,x,y,w,h,0,-height/2,length,height);c.restore();counts.nativeDraws++;seenFrames.set(id,(seenFrames.get(id)||0)|(1<<index));return true;
   }
@@ -255,7 +301,7 @@
    if(h.w>h.h*2){const ok=drawBeam(c,{x:h.x,y:h.y+h.h/2},{x:h.x+h.w,y:h.y+h.h/2},id,age,{...opts,width:Math.min(40,h.h)});if(ok)counts.hazard++;return ok;}
    const item=images.get(a.file);if(item.status==='not-requested')void request(item);
    if(['not-requested','loading'].includes(item.status)){counts.suppressedPending++;return true;}if(item.status!=='ready')return false;
-   const index=phaseIndex(age,opts),[x,y,w,height]=a.frames[index].rect,unit=Math.min(h.w/w,h.h/height),dw=w*unit,dh=height*unit;
+   const index=phaseIndex(age,opts),[x,y,w,height]=(root.CQC_PROJECTILE_FLIGHT?.cell(a,index)||a.frames[index]).rect,unit=Math.min(h.w/w,h.h/height),dw=w*unit,dh=height*unit;
    c.save();if(a.bright&&opts.noFlash!==false)c.globalAlpha*=.46;if(a.bright&&opts.reducedMotion)c.globalAlpha*=.78;
    c.drawImage(item.image,x,y,w,height,h.x+(h.w-dw)/2,h.y+(h.h-dh)/2,dw,dh);c.restore();
    counts.nativeDraws++;counts.hazard++;seenFrames.set(id,(seenFrames.get(id)||0)|(1<<index));return true;

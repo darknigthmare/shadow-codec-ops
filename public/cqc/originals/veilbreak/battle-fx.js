@@ -441,7 +441,7 @@
   // Only cels used during play are compiled. Two fighters can share paths
   // without sharing age, opacity or orientation.
   const paths = new WeakMap();
-  function drawCel(ctx, family, age, power, face, reduced, ink) {
+  function drawCel(ctx, family, age, power, face, reduced, ink, noFlash) {
     const sequence=cels[family];
     const exposure=reduced ? 1 : Math.floor(age/2);
     const frame=sequence[exposure];
@@ -458,7 +458,8 @@
     // A short, local core brightest at full extension. Its scale and tone
     // change on exposure boundaries only, never on a second particle clock.
     let fill=body;
-    if(!reduced && exposure<3){
+    if(noFlash)ctx.globalAlpha*=.66;
+    if(!reduced && !noFlash && exposure<3){
       const radius=exposure===0 ? 34 : exposure===1 ? 58 : 66;
       glow(ctx,radius,body);
       fill=ctx.createRadialGradient(0,0,4,0,0,radius);
@@ -576,12 +577,20 @@
           else if(f.tag==='counter')mark.y=box.y+box.h*.37;
         }
       }
+      // Keep the illustrated foot and palm anchors. For a live projectile,
+      // use the contact captured before reflection or removal from the field.
+      const hit=root.CQC_IMPACTS?.point(f);
+      if(hit?.projectile){
+        mark.x=hit.x;mark.y=hit.y;mark.face=-hit.face;
+      }else if(hit){
+        hit.x=mark.x;hit.y=mark.y;
+      }
       contacts.set(f,mark);
     }
   }
 
-  function impacts(ctx, state) {
-    const reduced = reducedMotion();
+  function impacts(ctx, state, view = {}) {
+    const reduced = reducedMotion() || view.reducedMotion === true;
     stance(ctx, state.a);
     stance(ctx, state.b);
     const zoom=root.VeilbreakSpace?.view(state)?.zoom || 1;
@@ -615,7 +624,7 @@
         ctx.strokeText(f.text, 0, y);
         ctx.fillText(f.text, 0, y);
       } else if (cel && (family!=='hit' || budget-- > 0)) {
-        drawCel(ctx,family,age,mark?.power??1,mark?.face??1,reduced,ink);
+        drawCel(ctx,family,age,mark?.power??1,mark?.face??1,reduced,ink,view.noFlash);
       } else if (cel && family==='hit') {
         // The extra strokes of a crowd contact stay small.
         spark(ctx,0,0,8,ink);
@@ -625,7 +634,7 @@
         arc(ctx, r, colors.shield, 5, -.95, .95);
         arc(ctx, r, colors.shield, 5, Math.PI - .95, Math.PI + .95);
         arc(ctx, r - 6, white, 1.5);
-      } else if (f.kind === 'ring' || reduced) {
+      } else if (f.kind === 'ring' || reduced || view.noFlash) {
         arc(ctx, reduced ? (blast ? 36 : 20) : 14 + 34 * t, ink, 2.5);
         if (f.kind === 'hit') spark(ctx, 0, 0, 11, white);
       } else {

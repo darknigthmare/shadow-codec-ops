@@ -132,8 +132,10 @@
 <script src="../src/cqc-pass16-machine-pose-b.js"></script>
 <script src="../src/cqc-pass16-machine-pose.js"></script>
 <script src="../src/cqc-pass16-acid-native.js"></script>
+<script src="../src/cqc-impacts.js"></script>
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
+<script src="../src/cqc-projectile-flight.js"></script>
 <script src="../src/cqc-stage-layer-data.js"></script>
 <script src="../src/cqc-pass12-stage-data.js"></script>
 <script src="../src/cqc-pass14-rex-stage-data.js"></script>
@@ -175,6 +177,7 @@
 <script src="../src/cqc-optique.js"></script>
 <script src="../src/cqc-degats-decor.js" data-smoke-only></script>
 <script src="../src/cqc-pass18-arsenal-vfx.js"></script>
+<script src="../src/cqc-bruitages.js"></script>
 <script src="../src/cqc-defis-machines.js"></script>
 <script id="acid31-script">
 (()=>{'use strict';
@@ -210,6 +213,7 @@ function start(){
  if(window.CQC_PASS16_ACID_ART?.deferStart(selectedBoss,start,{mode:selectedMode,difficulty:ui.difficulty.value}))return;
  resetState();running=true;paused=false;controls.clear();
  ui.result.hidden=ui.pause.hidden=true;room.engage(id);
+ window.CQC_BRUITAGES?.challenge(state);
  ui.log.textContent=defs[id].episode+' · '+defs[id].name;
  draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -275,7 +279,9 @@ function update(dt){if(!state||paused)return;const p=state.player,d=defs[state.b
  const r=playerRect();for(const h of state.hazards){h.t-=dt;if(h.t<=0&&h.active>0){h.active-=dt;const ray=machineRayFor(h),hit=h.nativeWeapon?!!ray&&rayHitsRect(ray,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit&&!h.hit){h.hit=true;damagePlayer(h.damage)}}}
  state.hazards=state.hazards.filter(h=>h.t>0||h.active>0);state.attackStage=state.hazards.some(h=>h.t>0)?'warn':state.hazards.some(h=>h.active>0)?'active':'';
 }
-function finish(win,label){if(!running)return;running=false;controls.clear();cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;saveProfile();refreshProfile();ui.resultTitle.textContent=state.mode==='chronicle'?'DOSSIER CLASSÉ':'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label;ui.resultText.textContent=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.hits}/${state.shots} impacts · ${state.damageTaken} dégâts reçus · ${state.interrupts} interruption(s).`;ui.result.hidden=false;}
+function finish(win,label){if(!running)return;
+ window.CQC_BRUITAGES?.result();
+ running=false;controls.clear();cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;saveProfile();refreshProfile();ui.resultTitle.textContent=state.mode==='chronicle'?'DOSSIER CLASSÉ':'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label;ui.resultText.textContent=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.hits}/${state.shots} impacts · ${state.damageTaken} dégâts reçus · ${state.interrupts} interruption(s).`;ui.result.hidden=false;}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#06100d';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#9fc8ac';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*Math.max(0,Math.min(1,val/max)),h-4);ctx.fillStyle='#edf4d3';ctx.font='bold 14px monospace';ctx.fillText(label,x,y-7)}
 function draw(){
  if(!state)return;
@@ -294,7 +300,9 @@ function draw(){
 function drawPreview(){
  stop();state=null;room.preview(selectedBoss,selectedMode);
 }
-function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);
+ window.CQC_BRUITAGES?.challenge(state);
+ draw();if(running)raf=requestAnimationFrame(loop)}
 const plate=window.CQC_DEFIS_MACHINES,room=plate.install('acid31',root,ui);
 const controls=plate.controls(root,keys,{
  running:()=>running,
@@ -319,6 +327,7 @@ function togglePause(){
  controls.clear();
  paused=!paused;ui.pause.hidden=!paused;
  if(paused){
+  window.CQC_BRUITAGES?.silence();
   cancelAnimationFrame(raf);button('resume').focus({preventScroll:true});
  }else{
   canvas.focus({preventScroll:true});last=performance.now();raf=requestAnimationFrame(loop);

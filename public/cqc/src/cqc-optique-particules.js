@@ -132,18 +132,22 @@
       if(f.tag==='smoke'||f.tag==='tranq'&&blast)continue;
       const age=f.max-f.t,life=blast?24:guard?14:18;
       if(!(age>=0 && age<life && f.t>0))continue;
-      const x=toX(f.x),y=toY(f.y);
+      const mark=root.CQC_IMPACTS?.point(f),point=mark||f;
+      if(mark?.secondary)continue;
+      const x=toX(point.x),y=toY(point.y);
       if(!Number.isFinite(x)||!Number.isFinite(y))continue;
       // Birth frame and world position survive pauses, camera shifts and replay seeks.
       let seed=Math.imul(s.frame-age,73856093)^Math.imul(f.x,19349663)^Math.imul(f.y,83492791);
       const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
       const cool=guard||['tranq','electric','emp','rail','cold','shield'].includes(f.tag);
-      const metal=['blade','knife','spear','armor','precision'].includes(f.tag);
+      const metal=mark?.metal||['blade','knife','spear','armor','precision'].includes(f.tag);
       const n=blast?24:guard?10:14,turn=random()*Math.PI*2;
       for(let k=0;k<n && count<limit;k++){
         const angle=turn+(k+random()*.72)*Math.PI*2/n;
         const speed=(.45+random()*.55)*(blast?10:guard?6:8);
-        const vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed*.76-(blast?3:1.9);
+        // A plate scatters fragments back towards the source. A soft hit carries through.
+        const bias=blast||!mark?0:guard||metal?-.48:.35;
+        const vx=(Math.cos(angle)+bias)*(mark?.face||1)*speed,vy=Math.sin(angle)*speed*.76-(blast?3:1.9);
         const t=age+1,gravity=.28,fall=vy+gravity*t;
         const px=x+vx*t*zoom,py=y+(vy*t+gravity*t*t*.5)*zoom;
         const fade=1-age/life;

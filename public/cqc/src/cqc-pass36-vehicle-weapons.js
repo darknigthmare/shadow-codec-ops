@@ -46,7 +46,7 @@
   }
   return true;
  }
- function drawEvent(c,e,s,camera={zoom:1}){
+ function drawEvent(c,e,s,camera={zoom:1},view={}){
   if(!e?.vehicleWeapon||!handles(s,e))return false;
   const age=e.age-e.warn,zoom=finite(camera.zoom)&&camera.zoom>0?camera.zoom:1;
   c.save();try{
@@ -56,7 +56,9 @@
    // Local muzzle flash replaces the former full-length damaging laser band.
    // Use the exact release snapshot, so a moving aircraft never drags the flash.
    const d=e.age-e.lastBallisticReleaseAge,q=e.lastBallisticSource;
-   if(q&&d>=0&&d<3){const length=(s.def.id==='m1tank'?18:10)/zoom,width=(s.def.id==='m1tank'?6:3)/zoom;c.translate(q.x,q.y);c.rotate(q.angle);c.fillStyle=d===0?'#fff0b8':'#edac58';c.beginPath();c.moveTo(0,-width*.45);c.lineTo(length,0);c.lineTo(0,width*.45);c.closePath();c.fill();}
+   if(q&&d>=0&&d<3&&!view.noFlash&&!view.reducedMotion){const length=(s.def.id==='m1tank'?18:10)/zoom,width=(s.def.id==='m1tank'?6:3)/zoom;c.translate(q.x,q.y);c.rotate(q.angle);c.fillStyle=d===0?'#fff0b8':'#edac58';c.beginPath();c.moveTo(0,-width*.45);c.lineTo(length,0);c.lineTo(0,width*.45);c.closePath();c.fill();
+    root.CQC_PROJECTILE_FLIGHT?.muzzle(c,{tag:'ballistic',fuse:s.def.id==='m1tank'},d*3,.72/zoom,view);
+   }
   }finally{c.restore();}return true;
  }
  const api=Object.freeze({schema:'cqc.pass36.vehicle-weapons/1',patterns,prepareEvent,stepEvent,drawEvent,limits,audit:Object.freeze({sourcePNGBytesChanged:false,schedulerChanged:false,healthPoolsChanged:false,damageBudgetsPreserved:true,absolute1to1Certified:false})});

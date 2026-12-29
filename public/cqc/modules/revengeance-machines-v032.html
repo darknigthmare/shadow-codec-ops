@@ -102,8 +102,10 @@
     </section>
   </main>
 </section>
+<script src="../src/cqc-impacts.js"></script>
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
+<script src="../src/cqc-projectile-flight.js"></script>
 <script src="../src/cqc-machine-parts-renderer-v1.js"></script>
 <script src="../src/cqc-machine-parts-catalog-v1.js"></script>
 <script src="../src/cqc-pass16-machine-catalog.js"></script>
@@ -174,6 +176,7 @@
 <script src="../src/cqc-optique.js"></script>
 <script src="../src/cqc-degats-decor.js" data-smoke-only></script>
 <script src="../src/cqc-pass18-arsenal-vfx.js"></script>
+<script src="../src/cqc-bruitages.js"></script>
 <script src="../src/cqc-defis-machines.js"></script>
 <script>
 (()=>{
@@ -298,6 +301,7 @@ function start(){
  if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'raiden',opponent:id,source:'mgr32',difficulty},start))return;
  resetState();running=true;paused=false;controls.clear();
  ui.result.hidden=ui.pause.hidden=true;room.engage(id);
+ window.CQC_BRUITAGES?.challenge(state);
  ui.log.textContent=defs[id].episode+' · '+defs[id].name;
  draw();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -461,7 +465,9 @@ function update(dt){if(!state||paused)return;const machineFrame=state.machineClo
  if(state.boss==='grad')state.batteryOpen=Math.max(0,state.batteryOpen-world);if(state.boss==='excelsus')state.bladeOpenT=Math.max(0,state.bladeOpenT-world);
  if(p.bladeModeT<=0){state.machineClock=(state.machineClock||0)+world*60;state.attackCd-=world;if(state.attackCd<=0)chooseAttack();updateProjectiles(world);updateHazards(world)}
 }
-function finish(win,label){if(!running)return;running=false;controls.clear();cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;const summary=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.stats.hits}/${state.stats.shots} touches · ${state.stats.parries} parade(s) · ${state.stats.cuts} coupe(s) · ${state.stats.damageTaken} dégâts reçus.`;profile.lastRuns.unshift({boss:state.boss,win,elapsed,stats:state.stats,date:new Date().toISOString()});profile.lastRuns=profile.lastRuns.slice(0,24);
+function finish(win,label){if(!running)return;
+ window.CQC_BRUITAGES?.result();
+ running=false;controls.clear();cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;const summary=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.stats.hits}/${state.stats.shots} touches · ${state.stats.parries} parade(s) · ${state.stats.cuts} coupe(s) · ${state.stats.damageTaken} dégâts reçus.`;profile.lastRuns.unshift({boss:state.boss,win,elapsed,stats:state.stats,date:new Date().toISOString()});profile.lastRuns=profile.lastRuns.slice(0,24);
  if(win&&selectedMode==='chronicle'){chainElapsed+=elapsed;if(chainIndex<2){ui.resultTitle.textContent='CIBLE NEUTRALISÉE';ui.resultText.textContent=`${summary} Prochaine cible : ${defs[['ray','grad','excelsus'][chainIndex+1]].name}.`;ui.cont.hidden=false;ui.retry.hidden=true;ui.result.hidden=false;saveProfile();return}profile.archiveWins=(profile.archiveWins||0)+1;if(!profile.archiveBest||chainElapsed<profile.archiveBest)profile.archiveBest=chainElapsed;ui.resultTitle.textContent='ARCHIVE MACHINES CLASSÉE';ui.resultText.textContent=`Trois machines neutralisées en ${formatTime(chainElapsed)}. ${summary}`;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false;return}
  if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;ui.resultTitle.textContent=label||'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label||'OPÉRATION ÉCHOUÉE';ui.resultText.textContent=summary;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#07080c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#657682';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*clamp(val/max,0,1),h-4);ctx.fillStyle='#edf4f7';ctx.font='bold 13px monospace';ctx.fillText(label,x,y-7)}
@@ -492,7 +498,7 @@ function draw(){
  plate.foreground(ctx,state,bossPoint());
  room.sync(state,targetName(),formatTime(state.t),canBlade());
  for(const h of state.hazards){const warn=h.warn>0,native=machineRayFor(h);if(native){ctx.save();ctx.strokeStyle=warn?'#ffd05ba0':'#ff895b';ctx.lineWidth=warn?2:native.radius*2;ctx.setLineDash(warn?[12,8]:[]);if(warn||!window.CQC_PASS18_VFX?.drawBeam(ctx,native.from,native.to,'fire-projectile',(h.initialActive-h.active)*60,{width:native.radius*2,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})){ctx.beginPath();ctx.moveTo(native.from.x,native.from.y);ctx.lineTo(native.to.x,native.to.y);ctx.stroke();}ctx.restore();continue;}plate.threat(ctx,h,{episode:'mgr',attackKind:state.attackKind,time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})}
- for(const pr of state.projectiles){if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#9ff5ff':'#ff6b78';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#e6ffff':'#ffd0d5';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.07,pr.y-pr.vy*.07);ctx.stroke()}
+ for(const pr of state.projectiles){if(pr.nativePending||pr.delay>0)continue;if(window.CQC_PASS18_VFX?.drawBossProjectile(ctx,pr,{coordinateY:'down',time:state.startedAt-state.t,noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}))continue;ctx.fillStyle=pr.side==='player'?'#9ff5ff':'#ff6b78';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=pr.side==='player'?'#e6ffff':'#ffd0d5';ctx.beginPath();ctx.moveTo(pr.x,pr.y);ctx.lineTo(pr.x-pr.vx*.07,pr.y-pr.vy*.07);ctx.stroke()}
  for(const s of state.slashes){ctx.save();ctx.globalAlpha=clamp(s.life/.45,0,1);ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.scale(s.scale||1,s.scale||1);if(!window.CQC_PASS18_VFX?.paint(ctx,'hf-blue-slash',(.45-s.life)*60,1,{noFlash:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches},27)){ctx.strokeStyle='#f5ffff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-70,0);ctx.lineTo(70,0);ctx.stroke();}ctx.restore()}
  const p=state.player,d=defs[state.boss];
  bar(42,42,420,23,p.hp,p.maxHp,'#69d583','RAIDEN');
@@ -525,7 +531,9 @@ function draw(){
 function drawPreview(){
  stop();state=null;room.preview(selectedBoss,selectedMode);
 }
-function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);
+ window.CQC_BRUITAGES?.challenge(state);
+ draw();if(running)raf=requestAnimationFrame(loop)}
 const plate=window.CQC_DEFIS_MACHINES,room=plate.install('mgr32',root,ui);
 const controls=plate.controls(root,keys,{
  running:()=>running,
@@ -545,6 +553,7 @@ function togglePause(){
  controls.clear();
  paused=!paused;ui.pause.hidden=!paused;
  if(paused){
+  window.CQC_BRUITAGES?.silence();
   cancelAnimationFrame(raf);button('resume').focus({preventScroll:true});
  }else{
   canvas.focus({preventScroll:true});last=performance.now();raf=requestAnimationFrame(loop);

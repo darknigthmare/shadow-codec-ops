@@ -24,6 +24,7 @@
   }
   function impact(s,point,kind='hit',part=s.target){
     if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+    root.CQC_BRUITAGES?.impact(kind,point.x);
     const owner=view(s),hit={x:point.x,y:point.y+shift,part,tick:clock(s),unit:0};
     owner.fx.push({...hit,kind,t:durations[kind]});
     if(kind==='destroy')owner.wreckage.push(hit);
@@ -35,8 +36,8 @@
     Object.assign(owner.player,{x:p.x,y:p.y+shift,face:1,hp:p.hp,vy:p.vy,crouch:p.crouch,
       card:p.card,reload:p.card==='reload'?1:0,cd:(p.action||0)*60});
     owner.fx=owner.fx.filter(f=>(f.t=durations[f.kind]-(owner.tick-f.tick))>0);
-    owner.bullets=s.projectiles.map(b=>({x:b.x,y:b.y+shift,
-      kind:b.type==='nikita'||b.type==='stinger'?'missile':b.type,owner:b.side==='boss'?'enemy':'player'}));
+    owner.bullets=s.projectiles.filter(b=>!b.nativePending&&!(b.delay>0)).map(b=>({x:b.x,y:b.y+shift,
+      kind:b.type==='nikita'||b.type==='stinger'?'missile':b.type||b.kind,owner:b.side==='boss'?'enemy':'player'}));
     const settings=optics.adapt(options.get(),owner,paused);
     const far=optics.backdrop(c,settings);
     far.save();far.translate(0,-shift);
@@ -227,7 +228,9 @@
     }
     for(const b of tiles)image(b.querySelector('.miniature'),cardID(b));
     options.mountDialog($('optique'));
+    root.CQC_BRUITAGES?.mount($('resume'));
     function cancel(){
+      root.CQC_BRUITAGES?.silence();
       scenes.cancelPending();pilot.cancelPendingLaunch();
       root.CQC_PASS16_ACID_ART?.cancel();root.CQC_PASS18_MACHINES.cancelPendingLaunch();
       root.CQC_PASS18_VFX.cancelPendingLaunch();

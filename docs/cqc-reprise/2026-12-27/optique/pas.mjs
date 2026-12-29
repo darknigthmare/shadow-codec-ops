@@ -1,6 +1,7 @@
 // Exercise the player-facing walk control, both directions, including
 // the exact tick to which a suspended technique must return.
-// --natifs also exercises lazy imports, in fresh pages of twenty at a time.
+// Refresh the browser context after 96 local looks or 20 lazy imports.
+// A .partial.json file records completed batches for a long local run.
 // --selection=file.json accepts an array of uid:costume keys.
 import {chromium,server} from '../../2026-12-12/scale/archive/local-browser.mjs';
 import {pinned} from './sources.mjs';
@@ -15,9 +16,10 @@ const selection=process.argv.find(v=>v.startsWith('--selection='))?.slice(12);
 const subset=selection&&new Set(JSON.parse(await readFile(selection,'utf8')));
 if(native&&process.argv.includes('--ecran'))throw Error('Use --natifs separately from --ecran');
 if(subset)assert(subset.size>0);
-const results=[];
+const results=[],batchSize=native?20:96;
+const stem=(measure?'cadrages-pas':'cycles')+(native?'-natifs':'');
 try{
- for(let start=0;;start+=20){
+ for(let start=0;;start+=batchSize){
   const p=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'no-preference'});
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(95000);
   await p.route(/^https:/,native?pinned:r=>r.abort());
@@ -143,7 +145,7 @@ try{
   if(!start)console.log('Cycles',keys.length,'articulated',keys.filter(k=>k.rig).length,'missing',missing.length,missing.slice(0,12));
   const ready='#tenue-plan[data-ready=true]';
   const picks=await p.evaluate(()=>__CQC053Roster.getPicks());
-  if(!native){
+  if(!native&&!start){
     await p.selectOption('#tenue-fighter','oc__parallaxe');
     await p.selectOption('#tenue-look','survive');
     await p.waitForSelector(ready+'[data-costume=survive]');
@@ -203,12 +205,12 @@ try{
     assert.notEqual(await p.locator('#tenue-plan').getAttribute('data-pose'),'walk');
     await p.emulateMedia({reducedMotion:'no-preference'});
     await button.waitFor({state:'visible'});
-  }else assert.equal(keys.length,320);
+  }else if(native)assert.equal(keys.length,320);
   assert.deepEqual(errors,[]);
   if(process.argv.includes('--ecran'))break;
   if(measure)await p.evaluate(()=>{window.CQC_CODEX_CADRAGES={};});
   const chosen=subset?keys.filter(row=>subset.has(row.uid+':'+row.costume)):keys;
-  const batch=native?chosen.slice(start,start+20):chosen;
+  const batch=chosen.slice(start,start+batchSize);
   for(const key of batch){
     const row={...key,...await p.evaluate(([key,mode])=>examine(key,mode),[key,measure])};
     results.push(row);
@@ -218,9 +220,11 @@ try{
   assert.deepEqual(await p.evaluate(()=>__CQC053Roster.getPicks()),picks);
   assert.deepEqual(errors,[]);
   await p.close();
-  if(native&&start+20<chosen.length)continue;
-  const stem=measure?'cadrages-pas':'cycles';
-  if(dir)await writeFile(join(dir,stem+(native?'-natifs':'')+'.json'),JSON.stringify(results));
+  if(start+batchSize<chosen.length){
+    if(dir)await writeFile(join(dir,stem+'.partial.json'),JSON.stringify(results));
+    continue;
+  }
+  if(dir)await writeFile(join(dir,stem+'.json'),JSON.stringify(results));
   if(!native){
     assert.deepEqual(missing,[]);
     assert.equal(keys.filter(k=>!k.machine).length,640+additional);
