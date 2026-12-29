@@ -653,6 +653,7 @@ root.CQCCombat046=api;root.CQCCombat045=api;if(typeof module!=='undefined'&&modu
 <script src="../src/cqc-styles-extra.js"></script>
 <script src="../src/cqc-styles.js"></script>
 <script src="../src/cqc-repliques.js"></script>
+<script src="../src/cqc-visee.js"></script>
 <script src="../src/cqc-bruitages.js"></script>
 <script src="../src/cqc-provocation.js"></script>
 <script src="../src/cqc-motifs.js"></script>
@@ -1187,7 +1188,7 @@ function drawGame(){const s=state;if(!s)return;
    armored:!!p.buffs.armor||/cyborg|chassis|mecha|metal[-_]gear/.test(p.f.costume||'')});
  }
  c.save();
- for(const tr of s.traps){const x=toX(tr.x),y=toY(tr.y),col=tagColors45[tr.def.tag]||'#ccb980';c.fillStyle='#14231e';c.strokeStyle=col;c.lineWidth=2;c.save();c.translate(x,y);const nativeTrap=window.CQC_PASS5_PROP_ART?.drawTrap(c,tr,zoom)||window.CQC_PASS6_PROP_ART?.drawTrap(c,tr,zoom);c.restore();if(!nativeTrap){c.fillRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);c.strokeRect(x-21*zoom,y-24*zoom,42*zoom,24*zoom);}
+ for(const tr of s.traps){const x=toX(tr.x),y=toY(tr.y),col=tagColors45[tr.def.tag]||'#ccb980';c.fillStyle='#14231e';c.strokeStyle=col;c.lineWidth=2;c.save();c.translate(x,y);if(!window.CQC_PASS5_PROP_ART?.drawTrap(c,tr,zoom)&&!window.CQC_PASS6_PROP_ART?.drawTrap(c,vfxOptionsPass18.reducedMotion?{...tr,age:0}:tr,zoom))window.CQC_PROJECTILE_FLIGHT.trap(c,tr,zoom,vfxOptionsPass18);c.restore();
   c.fillStyle=tr.age<tr.arm?'#dda777':col;c.fillRect(x-18*zoom,y-31*zoom,36*zoom*Math.min(1,tr.age/tr.arm),4);c.setLineDash([7,6]);c.globalAlpha=.45;c.beginPath();c.ellipse(x,y-4,tr.def.reach*zoom,26*zoom,0,0,Math.PI*2);c.stroke();c.setLineDash([]);c.globalAlpha=1;
   if(tr.def.tag==='wire'){c.strokeStyle=tr.age<tr.arm?'#d7b877':'#dcdee3';c.lineWidth=2;c.beginPath();c.moveTo(x-tr.def.reach*zoom,y-155*zoom);c.lineTo(x+tr.def.reach*zoom,y-155*zoom);c.stroke();for(const endpoint of [-1,1]){c.strokeStyle='#797f83';c.lineWidth=4;c.beginPath();c.moveTo(x+endpoint*tr.def.reach*zoom,y);c.lineTo(x+endpoint*tr.def.reach*zoom,y-155*zoom);c.stroke();}}
   if(tr.def.tag==='puppet'||tr.def.tag==='doll'){c.beginPath();c.arc(x,y-62*zoom,13*zoom,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(x,y-45*zoom);c.lineTo(x-18*zoom,y-19*zoom);c.moveTo(x,y-45*zoom);c.lineTo(x+18*zoom,y-19*zoom);c.stroke();}
@@ -1218,7 +1219,7 @@ function drawGame(){const s=state;if(!s)return;
    const x=clamp(px,edge,c.canvas.width-edge),y=Math.max(144,py-1.12*zoom*window.CQC_PASS19_WORLD_SCALE.height(p.f).pixels-17);
    c.lineWidth=4;c.strokeStyle='#101619';c.strokeText(text,x,y);c.fillStyle='#ffe3ac';c.fillText(text,x,y);c.restore();
   }
-  if(windup&&m.telegraph){const origin=window.CQC_PASS19_VERSUS_SPATIAL?.projectileOrigin(p,m,{h:Combat.box(p).h/(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1)},{frame:s.frame}),height=origin?.height||(m.projectileOrigin?.[p.face]?.height||m.height||140),forward=origin?.forward||0;c.strokeStyle=(tagColors45[m.tag]||'#d9bd71')+'90';c.lineWidth=1.5;c.setLineDash([10,8]);c.beginPath();c.moveTo(px+p.face*forward*zoom,py-height*zoom);c.lineTo(px+p.face*1050*zoom,py-height*zoom);c.stroke();c.setLineDash([]);}
+  if(windup&&m.telegraph)window.CQC_VISEE.draw(c,s,p,Combat,view,tagColors45[m.tag]);
   if(a&&m?.kind==='projectile'&&a.t>=m.startup&&!vfxOptionsPass18.noFlash&&!vfxOptionsPass18.reducedMotion){
    const {age:muzzleAge,angle:shotAngle}=window.CQC_PROJECTILE_FLIGHT.release(p,s.projectiles);
    const p46Origins=window.CQC_PASS46_NATIVE_ORIGINS,p46=p46Origins?.owns?.(p)===true;
@@ -1234,11 +1235,11 @@ function drawGame(){const s=state;if(!s)return;
   }
   if(p.block||active&&m.kind==='parry')window.CQC_IMPACTS.guard(c,p,Combat.box(p),view);
  }
- const shotView={...vfxOptionsPass18,quality:image.quality,rotationHandled:true};
+ const shotView={...vfxOptionsPass18,quality:image.quality,weather:image.weather,spray:image.spray,rotationHandled:true};window.CQC_PROJECTILE_FLIGHT.arrivals(c,s,view,shotView);
  for(const q of [...s.projectiles,...(window.CQC_PASS7_COMBAT_FIDELITY?.chaffProjectiles(s)||[])]){
   // At delay zero an unstepped burst round still waits for its real socket.
   if(q.dead||q.delay>0||q.age===0)continue;
-  const owner=Combat.owner(s,q),col=tagColors45[q.def.tag]||'#ddd6b0';
+  const owner=window.CQC_PROJECTILE_FLIGHT.source(s,q,Combat.owner(s,q)),col=tagColors45[q.def.tag]||'#ddd6b0';
   c.save();c.translate(toX(q.x),toY(q.y));
   window.CQC_PROJECTILE_FLIGHT.versus(c,q,owner,zoom,shotView,s);
   const prop=shotView.reducedMotion?{...q,age:0}:q;
@@ -1254,7 +1255,7 @@ function drawGame(){const s=state;if(!s)return;
   else if(['psychic','voice','swarm','fire','cold','puppet','doll'].includes(q.def.tag)){c.globalAlpha=.4;c.beginPath();c.arc(0,0,15,0,Math.PI*2);c.fill();c.globalAlpha=1;c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();}
   else{c.globalAlpha=.4;c.fillRect(-37,-4,40,8);c.globalAlpha=1;c.fillRect(-12,-2,26,4);}c.restore();
  }
- window.CQC_PASS7_COMBAT_FIDELITY?.drawChaff(c,s,toX,toY,zoom);
+ window.CQC_PASS7_COMBAT_FIDELITY?.drawChaff(c,s,toX,toY,zoom,shotView);
  // Spend the extra drawing budget on the newest contacts. Keep all source art and labels.
  const compact={...vfxOptionsPass18,compact:true},detailFrom=s.fx.length-(image.quality>=2?4:8);
  for(let i=0;i<s.fx.length;i++){

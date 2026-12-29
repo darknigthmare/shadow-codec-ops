@@ -358,3 +358,33 @@ test('Adaptive software light preserves subpixel outlines and original texture, 
   assert.deepEqual(still,render({materials:true},[]));
   assert.ok(api.status().relit>0);
 });
+
+test('Reduced light clears holes between poses and rounds coverage before reusing a crop',()=>{
+  const crops=[];
+  const api=renderer(null,{
+    profile:()=>({key:'light'}),
+    calibrate:(p,data,w,h)=>{assert.deepEqual([w,h],[65,65]);crops.push(data.slice());return p;},
+    sample:()=>0
+  });
+  const w=129,h=129,input=new Uint8ClampedArray(w*h*4);
+  const mark=(x,y,r,a)=>input.set([r,137,19,a],(y*w+x)*4);
+  function paint(){
+    const ctx={canvas:{width:w,height:h},getImageData:()=>({data:input.slice()}),putImageData(){}};
+    api.shade(ctx,{x:65,y:h,height:h},scene,{adaptive:true,quality:2,materials:true});
+  }
+  // With equal coverage, 10.5 and 11.5 round to the nearest even byte.
+  for(const y of [0,1])for(const x of [0,1,2,3])mark(x,y,10+(x>>1)+(x&1),77);
+  mark(4,0,17,1);
+  mark(6,0,9,64);mark(7,0,33,192);
+  mark(128,128,29,53);
+  paint();
+  assert.deepEqual(Array.from(crops[0].slice(0,16)),[
+    10,137,19,77,12,137,19,77,17,137,19,1,27,137,19,64
+  ]);
+  assert.deepEqual(Array.from(crops[0].slice(-4)),[29,137,19,53]);
+  mark(4,0,112,0);
+  paint();paint();
+  assert.equal(crops.length,2);
+  assert.deepEqual(Array.from(crops[1].slice(8,12)),[0,0,0,0]);
+  assert.equal(api.status().relit,1);
+});

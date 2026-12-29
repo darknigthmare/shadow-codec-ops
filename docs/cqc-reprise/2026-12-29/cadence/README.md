@@ -106,3 +106,29 @@ CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/variantes.mjs 0 8 
 ```
 
 Le dernier appel couvre les huit premiers combattants et produit `cadence-all-0-8.jsonl`. Décaler les deux bornes de huit jusqu’à 382 pour couvrir le registre. Le mode normal mesure chaque pas sur le canevas de la fiche, relève les vues sur un échantillon de 84 × 78 pixels et rejoue des positions dans l’ordre inverse. La mesure en mouvement réduit reste disponible en retirant `--cadence`.
+
+## Lire et entendre les tirs
+
+### Préparation
+
+Dans Versus, le signal sonore et la fermeture du réticule se produisent ensemble, de six à onze pas avant le contact selon la durée de préparation. Le repère de la lame suit la portée du premier au dernier pas actif. Un missile guidé indique seulement son axe initial sur un horizon maximal de 22 pas. L’avertissement s’arrête au départ, à l’interruption ou au changement de technique. Le mouvement réduit conserve le trait et fixe le réticule.
+
+Le contrôle en navigateur porte sur 191 tenues et 37 commandes avec avertissement. En comptant chaque côté, 642 axes de tir et 22 portées de lame sont vérifiés. Les 32 022 mesures de préparation et 5 976 rendus comprennent les deux orientations et le réglage de mouvement réduit. Le premier projectile est mesuré **au moment de la création**, avant le guidage ou la gravité. L’écart maximal observé sur sa position et sa direction est nul. Le contrôle de la lame compare la géométrie des zones actives.
+
+### Vol, renvoi et armement
+
+Les 664 commandes de lancer et de brouillage du registre ont été rejouées dans les deux sens. Les 1 328 essais conservent les mêmes états de simulation sur 126 318 pas et 3 304 départs. La traînée raccorde désormais les 16 ricochets et 14 retours auparavant invisibles à l’inversion. Lors des 302 rebonds au sol, la partie entrante reste attachée au point de contact puis se dissipe. Le sol sec, la neige, la poussière et la pluie donnent des réactions différentes. Un renvoi conserve le dessin de l’objet et change l’attribution de la touche.
+
+Les 33 commandes de piège conservent leurs zones et leurs délais sur 13 518 pas. Deux utilisent leurs dessins propres. Les 31 autres ouvrent leurs appuis à l’armement. Sur 2 112 rendus échantillonnés, le nombre de rectangles de secours passe de 1 984 à zéro. Les fragments du brouilleur suivent les événements de coupe en temps réel. Pour retrouver les fragments dans une relecture, il faut rejouer l’événement.
+
+### Son et éclairage
+
+La banque Web Audio de Versus passe de 51 à 71 timbres procéduraux. Aux 18 charges déjà présentes s’ajoutent 53 repères de préparation ou de verrouillage. La comparaison des états finaux couvre 665 essais, lame incluse. Le relevé par commande retrouve les 1 652 départs au pas attendu. L’impact dans le décor, le renvoi et l’interception suivent la position du contact.
+
+Le calcul des matières économise des lectures de pixels sur les lignes peu occupées. Les contrôles numériques couvrent 672 configurations. Sur le banc isolé de l’éclairage réduit, le temps médian d’attaque passe de 7,03 à 5,61 ms et celui de l’explosion de 7,15 à 5,90 ms. En jeu complet, seuls 17 blocs sur 24 sont plus rapides sur ordinateur et 14 sur 24 au format mobile émulé. Certaines médianes de marche et d’attaque sur mobile régressent. Ces mesures en navigateur logiciel ne garantissent pas 60 images par seconde sur téléphone.
+
+```sh
+node --test scripts/test-cqc-visee.mjs scripts/test-cqc-bruitages.mjs scripts/test-cqc-projectile-rebonds.mjs scripts/test-cqc-optique-matieres.mjs
+mkdir -p captures
+CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/visee.mjs
+```

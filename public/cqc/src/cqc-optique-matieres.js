@@ -32,6 +32,19 @@
     return true;
   }
 
+  // Reduced light maps already occupy a contiguous buffer. A single
+  // copy also avoids allocating short-lived typed views for every row.
+  function copyCrop(dest,src,start,stride,w,h){
+    if(stride===w){
+      dest.set(!start&&dest.length===src.length?src:src.subarray(start,start+dest.length));
+      return;
+    }
+    for(let y=0;y<h;y++){
+      const row=start+y*stride;
+      dest.set(src.subarray(row,row+w),y*w);
+    }
+  }
+
   function pose(data,stride,area,actor,x0,y0,height){
     const {w,h}=area,start=area.top*stride+area.left;
     const src=new Uint32Array(data.buffer,data.byteOffset,data.length/4);
@@ -50,10 +63,7 @@
     }
     misses++;
     const raw=new Uint32Array(w*h);
-    for(let y=0;y<h;y++){
-      const row=start+y*stride;
-      raw.set(src.subarray(row,row+w),y*w);
-    }
+    copyCrop(raw,src,start,stride,w,h);
     const p=maps(new Uint8ClampedArray(raw.buffer),w,h,actor,x0,y0,height,profile,surfaces);
     p.key=key;p.raw=raw;
     p.size=raw.byteLength+p.map.byteLength+p.rough.byteLength+p.thickness.byteLength+p.skin.byteLength+p.rows.byteLength;
@@ -167,7 +177,8 @@
     return new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
   }
   function reuse(p,dest,width,area){
-    for(let i=0;i<area.h;i++)
+    if(width===area.w)dest.set(p.shaded,area.top*width);
+    else for(let i=0;i<area.h;i++)
       dest.set(p.shaded.subarray(i*area.w,(i+1)*area.w),(area.top+i)*width+area.left);
     relit++;
   }
@@ -180,10 +191,7 @@
     p.shaded??=new Uint32Array(p.raw.length);
     p.stamp=stamp;bytes+=more;p.size+=more;
     const source=new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
-    for(let i=0;i<area.h;i++){
-      const offset=(area.top+i)*width+area.left;
-      p.shaded.set(source.subarray(offset,offset+area.w),i*area.w);
-    }
+    copyCrop(p.shaded,source,area.top*width+area.left,width,area.w,area.h);
   }
 
   // Each cached row stores half-open spans for opaque pixels and metal.
@@ -243,6 +251,8 @@
     const w=Math.ceil(box.w/2),h=Math.ceil(box.h/2),size=w*h*4;
     if(compact.length<size)compact=new Uint8ClampedArray(size);
     const data=compact.subarray(0,size);
+    // Reset holes in one pass so they cannot inherit the last pose.
+    data.fill(0);
     let dst=0;
     for(let y=0;y<box.h;y+=2){
       const offset=y+1<box.h?width*4:0;
@@ -251,7 +261,7 @@
         const b=x+1<box.w?a+4:a,c=a+offset,d=b+offset;
         const u=source[a+3],v=source[b+3],s=source[c+3],t=source[d+3];
         const weight=u+v+s+t;
-        if(!weight){data.fill(0,dst,dst+4);continue;}
+        if(!weight)continue;
         for(let i=0;i<3;i++)
           data[dst+i]=(source[a+i]*u+source[b+i]*v+source[c+i]*s+source[d+i]*t)/weight;
         data[dst+3]=Math.max(1,weight*.25);
@@ -259,18 +269,28 @@
     }
     return {data,w,h};
   }
+  function tint(pixels,i,r,g,b){
+    if(!pixels[i+3])return;
+    pixels[i]+=r;pixels[i+1]+=g;pixels[i+2]+=b;
+  }
   function applyLight(full,raw,lit,w){
     const {image,width,area}=full,pixels=image.data;
     const unlit=new Uint8ClampedArray(raw.buffer,raw.byteOffset,raw.byteLength);
-    for(let y=0;y<area.h;y++){
+    // Each non-empty block supplies one signed delta. Skip any missing
+    // neighbour at the right or lower edge of an odd-sized crop.
+    const stride=width*4;
+    for(let y=0;y<area.h;y+=2){
       let i=4*((y+area.top)*width+area.left);
-      const row=(y>>1)*w;
-      for(let x=0;x<area.w;x++,i+=4){
-        if(!pixels[i+3])continue;
-        const j=(row+(x>>1))*4;
-        pixels[i]+=lit[j]-unlit[j];
-        pixels[i+1]+=lit[j+1]-unlit[j+1];
-        pixels[i+2]+=lit[j+2]-unlit[j+2];
+      let j=(y>>1)*w*4;
+      for(let x=0;x<area.w;x+=2,i+=8,j+=4){
+        if(!unlit[j+3])continue;
+        const r=lit[j]-unlit[j],g=lit[j+1]-unlit[j+1],b=lit[j+2]-unlit[j+2];
+        if(!(r||g||b))continue;
+        tint(pixels,i,r,g,b);
+        if(x+1<area.w)tint(pixels,i+4,r,g,b);
+        if(y+1>=area.h)continue;
+        tint(pixels,i+stride,r,g,b);
+        if(x+1<area.w)tint(pixels,i+stride+4,r,g,b);
       }
     }
   }

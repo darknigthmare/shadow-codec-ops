@@ -15,6 +15,29 @@
     ({from, to, ms, gain, offset, rise, grit});
   const air = (...args) => ({...tone(...args), air:true});
   const sounds = {
+    // Short, quiet wind-ups. Each lock decays before the next live muzzle tick.
+    sight: [air(910,3210,174,.27,0,42), air(3340,710,87,.21,39,9), tone(409,272,81,.079,46,3,.6)],
+    sear: [air(6670,2040,32,.39), tone(2010,1240,47,.11), air(4180,530,61,.38,23), tone(866,460,69,.13,24,1,1.2)],
+    winding: [air(410,3320,193,.22,0,69), tone(88,477,202,.13,0,85,1.35), tone(225,980,156,.062,37,45,.8)],
+    coil: [tone(320,1250,91,.144,0,35,1.17), air(3600,7900,71,.29,5,24), air(6700,1470,51,.34,50), tone(1830,620,49,.09,51,2,2.1)],
+    lock: [air(3860,750,39,.32), tone(1640,1270,56,.115,0,1.4,.74), tone(810,650,46,.118,36,1.2,.3), air(5380,3210,35,.23,36)],
+    draw: [air(1230,7160,102,.27,0,25), tone(2210,1590,131,.067,21,5), tone(3760,3220,86,.034,24,4)],
+    steel: [air(5140,2200,39,.43), tone(3110,2850,95,.107), tone(1080,970,92,.137,2,1.4,.33)],
+    // A turn is audible at the far end of the throw.
+    arc: [air(1040,4580,130,.39,0,43), tone(411,1070,112,.079,4,36,.94), air(3900,670,77,.36,83,4), air(2980,890,69,.24,137,6)],
+    rebound: [air(4430,1770,35,.43), tone(410,224,69,.166), tone(1310,1095,108,.099,3), air(5340,2080,31,.27,33)],
+    splash: [air(480,3390,96,.44,0,8), tone(244,103,105,.123), air(6050,930,74,.29,27), air(5040,2390,45,.23,81)],
+    intercept: [air(6730,1430,53,.71), tone(2010,1150,96,.156,0,1,1.74), tone(311,152,125,.221,8), air(5310,870,94,.47,33), air(5860,2660,45,.29,88)],
+    redirect: [air(7710,1840,53,.69), tone(1510,1370,165,.194), tone(2873,2620,137,.13,2), tone(764,367,211,.185,31,2,1.2), air(1330,7040,114,.49,34,19), air(6300,1310,105,.38,105)],
+    screen: [air(1930,7260,47,.51,0,9), tone(837,570,145,.154,0,2,2.1), tone(378,113,179,.224,6,2,.61), air(6910,761,135,.42,17)],
+    jam: [air(7100,1420,49,.4), tone(1030,210,90,.116,0,2,4.7), air(4340,800,86,.36,41), tone(431,124,91,.1,49,1,2.5)],
+    disperse: [air(4610,1700,148,.32,0,6), air(1270,7100,189,.25,17,37), air(2950,650,162,.23,62,11)],
+    // The energy of a hit belongs to one surface-specific transient.
+    spall: [air(7810,2050,47,.84), tone(331,152,126,.356,0,1,1.6), tone(2360,2170,107,.124,1), tone(938,865,184,.137,2), air(4710,840,111,.47,9), air(6090,2540,45,.32,64)],
+    clash: [air(7030,2700,65,.66), tone(1060,878,249,.168), tone(2460,2060,193,.15,3), air(4320,640,164,.57,8), tone(290,136,135,.25,9,1,1.2)],
+    vest: [air(5500,890,52,.73), tone(220,82,121,.36,0,1,.65), air(1600,320,124,.57,4), tone(435,277,78,.091,6), air(2870,660,74,.42,31)],
+    puncture: [air(7020,1340,37,.62), tone(357,115,74,.227,0,1,1.54), air(2670,460,99,.48,5), tone(134,67,108,.134,12)],
+    frost: [air(6790,3560,46,.54), tone(2450,1890,116,.111,0,1,.4), tone(4080,3230,86,.061,12), air(5630,550,197,.45,13), tone(297,98,93,.19,21), air(7290,2760,43,.23,67)],
     step: [air(2550,300,42,.35), tone(167,72,81,.16), air(1320,610,56,.3,25,5)],
     wet: [air(1430,200,74,.32), tone(129,69,105,.15), air(980,6700,72,.25,7,23), air(3650,1250,66,.22,46), air(5200,3100,27,.14,93)],
     tread: [air(3830,740,52,.37), tone(132,75,118,.2), tone(452,401,142,.104,3), tone(1170,1030,92,.065,14), air(2670,280,73,.28,52)],
@@ -112,6 +135,7 @@
   function warm(ctx) {
     if (!root.requestIdleCallback) return;
     const queue = ['step','swipe','hit','guard','pistol','rifle','jump','land','swing','blade','rocket','blast'];
+    if (root.CQCCombat048Pass8) queue.push('sight','sear','spall','coil');
     function next(deadline) {
       if (disposed || !enabled() || root.document.hidden) return;
       if (deadline.timeRemaining() > 3) {
@@ -122,12 +146,13 @@
     root.requestIdleCallback(next);
   }
   const active = new Set(), recent = new Map();
-  let context, bus, output, button, disposed = false, available = !!Context;
+  let context, bus, output, button, lastCue, disposed = false, available = !!Context;
   let muted = false, level = 0, count = 0;
   const enabled = () => available && !muted && level > 0;
   function silence() {
     for (const stop of active) stop();
     recent.clear();
+    lastCue = null;
     feet = new WeakMap();
   }
   function refresh() {
@@ -190,29 +215,41 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { disposed = !e.persisted; silence(); });
   }
-  function play(name, x = 640, side = 0, frame) {
+  function play(name, x = 640, side = 0, frame, timing) {
     if (!name || disposed || !enabled() || context?.state !== 'running' || root.document.hidden) return;
     const key = name + '/' + side, prior = recent.get(key);
     const now = context.currentTime;
     let at = now;
+    const quiet = timing === 'detail';
+    // Multiple Versus steps may arrive in the same display frame. The
+    // lock and launch must retain their order even with different voices.
+    if (timing && lastCue) {
+      const elapsed = frame - lastCue.frame;
+      if (elapsed >= 0 && elapsed < 16) at = clamp(lastCue.at + elapsed / 60, now, now + .15);
+    }
     if (prior) {
       // A late paint can run multiple simulation ticks at once. Preserve
       // the spacing of actual burst releases without queuing a whole replay.
       const distance = frame - prior.frame;
-      if (distance > 0 && distance < 16) at = Math.min(now + .15, Math.max(now, prior.at + distance / 60));
+      if (distance > 0 && distance < 16) at = Math.min(now + .15, Math.max(at, prior.at + distance / 60));
       const gap = name === 'denied' ? .22 : ['step','wet','tread'].includes(name) ? .095 : .02;
       if (at - prior.at < gap) return;
     }
+    if (quiet && active.size >= 8) return;
     if (active.size >= 12) {
-      if (name !== 'knockout' && name !== 'debris') return;
-      active.values().next().value();
+      let retire;
+      for (const stop of active) if (stop.quiet) { retire = stop; break; }
+      if (!retire && name !== 'knockout' && name !== 'debris') return;
+      (retire || active.values().next().value)();
     }
     try {
       const sound = buffer(context, name);
       if (!sound) return;
       const source = context.createBufferSource(), pan = context.createStereoPanner?.();
       source.buffer = sound;
-      source.playbackRate.value = 1 + ((count * 7) % 11 - 5) * .009;
+      // Replaying the same tick keeps its pitch even after a muted passage.
+      const take = timing ? Math.abs(frame * 7 + side * 3) : count * 7;
+      source.playbackRate.value = 1 + (take % 11 - 5) * .009;
       if (pan) {
         pan.pan.value = Number.isFinite(x) ? clamp((x - 640) / 800, -.74, .74) : 0;
         source.connect(pan);
@@ -230,6 +267,8 @@
       }
       source.onended = release;
       source.start(at);
+      if (timing) lastCue = {frame, at};
+      stop.quiet = quiet;
       active.add(stop);
       recent.set(key, {at:Math.max(at, context.currentTime), frame});
       count++;
@@ -255,6 +294,8 @@
     bind:'pulse', voice:'pulse', object:'throw', hawk:'swing', puppet:'spin', metal:'plating', chaff:'throw'
   };
   function launch(q, owner, move) {
+    // An EMP grenade releases its charge at the fuse.
+    if (move?.tag === 'emp' && move.fuse && move.gravity) return 'throw';
     // On contact in the release tick, the simulation may already have removed the round.
     const round = q && !q.dead ? q : {def:move, owner:owner.slot, age:1, x:owner.x, y:owner.y};
     const effect = root.CQC_PROJECTILE_FLIGHT?.effect?.(round, owner) || root.CQC_PASS18_VFX?.versusEffect?.(round);
@@ -264,8 +305,8 @@
   const gestures = {
     jump:'jump', dash:'dash', trapPlaced:'latch', trapDestroyed:'debris', mineMiss:'denied',
     reload:'reload', recover:'heal', observe:'scan', mark:'scan', denied:'denied', teamDenied:'denied',
-    observeMiss:'denied', reflect:'parry', parry:'parry', barrier:'parry', throwTech:'parry',
-    projectileDestroyed:'ricochet', chaffDestroyed:'ricochet', chaffProjectile:'throw',
+    observeMiss:'denied', reflect:'redirect', parry:'parry', barrier:'screen', throwTech:'parry',
+    projectileDestroyed:'intercept', chaffDestroyed:'intercept', chaffProjectile:'throw',
     chaffDispersed:'emp', assistStart:'relay', tagComplete:'relay', knockoutTag:'relay',
     tagStart:'link', tagInterrupted:'breach', assistInterrupted:'breach', knockoutPending:'knockout',
     comboEscape:'dash', confirmCancel:'link', signature:'spark', detonator:'latch', selfDamage:'hit',
@@ -273,13 +314,79 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
-  const pending = new Set(), airborne = new WeakSet(), losses = new WeakMap();
+  // Visible aim is keyed to the live attack. A pause, interruption or tag
+  // cannot leave a future lock playing on an independent audio timer.
+  function windup(p, screen, frame) {
+    const a = p?.attack, m = a?.def;
+    if (!m?.telegraph || a.activated || p.hit || p.life <= 0 || a.t >= m.startup) return;
+    const early = m.startup >= 30 && a.name !== 'super' && a.t === Math.floor(m.startup / 3);
+    const lock = a.t === (root.CQC_VISEE?.verrou(m.startup) ?? m.startup - clamp(Math.round(m.startup * .2), 6, 11));
+    if ((!early && !lock) || heard.get(a) === a.t) return;
+    heard.set(a, a.t);
+    // Some rail-tagged shots use an ordinary scope and rifle in the atlas.
+    const family = m.kind === 'melee' ? 'blade' : launch(null, p, m);
+    const clip = family === 'blade' ? early ? 'draw' : 'steel' :
+      family === 'rail' || family === 'spark' ? early ? 'winding' : 'coil' :
+      family === 'beam' || family === 'rocket' ? early ? 'winding' : 'lock' :
+      early ? 'sight' : 'sear';
+    play(clip, screen(p.x), p.slot, frame, 'detail');
+  }
+  function burstClip(f) {
+    if (f.kind === 'smoke-cloud') return 'mist';
+    switch (f.tag) {
+      case 'wire': case 'snare': return 'bolt';
+      case 'tranq': case 'decoy': return 'disperse';
+      case 'emp': return 'emp';
+      case 'fire': return 'jet';
+      case 'drone': case 'barricade': return 'debris';
+      case 'puppet': return 'pulse';
+      default: return 'blast';
+    }
+  }
+  function contactClip(e, p, target, contact, armoured) {
+    const tag = e.tag, visual = target.f.visual;
+    const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
+      visual?.material === 'metal' || visual?.outfit === 'cyborg';
+    const edge = cutting(tag) || tag === 'shuriken' || tag === 'boomerang' ||
+      (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) &&
+        k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
+    const round = tag === 'ballistic' || tag === 'precision' || tag === 'rail' || tag === 'bolt';
+    if (tag === 'rocket') {
+      const id = p.f.combat.moves[e.slot]?.id;
+      return root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[id]?.effect === 'rocket-arm' ? 'plating' : 'blast';
+    }
+    if (metal) return edge ? 'clash' : round ? 'spall' : 'plating';
+    if (edge) return 'cut';
+    if (tag === 'metal') return 'plating';
+    if (tag === 'cold') return 'frost';
+    if (tag === 'mist' || tag === 'swarm' || tag === 'fire') return 'disperse';
+    if (tag === 'tranq' || tag === 'card') return 'puncture';
+    if (round && (visual?.material === 'armor' || visual?.material === 'segmented-suit')) return 'vest';
+    return e.amount >= 800 || tag === 'grapple' ? 'slam' : 'hit';
+  }
+  function floorContact(s, q, screen) {
+    // Both Pass8 and the separate Chaff adapter clamp a bouncing centre
+    // ten units above the floor. Ignore the last sub-unit settling motion.
+    if (!(q.def.gravity || q.kind === 'chaff') || q.y !== (root.CQCCombat048Pass8?.FLOOR ?? 568) - 10 ||
+        !(q.vy < -.8) || heard.get(q) === q.age) return;
+    heard.set(q, q.age);
+    const wet = s.stage && root.CQC_OPTIQUE_MATIERES?.wet?.(s.stage);
+    play(wet ? 'splash' : 'rebound', screen(q.x), q.owner, s.frame, 'detail');
+  }
+
+  const pending = new Map(), expiring = new Set(), knives = [];
+  const airborne = new WeakSet(), losses = new WeakMap();
+  let canisters, heard = new WeakMap();
   let lastState, lastFrame, phase, feet = new WeakMap();
   function versus(s, camera) {
     if (lastState === s && lastFrame === s.frame) return;
     if (s !== lastState || s.frame < lastFrame) {
       silence();
       pending.clear();
+      expiring.clear();
+      knives.length = 0;
+      canisters = undefined;
+      heard = new WeakMap();
       phase = null;
       lastState = s;
     }
@@ -290,26 +397,82 @@
     let view;
     const screen = x => camera && context?.state === 'running' && enabled() ? (view ||= camera(s)).toX(x) : x;
     const actor = i => i === 1 ? s.b : s.a;
-    const fire = (q, p, move) => play(launch(q, p, move), screen(q ? q.x - q.vx : p.x), p.slot, s.frame);
+    const fire = (q, p, move) => {
+      // A point-blank reflection already belongs to the defender here.
+      const out = q?.reflections ? null : q, clip = launch(out, p, move);
+      // A gala knife still has a ballistic tag. Retain its identity through
+      // reflection or a team switch, even when it hits on the release tick.
+      if (clip === 'blade' && move?.tag === 'ballistic') knives.push({q, slot:move.slot, owner:p.slot});
+      play(clip, screen(out ? out.x - out.vx : p.x), p.slot, s.frame, 'action');
+    };
     // A volley is registered in one tick. Keep the actual delayed round
     // through its first tick so even a point-blank collision makes one sound.
-    for (const q of pending) {
-      if (q.age === 1) fire(q, root.CQC_P74_TEAMS?.owner(s,q) || actor(q.owner), q.def);
+    for (const [q, p] of pending) {
+      if (q.age === 1) fire(q, p, q.def);
     }
     pending.clear();
-    for (const q of s.projectiles) {
-      if (q.age === 0 && q.delay === 0) pending.add(q);
-      if (q.def.gravity && q.y === 558 && q.vy < -.8) play('latch', screen(q.x), q.owner);
+    // Only a cloud or jet running its full lifetime dissipates here.
+    // Impacts, parries, round changes and off-screen removals have their
+    // own ending. A sustained stream gets a single tail on its last wisp.
+    for (const q of expiring) {
+      if (s.phase !== 'fight' || !q.dead || q.life !== 0 || Object.keys(q.hitTargets || {}).length ||
+          s.projectiles.some(n => n.owner === q.owner && n.burstId === q.burstId && n.def === q.def)) continue;
+      const x = screen(q.x);
+      if (x >= 0 && x <= 1280) play('disperse', x, q.owner, s.frame, 'detail');
     }
-    const burst = s.fx.filter(f => f.t === f.max && (f.kind === 'blast' || f.kind === 'smoke-cloud'));
-    for (const f of burst) {
-      const clip = f.kind === 'smoke-cloud' ? 'mist' : ['wire','snare'].includes(f.tag) ? 'bolt' :
-        f.tag === 'fire' ? 'jet' : 'blast';
-      play(clip, screen(f.x), f.owner);
+    expiring.clear();
+    for (const q of s.projectiles) {
+      if (q.delay > 0) continue;
+      if (q.age === 0) {
+        pending.set(q, root.CQC_P74_TEAMS?.owner(s,q) || actor(q.owner));
+        continue;
+      }
+      if (q.life === 1 && ['fire','swarm','mist','cold'].includes(q.def.tag)) expiring.add(q);
+      floorContact(s, q, screen);
+    }
+    if (s.pass7Chaff) for (const q of s.pass7Chaff.grenades) floorContact(s, q, screen);
+    // A device triggered immediately on arming is already gone. Its
+    // detonation, release or plume is then the only sound on this tick.
+    if (s.traps) for (const tr of s.traps) {
+      if (tr.age !== tr.arm || tr.dead || heard.get(tr) === tr.age) continue;
+      heard.set(tr, tr.age);
+      const signal = ['drone','decoy','puppet'].includes(tr.def.tag) ? 'lock' : 'sear';
+      play(signal, screen(tr.x), tr.owner, s.frame, 'detail');
+    }
+
+    // Events and contact drawings have the same ordering, including
+    // simultaneous hits. Consume each drawing once without marking it.
+    let hit = s.fx.length;
+    while (hit && s.fx[hit - 1].t === s.fx[hit - 1].max) hit--;
+    let ring = hit;
+    const point = f => root.CQC_IMPACTS?.point?.(f) || f;
+    const nextHit = () => {
+      while (hit < s.fx.length) {
+        const f = s.fx[hit++];
+        if (f.kind === 'hit' || f.kind === 'guard') return point(f);
+      }
+    };
+    const nextRing = () => {
+      while (ring < s.fx.length) {
+        const f = s.fx[ring++];
+        if (f.kind !== 'ring' || (f.tag !== 'counter' && f.tag !== 'shield')) continue;
+        // A buff can draw another ring immediately before a real contact.
+        const marker = root.CQC_IMPACTS?.point;
+        const mark = marker ? marker(f) : f;
+        if (mark) return mark;
+      }
+    };
+    const burst = [];
+    for (let i = hit; i < s.fx.length; i++) {
+      const f = s.fx[i];
+      if (f.kind !== 'blast' && f.kind !== 'smoke-cloud') continue;
+      burst.push(f);
+      const x = screen(f.x);
+      play(burstClip(f), x, f.owner ?? (x > 640 ? 1 : 0), s.frame, 'action');
     }
     let first = s.events.length;
     while (first && s.events[first - 1].frame === s.frame) first--;
-    let broken = -1, armored = -1;
+    let broken = -1, armored = -1, shock = -1;
     for (let i = first; i < s.events.length; i++) {
       const e = s.events[i], target = actor(e.target), support = s.teams?.[e.actor]?.assist?.actor;
       const p = support?.attack && support.attack.name === e.slot && support.attack.t === support.attack.def.startup ?
@@ -326,34 +489,76 @@
       if (e.type.startsWith('buff:')) name = e.type === 'buff:cloak' ? 'mist' : 'scan';
       if (e.type === 'heal' && p.attack?.def.kind === 'heal') name = 'heal';
       if (e.type === 'drowsy' && e.gauge >= 100) { name = 'mist'; x = target.x; }
+      if (e.type === 'trapPlaced') {
+        const trap = s.traps?.find(t => t.age <= 1 && t.owner === e.actor && t.def.slot === e.slot);
+        x = trap?.x ?? e.targetPosition ?? x;
+      }
       if (e.type === 'trapRecall') name = e.recalled ? 'latch' : 'denied';
       if (e.type === 'return' || e.type === 'ricochet') {
-        name = e.type === 'return' ? 'spin' : 'ricochet';
+        name = e.type === 'return' ? 'arc' : 'ricochet';
         x = s.projectiles.find(q => q.id === e.id)?.x ?? x;
       }
       if (e.type === 'projectile' && !e.index) {
         const q = s.projectiles.find(q => q.id === e.id);
-        const owner = q && root.CQC_P74_TEAMS?.owner(s,q) || p;
+        const owner = q && !q.reflections && root.CQC_P74_TEAMS?.owner(s,q) || p;
         fire(q, owner, q?.def || owner.f.combat.moves[e.slot]);
+      }
+      if (e.type === 'reflect' || e.type === 'parry' || e.type === 'barrier' ||
+          e.type === 'projectileDestroyed' || e.type === 'throwTech') {
+        const mark = nextRing();
+        x = mark?.x ?? x;
+        if (e.type === 'parry' && mark?.projectile) name = 'intercept';
+      }
+      if (e.type === 'trapDestroyed') x = nextHit()?.x ?? x;
+      if (e.type === 'chaffProjectile') {
+        const q = s.pass7Chaff?.grenades.find(q => q.id === e.id);
+        if (q) x = q.x - q.vx;
+      }
+      // Pass7 mutates the capsule, then filters the array. Its previous
+      // list still holds the exact interception point for this tick.
+      if (e.type === 'chaffDestroyed') x = canisters?.find(q => q.id === e.id)?.x ?? x;
+      if (e.type === 'chaffElectronics') {
+        // The cloud can reach a machine well after its initial spread.
+        if (!s.events.some(a => a.frame === s.frame && a.type === 'chaffDispersed' && a.actor === e.actor)) {
+          play('jam', screen(target.x), e.actor, s.frame, 'detail');
+        }
+      }
+      if (e.type === 'emp' || e.type === 'shock') {
+        shock = e.target;
+        if (burst.some(f => f.tag === 'emp')) name = null;
       }
       // Blocking produces both block and damage. A guard break replaces the guard.
       if (e.type === 'guardBreak') broken = 1 - e.actor;
       if (e.type === 'armor' || e.type === 'reactive') armored = e.actor;
       if (e.type === 'damage') {
-        x = target.x;
-        const parts = root.CQC_MACHINES_DEGATS?.condition(target);
+        const mark = nextHit();
+        const reserve = s.teams?.[e.target]?.assist?.actor;
+        const body = reserve?.lastHit === s.frame && (target.lastHit !== s.frame ||
+          Math.abs(mark?.x - reserve.x) < Math.abs(mark?.x - target.x)) ? reserve : target;
+        x = mark?.x ?? body.x;
+        const parts = root.CQC_MACHINES_DEGATS?.condition(body);
         const lost = parts ? Object.values(parts).filter(part => part.broken).length : 0;
-        const fracture = lost > (losses.get(target) || 0);
-        if (parts) losses.set(target, lost);
+        const fracture = lost > (losses.get(body) || 0);
+        if (parts) losses.set(body, lost);
         if (fracture) name = 'debris';
         else if (e.blocked) name = broken === e.target ? 'breach' : 'guard';
-        else if (hard(target) || armored === e.target) name = 'plating';
-        else if (!burst.some(f => f.tag === e.tag)) name = cutting(e.tag) ? 'cut' :
-          e.amount >= 800 || e.tag === 'grapple' ? 'slam' : 'hit';
-        broken = armored = -1;
+        else if (shock !== e.target && !burst.some(f => f.tag === e.tag && !mark?.projectile)) {
+          name = contactClip(e, p, body, mark, armored === e.target);
+        }
+        broken = armored = shock = -1;
       }
       if (['disarm','emp','shock','signature'].includes(e.type)) x = target.x;
-      if (name) play(name, e.type === 'roundEnd' ? 640 : screen(x), e.actor);
+      if (name) play(name, e.type === 'roundEnd' ? 640 : screen(x), e.actor, s.frame, 'action');
+    }
+    canisters = s.pass7Chaff?.grenades;
+    for (let i = knives.length - 1; i >= 0; i--) {
+      const q = knives[i].q;
+      if (!q || q.dead || !s.projectiles.includes(q)) knives.splice(i, 1);
+    }
+    if (s.phase === 'fight') {
+      windup(s.a, screen, s.frame);
+      windup(s.b, screen, s.frame);
+      if (s.teams) for (const team of s.teams) windup(team.assist?.actor, screen, s.frame);
     }
     for (const p of [s.a, s.b]) {
       if (root.CQC_PROVOCATION?.age(s,p) === 0) play('link', screen(p.x), p.slot);
