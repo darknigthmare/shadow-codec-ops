@@ -86,6 +86,12 @@
     guard: [air(3890,710,72,.63), tone(591,435,118,.18), tone(1490,1380,144,.12,4), tone(201,93,135,.31,5)],
     parry: [air(7100,3160,49,.55), tone(1530,1410,272,.19), tone(2729,2540,153,.107,1), tone(779,746,353,.18,9), air(3380,900,77,.33,34)],
     breach: [air(6440,305,211,.73), tone(867,150,214,.22,0,1,1.6), tone(189,44,327,.39,6), air(4830,680,113,.62,67), tone(1430,763,148,.1,69)],
+    // A projectile can meet a target on the very tick of release.
+    // Keep the impulse distinct from the material it strikes.
+    magnet: [air(570,4860,101,.48,0,18), tone(167,1390,82,.12,0,8,2.1), air(5440,970,70,.51,20), tone(693,301,92,.11,27,3,1.9)],
+    snap: [air(7830,1580,33,.64), tone(317,91,86,.31,0,1.4,1.33), air(3470,410,84,.58,4), air(4910,1030,46,.24,27)],
+    discharge: [air(7950,1730,49,.7), tone(377,67,133,.25,0,1,3.8), air(5410,470,113,.54,9), air(7350,510,76,.43,42), tone(189,76,108,.14,29,2,4.2)],
+    crash: [tone(144,38,287,.41,0,1,.65), air(3220,213,181,.55), tone(561,487,212,.125,8), air(5270,690,86,.41,24), air(2210,350,145,.31,78)],
     plating: [air(5240,840,103,.65), tone(260,123,128,.36), tone(657,638,202,.166), tone(1510,1420,138,.104), air(2690,330,73,.4,29)],
     debris: [air(6330,470,140,.71), tone(160,44,398,.52), tone(708,495,260,.154,16,2,2), air(2170,240,365,.67,33), air(5170,930,86,.49,110), tone(382,230,121,.16,118), air(3640,790,84,.34,211), tone(1050,821,87,.09,221)],
     pistol: [air(7490,1100,47,.87,0,.7), tone(333,104,75,.39,0,.8,1.9), air(2110,220,119,.7,8), tone(212,62,134,.2,9), air(5300,1360,43,.26,49)],
@@ -332,7 +338,7 @@
     'stinger-missile':'rocket', 'rpg-rocket':'rocket', 'nikita-missile':'rocket', 'rocket-arm':'rocket',
     'fortune-rail':'rail', 'heavy-rail':'rail', 'red-laser':'beam', 'acid-card':'card', 'volgin-lightning':'spark',
     'flamethrower-stream':'jet', 'ground-flame':'jet', 'psychic-distortion':'pulse', 'chaff-cloud':'emp',
-    'telekinetic-fragment':'throw', 'owl-puppet':'spin', 'magnetic-metal':'plating', 'hornet-swarm':'swarm',
+    'telekinetic-fragment':'throw', 'owl-puppet':'spin', 'magnetic-metal':'magnet', 'hornet-swarm':'swarm',
     'hawk-dive':'swing', 'parasite-mist':'mist', 'nitrogen-cloud':'mist', 'small-drone':'swarm',
     'ground-fissure':'slam', 'mantis-doll':'pulse', boomerang:'spin',
     'detached-debris':'debris', 'emp-pulse':'emp', 'water-cannon':'jet', 'dust-plume':'slam',
@@ -340,7 +346,7 @@
     ballistic:'rifle', precision:'sniper', explosive:'throw', tranq:'dart', knife:'blade', shuriken:'spin',
     rocket:'rocket', rail:'rail', laser:'beam', wire:'bolt', bolt:'bolt', card:'card', smoke:'grenade',
     fire:'jet', emp:'emp', electric:'spark', cold:'mist', mist:'mist', swarm:'swarm', psychic:'pulse',
-    bind:'pulse', voice:'pulse', object:'throw', hawk:'swing', puppet:'spin', metal:'plating', chaff:'throw'
+    bind:'pulse', voice:'pulse', object:'throw', hawk:'swing', puppet:'spin', metal:'magnet', chaff:'throw'
   };
   function launch(q, owner, move) {
     // An EMP grenade releases its charge at the fuse.
@@ -359,7 +365,7 @@
     chaffDispersed:'emp', assistStart:'relay', tagComplete:'relay', knockoutTag:'relay',
     tagStart:'link', tagInterrupted:'breach', assistInterrupted:'breach', knockoutPending:'knockout',
     comboEscape:'dash', confirmCancel:'link', signature:'spark', detonator:'latch', selfDamage:'hit',
-    roundEnd:'knockout', disarm:'latch', zandatsu:'spark', shock:'spark', emp:'emp'
+    roundEnd:'knockout', disarm:'latch', zandatsu:'spark', shock:'discharge', emp:'emp'
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
@@ -417,10 +423,12 @@
   function launchStep(f, wet) {
     return wet ? 'spray' : gear(f) === 'servo' ? 'spring' : 'jump';
   }
-  function landing(f, wet) {
+  function landing(f, wet, knockedDown = false) {
     const rig = support(f);
-    return glides(f, rig) ? 'skid' : wet ? 'soak' :
-      gear(f) === 'servo' || rig?.metal ? 'tread' : 'land';
+    if (glides(f, rig)) return 'skid';
+    if (wet) return 'soak';
+    if (gear(f) === 'servo' || rig?.metal) return knockedDown ? 'crash' : 'tread';
+    return knockedDown ? 'fall' : 'land';
   }
   // Choose one physical accent per performer and performance. Rank strong
   // actions and held poses above bridges. Keep the final fall for the KO.
@@ -498,26 +506,31 @@
       default: return 'blast';
     }
   }
-  function contactClip(e, p, target, contact, armoured) {
-    const tag = e.tag, visual = target.f.visual;
-    const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
-      visual?.material === 'metal' || visual?.outfit === 'cyborg';
-    const edge = cutting(tag) || tag === 'shuriken' || tag === 'boomerang' ||
-      (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) &&
-        k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
+  function strike(tag, amount, metal, edge, vest) {
     const round = tag === 'ballistic' || tag === 'precision' || tag === 'rail' || tag === 'bolt';
-    if (tag === 'rocket') {
-      const id = p.f.combat.moves[e.slot]?.id;
-      return root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[id]?.effect === 'rocket-arm' ? 'plating' : 'blast';
-    }
     if (metal) return edge ? 'clash' : round ? 'spall' : 'plating';
     if (edge) return 'cut';
+    if (round) return vest ? 'vest' : 'snap';
     if (tag === 'metal') return 'plating';
     if (tag === 'cold') return 'frost';
     if (tag === 'mist' || tag === 'swarm' || tag === 'fire') return 'disperse';
     if (tag === 'tranq' || tag === 'card') return 'puncture';
-    if (round && (visual?.material === 'armor' || visual?.material === 'segmented-suit')) return 'vest';
-    return e.amount >= 800 || tag === 'grapple' ? 'slam' : 'hit';
+    if (tag === 'electric' || tag === 'laser') return 'discharge';
+    return amount >= 800 || tag === 'grapple' ? 'slam' : 'hit';
+  }
+  function contactClip(e, p, target, contact, armoured, projectile) {
+    const tag = e.tag, visual = target.f.visual;
+    const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
+      visual?.material === 'metal' || visual?.outfit === 'cyborg';
+    const edge = cutting(tag) || tag === 'shuriken' || tag === 'boomerang' ||
+      (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) && (!projectile || !k.q || k.q === projectile) &&
+        k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
+    if (tag === 'rocket') {
+      // The launcher may have tagged out before its missile reached the body.
+      const id = projectile?.def?.id ?? p.f.combat.moves[e.slot]?.id;
+      return root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[id]?.effect === 'rocket-arm' ? 'plating' : 'blast';
+    }
+    return strike(tag, e.amount, metal, edge, visual?.material === 'armor' || visual?.material === 'segmented-suit');
   }
   function floorContact(s, q, screen) {
     // Both Pass8 and the separate Chaff adapter clamp a bouncing centre
@@ -603,12 +616,15 @@
     // simultaneous hits. Consume each drawing once without marking it.
     let hit = s.fx.length;
     while (hit && s.fx[hit - 1].t === s.fx[hit - 1].max) hit--;
-    let ring = hit;
+    let ring = hit, projectile;
     const point = f => root.CQC_IMPACTS?.point?.(f) || f;
     const nextHit = () => {
+      projectile = undefined;
       while (hit < s.fx.length) {
         const f = s.fx[hit++];
-        if (f.kind === 'hit' || f.kind === 'guard') return point(f);
+        if (f.kind !== 'hit' && f.kind !== 'guard') continue;
+        projectile = root.CQC_IMPACTS?.round?.(f);
+        return point(f);
       }
     };
     const nextRing = () => {
@@ -651,7 +667,9 @@
       }
       if (e.type === 'start' && e.slot === 'super') name = 'charge';
       if (e.type === 'activate') {
-        const tag = p.f.combat.moves[e.slot]?.tag;
+        const move = p.f.combat.moves[e.slot], tag = move?.tag;
+        // A simultaneous throw escape has one shared point, no successful grip.
+        if (move?.level === 'throw' && s.events.some(v => v.frame === s.frame && v.type === 'throwTech')) continue;
         if (e.kind === 'melee') name = cutting(tag) ? 'blade' : tag === 'grapple' ? 'grab' :
           ['heavy','super'].includes(e.slot) ? 'swing' : 'swipe';
         if (e.kind === 'mobility') name = tag === 'psychic' ? 'pulse' : 'dash';
@@ -714,7 +732,7 @@
         if (fracture) name = 'debris';
         else if (e.blocked) name = broken === e.target ? 'breach' : 'guard';
         else if (shock !== e.target && !burst.some(f => f.tag === e.tag && !mark?.projectile)) {
-          name = contactClip(e, p, body, mark, armored === e.target);
+          name = contactClip(e, p, body, mark, armored === e.target, projectile);
         }
         broken = armored = shock = -1;
       }
@@ -740,9 +758,16 @@
       if (falling && last === undefined && s.phaseT < 90) continue;
       const down = p.onGround || falling &&
         falling(p, 90 - s.phaseT, root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) >= 568;
-      if (!down) { airborne.set(p, s.frame); feet.delete(p); }
-      else if (airborne.delete(p) && last === s.frame - 1 && !(falling && s.phaseT === 90)) {
-        play(landing(p.f, wetFloor(s)), screen(p.x), p.slot, s.frame, 'action');
+      if (!down) {
+        const air = last || {speed:0};
+        if (!last) airborne.set(p, air);
+        air.frame = s.frame;
+        air.speed = Math.max(air.speed, p.vy || 0);
+        if (p.hit > 0) air.hurt = true;
+        feet.delete(p);
+      } else if (airborne.delete(p) && last.frame === s.frame - 1 && !(falling && s.phaseT === 90)) {
+        const heavy = !falling && last.hurt && last.speed >= 5;
+        play(landing(p.f, wetFloor(s), heavy), screen(p.x), p.slot, s.frame, 'action');
       }
     }
   }
@@ -1125,11 +1150,76 @@
   // Imported audio still takes precedence. A sedative or a nearby detonation
   // already supplies a dedicated impact, with its own position and envelope.
   function coveredHit(details, s) {
-    return !!details && !!s?.events?.some(e => e.slot === details.slot && (
-      e.type === 'explosion' && Math.abs(e.x - details.x) <= 144 ||
-      e.type === 'tranquilize' && e.target === details.target && !details.damage ||
-      e.type === 'pwLaunch'
-    ));
+    if (!details || !s?.events) return false;
+    const h = coreHistory.get(s);
+    for (const e of s.events) {
+      if (e.slot !== details.slot) continue;
+      if (e.type === 'pwLaunch' || (e.type === 'tranquilize' && e.target === details.target && !details.damage)) return true;
+      if (e.type === 'explosion' && Math.abs(e.x - details.x) <= 144) {
+        // A grenade may detonate alongside an unrelated punch.
+        if (s.boss || !details.move || !h?.ordnance ||
+            h.ordnance.some(q => q.owner === e.slot && q.move === details.move && q.exploding)) return true;
+      }
+      // These charges check their hit box one step after the fuse goes.
+      // A later walk into the lingering blast is a separate contact.
+      if ((e.type === 'zgMineContact' || e.type === 'outerPlasticContact') && e.target === details.target &&
+          h?.frame === s.frame - 1 && details.move && h.detonations?.get(e.id) === details.move) return true;
+    }
+    return false;
+  }
+  // Core reports the defensive timing and the outcome separately. Pick the
+  // final contact before routing it through the player's sample bank.
+  function coreCue(e, s) {
+    const same = type => s.events.find(v => v.slot === e.slot && v.type === type);
+    if (e.type === 'grab' && e.kind === 'counter' && (same('parry') || same('cqcIntercept'))) return;
+    if (e.type === 'block' && same('justguard')) return;
+    if (e.type === 'justguard' && same('guardbreak')) return;
+    if (e.type === 'tranquilize' && same('grappleImpact')) return;
+    if (e.type === 'chilled' && e.target != null && same('hit')?.target === e.target) return;
+    if (e.type === 'hit') {
+      // A stream can reach one spot twice in the same step. Keep trades,
+      // separate targets and other moves even on that very same step.
+      for (const v of s.events) {
+        if (v === e) break;
+        if (v.type === 'hit' && v.slot === e.slot && v.target === e.target && v.move === e.move &&
+            Math.abs(v.x - e.x) < 3) return;
+      }
+    }
+    if (!s.boss) return e;
+    // A component event names the owner, its paired hit has the position.
+    // Keep one break even when that last component defeats the machine.
+    if (e.type === 'hit' || e.type === 'mgdLegHit') {
+      if (s.events.some(v => partContact(v, s.events) === e)) return;
+    }
+    if (collapse.has(e.type) &&
+        s.events.some(v => v.type === 'ko' || v.type === 'roundEnd' || brokenPart.has(v.type))) return;
+    if (!Number.isFinite(e.x)) {
+      const point = e.type === 'ganderLegHit' ? same('explosion') :
+        collapse.has(e.type) ? s.events.find(v => v.type === 'hit' && v.target === 1) : partContact(e, s.events);
+      if (point) return {...e, x:point.x};
+    }
+    return e;
+  }
+  // Some machines announce the break before the generic contact, others
+  // immediately afterwards. Never borrow the hit from a second weapon.
+  const partOrder = {rayJawHit:1, rayStagger:1, pwRadarDown:1, ganderModuleDown:-1, raxaPartDown:-1};
+  function partContact(e, events) {
+    if (e.type === 'mgdLegDisabled') return events.find(v => v.type === 'mgdLegHit' && v.target === e.leg);
+    const step = partOrder[e.type];
+    if (!step) return;
+    const hit = events[events.indexOf(e) + step];
+    if (hit?.type === 'hit' && hit.target === 1) return hit;
+  }
+  const brokenPart = new Set(['mgdLegDisabled','ganderModuleDown','raxaPartDown','sahelTankDown','pwRadarDown']);
+  const collapse = new Set(['pwShutdown','sahelDown','raxaDown','ganderDown','harrierDown','mgdDestroyed','tx55Disabled','rayDefeated']);
+  function verdict(s, e) {
+    const reason = e?.reason ?? s?.roundResult?.reason;
+    if (reason === 'double-ko' || reason === 'time-draw') return 'tie';
+    // Two machine rooms only supply the winner. The clock distinguishes
+    // expiration there, but never overrides a lethal hit on the last tick.
+    if (reason === 'timeout' || reason === 'sorrow-timeout' ||
+        (!reason && s?.timer === 0 && s.fighters[0].health > 0)) return 'timeout';
+    return 'knockout';
   }
   const coreHistory = new WeakMap();
   function coreWet(s) {
@@ -1174,9 +1264,19 @@
   function coreMovement(s, h, p, f, has) {
     const stable = s.phase === 'fight' && !s.grapple && !s.finale?.transition;
     const down = grounded(s, f);
-    if (p.f === f && !p.grounded && down && stable && !has('land', f.slot) &&
-        !has('grappleImpact') && !has('harrierDeck')) h.send(landing(f, h.wet), f.x);
-    p.grounded = down;
+    if (p.f !== f || !stable) p.flight = null;
+    if (stable && !down) {
+      const air = p.flight ||= {peak:f.y, speed:0};
+      air.peak = Math.max(air.peak, f.y);
+      air.speed = Math.max(air.speed, -f.vy || 0);
+      if (f.hitstun || f.knockdown) air.hurt = true;
+    } else if (p.flight) {
+      const air = p.flight;
+      p.flight = null;
+      if (air.peak - f.y >= 2 && !has('land', f.slot) && !has('grappleImpact') && !has('harrierDeck')) {
+        h.send(landing(f, h.wet, air.hurt && air.speed >= 5), f.x);
+      }
+    }
     const key = f.animKey, rise = key === 'getup';
     // During the eight frames of standing up Core deliberately keeps
     // hitstun and knockdown non-zero until the actor regains control.
@@ -1220,7 +1320,9 @@
         send(launchStep(s.fighters[e.slot], history.wet), x);
         continue;
       }
-      if (e.type === 'bossWarning') {
+      if (e.type === 'roundEnd' && !has('ko')) {
+        send(verdict(s, e));
+      } else if (e.type === 'bossWarning') {
         send(e.kind === 'launch' ? 'siren' : 'warning', x);
       } else if (e.type === 'unavailable' || e.type === 'objectiveImmune') {
         // A buffered command can be refused on eight consecutive ticks.
@@ -1285,13 +1387,21 @@
         if (a.t === Math.floor(m.startup / 3)) send(rail ? 'winding' : 'sight', f.x);
         if (a.t === lock) send(rail ? 'coil' : 'sear', f.x);
       }
-      if (a.t === m.startup && !m.projectile && !m.utility && !has('grab', f.slot) &&
-          !has('hit', f.slot) && !has('block') && !has('parry')) {
-        send(m.blade ? 'blade' : m.rank >= 3 || a.name === 'throw' ? 'swing' : 'swipe', f.x);
+      // Core records every resolved hit, block or deflection on the
+      // attacking pose. A projectile gets its own flag, so a delayed hit
+      // from the same fighter cannot swallow this missed swing.
+      if (a.t === m.startup && !m.projectile && !m.utility && !a.touched) {
+        send(m.parry ? 'latch' : m.blade ? 'blade' : m.rank >= 3 || a.name === 'throw' ? 'swing' : 'swipe', f.x);
       }
     }
     if (boss) return;
+    history.ordnance = s.projectiles;
+    history.detonations = undefined;
     for (const q of s.projectiles) {
+      if ((q.kind === 'zgMine' || q.kind === 'ohPlastic') && q.exploding &&
+          events.some(e => e.type === 'explosion' && e.slot === q.owner && e.x === q.x)) {
+        (history.detonations ||= new Map()).set(q.id, q.move);
+      }
       if (q.kind === 'ricochet') {
         const old = rounds.get(q);
         if (old > q.bounces) send('ricochet', q.x);
@@ -1328,6 +1438,25 @@
   };
   const names = new Map();
   for (const [clip, list] of Object.entries(legacy)) for (const event of list.split(' ')) names.set(event, clip);
+  const ammunition = {
+    bullet:'ballistic', ricochet:'ballistic', ohBuckshot:'ballistic', gatling:'ballistic', gun:'ballistic',
+    guns:'ballistic', aimed:'precision', volley:'ballistic', railgun:'rail', hornet:'swarm',
+    nitrogen:'cold', coldField:'cold', flamePatch:'fire', napalm:'fire', laserBolt:'laser',
+    beam:'laser', debris:'metal', rod:'metal', rocketArm:'metal', orb:'electric', shock:'electric',
+    zgShuriken:'blade', whip:'blade', boomerang:'blade', dagger:'knife', missile:'rocket', seeker:'rocket'
+  };
+  function coreContact(e, s, moveFor) {
+    const owner = s.fighters[e.slot], target = s.fighters[e.target];
+    const pose = coreHistory.get(s)?.actors[e.slot];
+    const def = !s.boss && owner && e.move && (pose?.f === owner && pose.attack?.name === e.move ?
+      pose.move : moveFor?.(owner, e.move));
+    const kind = def?.projectile?.kind || e.move?.split('-').at(-1);
+    const tag = ammunition[kind] || kind;
+    const metal = (s.boss && e.target === 1) || (target && (gear(target) === 'servo' || support(target)?.metal));
+    if (tag === 'rocket' && !metal) return 'blast';
+    if (tag === 'fissure') return 'fracture';
+    return strike(tag, e.damage, metal, def?.blade || cutting(tag), target && gear(target) === 'buckle');
+  }
   function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
     if (event === 'stance' && details?.stance === 'blade') name = 'draw';
@@ -1346,8 +1475,12 @@
       const type = root.CQC_PASS18_VFX?.coreEffect?.(p, owner);
       name = launches[type] || name;
     }
-    if (event === 'tranquilize' && details?.target !== undefined) name = 'puncture';
-    if (event === 'hit' && details?.damage >= 800) name = 'slam';
+    if (event === 'tranquilize' && details?.target !== undefined) name =
+      match?.events?.some(v => v.type === 'voiceHit' && v.target === details.target) ? 'disperse' : 'puncture';
+    if (event === 'hit') name = details && match?.fighters ? coreContact(details, match, moveFor) :
+      details?.damage >= 800 ? 'slam' : 'hit';
+    if (event === 'ko') name = verdict(match, details);
+    if (collapse.has(event)) name = 'debris';
     return buffer(ctx, name);
   }
   // The reader can stop, seek and loop without touching the duel's state,
@@ -1378,7 +1511,7 @@
     });
   }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, choice, stamp:() => play('stamp'), versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, plantIndex, markSupport, coveredHit, warm, effect:buffer, volume, channel,
+    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, plantIndex, markSupport, coveredHit, coreCue, warm, effect:buffer, volume, channel,
     preview:e => e?.isTrusted && enabled() && !disposed ? mixer(root, e) : null,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });

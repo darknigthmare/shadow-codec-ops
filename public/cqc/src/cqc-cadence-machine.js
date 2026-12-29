@@ -122,7 +122,7 @@
     });
   }
 
-  function paint(c,{frame,model,velocity,sample}={}){
+  function paint(c,{frame,model,velocity,sample,uid,pose,spread}={}){
     if(frame?.rect?.length!==4||!model||!velocity||typeof sample!=='function')return false;
     const row=lookup(frame,model.kind);
     if(!row)return false;
@@ -134,7 +134,9 @@
     const seated=kind==='wheel',animal=kind==='fauna';
     const load=free ? .47 : seated ? .73 : animal ? .9 : .67;
     const cap=(free?1.26:seated?2.36:3.26)/Math.max(14,r);
-    const pitch=limit(deg*(tilt+(free ? .15*arm : 0))*load,cap);
+    const fixed=!lens.length&&row.length===9&&(free||seated||animal||kind==='metal');
+    const raw=deg*(tilt+(free ? .15*arm : 0))*load;
+    const pitch=fixed&&spread?spread(raw,cap,deg*load,free?'air':null,uid,pose):limit(raw,cap);
     const compression=free?0:drop*(seated ? .28 : animal ? .64 : .52);
     if(!free)layer(c,()=>{
       divide(c,line,true,x,y,r,pitch,compression);

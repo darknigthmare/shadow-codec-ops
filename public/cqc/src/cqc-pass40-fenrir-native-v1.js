@@ -134,11 +134,32 @@
    session.sample(input);
    return gesture(input,pose,motion);
   }
+  const brace=!input.airborne&&(pose.hit&&pose.impact?root.CQC_CHOC?.bearing(pose.impact):
+   !input.velocityX&&pose.defense&&root.CQC_GARDE?.bearing(pose.defense));
+  if(brace){
+   // Anchor all four paws before lowering the shoulders. Keep the true
+   // world target so the rail and its support still turn together.
+   const {facing,position:[x,y]}=input;
+   trails.delete(session);
+   session.sample(input);
+   pads[facing]??=model.sample({position:[0,0],facing}).feet;
+   const feet={};
+   for(const {name,foot} of pads[facing])feet[name]={position:[x+foot[0],y],contact:true};
+   const bend=11*brace.high+17*brace.low+13*brace.duck+2.6*brace.pulse+1.15*brace.sway;
+   const p=model.sample({...input,position:[x,y+bend],action:'idle',feet});
+   const neck=p.parts.get('neck'),head=p.parts.get('head');
+   neck.angle+=brace.face*brace.sight*Math.PI/180;
+   head.position=controller.transformPoint(neck,neck.spec.nativeEnd);
+   head.angle-=brace.face*brace.grip*.08;
+   return {...p,root:input.position.slice(),action:input.action,canFire:input.action!=='guard'&&input.action!=='stagger',
+    flags:{},debris:[],reachLimitedFeet:p.feet.filter(f=>f.reachLimited).map(f=>f.name),
+    gaitPhase:0,authoritativePosition:input.position.slice()};
+  }
   // Stop decorative suspension and head corrections, not the clock that
   // owns the feet, the target vector, shot origins or hit reactions.
-  if(input.action==='idle'&&(!pose.action||pose.action==='idle')&&!pose.machineAim&&
+  if((input.action==='idle'||input.action==='guard')&&(!pose.action||pose.action==='idle')&&!pose.machineAim&&
      !input.airborne&&!input.velocityX&&!actor?.attack&&!pose.animationActive&&
-     !pose.walk&&!pose.attack&&!pose.crouch&&!pose.guard&&!pose.versusMove&&!Number.isFinite(pose.cueLevel)&&
+     !pose.walk&&!pose.attack&&(!(pose.crouch||pose.guard)||pose.reducedMotion)&&!pose.versusMove&&!Number.isFinite(pose.cueLevel)&&
      (pose.reducedMotion||pose.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false))
    input={...input,stillIdle:true};
   const {time,position:[x,y],facing}=input,speed=Math.abs(input.velocityX*scale/60);

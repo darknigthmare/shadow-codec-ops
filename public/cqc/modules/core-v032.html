@@ -391,6 +391,8 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-cadence-machine-data.js"></script>
 <script src="../src/cqc-cadence-machine-native.js"></script>
 <script src="../src/cqc-cadence-marche.js"></script>
+<script src="../src/cqc-garde.js"></script>
+<script src="../src/cqc-choc.js"></script>
 <script src="../src/cqc-transfert.js"></script>
 <script src="../src/cqc-transfert-reperes.js"></script>
 <script src="../src/cqc-pass16-core-sprites.js"></script>
@@ -1619,6 +1621,8 @@ function stepMatch(s,inputs=[emptyInput(),emptyInput()]) {
   const frame=s.frame,frozen=s.hitstop>0;
   if(PW_AI_IDS.includes(s.boss?.id))stepPwAiMatch(s,inputs);else if(s.boss?.id==='sahelanthropus')stepSahelMatch(s,inputs);else if(['raxa','icbmg'].includes(s.boss?.id))stepPortableMachine(s,inputs);else if(s.boss?.id==='gander')stepGanderMatch(s,inputs);else if(s.boss?.id==='harrier')stepHarrierMatch(s,inputs);else if(s.boss?.id==='sorrow')stepSorrowMatch(s,inputs);else if(s.boss?.id==='shagohod')stepShagohodMatch(s,inputs);else if(s.boss?.id==='zeke')stepZekeMatch(s,inputs);else if(s.boss?.id==='mgd')stepMgdMatch(s,inputs);else if(s.boss?.id==='tx55')stepTx55Match(s,inputs);else if(s.boss?.id==='ray')stepRayMatch(s,inputs);else if(s.boss)stepBossMatch(s,inputs);else stepMatchCore(s,inputs);
   if(s.frame!==frame)syncAnimationStates(s,!frozen);
+  if(s.frame!==frame)globalThis.CQC_GARDE?.coreStep(s,!frozen);
+  if(s.frame!==frame)globalThis.CQC_CHOC?.coreStep(s,!frozen);
   return s;
 }
 
@@ -8974,7 +8978,10 @@ function tick(p){
   if(e.type==='finaleResume')clearInput();
   if(e.type==='bossWarning'){const def=(PW_AI_IDS.includes(e.boss)?PW_AI_ATTACKS:e.boss==='sahelanthropus'?SAHEL_ATTACKS:e.boss==='raxa'?RAXA_ATTACKS:e.boss==='icbmg'?ICBMG_ATTACKS:e.boss==='gander'?GANDER_ATTACKS:e.boss==='harrier'?HARRIER_ATTACKS:e.boss==='shagohod'?SHG_ATTACKS:e.boss==='zeke'?ZEKE_ATTACKS:e.boss==='mgd'?MGD_ATTACKS:e.boss==='tx55'?TX55_ATTACKS:e.boss==='ray'?RAY_ATTACKS:REX_ATTACKS)[e.kind];if(def)announce(def.name+'. '+def.hint);}
   if(e.type==='bossPhase')announce('Radome détruit. Phase deux : cockpit exposé.');
-  if(AUDIO_EVENTS.includes(e.type)&&!(e.type==='hit'&&e.grapple))beep(e.type,e.slot??null,e);
+  if(AUDIO_EVENTS.includes(e.type)&&!(e.type==='hit'&&e.grapple)){
+   const route=window.CQC_BRUITAGES?.coreCue,cue=route?route(e,match):e;
+   if(cue)beep(cue.type,cue.slot??null,cue);
+  }
   if(e.type==='ko')announce(roundResultLabel(match.roundResult)+(e.winner===null?'':'. '+match.fighters[e.winner].name+' remporte la manche.'));
  }
  window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect);

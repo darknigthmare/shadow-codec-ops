@@ -97,7 +97,21 @@ try{
     await cues.nth(1).tap();
     assert.equal(await el('tick').inputValue(),await cues.nth(1).getAttribute('data-tick'));
     await at(7);
-    rows.push({a,b,c});
+    await el('responses').tap();await el('reaction').selectOption('blade');
+    await at(7);
+    assert.equal(await el('plan').getAttribute('data-pose'),'reaction');
+    const d=await scene();assert.deepEqual(d.crosses,[],w+' cumul');
+    assert.equal(d.controls,d.hit);assert.equal(d.shown,100);assert.equal(d.width,0);
+    await cues.nth(1).tap();assert.equal(await el('tick').inputValue(),'5');
+    await image('garde-'+w);
+    if(w===1366||w===320||w===568){
+      await el('jump').tap();await at(14);await el('jump').tap();
+      assert.equal(await el('plan').getAttribute('data-pose'),'reaction');
+      assert.equal(await el('tick').inputValue(),'5');
+    }
+    await el('actions').tap();
+    assert.equal(await el('tick').inputValue(),original);
+    rows.push({a,b,c,d});
     console.log(w,h,a.width,a.height,a.shown,b.shown,c.shown,a.controls,a.hit,a.crosses.length);
   }
   await el('jump').tap();await at(19);

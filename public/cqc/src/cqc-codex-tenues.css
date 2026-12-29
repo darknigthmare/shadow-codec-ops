@@ -223,3 +223,15 @@
 }
 #tenues .tn-switches [aria-busy=true]{border-style:dashed;border-color:#ffc877;color:#ffe8b7;background:#1f241d}
 #tenues .tn-switches [hidden]{display:none}
+
+.tn-action,.tn-action [role=group]{display:grid;min-width:0;gap:5px}
+.tn-action [role=group]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tenues .tn-action button{font-size:12px;min-height:34px;padding:4px 5px}
+#tenues .tn-action [aria-pressed=true]{color:#102015;background:#b4dbbd;border-color:#def4dc}
+@media(max-width:900px),(max-height:560px){
+ .tn-action{grid-column:1/-1}
+ #tenues .tn-action select{font-size:16px;padding-inline:5px}
+}
+@media(max-width:720px),(max-height:520px){
+ .tn-info label:has(#tenue-look){grid-column:1/-1}
+}

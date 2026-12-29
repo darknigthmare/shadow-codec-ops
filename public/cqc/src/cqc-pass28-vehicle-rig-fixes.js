@@ -254,7 +254,7 @@ function supports(id,pose){
  // The left hand must reach the same floor as the right one in both skins.
  if(sphere){joints.arm0_upper={rotation:62};c.arm0Swing=c.arm1Swing=c.arm0Bend=c.arm1Bend=c.bodyRoll=0;}
  const stroke=actuate(id,animated,joints,c);
- if(stroke===null&&!walking&&!still&&!/^(idle|stand|guard)$/.test(pose.action))return animated;
+ if(stroke===null&&!walking&&!still&&!pose.shieldPose&&!/^(idle|stand|guard)$/.test(pose.action))return animated;
  // Lower the right-hand housing to engage the two brackets. Counter
  // at the hip, keeping both segment lengths and the P21 sockets intact.
  const seat=small&&id.endsWith('_right')?7:0;
@@ -269,7 +269,11 @@ function supports(id,pose){
  // Lower the sphere at speed to avoid a straight-arm snap at the
  // end of the step, including the native retro view.
  const seating=advance?(small?8:sphere?15:0)*motion.load:0;
- const depth=(stroke??0)+seating+(reduced||motion?0:still?pose.cueLevel*3:moving?(sphere?10:3):breath*(small?1.2:2));
+ // During a crouch the hands or wheels still carry the whole machine.
+ // Feed the guarded depth to the same fixed-endpoint solver.
+ const bracing=pose.shieldPose&&!reduced&&!moving&&!motion;
+ const depth=(stroke??0)+seating+(bracing?pose.shieldPose.reach*(small?2.3:sphere?5:3.7):
+  reduced||motion?0:still?pose.cueLevel*3:moving?(sphere?10:3):breath*(small?1.2:2));
 
  c.idleBreath=0;
  // In the absence of gameplay travel, the presentation beats lift one

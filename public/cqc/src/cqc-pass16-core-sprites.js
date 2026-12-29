@@ -353,6 +353,7 @@
   function combatMotion(pose,f,move,entry,state,options){
     if(!options||options.preview||pose.reducedMotion||state.phase!=='fight'||state.finale?.transition>0)return;
     if(pose.ko||pose.getup||pose.walk||f.animKey==='getup')return;
+    if(root.CQC_GARDE?.core(state,f,pose))return;
     if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch){
       if(pose.jump&&!f.blockstun&&Number.isFinite(f.vy)){
         // Core measures ascent as positive. Versus and Canvas use positive y down.
@@ -368,6 +369,7 @@
     }
     pose.cadenceCore=true;
     if(pose.hit){
+      root.CQC_CHOC?.core(state,f,pose);
       if(f.stunKind!=='recovery'){
         // Keep the first eight ticks of the reaction sharp. Ease the
         // remaining ten animation ticks over the rest of a longer stun.

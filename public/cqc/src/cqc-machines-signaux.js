@@ -137,7 +137,7 @@
     return beat+(pass===0?0:pass===1?.075:-.075)*Math.sin(Math.PI*beat)**2;
   }
 
-  function standby(id,p,phase,shape,pod){
+  function standby(id,p,phase,shape=projectors[id],pod=pods[id]){
     const angle=tau*phase,weight=Math.sin(Math.PI*phase);
     // A projector is a single printed circuit. Keep its silhouette opaque.
     // The light follows the existing connections, one branch per cycle.
@@ -173,6 +173,12 @@
     return {...p,signal,support:{id,joints:{top_cap:{y:-depth}}}};
   }
   function prepare(id,p){
+    if(p.shieldPose&&(projectors[id]||pods[id]||id==='virgil_at9_survive2018')){
+      const {lens,high,low}=p.shieldPose;
+      const frame=high>low?0:low>.1?90:180;
+      // Use distinct circuit paths for the upper and lower shields.
+      return {...standby(id,{...p,frame},lens),frame:p.frame};
+    }
     const q=p.machineMotion?.codexPhase;
     if(Number.isFinite(q)&&!p.reducedMotion&&q>=0&&q<1)return inspect(id,p,q);
     if(p.action==='idle'&&(projectors[id]||pods[id]||id==='virgil_at9_survive2018')){
@@ -337,5 +343,5 @@
       if(shape!=='al')arc(50,shape==='jd'?54:50,5+pressure*load*13,.72+pressure);
     }finally{c.restore();}
   }
-  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer,standbyPhase,air});
+  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer,standby,standbyPhase,air});
 })(globalThis);

@@ -310,3 +310,32 @@ Les poses articulées ajoutent une reprise d'appui entre les dessins sans change
 node --test scripts/test-cqc-cadence-marche.mjs scripts/test-cqc-codex-ecoute.mjs scripts/test-cqc-codex-visee.mjs scripts/test-cqc-codex-recul.mjs
 node docs/cqc-reprise/2026-12-27/optique/calques.mjs
 ```
+
+## Garde, rupture et transmission des chocs
+
+Une parade tient maintenant compte du temps passé en défense, de la position haute ou basse, de la retenue du coup et de la sortie de garde. Les observateurs de Core et de Versus lisent les pas de la simulation. Un redessin en pause, une seconde passe d'éclairage et un arrêt sur impact n'avancent pas ces horloges. Les états des combattants sérialisés restent identiques. Les pièces détachées, les prises autour de la hache et les appuis des machines gardent leurs propres contraintes.
+
+L'élan du contact, son sens et son intensité modulent la réaction. Dans le dossier, ouvrir **Réactions** et choisir une garde ou un choc permet de la lire dans les deux sens et de revenir à l'image de la technique précédente. Les démonstrations de chocs fixent une force et une durée pour l'observation. En match, les données viennent du contact effectivement reçu.
+
+| Contrôle | Résultat et périmètre |
+| --- | --- |
+| Appuis en défense | 65 280 contrôles sur 1 211 masques réels. Les 648 couples haute et basse du contrôle visuel se distinguent, de même que les 648 couples accroupissement et garde basse. Les 972 comparaisons avec mouvement réduit ou coupé conservent leur état de référence. |
+| Chocs des machines | 23 assemblages × 2 orientations × 9 types de choc. Les 414 essais suivent 9 660 poses en contrôlant liaisons et appuis. Les contrôles spécifiques exercent aussi les quatre pattes de Fenrir et la prise de Khamsin. |
+| Consultation détaillée | 18 apparences ciblées, 7 092 vues. Les 1 296 retours à un instant donné retrouvent le même rendu. Aucune image vide, coupée ou figée sur tout le geste. |
+| Reprises après les rafales | 407 longues tenues hors verrou de visée raccourcies à six pas au plus dans la sélection mesurée. Les 466 verrouillages utiles conservent leur durée. Sur les 37 séquences rejouées en détail, 121 poses distinctes supplémentaires, sans déplacement des 96 contacts ou visées observés. |
+| Raccords sonores | 3 154 duels dans Core et 8 099 dans Versus. Les 13 907 contacts gardent leurs dates et leurs dégâts sur 616 847 pas. Quatre nouveaux timbres. Core évite notamment 1 354 doubles gardes, 549 sons de coup dans le vide en rupture et 14 fausses fléchettes. Versus restitue 13 départs ou impacts écartés. |
+
+### Registre des poses au repos
+
+`Maree-repos.jsonl.gz` contient les 3 441 apparences des 382 combattants, dans les deux sens. La liste est rapprochée par identifiant de celle des techniques. Le parcours totalise 419 802 rendus et vérifie aussi la relecture aux mêmes instants. Sur 6 882 orientations, 6 824 gagnent des poses et aucune n'en perd. Le nombre de poses distinctes cumulées aux instants mesurés passe de 8 354 à 128 478. Par orientation, de 17 à 21 variations internes et de 8 à 9 dans la sélection courte du Codex. Aucun déplacement de la ligne basse. Les 20 646 relectures sont stables. Il s'agit de rendus articulés des dessins existants.
+
+```sh
+node docs/cqc-reprise/2026-12-27/optique/mesure-repos.mjs
+node --test scripts/test-cqc-garde.mjs scripts/test-cqc-garde-machines.mjs scripts/test-cqc-choc.mjs scripts/test-cqc-choc-machines.mjs scripts/test-cqc-bruitages-contacts.mjs scripts/test-cqc-reprises-articulees.mjs
+node docs/cqc-reprise/2026-12-27/optique/commandes-air.mjs
+node docs/cqc-reprise/2026-12-27/optique/chocs.mjs 0 1 --detail
+```
+
+Le contrôle détaillé des réactions accepte une liste d'apparences par `--selection=fichier.json`. Le parcours sans cette option lit la tranche de combattants demandée. La mesure exhaustive du repos et la sélection ciblée de chocs couvrent des gestes différents.
+
+Les 18 tailles de fenêtre testées, de 280 à 1 366 pixels de large, laissent les 19 commandes accessibles. Un second parcours a repéré le recul de Fortune en tenue cyborg contre le bord. Les réactions disposent maintenant de leur propre cadrage pour cette tenue, le châssis de Big Boss de MG1 et Owl en tenue d'origine. Les 2 292 lectures détaillées de ces trois apparences conservent une marge minimale de 14 pixels dans le relevé à 210 × 195. Aucun déplacement de la caméra en cours de réaction, aucune modification du cadrage des attaques. Le contrôle détaillé comptabilise désormais aussi les séquences animées dans son bilan de sortie.

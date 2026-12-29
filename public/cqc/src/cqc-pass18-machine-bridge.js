@@ -57,10 +57,10 @@
   function neutralBounds(id){const machine=definitions?.get(id);if(!machine)return null;if(root.CQC_PASS28_MACHINE_GEOMETRY)return root.CQC_PASS28_MACHINE_GEOMETRY.bounds(machine,parts);const poses=parts.pose(machine,{origin:[0,0],channels:{},flags:{},reducedMotion:true});let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;for(const p of poses.values()){if(!p.visible||p.opacity<=0)continue;const source=machine.sources.get(p.source),r=p.rect||[0,0,source.width,source.height],angle=(p.textureRotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);for(const [u,v]of [[0,0],[r[2],0],[r[2],r[3]],[0,r[3]]]){const a=(u-p.pivot[0])*p.imageScale,b=(v-p.pivot[1])*p.imageScale,x=a*c-b*sn,y=a*sn+b*c,m=p.matrix,px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}}return{left,top,right,bottom,width:right-left,height:bottom-top};}
   const boundsCache=new Map();function bounds(id){if(!boundsCache.has(id))boundsCache.set(id,neutralBounds(id));return boundsCache.get(id);}
   // The recorded profile can disagree with the OS preference. Apply it
-  // only at rest, before either the native or the shared rig is sampled.
+  // at rest. Only the match can request a reduced guard explicitly.
   function quietRest(p){
    if(p.action&&p.action!=='idle'||p.animationActive||p.attack||p.attacking||p.versusMove||p.walk||
-      p.hit||p.guard||p.crouch||p.jump||p.ko||p.defeated||p.machineAim||p.motionEvent||
+      p.hit||!p.reducedMotion&&(p.guard||p.crouch)||p.jump||p.ko||p.defeated||p.machineAim||p.motionEvent||
       Number.isFinite(p.cueLevel)||Number.isFinite(p.machineMotion?.codexPhase))return false;
    return p.reducedMotion===true||p.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false;
   }
@@ -88,7 +88,7 @@
      defeated:pose.defeated??dead,attacking:pose.attacking??attacking};
    }
    if(Object.hasOwn(root.CQC_PASS19_GEKKO_DATA?.states||{},mapped)&&root.CQC_PASS19_GEKKO_POSES?.pose){const native=root.CQC_PASS19_GEKKO_POSES.pose(mapped,{...pose,action:pose.defeated?'dead':pose.action,reducedMotion:pose.reducedMotion===true||reduced()});hp.forEach((value,index)=>{if(value<=0)native.flags['part'+index+'Destroyed']=true;});// Preserve the player command when the native Gekko pose supplies its own channels.
-    const input=pose.versusMove?pose:{};
+    const input=pose.versusMove||pose.defense||pose.impact?pose:{};
     const value={...input,...native,cueLevel:pose.cueLevel,stepSide:pose.stepSide,origin:[0,0],frame:finite(pose.frame,finite(pose.time)*60),action:pose.action,attacking:pose.attacking,phaseProgress:pose.phaseProgress,machineMotion:pose.machineMotion,machineAim:pose.machineAim,defeated:pose.defeated};return adapt?presentationPose(mapped,value):value;}const t=finite(pose.frame,finite(pose.actionTime,finite(pose.time)*60)),move=/walk|dash|run/.test(pose.action||''),attack=/shoot|attack|heavy|light|special|super|slash/.test(pose.action||'')||!!pose.attacking;
    const wave=Math.sin(t*.12),channels={idleBreath:Math.sin(t*.032),weaponRecoil:attack?-Math.max(0,Math.sin(finite(pose.phaseProgress,.5)*Math.PI))*6:0,weaponAim:finite(pose.weaponAim),cameraSweep:Math.sin(t*.022)*3,bodyRoll:move?Math.sin(t*.08)*5:0,terminalPulse:Math.sin(t*.05),podCapLift:/deploy/.test(pose.action||'')?6:0,rotorSpin:t*18,airTilt:Math.sin(t*.022)*2,collapse:pose.defeated?1:0},flags={};
    // These drawings have a fully opaque neutral state. Positive additions
@@ -102,6 +102,7 @@
    if(mapped?.startsWith('khamsin_')){const phase=Math.sin(clamp(finite(pose.phaseProgress,.5))*Math.PI),direction=mapped.endsWith('right')?1:-1;channels.nearAxeRaise=attack?phase*64:0;channels.farAxeRaise=attack?phase*42:0;channels.nearAxeElbow=attack?phase*26:0;channels.farAxeElbow=attack?phase*20:0;channels.axeSwing=attack?phase*42*direction:0;}
    const value={...pose,channels,flags,origin:[0,0],frame:t,action:pose.action,attacking:pose.attacking,phaseProgress:pose.phaseProgress,defeated:pose.defeated,reducedMotion:pose.reducedMotion===true||reduced(),id:mapped};return adapt?presentationPose(mapped,value):value;}
   function presentationPose(id,pose,state=null){
+   if(pose.defense||pose.impact)pose=root.CQC_GARDE?.chassis(id,pose)||pose;
    const rig=root.CQC_PASS28_RIG_SETUP?.presentationPose(id,pose,state)||pose;
    return root.CQC_MACHINES_SIGNAUX?.prepare(id,rig)||rig;
   }
@@ -398,6 +399,10 @@
     !f.hitstun&&!f.blockstun&&!f.blocking&&!f.dash&&/^(walkForward|walkBackward|jumpRise|jumpFall)$/.test(f.animKey);
    const pose={...(sprites?.poseFor?.(f,t,free?state:{},hooks)||{time:t,action:f.attack?'heavy':'idle',phaseProgress:f.attack?.t/60})};
    pose.defeated=f.health<=0||f.vigilance<=0;
+   if(!free&&hooks.renderOptions&&!hooks.renderOptions.preview){
+    root.CQC_GARDE?.core(state,f,pose);
+    root.CQC_CHOC?.core(state,f,pose);
+   }
    const motion=free&&pose.walk&&sprites?.strideMotion?.(f,pose,state,sc,'engine-core-machine');
    if(motion)pose.machineMotion={travelX:motion.worldX/sc,direction:1,nativeWorldScale:sc};
    else if(free&&pose.walk)pose.walk=false;

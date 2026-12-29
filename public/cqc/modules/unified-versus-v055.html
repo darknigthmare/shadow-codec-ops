@@ -268,6 +268,8 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-cadence-machine-data.js"></script>
 <script src="../src/cqc-cadence-machine-native.js"></script>
 <script src="../src/cqc-cadence-marche.js"></script>
+<script src="../src/cqc-garde.js"></script>
+<script src="../src/cqc-choc.js"></script>
 <script src="../src/cqc-transfert.js"></script>
 <script src="../src/cqc-transfert-reperes.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
@@ -1199,6 +1201,8 @@ function update(){const s=state;if(!s||paused||s.finished)return;dojo.tick++;
  if(!(hasMutator49(s,'slow_motion')&&academyTick49%2)){
   if(s.options.machineDamage)window.CQC_MACHINES_DEGATS.prepare(s);
   Combat.step(s,[inputA,inputB]);
+  window.CQC_GARDE?.versusStep(s,Combat);
+  window.CQC_CHOC?.versusStep(s,Combat);
   window.CQC_DEGATS_DECOR?.record(s);
  }
  applyMutatorsPost49(s,lifeBefore49);window.CQC_PROVOCATION.step(s,[inputA,inputB]);emitTelemetry49(s,inputA,inputB);
@@ -1274,7 +1278,10 @@ function drawGame(){const s=state;if(!s)return;
   const free=s.phase==='fight'&&!a&&p.life>0&&!p.hit&&!p.blockstun&&!p.block&&!p.crouch;
   const restFrame=free&&p.onGround&&Math.abs(p.vx)<=.5?s.frame:undefined;
   const airVelocity=free&&!p.onGround&&!vfxOptionsPass18.reducedMotion?p.vy:undefined;
-  const nativePosePass22={time,frame:s.frame,restFrame,airVelocity,airSpeed:12.6,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
+  const nativePosePass22={time,frame:s.frame,restFrame,airVelocity,airSpeed:12.6,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};
+  window.CQC_GARDE?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
+  window.CQC_CHOC?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
+  if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
   if(!paused)window.CQC_BRUITAGES?.foot(s,p,px,nativePosePass22.nativeSpriteMotion);
   placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55&&!vfxOptionsPass18.reducedMotion,nativePosePass22);
   if(p.buffs.armor||p.buffs.reactive||p.buffs.barrier){c.save();c.translate(px,py);const nativeBarrier=window.CQC_PASS6_PROP_ART?.drawBarrier(c,p,bodyZoom);c.restore();if(!nativeBarrier){c.save();c.strokeStyle=p.buffs.reactive?'#e9b16f':p.buffs.armor?'#b7bccb':'#86dfd2';c.lineWidth=3;c.globalAlpha=.65;c.beginPath();c.ellipse(px,py-125*bodyZoom,70*bodyZoom,129*bodyZoom,0,0,Math.PI*2);c.stroke();c.restore();}}

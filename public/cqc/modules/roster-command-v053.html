@@ -90,7 +90,31 @@ window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s
       <label>Rechercher un combattant<input type="search" id="tenue-search" autocomplete="off" placeholder="Nom, jeu ou époque"></label>
       <label>Incarnation<select id="tenue-fighter"></select></label>
       <label>Tenue<select id="tenue-look"></select></label>
-      <label>Technique<select id="tenue-move"></select></label>
+      <div class="tn-action">
+        <div role="group" aria-label="Famille de mouvements">
+          <button type="button" id="tenue-actions" aria-pressed="true" aria-controls="tenue-move">Techniques</button>
+          <button type="button" id="tenue-responses" aria-pressed="false" aria-controls="tenue-reaction">Réactions</button>
+        </div>
+        <select id="tenue-move" aria-label="Technique"></select>
+        <select id="tenue-reaction" aria-label="Réaction" hidden>
+          <optgroup label="Défense">
+            <option value="cover">Garde haute</option>
+            <option value="brace">Garde basse</option>
+            <option value="duck">Accroupissement</option>
+            <option value="break">Rupture de garde</option>
+          </optgroup>
+          <optgroup label="Impacts">
+            <option value="high">Coup haut</option>
+            <option value="low">Coup bas</option>
+            <option value="power">Frappe lourde</option>
+            <option value="blade">Lame</option>
+            <option value="round">Projectile</option>
+            <option value="shock">Décharge</option>
+            <option value="lift">Soulèvement</option>
+            <option value="throw">Projection</option>
+          </optgroup>
+        </select>
+      </div>
       <p id="tenue-note"></p>
     </section>
     <section class="tn-console" aria-label="Lecture du mouvement">

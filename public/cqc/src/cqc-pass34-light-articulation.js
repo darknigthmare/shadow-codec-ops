@@ -323,6 +323,14 @@
     if(side<0)result.support={id,joints:{optic:{rotation:4.6*sweep+1.6*Math.sin(2*angle)}}};
    }
   }
+  if(p.shieldPose&&!state&&!dead&&!walking&&!attacking&&!target&&!move){
+   // Fold at the hip without a stride. The original socket solver below
+   // holds both feet on their neutral positions, even at full extension.
+   const {reach,face,sight,grip}=p.shieldPose;
+   settle=(id.startsWith('gekko_mgs4_')?1.26:2.2)*reach*reach;
+   c.pass34LightAim=face*sight;
+   c.cameraSweep=face*(sight*.7-grip);
+  }
   // A presentation step is made on the spot. Never convert the screen
   // coordinate or the other player's movement into travel for these feet.
   const inPlace=finite(p.cueLevel),flex=inPlace?clamp(p.cueLevel,0,1)*4.5:0;

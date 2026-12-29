@@ -114,6 +114,8 @@
   function score(uid,pose,selected,kind){
     if(pose.ko||pose.getup||pose.reducedMotion||pose.motion===false)return null;
     const a=actor(uid);
+    if(pose.hit&&pose.impact&&root.CQC_CHOC)return root.CQC_CHOC.score(a,pose.impact,kind);
+    if(pose.defense&&root.CQC_GARDE)return root.CQC_GARDE.score(a,pose.defense,kind,rest);
     if(resting(pose))return rest(a,pose.restFrame,kind);
     let angle=0,arm=0,neck=0,sink=0;
     if(pose.hit){
@@ -247,7 +249,43 @@
     motion.barrel={x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,
       angle:Math.atan2(m.b*dx+m.d*dy,face*(m.a*dx+m.c*dy))};
   }
-  function paint(c,frame,image,factor,model,velocity,motion,pose){
+  // Only release a stop when several consecutive exposures would all
+  // have the same angle AND compression. Keep the strongest drawing on
+  // its old stop, and the weaker drawings in their original order.
+  function spread(raw,cap,scale,link,uid,pose){
+    const fixed=clamp(raw,-cap,cap),knee=.5*cap;
+    if(Math.abs(raw)<=knee||!uid||!pose?.animationActive||pose.hit||pose.ko||
+       pose.getup||pose.reducedMotion||pose.motion===false)return fixed;
+    const {attackPhase:phase,versusMove:m}=pose,span=m?.[phase];
+    if(!(span>=7)||phase==='active'&&(link!=='air'||m.kind!=='mobility')||
+       phase==='startup'&&m.kind==='projectile'&&m.telegraph)return fixed;
+    const k=timing(pose);
+    if(!k)return fixed;
+    const last=phase==='recovery'&&m.kind==='projectile'&&!pose.cadenceCore&&
+      m.count>1&&m.interval>0?(m.count-1)*m.interval:0;
+    const first=last?Math.max(0,last+1-m.active):0;
+    if(k.t<first)return fixed;
+    const tail=span-first;
+    const count=last?Math.max(2,Math.min(10,Math.ceil(tail/3.5))):k.count;
+    const direction=Math.sign(raw);
+    const probe={animationActive:true,attackPhase:phase,versusMove:m,moveSlot:pose.moveSlot,
+      cadenceCore:pose.cadenceCore,phaseProgress:0};
+    let prior=false,held=false,peak=cap;
+    for(let i=0;i<count;i++){
+      const tick=last?first+Math.round(i*(tail-1)/(count-1)):Math.ceil(i*span/count);
+      probe.phaseProgress=tick/span;
+      const v=score(uid,probe);
+      if(!v){prior=false;continue;}
+      const n=(v.tilt+(link==='air'?.15*v.arm:link==='cane'?.37*v.drop:0))*scale*direction;
+      const atStop=n>=cap&&(!!link||v.drop===4.5);
+      if(atStop&&prior)held=true;
+      prior=atStop;
+      peak=Math.max(peak,n);
+    }
+    if(!held||peak<=cap)return fixed;
+    return direction*(knee+(cap-knee)*Math.min(1,(Math.abs(raw)-knee)/(peak-knee)));
+  }
+  function paint(c,frame,image,factor,model,velocity,motion,pose,uid){
     const {sign,kind,width,mask,body,arm,neck}=model;
     const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
     const [bx,by,r,edge,gain=100,strings]=body;
@@ -270,7 +308,11 @@
     // A planted cane holds the glove in place. Limit how far the belt
     // can travel around the grip, even if the cane is held away from it.
     const limitTilt=planted?Math.min(.056,4.4/(r+Math.hypot(hx-bx,hy-by)||1)):5.8/(r||1);
-    const lean=clamp((tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1),-limitTilt,limitTilt);
+    const raw=(tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1);
+    const fit=gain===100&&!strings&&pose?.plantedFacing!==-sign;
+    const lean=fit&&(planted||kind==='roll')&&!neck?
+      spread(raw,limitTilt,radians*(rigidity ? .78 : 1),planted?'cane':null,uid,pose):
+      clamp(raw,-limitTilt,limitTilt);
     const fall=planted?0:drop*(rigidity ? .65 : 1);
     // A long tool travels farther than a short glove at the same angle.
     // Keep its end on the same arc without tearing the edge of the sleeve.
@@ -339,7 +381,7 @@
     c.save();
     try{
       c.scale(sign*f,f);c.translate(-left-origin*width,-200*py);
-      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample}))return true;
+      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample,uid,pose,spread:fit&&spread}))return true;
       const legs=!planted&&root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose);
       const shift=legs?.x||0,sink=legs?.y??fall;
       // The boundary runs through clear air around coat tails and
@@ -440,9 +482,15 @@
     }
     const model=lookup(selected.frame);
     if(!model||selected.frame.clipPolygon&&!model.mask)return false;
-    if(model.restOnly&&!idle)return false;
+    if(model.restOnly&&!idle&&!pose.defense)return false;
+    const facing=pose.defense||pose.impact;
+    if(facing){
+      const face=facing.face;
+      const reflected=face!==entry.facing&&(!entry.oppositeActions||selected.frame.reflected===true);
+      pose={...pose,plantedFacing:reflected?-face:face};
+    }
     const velocity=score(entry.uid,pose,selected,model.kind);
-    return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose);
+    return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose,entry.uid);
   }
   root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,actor,restTicks:uid=>8*actor(uid).period});
 })(globalThis);
