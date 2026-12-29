@@ -35,6 +35,7 @@
       look:parts[0]?.length*3+tail.length||0,
       eyes,sink:sink*(/^c/i.test(lead)?1.2:1),hold:clamp(.5+.045*wait+.018*lead.length,.51,.77),
       finish:/c/i.test(tail)?1.14:/w/i.test(tail) ? .87 : 1};
+    Object.freeze(a);
     if(cue)actors.set(uid,a);
     return a;
   }
@@ -413,5 +414,5 @@
     const velocity=score(entry.uid,pose,selected,model.kind);
     return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose);
   }
-  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,restTicks:uid=>8*actor(uid).period});
+  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,actor,restTicks:uid=>8*actor(uid).period});
 })(globalThis);

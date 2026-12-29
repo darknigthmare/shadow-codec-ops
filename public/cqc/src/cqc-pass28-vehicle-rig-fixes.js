@@ -299,6 +299,8 @@ function supports(id,pose){
  for(const [i,leg] of legs.entries()){
   const {side,a,b,foot,l1,l2,a1,a2,sign}=leg;
   const step=advance?advance[i]:moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
+  // Only walking contacts with a real world position are audible.
+  if(moving&&!still&&finite(travel)&&step.stance)animated.machineStance=(animated.machineStance||0)|(1<<i);
   if(!sphere){c[side+'Swing']=0;c[side+'Knee']=0;c[side+'Foot']=0;c[side+'Lift']=0;}
   const x=leg.dx+step.shift,y=leg.dy-depth-step.lift;
   const d=clamp(Math.hypot(x,y),Math.abs(l1-l2)+1e-8,l1+l2);

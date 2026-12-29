@@ -354,6 +354,12 @@
     if(!options||options.preview||pose.reducedMotion||state.phase!=='fight'||state.finale?.transition>0)return;
     if(pose.ko||pose.getup||pose.walk||f.animKey==='getup')return;
     if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch){
+      if(pose.jump&&!f.blockstun&&Number.isFinite(f.vy)){
+        // Core measures ascent as positive. Versus and Canvas use positive y down.
+        pose.airVelocity=-f.vy;
+        pose.airSpeed=15;
+        pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,source:'engine-core-owner'};
+      }
       if(!pose.jump&&!f.blockstun&&(!f.animKey||f.animKey==='idle')&&Number.isFinite(f.animFrame)){
         pose.restFrame=f.animFrame;
         pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,source:'engine-core-owner'};

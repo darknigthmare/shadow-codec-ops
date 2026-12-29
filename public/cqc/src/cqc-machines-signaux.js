@@ -160,6 +160,18 @@
     signal.collar=depth/2.45;
     return {...p,signal,support:{id,joints:{top_cap:{y:-depth}}}};
   }
+  // The lens and the engraved paths travel with the emitter. Pull the
+  // cylindrical collars inward under load, then let them settle before
+  // contact. The spherical shell remains a single closed surface.
+  function air(id,p,m){
+    const shape=projectors[id],pod=pods[id];
+    if(!shape&&!pod)return p;
+    const signal={shape,pod,load:Math.sin(Math.PI*m.u),standby:m.u,branch:m.travel<0?2:1};
+    if(!pod?.[4])return {...p,signal};
+    const depth=pod[4]*(.48*m.fold+.28*m.land);
+    signal.collar=depth/2.45;
+    return {...p,signal,support:{id,joints:{top_cap:{y:-depth}}}};
+  }
   function prepare(id,p){
     const q=p.machineMotion?.codexPhase;
     if(Number.isFinite(q)&&!p.reducedMotion&&q>=0&&q<1)return inspect(id,p,q);
@@ -325,5 +337,5 @@
       if(shape!=='al')arc(50,shape==='jd'?54:50,5+pressure*load*13,.72+pressure);
     }finally{c.restore();}
   }
-  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer,standbyPhase});
+  root.CQC_MACHINES_SIGNAUX=Object.freeze({prepare,paint,command,transfer,standbyPhase,air});
 })(globalThis);

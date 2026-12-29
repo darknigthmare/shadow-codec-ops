@@ -1531,7 +1531,7 @@
     ['completion__ronald_lensen:oc-furry-archive', 'a4708cefbbd591cd1ec24cdc4fdf97f038523c069f089ea70edbf8e0ff22600b', [55,12,349,487],
       [19,11,8,[41,175,71,150,90,132,99,111,91,102,127,101,151,118],[105,109,116,144],[[106,120,107,149,72,167,-66,9.5,1710103],[115,113,131,140,138,180,1,18,3551535]],{"trim":[88,16],"arms":[[141,88,9,17,142,77,150,72,205,72,205,116,132,116,132,91]]}]],
     ['core__viper:oc-furry-archive', '71cd783c1bb22c964dd12a892204411b0f0f0dff36870de31e5b69c9a35facdd', [49,7,412,488],
-      [22,10,7,[49,179,51,171,30,157,45,147,80,142,94,124,101,98,125,98,153,114],[101,104,110,133],[[98,115,82,145,55,178,-22,15,3679539],[108,111,132,136,148,179,25,18,3745074]],{"arms":[[139,89,10,14,140,77,149,72,205,72,205,114,129,114,129,92]]}]],
+      [22,10,7,[42,183,45,174,46,170,42,165,32,159,45,147,80,142,94,124,101,98,125,98,153,114],[101,104,110,133],[[98,115,82,145,55,178,-22,15,3679539],[108,111,132,136,148,179,25,18,3745074]],{"arms":[[139,89,10,14,140,77,149,72,205,72,205,114,129,114,129,92]]}]],
     ['npc53__bb_acid2:oc-furry-archive', '07e07bb2af4f98e7c1e6cf81570039072e34ed150825818d4ce50afe69765a99', [61,68,390,373],
       [13,14,9,[53,186,63,157,77,140,87,126,116,127,129,145,181,145],[83,129,110,169],[[94,145,92,162,71,180,-13,16,3878953],[110,142,130,153,148,173,40,21.5,7430228]],{"arms":[[177,97,10,14,178,85,187,76,205,76,205,112,170,112,170,100]]}]],
     ['npc53__boss_horse_mgs3:oc-furry-archive', '36bfff9ac7c8985a5e179ae85106aeb9117a61ab0529a4611d2191d146278de6', [104,9,311,470],
@@ -1980,10 +1980,10 @@
     });
     return {center,axis,lean,legs,turn};
   }
-  function metalDraw(c,img,frame,rig,phase,factor,motion) {
+  function metalDraw(c,img,frame,rig,phase,factor,motion,air) {
     const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const [px,py]=frame.pivot,ground=200*py,model=rig[6].metal;
-    const pose=metalPose(rig,phase,ground);
+    const pose=air?root.CQC_ENVOL.metal(model,air,strideTurn):metalPose(rig,phase,ground);
     const {center,axis,lean,turn}=pose;
     c.save();
     c.scale(scale*factor,scale*factor);
@@ -2107,9 +2107,11 @@
   }
   // The coordinates below are the measured joints of the supplied atlas
   // cells, in the same 200-unit space as the walking figures.
-  function propulseDraw(c,img,frame,rig,phase,factor,motion){
+  function propulseDraw(c,img,frame,rig,phase,factor,motion,air){
     const [x,y,w,h]=frame.rect,unit=h/200,width=w/unit,left=100-width*.5;
-    const profile=rig[6].propulse,turn=2*Math.PI*(phase-Math.floor(phase));
+    const profile=rig[6].propulse;
+    const drive=air?(profile.wings||profile.rotor?air.u*1.6:profile.wheel?air.u*air.travel:air.phase):phase;
+    const turn=2*Math.PI*(drive-Math.floor(drive));
     const paint=()=>strideTile(c,img,frame);
     function sample(sx,sy,sw,sh,dx,dy,dw,dh){
       // Keep every sample strictly within the atlas cell, even where an
@@ -2119,11 +2121,15 @@
       if(u>0&&v>0)c.drawImage(img,x+(a-left)*unit,y+b*unit,u*unit,v*unit,
         dx+(a-sx)*dw/sw,dy+(b-sy)*dh/sh,dw*u/sw,dh*v/sh);
     }
-    const ink={c,paint,sample,left,width};
+    const ink={c,paint,sample,left,width,air};
     c.save();
     try{
       c.scale(unit*factor,unit*factor);
       c.translate(-left-frame.pivot[0]*width,-frame.pivot[1]*200);
+      if(air){
+        const tilt=profile.wings||profile.rotor?-.06*air.delta:air.lean*.41;
+        c.translate(100,100);c.rotate(tilt);c.translate(-100,-100);
+      }
       const base=motion&&c.getTransform?.();
       let datum=base;
       const limbs=[];
@@ -2463,7 +2469,7 @@
   function propulseWalker(ink,p,t,span,limbs,base){
     const {c,paint}=ink;
     for(const leg of p.walker){
-      const {hx,hy,jx,jy,tx,ty,ax,ay,pitch,angle}=propulseStep(leg,t,span);
+      const {hx,hy,jx,jy,tx,ty,ax,ay,pitch,angle}=ink.air?root.CQC_ENVOL.walker(leg,ink.air,strideTurn):propulseStep(leg,t,span);
       const tube=leg[8],pad=leg[9];
       if(base)limbs.push([base.e+base.a*hx,base.f+base.d*hy,
         base.e+base.a*jx,base.f+base.d*jy,base.e+base.a*tx,base.f+base.d*ty]);
@@ -2610,14 +2616,15 @@
     return {hx,hy,kx,ky,mx,my,tx,ty,level,angle,planted:f<=stance,
       upper:alpha-Math.atan2(b-y,a-x),shin:beta-Math.atan2(l-b,j-a)};
   }
-  function propulseTalonPose(p,t,span,ground){
+  function propulseTalonPose(p,t,span,ground,air){
     const [cx,cy,gain,centre]=p.balance;
     const pitch=gain*(1.61*Math.sin(2*t-.7)+.63*Math.sin(t+.36))*Math.PI/180;
     const x=cx+gain*.83*Math.sin(2*t+.2),y=cy+centre+gain*1.65*Math.cos(2*t);
     const co=Math.cos(pitch),si=Math.sin(pitch);
     const steps=p.legs.map(leg=>{
       const dx=leg.points[0]-cx,dy=leg.points[1]-cy;
-      return propulseTalonStep(leg,x+dx*co-dy*si,y+dx*si+dy*co,t,span,ground);
+      const step=propulseTalonStep(leg,x+dx*co-dy*si,y+dx*si+dy*co,air?0:t,span,ground);
+      return air?root.CQC_ENVOL.talon(step,air,dx>0,strideTurn):step;
     });
     if(!p.gun){
       const arms=p.arms.map(arm=>propulseSwing(arm,t));
@@ -2649,7 +2656,7 @@
   }
   function propulseTalon(ink,p,t,span,ground,limbs,base){
     const {c,paint}=ink;
-    const {x,y,pitch,steps,arms,aim,triggerX,triggerY}=propulseTalonPose(p,t,span,ground);
+    const {x,y,pitch,steps,arms,aim,triggerX,triggerY}=propulseTalonPose(p,t,span,ground,ink.air);
     function piece(path,a,b,angle,u=a,v=b){
       c.save();propulsePivot(c,a,b,angle,u,v);
       propulseCut(c,path);paint();c.restore();
@@ -2732,12 +2739,14 @@
     return {y,pitch,chains};
   }
   const faunaWindows=new WeakMap();
-  function faunaDraw(c,img,frame,rig,phase,factor,motion){
+  function faunaDraw(c,img,frame,rig,phase,factor,motion,air){
     const [sx,sy,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const ground=frame.pivot[1]*200,x=left+width*frame.pivot[0];
     const [rise,bob,,,,legs,parts,keep]=rig[6].fauna;
     const cycle=phase-Math.floor(phase);
-    const {y,pitch,chains}=faunaPose(rig,phase,ground);
+    const {y,pitch,chains}=air?
+      root.CQC_ENVOL.fauna(rig[6].fauna,air,strideTurn,ground):
+      faunaPose(rig,phase,ground);
     c.save();
     c.scale(scale*factor,scale*factor);c.translate(-x,-ground);
     const base=motion&&c.getTransform?.();
@@ -2838,6 +2847,11 @@
     // Downstream links inherit the carrier's pivot. Negative parents
     // address the four slots on a leg, e.g. for a blade on the shin.
     function pivot([px,py,,swing,speed,lag,,,parent]){
+      if(speed<0&&air){
+        place();
+        c.translate(px,py);c.rotate(-pitch+air.delta*.16);c.translate(-px,-py);
+        return;
+      }
       if(speed<0){
         // A bird steadies its gaze through the support phase, then moves
         // its head forward. Two harmonics cancel the ground speed at mid-
@@ -2890,11 +2904,12 @@
   }
   // Some source poses move at ground level. Weight passes from a knee
   // to a palm, or from the seated hip to a heel, instead of two boots.
-  function bracePose(rig,phase,ground){
+  function bracePose(rig,phase,ground,air){
     const support=rig[6].brace,{axis,knee,seat,limbs}=support;
     const turn=(phase-Math.floor(phase))*Math.PI*2;
     const lean=axis[3]+axis[4]*Math.sin(turn-.23);
     function transfer(start,x,y,h,lift){
+      if(air)return [x+(x-axis[0])*.042*air.fold,ground-h-.63*lift*air.toe];
       const t=phase+start-Math.floor(phase+start),s=Math.max(0,(t-.55)/.45);
       const advance=rig[0]*(1.1-4*t+4*s*s*s*(10+s*(-15+6*s)));
       return [x+advance,ground-h-lift*Math.sin(Math.PI*s)**2];
@@ -2934,10 +2949,10 @@
     }
     return {parts,chains,lean,center,turn};
   }
-  function braceDraw(c,img,frame,rig,phase,factor,motion){
+  function braceDraw(c,img,frame,rig,phase,factor,motion,air){
     const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const ground=frame.pivot[1]*200;
-    const {parts,chains}=rig[6].gown?gownPose(rig,phase,ground):bracePose(rig,phase,ground);
+    const {parts,chains}=rig[6].gown?gownPose(rig,phase,ground,air):bracePose(rig,phase,ground,air);
     c.save();
     c.scale(scale*factor,scale*factor);c.translate(-left-frame.pivot[0]*width,-ground);
     const base=motion&&c.getTransform?.();
@@ -2964,10 +2979,10 @@
   // Beneath the gown the boots still use the same heel-to-toe contacts.
   // The train hangs from the waist. The lifted panels attach to the
   // supporting hand while the inner facing clears the passing knee.
-  function gownPose(rig,phase,ground){
+  function gownPose(rig,phase,ground,air){
     const t=(phase-Math.floor(phase))*Math.PI*2;
-    const {body,joints}=walkBones(rig,phase,ground);
-    const waist=[123,81],center=[123,81+body],lean=.018*Math.sin(t-.36);
+    const {body,joints}=air?root.CQC_ENVOL.tuck(rig,walkBones(rig,0,ground),air):walkBones(rig,phase,ground);
+    const waist=[123,81],center=[123,81+body],lean=air?air.lean*.38:.018*Math.sin(t-.36);
     const turn=origin=>strideTurn(waist,origin,center,lean);
     const elbow=[104,73],b=turn(elbow),hand=[127,102];
     const arm=lean-.068+.064*Math.cos(t)+.027*Math.sin(2*t);
@@ -2988,16 +3003,17 @@
     });
     return {parts,chains};
   }
-  function walkDraw(c,img,frame,rig,phase,factor,motion){
-    if(rig[6]?.metal)return metalDraw(c,img,frame,rig,phase,factor,motion);
-    if(rig[6]?.propulse)return propulseDraw(c,img,frame,rig,phase,factor,motion);
-    if(rig[6]?.fauna)return faunaDraw(c,img,frame,rig,phase,factor,motion);
-    if(rig[6]?.brace||rig[6]?.gown)return braceDraw(c,img,frame,rig,phase,factor,motion);
+  function walkDraw(c,img,frame,rig,phase,factor,motion,air){
+    if(rig[6]?.metal)return metalDraw(c,img,frame,rig,phase,factor,motion,air);
+    if(rig[6]?.propulse)return propulseDraw(c,img,frame,rig,phase,factor,motion,air);
+    if(rig[6]?.fauna)return faunaDraw(c,img,frame,rig,phase,factor,motion,air);
+    if(rig[6]?.brace||rig[6]?.gown)return braceDraw(c,img,frame,rig,phase,factor,motion,air);
     const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const [,knee,ankle,hem,split,legs,{cane,shaft,trim,arms,lining}={}]=rig;
     const [sourceX,py]=frame.pivot;
     const px=rig[6]?.reverse?1-sourceX:sourceX;
-    const {body,joints}=walkBones(rig,phase,200*py);
+    const {body,joints}=air?
+      root.CQC_ENVOL.tuck(rig,walkBones(rig,0,200*py),air):walkBones(rig,phase,200*py);
     c.save();
     const reverse=rig[6]?.reverse;
     c.scale((reverse?-1:1)*scale*factor,scale*factor);c.translate(-left-px*width,body-200*py);
@@ -3075,7 +3091,7 @@
     }
     const centerX=(legs[0][0]+legs[1][0])*.5,centerY=(legs[0][1]+legs[1][1])*.5;
     const weight=rig[6]?.balance?.[3]??1;
-    let lean=weight*(.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI));
+    let lean=air?air.lean*weight:weight*(.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI));
     // A sword, rifle or trailing hem can cross more than one limb. It
     // pivots once with its carrier, never once for each passing knee.
     // Paint the outermost layer last. A carried blade can lie across
@@ -3149,7 +3165,7 @@
       for(let j=gear.length-1;j>=gear.length-back;j--)layer(j);
       c.restore();
     }
-    const support=staff&&staffPose(rig,phase,200*py,body,lean);
+    const support=staff&&(air?root.CQC_ENVOL.staff(rig,lean,air,strideTurn):staffPose(rig,phase,200*py,body,lean));
     if(staff){
       c.save();c.translate(support.hx,support.hy);c.rotate(support.handle);
       c.translate(-staff[2],-staff[3]);
@@ -3166,12 +3182,18 @@
       // A third rigid support. Its tip travels with the far foot. The
       // shoulder follows the grip through the arc, even on a short step.
       const [gx,gy,fx,fy,r,,occluded]=cane;
-      const dx=joints[0].dx+(fx-gx)*.28;
+      const dx=air?fx-gx:joints[0].dx+(fx-gx)*.28;
       const dy=Math.sqrt((fx-gx)**2+(fy-gy)**2-dx**2);
       const handY=200*py-body-1.2-3*joints[0].lift-dy;
-      lean=Math.max(-.065,Math.min(.065,(handY-gy)/(gx-centerX)));
-      c.save();c.translate(gx,handY);
-      c.rotate(Math.atan2(dy,dx)-Math.atan2(fy-gy,fx-gx));c.translate(-gx,-gy);
+      c.save();
+      if(air){
+        const center=[centerX,centerY],grip=strideTurn(center,[gx,gy],center,lean);
+        c.translate(...grip);c.rotate(.19*air.trail-.14*air.land);
+      }else{
+        lean=Math.max(-.065,Math.min(.065,(handY-gy)/(gx-centerX)));
+        c.translate(gx,handY);c.rotate(Math.atan2(dy,dx)-Math.atan2(fy-gy,fx-gx));
+      }
+      c.translate(-gx,-gy);
       c.beginPath();c.moveTo(gx-r,gy);line([gx+r,gy,fx+r,fy+1,fx-r,fy+1]);c.closePath();c.clip();
       piece();
       if(occluded){
@@ -3285,7 +3307,7 @@
       c.save();shirt(-5);c.beginPath();c.rect(-50,-5,300,220);
       for(const arm of arms)sleeve(arm);
       c.clip('evenodd');piece();c.restore();
-      const swing=(1-Math.cos(phase*2*Math.PI))*Math.PI/360;
+      const swing=air?air.arm*Math.PI/180:(1-Math.cos(phase*2*Math.PI))*Math.PI/360;
       for(const arm of arms){
         const [ex,ey,r,degrees]=arm;
         c.save();c.translate(ex,ey);c.rotate(swing*degrees);c.translate(-ex,-ey);
@@ -3325,6 +3347,13 @@
     if (face !== entry.facing && !opposite && entry.mirror !== true) return false;
     const directionalEntry = opposite ? { ...entry, actions: entry.oppositeActions } : entry;
     if (entry.fallbackMissingActions === true && !directionalEntry.actions[actionName(pose, entry)]) return false;
+    const air=pose.jump&&Number.isFinite(pose.airVelocity)&&walkEnabled()&&root.CQC_ENVOL?.sample?.(entry.uid,pose,face);
+    const jump=air?directionalEntry.actions.jump:null;
+    const foot=air&&!jump&&directionalEntry.actions.walk;
+    const chain=foot?.frames?.length===1&&strideProfile(fighter,foot.frames[0]);
+    // Use the source with measured joints throughout a vertical jump,
+    // even at zero horizontal velocity. A native jump has priority.
+    if(air&&!jump)pose={...pose,walk:!!chain};
     const requested = actionName(pose, entry), time = Math.max(0, finite(pose.time) ? pose.time : 0);
     const clockKey = pose.entityKey || `${entry.uid}:${face}`;
     let clock = clocks.get(clockKey);
@@ -3336,6 +3365,10 @@
     clock.lastTime = time;
     const relative = finite(pose.actionTime) ? pose.actionTime : requested === 'hit' && finite(pose.hitTime) ? pose.hitTime : requested !== 'ko' && pose.animationActive && finite(pose.attackTime) ? pose.attackTime : time - clock.start;
     let selected = selectFrame(directionalEntry, { ...pose, actionTime: relative });
+    if(jump?.frames?.length>1&&selected.action==='jump'){
+      const index=Math.min(jump.frames.length-1,Math.floor(air.u*jump.frames.length));
+      selected={...selected,frame:jump.frames[index],index};
+    }
     const attack=pose.versusAttack,move=pose.versusMove;
     const single=attack && attack.def===move && move?.active===1 && attack.name===pose.moveSlot;
     if (single) {
@@ -3375,6 +3408,10 @@
       if (pose.nativeSpriteMotion) root.CQC_MACHINES_DEGATS?.captureFrame?.(pose.nativeSpriteMotion,entry,selected,reflect,scale*factor);
       c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
+      if(chain&&frame===foot.frames[0]){
+        walkDraw(c,image,frame,chain,air.phase,factor,pose.nativeSpriteMotion,air);
+        return true;
+      }
       if(requested==='walk' && directionalEntry.actions.walk?.frames.length===1 &&
           drawStride(c,image,fighter,frame,pose,face,factor))return true;
       // A looping walk has its own action clock. Preserve the selected
@@ -3382,10 +3419,11 @@
       if(requested==='walk' && pose.nativeSpriteMotion && !pose.reducedMotion && pose.walk &&
           !pose.jump && !pose.guard && !pose.attack && !pose.animationActive && !pose.crouch && !pose.hit)
         root.CQC_BRUITAGES?.markFoot?.(pose.nativeSpriteMotion,directionalEntry.actions.walk,relative,selected.index);
-      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,
+      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,air,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
         ||root.CQC_PASS35_PW_BOX_ARTICULATION?.drawSourceParts(c,sourceArgs))return true;
+      if(air&&!entry.pixelArt&&!entry.costumeParts&&root.CQC_ENVOL.paint(c,frame,image,factor,pose,air))return true;
       if(pose.ritual&&walkEnabled()&&root.CQC_RITUELS_MATCH?.articulate?.(c,entry,frame,image,factor,pose))return true;
       if(cadence&&cadence.draw(c,entry,selected,image,factor,pose))return true;
       if (frame.clipPolygon) {

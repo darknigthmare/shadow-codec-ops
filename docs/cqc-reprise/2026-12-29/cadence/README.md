@@ -249,3 +249,38 @@ node --test scripts/test-cqc-marche-core.mjs scripts/test-cqc-bruitages-rituels.
 Sur les 94 originaux et les 21 costumes à plusieurs dessins du Core, les deux orientations couvrent 10 164 pas de simulation et 626 cellules visitées. Le contrôle Node suit les cellules, les dimensions déclarées des planches et les appels du son, sans interpréter les pixels. Les 596 appuis audibles excluent douze contacts de patins et de plate-forme. Les 920 images de garde n'ont déclenché aucun pas. Les marches à un dessin vérifient la feuille et le rectangle de la tenue avant d'appliquer le cycle.
 
 Les douze parcours des géants de Veilbreak couvrent 35 336 pas dans le navigateur, sur le terrain, aux collisions et pendant les ouvertures avec et sans mouvement réduit. Les quatre relevés des géants comportent les empreintes des scripts d'impact actuels.
+
+## Appel, suspension et réception
+
+Le saut se règle sur la vitesse verticale du jeu. Les trois directions du Versus gardent les mêmes 33 pas en l'air et reprennent contact au pas 34. Les deux moteurs utilisent 19 poses de référence par envol. Un dessin source peut servir à plusieurs poses. Le bassin, les genoux, les chevilles et le matériel ont leurs propres articulations. Les machines gardent leurs points d'attache et les poses simplifiées respectent le réglage de mouvement réduit.
+
+Le relevé réunit 2 704 variantes à un seul dessin de marche, 710 fiches à plusieurs dessins et 27 assemblages. Les 738 repères supplémentaires s'appliquent aux rectangles de saut correspondants. Les commandes, les attaques et le déplacement du combat conservent leurs horloges. Les coups en l'air gardent la priorité sur le saut libre.
+
+### Comment vérifier
+
+Dans le dossier des combattants, ouvrir une tenue puis choisir **Saut**. Sélectionner **Recul**, **Vertical** ou **Avance**. Les trois repères placent le curseur au départ, au sommet et à la réception. Le bouton **Retour au geste** restitue la technique et son image précédente. **Agrandir** masque le dossier. Échap le rétablit, les flèches changent l'image, Début et Fin rejoignent les bornes, L contrôle la lecture. La vitesse minimale est le huitième de la cadence de jeu.
+
+| Contrôle | Observation |
+| --- | --- |
+| 18 formats entre 280 et 1 366 pixels de large | La scène tient à l'écran aux trois repères. Les 17 commandes testées restent accessibles, sans chevauchement. |
+| 82 apparences de 62 combattants, deux côtés et trois trajectoires | 25 092 images, aucun dessin vide ou coupé. Les 2 460 retours au curseur retrouvent les mêmes images. |
+| 164 vues après retrait du déplacement de la caméra | De 16 à 26 silhouettes distinctes, médiane de 19, dont 155 vues à 19. |
+| 22 corrections des articulations de marche et de saut | 36 images de marche par côté. Le pied reste entre −2 et +2 pixels du sol. Les 704 vues de sélection étroite restent cadrées. |
+| 25 originaux mécaniques et deux variantes rétro | Sur 162 vols du test spécialisé, 62 silhouettes restaient immobiles auparavant. Les 156 vols ordinaires présentent 19 poses. Les six du Hammerhead atteignent 26 rendus avec le rotor indépendant. |
+| 6 440 comparaisons de poses et matrices hors saut | Les 23 assemblages du moteur commun retrouvent leur trajectoire d'origine. |
+
+La mesure spécialisée a utilisé une page de contrôle allégée dans Chromium, avec les moteurs et les dessins du jeu. Le passage sur 82 apparences utilise le véritable dossier à l'écran. Il comprend les commandes de retour et les poses centrées, au-delà des images visibles d'un vol. Il ne valide pas à lui seul l'ensemble des incarnations et des costumes. Les contrôles de contours sur les 2 711 montages directionnels relèvent encore quelques petits îlots et recouvrements près des articulations repliées.
+
+### Pas mécaniques et accessoires
+
+Les poignées de l'arme de Khamsin suivent les deux mains. Les pivots de la botte en appui dans Core glissaient de près de quatre pixels par pas. Après réglage, les 113 déplacements par face restent sous un millième de pixel sur les repères des dessins. Sur 1 132 pas de jeu, les 22 séquences Core gardent la même empreinte et les 878 matrices hors marche et envol restent identiques. Les 24 assemblages relus dans les deux sens ont fourni 767 appuis, dont 235 accents audibles sur 13 profils avec jambes. Trois timbres supplémentaires portent la banque à 99 sons.
+
+Le préchargement des accessoires de scène est indépendant de l'ouverture du combat. Les dessins qui arrivent après les trois premières secondes remplacent le rendu vectoriel dès leur réception, même pendant une pause. Le contrôle a simulé des réponses tardives, dont deux à 4,3 et 6 secondes.
+
+```sh
+node --test scripts/test-cqc-envol.mjs scripts/test-cqc-envol-machines.mjs scripts/test-cqc-appuis-porteur.mjs scripts/test-cqc-degats-decor.mjs
+node docs/cqc-reprise/2026-12-27/optique/commandes-air.mjs
+node docs/cqc-reprise/2026-12-27/optique/envol.mjs 0 8
+```
+
+Omettre les deux bornes pour parcourir les 382 combattants. L'option `--cadres` relève les limites de l'image. Le mode complet vérifie aussi la lecture à rebours. La variable `CQC_CAPTURE` désigne un dossier existant qui recevra les mesures.

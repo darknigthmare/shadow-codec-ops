@@ -65,6 +65,15 @@
    return p.reducedMotion===true||p.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false;
   }
   function animation(pose={},hp=[],mapped=null,adapt=true){pose=pose&&typeof pose==='object'?pose:{};
+   if(adapt&&pose.machineAir&&root.CQC_ENVOL_MACHINES){
+    // Solve once from the unloaded sockets of the current native camera.
+    // The rotor keeps its own phase. No horizontal stride enters this pass.
+    const air=root.CQC_ENVOL_MACHINES;
+    const frame=mapped.startsWith('pass19__hammerhead_mgr')?pose.frame:0;
+    const raw=animation({...pose,machineAir:null,walk:false,jump:false,action:'idle',frame},hp,mapped,false);
+    air.brace(mapped,raw,pose.machineAir);
+    return air.pose(definitions.get(mapped),parts,presentationPose(mapped,raw),pose);
+   }
    // The Codex supplies elapsed attack time and a separate phase-local
    // clock. The latter resets twice and cannot drive the machine joints.
    if(pose.versusMove&&pose.animationActive&&!Number.isFinite(pose.frame)&&Number.isFinite(pose.attackTime)&&
@@ -95,6 +104,15 @@
   function presentationPose(id,pose,state=null){
    const rig=root.CQC_PASS28_RIG_SETUP?.presentationPose(id,pose,state)||pose;
    return root.CQC_MACHINES_SIGNAUX?.prepare(id,rig)||rig;
+  }
+  // The two native leg solvers already know which supports are carrying
+  // weight. Observe the actual drawing, never a preview or an aim query.
+  function markSupport(motion,frame){
+   if(!motion||frame.action!=='walk'||frame.reducedMotion||frame.commandMotion||frame.machineAir)return;
+   const gait=frame.pass34LightMotion;
+   const mask=gait?.walking&&gait.realTravel&&gait.legs.length===2?
+    Number(gait.legs[0].stance)+2*Number(gait.legs[1].stance):frame.machineStance;
+   if(mask)root.CQC_BRUITAGES?.markSupport?.(motion,mask);
   }
   function drawPlayableRig(ctx,id,pose){
    const result=registry.draw(ctx,id,pose);
@@ -216,10 +234,11 @@
    ctx.restore();
   }
   function drawCunningham(ctx,f,x,y,face,scale,pose={}){pose=pose&&typeof pose==='object'?pose:{};const loader=root.CQC_COMBAT_SPRITES;if(!loader?.has?.('core__cunningham'))return false;const id='cunningham_hover_platform_mpo2006',height=accessoryHeight(),st=nativeStatus(id);if(st.state==='error')return false;const bodyStatus=loader.status?.('core__cunningham',{face})||{},bodyReady=bodyStatus.ready===true;if(bodyStatus.states?.some(state=>state==='failed'||state==='unavailable'))return false;if(!ready(id)||!bodyReady){placeholder(ctx,{x:x-75*scale,y:y-445*scale,width:150*scale,height:445*scale});whenReady('core__cunningham',{face}).catch(()=>{});return true;}ctx.save();try{ctx.translate(x,y);ctx.scale(scale,scale);const sourceTime=Number.isFinite(pose.frame)?pose.frame/60:finite(pose.time);
+   if(pose.jump)pose=root.CQC_ENVOL_MACHINES?.take?.(f,pose,face,reduced())||pose;
    const still=quietRest(pose);
    if(still&&!pose.reducedMotion)pose={...pose,reducedMotion:true};
-   ctx.translate(0,-height+(still||reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
-  function drawFitted(ctx,uid,box,face=-1,pose={}){if(!ctx||!validBox(box)||![1,-1].includes(face)||finite(box.padding)>Math.min(box.width,box.height)/2)return false;pose=pose&&typeof pose==='object'?pose:{};if(uid==='core__cunningham'){const pad=finite(box.padding,5),sc=Math.max(.001,Math.min((box.width-pad*2)/260,(box.height-pad*2)/445));return drawCunningham(ctx,{uid},box.x+box.width/2,box.y+(box.height+445*sc)/2,face,sc,pose);}const id=physical(uid,face);if(!id)return false;if(ready(id))return fit(ctx,id,box,animation(commandFacing(pose,face),[],id));const st=nativeStatus(id);placeholder(ctx,box,st.state==='error');if(st.state!=='error')ensure(id).catch(()=>{});return true;}
+   ctx.translate(0,-height+(still||pose.machineAir||reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
+  function drawFitted(ctx,uid,box,face=-1,pose={}){if(!ctx||!validBox(box)||![1,-1].includes(face)||finite(box.padding)>Math.min(box.width,box.height)/2)return false;pose=pose&&typeof pose==='object'?pose:{};if(uid==='core__cunningham'){const pad=finite(box.padding,5),sc=Math.max(.001,Math.min((box.width-pad*2)/260,(box.height-pad*2)/445));return drawCunningham(ctx,{uid},box.x+box.width/2,box.y+(box.height+445*sc)/2,face,sc,pose);}const id=physical(uid,face);if(!id)return false;if(ready(id))return fit(ctx,id,box,animation(commandFacing(pose,face,uid),[],id));const st=nativeStatus(id);placeholder(ctx,box,st.state==='error');if(st.state!=='error')ensure(id).catch(()=>{});return true;}
   function drawPortrait(canvas,uid,onRepaint,options={}){if(!hasComposite(uid)||!canvas?.getContext||![canvas.width,canvas.height].every(Number.isFinite)||canvas.width<=0||canvas.height<=0)return false;uid=typeof uid==='object'?uid.uid:uid;const face=options.face===1?1:-1,ticket=++serial;portraits.set(canvas,{ticket,uid});const ctx=canvas.getContext('2d'),box={x:0,y:0,width:canvas.width,height:canvas.height,padding:7};ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});const pending=uid==='core__cunningham'?(!ready('cunningham_hover_platform_mpo2006')||root.CQC_COMBAT_SPRITES?.status?.(uid,{face})?.ready!==true?whenReady(uid,{face}):null):!ready(physical(uid,face))?ensure(physical(uid,face)):null;if(pending)pending.then(result=>{if(result===false)return;const p=portraits.get(canvas);if(p?.ticket!==ticket||p.uid!==uid)return;if(typeof onRepaint==='function')onRepaint();else{ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});}},()=>{});return true;}
   function cancelPortrait(canvas){portraits.delete(canvas);}
   // Canvas x may already be local to a translated actor. Only a simulation actor
@@ -227,12 +246,16 @@
   // The same pure conversion is used by drawing, source getters and diagnostics.
   // A shared radial drawing has no left/right suffix. Pass the requested
   // side into the command solver without reflecting the authored camera.
-  function commandFacing(pose,face){
+  function commandFacing(pose,face,owner){
+   if(pose?.jump){
+    const air=root.CQC_ENVOL_MACHINES?.take?.(owner,pose,face,reduced());
+    if(air)return air;
+   }
    if(pose&&!pose.reducedMotion&&quietRest(pose))return {...pose,reducedMotion:true};
    return pose?.versusMove&&pose.face!==face?{...pose,face}:pose;
   }
   function actorTravelPose(actor,pose,sc,face){
-   pose=commandFacing(pose,face);
+   pose=commandFacing(pose,face,actor);
    if(Number.isFinite(pose?.machineMotion?.travelX))return pose;
    if(!actor||typeof actor!=='object'||!Number.isFinite(actor.x)||!Number.isFinite(actor.vx)||!Number.isFinite(sc)||sc<=0)return pose;
    return {...pose,machineMotion:{travelX:actor.x/sc,direction:1,source:'engine-actor-world-x'}};
@@ -250,7 +273,10 @@
   function drawPlayable(ctx,f,x,y,face,scale,pose={}){
    if(f&&typeof f==='object'){const frame=finite(pose.frame,finite(pose.actionTime,finite(pose.time)*60)),dead=pose.defeated===true||/^(dead|ko)$/.test(pose.action||'');let previous=playableKO.get(f);if(!dead)playableKO.set(f,{alive:true,frame,rotorPhase:Math.floor(Math.max(0,frame)/2)%4});else{if(!previous||previous.alive||frame<previous.frame)previous={start:frame,frame,rotorPhase:previous?.rotorPhase??Math.floor(Math.max(0,frame)/2)%4};previous.frame=frame;playableKO.set(f,previous);pose={...pose,defeatFrames:Math.max(0,frame-previous.start),frozenRotorFrame:previous.rotorPhase};}}if(!ctx||![x,y,scale].every(Number.isFinite)||scale<=0||![1,-1].includes(face))return false;if(f?.uid==='core__cunningham')return drawCunningham(ctx,f,x,y,face,scale,pose||{});const id=physical(f,face);if(!id)return false;const st=nativeStatus(id);if(st.state==='error')return false;const b=bounds(id),kind=data.states[id]?.kind,height=data.states[id]?.displayHeight>0?data.states[id].displayHeight:kind==='heavy_biped'?420:kind==='small_biped'?155:kind==='radial'?133:kind==='pod'?222:kind==='authored_vr'?250:288,sc=Math.max(.001,finite(scale,1))*height/(b?.height||height);
    if(!ready(id)){placeholder(ctx,{x:x-52*scale,y:y-height*scale,width:104*scale,height:height*scale});ensure(id).catch(()=>{});return true;}
-   ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-(b.left+b.width/2),-(b.top+b.height));const result=drawPlayableRig(ctx,id,{...animation(actorTravelPose(f,pose,sc,face),[],id),detachmentOwner:f,detachmentBasis:[sc,0,0,sc,x-sc*(b.left+b.width/2),y-sc*(b.top+b.height)]});touch(id,1200);return result;}finally{ctx.restore();}}
+   ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-(b.left+b.width/2),-(b.top+b.height));const frame=animation(actorTravelPose(f,pose,sc,face),[],id);
+    const result=drawPlayableRig(ctx,id,{...frame,detachmentOwner:f,detachmentBasis:[sc,0,0,sc,x-sc*(b.left+b.width/2),y-sc*(b.top+b.height)]});
+    if(result&&pose.walk)markSupport(pose.nativeSpriteMotion,frame);
+    touch(id,1200);return result;}finally{ctx.restore();}}
   function rigSourcePoint(uid,slot,face=-1,pose={}){if(![1,-1].includes(face))return null;const id=physical(uid,face),api=deps.sourcePoints||root.CQC_PASS19_MACHINE_SOURCE_POINTS;if(!id||!ready(id)||!api)return null;const descriptor=root.CQC_PASS28_RIG_SETUP?.descriptor?.(id,slot)||root.CQC_PASS28_MISSING_MACHINE?.descriptor?.(id,slot)||api.descriptor(id,slot);if(!descriptor)return null;const native=api.resolve(parts,definitions.get(id),animation(pose,[],id),descriptor);return native?{...native,id,uid:typeof uid==='object'?uid.uid:uid,face,facingQualification:data.states[id]?.nativeSourceCameraFacing?(('native independently rendered '+data.states[id].nativeSourceCameraFacing+'-source camera')+(face===(data.states[id].nativeSourceCameraFacing==='right'?1:-1)?'':'; requested opposite facing is not a separately authored camera')):(face===1?(id.endsWith('_right')?'native independently rendered right-source camera':'left-source projection; independent reverse source pending'):'native left-source camera'),absolute1to1Certified:false}:null;}
   function playableSourcePoint(uid,slot,x,y,face=-1,scale=1,pose={},options={}){
    if(![x,y,scale].every(Number.isFinite)||scale<=0)return null;
@@ -357,7 +383,47 @@
    if(!ctx)return false;const value=mgrPresentation(state,selectedId);if(!value)return false;const st=nativeStatus(value.id);if(st.state==='error')return false;
    if(ready(value.id))return fit(ctx,value.id,value.box,{...encounterPose(value.id,value.pose,state),detachmentOwner:state||ctx.canvas});placeholder(ctx,value.box);ensure(value.id).catch(()=>{});return true;
   }
-  function drawCoreMachine(ctx,f,t,state={},hooks={}){if(!ctx||f?.id!=='khamsin'||!Number.isFinite(t))return false;const pose={...(root.CQC_PASS16_CORE_SPRITES?.poseFor?.(f,t,state,hooks)||{time:t,action:f.attack?'heavy':'idle',phaseProgress:f.attack?.t/60})};pose.defeated=f.health<=0||f.vigilance<=0;const wave=Math.sin(clamp(finite(pose.phaseProgress,.5))*Math.PI),attack=!!f.attack;const id=physical('core__khamsin',f.facing===-1?-1:1),p=animation(pose,[],id,false);p.channels.nearAxeRaise=attack?wave*64:0;p.channels.farAxeRaise=attack?wave*42:0;p.channels.nearAxeElbow=attack?wave*26:0;p.channels.farAxeElbow=attack?wave*20:0;p.channels.axeSwing=attack?wave*42*(id.endsWith('right')?1:-1):0;const b=bounds(id),sc=420/(b?.height||420);if(!ready(id)){const st=nativeStatus(id);if(st.state==='error')return false;placeholder(ctx,{x:-80,y:-420,width:160,height:420});ensure(id).catch(()=>{});return true;}ctx.save();try{ctx.scale(sc,sc);ctx.translate(-(b.left+b.width/2),-(b.top+b.height));registry.draw(ctx,id,{...presentationPose(id,p,state),detachmentOwner:f,detachmentBasis:[sc,0,0,sc,finite(f.x)-sc*(b.left+b.width/2),finite(f.y)-sc*(b.top+b.height)]});touch(id,1200);return true;}finally{ctx.restore();}}
+  function drawCoreMachine(ctx,f,t,state={},hooks={}){
+   if(!ctx||f?.id!=='khamsin'||!Number.isFinite(t))return false;
+   const face=f.facing===-1?-1:1,id=physical('core__khamsin',face);
+   const b=bounds(id),sc=420/(b?.height||420);
+   if(!ready(id)){
+    const st=nativeStatus(id);if(st.state==='error')return false;
+    placeholder(ctx,{x:-80,y:-420,width:160,height:420});ensure(id).catch(()=>{});return true;
+   }
+   // The Core fallback also serves portraits, thrown actors and scripted
+   // attacks. Only free movement inherits the active match's pose clock.
+   const sprites=root.CQC_PASS16_CORE_SPRITES;
+   const free=state.phase==='fight'&&!state.grapple&&!state.finale?.transition&&!f.attack&&
+    !f.hitstun&&!f.blockstun&&!f.blocking&&!f.dash&&/^(walkForward|walkBackward|jumpRise|jumpFall)$/.test(f.animKey);
+   const pose={...(sprites?.poseFor?.(f,t,free?state:{},hooks)||{time:t,action:f.attack?'heavy':'idle',phaseProgress:f.attack?.t/60})};
+   pose.defeated=f.health<=0||f.vigilance<=0;
+   const motion=free&&pose.walk&&sprites?.strideMotion?.(f,pose,state,sc,'engine-core-machine');
+   if(motion)pose.machineMotion={travelX:motion.worldX/sc,direction:1,nativeWorldScale:sc};
+   else if(free&&pose.walk)pose.walk=false;
+   const air=free&&pose.jump&&root.CQC_ENVOL_MACHINES?.take?.('core__khamsin',pose,face,reduced());
+   let frame;
+   if(air)frame=animation(air,[],id);
+   else{
+    const p=animation(pose,[],id,false);
+    const wave=Math.sin(clamp(finite(pose.phaseProgress,.5))*Math.PI),attack=!!f.attack;
+    p.channels.nearAxeRaise=attack?wave*64:0;p.channels.farAxeRaise=attack?wave*42:0;
+    p.channels.nearAxeElbow=attack?wave*26:0;p.channels.farAxeElbow=attack?wave*20:0;
+    p.channels.axeSwing=attack?wave*42*(id.endsWith('right')?1:-1):0;
+    frame=presentationPose(id,p,state);
+   }
+   ctx.save();
+   try{
+    ctx.scale(sc,sc);ctx.translate(-(b.left+b.width/2),-(b.top+b.height));
+    const drawn=registry.draw(ctx,id,{...frame,detachmentOwner:f,
+     detachmentBasis:[sc,0,0,sc,finite(f.x)-sc*(b.left+b.width/2),finite(f.y)-sc*(b.top+b.height)]});
+    if(drawn&&motion){
+     markSupport(motion,frame);
+     root.CQC_BRUITAGES?.coreFoot?.(state,f,motion);
+    }
+    touch(id,1200);return true;
+   }finally{ctx.restore();}
+  }
   function accessoryHeight(){return 180;}
   function drawAccessory(ctx,f,t,layer,pose={}){if(!ctx||f?.id!=='cunningham'||!Number.isFinite(t))return false;const id='cunningham_hover_platform_mpo2006',st=nativeStatus(id);if(st.state==='error')return false;if(layer!=='under')return true;const box={x:-75,y:0,width:150,height:180,padding:0};if(!ready(id)){placeholder(ctx,box);ensure(id).catch(()=>{});return true;}return fit(ctx,id,box,animation({...pose,time:t,frame:Number.isFinite(pose.frame)?pose.frame:t*60},[],id));}
   function whenReadyAccessory(id){return id==='cunningham'?whenReady('cunningham_hover_platform_mpo2006'):Promise.resolve(true);}

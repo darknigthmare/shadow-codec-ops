@@ -6,7 +6,7 @@
   const el=id=>document.getElementById('tenue-'+id);
   const title=el('title'),list=el('fighter'),look=el('look'),move=el('move'),search=el('search');
   const timeline=el('tick'),play=el('play'),notice=el('notice'),phase=el('phase');
-  const walk=el('walk');
+  const walk=el('walk'),jump=el('jump'),course=el('course'),cues=el('cues');
   const portrait=el('head'),head=portrait.getContext('2d'),canvas=el('plan'),c=canvas.getContext('2d');
   const art=window.CQC_CODEX_PORTRAITS,images=new Map();
   // Keep the last two sheets. Switching back to a neighbour costs no decode.
@@ -42,7 +42,7 @@
     'completion__little_gray_mgs4:original':{specialBack:38},
     'core__fox:official--visiere-ouverte':{super:-20}
   };
-  let gait,heldTick=null;
+  let gait,heldTick=null,flight=false,direction=0;
   // Suspension half-strokes use the native units of the model. The same
   // gait function drives the return stroke and contact duration in combat.
   const drives={
@@ -191,10 +191,43 @@
       return {ticks:Math.ceil(60*clip.frames.length/clip.fps),articulated:false};
     }
   }
-  function setWalk(tick){
-    heldTick=tick;
-    walk.toggleAttribute('data-active',tick!==null);
-    walk.textContent=tick===null?gait?.label||'Marche':'Retour au geste';
+  // The range includes the last planted pose, 33 airborne poses and
+  // the first contact. The engine updates vy before advancing y.
+  function airborne(t){
+    const launch=12.6,gravity=.72;
+    const velocity=face*direction*4.4*Math.max(.78,Math.min(1.2,fighter.speed||1));
+    const dx=t*velocity;
+    const height=gravity*t*(34-t)/2;
+    const jump=t>0&&t<34;
+    return {action:jump?'jump':'idle',jump,codexJump:true,frame:t,airSpeed:launch,
+      airVelocity:jump?gravity*t-launch:undefined,dx,height,
+      nativeSpriteMotion:{worldX:420+dx,velocityX:velocity,nativeWorldScale:1.12,source:'codex'}};
+  }
+  function showCues(labels,ticks){
+    cues.hidden=!ticks;
+    if(!ticks)return;
+    for(const [i,button] of Array.from(cues.children).entries()){
+      const at=ticks[i];
+      button.textContent=labels[i];
+      button.disabled=at>+timeline.max;
+      button.dataset.tick=at;
+      button.setAttribute('aria-label',labels[i]+' · image '+(at+1));
+      button.onclick=()=>{stop();render(at);};
+    }
+  }
+  function setCourse(n){
+    direction=n;
+    for(const button of course.children)button.setAttribute('aria-pressed',String(+button.value===n));
+  }
+  function setWalk(tick,rising=false){
+    heldTick=tick;flight=rising;
+    const stride=tick!==null&&!rising;
+    walk.toggleAttribute('data-active',stride);
+    walk.setAttribute('aria-pressed',String(stride));
+    walk.textContent=stride?'Retour au geste':gait?.label||'Marche';
+    jump.setAttribute('aria-pressed',String(rising));
+    jump.textContent=rising?'Retour au geste':'Saut';
+    course.hidden=!rising;
   }
   function enable(active){
     for(const id of ['enlarge','face','move','speed','prev','next','tick','play'])el(id).disabled=!active;
@@ -204,7 +237,7 @@
   }
   function clear(){
     stop();request?.abort();ready=false;pursuit=null;
-    gait=null;setWalk(null);walk.hidden=true;
+    gait=null;setWalk(null);walk.hidden=jump.hidden=cues.hidden=true;setCourse(0);
     enable(false);el('retry').hidden=true;
     canvas.dataset.ready='false';portrait.dataset.ready='false';delete portrait.dataset.kind;
     delete portrait.dataset.uid;delete portrait.dataset.costume;delete portrait.dataset.file;
@@ -228,6 +261,7 @@
   function pose(t){
     const slot=move.value,m=fighter.combat.moves[slot];
     const base={time:t/60,actionTime:t/60,face,entityKey:'codex-'+fighter.uid+'-'+face};
+    if(flight)return {...base,...airborne(t)};
     if(heldTick!==null)return cyclePose(base,t);
     if(!m){
       if(!runtime.CQC_COMBAT_SPRITES.strideEnabled())return {...base,action:'idle'};
@@ -263,8 +297,15 @@
     // Combining both offsets can push the other end of the chassis out.
     const shift=shifts?.[p.moveSlot];
     const dx=shift&&runtime.CQC_CADENCE&&runtime.CQC_COMBAT_SPRITES.strideEnabled()?shift:0;
-    const framing=!box.selection&&(camera||dx);
-    if(framing){
+    const framing=flight||!box.selection&&(camera||dx);
+    if(flight){
+      // A single camera for the entire arc. Do not recenter on the
+      // athlete each tick, or refit the zoom around a folded leg.
+      const [k,x,y]=camera||[1,0,0],fit=.69;
+      const scale=fit*k,centre=17*(p.nativeSpriteMotion.velocityX||0);
+      c.save();
+      c.setTransform(scale,0,0,scale,420*(1-scale)+fit*face*x+1.23*(p.dx-centre),390*(1-scale)+fit*y+65-1.23*p.height);
+    }else if(framing){
       const [k,x,y]=camera||[1,0,0];
       c.save();
       c.setTransform(k,0,0,k,420*(1-k)+face*(x+dx),390*(1-k)+y);
@@ -280,10 +321,19 @@
     }finally{if(framing)c.restore();}
     if(!painted){failed();return;}
     timeline.value=t;
-    const name=p.walk?gait.label||'Marche':{startup:'Préparation',active:'Action',recovery:'Reprise'}[p.attackPhase]||'Repos';
+    const name=flight?(t===0?'Appui':t<17?'Montée':t<19?'Sommet':t<34?'Descente':'Réception'):
+      p.walk?gait.label||'Marche':{startup:'Préparation',active:'Action',recovery:'Reprise'}[p.attackPhase]||'Repos';
     phase.textContent=name+'  ·  '+(t+1)+' / '+(+timeline.max+1);
     timeline.setAttribute('aria-valuetext',phase.textContent);
-    canvas.dataset.ready='true';canvas.dataset.pose=p.walk?'walk':p.attackPhase||'idle';
+    if(!cues.hidden){
+      let current=0;
+      for(const b of cues.children)if(!b.disabled&&+b.dataset.tick<=t)current=b;
+      for(const b of cues.children){
+        if(b===current)b.setAttribute('aria-current','step');
+        else b.removeAttribute('aria-current');
+      }
+    }
+    canvas.dataset.ready='true';canvas.dataset.pose=flight?'jump':p.walk?'walk':p.attackPhase||'idle';
   }
   function failed(){
     clear();notice.textContent='Gestes indisponibles pour cette tenue.';
@@ -403,6 +453,7 @@
     // The contact drawing of a one-tick move must survive a slow display.
     const action=heldTick===null&&fighter.combat.moves[move.value];
     if(action&&before<action.startup&&progress>=action.startup+action.active)progress=action.startup;
+    if(flight&&before<max&&progress>=max+1)progress=max;
     if(progress>=max+1){progress=0;}
     const tick=Math.floor(progress);
     if(before!==tick)render(tick);
@@ -419,6 +470,7 @@
     el('role').textContent=[fighter.ep,look.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
     timeline.max=m?Math.max(0,m.startup+m.active+m.recovery-1):restLength()-1;
     el('note').textContent=m?m.counterplay||fighter.role:'';
+    showCues(['Préparation','Action','Reprise'],m?[0,m.startup,m.startup+m.active]:null);
     if(ready){render(tick??(auto?0:m?.startup||0));if(auto&&!reduced.matches)start();}
   }
   function options(r,uid){
@@ -451,6 +503,7 @@
       if(own.signal.aborted||!dialog.open)return;
       notice.textContent='';ready=true;enable(true);
       gait=cycle();walk.hidden=!gait;
+      jump.hidden=!runtime.CQC_ENVOL||!runtime.CQC_COMBAT_SPRITES.strideEnabled();
       canvas.dataset.uid=uid;canvas.dataset.costume=costume;
       canvas.setAttribute('aria-label',fighter.name+' · '+look.selectedOptions[0].textContent);
       const slot=move.value;move.value='idle';render(0);
@@ -615,6 +668,44 @@
   el('open').textContent='Accès aux tenues…';
   frame.addEventListener('load',connect);
   if(frame.contentWindow?.__CQC055Versus)connect();
+  // Magnify the whole sequence, keeping the cursor and phase landmarks
+  // available and preserving the same sampling rectangle throughout.
+  const focus=el('focus'),details=dialog.querySelector('.tn-info');
+  function study(value){
+    details.hidden=value;
+    dialog.toggleAttribute('data-study',value);
+    focus.setAttribute('aria-pressed',String(value));
+    focus.textContent=value?'Réduire':'Agrandir';
+    focus.title=value?'Afficher le dossier et les techniques':'Voir le mouvement en grand';
+  }
+  focus.onclick=()=>study(!details.hidden);
+  dialog.addEventListener('cancel',e=>{
+    if(details.hidden){e.preventDefault();study(false);focus.focus();}
+  });
+  const panel=dialog.querySelector('.tn-stage');
+  panel.addEventListener('dblclick',e=>{
+    if(e.target.closest('button'))return;
+    if(ready)study(!details.hidden);
+  });
+  dialog.addEventListener('keydown',e=>{
+    // Collapse the study view before the browser dismisses the modal.
+    // Repeated native cancel events can lose their cancelable flag.
+    if(e.key==='Escape'&&details.hidden&&!e.defaultPrevented){
+      e.preventDefault();study(false);focus.focus();return;
+    }
+    if(!ready||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,select,textarea'))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      stop();
+      const direction=e.key==='ArrowLeft'?-1:1;
+      render(Math.max(0,Math.min(+timeline.max,+timeline.value+direction)));
+    }else if(e.key==='Home'||e.key==='End'){
+      e.preventDefault();stop();render(e.key==='Home'?0:+timeline.max);
+    }else if(e.key.toLowerCase()==='l'&&!e.repeat){
+      e.preventDefault();play.click();
+    }
+  });
+
   function open(){
     runtime=frame.contentWindow;
     const game=runtime.__CQC055Versus;
@@ -623,7 +714,7 @@
     search.value='';face=1;
     const selected=window.__CQC053Roster.getPicks();
     const actor=selected.at(-1)||window.__CQC053Roster.fighters.find(f=>f.name===document.querySelector('#roster b')?.textContent)?.uid;
-    dialog.showModal();filter(actor);dialog.scrollTop=0;el('close').focus();
+    study(false);dialog.showModal();filter(actor);details.scrollTop=0;el('close').focus();
   }
   el('open').onclick=open;
   el('close').onclick=()=>dialog.close();
@@ -631,14 +722,23 @@
   search.oninput=()=>filter(list.value);
   list.onchange=()=>show();look.onchange=load;el('retry').onclick=load;
   move.onchange=()=>technique(!reduced.matches);
-  walk.onclick=()=>{
-    if(!ready||!gait)return;
-    if(heldTick!==null){technique(false,heldTick);return;}
-    stop();setWalk(+timeline.value);
-    timeline.max=gait.ticks-1;
-    el('note').textContent=gait.note||'Un cycle sur place. Avance image par image pour examiner les appuis.';
+  function travel(rising){
+    if(!ready||(!rising&&!gait))return;
+    if(heldTick!==null&&flight===rising){technique(false,heldTick);return;}
+    stop();setWalk(heldTick??+timeline.value,rising);
+    timeline.max=rising?34:gait.ticks-1;
+    el('note').textContent=rising?'Choisis un élan pour observer le décollage et le retour au sol.':
+      gait.note||'Un cycle sur place. Avance image par image pour examiner les appuis.';
+    if(rising)showCues(['Départ','Sommet','Réception'],[0,17,34]);
+    else showCues(null,null);
     render(0);
     if(!reduced.matches)start();
+  }
+  walk.onclick=()=>travel(false);
+  jump.onclick=()=>travel(true);
+  for(const button of course.children)button.onclick=()=>{
+    if(!ready||!flight)return;
+    setCourse(+button.value);render(+timeline.value);
   };
   timeline.oninput=()=>{stop();render(+timeline.value);};
   el('prev').onclick=()=>{stop();render(Math.max(0,+timeline.value-1));};
@@ -649,7 +749,8 @@
     if(!ready)return;
     if(reduced.matches)stop();
     const next=cycle();
-    if(!next&&heldTick!==null)technique(false,heldTick);
+    jump.hidden=!runtime.CQC_ENVOL||!runtime.CQC_COMBAT_SPRITES.strideEnabled();
+    if(heldTick!==null&&(flight?jump.hidden:!next))technique(false,heldTick);
     gait=next;walk.hidden=!gait;
     if(heldTick===null){
       setWalk(null);

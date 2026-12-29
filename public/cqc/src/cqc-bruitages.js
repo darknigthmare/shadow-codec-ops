@@ -68,6 +68,10 @@
     frost: [air(6790,3560,46,.54), tone(2450,1890,116,.111,0,1,.4), tone(4080,3230,86,.061,12), air(5630,550,197,.45,13), tone(297,98,93,.19,21), air(7290,2760,43,.23,67)],
     step: [air(2550,300,42,.35), tone(167,72,81,.16), air(1320,610,56,.3,25,5)],
     wet: [air(1430,200,74,.32), tone(129,69,105,.15), air(980,6700,72,.25,7,23), air(3650,1250,66,.22,46), air(5200,3100,27,.14,93)],
+    // Short bearing and shoe contacts stay clear of long landing impacts.
+    bearing: [air(4250,1980,46,.191), tone(1060,670,52,.068,1,1,1.71), air(1700,530,43,.13,14)],
+    shoe: [air(3680,480,42,.252), tone(155,76,76,.152), tone(845,530,57,.079,4,1,1.65), air(2060,300,46,.18,21)],
+    drain: [air(3260,1480,51,.231), tone(154,75,77,.151), air(1810,5670,57,.249,4,8), air(3290,840,46,.201,28)],
     tread: [air(3830,740,52,.37), tone(132,75,118,.2), tone(452,401,142,.104,3), tone(1170,1030,92,.065,14), air(2670,280,73,.28,52)],
     jump: [tone(81,189,86,.18), air(400,4580,134,.43,0,13), air(1670,590,83,.26,35,11)],
     land: [tone(136,47,197,.31), air(2220,250,138,.62), air(3600,340,65,.4,27), tone(172,65,123,.14,31)],
@@ -276,7 +280,7 @@
       // the spacing of actual burst releases without queuing a whole replay.
       const distance = frame - prior.frame;
       if (distance > 0 && distance < 16) at = Math.min(now + lead, Math.max(at, prior.at + distance / 60));
-      const gap = name === 'denied' ? .22 : ['step','wet','tread'].includes(name) ? .095 : .02;
+      const gap = name === 'denied' ? .22 : ['shoe','drain','bearing'].includes(name) ? .125 : ['step','wet','tread'].includes(name) ? .095 : .02;
       if (at - prior.at < gap) return;
     }
     if (quiet && active.size >= 8) return;
@@ -371,7 +375,7 @@
   }
   function gear(f) {
     const v = f.visual;
-    if (v?.kind === 'machine' || f.combat?.passive?.machine || f.costume === 'metalgear' ||
+    if (f.id === 'khamsin' || v?.kind === 'machine' || f.combat?.passive?.machine || f.costume === 'metalgear' ||
         f.costume?.startsWith('oc-metalgear-')) return 'servo';
     if (f.costume === 'cyborg' || f.costume?.startsWith('oc-cyborg-') ||
         v?.kind === 'cyborg' || v?.material === 'metal' || v?.outfit === 'cyborg' ||
@@ -401,7 +405,11 @@
   function rolls(rig) {
     return rig?.skates || rig?.propulse?.wheel || rig?.metal?.legs?.some(l => l.axles);
   }
-  function stepClip(f, wet, rig) {
+  function stepClip(f, wet, rig, contact) {
+    if (contact?.mask) {
+      if (wet) return 'drain';
+      return /(?:__mk[23]_mgs4|__dwarf_gekko_mgs4|__fenrir_mgr)$/.test(f.uid) ? 'bearing' : 'shoe';
+    }
     const kind = gear(f);
     return kind === 'servo' || rig?.metal ? 'tread' : wet ? 'wet' : kind === 'paw' ? 'paw' : 'step';
   }
@@ -792,6 +800,16 @@
     const turn = Math.floor(Math.floor(time * clip.fps) / n);
     exposed.set(motion, Math.floor((turn * n + index - offset) / (n >= 4 ? n / 2 : n)));
   }
+  const supports = [null, {mask:1}, {mask:2}, {mask:3}];
+  function markSupport(motion, mask) {
+    if (motion && supports[mask]) exposed.set(motion, supports[mask]);
+  }
+  function planted(prior, now) {
+    // Removing a support (3 to 1) is a lift, not another strike. When
+    // drawing falls behind, two fresh supports share one metal impact.
+    if (now?.mask) return prior?.mask && (now.mask & ~prior.mask);
+    return !prior?.mask && now !== prior;
+  }
   function contactAt(motion) {
     const bounds = root.CQC_COMBAT_SPRITES?.strideBounds?.(motion);
     if (!bounds) return exposed.get(motion);
@@ -812,10 +830,10 @@
     const prior = feet.get(p), x = motion.worldX;
     feet.set(p, {contact, x, face:p.face, frame:s.frame});
     if (!prior || prior.face !== p.face || s.frame <= prior.frame || s.frame - prior.frame > 15 ||
-        contact === prior.contact || Number.isFinite(x) && (x - prior.x) * p.vx <= 0) return;
+        !planted(prior.contact, contact) || Number.isFinite(x) && (x - prior.x) * p.vx <= 0) return;
     const rig = support(p.f);
     if (glides(p.f, rig) || root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
-    play(stepClip(p.f, wetFloor(s), rig), px, p.slot, s.frame, 'detail');
+    play(stepClip(p.f, wetFloor(s), rig, contact), px, p.slot, s.frame, 'detail');
   }
 
   const finales = {
@@ -1136,14 +1154,14 @@
     const old = state.contact;
     if (old?.frame === s.frame) return;
     state.contact = {frame:s.frame, contact, x:f.x, face:f.facing};
-    if (!old || old.contact === contact || old.face !== f.facing || old.x === f.x ||
+    if (!old || !planted(old.contact, contact) || old.face !== f.facing || old.x === f.x ||
         s.frame - old.frame > 15 || (f.x - old.x) * motion.velocityX <= 0 ||
-        s.frame - (state.planted ?? -10) < 6) return;
+        s.frame - (state.planted ?? -10) < (contact?.mask ? 8 : 6)) return;
     const rig = support(f);
     if (glides(f, rig) || root.document?.body?.classList?.contains?.('reduced-motion') ||
         root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
     state.planted = s.frame;
-    h.send(stepClip(f, h.wet, rig), f.x);
+    h.send(stepClip(f, h.wet, rig, contact), f.x);
   }
   function coreMovement(s, h, p, f, has) {
     const stable = s.phase === 'fight' && !s.grapple && !s.finale?.transition;
@@ -1325,7 +1343,7 @@
     return buffer(ctx, name);
   }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, choice, stamp:() => play('stamp'), versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, coveredHit, warm, effect:buffer, volume, channel,
+    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, markSupport, coveredHit, warm, effect:buffer, volume, channel,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });
 })(globalThis);

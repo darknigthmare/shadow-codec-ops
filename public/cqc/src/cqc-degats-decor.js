@@ -20,16 +20,19 @@
     if(sheet.loading)return sheet.loading;
     sheet.loading=new Promise(resolve=>{
       const image=new root.Image();
-      const timeout=root.setTimeout(finish,3000);
+      // Release callers after three seconds. A slow sheet can still replace
+      // the vector props when its load event arrives.
+      const timeout=root.setTimeout(()=>resolve(true),3000);
       function finish(){
         root.clearTimeout(timeout);
         image.onload=image.onerror=null;
         resolve(true);
       }
-      image.decoding='async';
+      image.decoding='async';image.fetchPriority='low';
       image.onerror=finish;
       image.onload=()=>{
         try{
+          if(sheet.ready)return; // A retry already supplied these tiles.
           const tiles={};
           for(const [name,[x,y,w,h]] of Object.entries(sheet.cells)){
             if(x+w>image.naturalWidth||y+h>image.naturalHeight)return;

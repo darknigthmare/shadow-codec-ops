@@ -72,22 +72,36 @@ window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s
       <div class="tn-grid"></div>
       <canvas width="840" height="780" id="tenue-plan" aria-label="Vue en pied"></canvas>
       <div id="tenue-notice" role="status"></div><button hidden id="tenue-retry">Recharger</button>
-      <button id="tenue-walk" aria-controls="tenue-plan" hidden>Marche</button>
-      <button id="tenue-face" title="Changer de côté">⇄ Retourner</button>
+      <div class="tn-modes">
+        <button id="tenue-walk" aria-controls="tenue-plan" aria-pressed="false" hidden>Marche</button>
+        <button id="tenue-jump" aria-controls="tenue-plan" aria-pressed="false" hidden>Saut</button>
+      </div>
+      <button id="tenue-face" title="Changer de côté" aria-label="Retourner le combattant">⇄ Retourner</button>
       <span id="tenue-phase"></span>
+      <button id="tenue-focus" type="button" aria-controls="tenue-plan" title="Voir le mouvement en grand" aria-pressed="false">Agrandir</button>
     </section>
-    <section class="tn-info">
+    <section class="tn-info" aria-label="Dossier et techniques">
       <div class="tn-id"><button id="tenue-enlarge" type="button" aria-label="Agrandir le portrait" title="Agrandir le portrait" disabled><canvas id="tenue-head" width="424" height="424" role="img"></canvas></button><div><h2 id="tenue-title">Tenues et gestes</h2><p id="tenue-role"></p></div></div>
       <label>Rechercher un combattant<input type="search" id="tenue-search" autocomplete="off" placeholder="Nom, jeu ou époque"></label>
       <label>Incarnation<select id="tenue-fighter"></select></label>
       <label>Tenue<select id="tenue-look"></select></label>
       <label>Technique<select id="tenue-move"></select></label>
       <p id="tenue-note"></p>
+    </section>
+    <section class="tn-console" aria-label="Lecture du mouvement">
+      <div id="tenue-course" role="group" aria-label="Direction du saut" hidden>
+        <button type="button" value="-1" aria-pressed="false">Recul</button>
+        <button type="button" value="0" aria-pressed="true">Vertical</button>
+        <button type="button" value="1" aria-pressed="false">Avance</button>
+      </div>
+      <div id="tenue-cues" role="group" aria-label="Rejoindre une phase du mouvement" hidden>
+        <button type="button"></button><button type="button"></button><button type="button"></button>
+      </div>
       <div class="tn-controls">
-        <button id="tenue-prev" aria-label="Image précédente">−1</button>
-        <button id="tenue-play">Lire</button>
-        <button id="tenue-next" aria-label="Image suivante">+1</button>
-        <select id="tenue-speed" aria-label="Vitesse de lecture"><option value="1">× 1</option><option value=".5" selected>× ½</option><option value=".25">× ¼</option></select>
+        <button id="tenue-prev" aria-keyshortcuts="ArrowLeft" aria-label="Image précédente">−1</button>
+        <button id="tenue-play" aria-keyshortcuts="l" title="Lecture ou pause (L)">Lire</button>
+        <button id="tenue-next" aria-keyshortcuts="ArrowRight" aria-label="Image suivante">+1</button>
+        <select id="tenue-speed" aria-label="Vitesse de lecture"><option value="1">× 1</option><option value=".5" selected>× ½</option><option value=".25">× ¼</option><option value=".125">× ⅛</option></select>
       </div>
       <input id="tenue-tick" type="range" min="0" max="60" value="0" aria-label="Image du mouvement">
     </section>

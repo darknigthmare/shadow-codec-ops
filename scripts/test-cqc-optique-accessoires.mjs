@@ -591,7 +591,10 @@ test('Carried equipment and forearms have independent pivots and complete outlin
     }
   }
   assert.equal(sleeves,2291);
-  assert.equal(parts,976);
+  assert.equal(parts,977);
+  const tail=walking.rows.get('completion44__wanderer_bomber_44:oc-furry-archive').rig[6].gear;
+  assert.equal(tail.length,1);
+  assert.deepEqual([...tail[0].slice(0,3)],[72,127,-9]);
 });
 
 function* articulated(kind){

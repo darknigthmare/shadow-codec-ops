@@ -384,6 +384,9 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-cadence.js"></script>
 <script src="../src/cqc-cadence-reperes.js"></script>
 <script src="../src/cqc-cadence-repos.js"></script>
+<script src="../src/cqc-envol.js"></script>
+<script src="../src/cqc-envol-machines.js"></script>
+<script src="../src/cqc-envol-reperes.js"></script>
 <script src="../src/cqc-cadence-machine.js"></script>
 <script src="../src/cqc-cadence-machine-data.js"></script>
 <script src="../src/cqc-cadence-machine-native.js"></script>
@@ -6492,8 +6495,8 @@ function createRenderer(canvas) {
   }
   function pass16SpriteHooks(){return {getMove,renderOptions:nativeRenderOptions,manualImported:id=>artBank.status().some(row=>row.id===id),accessory:pass16CunninghamAccessory,portraitAccessory:(c,id,layer)=>pass16CunninghamAccessory(c,{...actor(id,0),id,facing:1},0,layer)};}
 
-  function fighter(c,f,t) {
-    if(!pass16SpriteHooks().manualImported(f.id)&&window.CQC_PASS18_MACHINES?.drawCoreMachine(c,f,t,{},pass16SpriteHooks()))return;
+  function fighter(c,f,t,scene) {
+    if(!pass16SpriteHooks().manualImported(f.id)&&window.CQC_PASS18_MACHINES?.drawCoreMachine(c,f,t,scene,pass16SpriteHooks()))return;
     if(window.CQC_PASS17_CORE_COSTUMES?.drawFighter(c,f,t,{},pass16SpriteHooks()))return;
     if(artBank.draw(c,f,t))return;
     if(window.CQC_PASS16_CORE_SPRITES?.drawFighter(c,f,t,{},pass16SpriteHooks()))return;
@@ -8561,7 +8564,7 @@ function createRenderer(canvas) {
       visual.blocking=false;visual.hitstun=0;
       visual.attack={name:['ocelot','ocelot_mgs1','solid'].includes(f.id)?'reload':f.id==='boss'?'counter':'medium',t:1};
     }
-    fighter(c,visual,t);c.restore();
+    fighter(c,visual,t,s);c.restore();
   }
   function eraMotif(c,era,progress,alpha=.5){
     const family=(ERA_PRESENTATIONS[era]||ERA_PRESENTATIONS.mgs3).family,h=hudProfile(era);

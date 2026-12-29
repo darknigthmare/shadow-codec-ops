@@ -250,10 +250,10 @@
  // Their visible boots stay on the original sheet. The lid, panels and
  // any stowed weapon move as one, never on a calibrated firing stroke.
  function suspension(c,args,q){
-  const {cadence,frame,image,factor,entry,pose={}}=args;
-  if(!cadence||q.ko||pose.jump||pose.versusMove?.kind==='projectile'||
+  const {cadence,air,frame,image,factor,entry,pose={}}=args;
+  if((!air&&!cadence)||q.ko||(!air&&pose.jump)||pose.versusMove?.kind==='projectile'||
      (q.requested==='shoot'&&!pose.versusMove)||finite(pose.boxFireAge))return false;
-  const load=cadence.score(entry.uid,pose);
+  const load=air ? air.upper:cadence.score(entry.uid,pose);
   if(!load||(!load.tilt&&!load.drop))return false;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
   const seam=row.seam,center=w/2;
@@ -262,7 +262,11 @@
   const [x0,y0]=seam[right-1],[x1,y1]=seam[right];
   const y=y0+(y1-y0)*(center-x0)/(x1-x0);
   const cap=.028*h/w,sign=row.side==='left'?-1:1;
-  const tilt=sign*clamp(load.tilt*Math.PI/360,-cap,cap);
+  // The operators lift the leading edge, balance under the middle,
+  // then tip the opposite edge down ahead of their feet. A clamped
+  // torso signal alone stalls at the crest of the jump.
+  const rock=air&&(.78*Math.sin(2*Math.PI*air.u) + .13*air.fold*air.travel - .08*air.land);
+  const tilt=sign*(air?cap*rock:clamp(load.tilt*Math.PI/360,-cap,cap));
   const press=h*load.drop*.0038;
   const [u,v]=atSource([center,y],frame,factor);
   const underlap=h*.008;

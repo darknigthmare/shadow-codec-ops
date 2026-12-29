@@ -112,6 +112,22 @@
    gaitPhase:motion.progress||0,authoritativePosition:input.position.slice()};
  }
  function grounded(session,input,pose,actor,scale){
+  // At both contacts the viewer can arrive directly from any tick.
+  // Never solve a fictitious ground step across the entire jump.
+  if(pose.codexJump&&!input.airborne&&!actor){
+   trails.delete(session);
+   session.reset();
+  }
+  if(input.airborne&&!actor?.attack){
+   const air=root.CQC_ENVOL_MACHINES?.take?.(UID,pose,input.facing==='right'?1:-1);
+   if(air){
+    trails.delete(session);
+    session.sample(input);
+    const side=input.facing;
+    pads[side]??=model.sample({position:[0,0],facing:side}).feet;
+    return root.CQC_ENVOL_MACHINES.paws(model,input,air.machineAir,pads[side]);
+   }
+  }
   const motion=pose.versusMove&&root.CQC_MACHINES_SIGNAUX?.command({...pose,face:input.facing==='right'?1:-1});
   if(motion&&!input.airborne){
    trails.delete(session);
@@ -168,8 +184,23 @@
   const sampled=grounded(session,{position:[worldX/nativeScale,worldY/nativeScale],facing:face===1?'right':'left',time,velocityX:finite(actor?.vx,finite(pose.nativeSpriteMotion?.velocityX))*60/nativeScale,action,actionAge:finite(pose.attackTime),target:[worldX/nativeScale+target[0],worldY/nativeScale+target[1]],airborne:!!pose.jump,destroyedParts:[]},pose,actor,nativeScale);
   samples.set(key,{face,worldX,worldY,nativeScale,root:sampled.root.slice(),feet:sampled.feet.map(f=>({name:f.name,position:f.foot.slice(),contact:f.contact})),reachable:sampled.reachable,reachLimitedFeet:sampled.reachLimitedFeet||[],jointMaxGap:Math.max(...sampled.feet.map(ft=>{const part=sampled.parts.get(ft.name+'_lower'),end=controller.transformPoint(part,part.spec.nativeEnd),paw=sampled.parts.get(ft.name+'_paw');return Math.hypot(end[0]-paw.position[0],end[1]-paw.position[1]);})),gunAim:sampled.gunAim,muzzle:sampled.muzzle?.slice(),canFire:sampled.canFire,frame:pose.frame,action});return sampled;
  }
- function draw(ctx,f,x,y,face,scale=1,pose={}){if(archived(f))return false;if(!own(f))return old.drawPlayable(ctx,f,x,y,face,scale,pose);if(![x,y,scale].every(Number.isFinite)||scale<=0)return false;if(!ready(id(face))){counters.loadingDraws++;ensure(id(face)).catch(()=>{});return true;}const actor=currentActor(pose)||pose.fenrirActor||null,owner=pose.entityKey||(actor?'player-'+actor.slot:f),p=sample(owner,face,pose,actor),base=neutral.get(face),sc=height()*scale/calibrationHeight;ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-p.root[0],-p.root[1]);const ok=registry.draw(ctx,id(face),{origin:[p.root[0],-p.root[1]],channels:model.channels(p),flags:p.flags,frame:pose.frame});
+ function draw(ctx,f,x,y,face,scale=1,pose={}){if(archived(f))return false;if(!own(f))return old.drawPlayable(ctx,f,x,y,face,scale,pose);if(![x,y,scale].every(Number.isFinite)||scale<=0)return false;if(!ready(id(face))){counters.loadingDraws++;ensure(id(face)).catch(()=>{});return true;}const actor=currentActor(pose)||pose.fenrirActor||null,owner=pose.entityKey||(actor?'player-'+actor.slot:f),p=sample(owner,face,pose,actor),base=neutral.get(face),sc=height()*scale/calibrationHeight;ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);
+  // The channels are already local. Avoid cancelling two large world
+  // translations in float canvas coordinates on each held exposure.
+  const local=p.machineAir===true;
+  if(!local)ctx.translate(-p.root[0],-p.root[1]);
+  const channels=model.channels(p);
+  // Drop only floating point residue from subtracting world positions.
+  // Targeting, attack poses and the simulation sample remain unchanged.
+  if(local)for(const key in channels)channels[key]=Math.round(channels[key]*1e7)/1e7;
+  const ok=registry.draw(ctx,id(face),{origin:local?[0,0]:[p.root[0],-p.root[1]],channels,flags:p.flags,frame:pose.frame});
   if(ok&&pose.nativeSpriteMotion){
+   if(pose.walk&&!local&&!pose.jump&&!pose.animationActive){
+    // Each front paw lands with the opposite rear paw.
+    let mask=0;
+    for(const paw of p.feet)if(paw.contact&&paw.name.startsWith('front'))mask|=paw.name.endsWith('far')?2:1;
+    if(mask)root.CQC_BRUITAGES?.markSupport?.(pose.nativeSpriteMotion,mask);
+   }
    const [x0,y0]=p.root,gun=p.parts.get('railgun').position,end=p.muzzle||gun;
    const pin=name=>{const [u,v]=p.parts.get(name).position;return [u-x0,v-y0];};
    root.CQC_MACHINES_DEGATS?.capture?.(pose.nativeSpriteMotion,calibrationHeight,[
