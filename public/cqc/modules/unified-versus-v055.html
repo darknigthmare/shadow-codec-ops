@@ -102,6 +102,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-tranchant-tenues.js"></script>
 <script src="../src/cqc-frappe.js"></script>
 <script src="../src/cqc-frappe-reperes.js"></script>
+<script src="../src/cqc-frappe-machines.js"></script>
 <script src="../src/cqc-pass18-vfx-catalog.js"></script>
 <script src="../src/cqc-pass19-new-vfx-catalog.js"></script>
 <script src="../src/cqc-pass18-vfx-bridge.js"></script>
@@ -1316,6 +1317,7 @@ function drawGame(){const s=state;if(!s)return;
    }
   }
   if(active&&m.kind==='melee'&&m.level!=='throw'&&
+     !window.CQC_FRAPPE_MACHINES?.draw(c,nativePosePass22.nativeSpriteMotion,view,p,null,image)&&
      !window.CQC_TRANCHANT?.draw(c,nativePosePass22.nativeSpriteMotion,vfxOptionsPass18)){
    const meleeBox=Combat.hitbox(p),meleeReach=clamp(p.f.reach||1,.85,1.25);
    const meleeX=meleeBox?toX(p.face>0?meleeBox.x:meleeBox.x+meleeBox.w):px;

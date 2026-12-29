@@ -41,6 +41,7 @@ const box={x:0,y:0,width:840,height:780,padding:64};
 // the last active tick of a travelling move. No atlas extent is used.
 const legs=['heavy','low'],arms=['light',...legs],finger='manipulator_near_finger_native';
 const cases=[
+  ['core__khamsin',['near_foot',785,446],['far_foot',2090,376],['specialForward']],
   ['completion__gekko_mgs4',['near_foot',720,567],['far_foot',898,932]],
   ['pass19__gekko_mgr',['near_foot',709,685],['near_foot',955,650]],
   ['pass19__gekko_missile_mgs4',['near_foot',692,627],['near_foot',966,640]],
@@ -123,9 +124,9 @@ for(const [uid,left,right,keys]of cases)test(uid+' • appuis et contact dans le
 });
 
 test('Une machine qui bloque la charge ne fait pas patiner le pied porteur',()=>{
-  for(const uid of ['completion__gekko_mgs4','pass19__gekko_mgr']){
+  for(const uid of ['completion__gekko_mgs4','pass19__gekko_mgr','core__khamsin']){
     const fighter=fighters.find(f=>f.uid===uid);
-    const moves=Object.values(fighter.combat.moves).filter(m=>m.kind==='melee'&&m.travel);
+    const moves=Object.values(fighter.combat.moves).filter(m=>m.kind==='melee'&&m.travel&&(uid!=='core__khamsin'||m.slot==='specialForward'));
     assert.ok(moves.length);
     for(const m of moves)for(const face of [-1,1])for(const reducedMotion of [false,true])for(const gap of [0,.5]){
       const machine=catalog.get(F.physical(fighter,face)),slot=face>0?0:1;
@@ -135,7 +136,7 @@ test('Une machine qui bloque la charge ne fait pas patiner le pied porteur',()=>
       const a=E.box(s.a),b=E.box(s.b),close=(b.x-a.x-a.w-gap*m.travel)/2;
       s.b.x-=close;s.a.x+=close;
       const origin=p.x,stamps=new Set();
-      const rear=uid==='completion__gekko_mgs4'&&face>0?'near':'far';
+      const rear=uid!=='pass19__gekko_mgr'&&face>0?'near':'far';
       let planted;
       for(let i=0;i<m.startup+m.active+m.recovery+30;i++){
         const inputs=[E.empty(),E.empty()];if(!i)inputs[slot].slot=m.slot;
@@ -158,4 +159,109 @@ test('Une machine qui bloque la charge ne fait pas patiner le pied porteur',()=>
       assert.ok(Math.abs(p.x-origin)<m.travel*m.active);
     }
   }
+});
+
+// Reuse the production rig and engine above. The canvas below records
+// the effect's origin *after* the renderer has restored the camera.
+run('cqc-frappe-machines.js');
+const witness=env.CQC_FRAPPE_MACHINES;
+function canvas(){
+  const ink=[],stack=[];
+  let m=[1,0,0,1,0,0];
+  const set=(...n)=>{assert.ok(n.every(Number.isFinite));m=n;};
+  return {ink,canvas:{width:1280,height:720},globalAlpha:1,
+    getTransform(){const [a,b,c,d,e,f]=m;return {a,b,c,d,e,f};},
+    save(){stack.push([m,this.globalAlpha]);},
+    restore(){[m,this.globalAlpha]=stack.pop();},
+    transform(a,b,c,d,x,y){
+      set(m[0]*a+m[2]*b,m[1]*a+m[3]*b,m[0]*c+m[2]*d,m[1]*c+m[3]*d,...point(m,x,y));
+    },
+    setTransform:set,translate(x,y){this.transform(1,0,0,1,x,y);},
+    scale(x,y){this.transform(x,0,0,y,0,0);},
+    rotate(a){const s=Math.sin(a),c=Math.cos(a);this.transform(c,s,-s,c,0,0);},
+    beginPath(){},clip(){},moveTo(){},rect(){},arc(){},lineTo(){},quadraticCurveTo(){},closePath(){},
+    stroke(){ink.push([m[4],m[5],this.lineWidth,this.globalAlpha,this.strokeStyle]);},
+    fill(){},fillRect(){},ellipse(){},setLineDash(){}
+  };
+}
+test('Le sillage reste sur le contact de chaque caméra après restauration du canevas',()=>{
+  let total=0;
+  for(const uid of [...cases.map(row=>row[0]),'pass19__gekko_suicide_mgs4']){
+    const fighter=fighters.find(f=>f.uid===uid);
+    for(const [name,m]of Object.entries(fighter.combat.moves)){
+      if(m.kind!=='melee'||m.level==='throw'||uid==='core__khamsin'&&name!=='specialForward')continue;
+      for(const face of [-1,1])for(const reducedMotion of [false,true]){
+        const s=E.create(fighter,fighter,{training:true,freeMeter:true,freeResource:true});
+        const side=face>0?0:1,p=side?s.b:s.a;
+        p.meter=100;p.r=['heat','cost'].includes(fighter.combat.resource.kind)?0:fighter.combat.resource.max;
+        let stamps=0;
+        for(let i=0;i<m.startup+m.active+3;i++){
+          const inputs=[E.empty(),E.empty()];if(!i)inputs[side].slot=name;
+          E.step(s,inputs);
+          if(!p.attack)break;
+          const hb=E.hitbox(p);
+          if(!hb&&p.attack.t!==m.startup-1&&p.attack.t!==m.startup+m.active)continue;
+          const token={};
+          const options={...space.poseFor(p,s.frame),versusMove:m,versusAttack:p.attack,
+            nativeSpriteMotion:token,reducedMotion};
+          const c=canvas(),before=c.getTransform(),ink=canvas();
+          const label=uid+'/'+name+'/'+face+'/'+p.attack.t;
+          assert.ok(F.drawPlayable(c,fighter,p.x,p.y,face,1.12,options),label);
+          assert.deepEqual(c.getTransform(),before,label);
+          const view={reducedMotion,toX:x=>x,toY:y=>y};
+          assert.equal(witness.draw(ink,token,view,p),!!hb,label);
+          if(!hb)continue;
+          assert.deepEqual(ink.getTransform(),before);
+          const [x,y]=ink.ink[0];
+          assert.ok(x>=hb.x&&x<=hb.x+hb.w&&y>=hb.y&&y<=hb.y+hb.h,label);
+          const again=canvas();
+          assert.ok(witness.draw(again,token,view,p));
+          assert.deepEqual(again.ink,ink.ink);
+          assert.equal(witness.draw(c,{},view,p),false);
+          assert.deepEqual(E.hitbox(p),hb);
+          stamps++;
+        }
+        assert.equal(stamps,m.active,uid+'/'+name);
+        total+=stamps;
+      }
+    }
+  }
+  assert.equal(total,1508);
+});
+
+test('Les fils et les arcs partent de la plaque peinte et exigent un volume actif',()=>{
+  const rig=catalog.get('patriot_jd_authored_vr');
+  const nativeSpriteMotion={},token={nativeSpriteMotion,face:1,attackPhase:'active',moveSlot:'light',
+    phaseProgress:.4,versusMove:{kind:'melee',active:3},origin:[0,0]};
+  const a=canvas();
+  a.setTransform(.96,.15,-.15,.96,500,500);
+  const c=canvas(),view={toX:x=>x,toY:y=>y},volume={x:550,y:302,w:100,h:115};
+  assert.ok(witness.capture(a,token,rig,parts));
+  assert.equal(witness.draw(c,nativeSpriteMotion,view,{},null),false);
+  assert.ok(witness.draw(c,nativeSpriteMotion,view,{},volume));
+  const mask=parts.pose(rig,token).get('network_projection');
+  const expected=point([.96,.15,-.15,.96,500,500],...source(mask,403.5,295.5));
+  assert.ok(gap(c.ink[0],expected)<1e-6);
+  assert.equal(witness.capture(a,{...token,attackPhase:'recovery'},rig,parts),false);
+  assert.equal(witness.capture(a,{...token,moveSlot:'constructor'},rig,parts),false);
+  assert.equal(witness.capture(a,{...token,hit:true},rig,parts),false);
+});
+
+test('Les particules et la lumière de la sonde respectent les options et le mouvement réduit',()=>{
+  const rig=catalog.get('patriot_jd_authored_vr');
+  const nativeSpriteMotion={},pose={nativeSpriteMotion,face:1,attackPhase:'active',moveSlot:'heavy',
+    phaseProgress:.4,versusMove:{kind:'melee',active:4},origin:[0,0]};
+  assert.ok(witness.capture(canvas(),pose,rig,parts));
+  function paint(options,quality){
+    const c=canvas(),view={toX:x=>x,toY:y=>y,...options};
+    let halos=0;
+    c.createRadialGradient=()=>{halos++;return {addColorStop(){}};};
+    assert.ok(witness.draw(c,nativeSpriteMotion,view,{}, {x:270,y:91,w:110,h:120},quality));
+    return {halos,lines:c.ink.length};
+  }
+  const full=paint({}),off=paint({},{spray:false,lights:false}),reduced=paint({reducedMotion:true});
+  assert.equal(full.halos,2);
+  assert.equal(off.halos+reduced.halos,0);
+  assert.ok(full.lines>off.lines&&off.lines>=reduced.lines);
+  assert.deepEqual(paint({noFlash:true}),reduced);
 });

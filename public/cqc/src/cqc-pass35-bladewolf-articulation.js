@@ -86,6 +86,11 @@
    c.chainsaw_armAngle=1.5*sway;c.chainsaw_receiverAngle=-.15*c.chainsaw_armAngle;
    c.tail_rootAngle=-2.35*sway;c.tail_upperAngle=1.6*sway;c.tail_gripperAngle=-.9*sway;
   }
+  // Solve the four legs from the new hip height, keeping every paw pinned.
+  if(pose.cadenceCore&&pose.coreKnifeLoad&&requested==='guard'&&pose.moveSlot==='specialBack'&&
+     m?.kind==='projectile'&&m.tag==='knife'&&attacking&&!walking&&!reduced&&phase!=='active'){
+   Object.assign(c,pose.coreKnifeLoad);compression=c.bodyY;
+  }
   const legs=[],order=['front_near','rear_far','front_far','rear_near'];
   for(const [limb,l]of Object.entries(d.legs)){
    const g=walking?gait(travel,order.indexOf(limb)):{phase:0,stance:true,shift:0,lift:0,cycle:null};

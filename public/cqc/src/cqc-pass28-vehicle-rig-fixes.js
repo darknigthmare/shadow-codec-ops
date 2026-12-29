@@ -346,10 +346,15 @@ function actuate(id,p,joints,channels){
   if(closeMove(p)&&Object.hasOwn(gripTravel,slot)){
    if(!p.commandMotion)p.gripHold=amount;
    const left=direction>0,third=id.startsWith('mk3_');
-   const [shoulder,wrist]=left?(third?[4,9]:[17,-25]):(third?[-14,-11]:[-22,-4]);
+   // The near leg overlaps the right gripper on compression. Rotate at
+   // both the wrist and the shoulder to clear it without moving a foot.
+   const [shoulder,wrist]=left?(third?[4,9]:[17,-25]):third?
+    (slot==='light'?[-8,-1]:slot==='heavy'?[1,-3]:[3,-5]):
+    (slot==='light'?[-14,6]:slot==='heavy'?[-14,12]:[-14,6]);
    joints.manipulator_mount_native={rotation:-direction*shoulder*arm};
    joints.manipulator_wrist_native={rotation:-direction*wrist*tool};
-   return (gripTravel[slot]+(left&&third?14:0))*amount;
+   const pressure=left?(third?14:0):slot==='light'?(third?5:6):0;
+   return (gripTravel[slot]+pressure)*amount;
   }
   return load*travel;
  }
@@ -376,6 +381,37 @@ function actuate(id,p,joints,channels){
   return (p.versusMove.kind==='projectile'?amount:load)*travel;
  }
  return null;
+}
+// The forward shove hits with the leading shoe, not the axe. The two
+// drawings put that shoe on different chains. Lift before extending,
+// then plant it before bringing up the trailing support.
+const carrierOrigin=new WeakMap();
+function carrierPress(id,p,t){
+ if(p.moveSlot!=='specialForward'||!closeMove(p)||p.jump||p.motionEvent)return;
+ const m=p.versusMove,right=id.endsWith('_right'),side=right?1:-1;
+ if(!(m.travel>0&&m.active>0&&m.recovery>1))return;
+ const start=p.attackPhase==='startup',active=p.attackPhase==='active';
+ const motion=p.commandMotion;
+ const unit=p.machineMotion?.nativeWorldScale||
+   root.CQC_PASS18_MACHINES?.motionContext?.({f:{uid:m.id?.split('::')[0]},face:side,x:0,vx:0})?.nativeWorldScale;
+ const count=start?0:active?Math.min(m.active,1+t*m.active):m.active;
+ let distance=unit>0?m.travel*count/unit:0;
+ const a=p.versusAttack,x=p.machineMotion?.travelX;
+ if(a&&typeof a==='object'&&finite(x)){
+  if(start)carrierOrigin.set(a,x);
+  const x0=carrierOrigin.get(a);
+  if(finite(x0))distance=clamp(side*(x-x0),0,distance);
+ }
+ const ease=u=>u*u*(3-2*u);
+ const landing=clamp(Math.round(.53*m.recovery),1,m.recovery-1)/m.recovery;
+ const u=start?t:active?1:Math.max(0,1-t/landing);
+ const extend=ease(u),rise=motion?ease(Math.min(1,u*1.52)):extend;
+ const back=start||active||t<=landing?0:ease((t-landing)/(1-landing));
+ const finish=motion&&!start?(active?ease(t):1):0;
+ const press={shift:side*((right?106:63)+finish*6)*extend,
+  lift:rise*((right?58:54)-finish*8)+(motion?4*extend*(1-extend)*16:0)};
+ const brace={shift:-side*distance*(1-back),lift:4*back*(1-back)*Math.min(distance*.38,motion?14:4)};
+ return right?[brace,press]:[press,brace];
 }
 const supportCache=new WeakMap();
 function supports(id,pose){
@@ -444,6 +480,7 @@ function supports(id,pose){
   });
   supportCache.set(m,legs);
  }
+ const press=carrier&&stroke!==null?carrierPress(id,pose,phase):null;
  const slot=pose.moveSlot,close=stroke!==null&&!advance&&closeMove(pose);
  let palm;
  if(close&&(coat||human)&&Object.hasOwn(lowerPalm,slot)){
@@ -457,7 +494,7 @@ function supports(id,pose){
  joints[key]={y:-depth-seat};
  for(const [i,leg] of legs.entries()){
   const {side,a,b,foot,l1,l2,a1,a2,sign}=leg;
-  const step=palm?.index===i?palm:advance?advance[i]:moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
+  const step=press?press[i]:palm?.index===i?palm:advance?advance[i]:moving?(still?{shift:0,lift:i===pose.stepSide?lift*Math.sin(phase*Math.PI):0}:gait(distance,.5*i,stride,lift)):{lift:0,shift:0};
   // Only walking contacts with a real world position are audible.
   if(moving&&!still&&finite(travel)&&step.stance)animated.machineStance=(animated.machineStance||0)|(1<<i);
   if(!sphere){c[side+'Swing']=0;c[side+'Knee']=0;c[side+'Foot']=0;c[side+'Lift']=0;}

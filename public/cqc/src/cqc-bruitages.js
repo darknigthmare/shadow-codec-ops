@@ -209,6 +209,29 @@
     cut: [air(6970,2180,54,.74), tone(1190,708,130,.16,0,1,.65), tone(2873,2020,164,.085,6), air(5080,260,116,.6,19), tone(179,72,116,.22,22)],
     hit: [air(6600,1380,44,.89), tone(266,76,108,.47,0,1,1.15), air(1940,290,122,.64,9), tone(116,66,103,.18,12)],
     slam: [tone(177,43,265,.51,0,1,.67), air(4730,1190,64,.91), air(1730,186,238,.76,12), tone(103,46,203,.23,40), air(3150,460,80,.36,73)],
+    // Cloth, joints and grips settling under load. No impact in these dry takes.
+    kneel: [air(1800,410,116,.26,0,13), wake(330,185,100,.101,8,25,156), air(4130,1530,66,.187,41,11)],
+    hem: [air(3900,670,123,.22,0,14), air(1080,2150,70,.177,22,19), wake(682,396,98,.062,37,8,350)],
+    pleat: [air(4640,1470,69,.225,0,5), wake(565,364,96,.115,7,18,249,66), air(2070,650,80,.246,25,8)],
+    flex: [air(710,2870,98,.19,0,29), tone(360,173,104,.09,0,16,2.52), air(4730,940,63,.19,62), tone(626,542,59,.052,62)],
+    settle: [air(3680,580,105,.201,0,14), tone(236,120,125,.077,0,24,1.22), wake(370,244,76,.071,43,9,175)],
+    feather: [air(1170,4290,78,.204,0,12), wake(3160,1460,87,.093,14,9,1200,76), air(2150,370,103,.175,30,10)],
+    crossguard: [air(1900,5690,85,.218,0,24), air(3680,1170,73,.176,27,6), tone(1710,1590,92,.064,28,5), tone(3180,3050,56,.036,32)],
+    // Opening a counter is shorter and quieter than the resolved parry.
+    wrist: [air(740,2890,80,.39,0,13), air(4800,710,70,.266,19,4), wake(379,193,78,.122,20,6,168)],
+    butt: [air(3940,1220,49,.33,0,5), tone(627,313,61,.118,5,2,1.67), air(3180,560,71,.34,24), tone(241,147,74,.101,27,3,1.08)],
+    edgeTurn: [wake(2040,4610,79,.144,0,15,887), tone(1610,1890,80,.073,7,17), air(6350,1520,61,.342,23,4), tone(3250,3080,71,.052,27,2)],
+    hfTurn: [air(860,5660,77,.301,0,16), tone(710,2650,79,.093,0,15,1.43), wake(4260,1870,65,.123,22,6,810,146), tone(2140,1660,65,.055,27,6)],
+    scabbard: [air(3520,510,63,.322,0,6), wake(437,719,71,.135,7,13,174), air(6130,1710,44,.326,31), tone(1170,923,78,.095,31,2,1.16)],
+    guardClaw: [air(5490,1300,52,.28,0,7), tone(2750,2010,55,.07,6), air(6400,2410,53,.28,19), tone(2030,1320,66,.08,25), air(2340,640,68,.241,32)],
+    splint: [air(3850,790,56,.324), tone(860,494,62,.116,0,2,1.35), air(6470,1680,55,.265,25), tone(326,189,92,.122,25,3,1.78)],
+    harden: [wake(436,1130,87,.214,0,16,270,115), tone(147,302,94,.12,3,21,2.1), air(4140,1330,66,.261,34,8)],
+    inductionGuard: [air(6800,2740,46,.309,0,2), wake(1360,4670,79,.201,0,17,790,158), tone(270,571,90,.101,4,8,4.4), air(6500,2010,55,.25,28)],
+    screenRise: [wake(470,1980,116,.209,0,28,330), tone(200,434,105,.093,0,19,1.13), air(2690,5410,82,.206,10,26)],
+    shutter: [air(5160,1410,41,.282), tone(1220,501,62,.103,1,3,1.45), wake(930,4180,83,.162,17,13,675,90), air(5890,2820,46,.231,49)],
+    segments: [air(3790,910,56,.291), tone(510,1320,76,.089,5,10,1.56), air(5020,1660,55,.224,19), wake(2710,490,73,.134,28,13,730,88)],
+    seal: [air(1350,5290,90,.32,0,20), tone(397,246,89,.094,6,9,1.52), air(6400,1160,87,.345,31,9), tone(630,427,67,.08,64)],
+    swarmRise: [wake(430,920,112,.181,0,17,284,115), air(730,4210,93,.241,5,26), tone(213,364,124,.082,12,29,1.17)],
     guard: [air(3890,710,72,.63), tone(591,435,118,.18), tone(1490,1380,144,.12,4), tone(201,93,135,.31,5)],
     parry: [air(7100,3160,49,.55), tone(1530,1410,272,.19), tone(2729,2540,153,.107,1), tone(779,746,353,.18,9), air(3380,900,77,.33,34)],
     breach: [air(6440,305,211,.73), tone(867,150,214,.22,0,1,1.6), tone(189,44,327,.39,6), air(4830,680,113,.62,67), tone(1430,763,148,.1,69)],
@@ -389,6 +412,7 @@
     recent.clear();
     lastCue = null;
     feet = new WeakMap();
+    postures = new WeakMap();
   }
   function refresh() {
     level = volume();
@@ -660,6 +684,10 @@
     const voice = Object.hasOwn(strokes, key) ? strokes[key] : strokes.fist;
     return typeof voice === 'string' ? voice : voice[broad ? 1 : 0];
   }
+  const defenses = {
+    cqcParry:'wrist', split:'segments', reactiveShield:'splint', nanoHarden:'harden',
+    hornetGuard:'swarmRise', field:'screenRise'
+  };
   // Core names these attacks independently. Use the actual blade flag,
   // notably on a weapon change, instead of treating every heavy as steel.
   function coreSlot(f, name, m) {
@@ -723,6 +751,76 @@
       if (['psychic','emp','cloak','observe'].includes(f.combat?.moves?.utility?.tag)) return 'link';
     }
     return code === 'c' ? 'cloth' : kind;
+  }
+  // Defensive moves have no edge of their own. Read the implement in
+  // the leading hand of this look and facing, without loading its sheet.
+  function leadingHand(f, face) {
+    return root.CQC_TRANCHANT?.material?.(f, 'light', undefined, face) ||
+      root.CQC_FRAPPE?.material?.(f, 'light', undefined, face);
+  }
+  function counterGrip(f, move, face) {
+    const key = f.combat?.key, arm = f.visual?.weapon;
+    if (move?.tag === 'electric') return 'inductionGuard';
+    if (key === 'psychic') return arm === 'drone' || gear(f) === 'link' ? 'shutter' : 'screenRise';
+    if (key === 'monsoon') return 'segments';
+    if (key === 'armstrong') return 'harden';
+    const part = leadingHand(f, face);
+    if (part === 'stock') return 'butt';
+    if (part === 'gear') return 'splint';
+    if (part === 'claw' || part === 'saw' || key === 'wolf_robot') return 'guardClaw';
+    if (part === 'kick' || part === 'boot') return 'kneel';
+    if (part === 'fist') return 'wrist';
+    if (part === 'hf') return 'hfTurn';
+    if (part === 'red' || f.id === 'sam') return 'scabbard';
+    if (part === 'steel' || part === 'knife' || arm === 'knife' || arm === 'spear') return 'edgeTurn';
+    if (arm === 'blade' || move?.utility === 'bladeParry' || move?.utility === 'deflect')
+      return gear(f) === 'servo' ? 'hfTurn' : 'edgeTurn';
+    return arm === 'revolver' ? 'butt' : 'wrist';
+  }
+  function armour(f, type) {
+    const key = f.combat?.key;
+    if (key === 'cardshield') return 'card';
+    if (key === 'pain') return 'swarmRise';
+    if (key === 'fortune') return 'screenRise';
+    if (key === 'volgin') return 'inductionGuard';
+    if (key === 'armstrong' || key === 'parasite') return 'harden';
+    if (key === 'boxed_operator') return 'pleat';
+    if (key === 'fury' || key === 'pyro' || key === 'pyth') return 'seal';
+    if (type === 'buff:reactive') return 'segments';
+    if (type === 'buff:barrier') return 'shutter';
+    return gear(f) === 'servo' ? 'flex' : 'splint';
+  }
+  function guardCloth(p, key) {
+    const f = p.f, kind = gear(f), hand = leadingHand(f, p.face);
+    if (hand === 'box' || !hand && f.combat?.key === 'boxed_operator') return 'pleat';
+    if (f.visual?.species === 'bird') return 'feather';
+    if (kind === 'paw') return 'paw';
+    if (kind === 'link') return 'link';
+    if (key === 'high' && ['hf','steel','red','knife'].includes(hand)) return 'crossguard';
+    if (kind === 'servo' || hand === 'gear') return key === 'high' ? 'servo' : key === 'low' ? 'flex' : 'settle';
+    return key === 'high' ? kind : key === 'low' ? 'kneel' : 'hem';
+  }
+  // Match the first maximum of CQC_GARDE. A held key on initial load,
+  // pause, tag, hit recovery or landing did not start a new free gesture.
+  let postures = new WeakMap();
+  function posture(s, p, screen) {
+    if (audition || s.phase !== 'fight' || s.paused || s.finished || !enabled() ||
+        context?.state !== 'running' || root.document.hidden) return;
+    const frame = s.frame, free = p.onGround && p.life > 0 && !p.hit && !p.cool && !p.attack && !p.blockstun;
+    const key = p.block ? p.crouch ? 'low' : 'high' : p.crouch ? 'duck' : '';
+    let h = postures.get(p);
+    if (!h || h.frame !== frame-1 || h.round !== s.round || h.f !== p.f) {
+      postures.set(p,{frame, round:s.round, f:p.f, key, free, last:-Infinity});
+      return;
+    }
+    if (!free || h.key !== key) h.due = free && h.free && key ? frame + (key === 'duck' ? 5 : 4) : null;
+    h.frame = frame;
+    h.free = free;
+    h.key = key;
+    if (frame !== h.due || frame-h.last < 16 || p.lastHit === frame ||
+        root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+    h.last = frame;
+    play(guardCloth(p,key), screen(p.x), p.slot, frame, 'detail');
   }
   function wetFloor(s) {
     return !!s.stage && root.CQC_OPTIQUE_MATIERES?.wet?.(s.stage);
@@ -1025,12 +1123,25 @@
           name = motion(p.f, e.slot, tag, p.face, broad);
         }
         if (e.kind === 'mobility') name = tag === 'psychic' ? 'pulse' : 'dash';
-        if (e.kind === 'parry') name = 'latch';
+        if (e.kind === 'parry') {
+          // A first-frame catch owns the sound. An actual disarm still
+          // has its own latch at the other fighter's position.
+          const caught = s.events.some(v => v.frame === s.frame && v.actor === e.actor &&
+            (v.type === 'parry' || v.type === 'reflect'));
+          if (!caught && p.lastHit !== s.frame)
+            play(counterGrip(p.f,move,p.face), screen(x), e.actor, s.frame, 'detail');
+          continue;
+        }
       }
       if (e.type === 'recover' || e.type === 'reload') {
         const previous = s.events[i - 1];
         const slot = previous?.type === 'activate' && previous.actor === e.actor ? previous.slot : p.attack?.name;
         name = resupply(p, e.type, slot, s.frame);
+      }
+      if (e.type === 'buff:armor' || e.type === 'buff:reactive' || e.type === 'buff:barrier') {
+        const used = s.events.some(v => v.frame === s.frame && v.actor === e.actor && 'buff:' + v.type === e.type);
+        if (!used) play(armour(p.f,e.type), screen(x), e.actor, s.frame, 'detail');
+        continue;
       }
       if (e.type.startsWith('buff:')) name = e.type === 'buff:cloak' ? 'mist' : 'scan';
       if (e.type === 'heal' && p.attack?.def.kind === 'heal') name = 'heal';
@@ -1110,6 +1221,7 @@
     }
     for (const p of [s.a, s.b]) {
       performanceCue(s, p, screen);
+      posture(s, p, screen);
       // A decisive hit freezes simulation height. The same presentation
       // curve as the renderer owns the one subsequent contact.
       const falling = s.phase === 'roundEnd' && !p.onGround && root.CQC_RITUELS_MATCH?.fallY;
@@ -1899,8 +2011,16 @@
       // Core records every resolved hit, block or deflection on the
       // attacking pose. A projectile gets its own flag, so a delayed hit
       // from the same fighter cannot swallow this missed swing.
-      if (a.t === m.startup && !m.projectile && !m.utility && !a.touched) {
-        send(coreMotion(f, a.name, m), f.x);
+      if (a.t === m.startup && !m.projectile && !a.touched) {
+        if (!m.utility) send(coreMotion(f, a.name, m), f.x);
+        else {
+          const grip = m.utility === 'bladeParry' || m.utility === 'deflect' ?
+            counterGrip(f, m, f.facing) : defenses[m.utility];
+          // Some fields survive a catch. Their first tick can already
+          // carry the actual deflection, evasion or armour contact.
+          if (grip && !has('deflect',f.slot) && !has('fieldDeflect',f.slot) && !has('swarmBlock',f.slot) &&
+              !has('splitEvade',f.slot) && !has('nanoArmor',f.slot)) send(grip, f.x);
+        }
       }
     }
     if (boss) return;

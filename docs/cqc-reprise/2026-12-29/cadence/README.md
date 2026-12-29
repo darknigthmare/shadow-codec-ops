@@ -433,3 +433,37 @@ Sur les 58 031 lectures qui changent, le contrôle des matrices de dessin de Cad
 Dans le Versus, 21 timbres de mécanismes différencient 330 des 391 recharges ou récupérations. Les 782 lectures du Codex dans les deux sens conservent le départ, la hauteur et le timbre du duel. Le Core a été vérifié séparément sur 286 situations. Le choix du son tient compte du remplissage réel de la jauge ou de la chaleur évacuée.
 
 Les sept marcheurs lourds de Veilbreak font entendre le contact avec le sol, puis la détente de l'articulation. Sur 116 parcours et 23 200 pas, 202 appuis deviennent audibles. Les 44 mouvements sans appui restent silencieux. Les deux diagonales de chaque mécanisme sur 20 terrains donnent 280 rendus. Les 70 duels comparés conservent les mêmes états de simulation et les 802 appels sonores existants. La banque d'appuis de géants charge au plus 264 000 octets par terrain. Le mouvement réduit, une pause ou l'absence de la pièce empêche l'émission d'un appui artificiel.
+
+## Appuis des machines, réactions et Core
+
+### Core
+
+Les transitions suivent le geste, le rythme et le sens de chaque coup. Le début, l'impact et le retour sont pilotés par l'horloge de la commande. Le tir conserve son orientation au moment du départ. Pour une salve de couteaux, Blade Wolf charge les épaules et le bassin puis les relâche, les quatre pattes en appui.
+
+Les 95 combattants ont été parcourus. Pour les 94 à planches, les 2 298 séquences orientées couvrent 107 772 pas. En additionnant le nombre de dessins distincts de chaque séquence, on passe de 6 278 à 8 992. Le total analogue des poses rendues passe de 28 080 à 31 511. Aucune séquence ne perd de pose ni ne prolonge sa plus longue immobilité. La recharge de Raiden MGS2 passe de 2 à 17 poses, le crochet de Snake MG2 de 3 à 15 et la salve de Blade Wolf de 1 à 25. Khamsin conserve ses 1 328 configurations articulées.
+
+Sur les 2 322 commandes et 129 931 pas de simulation par version, les états et les 784 tirs restent identiques. Le rendu Canvas sous Node couvre 16 212 images. Parmi les 576 tenues alternatives disponibles en local, 558 reçoivent une transition. Les 26 328 points actifs et les 4 686 points de tir sondés restent inchangés. Les 104 fiches distantes indisponibles ne figurent pas dans cette comparaison.
+
+### Codex et sauts
+
+Le Codex cadre chaque saut et chaque réaction sur l'ensemble du geste. L'échelle reste fixe pendant la lecture. Les 3 441 apparences ont été échantillonnées des deux côtés. Les hauteurs médianes de départ passent de 360 à 469 pixels en saut, de 522 à 586 en réaction. Le contrôle complémentaire dans Chromium porte sur 34 549 rendus de 53 tenues, dont 28 vérifiées à chaque pas. Les plus petites marges sont de 35 pixels au saut et 39 en réaction. L'imperméable du Double Tripod retrouve le sol au pas 34. Les 902 images de réception confirment l'alignement dans les deux sens.
+
+Des clés de liaison et de saut pointaient vers 36 mêmes cellules de 20 smokings. Le registre de la liaison pouvait masquer celui de l'envol. Les deux registres et leurs caches ont été séparés. Les 108 trajectoires concernées retrouvent 19 poses sur les 33 pas de vol et une tenue maximale de trois pas. Les 532 autres parcours de comparaison restent identiques. Les tests chargent et lisent les registres dans les deux ordres, à froid et à chaud.
+
+### Lieu des effets mécaniques
+
+Dans le Versus et le Codex, la plaque choisie fournit le point de départ et la direction du sillage. Le contact d'une chaussure, d'une pince ou d'un carénage doit rejoindre le volume de frappe. Les hologrammes, capsules et sondes peuvent émettre depuis un point extérieur. Dans ce cas le fil ou la décharge rejoint une position intérieure au volume actif de la commande. L'impact sur la cible et sa garde conservent leur propre signal. Les options de lumière, particules, mouvement réduit et suppression des éclairs sont prises en compte.
+
+Les Mk. II et III dégagent la pince de la cuisse en tournant le poignet et l'épaule. L'impulsion avant du châssis de Khamsin engage le pied avant et maintient l'autre au sol. Le retour ne déplace le pied arrière qu'après la réception du premier. Le déplacement mesuré tient compte d'une charge bloquée. Les cinq gestes à la hache restent sur leurs dents d'origine.
+
+Les 2 028 pas actifs du contrôle des volumes sur 23 machines et deux modes comprennent 1 508 frappes physiques, toutes à l'intérieur du volume, et 520 émissions, dont 302 démarrent hors du volume. Les pièces émettrices restent visibles et leurs points tombent sur un pixel occupé. Fenrir et la plateforme de Cunningham ont un rendu distinct, couvert par le contrôle dans Chromium.
+
+Le contrôle visuel porte sur 25 combattants, leurs originaux et deux variantes rétro. Il couvre 264 séquences orientées, 1 172 pas actifs et 792 retours au curseur par mode. Une lecture séparée de la silhouette, de l'effet et de son origine vérifie les attaches. Les 24 séquences rétro privées d'effets utilisaient les dimensions d'une planche absente. Le Codex reprend désormais la géométrie du châssis porteur. Les deux jeux de plaques du petit Gekko ont des angles et des pivots différents. Les points communs ont été choisis dans l'intérieur des deux dessins. La marge de l'effet au bord du cadre est mesurée sur la copie réduite à 210 × 195.
+
+La marge minimale relevée en mouvement normal est de quatre pixels. Sur les séquences comptant plusieurs pas actifs, le tracé évolue en mouvement normal. Avec les mouvements réduits, 225 des 264 séquences conservent une empreinte fixe sur toute la phase active. Les 792 retours par mode retrouvent exactement le même rendu.
+
+### Son
+
+Les prises de posture couvrent 2 292 changements d'appui du Versus et 224 de Veilbreak. Les 570 gestes ordinaires du Core restent identiques. Les 16 ouvertures spéciales auparavant muettes rejoignent le contre existant. Les 148 parades et les 142 protections réussies dès le premier instant donnent priorité au résultat. Le Codex suit le même timbre, à la même vitesse et à la même image sur 1 832 combinaisons.
+
+Sur 208 contrôles, un soin effectif se distingue de la tentative sans blessure. Les 98 manipulations sans gain de réserve produisent une touche sèche. Les 196 séquences de dépense et de récupération rejouent 16 964 pas par version. Les résultats et les 272 autres bruitages restent identiques. Les 95 extraits et 96 mélanges de douze sources restent sous la saturation. Les quatre séries de duels de géants couvrent 35 830 pas dans Chromium.

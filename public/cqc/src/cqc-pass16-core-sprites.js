@@ -495,7 +495,9 @@
       if(hovering){c.translate(f.hitstun?-8:0,floatY);hooks.accessory?.(c,f,hoverTime,'under');}
       const nativeHeight=finite(metadata(uid)?.displayHeight,265);
       const targetHeight=finite(metadata(uid)?.coreDisplayHeight,nativeHeight);
-      loader()?.draw(c,{uid},0,0,face,targetHeight/(nativeHeight>0?nativeHeight:265),pose);
+      const visual=root.CQC_INTERVALLES_CORE?.pose(f,pose,state,hooks)||pose;
+      const heel=targetHeight*(visual.coreHeelX||0);
+      loader()?.draw(c,{uid},heel,0,face,targetHeight/(nativeHeight>0?nativeHeight:265),visual);
       if(pose.walk)root.CQC_BRUITAGES?.coreFoot?.(state,f,pose.nativeSpriteMotion);
       if(hovering)hooks.accessory?.(c,f,hoverTime,'over');
     }finally{c.restore();}

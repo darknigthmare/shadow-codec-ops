@@ -42,7 +42,8 @@
       drawPose.nativeSpriteMotion=root.CQC_PASS16_CORE_SPRITES?.strideMotion?.(
         actor,drawPose,state,height/entry.displayHeight,'engine-core-costume');
     }
-    c.save();try{if(actor.cloak>0)c.globalAlpha*=.42;renderer.draw(c,fighter,0,0,actor.facing===-1?-1:1,height/entry.displayHeight,drawPose);}finally{c.restore();}
+    const visual=!coreVisual&&root.CQC_INTERVALLES_CORE?.pose(actor,drawPose,state,hooks,entry,move)||drawPose;
+    c.save();try{if(actor.cloak>0)c.globalAlpha*=.42;renderer.draw(c,fighter,0,0,actor.facing===-1?-1:1,height/entry.displayHeight,visual);}finally{c.restore();}
     if(drawPose.walk)root.CQC_BRUITAGES?.coreFoot?.(state,actor,drawPose.nativeSpriteMotion);
     // Launch waits for both decoded sheets. A mapped native costume never flashes procedural fallback.
     return true;

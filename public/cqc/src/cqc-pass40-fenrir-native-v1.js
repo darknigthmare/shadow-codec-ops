@@ -244,7 +244,10 @@
   // Drop only floating point residue from subtracting world positions.
   // Targeting, attack poses and the simulation sample remain unchanged.
   if(local)for(const key in channels)channels[key]=Math.round(channels[key]*1e7)/1e7;
-  const ok=registry.draw(ctx,id(face),{origin:local?[0,0]:[p.root[0],-p.root[1]],channels,flags:p.flags,frame:pose.frame});
+  const rig={origin:local?[0,0]:[p.root[0],-p.root[1]],channels,flags:p.flags,frame:pose.frame};
+  const ok=registry.draw(ctx,id(face),rig);
+  if(ok&&pose.nativeSpriteMotion&&pose.attackPhase==='active'&&pose.versusMove?.kind==='melee')
+   root.CQC_FRAPPE_MACHINES?.capture(ctx,{...pose,face},rigs.get(id(face)),parts,rig);
   if(ok&&pose.nativeSpriteMotion){
    if(pose.walk&&!local&&!pose.jump&&!pose.animationActive){
     // Each front paw lands with the opposite rear paw.

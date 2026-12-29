@@ -209,10 +209,14 @@
   }
   // Units are 1/200 of the selected cell. The prepared profile faces
   // forward. Return to the source orientation only at sampling time.
+  // A transfer can reuse a jumping cell with different limits at the
+  // same hinge. Keep both definitions and both warm models independent.
+  const intervals=new Map(),intervalCells=new WeakMap();
   function register(sheet,restOnly=false,intervalOnly=false){
+    const registry=intervalOnly?intervals:clips;
     for(const [sha,sign,kind,...rows] of sheet){
-      let entries=clips.get(sha);
-      if(!entries){entries=new Map();clips.set(sha,entries);}
+      let entries=registry.get(sha);
+      if(!entries){entries=new Map();registry.set(sha,entries);}
       for(const row of rows){
         const [left,top,w,h,body,neck,arm]=row;
         const key=[left,top,w,h].join(',');
@@ -221,14 +225,17 @@
     }
   }
   function lookup(frame,interval=false){
-    // A transfer can reuse a walking or jumping cell. Its extra hinge
-    // must not change any free walk, ritual, jump or aiming solution.
-    const cached=cells.get(frame);
-    if(cached)return cached.intervalOnly&&!interval ? null : cached;
-    const group=clips.get(frame.sha256);
-    if(!group)return null;
-    const def=group.get(frame.rect.join(','));
-    if(!def||def.intervalOnly&&!interval)return null;
+    if(interval){
+      const extra=resolve(frame,intervals,intervalCells);
+      if(extra)return extra;
+    }
+    return resolve(frame,clips,cells);
+  }
+  function resolve(frame,registry,cache){
+    const cached=cache.get(frame);
+    if(cached)return cached;
+    const def=registry.get(frame.sha256)?.get(frame.rect.join(','));
+    if(!def)return null;
     let mask=null;
     const width=frame.rect[2]*200/frame.rect[3];
     if(frame.clipPolygon&&root.Path2D){
@@ -242,7 +249,7 @@
       mask.closePath();
     }
     const model={...def,width,mask};
-    cells.set(frame,model);
+    cache.set(frame,model);
     return model;
   }
   // A coordinate on the rigid, two-handed weapon in the drawn cell.

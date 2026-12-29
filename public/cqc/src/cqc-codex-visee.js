@@ -244,7 +244,10 @@
   function placement(actor,box){
     const {f,face}=actor,parts=root.CQC_PASS18_MACHINES;
     const world=root.CQC_PASS19_WORLD_SCALE?.height?.(f);
-    if((!f.costume||f.costume==='original')&&parts?.hasComposite?.(f.uid)){
+    // A native alternate is fitted with the source skeleton too. It has
+    // no sprite preview geometry. Resolve this from the registered entry.
+    const nativePlate=f.costume&&f.costume!=='original'&&root.CQC_PASS21_MACHINE_COSTUME_RUNTIME?.has?.(f);
+    if((!f.costume||f.costume==='original'||nativePlate)&&parts?.hasComposite?.(f.uid)){
       const pad=box.padding,w=box.width-2*pad,h=box.height-2*pad,x=box.x+box.width/2;
       if(f.uid==='core__cunningham'){
         const scale=Math.min(w/260,h/445);
@@ -311,7 +314,7 @@
     const opts={reducedMotion:!!options.reducedMotion,noFlash:!!options.noFlash,quality:0,
       weather:false,rotationHandled:true,spray:root.CQC_OPTIQUE_OPTIONS?.get?.()?.spray!==false};
     const toX=u=>x+(u-actor.x)*zoom,toY=v=>y+(v-actor.y)*zoom;
-    const view={...opts,x,y,zoom,toX,toY};
+    const view={...opts,x,y,zoom,toX,toY,lights:root.CQC_OPTIQUE_OPTIONS?.get?.()?.lights!==false};
     const state={frame:tick,events:s.turns,spatialArena:s.spatialArena};
     let painted=false;
     c.save();
@@ -327,7 +330,8 @@
         painted=root.CQC_VISEE?.draw(c,state,actor,engine,view);
         c.restore();
       }
-      if(hit&&root.CQC_TRANCHANT?.draw(c,pose?.nativeSpriteMotion,opts))painted=true;
+      if(hit&&(root.CQC_FRAPPE_MACHINES?.draw(c,pose?.nativeSpriteMotion,view,actor,hit)||
+               root.CQC_TRANCHANT?.draw(c,pose?.nativeSpriteMotion,opts)))painted=true;
       else if(hit&&root.CQC_IMPACTS){
         // Only the free sweep. The impact fan belongs to a confirmed hit.
         const phase=(tick-move.startup)/move.active;

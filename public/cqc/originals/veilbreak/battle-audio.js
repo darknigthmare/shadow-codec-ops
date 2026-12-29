@@ -568,6 +568,49 @@
     spring: [air(3100,450,45,.4), tone(232,479,82,.105), air(860,3700,64,.28,19,16)],
     follow: [air(4750,1660,57,.44), tone(372,1032,92,.107), air(1840,6190,91,.31,14,27), tone(1810,1310,64,.056,21)],
     handoff: [air(425,3910,116,.38,0,33), air(3260,590,86,.31,34), tone(540,370,75,.08,22)],
+    // Change of support only. No guard hit or success transient.
+    sleeve: [air(730,4190,108,.296,0,18), air(3610,970,108,.222,34,11), tone(583,374,60,.063,28)],
+    webbing: [air(3300,770,64,.231,0,6), tone(850,493,67,.074,7), air(2110,630,85,.247,23,11), tone(304,202,79,.079,36,3)],
+    kneel: [air(2020,390,116,.272,0,13), tone(279,140,111,.094,8,19), air(4580,1370,78,.213,38,12)],
+    hem: [air(3920,610,144,.247,0,18), air(570,2110,88,.202,17,25), air(2270,380,67,.153,64,7)],
+    joint: [air(3210,760,94,.235,0,8), tone(655,314,84,.104,0,18), tone(237,172,111,.081,17), air(4740,1050,49,.225,48)],
+    buttress: [air(2470,310,95,.29), tone(166,71,149,.164,0,5), tone(321,238,93,.067,14), air(6100,2190,64,.201,37), tone(831,781,88,.044,44)],
+    // Opening a real counter, before the catch. Tool handles, coated
+    // shafts, hinge and bare edges have different mechanical envelopes.
+    stopBar: [air(3800,760,54,.36), tone(479,236,96,.145), tone(141,84,97,.116,9), air(1760,520,74,.315,23,7)],
+    ferrule: [air(6130,1410,66,.346,0,7), tone(1370,1030,94,.091,6), tone(435,274,91,.128,23), air(2680,680,68,.245,24)],
+    rubber: [air(1100,4400,84,.341,0,14), tone(365,857,64,.083,3,13), air(3010,320,72,.393,17,7), tone(307,104,75,.108,23,4)],
+    stock: [air(3900,950,56,.346,0,5), tone(643,341,64,.113,5), air(2770,540,70,.366,24), tone(277,138,76,.093,29)],
+    traverse: [air(1630,7870,76,.37,0,17), tone(1580,2620,82,.086,5,11), air(6640,1570,60,.257,19), tone(3450,2320,79,.061,21,3)],
+    hinge: [air(5600,1920,44,.354), tone(2070,1590,68,.093,7), air(4370,810,59,.32,23), tone(1120,920,79,.101,24), tone(392,291,63,.075,36)],
+    lockPlate: [air(6310,1290,55,.313,0,3), tone(780,450,75,.124), tone(237,168,112,.146,26), air(3810,571,92,.351,31), tone(1140,995,87,.059,34)],
+    cover: [air(970,3710,95,.431,0,19), tone(376,770,81,.104,5,15), air(5200,540,78,.35,44), tone(815,594,80,.091,46)],
+    // The magazine, bolt, injector or feed commits on the reload event.
+    pouch: [air(930,3980,90,.32,0,9), air(6100,1940,59,.41,28), tone(735,450,59,.12,29), air(3700,320,85,.42,76), tone(345,161,91,.156,79)],
+    serviceMag: [air(5320,930,53,.409), tone(307,164,92,.146), air(7890,1700,54,.36,52), tone(1260,910,52,.096,54), tone(463,296,68,.133,68)],
+    dose: [air(2200,910,63,.32), tone(760,418,84,.129), tone(1570,1220,57,.086,22), air(7210,2100,143,.348,43,9), air(4160,470,51,.266,111)],
+    longMag: [air(3130,530,61,.401), tone(259,135,118,.196), air(1880,6210,97,.32,19,24), air(5610,1250,73,.456,92), tone(806,451,96,.115,92), tone(297,171,103,.175,96)],
+    bolt: [air(6290,1540,51,.379), tone(1190,1010,62,.13), air(1390,6800,110,.37,11,45), tone(870,1650,75,.074,32,14), air(4160,440,58,.41,117), tone(417,246,85,.167,119)],
+    breechDoor: [air(2480,384,100,.42), tone(157,111,125,.175), tone(717,582,90,.084,6), air(3120,461,99,.434,96), tone(253,130,114,.184,97), air(7010,2380,54,.223,112)],
+    hopper: [air(3800,760,56,.362), tone(860,756,76,.107), air(5900,1620,51,.342,44), tone(631,554,79,.114,45), air(3940,340,86,.39,116), tone(228,147,123,.186,118)],
+    chainFeed: [tone(276,175,114,.174), air(4210,910,62,.36), air(6130,1920,51,.38,37), tone(1240,970,65,.112,38), air(7300,950,56,.395,68), tone(910,780,73,.105,69), air(2160,610,108,.384,94), tone(396,202,97,.145,99)],
+    // A check on a full gauge is just a touch, with no cycle or flow.
+    checkWell: [air(3200,590,63,.264,0,4), tone(428,230,71,.091,3), air(6210,1610,31,.164,14)],
+    checkFin: [air(6290,1240,39,.235), tone(1730,1440,73,.083,2), tone(561,337,64,.079,4)],
+    checkPack: [air(1750,535,64,.239,0,7), tone(550,278,70,.089,6), air(3720,1150,40,.165,14)],
+    checkValve: [air(3890,680,43,.249), tone(916,621,70,.092), tone(246,149,92,.108,5)],
+    // Pressure and electricity. Short hiss only when heat was removed.
+    trimVent: [air(4840,1610,44,.285), tone(973,830,76,.094,2), air(8100,1630,126,.373,12,8), air(4700,620,87,.18,38,12)],
+    finVent: [air(6300,910,54,.263), tone(1400,1020,91,.102), air(4120,8610,172,.347,5,21), air(7960,2130,228,.374,39,22), tone(721,278,180,.072,23,21)],
+    kilnVent: [tone(430,156,135,.163), air(3160,410,84,.394), air(2060,7100,204,.358,6,36), air(6730,935,283,.381,54,24), tone(315,93,214,.15,18,23), air(1330,408,239,.238,68,31)],
+    linePrime: [air(4220,1030,48,.334), tone(623,384,65,.133), air(8360,1730,137,.32,8,7), air(2300,431,114,.304,76,15), tone(223,147,71,.085,93)],
+    ramPrime: [air(2780,640,91,.361), tone(207,96,129,.172), air(820,4100,146,.37,24,39), tone(146,339,124,.103,29,39), air(2910,540,76,.329,132), tone(423,226,86,.108,134)],
+    breakerSet: [air(7230,2800,59,.359), tone(932,350,68,.096), air(4100,670,77,.33,34), tone(360,139,92,.122,35), air(814,5470,76,.27,44,31)],
+    servoZero: [tone(431,970,109,.107,0,21), air(1570,6180,104,.292,0,14), tone(953,256,95,.114,52,16), air(4710,915,59,.343,95), tone(307,149,86,.126,96)],
+    cellSeat: [air(4120,830,73,.356), tone(533,317,77,.13), air(5760,940,44,.337,57), tone(1050,930,74,.089,57), air(610,4210,126,.326,70,37), tone(191,433,129,.131,68,33)],
+    fieldPack: [air(1230,5410,93,.332,0,13), air(3780,480,88,.358,37), tone(569,246,92,.134,39), tone(976,860,51,.078,43), air(6970,1630,52,.247,71)],
+    motorWind: [air(5370,1290,55,.297), tone(610,353,61,.111), tone(274,673,130,.117,17,27), air(960,4250,129,.361,17,38), air(3100,380,83,.363,103), tone(218,119,111,.134,104)],
+    tankFill: [air(3010,630,79,.347), tone(536,272,92,.12), air(1180,5360,178,.408,9,38), tone(99,212,182,.142,11,31), air(3900,518,94,.406,128), tone(208,93,136,.177,131), tone(731,627,105,.078,137)],
     // Contacts. A single transient carries the material of each event.
     rewind: [air(314,4360,171,.47,0,39), tone(310,910,123,.12,13,27), tone(812,350,137,.108,86), air(3710,390,136,.32,89)],
     intercept: [air(7240,2910,65,.66), tone(3180,1930,96,.112), tone(756,340,143,.2,9), air(4710,650,126,.36,31)],
@@ -604,8 +647,8 @@
     impact: 'snap', recon: 'scan', explosive: 'latch', rocket: 'thrust'
   };
   const cues = {
-    jump: 'leap', dash: 'dash', trapPlaced: 'latch', trapRecall: 'latch', reload: 'latch',
-    heal: 'restore', recover: 'restore', observe: 'scan', mark: 'scan', denied: 'denied',
+    jump: 'leap', dash: 'dash', trapPlaced: 'latch', trapRecall: 'latch',
+    heal: 'restore', observe: 'scan', mark: 'scan', denied: 'denied',
     teamDenied: 'denied', observeMiss: 'denied', reflect: 'deflect', parry: 'deflect',
     barrier: 'deflect', throwTech: 'guard', guardBreak: 'break', tagInterrupted: 'break',
     assistStart: 'assist', tagComplete: 'relay', knockoutTag: 'relay'
@@ -616,6 +659,17 @@
   function drive(actor, move) {
     return move?.kind === 'melee' && move.tag === 'strike' && move.slot === 'specialForward' &&
       (metal(actor) && actor.f.category === 'boss' || move.travel && move.startup >= 25);
+  }
+  const profileRate = f => Math.max(.74, 1.12 - .035 * (f.loreHeightMeters || 2));
+  function grip(f) {
+    switch (f.id) {
+      case 'vb_breakwater': return 'stopBar';
+      case 'vb_pale_current': return 'rubber';
+      case 'vb_enemy_quay_patrol': case 'vb_lockstep': return 'stock';
+      case 'vb_morrow_6': case 'vb_enemy_cold_cutter': return 'traverse';
+      case 'vb_enemy_cable_rigger': case 'vb_boss_switch_queen': return 'hinge';
+      default: return 'ferrule';
+    }
   }
   function contact(e, actor, victim, point, disarmed, armoured) {
     if (armoured || disarmed || point?.metal || metal(victim)) return 'plate';
@@ -628,7 +682,31 @@
     return e.amount >= 800 ? 'crush' : 'hit';
   }
 
-  function route(state, sound, cue, previousTraps) {
+  const feeds = {
+    vb_proj_pdw_round:'pouch', vb_proj_service_round:'serviceMag', vb_proj_tranq_dart:'dose',
+    vb_proj_carbine_round:'longMag', vb_proj_precision_round:'bolt', vb_proj_cordon_grenade:'breechDoor',
+    vb_proj_demining_charge:'hopper', vb_proj_sentry_round:'chainFeed'
+  };
+  function supply(f, kind, amount, capacity) {
+    if (kind === 'reload') return amount > 0 ? feeds[f.combat.moves.special?.asset_id] || 'serviceMag' : 'checkWell';
+    if (f.combat?.resource?.kind === 'heat') {
+      if (!(amount < 0)) return 'checkFin';
+      if (-amount < capacity * .5) return 'trimVent';
+      return f.id === 'vb_boss_kiln_saint' ? 'kilnVent' : 'finVent';
+    }
+    const machine = f.visual?.kind === 'machine';
+    if (!(amount > 0)) return machine || f.id === 'vb_breakwater' || f.id === 'vb_latch' ? 'checkValve' : 'checkPack';
+    switch (f.id) {
+      case 'vb_latch': return 'linePrime';
+      case 'vb_breakwater': return 'ramPrime';
+      case 'vb_pale_current': return 'breakerSet';
+      case 'vb_lockstep': return 'servoZero';
+      case 'vb_morrow_6': return 'cellSeat';
+      default: return machine ? f.category === 'boss' ? 'tankFill' : 'motorWind' : 'fieldPack';
+    }
+  }
+
+  function route(state, sound, cue, previousTraps, gauges) {
     // Events, impact markers and bursts describe the same simulation tick.
     // Read their tails in order, even during simultaneous attacks.
     const {events,fx,frame} = state;
@@ -676,7 +754,33 @@
         if (e.kind === 'melee') name = drive(actor, move) ? 'drive' : move?.tag === 'blade' ? 'edge' :
           ['heavy', 'throw', 'super'].includes(e.slot) ? 'swing' : 'swipe';
         if (e.kind === 'mobility') name = 'dash';
-        if (e.kind === 'parry' || e.kind === 'buff') name = 'scan';
+        if (e.kind === 'parry') {
+          const caught = events.some(v => v.frame === frame && v.actor === side &&
+            (v.type === 'parry' || v.type === 'reflect'));
+          if (!caught && actor.lastHit !== frame) sound(grip(actor.f), x, side, true);
+          continue;
+        }
+        // Only a deployed defence makes a sound. Reaching the first
+        // active frame together with a real hit leaves the impact alone.
+        if (e.kind === 'buff' && move?.buff !== 'armor' && move?.buff !== 'barrier') name = 'scan';
+      }
+      if (e.type === 'buff:armor' || e.type === 'buff:barrier') {
+        const used = events.some(v => v.frame === frame && v.actor === side && 'buff:' + v.type === e.type);
+        if (!used) sound(e.type === 'buff:armor' ? 'lockPlate' : 'cover', x, side, true,
+          actor.f.visual?.kind === 'machine' ? profileRate(actor.f) : 1);
+        continue;
+      }
+      if (e.type === 'recover' || e.type === 'reload') {
+        // Both events fire even at capacity. Free training can itself
+        // change the gauge on this tick. Never present that as a refill.
+        const a = events[i-1], saved = gauges.get(actor);
+        const commit = saved?.frame === frame && saved.kind === e.type && saved.id === actor.f.id &&
+          a?.frame === frame && a.actor === side && a.type === 'activate' && a.slot === saved.slot &&
+          a.kind === e.type && !(state.options?.training && state.options.freeResource);
+        const delta = commit ? actor.r - saved.before : 0;
+        const clip = supply(actor.f, e.type, delta, saved?.capacity);
+        sound(clip, x, side, clip.startsWith('check'), actor.f.visual?.kind === 'machine' ? profileRate(actor.f) : 1);
+        continue;
       }
       if (e.type === 'projectile' && !e.index) {
         const q = state.projectiles.find(p => p.id === e.id);
@@ -745,6 +849,8 @@
     let callRound, callCount=0, pendingIntro;
     let stepState, stepRound, stepFrame, stepStage, stepCount = 0, lowCount = 0;
     let feet = new WeakMap(), bearings = new WeakMap(), padFrame, padTime;
+    let postures = new WeakMap(), postureCount = 0;
+    let gauges = new WeakMap();
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase, lastBeat, previousTraps, heard = new WeakMap();
@@ -766,6 +872,7 @@
       lastBeat = null;
       padFrame = undefined;
       bearings = new WeakMap();
+      postures = new WeakMap();
     }
     function refresh() {
       let settings;
@@ -838,7 +945,7 @@
         // Low gestures keep their recorded voice order. An interrupted or
         // muted volley resumes at the exact timbre of its simulation tick.
         const take = beat && !name.startsWith('low/') ?
-          beat.frame * 7 + (beat.side === 1 ? 3 : 0) : (count - stepCount - callCount) * 7;
+          beat.frame * 7 + (beat.side === 1 ? 3 : 0) : (count - stepCount - callCount - postureCount) * 7;
         source.playbackRate.value = (beat?.pitch || 1) * (1 + (take % 13 - 6) * .006);
       }
       if (panner) {
@@ -961,14 +1068,49 @@
       }
       return played;
     }
+    // A held pose settles once. Never infer a new action across a pause,
+    // a block stun, a change of pilot, or a gap in the simulation clock.
+    function posture(state, p, chassis) {
+      const frame = state.frame, free = p.onGround && p.life > 0 && !p.hit && !p.cool && !p.attack && !p.blockstun;
+      // Low guard does not change the hull. The rig has just one brace.
+      const key = chassis ? (p.block ? 'brace' : '') :
+        p.block ? p.crouch ? 'low' : 'high' : p.crouch ? 'duck' : '';
+      let h = postures.get(p);
+      if (h?.frame === frame) return;
+      if (!h || h.frame !== frame-1 || h.f !== p.f) {
+        postures.set(p,{frame, f:p.f, key, free, last:-Infinity});
+        return;
+      }
+      if (!free || h.key !== key) h.due = free && h.free && key ? frame + (chassis || key === 'duck' ? 5 : 4) : null;
+      h.frame = frame;
+      h.free = free;
+      h.key = key;
+      if (frame !== h.due || frame-h.last < 16 || p.lastHit === frame || root.VeilbreakFX?.reducedMotion?.()) return;
+      let name, pitch = 1;
+      if (chassis) {
+        const shape = root.VeilbreakSpace?.shape?.(p);
+        if (!shape || root.VeilbreakMachinery?.pose?.(p,shape.w,shape.h,frame,0,false)?.brace !== 1) return;
+        name = shape.solid ? 'buttress' : 'joint';
+        pitch = profileRate(p.f);
+      } else {
+        const v = p.f.visual;
+        name = v?.outfit === 'cyborg' ? 'joint' : key === 'duck' ? 'hem' : key === 'low' ? 'kneel' :
+          v?.body === 'heavy' || v?.weapon === 'rifle' ? 'webbing' : 'sleeve';
+      }
+      h.last = frame;
+      if (sound(name,p.x,p.slot,true,pitch)) postureCount++;
+    }
     // Machine motion is committed after the human walk. A guard, a hit,
     // a dash, realignment after stopping or an assist arriving on screen
     // does not count as a voluntary step.
     function machineSteps(state, stageId, packs, still) {
       if (still || disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
           !packs?.size || !state || state !== lastState || lastFrame !== state.frame ||
-          state.phase !== 'fight' || state.finished || state.paused || !floors.has(stageId) ||
-          !(pads.has(state.a.f.id) || pads.has(state.b.f.id))) return 0;
+          state.phase !== 'fight' || state.finished || state.paused || !floors.has(stageId)) return 0;
+      for (const p of [state.a,state.b]) {
+        if (p.f.visual?.kind === 'machine' && packs.has(p.f.id)) posture(state,p,true);
+      }
+      if (!(pads.has(state.a.f.id) || pads.has(state.b.f.id))) return 0;
       // Anchor even the quiet ticks. Two pads five ticks apart can straddle
       // a batch of eight updates. Do not shift the clock for attacks.
       if (padFrame !== state.frame) {
@@ -1081,7 +1223,7 @@
       try {
         const machine = metal(actor);
         const name = machine ? index === 1 ? 'engageGear' : 'vent' : index === 1 ? 'brace' : 'buckle';
-        const pitch = machine ? Math.max(.74, 1.12 - .035 * (actor.f.loreHeightMeters || 2)) : 1;
+        const pitch = machine ? profileRate(actor.f) : 1;
         return !!sound(name, actor.x, actor.slot, true, pitch);
       } catch {
         return false;
@@ -1100,7 +1242,17 @@
         ['wire','impact','tranq'].includes(m.tag) ? 'tension' : 'breech';
       sound(name, p.x, p.slot, true);
     }
+    function readGauge(actor, frame) {
+      // The attack can be gone by the end of a trade. Keep the final
+      // wind-up value with its operator for the following tick only.
+      const a = actor.attack, m = a?.def;
+      if (m && (m.kind === 'recover' || m.kind === 'reload') && a.t === m.startup - 1) {
+        gauges.set(actor,{frame:frame+1, id:actor.f.id, slot:a.name, kind:m.kind, before:actor.r, capacity:m.restore || 28});
+      }
+    }
     function remember(state) {
+      readGauge(state.a, state.frame);
+      readGauge(state.b, state.frame);
       previousTraps = state.traps;
       pending.clear();
       // Keep references through the first active tick. A point-blank hit
@@ -1118,6 +1270,7 @@
         pending.clear();
         previousTraps = undefined;
         heard = new WeakMap();
+        gauges = new WeakMap();
         phase = null;
         lastState = state;
       }
@@ -1136,9 +1289,12 @@
         for (const q of pending) {
           if (q.age === 1) sound(launch(q.def), q.x - q.vx, q.owner);
         }
-        route(state, sound, cue, previousTraps);
+        route(state, sound, cue, previousTraps, gauges);
         remember(state);
         if (phase === 'fight') {
+          if (!state.finished) {
+            for (const p of [state.a,state.b]) if (p.f.visual?.kind !== 'machine') posture(state,p,false);
+          }
           prepare(state.a);
           prepare(state.b);
           if (state.teams) for (const team of state.teams) prepare(team.assist?.actor);

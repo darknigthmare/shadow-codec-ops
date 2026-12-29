@@ -119,6 +119,8 @@
    const result=registry.draw(ctx,id,pose);
    if(result&&pose.pass28KhamsinGrip?.contact?.active)
     root.CQC_TRANCHANT?.captureAxe(ctx,pose,definitions.get(id),parts);
+   else if(result&&pose.nativeSpriteMotion&&pose.attackPhase==='active'&&pose.versusMove?.kind==='melee')
+    root.CQC_FRAPPE_MACHINES?.capture(ctx,pose,definitions.get(id),parts);
    if(result&&pose.signal)root.CQC_MACHINES_SIGNAUX?.paint(ctx,definitions.get(id),pose,parts);
    return result;
   }
@@ -240,7 +242,7 @@
    if(pose.jump)pose=root.CQC_ENVOL_MACHINES?.take?.(f,pose,face,reduced())||pose;
    const still=quietRest(pose);
    if(still&&!pose.reducedMotion)pose={...pose,reducedMotion:true};
-   ctx.translate(0,-height+(still||pose.machineAir||reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
+   ctx.translate(0,-height+(still||pose.machineAir||reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose.versusMove?{...pose,face}:pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
   function drawFitted(ctx,uid,box,face=-1,pose={}){if(!ctx||!validBox(box)||![1,-1].includes(face)||finite(box.padding)>Math.min(box.width,box.height)/2)return false;pose=pose&&typeof pose==='object'?pose:{};if(uid==='core__cunningham'){const pad=finite(box.padding,5),sc=Math.max(.001,Math.min((box.width-pad*2)/260,(box.height-pad*2)/445));return drawCunningham(ctx,{uid},box.x+box.width/2,box.y+(box.height+445*sc)/2,face,sc,pose);}const id=physical(uid,face);if(!id)return false;if(ready(id))return fit(ctx,id,box,animation(commandFacing(pose,face,uid),[],id));const st=nativeStatus(id);placeholder(ctx,box,st.state==='error');if(st.state!=='error')ensure(id).catch(()=>{});return true;}
   function drawPortrait(canvas,uid,onRepaint,options={}){if(!hasComposite(uid)||!canvas?.getContext||![canvas.width,canvas.height].every(Number.isFinite)||canvas.width<=0||canvas.height<=0)return false;uid=typeof uid==='object'?uid.uid:uid;const face=options.face===1?1:-1,ticket=++serial;portraits.set(canvas,{ticket,uid});const ctx=canvas.getContext('2d'),box={x:0,y:0,width:canvas.width,height:canvas.height,padding:7};ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});const pending=uid==='core__cunningham'?(!ready('cunningham_hover_platform_mpo2006')||root.CQC_COMBAT_SPRITES?.status?.(uid,{face})?.ready!==true?whenReady(uid,{face}):null):!ready(physical(uid,face))?ensure(physical(uid,face)):null;if(pending)pending.then(result=>{if(result===false)return;const p=portraits.get(canvas);if(p?.ticket!==ticket||p.uid!==uid)return;if(typeof onRepaint==='function')onRepaint();else{ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});}},()=>{});return true;}
   function cancelPortrait(canvas){portraits.delete(canvas);}

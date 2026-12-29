@@ -146,16 +146,20 @@
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let runtime,roster=[],fighter,ready=false,face=1,request,raf=0,stamp=0,playing=false,progress=0;
-  let rig=false,fullPortrait,camera,studyCamera,shifts;
+  let rig=false,fullPortrait,camera,studyCamera,flightCamera,shifts;
   // A recoil can reach behind the idle arm while a long attack fills
   // the opposite half of the frame. Use a single transform throughout
-  // each defensive sequence, including the return to standing.
+  // each defensive sequence, including the return to standing. Keep
+  // these wide poses safe when the optional camera list is unavailable.
   const reactionFrames={
     'completion44__gru_heavy_44:original':[.922,13,0],
     'core__teliko:cyborg':[.95,6,0],
     'core__fortune:cyborg':[.934,-6,0],
     'core__bigboss_mg1:oc-metalgear-archive':[1,72,0],
-    'core__owl:original':[.93,-79,20]
+    'core__owl:original':[.93,-79,20],
+    'roster50__boris_mgr:original':[.91,4,0],
+    'roster50__courtney_mgr:original':[1,0,0],
+    'pass19__stun_box_pw:oc-metalgear-archive':[1,0,0]
   };
   // Extra reach in the articulated follow-through, in pixels facing right.
   // Shift the full command, including wind-up and recovery, at its usual scale.
@@ -163,6 +167,16 @@
     'completion__little_gray_mgs4:original':{specialBack:38},
     'core__fox:official--visiere-ouverte':{super:-20}
   };
+  function fitStudy(uid,costume){
+    const key=uid+':'+costume;
+    camera=window.CQC_CODEX_CADRAGES?.[key];
+    const views=window.CQC_CODEX_MOUVEMENTS;
+    const pair=views?.[key]||views?.[uid];
+    studyCamera=pair?.[0]||reactionFrames[key];
+    const [k,x,y]=camera||[1,0,0];
+    flightCamera=pair?.[1]||[.69*k,.69*x,.69*y+65];
+    shifts=commandShifts[key];
+  }
   let gait,heldTick=null,flight=false,direction=0;
   // Suspension half-strokes use the native units of the model. The same
   // gait function drives the return stroke and contact duration in combat.
@@ -254,7 +268,7 @@
     const registry=runtime.CQC_MACHINE_PARTS.create(data.catalog,options);
     signal.addEventListener('abort',()=>{registry.dispose();images.clear();transfers.clear();},{once:true});
     await Promise.all(registry.ids().map(id=>registry.load(id,{signal})));
-    if(!signal.aborted)pursuit={native,registry};
+    if(!signal.aborted)pursuit={native,registry,rigs:runtime.CQC_MACHINE_PARTS.normalizeCatalog(data.catalog)};
   }
   function drawPursuit(p,box){
     const {native,registry}=pursuit,model=native.controller,rig=runtime.CQC_PASS18_MACHINES.physical(fighter.uid,face);
@@ -266,7 +280,11 @@
     try{
       c.translate(box.x+box.width/2-sc*(b.left+b.width/2),box.y+box.height-pad-sc*b.bottom);
       c.scale(sc,sc);c.translate(-pose.root[0],-pose.root[1]);
-      return registry.draw(c,rig,{origin:[pose.root[0],-pose.root[1]],channels:model.channels(pose),flags:pose.flags});
+      const state={origin:[pose.root[0],-pose.root[1]],channels:model.channels(pose),flags:pose.flags};
+      const drawn=registry.draw(c,rig,state);
+      if(drawn&&p.nativeSpriteMotion&&p.attackPhase==='active'&&p.versusMove?.kind==='melee')
+        runtime.CQC_FRAPPE_MACHINES?.capture(c,{...p,face},pursuit.rigs.get(rig),runtime.CQC_MACHINE_PARTS,state);
+      return drawn;
     }finally{c.restore();}
   }
 
@@ -321,7 +339,11 @@
     const dx=t*velocity;
     const height=gravity*t*(34-t)/2;
     const jump=t>0&&t<34;
+    // The trench coat's second idle drawing plants the back foot. Land
+    // on the same pair of feet used to take off, keeping the flight clock.
+    const replant=t===34&&fighter.uid==='pass19__dwarf_gekko_humanoid_mgr'&&fighter.costume==='trenchcoat';
     return {action:jump?'jump':'idle',jump,codexJump:true,frame:t,airSpeed:launch,
+      actionTime:replant?0:t/60,
       airVelocity:jump?gravity*t-launch:undefined,dx,height,
       nativeSpriteMotion:{worldX:420+dx,velocityX:velocity,nativeWorldScale:1.12,source:'codex'}};
   }
@@ -412,6 +434,21 @@
       attackPhase,animationActive:true,attackTime:t/60,attack:k===1,
       phaseProgress:offset/Math.max(1,duration),actionTime:offset/60};
   }
+  // The two views of a machine can differ in width, especially with a
+  // raised weapon. The narrower view must retain the other view’s scale.
+  function fitMachineStudy(box){
+    const rigs=runtime.CQC_PASS18_MACHINES;
+    if(fighter.uid==='core__cunningham'||!rigs.bounds)return;
+    const a=rigs.bounds(rigs.physical(fighter.uid,1));
+    const b=rigs.bounds(rigs.physical(fighter.uid,-1));
+    if(!a||!b)return;
+    const border=2*box.padding;
+    const height=border+(box.width-border)*Math.min(a.height/a.width,b.height/b.width);
+    if(height<box.height){
+      box.y+=(box.height-height)/2;
+      box.height=height;
+    }
+  }
   function render(t,before){
     if(!ready)return;
     erase();
@@ -430,19 +467,19 @@
     // Combining both offsets can push the other end of the chassis out.
     const shift=shifts?.[p.moveSlot];
     const dx=shift&&runtime.CQC_CADENCE&&runtime.CQC_COMBAT_SPRITES.strideEnabled()?shift:0;
-    const view=studyAction&&studyCamera||camera;
-    const framing=flight||!box.selection&&(view||dx);
-    if(flight){
-      // A single camera for the entire arc. Do not recenter on the
-      // athlete each tick, or refit the zoom around a folded leg.
-      const [k,x,y]=camera||[1,0,0],fit=.69;
-      const scale=fit*k,centre=17*(p.nativeSpriteMotion.velocityX||0);
-      c.save();
-      c.setTransform(scale,0,0,scale,420*(1-scale)+fit*face*x+1.23*(p.dx-centre),390*(1-scale)+fit*y+65-1.23*p.height);
-    }else if(framing){
+    // A walk can interrupt a reaction without closing its tab.
+    const reaction=heldTick===null&&studyAction;
+    if(rig&&!pursuit&&(flight||reaction)&&window.CQC_CODEX_MOUVEMENTS?.[fighter.uid])fitMachineStudy(box);
+    const view=flight?flightCamera:(reaction&&studyCamera)||camera;
+    const framing=!box.selection&&(view||dx);
+    if(framing){
       const [k,x,y]=view||[1,0,0];
+      // The jump still travels the whole ballistic arc. The camera never
+      // follows the feet or refits itself when the knees fold at the apex.
+      const travel=flight?1.23*(p.dx-17*(p.nativeSpriteMotion.velocityX||0)):0;
+      const rise=flight?1.23*p.height:0;
       c.save();
-      c.setTransform(k,0,0,k,420*(1-k)+face*(x+dx),390*(1-k)+y);
+      c.setTransform(k,0,0,k,420*(1-k)+face*(x+dx)+travel,390*(1-k)+y-rise);
     }
     const transform=on&&p.versusMove?c.getTransform():null;
     let painted;
@@ -623,10 +660,7 @@
     const own=request=new AbortController();
     fighter={...original,costume:look.value};
     const {uid,costume}=fighter,parts=runtime.CQC_PASS18_MACHINES;
-    const key=uid+':'+costume;
-    camera=window.CQC_CODEX_CADRAGES?.[key];
-    studyCamera=reactionFrames[key];
-    shifts=commandShifts[key];
+    fitStudy(uid,costume);
     rig=costume==='original'&&parts.hasComposite(uid);
     const loading=setTimeout(()=>{if(!own.signal.aborted)notice.textContent='Ouverture du dossier…';},220);
     try{
