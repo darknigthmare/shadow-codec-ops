@@ -37,7 +37,7 @@
   function phaseIndex(age,opts={},duration){if(opts.reducedMotion)return 1;
    const n=Number.isFinite(age)?Math.max(0,age):0;return duration?Math.min(3,Math.floor(n/Math.max(1,duration)*4)):Math.floor(n/4)%4;
   }
-  function paint(c,id,age=0,scale=1,opts={},duration){
+  function paint(c,id,age=0,scale=1,opts={},duration,impact=false,shot){
    const a=catalog.effects[id];if(!a)return false;
    if(!c||typeof c.drawImage!=='function'||!Number.isFinite(scale)||scale<=0||scale>6){counts.invalidRequests++;return false;}
    const item=images.get(a.file);
@@ -45,12 +45,15 @@
    // A pending native source is handled without a one-frame procedural substitute.
    if(['not-requested','loading'].includes(item.status)){counts.suppressedPending++;return true;}
    if(item.status!=='ready'){counts.failedFallbacks++;return false;}
-   const index=phaseIndex(age,opts,duration),frame=root.CQC_PROJECTILE_FLIGHT?.cell(a,index)||a.frames[index],[x,y,w,h]=frame.rect,
+   const index=phaseIndex(age,opts,duration),frame=root.CQC_PROJECTILE_FLIGHT?.cell(a,index,impact)||a.frames[index],[x,y,w,h]=frame.rect,
     unit=a.displayWidth/a.sourceScaleReferenceWidth*scale,dw=w*unit,dh=h*unit;
    c.save();
+   if(shot)root.CQC_PROJECTILE_FLIGHT?.seat?.(c,a,index,scale,opts,shot);
    // Bright artwork remains localized; noFlash dims it instead of replacing it with flashes.
-   if(a.bright&&opts.noFlash!==false)c.globalAlpha*=.46;
-   if(a.bright&&opts.reducedMotion)c.globalAlpha*=.78;
+   // The steel source has a white centre even without the bright flag.
+   const bright=a.bright||impact&&id==='steel-slash';
+   if(bright&&opts.noFlash!==false)c.globalAlpha*=.46;
+   if(bright&&opts.reducedMotion)c.globalAlpha*=.78;
    c.drawImage(item.image,x,y,w,h,-dw*frame.pivot[0],-dh*frame.pivot[1],dw,dh);c.restore();
    counts.nativeDraws++;seenFrames.set(id,(seenFrames.get(id)||0)|(1<<index));
    lastSelection={effect:id,frame:index,file:a.file,sha256:a.sha256,rect:frame.rect,display:[dw,dh]};return true;
@@ -120,9 +123,20 @@
   }
   function drawProjectile(c,q,zoom=1,owner,opts={}){
    const id=versusEffect(q);if(!id)return false;
-   c.save();if(!opts.rotationHandled)c.rotate(Math.atan2(q.vy||0,q.vx||0));
+   c.save();
+   let rotated=opts.rotationHandled;
+   // Loose foil and crystal fragments span a larger area than the casing.
+   // Their clipping plane stays horizontal even on the first rising step.
+   if(q.def.gravity&&(id==='chaff-cloud'||id==='crystal-grenade')){
+    const gap=(root.CQCCombat048Pass8?.FLOOR??568)-q.y;
+    if(gap>=0&&gap<42&&zoom>0&&zoom<=6){
+     if(rotated){c.rotate(-Math.atan2(q.vy||0,q.vx||0));rotated=false;}
+     c.beginPath();c.rect(-48*zoom,-48*zoom,96*zoom,(gap+48)*zoom);c.clip();
+    }
+   }
+   if(!rotated)c.rotate(Math.atan2(q.vy||0,q.vx||0));
    const drawn=counts.nativeDraws;
-   const ok=paint(c,id,q.age,zoom,opts);
+   const ok=paint(c,id,q.age,zoom,opts,undefined,false,q);
    if(counts.nativeDraws>drawn&&(id==='smoke-shell'||id==='stun-shell'))shell(c,id,q.age||0,zoom,opts);
    if(counts.nativeDraws>drawn&&id==='chaff-cloud'&&q.def.fuse)
     root.CQC_PROJECTILE_FLIGHT?.canister(c,opts.reducedMotion?0:q.age,zoom);
@@ -143,15 +157,16 @@
   }
   function drawCoreProjectile(c,p,owner,opts={}){
    const id=coreEffect(p,owner);if(!id)return false;
+   if(p.exploding&&root.CQC_IMPACTS?.linkedBlast?.(p))return true;
    p=root.CQC_PROJECTILE_FLIGHT?.coreShot(p,owner)||p;
    const visualY=p.exploding?(p.kind==='zgGrenade'?Math.max(87,p.y):p.kind==='zgMine'?75:65):p.y;
    c.save();c.translate(p.x,-visualY);
    const scale=p.kind==='puppet'?3:1,age=p.exploding?Math.max(0,9-p.exploding):p.age??(opts.time||0)*60;
    if(!catalog.effects[id].grounded&&!p.exploding){
     root.CQC_PROJECTILE_FLIGHT?.draw(c,id,p,age,scale,opts,age,-1);
-    c.rotate(Math.atan2(-(p.vy||0),p.vx??1));
+    if(p.vx||p.vy)c.rotate(Math.atan2(-(p.vy||0),p.vx??1));
    }
-   const ok=paint(c,id,age,scale,opts,p.exploding?9:undefined);c.restore();if(ok)counts.coreProjectile++;return ok;
+   const ok=paint(c,id,age,scale,opts,p.exploding?9:undefined,false,p);c.restore();if(ok)counts.coreProjectile++;return ok;
   }
   function drawBossProjectile(c,p,opts={}){
    if(!p||p.dead||p.hit||p.delay>0||p.ttl<=0||p.life<=0||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
@@ -164,7 +179,7 @@
     root.CQC_PROJECTILE_FLIGHT?.draw(c,id,p,age,scale,opts,p.trail?.length??age,flipY);
     c.rotate(Math.atan2(flipY*(p.vy||0),p.vx??1));
    }
-   const ok=paint(c,id,age,scale,opts);c.restore();if(ok)counts.bossProjectile++;return ok;
+   const ok=paint(c,id,age,scale,opts,undefined,false,p);c.restore();if(ok)counts.bossProjectile++;return ok;
   }
   function effectFor(f){
    if(f?.kind==='text')return null;
@@ -172,12 +187,13 @@
    // Devices with no thermal charge keep their own material at the trigger.
    if(f?.kind==='blast')return catalog.fxTags[f.tag]||'explosion';
    if(f?.type==='explosion'||f?.type==='shieldBlast')return'explosion';
-   if(f?.kind==='guard'||['block','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
+   if(f?.kind==='guard'||['block','guardbreak','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
    if(['shatter','armor','nanoArmor','shieldCut','disarm'].includes(f?.type))return'metal-hit';
    if(['teleport','splitEvade','nanoRepair'].includes(f?.type))return'stealth-distortion';
    return catalog.fxTags[f?.tag]||'cqc-impact';
   }
   function drawFX(c,f,x,y,zoom=1,opts={}){
+   if(f.type==='justguard'&&f.broken)return true;
    const mark=root.CQC_IMPACTS?.point(f),id=mark?.effect||effectFor(f);
    if(!id||![x,y,zoom].every(Number.isFinite)||zoom<=0)return false;
    const age=f.max!==undefined?f.max-f.t:Math.max(0,Math.round((.65-(f.life||0))*60));
@@ -195,7 +211,19 @@
     c.globalAlpha*=Math.min(1,(duration-age)/Math.min(7,duration));
    }
    const before=counts.nativeDraws;
-   const ok=paint(c,id,age,scale,opts,duration);
+   const impact=!root.VeilbreakSpace&&(!f.type&&(f.kind==='hit'||f.kind==='blast')||!!mark?.shell||!!mark?.close);
+   // Show the fireball within its nine active ticks, then lift only the
+   // spent smoke. The hit reaction and the event retain their own duration.
+   if(mark?.shell){
+    c.save();
+    if(age>9&&!opts.reducedMotion){
+     const t=(age-9)/(duration-9);
+     c.translate(0,-scale*16*t*(2-t));c.globalAlpha*=1-.72*t;
+    }
+   }
+   const size=f.type==='shieldBlast'&&f.damage?.62*scale:scale;
+   const ok=paint(c,id,age,size,opts,mark?.shell?12:duration,impact);
+   if(mark?.shell)c.restore();
    if(mark&&!mark.secondary&&!opts.compact&&counts.nativeDraws>before){
     c.save();c.scale(scale,scale);root.CQC_IMPACTS.draw(c,mark,age/duration,opts);c.restore();
    }
@@ -227,10 +255,16 @@
    let id=tag==='tentacle'?'tentacle-motion':tag==='electric'?'electrical-contact':tag==='fire'?'fire-projectile':
     ['blade','knife','machete','spear'].includes(tag)?(/sam/.test(uid)?'hf-red-slash':/raiden.*mgr|blade_wolf|wolf_robot/.test(uid)?'hf-blue-slash':'steel-slash'):'cqc-impact';
    if(/blade_wolf/.test(uid)&&tag==='blade')id='chainsaw-sparks';
+   // A missed standard strike has an air wake. The spark belongs to
+   // drawFX at a confirmed contact, never to the midpoint of the reach.
+   if(id==='cqc-impact'&&root.CQC_IMPACTS?.melee&&move.reach>0&&move.id&&
+      actor?.attack?.def?.id===move.id&&images.get(catalog.effects[id].file)?.status==='ready'){
+    root.CQC_IMPACTS.melee(c,move,phase,zoom,opts);counts.melee++;return true;
+   }
    const before=counts.nativeDraws;
    c.save();c.translate((move.reach||0)*.45*zoom,0);
    if(root.CQC_IMPACTS&&id==='cqc-impact')c.globalAlpha*=.32;
-   const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24);
+   const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24,id==='steel-slash');
    c.restore();
    if(counts.nativeDraws>before)root.CQC_IMPACTS?.melee(c,move,phase,zoom,opts);
    if(ok)counts.melee++;return ok;

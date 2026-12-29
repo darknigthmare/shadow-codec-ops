@@ -262,6 +262,75 @@
    specialBack:[14,9,13,-13,21],super:[23,-5,12,27,32],utility:[13,12,7,8,6]
   }
  };
+ // Native ankle travel and toe pitch. The classic front support is on
+ // the far layer in the right drawing only. The newer long shins have
+ // their own sockets and reach, as do the two industrial undercarriages.
+ // [reach, lift, degrees, follow-through, drop, knee lift on the way out]
+ const kicks={
+  gekko:{
+   light:[81,58,8,7,4,4],heavy:[110,87,9,12,24,17],low:[91,29,3,8,2,11],
+   throw:[86,57,12,6,-6,16],specialDown:[99,35,-1,12,3,21],
+   specialForward:[104,81,4,13,28,21],super:[114,92,11,12,30,26]
+  },
+  missile:{
+   light:[99,57,5,7,7,3],heavy:[119,91,9,13,21,17],low:[108,21,2,11,5,10],
+   throw:[96,59,15,7,-8,14],specialDown:[104,58,2,12,17,13],
+   specialForward:[120,75,5,15,14,19],specialBack:[104,72,8,-12,9,14],
+   super:[132,92,6,16,30,25]
+  },
+  assault:{
+   light:[100,62,7,8,4,5],heavy:[124,96,12,13,22,20],low:[111,24,3,10,5,13],
+   throw:[101,66,14,3,-12,17],special:[136,91,7,16,17,19],
+   specialDown:[105,59,12,8,10,12],specialBack:[111,80,10,-10,14,21],
+   super:[134,108,8,15,32,28]
+  },
+  walker:{heavy:[72,65,6,10,16,12],low:[69,15,4,9,3,12]},
+  dwalker:{heavy:[66,56,5,11,14,12],low:[64,16,3,8,5,11]}
+ };
+ const ease=t=>t*t*(3-2*t);
+ // At body contact the engine may cancel part or all of a charge. Read
+ // actual displacement from the same attack without writing to the actor.
+ // A Codex seek has no live origin and retains the authored open stride.
+ const planted=new WeakMap();
+ function supportDistance(p,side,start,expected){
+  const attack=p.versusAttack,x=p.machineMotion?.travelX;
+  if(!attack||typeof attack!=='object'||!finite(x)||p.jump)return expected;
+  if(start){planted.set(attack,x);return 0;}
+  const origin=planted.get(attack);
+  if(!finite(origin))return expected;
+  const distance=side*(x-origin);
+  return distance+1e-6<Math.abs(expected)?side*Math.max(0,distance):expected;
+ }
+ function strike(key,p,t,side){
+  const stroke=kicks[key]?.[p.moveSlot];
+  if(!stroke||p.versusMove.kind!=='melee'||!(p.versusMove.reach>0))return;
+  const [reach,lift,roll,follow,drop,fold]=stroke;
+  const motion=p.commandMotion,start=p.attackPhase==='startup',active=p.attackPhase==='active';
+  const lead=side>0&&(key==='gekko'||key==='walker'||key==='dwalker')?'far':'near';
+  // During a travelling blow, keep the supporting foot fixed through
+  // impact. Lower the striker first, then bring the support underneath.
+  const {active:ticks,recovery,travel}=p.versusMove;
+  let advance=motion?.advance||0,progress=motion?.progress||0;
+  // A reduced match still moves a charging actor. Keep its rear foot
+  // planted even though the follow-through and the extra lift are off.
+  if(!motion&&travel&&ticks>0&&p.machineMotion?.nativeWorldScale>0){
+   advance=side*travel*ticks/p.machineMotion.nativeWorldScale;
+   progress=start?0:active?Math.min(1,t+1/ticks):1;
+  }
+  const moved=advance?supportDistance(p,side,start,advance*progress):0;
+  const landing=advance&&recovery>1?Math.round(.54*recovery)/recovery:1;
+  const u=start?t:active?1:Math.max(0,1-t/landing);
+  const a=ease(u),curl=motion?4*a*(1-a):0;
+  const pass=motion&&!start?(active?ease(t):1):0;
+  const back=landing<1&&!start&&!active?ease(Math.max(0,(t-landing)/(1-landing))):0;
+  // Do not let closest-angle selection exchange the knee solutions
+  // as the ankle crosses the hip. The Walker Gear plates fold on the
+  // same side in both drawings, unlike the D-Walker.
+  const bend=key==='walker'?1:key==='dwalker'?side:-side;
+  return {lead,bend,shift:side*(reach+follow*pass)*a,lift:(lift-drop*pass)*a+fold*curl,
+   pitch:side*(roll*a-4*curl),support:-moved*(1-back),
+   raise:4*back*(1-back)*Math.min(motion?11:3,Math.abs(moved)*.5)};
+ }
  function command(id,p,t){
   if(!p.animationActive||!p.versusMove||!p.attackPhase||p.hit||p.motionEvent||
      p.flags?.part0Destroyed||p.flags?.part1Destroyed)return;
@@ -285,7 +354,7 @@
   const panAmount=motion?.tool??load;
   const reach=motion?.advance?0:step*(motion?.tip??load);
   const missile=key==='missile'&&p.moveSlot==='special';
-  return {compression:brace*travel,aim:sign*angle*aim,pan:sign*pan*panAmount,
+  return {stroke:strike(key,p,t,sign),compression:brace*travel,aim:sign*angle*aim,pan:sign*pan*panAmount,
    x:sign*reach,y:motion?.advance?0:lift*(motion?.arm??load),impulse:missile?0:impulse,pod:missile?sign*load*8:0};
  }
  function aim(def,result,state,a){if(!a)return;const request=result.machineAim||state?.machineAim,kind=request?.kind||result.motionEvent?.kind;if(kind&&!aimAxes[def.id]?.byAttackKind?.[kind])return;const c=result.channels,target=request?.targetRig;if(Array.isArray(target)&&target.length===2&&target.every(finite)){const poses=root.CQC_MACHINE_PARTS.pose(def,result),base=sourceXY(poses.get(a.part),a.baseNativeXY),tip=sourceXY(poses.get(a.part),a.tipNativeXY),joint=poses.get(a.jointPart).matrix,pivot=[joint[4],joint[5]],u=[tip[0]-base[0],tip[1]-base[1]],length=Math.hypot(...u),distance=Math.hypot(target[0]-pivot[0],target[1]-pivot[1]);if(length>1e-6&&distance>1e-6){const theta=Math.atan2(u[1],u[0]),normal=[-u[1]/length,u[0]/length],offset=[base[0]-pivot[0],base[1]-pivot[1]],side=offset[0]*normal[0]+offset[1]*normal[1],wanted=wrap((theta-Math.atan2(target[1]-pivot[1],target[0]-pivot[0])+Math.asin(clamp(side/distance,-1,1)))/DEG);c.pass34LightAim=clamp(wanted,a.minDegrees,a.maxDegrees);result.machineAimSolution={part:a.part,channel:a.channel,requestedDegrees:wanted,actualDegrees:c.pass34LightAim,limited:Math.abs(wanted-c.pass34LightAim)>1e-6,sourceNativeAxis:true};}}
@@ -298,7 +367,10 @@
    if(move.pan)result.support={id,joints:{[head]:{rotation:move.pan}}};
    // The launcher follows its own trunnion. A missile discharge is not
    // a machine-gun shot and must not cycle the coaxial gun.
-   if(move.pod)result.support.joints.paired_missile_pod={rotation:move.pod};
+   // The live body lock has already elevated this socket through the
+   // native weapon channel. Do not add the free preview tilt a second time.
+   const locked=p.versusAttack?.pass19BodyAimTarget&&Number.isFinite(p.weaponAim);
+   if(move.pod&&!locked)result.support.joints.paired_missile_pod={rotation:move.pod};
    c.weaponRecoilImpulse=move.impulse;
    c.weaponRecoil=0;
    c.cameraSweep=0;
@@ -323,6 +395,14 @@
     if(side<0)result.support={id,joints:{optic:{rotation:4.6*sweep+1.6*Math.sin(2*angle)}}};
    }
   }
+  if(p.shieldPose&&!state&&!dead&&!walking&&!attacking&&!target&&!move){
+   // Fold at the hip without a stride. The original socket solver below
+   // holds both feet on their neutral positions, even at full extension.
+   const {reach,face,sight,grip}=p.shieldPose;
+   settle=(id.startsWith('gekko_mgs4_')?1.26:2.2)*reach*reach;
+   c.pass34LightAim=face*sight;
+   c.cameraSweep=face*(sight*.7-grip);
+  }
   // A presentation step is made on the spot. Never convert the screen
   // coordinate or the other player's movement into travel for these feet.
   const inPlace=finite(p.cueLevel),flex=inPlace?clamp(p.cueLevel,0,1)*4.5:0;
@@ -330,16 +410,20 @@
   // The closest solution can flip the knee as the foot passes the hip.
   // Keep the fold towards the front of the current view throughout gait.
   const limbMotion=p.commandMotion;
-  const advance=move&&root.CQC_MACHINES_SIGNAUX?.transfer(limbMotion,34,Math.max(14,lift));
-  const bend=(activeWalking||limbMotion||settle)&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
+  const stroke=move?.stroke;
+  const advance=move&&!stroke&&root.CQC_MACHINES_SIGNAUX?.transfer(limbMotion,34,Math.max(14,lift));
+  const bend=(activeWalking||limbMotion||settle||stroke)&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
   const neutral=root.CQC_MACHINE_PARTS.pose(def,result),compression=dead?0:settle+flex+(activeWalking&&!inPlace?(id==='battle_gear_mgsv2015'?12:3):0)+(move?move.compression:brace*2.4);c.pass34LightCompression=compression;const current=root.CQC_MACHINE_PARTS.pose(def,result),diagnostics=[];
   for(const [index,leg]of legs.entries()){const disabled=dead||result.flags['part'+(/far/.test(leg.key)?1:0)+'Destroyed']===true||value(c[leg.key+'Damage'])>0;if(disabled)continue;const offset=legs.length===4?{front_near:0,rear_far:0,front_far:.5,rear_near:.5}[leg.key]:index*.5,g=advance?advance[leg.key==='near'?0:1]:activeWalking?(inPlace?
     {phase:progress,stance:index!==p.stepSide,shift:0,lift:index===p.stepSide&&!p.reducedMotion?lift*Math.sin(progress*Math.PI):0}:
     gait(travel,offset,stride,lift)):{phase:0,stance:true,shift:0,lift:0},event=result.motionEvent,stomp=event&&/stomp|step|kick/.test(event.kind||event.id||'')&&(event.sources||[0]).some(i=>(i%2?'far':'near')===(/far/.test(leg.key)?'far':'near')),eventLift=stomp&&result.motionPhase==='windup'?Math.sin(clamp(value(event.age)/Math.max(1,value(event.warn)),0,1)*Math.PI)*16:0,
-    near=leg.key==='near'&&move,kick=!move&&id.includes('gekko')&&leg.key==='near'&&attacking&&/heavy|light|kick|attack/.test(p.action||'')&&!/stomp|shot|gun|gatling|beam|volley|rail/.test(event?.kind||'')?Math.sin(progress*Math.PI):0,
-    foot=neutral.get(leg.foot).matrix,target=[foot[4]+g.shift+(near?move.x:kick*13),foot[5]-g.lift-eventLift-(near?move.y:kick*18)],upper=def.parts.find(p=>p.id===leg.upper),lower=def.parts.find(p=>p.id===leg.lower),end=def.parts.find(p=>p.id===leg.foot),parent=upper.parent?current.get(upper.parent).matrix:[def.scale[0],0,0,def.scale[1],0,0],q=inverse(parent,target),joint=[upper.offset[0],-upper.offset[1]],v1=[lower.offset[0],-lower.offset[1]],v2=[end.offset[0],-end.offset[1]],baseUpper=rotations(upper,c),baseLower=rotations(lower,c),delta=solve(v1,v2,[q[0]-joint[0],q[1]-joint[1]],[baseUpper,baseLower],bend),u=wrap(delta.upper-baseUpper),l=wrap(delta.lower-baseLower);
-   if(activeWalking||compression||eventLift||kick){c['pass34Light_'+leg.key+'_upper']=u;c['pass34Light_'+leg.key+'_lower']=l;c['pass34Light_'+leg.key+'_foot']=id==='battle_gear_mgsv2015'?0:-u-l;}
-   diagnostics.push({key:leg.key,phase:g.phase,stance:g.stance,travelSource:realTravel?'actual-native-displacement':'engine-frame-analytic',targetRig:target,clamped:delta.clamped,requestedDistance:delta.requestedDistance,actualDistance:delta.actualDistance,sourceLengthUpper:Math.hypot(...v1),sourceLengthLower:Math.hypot(...v2),...(id==='battle_gear_mgsv2015'?{terminalMode:'rigid-native-sole-contact',contactNativeXY:clone(battleSoles[leg.key].contact),independentAnkleInvented:false}:{})});
+    lead=leg.key===stroke?.lead,near=leg.key==='near'&&move,kick=!move&&id.includes('gekko')&&leg.key==='near'&&attacking&&/heavy|light|kick|attack/.test(p.action||'')&&!/stomp|shot|gun|gatling|beam|volley|rail/.test(event?.kind||'')?Math.sin(progress*Math.PI):0,
+    foot=neutral.get(leg.foot).matrix,
+    shift=stroke?(lead?stroke.shift:stroke.support):g.shift+(near?move.x:kick*13),
+    raised=stroke?(lead?stroke.lift:stroke.raise):g.lift+eventLift+(near?move.y:kick*18),
+    target=[foot[4]+shift,foot[5]-raised],upper=def.parts.find(p=>p.id===leg.upper),lower=def.parts.find(p=>p.id===leg.lower),end=def.parts.find(p=>p.id===leg.foot),parent=upper.parent?current.get(upper.parent).matrix:[def.scale[0],0,0,def.scale[1],0,0],q=inverse(parent,target),joint=[upper.offset[0],-upper.offset[1]],v1=[lower.offset[0],-lower.offset[1]],v2=[end.offset[0],-end.offset[1]],baseUpper=rotations(upper,c),baseLower=rotations(lower,c),delta=solve(v1,v2,[q[0]-joint[0],q[1]-joint[1]],[baseUpper,baseLower],lead?stroke.bend:bend),u=wrap(delta.upper-baseUpper),l=wrap(delta.lower-baseLower);
+   if(activeWalking||compression||eventLift||kick||stroke&&(shift||raised)){c['pass34Light_'+leg.key+'_upper']=u;c['pass34Light_'+leg.key+'_lower']=l;c['pass34Light_'+leg.key+'_foot']=id==='battle_gear_mgsv2015'?0:-u-l+(lead?stroke.pitch:0);}
+   diagnostics.push({key:leg.key,phase:g.phase,stance:stroke?raised===0:g.stance,travelSource:realTravel?'actual-native-displacement':'engine-frame-analytic',targetRig:target,clamped:delta.clamped,requestedDistance:delta.requestedDistance,actualDistance:delta.actualDistance,sourceLengthUpper:Math.hypot(...v1),sourceLengthLower:Math.hypot(...v2),...(id==='battle_gear_mgsv2015'?{terminalMode:'rigid-native-sole-contact',contactNativeXY:clone(battleSoles[leg.key].contact),independentAnkleInvented:false}:{})});
   }
   if(!dead)aim(def,result,state,nativeAxes[id]);result.pass34LightMotion={schema:'cqc.pass34.light-rigid-contact/1',id,realTravel,travelX:realTravel?travel:null,walking:activeWalking,compression,legs:diagnostics};return result;
  }

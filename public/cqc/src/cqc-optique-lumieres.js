@@ -10,11 +10,15 @@
   const ramp=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
   const pulse=(age,duration)=>ramp((age+1)/3)*ramp(1-age/duration);
 
-  function muzzle(p,m,frame,combat,spatial){
+  function muzzle(p,m,frame,combat,spatial,age){
     // Use the same reviewed socket as drawMuzzle. A missing reviewed socket
     // means the weapon is no longer visible in this pose.
     const native=root.CQC_PASS46_NATIVE_ORIGINS;
     if(native?.owns?.(p))return native.presentationOrigin(p,m,{frame});
+    if(age!=null&&!root.VeilbreakSpace){
+      const mounted=root.CQC_PROJECTILE_FLIGHT?.displayMuzzle?.(p,m,age,frame);
+      if(mounted)return mounted.dark?null:mounted;
+    }
     const body=combat?.box?.(p);
     if(root.VeilbreakSpace&&spatial?.projectilePoint&&body){
       const pt=spatial.projectilePoint(p,m,body);
@@ -67,7 +71,7 @@
             age=Math.min(age,q.age-1);
         }
         if(age>8)continue;
-        const origin=muzzle(p,m,s.frame,combat,spatial);
+        const origin=muzzle(p,m,s.frame,combat,spatial,age);
         if(!origin)continue;
         add(toX(p.x)+p.face*origin.forward*zoom,toY(p.y)-origin.height*zoom,103,
           m.tag==='tranq'?projectile.tranq:amber,.66*pulse(age,9));
@@ -86,16 +90,18 @@
     for(let i=effects.length-1;i>=0&&lights.length<6;i--){
       const f=effects[i],age=f.max-f.t;
       if(f.t<=0||age<0)continue;
-      if(f.kind==='blast'){
-        if(root.CQC_IMPACTS?.point(f)?.secondary)continue;
+      const point=(f.kind==='blast'||f.kind==='hit')&&root.CQC_IMPACTS?.point(f);
+      if(f.kind==='blast'||point?.detonation){
+        if(point?.secondary)continue;
+        // A direct blast owns a 26-step burst within a longer hit label.
+        const life=point?.detonation?Math.min(f.max,point.duration):f.max;
         const tint=Object.hasOwn(projectile,f.tag)?projectile[f.tag]:ember;
-        add(toX(f.x),toY(f.y),175+45*age/f.max,tint,.88*pulse(age,f.max));
+        add(toX(point?.x??f.x),toY(point?.y??f.y),175+45*age/life,tint,.88*pulse(age,life));
       }else if(f.kind==='guard'||f.kind==='ring'&&f.tag==='counter'){
         const point=root.CQC_IMPACTS?.point(f);
         if(point)add(toX(point.x),toY(point.y),80,point.kind==='break'?ember:blue,.32*pulse(age,11));
       }else if(f.kind==='hit'&&(firearm(f.tag)||['fire','electric','rail','laser'].includes(f.tag))){
-        const point=root.CQC_IMPACTS?.point(f)||f;
-        add(toX(point.x),toY(point.y),72,projectile[f.tag],.42*pulse(age,12));
+        add(toX(point?.x??f.x),toY(point?.y??f.y),72,projectile[f.tag],.42*pulse(age,12));
       }
     }
     for(let i=shots.length-1;i>=0&&lights.length<6;i--){

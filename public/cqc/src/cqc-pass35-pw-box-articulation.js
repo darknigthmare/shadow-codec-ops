@@ -246,14 +246,48 @@
   }finally{c.restore();}
   return true;
  }
+ // Read the same seam as the shell, not the generic hip in the
+ // humanoid atlas. The toe stays grounded when the lid rocks.
+ function contact(c,args,seam=null){
+  const {entry,frame,factor,pose}=args;
+  if(pose?.attackPhase!=='active'||pose.versusMove?.kind!=='melee')return;
+  const read=root.CQC_FRAPPE?.reader(frame,pose,entry.uid);
+  if(!read)return;
+  const w=frame.rect[2]*factor,h=frame.rect[3]*factor;
+  const mark=()=>read(c,'*',-w*frame.pivot[0],-h*frame.pivot[1],w,h);
+  if(!seam){mark();return;}
+  const [x,y]=read.pixel;
+  const i=seam.findIndex(p=>p[0]>=x);
+  const a=seam[Math.max(0,i<0?seam.length-1:i-1)],b=seam[i<0?seam.length-1:i];
+  const edge=a[0]===b[0]?a[1]:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+  if(y>=edge)mark();
+  else return mark;
+ }
  // The operators take the weight under the lower edge of the box.
  // Their visible boots stay on the original sheet. The lid, panels and
  // any stowed weapon move as one, never on a calibrated firing stroke.
  function suspension(c,args,q){
-  const {cadence,frame,image,factor,entry,pose={}}=args;
-  if(!cadence||q.ko||pose.jump||pose.versusMove?.kind==='projectile'||
+  const {cadence,air,walkMotion,frame,image,factor,entry,pose={}}=args;
+  if((!air&&!walkMotion&&!cadence)||q.ko||(!air&&pose.jump)||
      (q.requested==='shoot'&&!pose.versusMove)||finite(pose.boxFireAge))return false;
-  const load=cadence.score(entry.uid,pose);
+  // Brace under a stowed tube. The measured sight, recoil and every
+  // round in a burst retain the original socket, even when seeking.
+  const m=pose.versusMove;
+  let loadFactor=1;
+  if(m?.kind==='projectile'){
+   const a=pose.versusAttack;
+   if(!cadence||air||walkMotion||pose.cadenceCore||pose.hit||pose.getup||!pose.animationActive||
+      q.requested!=='shoot'||!tankUIDs.includes(entry.uid)||!a||a.def!==m||!finite(a.t))return false;
+   if(pose.attackPhase==='startup'){
+    const end=sights.has(frame.rect.join(','))?Math.floor(.52*m.startup)+1:m.startup-2;
+    loadFactor=smooth(Math.ceil((end-a.t)/2)/3);
+   }else if(pose.attackPhase==='recovery'){
+    const last=m.count>1&&m.interval>0?(m.count-1)*m.interval:0;
+    loadFactor=smooth(Math.ceil((a.t-m.startup-last-8)/2)/3);
+   }else return false;
+   if(!loadFactor)return false;
+  }
+  const load=air?(root.CQC_ENVOL?.support?.(air,pose)||air.upper):walkMotion||cadence.score(entry.uid,pose);
   if(!load||(!load.tilt&&!load.drop))return false;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
   const seam=row.seam,center=w/2;
@@ -262,10 +296,18 @@
   const [x0,y0]=seam[right-1],[x1,y1]=seam[right];
   const y=y0+(y1-y0)*(center-x0)/(x1-x0);
   const cap=.028*h/w,sign=row.side==='left'?-1:1;
-  const tilt=sign*clamp(load.tilt*Math.PI/360,-cap,cap);
-  const press=h*load.drop*.0038;
+  // The operators lift the leading edge, balance under the middle,
+  // then tip the opposite edge down ahead of their feet. A clamped
+  // torso signal alone stalls at the crest of the jump.
+  const rock=air&&(.78*Math.sin(2*Math.PI*air.u) + .13*air.fold*air.travel - .08*air.land);
+  const raw=load.tilt*Math.PI/360;
+  const stroke=!air&&!walkMotion&&(m?.kind==='melee'||pose.hit&&pose.impact)&&!pose.cadenceCore&&cadence.spread;
+  const tilt=sign*loadFactor*(air?cap*rock:stroke?
+   stroke(raw,cap,Math.PI/360,null,entry.uid,pose):clamp(raw,-cap,cap));
+  const press=h*load.drop*.0038*loadFactor;
   const [u,v]=atSource([center,y],frame,factor);
   const underlap=h*.008;
+  const shellMark=contact(c,args,seam);
   c.save();
   try{
    // Follow the moving hem across both ends. The overlap is concealed
@@ -278,6 +320,7 @@
   c.save();
   try{
    c.translate(u,v+press*factor);c.rotate(tilt);c.translate(-u,-v);
+   shellMark?.();
    c.beginPath();path(c,q.parts.find(part=>part.id==='carton_shell').sourcePolygon,frame,factor);
    c.clip();whole(c,image,frame,factor);
   }finally{c.restore();}
@@ -289,7 +332,7 @@
   if(!owns(entry,frame))return drawArchive(context,args);
   const q=inspect(entry.uid,frame,pose,{factor,requested,worldMotion:args.worldMotion});
   if(q&&!q.barrel?.recoil&&!q.barrel?.rotation&&suspension(context,args,q))return true;
-  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){whole(context,image,frame,factor);return true;}
+  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){contact(context,args);whole(context,image,frame,factor);return true;}
   const sight=sights.get(frame.rect.join(',')),w=frame.rect[2],h=frame.rect[3];
   const [x,y]=atSource(q.barrel.pivot,frame,factor),[sx,sy]=q.barrel.slide;
   context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,sight.opening,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}

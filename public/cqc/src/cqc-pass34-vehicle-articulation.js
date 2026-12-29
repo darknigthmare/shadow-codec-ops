@@ -159,12 +159,21 @@
     special:[-2,5,-4,12],specialDown:[-6,9,10,-3],specialForward:[-8,-4,-12,7],
     specialBack:[7,7,12,-9],super:[-6,-15,-7,11],utility:[2,12,-5,-16]
   };
+  // Pitching down about the rotor draws the hanging nose backwards.
+  // Counter-pitch the receiver. The last number is an optional windup
+  // dip in degrees, only used for measured contacts.
+  const ram={
+    light:[4,-4,-5,-2],heavy:[7,-12,-10,-1,6],low:[7.5,-24,7,-11.5],
+    specialForward:[8,-7,-12,-8,4],super:[7,-15,-7,4,8]
+  };
   function flight(id,p){
     if(!p.animationActive||!p.versusMove||!p.attackPhase||!Object.hasOwn(approach,p.moveSlot)||
        p.hit||p.ko||p.motionEvent||p.flags.hammerheadRotorDestroyed||p.flags.hammerheadEngineDestroyed)return;
     const t=clamp(value(p.phaseProgress),0,1),k=t*t*(3-2*t);
     const amount=p.attackPhase==='startup'?k:p.attackPhase==='active'?1:1-k;
-    const [pitch,height,wing,aim]=approach[p.moveSlot],side=id.endsWith('_right')?1:-1;
+    const contact=p.versusMove.kind==='melee'&&p.versusMove.reach>0;
+    const drive=contact&&ram[p.moveSlot],side=id.endsWith('_right')?1:-1;
+    const [pitch,height,wing,aim,dive=0]=drive||approach[p.moveSlot];
     const motion=p.commandMotion,rigid=p.versusMove.kind==='projectile';
     const signed=side*(!rigid&&motion?motion.arm:amount);
     const flap=side*(motion?.tip??amount)*wing;
@@ -172,12 +181,20 @@
     if(!p.flags.hammerheadNearWingDestroyed)joints.near_canard={rotation:flap};
     if(!p.flags.hammerheadFarWingDestroyed)joints.far_canard={rotation:flap};
     p.support={id,joints};
-    if(!p.reducedMotion){
-      p.channels.hammerheadPitch+=signed*pitch;
+    const hold=!motion&&contact,low=p.moveSlot==='low';
+    if(hold){
+      // A restrained operating attitude keeps the receiver at contact
+      // while cosmetic pitch, hover and the preparatory dip are off.
+      p.channels.hammerheadPitch=p.channels.hammerheadHover=0;
+      joints.fuselage={rotation:4*signed,y:low?-17*amount:0};
+    }else if(!p.reducedMotion){
+      // Wind into a heavy contact from below before the receiver levels.
+      const dip=p.attackPhase==='startup'?dive:0;
+      p.channels.hammerheadPitch+=signed*pitch-side*dip*6.75*k*(1-k)*(1-k);
       p.channels.hammerheadHover+=(!rigid&&motion?motion.load:amount)*height;
     }
     if(p.flags.hammerheadGunDestroyed)return 0;
-    if(!finite(p.channels.weaponAimDegrees))p.channels.pass34HammerheadAim=signed*aim;
+    if(!finite(p.channels.weaponAimDegrees))p.channels.pass34HammerheadAim=signed*(hold?(low?-7:0):aim);
     if(p.moveSlot!=='special'||p.versusMove.kind!=='projectile')return 0;
     const age=p.attackPhase==='active'?0:p.attackPhase==='recovery'?1+t*(p.versusMove.recovery||1):6;
     return Math.max(0,1-age/6)**2;

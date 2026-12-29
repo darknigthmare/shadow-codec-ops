@@ -334,6 +334,15 @@
     const severed=left===0&&!(s.boss==='ray'&&mark.i<2);
     impact(s,mark,severed?'explosion':'armor');
   }
+  // Read only. Audio compares receipt identity, never the draw countdown.
+  function latest(s,operator){
+    const queue=receipts.get(s);
+    if(!queue)return;
+    for(let i=queue.length-1;i>=0;i--){
+      const f=queue[i];
+      if((f.type==='parry'||f.type==='hit')===operator)return f;
+    }
+  }
   function contacts(c,s){
     const queue=receipts.get(s);
     if(!queue?.length)return;
@@ -347,6 +356,6 @@
     }
   }
   root.CQC_MACHINES_ALERTES=Object.freeze({
-    reduced,beam,zone,arsenal,incoming,core,laser,landing,departures,contact,acid,operator,plate,resolve,contacts
+    reduced,beam,zone,arsenal,incoming,core,laser,landing,departures,contact,acid,operator,plate,resolve,contacts,latest
   });
 })(globalThis);

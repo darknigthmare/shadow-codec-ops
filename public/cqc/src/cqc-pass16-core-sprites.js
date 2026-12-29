@@ -353,7 +353,14 @@
   function combatMotion(pose,f,move,entry,state,options){
     if(!options||options.preview||pose.reducedMotion||state.phase!=='fight'||state.finale?.transition>0)return;
     if(pose.ko||pose.getup||pose.walk||f.animKey==='getup')return;
+    if(root.CQC_GARDE?.core(state,f,pose))return;
     if(!pose.animationActive&&!pose.hit&&!pose.guard&&!pose.crouch){
+      if(pose.jump&&!f.blockstun&&Number.isFinite(f.vy)){
+        // Core measures ascent as positive. Versus and Canvas use positive y down.
+        pose.airVelocity=-f.vy;
+        pose.airSpeed=15;
+        pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,source:'engine-core-owner'};
+      }
       if(!pose.jump&&!f.blockstun&&(!f.animKey||f.animKey==='idle')&&Number.isFinite(f.animFrame)){
         pose.restFrame=f.animFrame;
         pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,source:'engine-core-owner'};
@@ -362,6 +369,7 @@
     }
     pose.cadenceCore=true;
     if(pose.hit){
+      root.CQC_CHOC?.core(state,f,pose);
       if(f.stunKind!=='recovery'){
         // Keep the first eight ticks of the reaction sharp. Ease the
         // remaining ten animation ticks over the rest of a longer stun.
@@ -449,14 +457,35 @@
     combatMotion(pose,f,move,entry,state,options);
     return pose;
   }
+  // Core advances a walk directly from held input. vx belongs to attacks,
+  // dashes or knockback and can remain non-zero after recovery. Intent
+  // enables the rig, but only the painted world coordinate moves its feet.
+  function strideMotion(f,pose,state,nativeWorldScale,source){
+    if(!pose.walk||pose.reducedMotion||state?.phase!=='fight'||state.grapple||
+       (f.animKey!=='walkForward'&&f.animKey!=='walkBackward')||
+       f.attack||f.dash||f.blocking||f.blockstun||f.hitstun||f.knockdown||f.crouch||
+       pose.hit||pose.jump||pose.guard||pose.attack||pose.ko||pose.getup||
+       !Number.isFinite(f.x)||!Number.isFinite(f.speed)||f.speed<=0)return;
+    const input=f.input,direction=Number(!!input?.right)-Number(!!input?.left);
+    if(!direction||input.down||input.guard)return;
+    // The duel paints rounded coordinates. Boss cameras use the full
+    // world coordinate before applying their own pan and zoom.
+    const worldX=state.boss?f.x:Math.round(f.x);
+    return {worldX,velocityX:direction*f.speed,nativeWorldScale,source};
+  }
   function drawActor(c,f,t,state={},hooks={}){
     const uid=eligible(f.id,hooks);if(!uid)return false;
     const pose=poseFor(f,t,state,hooks),face=f.facing===-1?-1:1;
     const nativeMetadata=metadata(uid),nativePixels=finite(nativeMetadata?.displayHeight,265),
       corePixels=finite(nativeMetadata?.coreDisplayHeight,nativePixels),
       worldRatio=root.CQC_PASS19_WORLD_SCALE?.height?.({uid,costume:f.costume||'original'})?.ratio||1;
-    if(Number.isFinite(f.x)&&Number.isFinite(f.vx))pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,
-      nativeWorldScale:corePixels/nativePixels*worldRatio,source:'engine-core-owner'};
+    const nativeWorldScale=corePixels/nativePixels*worldRatio;
+    if(f.animKey==='dash')pose.dash=true;
+    if(pose.walk&&f.animKey!=='dash'){
+      pose.nativeSpriteMotion=strideMotion(f,pose,state,nativeWorldScale,'engine-core-owner');
+    }else if(Number.isFinite(f.x)&&Number.isFinite(f.vx)){
+      pose.nativeSpriteMotion={worldX:f.x,velocityX:f.vx,nativeWorldScale,source:'engine-core-owner'};
+    }
     c.save();
     try{
       if(f.cloak>0)c.globalAlpha*=.42;
@@ -466,7 +495,10 @@
       if(hovering){c.translate(f.hitstun?-8:0,floatY);hooks.accessory?.(c,f,hoverTime,'under');}
       const nativeHeight=finite(metadata(uid)?.displayHeight,265);
       const targetHeight=finite(metadata(uid)?.coreDisplayHeight,nativeHeight);
-      loader()?.draw(c,{uid},0,0,face,targetHeight/(nativeHeight>0?nativeHeight:265),pose);
+      const visual=root.CQC_INTERVALLES_CORE?.pose(f,pose,state,hooks)||pose;
+      const heel=targetHeight*(visual.coreHeelX||0);
+      loader()?.draw(c,{uid},heel,0,face,targetHeight/(nativeHeight>0?nativeHeight:265),visual);
+      if(pose.walk)root.CQC_BRUITAGES?.coreFoot?.(state,f,pose.nativeSpriteMotion);
       if(hovering)hooks.accessory?.(c,f,hoverTime,'over');
     }finally{c.restore();}
     // Decoded readiness is required before launch. A mapped native fighter never flashes a procedural fallback.
@@ -559,5 +591,5 @@
   function cancelOnNewIntent(options){if(pending&&pending.key!==JSON.stringify(options))cancelPendingLaunch();}
   root.addEventListener?.('pagehide',cancelPendingLaunch);
   root.document?.addEventListener('change',event=>{if(pending&&['SELECT','INPUT'].includes(event.target?.tagName))cancelPendingLaunch();},true);
-  return {version:'pass18-core-sprites/1',uidFor,poseFor,drawActor,drawFighter:drawActor,cancelPortrait,drawPortrait,deferCoreLaunch,cancelPendingLaunch,cancelOnNewIntent,launchUIDs,launchJobs,pendingState:()=>pending?{uids:[...pending.uids],jobs:pending.jobs.map(job=>({...job})),attempt:pending.attempt}:null};
+  return {version:'pass18-core-sprites/1',uidFor,poseFor,strideMotion,drawActor,drawFighter:drawActor,cancelPortrait,drawPortrait,deferCoreLaunch,cancelPendingLaunch,cancelOnNewIntent,launchUIDs,launchJobs,pendingState:()=>pending?{uids:[...pending.uids],jobs:pending.jobs.map(job=>({...job})),attempt:pending.attempt}:null};
 });

@@ -6,8 +6,29 @@
   const shelves=new Map();
   const deg=Math.PI/180;
   const limit=(v,m)=>Math.max(-m,Math.min(m,v));
-  function register(sheets){
-    for(const entry of sheets)shelves.set(entry[0],entry);
+  function register(sheets,append=false){
+    if(!append){
+      for(const entry of sheets)shelves.set(entry[0],entry);
+      return;
+    }
+    // A supplement may only extend known sheets. Validate the entire
+    // batch before exposing any new hinge or changing a loaded array.
+    const pending=new Map();
+    for(const [sha,kind,...rows] of sheets){
+      const current=shelves.get(sha);
+      if(!current||kind!==current[1]||pending.has(sha)||!rows.length)return false;
+      const next=current.slice();
+      for(const row of rows){
+        for(let i=2;i<next.length;i++){
+          const [x,y,w,h]=next[i];
+          if(x===row[0]&&y===row[1]&&w===row[2]&&h===row[3])return false;
+        }
+        next.push(row);
+      }
+      pending.set(sha,next);
+    }
+    for(const [sha,entry] of pending)shelves.set(sha,entry);
+    return true;
   }
   function lookup(frame,kind){
     const sheet=shelves.get(frame.sha256);
@@ -101,7 +122,14 @@
     });
   }
 
-  function paint(c,{frame,model,velocity,sample}={}){
+  // On these three drawings the optic or front limb reaches its own
+  // stop as the hull bottoms out. Do not retime a working accessory.
+  const stops=new Map([
+    ['607036135a44691b11c4b5b74bb36e020b471a2a689b486ba6a601ca630d2d7d',[558,54,414,405,'heavy','startup']],
+    ['f09832d1c0f06194eae519e5874dee27b6feb622530efdc3aeebf0f8661ba015',[39,948,291,268,'heavy','recovery']],
+    ['922614d9c5b5748a82ef82714a4e8d0add5775df6d870654f96b1b7859ab962a',[564,162,411,259,'throw','recovery']]
+  ]);
+  function paint(c,{frame,model,velocity,sample,uid,pose,spread}={}){
     if(frame?.rect?.length!==4||!model||!velocity||typeof sample!=='function')return false;
     const row=lookup(frame,model.kind);
     if(!row)return false;
@@ -113,11 +141,21 @@
     const seated=kind==='wheel',animal=kind==='fauna';
     const load=free ? .47 : seated ? .73 : animal ? .9 : .67;
     const cap=(free?1.26:seated?2.36:3.26)/Math.max(14,r);
-    const pitch=limit(deg*(tilt+(free ? .15*arm : 0))*load,cap);
+    const stop=pose?.versusMove?.kind==='melee'&&!pose.cadenceCore&&stops.get(frame.sha256);
+    const fitted=stop&&stop[4]===pose.moveSlot&&stop[5]===pose.attackPhase&&
+      stop[0]===row[0]&&stop[1]===row[1]&&stop[2]===row[2]&&stop[3]===row[3];
+    const fixed=fitted||!lens.length&&row.length===9&&(free||seated||animal||kind==='metal');
+    const raw=deg*(tilt+(free ? .15*arm : 0))*load;
+    // A single saddle on a walker or talon has no lens or tool to
+    // show the launch. Give it headroom on either side of peak pitch.
+    const launched=pose?.impact?.key==='lift'&&!lens.length&&row.length===9&&
+      (kind==='talon'||kind==='walker');
+    const impulse=(kind==='eye'||launched)&&pose?.hit&&pose.impact;
+    const pitch=(fixed||impulse)&&spread?spread(raw,cap,deg*load,free?'air':null,uid,pose):limit(raw,cap);
     const compression=free?0:drop*(seated ? .28 : animal ? .64 : .52);
     if(!free)layer(c,()=>{
       divide(c,line,true,x,y,r,pitch,compression);
-      sample();
+      sample(false,true);
     });
     layer(c,()=>{
       if(free){
@@ -142,7 +180,7 @@
           }
           c.clip('evenodd');
         }
-        sample();
+        sample(false,false,false,'T');
         if(eye)sight(c,lens,arm-nod,sample);
       });
 
@@ -161,7 +199,7 @@
             c.translate(slide,slide*part[7]/100);
           }else pivot(c,u,v,turn);
           c.beginPath();cut(c,part,left,right,tube ? .36 : .52+Math.abs(turn)*radius);
-          c.clip();sample();
+          c.clip();sample(false,false,false,String(j-9));
           if(lens.length&&belongs(part,lens))sight(c,lens,arm-nod,sample);
         });
       }

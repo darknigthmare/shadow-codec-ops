@@ -1,0 +1,630 @@
+/* Source coordinates of the active surface, in the unscaled appearance.
+ * cqc-tranchant-reperes.js documents the cell format. Every row uses
+ * the orientation of its drawing before reflection. A shared silhouette
+ * registers both sides. A separate left drawing registers its own side.
+ */
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","a8a6e1174285320456ec6de0988ac8086f4230b2fd34cf85cb8253af67502750",[624,414,407,257,1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"AAA",254.5,80.5,337.5,71.5,397.5,63.5],[988,675,252,281,1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",136.5,31.5,203.5,68.5,244.5,102.5],[26,683,305,274,1,"hf",[["throw","zandatsu"]],"TLL",43.5,142.5,94.5,177.5,160.5,212.5]],
+  ["core__raiden","366de2a7c9d3b8b47c0749df7f7465b0906bf3c73c6c04908e7fb6d155c036b4",[596,428,384,255,-1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"TTT",125.5,70.5,47.5,68.5,8.5,73.5],[1019,689,234,279,-1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",117.5,15.5,177.5,32.5,212.5,46.5],[33,704,349,252,-1,"fist",[["throw","zandatsu"]],"AAA",68.5,83.5,32.5,75.5,5.5,62.5]]
+],"commando-armor");
+globalThis.CQC_TRANCHANT.register([
+  ["core__gene","37717cc8dae33aedd49d05cb801fe90a70957c113e0c9148b98a1cf5eea8c862",[961,81,255,261,1,"knife",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"AAA",209.5,74.5,229.5,66.5,248.5,54.5],[339,971,261,254,-1,"knife",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"TTT",47.5,77.5,26.5,68.5,6.5,55.5]],
+  ["core__teliko","7e8e76ae0a9142f1437c55f4054d157ca8f87d7ea67f5361d877690abb2db342",[363,274,228,227,1,"knife",[["specialForward","blade"]],"AAA",193.5,60.5,209.5,55.5,224.5,49.5],[370,774,227,219,-1,"knife",[["specialForward","blade"]],"AAA",34.5,61.5,14.5,56.5,2.5,48.5]],
+  ["core__null_mpo","719be22a3ddb331c44a9092370b34c13f7f2c585be771b640d13c19b1c458a44",[439,289,296,214,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["specialForward","blade"],["super","blade"]],"AAA",204.5,60.5,272.5,50.5,290.5,37.5],[432,730,228,154,-1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["specialForward","blade"],["super","blade"]],"AAA",67.5,58.5,25.5,67.5,5.5,62.5]],
+  ["core__null_mpo","35db29b39472b7409716981b294cb89b1ed365e7b8a41bf0f6dd351b98bf1d49",[59,494,430,578,1,"steel",[["specialDown","blade"]],"AAA",322.5,116.5,392.5,53.5,420.5,12.5],[561,495,434,577,-1,"steel",[["specialDown","blade"]],"AAA",105.5,140.5,29.5,64.5,4.5,12.5]],
+  ["core__vamp_mgs4","a2e15ee9b8aa34c4b0f6d8b7cb4c31af394408f78822660722da9f459f30e994",[754,64,445,408,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",369.5,97.5,404.5,99.5,431.5,101.5]],
+  ["core__vamp_mgs4","b6714ddfdad5805d8fb31cff4f9f014df22df72e8f81b8fb25adcc64547c31ec",[341,806,233,207,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",29.5,76.5,19.5,81.5,4.5,85.5]],
+  ["core__raiden_mgs2","6e07b08eaabbf211645612217e83608cf057d2a5033d9a81fba8a8590be03d40",[542,101,699,489,1,"hf",[["specialForward","blade"]],"AAA",411.5,121.5,546.5,105.5,689.5,77.5],[472,701,726,483,-1,"hf",[["specialForward","blade"]],"AAA",278.5,136.5,119.5,116.5,6.5,94.5]]
+],"cyborg");
+globalThis.CQC_TRANCHANT.register([
+  ["core__skull_armor","9e3769ce58f4c21f1692411cfd79eb99f26e293ae0ee4735cb2d34aaa364f603",[51,534,449,464,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"AAA",325.5,88.5,389.5,85.5,434.5,93.5]],
+  ["core__owl","4758b80f4861467379f76c677584e3f3515255a25c6a73544e07259a3948dbfc",[28,532,490,436,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",405.5,140.5,436.5,137.5,476.5,135.5]],
+  ["core__vamp","70b43bce33c62badf12978bb702c52e51e4e8942c91997c56ea8e5cda2a75703",[12,559,528,423,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",465.5,85.5,483.5,87.5,511.5,88.5]],
+  ["core__boss","f4ac1505746a9f8f694008a7c26dbb9051c94339998fb8cfb6967d069e32f557",[15,569,491,415,1,"fist",[["specialForward","blade"]],"AAA",382.5,106.5,440.5,91.5,472.5,68.5]],
+  ["core__sam","f89ba0a8d6632d2e9089563c8744c384c5fff5dc4e1f622eb69d6d5382e825f2",[10,539,500,472,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",372.5,120.5,446.5,109.5,483.5,83.5]]
+],"cyborg",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","b6dee712606b39181b2b0c21098cd2b5c777816012aaba119ce9ad38359dd7e9",[616,435,438,244,1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"AAA",265.5,62.5,353.5,54.5,426.5,46.5],[986,684,266,293,1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",132.5,29.5,198.5,69.5,245.5,105.5],[16,703,316,269,1,"hf",[["throw","zandatsu"]],"TLL",44.5,133.5,96.5,169.5,159.5,204.5]],
+  ["core__raiden","87dc8b1ec56f4a7961dd1afa976dbed7292eed3ac044c00f172982ca9b78213a",[558,442,442,249,-1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"AAA",147.5,56.5,49.5,56.5,9.5,60.5],[1013,689,235,289,-1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",122.5,16.5,181.5,30.5,223.5,51.5],[38,721,343,246,-1,"fist",[["throw","zandatsu"]],"AAA",73.5,73.5,35.5,67.5,8.5,59.5]]
+],"cyborg-ninja");
+globalThis.CQC_TRANCHANT.register([
+  ["core__olga_ninja","fa6347df72ec2317d7695828cc8d94e6f42b7a24051382655e32349bd0b1b49a",[27,548,447,456,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",341.5,124.5,391.5,122.5,424.5,113.5]],
+  ["core__khamsin","318192bac8ce515aa6a49ec7e6c5baa54be8ad91d383b2b27a779efefaba007a",[14,604,517,337,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",417.5,282.5,461.5,296.5,503.5,289.5]],
+  ["core__null_mpo","c82ee66aecec12d2463fe13040d6709977dbeed7c68ef425c2913b68eccdc61c",[48,541,423,449,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",273.5,152.5,346.5,144.5,408.5,109.5]],
+  ["core__gene","6df070546da0b37d3a8e55c7b89379ac9c80bc5cbd75f265b3c201814d05f6df",[13,541,473,460,1,"fist",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"AAA",361.5,103.5,427.5,95.5,460.5,48.5]],
+  ["core__owl","e12cf1e0451f79df7c5a5a4dc87f2c7620adc6755222a18bf6a047188529fd27",[9,542,504,444,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",439.5,135.5,463.5,129.5,490.5,129.5]],
+  ["core__solidus","1831401c3b8b8443670bec43614fa1d79e99ee6da0fdb10926f122a1fbb26aae",[11,572,502,420,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATTT",382.5,102.5,440.5,94.5,491.5,87.5,296.5,185.5,372.5,208.5,445.5,228.5]]
+],"dite-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs4","0951a3c99c679b3eccc6b77777a1739a3484180acc1da39af0f7e163f07846ac",[34,576,473,422,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",366.5,95.5,416.5,82.5,455.5,42.5],[1120,177,316,314,1,"claw",[["low","blade"]],"LLL",252.5,207.5,265.5,254.5,309.5,294.5]],
+  ["core__vamp_mgs4","f9575a46a67150b022007a398777e1b2396e24a43bc17fe39844640f91f4a1f4",[26,542,512,429,1,"claw",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",395.5,102.5,454.5,89.5,493.5,71.5]],
+  ["core__skull_armor","de720c261ea814db47a4dd12b5d84caab3ab14421d0bcfd40b555a26f392988e",[32,522,463,493,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"AAA",350.5,120.5,409.5,111.5,451.5,114.5]],
+  ["core__boss","3895335595f49e400c71f16391ea6c447fff1de3b62685f7527a17fa9c19283e",[4,584,513,400,1,"claw",[["specialForward","blade"]],"AAA",415.5,109.5,473.5,102.5,497.5,70.5]],
+  ["core__fox","c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[79,29,296,434,1,"hf",[["light","blade"]],"TTT",208.5,118.5,239.5,98.5,283.5,76.5],[536,44,418,418,1,"hf",[["heavy","blade"]],"TTT",173.5,39.5,304.5,21.5,350.5,142.5],[1033,69,470,384,1,"hf",[["special","blade"]],"TAA",225.5,165.5,348.5,160.5,457.5,156.5],[39,575,425,386,1,"hf",[["specialDown","blade"]],"TTL",347.5,36.5,405.5,152.5,328.5,289.5],[544,632,398,333,1,"hf",[["super","blade"]],"TTT",341.5,97.5,363.5,65.5,387.5,17.5]],
+  ["core__raiden","c5263530ccc69d2a4176bd15654a9644998ef24ca544f6322f06f699887f30a0",[13,606,525,393,1,"claw",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",442.5,95.5,477.5,84.5,503.5,54.5]],
+  ["core__sam","e18c57a938406d4b7cf12c01ff3806dbf885d45151b86b011d3ae4f2595c8394",[25,548,478,448,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",365.5,109.5,417.5,98.5,457.5,68.5]]
+],"furry",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","c32c1e32488c344ae17e9083af802e1d0e9560c9b759c10b57a821cc4593f7ce",[625,414,405,258,1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"AAA",253.5,81.5,327.5,72.5,394.5,61.5],[988,677,251,279,1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",132.5,29.5,194.5,63.5,238.5,96.5],[27,683,301,274,1,"hf",[["throw","zandatsu"]],"TLL",44.5,142.5,96.5,174.5,160.5,208.5]],
+  ["core__raiden","d722fb73fe84ead5d31fa567e4493ba76ecb6f5b9223c1f261d78714111ac49f",[594,428,385,254,-1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"TTT",128.5,69.5,46.5,65.5,8.5,71.5],[1026,689,225,277,-1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",110.5,17.5,170.5,34.5,205.5,50.5],[36,704,343,253,-1,"fist",[["throw","zandatsu"]],"AAA",64.5,84.5,36.5,78.5,7.5,67.5]]
+],"inferno-armor");
+globalThis.CQC_TRANCHANT.register([
+  ["core__boss","2ff6aa6547afe3a7940d98f452bc0e8bef2a444e3ed2195489ad54e71ac22cf9",[630,639,336,275,1,"steel",[["specialForward","blade"]],"000",257.5,58.5,302.5,53.5,327.5,45.5]],
+  ["core__boss","04914c87b143b684bac7f1d065e11f6c2e89cb3687fbc4e48874bf7f8536836e",[571,650,395,243,-1,"steel",[["specialForward","blade"]],"000",84.5,64.5,44.5,74.5,8.5,83.5]],
+  ["core__mistral","46808f9e786387e760c51c656540a0cad99aaea8dddba6c1ae6d96dbd1ace9fc",[29,511,336,229,1,"claw",[["light","spear"]],"TT0",262.5,79.5,298.5,77.5,326.5,73.5],[371,736,253,272,1,"claw",[["heavy","spear"]],"TTT",231.5,33.5,244.5,64.5,212.5,108.5],[651,782,368,204,1,"claw",[["special","blade"]],"000",285.5,61.5,330.5,61.5,361.5,55.5],[711,509,309,229,1,"claw",[["specialDown","blade"],["super","blade"]],"000",291.5,94.5,255.5,72.5,201.5,55.5]],
+  ["core__mistral","02c42eed766635fed6138362e7f54b572aa0cd3d4c1ed086c144ddcb22e5a648",[10,510,281,206,-1,"claw",[["light","spear"]],"000",45.5,23.5,8.5,38.5,38.5,68.5],[329,697,256,285,-1,"claw",[["heavy","spear"]],"000",54.5,21.5,19.5,50.5,3.5,83.5],[581,766,429,217,-1,"claw",[["special","blade"]],"000",97.5,65.5,40.5,67.5,9.5,78.5],[627,513,386,207,-1,"claw",[["specialDown","blade"],["super","blade"]],"LLL",49.5,150.5,5.5,176.5,58.5,197.5]],
+  ["core__olga_ninja","56acf1a9cd1cc9d06cf5159829e939741f2df1b78f85b1b772826d8379c68b9a",[366,301,300,193,1,"hf",[["light","blade"]],"000",162.5,67.5,234.5,63.5,287.5,59.5],[869,301,301,193,-1,"hf",[["light","blade"]],"000",142.5,68.5,69.5,63.5,10.5,59.5],[345,589,298,172,1,"hf",[["heavy","blade"],["special","blade"],["super","blade"]],"000",182.5,70.5,243.5,70.5,290.5,69.5],[893,589,298,173,-1,"hf",[["heavy","blade"],["special","blade"],["super","blade"]],"000",115.5,71.5,62.5,69.5,6.5,70.5],[636,510,99,254,1,"hf",[["specialDown","blade"]],"T00",69.5,78.5,78.5,40.5,86.5,6.5],[801,510,99,254,-1,"hf",[["specialDown","blade"]],"T00",28.5,80.5,18.5,39.5,12.5,6.5]]
+],"metalgear");
+globalThis.CQC_TRANCHANT.register([
+  ["pass40__raiden_r00","6c81f83ce35defa223cafcdefe400f94d1eea85828ada5943fb7f0d354f2d24f",[40,552,472,424,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"000",327.5,90.5,402.5,90.5,450.5,54.5]],
+  ["core__raiden_mgs4","2f29205e49903001b1837f5815c2a2e7e46f5040f0e36d4153976a4d412303a9",[22,554,476,404,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"000",347.5,98.5,415.5,91.5,464.5,76.5],[1122,142,338,338,1,"claw",[["low","blade"]],"TLL",264.5,235.5,287.5,296.5,327.5,320.5]],
+  ["core__vamp_mgs4","656d27105cf865d35475fed20ae526cf9938e614e8c15e6265b59817e2120f8c",[21,522,479,471,1,"kick",[["light","knife"],["heavy","knife"],["super","blade"]],"000",333.5,137.5,404.5,117.5,463.5,97.5]],
+  ["core__skull_armor","1299a8d3a3c8a0cee9401f7171e5c1fbdc0e2c3f55e0db04ec809534bacf6a79",[12,578,497,404,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"000",389.5,91.5,440.5,93.5,479.5,98.5]],
+  ["core__fox","5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[64,89,408,387,1,"hf",[["light","blade"]],"TTT",234.5,222.5,325.5,217.5,392.5,173.5],[549,0,441,476,1,"hf",[["heavy","blade"]],"TTT",71.5,98.5,363.5,87.5,389.5,285.5],[1044,145,487,329,1,"hf",[["special","blade"]],"TTT",178.5,150.5,415.5,159.5,465.5,124.5],[54,509,377,477,1,"hf",[["specialDown","blade"]],"TTT",314.5,19.5,349.5,142.5,306.5,268.5],[510,533,504,452,1,"hf",[["super","blade"]],"000",290.5,153.5,399.5,88.5,491.5,12.5]],
+  ["core__raiden","3c49c85e11db6bc98c1d3ba8754186c5a3232d92c2372e56b7f96d40738b5521",[5,602,519,383,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",104.5,137.5,81.5,178.5,63.5,218.5]],
+  ["core__sam","037bb6ce1136f93978f07f164eefa08eb6b0a1bfda44f66a73855be173e6a0d1",[10,610,511,369,1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"000",385.5,82.5,465.5,87.5,504.5,101.5]]
+],"metalgear",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__sam","39b5618819534bd7420cc6d278a975ac2e1f9d24a505a6833d7a6ff59216537d",[22,431,607,394,1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",349.5,141.5,493.5,141.5,590.5,125.5]],
+  ["core__sam","99744f983d2fd69448f06d923816198d5197772cdfb9ad444ef41d870173065b",[12,421,614,364,-1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",241.5,131.5,87.5,112.5,10.5,92.5]]
+],"mgr-breathing-mask-closed");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","ab78ef12994c81a7798f26aa0fbefd4ea5337de7292f6acd0d3eda8ea3d2531a",[44,418,611,419,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",379.5,129.5,493.5,129.5,597.5,115.5],[50,7,493,405,1,"fist",[["throw","zandatsu"]],"AAA",390.5,98.5,444.5,91.5,483.5,76.5]],
+  ["core__raiden","1cf596095f381c69f242fe7620a8674e8aaf77555bac24a94d4f18318500ffb3",[6,441,613,389,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",199.5,100.5,84.5,89.5,8.5,78.5],[61,11,445,395,-1,"fist",[["throw","zandatsu"]],"AAA",117.5,110.5,46.5,96.5,8.5,86.5]]
+],"mgr-combat-visor-closed");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","7f6f0b416857a0d1ac067a451c2f552a924e4d18e5db0419a91caebaa1ba28ba",[33,553,460,447,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",219.5,144.5,321.5,197.5,442.5,257.5]],
+  ["core__raiden","4aa71b813ddef84a283e493659823042a371879347f7a51087cf0e008d9605f3",[44,536,460,474,-1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",144.5,58.5,72.5,24.5,10.5,4.5]]
+],"mgr-custom-body-blue");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","2b305c5e8bf105d4985505ce46ac2c136d4b93f0c62cf769dea909c6d3c8af67",[50,572,404,425,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",237.5,157.5,345.5,241.5,394.5,264.5]],
+  ["core__raiden","d3a7e330d245dcfb37f250f551974e7943fb8eef43bd0c745c4461edf5a56145",[12,558,504,428,-1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",99.5,161.5,48.5,228.5,7.5,295.5]]
+],"mgr-custom-body-desperado");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","160724d90eeb88c229a906d9c745b01f54768d81d891908ad352c58b8638d00b",[38,536,448,476,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",312.5,136.5,398.5,53.5,441.5,7.5]],
+  ["core__raiden","9eb9733e62817efea40f2d95f5bad212a25db410f5068e5f76fdb7a1e4129b36",[35,535,462,471,-1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",165.5,35.5,66.5,21.5,12.5,26.5]]
+],"mgr-custom-body-red");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","c3a2a5806cd699cc73bcd02406c07a816177e736d34b3e343cbab04fc13f1ba0",[55,422,594,403,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",408.5,125.5,503.5,115.5,587.5,101.5],[85,5,434,414,1,"fist",[["throw","zandatsu"]],"TTT",324.5,101.5,386.5,91.5,414.5,71.5]],
+  ["core__raiden","ff6e037a9eb6195d390b4bc57c765a936e7afc359dfe3f39945d438ae171075a",[15,489,575,342,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",213.5,118.5,74.5,100.5,10.5,87.5],[36,19,419,385,-1,"fist",[["throw","zandatsu"]],"AAA",107.5,119.5,47.5,112.5,12.5,101.5]]
+],"mgr-custom-body-yellow");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","4cfc320795516d5682a3044c27e16e9ceb1e39280cbc847b703d563bc774ec47",[48,539,451,466,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",329.5,60.5,391.5,29.5,441.5,7.5]],
+  ["core__raiden","f708d8205fad3a9be23a5240ba5269f6c30aab3797ed8e4e8c45ada4f29253ce",[12,543,516,444,-1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",137.5,124.5,68.5,94.5,6.5,60.5]]
+],"mgr-mariachi-uniform");
+globalThis.CQC_TRANCHANT.register([
+  ["core__sundowner","f6f059ea54afe3d897cb95f5f9fd5a212358a927880a006ccf68d67f52221cc7",[41,389,540,378,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTTTTT",409.5,86.5,465.5,62.5,508.5,43.5,385.5,98.5,460.5,122.5,525.5,149.5]],
+  ["core__sundowner","ae9bdde4fc9916a794ba86402ec6e30337bb04f0d589f69e51403d249f28de65",[18,400,585,355,-1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTTTTT",174.5,56.5,104.5,45.5,10.5,37.5,174.5,95.5,107.5,103.5,57.5,110.5]]
+],"mgr-phase2-closed-visor");
+globalThis.CQC_TRANCHANT.register([
+  ["core__sundowner","8b9b3ada32032f4c029968756b4ebe4846c6cae1974b8afea572c764672bf6c6",[50,390,532,381,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTTTTT",375.5,101.5,453.5,77.5,522.5,56.5,375.5,146.5,448.5,170.5,517.5,191.5]],
+  ["core__sundowner","5134732e053842e2ca2a2b6268efd3df4a479615374fc17057b33346790c51fc",[23,370,526,378,-1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTTTTT",138.5,103.5,75.5,89.5,11.5,72.5,154.5,136.5,68.5,152.5,9.5,169.5]]
+],"mgr-six-reactive-shields");
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs2","c7fba0b13cbba6259c137d7c4dc88a52d0ec8104afbd2c6f643c72408abd4cf8",[60,425,586,405,1,"hf",[["specialForward","blade"]],"TTT",355.5,127.5,460.5,96.5,575.5,59.5]],
+  ["core__raiden_mgs2","6f465b6fffc9735c1e9a14fd9120e68db9b6dd1e923832b227e395d74846d0c3",[34,424,530,390,-1,"hf",[["specialForward","blade"]],"TTT",212.5,125.5,101.5,94.5,11.5,66.5]]
+],"mgs2-sunglasses-bonus");
+globalThis.CQC_TRANCHANT.register([
+  ["core__boss","9c2ec49926bff7602a815e7f05296ef77d7d5ce42cb5b0d438e50c7e612a923a",[17,577,493,415,1,"fist",[["specialForward","blade"]],"AAA",401.5,86.5,446.5,73.5,474.5,61.5]]
+],"mgs3-boss-poncho-rokovoj",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__raiden_vr","7a6050477d455fb56c6f95e77a4d7f74787ab6746a35a109c59b5fab29aef74d",[18,546,495,461,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",386.5,109.5,436.5,109.5,472.5,68.5]]
+],"oc-alternate-simulation",true);
+globalThis.CQC_TRANCHANT.register([
+  ["completion44__parasite_camo_44","da82150b358c6bed85f51416bb7ff7bbbca1d10fe25352095c7c4c0a90b6e116",[6,592,495,398,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAA",381.5,92.5,439.5,85.5,477.5,65.5]],
+  ["roster50__miller_mg2","0b1815f4b503d9c562ab91afb95fde874941e8bb511d268263a96b9c74d8a86e",[28,562,461,443,1,"fist",[["specialForward","blade"]],"TAA",331.5,92.5,395.5,92.5,443.5,94.5]],
+  ["roster51__boss_delta","9cefbdad4cc871ddb154267bd7bef3d34767852f783ffc4bac8e68e72eb4565c",[69,530,365,472,1,"stock",[["specialForward","blade"]],"AAA",267.5,103.5,299.5,75.5,350.5,69.5]],
+  ["roster51__dolzaev_mgr","d745222f3bee0583993ce8d266d377c8beebf90eb9f0d0a50dead11da67bf4c2",[41,533,450,464,1,"fist",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAA",339.5,96.5,395.5,96.5,437.5,102.5]],
+  ["core__olga_ninja","b8ae68e377ba8def6bf565affb2c0945f5525006cde015a9dba24a5ff90addf1",[41,572,457,425,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",356.5,98.5,412.5,98.5,430.5,55.5]],
+  ["core__solidus","8656682a158bb4abc589b3e0e091f538c22d540ee0ea65f729b34c4f8a96320f",[12,557,520,447,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATTT",413.5,122.5,461.5,117.5,505.5,111.5,58.5,232.5,28.5,286.5,9.5,324.5]],
+  ["archive__eli","b6d0295fb9cbe34dd53a6bb7feba77dafb7d7c4c7b343099452e0a41eec35025",[10,558,514,436,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",62.5,200.5,28.5,242.5,15.5,300.5]],
+  ["archive__harab","28190b06d0ee84484a938dc72aa4edaf73ed4eab7e1c28ff4e70e7999cea546d",[22,564,489,422,1,"fist",[["special","blade"],["specialForward","blade"]],"LLL",397.5,303.5,442.5,341.5,473.5,385.5]],
+  ["archive__chaigidiel","5bbc9c37326cab6dede7ef5fb28f963ec00df71bb4e5528a785169e9c7ec01ce",[36,522,433,445,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",304.5,100.5,371.5,92.5,414.5,89.5]],
+  ["archive__captain","ba216543f4e6660da7e271fc4ea00a0982d22913499ca1835e0f398bb1802794",[17,603,543,372,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",395.5,121.5,479.5,119.5,533.5,119.5]],
+  ["archive__reeve","2d034cf4dade800b57e7920a21ea065f0d06da9a16d96a2423f350a30b53430c",[50,520,430,492,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",324.5,93.5,372.5,87.5,413.5,90.5]],
+  ["archive__raiden_vr","89073312008feacb4519aab84ef51fe3df8e6664a302ec86d61fc5f9b417498f",[21,595,491,381,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",355.5,109.5,424.5,109.5,477.5,109.5]],
+  ["archive__nicholas_survive","bc14df899b3440bed357726ea18ecb75fc26e61a7418f06b230fea972fd8078e",[35,549,494,426,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",385.5,78.5,434.5,57.5,480.5,44.5]],
+  ["archive__dan_survive","cd51190f38af6860425472be1466ebb574197895cd9254e28d04ff07b2b92f6f",[20,568,502,410,1,"knife",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",406.5,67.5,448.5,48.5,488.5,30.5]],
+  ["completion44__tengu_soldier_44","5ae20ea842a5e5c88c5c9bda858e504a6e6d399f324d1bcc240835239a458ba8",[14,588,489,386,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",384.5,84.5,439.5,77.5,474.5,70.5]]
+],"oc-cyborg-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","f48bd53cbbbcde5fa24a35a0c0a1c72ddf79fd12b3635f5b2c008738091e6a09",[37,595,478,365,1,"claw",[["light","blade"],["heavy","blade"]],"LLL",324.5,260.5,395.5,306.5,463.5,341.5],[1058,192,441,263,1,"claw",[["low","blade"]],"TLL",255.5,219.5,307.5,219.5,364.5,240.5]],
+  ["pass40__raiden_r00","9eacce08ebc47cba38cf19d9d1c60b1ce588ab2ff1feb0807b4c313553f37bc6",[32,510,473,470,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTT",332.5,125.5,386.5,60.5,454.5,7.5]],
+  ["completion44__parasite_camo_44","9067ac4708e8cf9aa77e346f709e358e428293e32f1ec278f71953f74c28e612",[71,551,399,451,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TAA",259.5,129.5,332.5,118.5,386.5,120.5]],
+  ["roster50__miller_mg2","89663acbf785100f3a071ebda51a08771cbd1c5a5fd51fcef3628497c3802454",[26,574,480,428,1,"fist",[["specialForward","blade"]],"TAA",361.5,117.5,433.5,112.5,466.5,114.5]],
+  ["roster51__grayfox_tts","2dfb9390b5d42a09ebc89449b235cef4a99f860a9bd28de1deeda4c6a95054eb",[51,563,431,398,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",364.5,70.5,400.5,39.5,421.5,13.5]],
+  ["roster51__boss_delta","9c7ca196ba3997f3a75fa5dac8bf082bbb9309b900929995a484768147c0186e",[61,596,429,369,1,"fist",[["specialForward","blade"]],"AAA",361.5,92.5,405.5,92.5,414.5,45.5]],
+  ["roster51__dolzaev_mgr","9315d66da2a8593e85aad29ab2637bb7c1805490be7b0dd59b43b522c605357e",[43,614,477,344,1,"claw",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAA",398.5,104.5,432.5,94.5,462.5,87.5]],
+  ["core__olga_ninja","76c05a90fdd73279c07543e290c4691a4078fed9aaad6fdb886df2141e98a93f",[60,512,443,491,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",283.5,143.5,366.5,107.5,422.5,90.5]],
+  ["core__blade_wolf","a9a82d2e1112ef63c626581f5ddd3538f616a5d3b98e0374a1926d83e32f5d49",[60,571,454,405,1,"claw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",331.5,145.5,390.5,135.5,438.5,112.5]],
+  ["core__khamsin","499b51e68d2e08f304d406f2cb18894a33f4b505b62a31d1cebe389964e59182",[11,620,503,310,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",386.5,257.5,442.5,275.5,489.5,272.5]],
+  ["core__teliko","e6ef898a853e1ae379c58d9047639264f984788e54c8a79245d36a4369a69fca",[15,600,491,397,1,"knife",[["specialForward","blade"]],"AAA",439.5,113.5,467.5,111.5,479.5,89.5]],
+  ["core__null_mpo","bc64b280385dfa8e5f1392ec510f8c3ca92c61a412f0549888f4ffb23a58b72f",[28,541,452,459,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",295.5,164.5,372.5,161.5,438.5,117.5]],
+  ["core__gene","dde7e75633781a9ac9fb9a169541d00ae98c233d60bf40d73d4a369ec912795b",[13,639,492,364,1,"fist",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"TTT",340.5,161.5,404.5,194.5,474.5,209.5]],
+  ["core__owl","7e74dc32e8f12e03b63b2d780d7bfbd36fd23428850182ac34ac08ed935439fc",[11,537,527,440,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",441.5,157.5,478.5,152.5,510.5,149.5]],
+  ["core__mistral","7fc93432445aeae87acc4edd8c49cfc30448e1e5a2c043197a331723c1249349",[7,539,516,454,1,"steel",[["light","spear"],["heavy","spear"],["special","blade"],["super","blade"]],"LLL",192.5,266.5,80.5,348.5,17.5,395.5],[1036,117,425,380,1,"steel",[["specialDown","blade"]],"LLL",182.5,239.5,98.5,319.5,15.5,367.5]],
+  ["core__monsoon","a76f96ea3e9330da65357d3abc43a9c73f1937f4a3834b4dc80c5fba054c8705",[19,558,501,439,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"AAATTT",425.5,112.5,459.5,109.5,485.5,107.5,102.5,212.5,86.5,239.5,62.5,273.5]],
+  ["core__sundowner","81f7d0ff3690053e00a212b4ea93e3f8d3b7b0403174c060809242dc6053f1f8",[17,562,492,399,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",108.5,147.5,60.5,176.5,24.5,212.5]],
+  ["core__raiden_mgs2","0e9ce9ac33db99f070783824d3a18984e495abfedc379723da9ded64dfc2fc25",[16,570,485,388,1,"claw",[["specialForward","blade"]],"TTT",378.5,85.5,422.5,78.5,457.5,45.5]],
+  ["core__solidus","5d8d2c413f36306768ce3a1b50453ec8c791e468d7428509c35246531bda48ab",[12,558,504,412,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATTT",420.5,112.5,460.5,112.5,487.5,113.5,110.5,160.5,38.5,202.5,11.5,224.5]],
+  ["core__vamp","3e229566c5afe8c6fde3ce167843842a2e262cac2e9d06f696ec9477fce4aaea",[11,544,494,422,1,"claw",[["light","knife"],["heavy","knife"],["super","blade"]],"TAA",409.5,95.5,452.5,77.5,475.5,46.5]],
+  ["archive__eli","97e28778a39ae6dcc7a35fddfc57a344795028b9e4db4a0822142375954ae780",[19,547,515,460,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",80.5,184.5,38.5,228.5,19.5,264.5]],
+  ["archive__harab","8a97b1dfc6f5ec4190441569d6fffee4132879f152118c94cd397175a358a4a9",[27,591,504,356,1,"fist",[["special","blade"],["specialForward","blade"]],"TTT",366.5,116.5,434.5,116.5,485.5,122.5]],
+  ["archive__chaigidiel","07a3fd79b4e3cc4b38115f6c024c4b5574561aa6c70f034ae0e81214a551476a",[45,608,451,327,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",358.5,116.5,402.5,120.5,436.5,122.5]],
+  ["archive__captain","5c4538c42c255bc1692fef36411fa50a45d65585681a943f2729674a2f17cd9c",[27,607,481,372,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",361.5,142.5,426.5,140.5,469.5,142.5]],
+  ["archive__reeve","7f981824d94b0871f9a679ef15571bcc9f801c2d05eed188fe6dc84ffb668810",[42,585,437,399,1,"claw",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",326.5,82.5,374.5,66.5,413.5,54.5]],
+  ["archive__raiden_vr","f2f6ea6f498630cf46db22ee61c1ff577761ed0ce6347dc9b228ae6499e9fbcf",[12,589,499,390,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",374.5,128.5,435.5,128.5,484.5,128.5]],
+  ["archive__raiden_rising_proto","aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[34,111,395,359,1,"hf",[["light","blade"]],"LTT",178.5,184.5,273.5,150.5,351.5,107.5],[519,29,422,440,1,"hf",[["heavy","blade"]],"TTT",343.5,59.5,187.5,43.5,38.5,163.5],[1019,150,487,320,1,"hf",[["special","blade"]],"TTT",236.5,130.5,332.5,128.5,463.5,126.5],[24,541,375,438,1,"hf",[["specialDown","blade"]],"TTL",258.5,30.5,329.5,88.5,241.5,239.5],[488,589,468,390,1,"hf",[["super","blade"]],"TTT",264.5,19.5,450.5,90.5,360.5,175.5]],
+  ["archive__nicholas_survive","8598dd785b704ecb352c4de79737825b7295891a30aad7463b12618af44daf33",[13,543,474,459,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TAA",347.5,109.5,416.5,87.5,458.5,87.5]],
+  ["archive__dan_survive","f462bb4893bf2a7b04fada10d498cd7a0c5d1787a8a5f24423716d8ae3be29b8",[33,543,491,455,1,"knife",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",407.5,91.5,451.5,78.5,478.5,61.5]],
+  ["completion44__tengu_soldier_44","518f9a0bfc33ae7dd9cfa7d32b4d4335bf9dacc1bef29fdceab663b77a54f19d",[18,573,515,409,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",425.5,117.5,461.5,104.5,498.5,90.5]]
+],"oc-furry-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","607036135a44691b11c4b5b74bb36e020b471a2a689b486ba6a601ca630d2d7d",[27,622,473,345,1,"claw",[["light","blade"],["heavy","blade"]],"TLL",278.5,249.5,384.5,302.5,458.5,321.5],[1034,162,451,284,1,"claw",[["low","blade"]],"LLL",142.5,235.5,261.5,247.5,330.5,269.5]],
+  ["completion44__parasite_camo_44","730e2f81a84efc96332d24e061e749ddf3619919d7f95f96ed25bacf356796d9",[38,578,462,405,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"000",311.5,93.5,387.5,96.5,448.5,98.5]],
+  ["roster50__miller_mg2","fe8415bd7ae12a1cd9a6d13d225307eaec8ef703bd1027f248dea9b8d9412305",[22,556,505,416,1,"stock",[["specialForward","blade"]],"TTT",330.5,144.5,420.5,161.5,488.5,181.5]],
+  ["roster51__grayfox_tts","2c93d781139ff29258d295521e01bfd6503c6daea93f23efdd0c6dd671041168",[34,589,475,336,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",332.5,141.5,396.5,164.5,458.5,192.5]],
+  ["roster51__boss_delta","b3162fe30825e9d93266fc6142d6fbf3752064d37529436a5b738cb455d419e1",[56,624,437,289,1,"stock",[["specialForward","blade"]],"TTT",236.5,108.5,292.5,104.5,353.5,112.5]],
+  ["roster51__dolzaev_mgr","1df8c590554a6e7420e9837be3c7fa2d40096ac0207a799992434cc5d78c7187",[14,555,489,426,1,"stock",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",318.5,157.5,388.5,152.5,444.5,147.5]],
+  ["core__blade_wolf","e64d3f65b82ed0e9392e4808b3b4c0e692d09a5de6233c185c78ffa516548b84",[29,606,468,333,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",277.5,79.5,371.5,58.5,442.5,50.5]],
+  ["core__khamsin","731522f4b8fd29602381274e5820378cc3fec6a9bc8cce898a00741075491ebb",[27,605,520,329,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",415.5,292.5,471.5,302.5,506.5,295.5]],
+  ["core__teliko","e4106cd68ed48e388815cccc227f7c6324f91f74c23411571fcc5d627fa3c887",[16,621,516,377,1,"stock",[["specialForward","blade"]],"TTT",384.5,155.5,449.5,175.5,502.5,175.5]],
+  ["core__null_mpo","06060b6b9e060dfb3deab984bff7f312cd74576f5966925a2df5dbfd8f85e57e",[12,575,540,392,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"T00",388.5,197.5,474.5,209.5,525.5,209.5]],
+  ["core__gene","dec79dffb312fbdd1f3b0c8b15ad9f3bb127813c757fece63d08bc5c3da7ee8c",[21,588,509,368,1,"stock",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"TTT",397.5,151.5,454.5,187.5,497.5,196.5]],
+  ["core__owl","22683ea6be79b9c0edc9adef31335d2768d3c911b6b6ca3d8b68fabbad7b90d9",[23,533,513,426,1,"claw",[["light","knife"],["heavy","knife"]],"TTTTTT",333.5,147.5,448.5,144.5,495.5,127.5,328.5,180.5,446.5,188.5,497.5,209.5]],
+  ["core__monsoon","c542e7aaa7a83084d4bacf67fb57792d34c800e70bb6f22af563ec264609cdf3",[2,618,534,333,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"000",455.5,198.5,488.5,220.5,521.5,235.5]],
+  ["core__sundowner","7444c6fe8de6bd3c60ab1065cc4745daeea36dfc932bc60077c12b5f7ea0bae9",[33,613,469,316,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTTTTT",247.5,188.5,295.5,211.5,322.5,219.5,341.5,186.5,383.5,205.5,404.5,209.5]],
+  ["core__raiden_mgs2","90142b2a07de8896bd5f82d427e9320987de879e77c1c190095e5de4706a6823",[45,577,471,350,1,"steel",[["specialForward","blade"]],"TTT",205.5,106.5,146.5,152.5,102.5,184.5]],
+  ["core__solidus","f68e59eab8ef99cf154635414099aefaf186b39169eb8abf97ff004564a2474b",[7,588,524,372,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"T00TTT",414.5,145.5,470.5,152.5,509.5,156.5,381.5,168.5,435.5,175.5,483.5,180.5]],
+  ["core__vamp","f970d3e5578baaa1793ac5d233c25c77a3f3f88882c9e6df5ee5e2513fe17c9f",[22,558,479,369,1,"stock",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",368.5,74.5,432.5,90.5,470.5,105.5]],
+  ["archive__eli","0ab1d37b49f25ae588be6ca2ecb930e1ac141e15c3b2a90f143b41b792002ee5",[91,592,391,383,1,"stock",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",253.5,190.5,317.5,208.5,375.5,220.5]],
+  ["archive__harab","56696d4d4b9eb539ba2a8d29dbd4948ebafa8a87c150ff93548d7e0c7b9f0229",[19,613,480,298,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",394.5,177.5,432.5,203.5,462.5,216.5]],
+  ["archive__chaigidiel","26c38fa98a2171839a3a117307b43460c4b0536213d55d42fef515514cb267ec",[31,594,480,348,1,"stock",[["special","blade"],["specialForward","blade"]],"T00",366.5,147.5,417.5,149.5,462.5,149.5]],
+  ["archive__captain","b259adc0671dd7f3653b96ce476f1210d07d52fcd2ed84777fcb72ecd3dd7fda",[37,594,506,326,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"T00",334.5,148.5,438.5,146.5,496.5,148.5]],
+  ["archive__reeve","c4a43b75e6be044b0fc9c38fd500666b490d6e4b2d3da6808b4a54893bf11cf7",[12,594,497,387,1,"stock",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TLL",358.5,222.5,418.5,255.5,476.5,290.5]],
+  ["archive__raiden_vr","c149142765b0caac5c633743aeaf2b05387eaa88596783c5ae427c368585e70c",[18,598,519,355,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"T00",352.5,162.5,472.5,167.5,505.5,157.5]],
+  ["archive__raiden_rising_proto","3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[57,63,387,392,1,"hf",[["light","blade"]],"TTT",68.5,112.5,191.5,175.5,322.5,232.5],[511,21,499,433,1,"hf",[["heavy","blade"]],"TT0",119.5,196.5,160.5,71.5,463.5,82.5],[1056,114,460,330,1,"hf",[["special","blade"]],"TTT",137.5,143.5,207.5,176.5,437.5,174.5],[57,517,388,452,1,"hf",[["specialDown","blade"]],"TTT",131.5,227.5,283.5,164.5,370.5,31.5],[472,630,583,338,1,"hf",[["super","blade"]],"TT0",242.5,136.5,333.5,154.5,554.5,146.5]],
+  ["archive__nicholas_survive","5242e97e79ee07e5ff0566e8574000549e658171a155c57672928d27f94a6343",[56,524,419,464,1,"kick",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",282.5,225.5,360.5,238.5,396.5,177.5]],
+  ["archive__dan_survive","1b6059a31f5b31516786fbb143c7fbc3b651901287d72fed275dc1d0c06d41ae",[6,574,520,389,1,"stock",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",391.5,167.5,454.5,167.5,506.5,165.5]],
+  ["completion44__tengu_soldier_44","b40d8a4ac4eda2b7f0583ebbdd56ad167c7b0cf517efb8d5ce190b844d4a5790",[10,591,526,365,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"T00",413.5,132.5,474.5,127.5,514.5,134.5]]
+],"oc-metalgear-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","375a95bd73e62009b2f9244c66717248ba92f3bf3cc28da3f1071bd757ea5ac6",[36,592,468,349,1,"claw",[["light","blade"],["heavy","blade"]],"TLL",273.5,253.5,358.5,297.5,427.5,331.5],[1076,179,394,275,1,"claw",[["low","blade"]],"TLL",218.5,219.5,270.5,240.5,327.5,257.5]],
+  ["pass40__raiden_r00","16b32c9b4714f75dbcd0c5cdc153573d5deaaf47417b156702601536257d591e",[35,531,455,462,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTT",330.5,121.5,377.5,68.5,439.5,12.5]],
+  ["completion44__parasite_camo_44","68a6f89448bd3e3dc0a82d808e669e0b50ac139d68fe53122e848c29d490dd61",[67,547,404,451,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTT",286.5,101.5,343.5,101.5,392.5,96.5]],
+  ["roster50__miller_mg2","2ee150c26c65724e4af5ff31a5d73ad02100939f171062660cac116a2fbb11d2",[41,581,449,407,1,"fist",[["specialForward","blade"]],"AAA",361.5,104.5,393.5,101.5,435.5,104.5]],
+  ["roster51__grayfox_tts","3b143b1d85dc9b5d9216b7d4813d4b102e0349a0dae18e92b9b9a0d4c67c3e2a",[57,600,428,356,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",316.5,84.5,376.5,41.5,415.5,11.5]],
+  ["roster51__boss_delta","69acabd2b47add7c88a065be0ccacd117e8edf4e7db33ed9728456d7fc5394af",[67,597,381,359,1,"fist",[["specialForward","blade"]],"AAA",309.5,87.5,359.5,81.5,370.5,42.5]],
+  ["roster51__dolzaev_mgr","d5a5f4eea624337eaf80904bd80d995fcff188e04b399e3ac5c3dae6ce3a1a6a",[51,582,432,389,1,"fist",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",330.5,123.5,373.5,115.5,415.5,115.5]],
+  ["core__olga_ninja","f3b88c24e811941adcdfcc70d60611c909571ad893283993a5333c17347c1e9e",[59,540,422,463,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",269.5,129.5,344.5,110.5,406.5,76.5]],
+  ["core__blade_wolf","b6744e21a62833e3f128d76458cde865d06eca8a5bcbfd29d6729512c6c3c1ee",[48,605,425,289,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",206.5,86.5,278.5,60.5,339.5,46.5]],
+  ["core__khamsin","c221425ca8b8cb634fd92c93db6b3ef83ddc16c7abe3bb34777ffca4b19a133a",[10,607,509,318,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",395.5,278.5,449.5,291.5,497.5,282.5]],
+  ["core__null_mpo","abbe4be4beda63831eab726189af2ecd1334baaba3b5e3565352d72431169fd2",[43,539,431,437,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",265.5,154.5,355.5,146.5,418.5,117.5]],
+  ["core__gene","5bb0bfffb28f1905ce3bcbb0d8c1c898c14d4a40f4a07ed03b7b5467723c25b5",[29,594,467,391,1,"fist",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"AAA",353.5,109.5,410.5,93.5,440.5,60.5]],
+  ["archive__harab","3e78d51cbc301ed6ac2375c7e3879d29558275b7f9601295138b5b8ec2a69366",[18,586,506,364,1,"fist",[["special","blade"],["specialForward","blade"]],"TTT",377.5,124.5,433.5,117.5,483.5,113.5]],
+  ["archive__chaigidiel","3930e43f985e48dfab2256bcdae4570b31398352be5f947c604076bb40e568d7",[53,606,452,349,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",320.5,110.5,387.5,106.5,434.5,106.5]],
+  ["archive__reeve","1eae6e3449f1b6ab6e4239da2767a3520573bb171a331cfb6c206062b9baf0d4",[80,602,383,357,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",279.5,91.5,329.5,84.5,372.5,72.5]],
+  ["archive__raiden_vr","c544f65f9607c96cd4ed6f89e40ad9aefa919337a7ae345da49c0aa4fb099255",[32,613,466,351,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",359.5,115.5,406.5,115.5,450.5,113.5]],
+  ["archive__nicholas_survive","6fb05254051b4ab7ff00c0179e1ec25479a7c7edc566b1b6ea386921715ea69c",[29,569,479,419,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",353.5,112.5,433.5,104.5,461.5,56.5]],
+  ["archive__dan_survive","c7c3139d4633b094911d045ac50563eb1b857a5aabcfb25691ffdb7d383cdd09",[34,585,477,406,1,"knife",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",409.5,47.5,434.5,37.5,463.5,18.5]],
+  ["completion44__tengu_soldier_44","b6881bde374825fb43c3a2ad7477abb8b497f8e21f1804d06ab465f27b612c8a",[21,579,492,405,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",387.5,115.5,441.5,106.5,475.5,88.5]]
+],"oc-retro-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","ac07d7f735f1fbdec7a2937952b4a78d5e2be4e7a7239de8fb66d072b06b8bb0",[39,598,473,349,1,"claw",[["light","blade"],["heavy","blade"]],"TLL",303.5,254.5,403.5,281.5,461.5,312.5],[1072,152,400,282,1,"claw",[["low","blade"]],"TLL",219.5,240.5,278.5,245.5,324.5,265.5]],
+  ["completion44__parasite_camo_44","7076633c96076e3c48ba33ba3e6670ef554f2ce3b6d40afe6d02c0dd6864f14b",[41,612,468,372,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAA",384.5,81.5,415.5,79.5,455.5,81.5]],
+  ["roster50__miller_mg2","c3552ecef8f21d2901cd27afb58f4e5c333b8f448856734a23a317c3257846fe",[22,570,486,434,1,"fist",[["specialForward","blade"]],"AAA",376.5,100.5,431.5,95.5,473.5,100.5]],
+  ["roster51__grayfox_tts","c1aa89bd752fbd3c5d86f46c88cd194f8dab4e538585219d79c8c9ff1da6535c",[41,599,467,375,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",369.5,75.5,409.5,48.5,457.5,12.5]],
+  ["roster51__boss_delta","8b4ad71d8d2972cba2571277d7d4fd1ea0e5f5e8e1b369c6275fcb6f57b523ec",[52,584,420,398,1,"fist",[["specialForward","blade"]],"AAA",332.5,85.5,387.5,80.5,404.5,41.5]],
+  ["roster51__dolzaev_mgr","404e62fbe8d3f0a5886ab83710c9153cfe36e1220e2df2995f03dd811e37d850",[45,585,387,397,1,"fist",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",289.5,65.5,339.5,63.5,370.5,65.5]],
+  ["core__blade_wolf","b34cfcfb4219666635ba3a96763807a7cf7e02152b5dd822706ec998a8b19b0b",[63,602,431,312,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",227.5,66.5,288.5,49.5,354.5,35.5]],
+  ["core__mistral","bdf0a1532f3a07d7e5d80eb010db5fbcc73fe2abaff35458eef4caa8cda64a74",[10,552,506,449,1,"steel",[["light","spear"],["heavy","spear"],["special","blade"],["super","blade"]],"LLL",142.5,277.5,82.5,320.5,14.5,366.5],[1048,125,410,377,1,"steel",[["specialDown","blade"]],"LLL",130.5,244.5,82.5,310.5,14.5,350.5]],
+  ["core__monsoon","1fb00aefd486cf4c9949b04b7bfc727723caace0ef4e3842ae3b2503617f1acf",[8,598,572,376,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"TTT",485.5,173.5,520.5,194.5,559.5,219.5]],
+  ["core__raiden_mgs2","412d532eab96b28312fe4bf6a692200d3bfca4044c2159a8c6fd9ae2c7f2bd60",[42,512,473,499,1,"kick",[["specialForward","blade"]],"AAA",293.5,127.5,383.5,103.5,455.5,91.5]],
+  ["core__vamp","d6d1bb87860bcc67294212a8b274623f32d1438d078f9feef6844e8c828371d6",[7,580,528,414,1,"fist",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",438.5,105.5,483.5,96.5,508.5,63.5]],
+  ["archive__eli","6d481f17062ccb3e069c84c8a098a2bfb6f4effbb075da3a4ec0666f994c549d",[25,551,509,442,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",97.5,187.5,62.5,232.5,52.5,291.5]],
+  ["archive__harab","c1baf306733da8261cf496a7baac44f3994b7e7bc3d5fbed76b691dd272bef1f",[21,576,523,388,1,"fist",[["special","blade"],["specialForward","blade"]],"TTT",408.5,120.5,467.5,111.5,506.5,118.5]],
+  ["archive__chaigidiel","ce601adafc767dbf53ce4d52e7f572a49fa4ba604173998e1259efb0d5850476",[74,599,384,356,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",269.5,91.5,327.5,95.5,369.5,95.5]],
+  ["archive__raiden_vr","70d4c594c18bc93ddf78a319f1914b10d0ffdadd9cb901054ef24e5ed6516057",[20,588,515,400,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",361.5,124.5,433.5,126.5,503.5,124.5]],
+  ["archive__raiden_rising_proto","4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[80,97,323,375,1,"hf",[["light","blade"]],"TTT",256.5,62.5,217.5,125.5,116.5,175.5],[557,28,385,444,1,"hf",[["heavy","blade"]],"TTT",120.5,57.5,299.5,81.5,318.5,260.5],[1041,140,455,332,1,"hf",[["special","blade"]],"AAA",270.5,97.5,339.5,97.5,428.5,95.5],[66,518,363,469,1,"hf",[["specialDown","blade"]],"TTT",249.5,97.5,319.5,52.5,178.5,235.5],[566,627,400,359,1,"hf",[["super","blade"]],"AAA",277.5,68.5,368.5,61.5,247.5,113.5]],
+  ["completion44__tengu_soldier_44","5acbda68c701f71351bf32855ee9d48eee95d73bfb3048a2d7dccd1fc43dd489",[43,562,423,423,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",300.5,90.5,364.5,90.5,412.5,90.5]]
+],"oc-survive-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__blade_wolf","a91fbc0c96099530dbdc8363b0213ed4f6421707ff57f353dede4d1c932c3361",[37,623,445,280,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",250.5,89.5,339.5,91.5,419.5,105.5]]
+],"oc-survive-collection",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","15baaeb09143034cd4954b1ae567f391bac6d418c7d28aaa6f334699a18f0fd8",[24,628,475,335,1,"claw",[["light","blade"],["heavy","blade"]],"TLL",292.5,244.5,364.5,287.5,455.5,316.5],[1072,162,415,294,1,"claw",[["low","blade"]],"TLL",231.5,246.5,301.5,253.5,366.5,273.5]],
+  ["pass40__raiden_r00","425f8ba499e50485c9dc5775255479e234a232bea4bf011c3d6aaeb0b9822334",[24,519,471,472,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTT",354.5,103.5,411.5,44.5,457.5,9.5]],
+  ["completion44__parasite_camo_44","e14821a1cb272c401d3b58eee11464e053b0f42448bcde5d5a5490d6cff4d329",[36,582,448,410,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAA",335.5,82.5,396.5,80.5,436.5,80.5]],
+  ["roster51__grayfox_tts","8991014e3ea3ba96a5dc60d62b521d322259e7a883d8d1dc20f870eeae443719",[62,559,421,440,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",303.5,83.5,358.5,46.5,409.5,11.5]],
+  ["roster51__boss_delta","7b5af06ac1af6b5e52e9733374b9995f4662898805b5e2bfdd4489e6cb466bd7",[86,586,336,407,1,"stock",[["specialForward","blade"]],"TTT",194.5,77.5,258.5,77.5,297.5,77.5]],
+  ["roster51__dolzaev_mgr","2f93e0059b9a29548341a9f8c0bfb8c5839c33570089d3c2b9257b05d0530387",[17,570,481,421,1,"fist",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAA",372.5,102.5,418.5,97.5,466.5,95.5]],
+  ["core__blade_wolf","d95dfdc03fd17b45b3782bbc91765d708e4314c7d4d0d36ce35b14425db9fd26",[55,604,439,290,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",243.5,85.5,292.5,81.5,354.5,79.5]],
+  ["core__khamsin","956e228aa120aff2c958fcac2aa881908a14ca78e7c0f700ab0e4bf30908c278",[13,601,505,322,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",396.5,263.5,448.5,286.5,489.5,283.5]],
+  ["core__owl","4fb9c0594c887a1b143070885f6a8f96b567089b58a8d81d9c03fb37752cf100",[15,560,507,428,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",436.5,145.5,464.5,143.5,493.5,145.5]],
+  ["core__mistral","072fc44288b8005df84f7abff2995cc53aae6e357cb4341c659224fe0b9233df",[24,520,484,492,1,"kick",[["light","spear"],["heavy","spear"],["special","blade"],["super","blade"]],"TTT",292.5,179.5,410.5,140.5,464.5,102.5],[1049,143,411,363,1,"steel",[["specialDown","blade"]],"LLL",21.5,296.5,37.5,329.5,137.5,346.5]],
+  ["core__monsoon","a3fdbd2125df8aeeb6eaae3d55e9792f97d11162f3456c9b0e8fd391adf878ab",[80,515,387,490,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"AAATTT",332.5,75.5,352.5,98.5,373.5,119.5,35.5,222.5,22.5,249.5,7.5,281.5]],
+  ["archive__eli","2bc788afdf314e0c99f3a3c72eda2144a56d2cc6afd3eb637392e6538eb264ba",[15,541,491,464,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",91.5,138.5,33.5,183.5,7.5,213.5]],
+  ["archive__harab","b54b946336a6f82ac9087cd4e7a80377fe535999e470f60a3eb8f8d24c108005",[7,592,509,372,1,"fist",[["special","blade"],["specialForward","blade"]],"TTT",381.5,109.5,434.5,109.5,493.5,112.5]],
+  ["archive__chaigidiel","04a93136d7d52fee19dffc0bfae5d731b28ebca182e542bef98ceca984ffb581",[47,573,432,371,1,"stock",[["special","blade"],["specialForward","blade"]],"TAA",300.5,94.5,367.5,92.5,417.5,92.5]],
+  ["archive__captain","ef590659913d82d394cb25809466a63019908c358e3f3b679a578e40d82b4f29",[30,615,484,375,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",352.5,116.5,431.5,111.5,465.5,111.5]],
+  ["archive__reeve","e32607ec35bc0caf095a1b05286316ed2bb32a0e293bc25fe35638ef2cbf0074",[67,540,384,463,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",284.5,79.5,334.5,79.5,370.5,82.5]],
+  ["archive__raiden_vr","ac00d598bf26204cfbfbc306f6c69517935feff44f4f2207a6ed1840217eae55",[21,621,495,364,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",366.5,105.5,424.5,105.5,479.5,105.5]],
+  ["archive__raiden_rising_proto","69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[36,79,410,410,1,"hf",[["light","blade"]],"LAA",140.5,198.5,274.5,149.5,387.5,100.5],[528,4,455,486,1,"hf",[["heavy","blade"]],"TTT",58.5,81.5,414.5,86.5,350.5,262.5],[1000,102,536,385,1,"hf",[["special","blade"]],"TAA",275.5,126.5,421.5,119.5,516.5,117.5],[44,525,388,486,1,"hf",[["specialDown","blade"]],"LTT",135.5,303.5,305.5,209.5,357.5,24.5],[469,592,631,418,1,"hf",[["super","blade"]],"TTT",391.5,151.5,594.5,83.5,492.5,10.5]],
+  ["archive__nicholas_survive","61b074f6fee16a760c4b706d15053252768c009953c4b8a7f301fd9ba31651d7",[34,572,484,419,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",353.5,99.5,416.5,89.5,471.5,79.5]],
+  ["archive__dan_survive","3de5fe518dec21e65aecb4fe783bcb4943bc6aa089d5394d3a43f71e74ccda2c",[19,572,484,409,1,"knife",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",409.5,50.5,448.5,35.5,468.5,20.5]],
+  ["completion44__tengu_soldier_44","51772c48da3a70d1724af5cf9fb8ca5f5bdca67a9f2ec29ac16047b62dc4bccc",[24,565,443,434,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",305.5,95.5,373.5,98.5,422.5,100.5]]
+],"oc-tuxedo-archive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__boss","0443c9ccc720e28e4053d0965dbbca935dec2e55e016c0657756486409fe9558",[42,537,436,485,1,"fist",[["specialForward","blade"]],"AAA",346.5,112.5,402.5,106.5,427.5,56.5]],
+  ["core__sam","d65ae18da4603774a4292dbd0c4b5664edc794e958dae8dc18f48e958a96bfe5",[13,533,494,480,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",356.5,122.5,426.5,119.5,463.5,122.5]],
+  ["archive__reeve","076fcd436cc5b0f44f1025a62819cbc6141e47b99e9ac215d4845dd839ff1383",[54,545,400,455,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TAA",301.5,72.5,356.5,72.5,386.5,75.5]]
+],"oc-tuxedo-collection",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","40d92d1798e5e26260e437bfa09e00229e8840a5465dd2b19191c0fd6b7a59a7",[53,518,431,505,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",325.5,101.5,376.5,98.5,413.5,101.5]]
+],"official--black-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","703a74ec12c4dcb34e788bd15d5aec8876da0c072292dd6ce3a07dc2726664fa",[65,506,424,508,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",334.5,50.5,368.5,32.5,407.5,7.5]]
+],"official--blade-mode-wig",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","3a57835ee2fe390981010ddd4cbc8617ce7f9d6f0061ed1583e2f036773c9e3e",[25,575,423,438,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",340.5,170.5,380.5,154.5,409.5,146.5]]
+],"official--boxman-diamond-dogs",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","58017c82e556eafe1a6f6fd9b8007632a9617b3e6c832a2266c9fab1d37bbaeb",[71,548,379,463,1,"fist",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",284.5,107.5,342.5,101.5,362.5,54.5]],
+  ["core__raiden","73cf6cda7e1fb56cd1e6fb665aecaf6c9639d33b0f2f3d2dcfb528a8313ec3e6",[69,522,399,490,-1,"fist",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TAA",105.5,116.5,28.5,107.5,7.5,60.5]]
+],"official--business-suit");
+globalThis.CQC_TRANCHANT.register([
+  ["roster51__grayfox_tts","787718fc0852bba7b23b25a3d27c1a0b11fd06ef42d101d7f95f303e23cfbe1d",[38,599,466,386,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",374.5,91.5,416.5,91.5,453.5,91.5]],
+  ["core__fox","4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[119,48,264,422,1,"hf",[["light","blade"]],"TTT",187.5,100.5,218.5,77.5,248.5,57.5],[551,37,366,432,1,"hf",[["heavy","blade"]],"TTT",344.5,115.5,248.5,19.5,97.5,61.5],[1020,90,502,373,1,"hf",[["special","blade"]],"TTT",329.5,156.5,410.5,158.5,484.5,146.5],[52,557,385,413,1,"hf",[["specialDown","blade"]],"LLL",326.5,13.5,366.5,172.5,279.5,334.5],[535,616,407,351,1,"hf",[["super","blade"]],"TTT",319.5,96.5,351.5,56.5,396.5,9.5]]
+],"official--canon-bras",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__solidus","4da7236ffa2780582fbded4bdec452d6557044a9bad19df6f9368de6168625cc",[12,580,466,425,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTT",317.5,154.5,378.5,121.5,414.5,90.5]]
+],"official--cape-avant-blessure",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs4","230a66e174318748ba826613f0ffb07aa6dcfa861edbc650cb90f435eaef9a72",[23,533,452,466,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",301.5,108.5,371.5,71.5,436.5,43.5],[1138,153,260,337,1,"claw",[["low","blade"]],"LLL",188.5,232.5,194.5,279.5,239.5,323.5]]
+],"official--closed-visor",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","be92d0ff18dbdbc32065c34db9f2347a3380e83b16f1746a12ba329c6cd099d2",[25,550,462,456,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",368.5,122.5,423.5,119.5,448.5,122.5]]
+],"official--crocodile-cap",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","313839e0e076fda82eb217d4fac2d62cbdd80c8d04667060cc15fd4fd49212d1",[21,616,489,380,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",400.5,92.5,439.5,83.5,480.5,81.5]]
+],"official--cyborg-ninja-helmet",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs2","0d191cf28395e5a7f9e4c7dd1991a06bf65352d3e257fe0c4c8a684289d11a34",[83,543,396,454,1,"kick",[["specialForward","blade"]],"TTT",263.5,127.5,353.5,110.5,381.5,80.5]]
+],"official--deguisement-bdu",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","15e445435aba6114fa49023960dcdfa209ef68bc2daf87cbf45bec86a51a7342",[126,516,243,484,1,"kick",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"LLL",179.5,304.5,197.5,234.5,217.5,196.5]]
+],"official--divine-equine",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__sam","d565f1552d1d3e71dde47600f0a0e69efa61fb27fb786eb9da1d7e474e637a24",[26,559,526,444,1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",345.5,156.5,434.5,177.5,514.5,183.5]],
+  ["core__sam","2de14f541f7d9b066d68a4806a574233540678172b9e432987e7603f8e92da52",[15,544,488,451,-1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",170.5,161.5,51.5,134.5,7.5,110.5]]
+],"official--dlc-original-right-arm");
+globalThis.CQC_TRANCHANT.register([
+  ["core__solidus","b729d0f4182dc8181164fec3f9dc4ad791035590da44d646d1be11f65b1a5929",[10,595,552,385,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATTT",423.5,85.5,490.5,82.5,539.5,77.5,86.5,154.5,39.5,191.5,9.5,228.5]]
+],"official--duel-sans-tentacules",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs4","32841cb815447cb3d84ac73e0196b059d1ee584719955961a829a2686102d90b",[57,526,420,485,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",312.5,103.5,376.5,97.5,408.5,62.5],[1131,156,263,348,1,"fist",[["low","blade"]],"LLL",112.5,248.5,127.5,302.5,158.5,336.5]]
+],"official--epilogue-human-shell",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","d6a9f943de1aaddb6c158fcd9495a1ea24432aa709ba837085cae03343cbc99f",[27,539,404,471,1,"fist",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",324.5,109.5,366.5,103.5,389.5,58.5]],
+  ["core__raiden","d7553ae05b2fc39f66c8083f49d490058e7fba6161a0256cd0c2b6e917dbf6e4",[67,536,404,465,-1,"fist",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",70.5,110.5,22.5,102.5,8.5,51.5]]
+],"official--epilogue-suit");
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","7117982f9d1b15c195928efeb5af952ba0db639b78c5a8faf086b379020d6fa9",[91,521,391,491,1,"kick",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",296.5,187.5,355.5,178.5,370.5,122.5]]
+],"official--green-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","b429203884fcd0be31bea2f384b3a2598041a2848c3a8465d772882cfd64ebe4",[7,589,528,407,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",121.5,25.5,43.5,60.5,13.5,82.5]]
+],"official--infinite-wig-a",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","45ff0e5e9ff7f454de70f3da94c6bfa9fd35cb331f7d93adbd6665252ad264f3",[26,554,521,448,1,"hf",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",392.5,117.5,460.5,114.5,506.5,109.5]]
+],"official--infinite-wig-b",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__teliko","2cd9edb0333ed36697e1c6e3e51904f8409e871c481065c33e7302fbcd67b27e",[41,573,460,424,1,"stock",[["specialForward","blade"]],"AAA",383.5,67.5,411.5,54.5,447.5,49.5]]
+],"official--link-battle-red-camo",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__vamp_mgs4","133271d8d527a8d2534b4bedb117cb55066f2eff117bc1cad5cc33d296e67b61",[10,607,527,387,1,"claw",[["light","knife"],["heavy","knife"],["super","blade"]],"TAA",402.5,77.5,461.5,67.5,512.5,53.5]]
+],"official--long-coat",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs2","c9bd75f99e060f6a4f1c1334ea5cbc426829438ff08136d2b3877f064c315140",[40,533,428,463,1,"kick",[["specialForward","blade"]],"AAA",275.5,115.5,367.5,85.5,417.5,71.5]]
+],"official--ninja-substance",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs2","4dc5b28268fa20ee26fe17537731570c1ab1455f3dc47907fcfd4f15c3acf296",[27,605,463,364,1,"hf",[["specialForward","blade"]],"TTT",130.5,93.5,49.5,152.5,10.5,183.5]]
+],"official--ninja-substance-archives",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","5bafd910f249a9673428c09bd15b857542dc587150d5ff021fac022f7a0b9205",[30,634,472,375,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",378.5,147.5,425.5,168.5,457.5,186.5]]
+],"official--ocelot-beret-balaclava",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","b5e1583577da750935c2b553c459989e5a8fe5ba9776df348cbebfcadd2c0cd6",[29,549,457,455,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",362.5,97.5,406.5,100.5,442.5,105.5]]
+],"official--ocelot-unit-beret",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__teliko","949660df18ede562dff4003444984e59907fa1acc034606747938e4506aab8d6",[14,602,492,397,1,"knife",[["specialForward","blade"]],"AAA",449.5,94.5,470.5,92.5,480.5,77.5]]
+],"official--original-archives",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden_mgs4","50c9b328f1c261388e8010c49d1d7564b5d0c580feea53b83da84d5e4534c41b",[46,514,451,477,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",297.5,139.5,372.5,107.5,435.5,84.5],[1090,161,320,321,1,"kick",[["low","blade"]],"LLL",237.5,225.5,221.5,275.5,270.5,302.5]]
+],"official--outer-haven-damaged",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","b3899df9400eda02142c008d2a06881013a53befc08cd603c71ee053bf9c468f",[57,519,438,499,1,"kick",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",321.5,175.5,375.5,172.5,420.5,172.5]]
+],"official--oyama-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__fox","aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[130,48,234,424,1,"hf",[["light","blade"]],"TTT",124.5,105.5,162.5,83.5,214.5,67.5],[583,50,367,421,1,"hf",[["heavy","blade"]],"TTT",115.5,31.5,264.5,36.5,310.5,128.5],[1070,96,453,374,1,"hf",[["special","blade"]],"AAA",323.5,100.5,420.5,100.5,442.5,84.5],[69,570,366,395,1,"hf",[["specialDown","blade"]],"TTL",302.5,10.5,347.5,167.5,251.5,329.5],[551,552,407,407,1,"hf",[["super","blade"]],"TTT",330.5,87.5,355.5,57.5,397.5,8.5]]
+],"official--palette-rouge-bleu",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","4af41dd34da2a8a368028bbf0a2cc8c50229b589e4e88c46421d59802d0bd720",[51,562,418,438,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",333.5,96.5,372.5,91.5,404.5,91.5]]
+],"official--pilot-goggles",true);
+globalThis.CQC_TRANCHANT.register([
+  ["roster51__boss_delta","5831f800f7ac4ff810d9156127b664b06c0a43f04fa6929d3659f553b477e24b",[18,550,467,442,1,"fist",[["specialForward","blade"]],"AAA",374.5,83.5,417.5,83.5,449.5,75.5]]
+],"official--poncho",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","b7243e7021d3a9044f1a9080b7105872837755b242a1d8ae9954c94b6af85b14",[31,537,446,475,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TAA",351.5,198.5,406.5,198.5,426.5,167.5]]
+],"official--pyramid-head",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","53565380648e17eb59e53b57874152ac9934a2d9bfb61c1abffbd0be58f2e4f6",[47,558,434,432,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",336.5,100.5,391.5,89.5,422.5,42.5]]
+],"official--raiden-mgs4",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__blade_wolf","2e0e563a8e5e474ebfd329a1759e701770954f082dd24a7bf027c24e159312f3",[21,597,497,330,1,"claw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",332.5,186.5,412.5,206.5,459.5,223.5]]
+],"official--rebuilt-by-doktor",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","e0346e6f533611dc5524ec9f9d05bb2711f2b0229285df37fdcaee63a5b48c32",[21,590,463,427,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",362.5,127.5,411.5,122.5,450.5,124.5]]
+],"official--ricky",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","5b8264d1d7a6160cd40084d74b5f11790d9f313eb08b3fa823b7216406dd0669",[33,551,472,448,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",370.5,90.5,422.5,90.5,459.5,93.5]]
+],"official--ski-goggles",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","a42824f82b5c31ae19748d4f78a2046a0d063571403fcdb7ce3ca697080c6e5e",[19,573,459,438,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",377.5,130.5,424.5,125.5,440.5,72.5]]
+],"official--snorkel",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","73b4eb909725ad9997876f9771b05e8a9989bf25a0e75ab73cc83d914d5cd676",[72,522,372,498,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",221.5,124.5,269.5,109.5,323.5,103.5]]
+],"official--splitter-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","18f5aa556f0514cc3a658ec83bab2e7b892ac59d5513bd6894ca6b7a9c008b02",[31,541,467,465,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",365.5,105.5,415.5,99.5,454.5,102.5]]
+],"official--stogie-bear",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","ae8c4cafc837717631ea67debf55b42915fc5181780734d9c074af2f55bd0ce9",[65,541,439,452,-1,"stock",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",64.5,110.5,50.5,74.5,15.5,72.5]]
+],"official--tgs2017-female",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","ca4153928521e81a6ca5a1486e695d94caba7b2de5cc50026eae29a4100a1cbc",[67,513,385,498,-1,"stock",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",132.5,76.5,63.5,73.5,12.5,73.5]]
+],"official--tgs2017-male",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__mistral","0f612ba30838714bc64dde6f175824af74ab17d009788387bc1f0078b52b16dc",[14,581,501,430,1,"fist",[["light","spear"],["heavy","spear"],["special","blade"],["super","blade"]],"AAA",416.5,99.5,457.5,91.5,488.5,49.5],[1124,177,314,329,1,"fist",[["specialDown","blade"]],"LLL",219.5,246.5,260.5,300.5,299.5,316.5]]
+],"official--two-arm-configuration",true);
+globalThis.CQC_TRANCHANT.register([
+  ["roster51__grayfox_tts","8edb1445dac99b34481c4515d9971696cf45c63b25bbceb3f6fc23a81b13ecdd",[31,612,505,362,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"LLL",353.5,231.5,423.5,285.5,493.5,324.5]],
+  ["core__fox","20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[79,78,330,413,1,"hf",[["light","blade"]],"TLL",160.5,177.5,229.5,180.5,304.5,160.5],[575,27,386,466,1,"hf",[["heavy","blade"]],"TTT",120.5,21.5,294.5,57.5,372.5,175.5],[1054,144,475,348,1,"hf",[["special","blade"]],"LLL",156.5,155.5,318.5,166.5,449.5,141.5],[89,519,313,488,1,"hf",[["specialDown","blade"]],"TTT",265.5,30.5,294.5,124.5,277.5,216.5],[478,568,537,437,1,"hf",[["super","blade"]],"TTT",384.5,143.5,447.5,82.5,510.5,22.5]]
+],"official--visiere-ouverte",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","6a0bd63951c408b5153f0b2eeadac82c462f16ef8f555929035a7a8508f671a8",[21,547,453,460,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",373.5,128.5,420.5,123.5,442.5,67.5]]
+],"official--visitor",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","562301bf626c028a57f072b6a7b520725c8c6eef35453680e4cdfa4a696adbec",[63,520,398,499,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",319.5,115.5,370.5,106.5,388.5,61.5]]
+],"official--woodland-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__raiden_vr","bbd694f079ca77d93481754bc4ff89d89aac8ad3264406408d93ae6d65595d0e",[47,557,438,434,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",315.5,90.5,368.5,82.5,425.5,69.5]]
+],"official--x-raiden-vr-adaptation",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","234b64b95c4d1d3218de20f1057cefb178f51ab8dd960cb914ac7b19ebcf7ccc",[22,551,471,464,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",375.5,99.5,428.5,96.5,459.5,102.5]]
+],"official--zombie-facepaint",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__owl","dc545a6fb6324135051df8bc3feb7cb81c2ef0a2cfaf4cfbb4cc6b67c46c6717",[62,659,559,506,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",462.5,111.5,505.5,102.5,544.5,92.5],[633,659,559,506,-1,"knife",[["light","knife"],["heavy","knife"]],"AAA",90.5,114.5,63.5,105.5,17.5,96.5]],
+  ["core__sundowner","457aec11429f6ed2a6a8619f81106fce2b9c341dcee094fd3f40a1ed8ede3613",[673,348,289,156,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",225.5,50.5,264.5,45.5,282.5,30.5],[650,729,262,146,-1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"TTT",53.5,47.5,16.5,42.5,5.5,31.5]]
+],"retro");
+globalThis.CQC_TRANCHANT.register([
+  ["core__vamp_mgs4","a07f30ce731ab35402ccc0f48194ee6b7eb7507fa3c52ec0351642be4836530e",[6,535,503,467,1,"kick",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",361.5,130.5,434.5,108.5,487.5,94.5]]
+],"retro",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__eli","8962975657f74aa4526f0c3b9ba7fcc75d2ea39eb398b4d56ac3247d6a32897c",[885,880,267,220,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTT",202.5,73.5,244.5,53.5,262.5,24.5]],
+  ["archive__eli","9eba482246d2849214d74e29a45c936ddd190c2dfece2c11cc870bca85fe1b02",[853,842,247,235,-1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TAA",98.5,102.5,35.5,119.5,3.5,115.5]],
+  ["archive__captain","5a1b491096fec00044e2152753d3f61667683bf895a84edfa5ab5cdc72adc86d",[838,899,314,190,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TAA",201.5,64.5,276.5,52.5,304.5,46.5]],
+  ["archive__captain","518f9432cf5539debd89ede4d54d0d68ec41e0d81f0e5d3f06469bfb3d7576a9",[790,907,320,185,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TAA",102.5,71.5,45.5,60.5,7.5,51.5]],
+  ["archive__raiden_rising_proto","b0fdb562c0fc34b5636c0c466b8fede6bcafcdf4d8e0684095e34df1cadf4d4f",[888,870,229,234,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",93.5,38.5,152.5,23.5,215.5,6.5]],
+  ["archive__raiden_rising_proto","fa0fd3f880383cb977070a8bc62fda0cc316f4262d4eae98ced79de1f6a6d6a9",[856,889,318,204,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",116.5,79.5,56.5,75.5,7.5,71.5]],
+  ["core__teliko","250b2b3322187bc861f7cbd395a29d8a581875ed12813d66d35458ed9b4bfb5a",[829,893,303,221,1,"knife",[["specialForward","blade"]],"AAA",250.5,61.5,275.5,55.5,296.5,46.5]],
+  ["core__teliko","3fc27402b8115aaf294ab9c1ef8db1d32de187d74c62efeaa67d8f8b2219dcdf",[797,890,325,217,-1,"knife",[["specialForward","blade"]],"AAA",46.5,61.5,26.5,55.5,5.5,46.5]],
+  ["core__skull_armor","8792421e19c83169ec9cfa97c7d6e83af598d94dd29fae8f2d430c685aa2b49d",[68,398,406,360,1,"steel",[["heavy","blade"]],"TTT",302.5,74.5,378.5,27.5,400.5,5.5],[526,427,597,327,1,"steel",[["special","blade"],["super","blade"]],"AAA",453.5,82.5,546.5,84.5,586.5,79.5]],
+  ["core__skull_armor","12b8bc72005f1193e573f92f12f3d42c1ba0f581354e15e233a31094c5f0f97a",[58,379,430,324,-1,"steel",[["heavy","blade"]],"TTT",78.5,80.5,23.5,32.5,6.5,8.5],[512,399,546,301,-1,"steel",[["special","blade"],["super","blade"]],"AAA",107.5,83.5,19.5,83.5,4.5,73.5]],
+  ["core__raiden_mgs2","fb4037163a8bfaf54d0b393ea47f1997b96c53051c0be96a14283d797912fcde",[843,851,260,247,1,"hf",[["specialForward","blade"]],"TTT",115.5,23.5,188.5,67.5,254.5,119.5]],
+  ["core__raiden_mgs2","55305df1a3719253b34d405bbb8db19a7845d0a56d878a840035831a71fd87ad",[852,849,260,244,-1,"hf",[["specialForward","blade"]],"TTT",144.5,27.5,212.5,68.5,256.5,108.5]],
+  ["core__solidus","e266c08b0ae773217e01663021565e3acb85b3497d9240d36081ddf91749c000",[850,890,300,209,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTTTTT",117.5,89.5,188.5,67.5,249.5,40.5,207.5,114.5,253.5,131.5,295.5,146.5]],
+  ["core__solidus","436fca7afad2e7090d5e4b20ddae1bbede18e1e42fc4bbaee5860decd28dbbcf",[782,896,312,216,-1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAALLL",98.5,79.5,50.5,72.5,4.5,62.5,133.5,126.5,80.5,154.5,32.5,178.5]],
+  ["core__vamp","fc702921155dabc1b6e892fafb915528ea26b6fba655e672cc8868828b149c60",[845,894,272,210,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",227.5,60.5,247.5,58.5,265.5,56.5]],
+  ["core__vamp","2e13262aa327ef964393c4c80e75d0fb0e133f6ef5790688a2ce2500e3829226",[859,887,253,216,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",36.5,72.5,21.5,74.5,4.5,77.5]],
+  ["core__boss","7703fc783a675913fed728b269b51ecfabe0ea8ee115fd3a3e150c017bbc0e29",[910,878,184,226,1,"stock",[["specialForward","blade"]],"TTT",51.5,34.5,78.5,18.5,101.5,6.5]],
+  ["core__boss","17e7a974ccfca60282261310b11ba419c39f22fce88475c3b424fe29d568bb1e",[888,882,195,222,-1,"stock",[["specialForward","blade"]],"TTT",69.5,27.5,101.5,16.5,120.5,6.5]],
+  ["core__fox","3a6d93881948a78c8a08d92236804efdace16505591817316db2372e07a9e614",[832,876,260,216,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TLL",157.5,99.5,206.5,148.5,253.5,195.5]],
+  ["core__fox","75ac43a94b651e36dee819c7834eed415ef6a804a46ecf0457ec11dda1899340",[828,879,311,227,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",105.5,55.5,56.5,29.5,5.5,3.5]],
+  ["core__raiden_mgs4","95748d0752ae665b02fea57ed4277dabf901d5b5691c9916ed45b52e266f79b9",[743,364,381,217,1,"hf",[["light","blade"]],"AAA",277.5,66.5,335.5,63.5,375.5,54.5],[771,597,318,262,1,"hf",[["heavy","blade"],["super","blade"]],"TTT",206.5,76.5,261.5,43.5,312.5,7.5],[1140,334,289,249,1,"hf",[["low","blade"]],"TTT",37.5,156.5,63.5,183.5,87.5,206.5],[408,605,347,250,1,"hf",[["special","blade"],["super","blade"]],"AAA",221.5,82.5,285.5,57.5,342.5,34.5],[71,594,201,238,1,"hf",[["specialDown","blade"]],"TLL",20.5,141.5,54.5,188.5,97.5,232.5]],
+  ["core__raiden_mgs4","1c950c8f6014fc26f1cb59c7cc7be492b03ddc83b54fc8398fc128652b3e7137",[686,361,376,221,-1,"hf",[["light","blade"]],"TTT",124.5,66.5,65.5,64.5,3.5,64.5],[755,602,309,245,-1,"hf",[["heavy","blade"],["super","blade"]],"TTT",113.5,39.5,58.5,21.5,5.5,3.5],[1120,344,311,241,-1,"hf",[["low","blade"]],"TTT",255.5,148.5,283.5,170.5,305.5,189.5],[371,634,350,213,-1,"hf",[["special","blade"],["super","blade"]],"TTT",123.5,66.5,65.5,51.5,4.5,36.5],[64,587,243,222,-1,"hf",[["specialDown","blade"]],"TTT",72.5,117.5,39.5,153.5,2.5,185.5]],
+  ["core__raiden","ed61b7343a6abff8a06fae24619c431837c93bd9a6deb15a8e689657aa71c76b",[838,890,370,210,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",236.5,67.5,310.5,52.5,361.5,34.5],[323,890,221,209,1,"fist",[["throw","zandatsu"]],"TTT",152.5,74.5,182.5,67.5,215.5,53.5]],
+  ["core__raiden","235a14d79028508c9787a15ac080a91c43160f4dfbe7e3bbcacd09c65ab92658",[822,883,329,208,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",142.5,88.5,61.5,66.5,5.5,44.5],[335,877,243,211,-1,"fist",[["throw","zandatsu"]],"TTT",49.5,73.5,23.5,64.5,3.5,65.5]],
+  ["core__sam","cf41254c04ab04eef89988bace416f2bf3cd682ca1db35d382a297b869b20c73",[898,812,363,200,1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",200.5,73.5,280.5,68.5,359.5,58.5]],
+  ["core__sam","17ae57e679bf83cdce56321198f4ba6f4f0b177621277af1938bdc583957b2e0",[832,866,317,210,-1,"red",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",182.5,112.5,76.5,101.5,4.5,85.5]],
+  ["core__mistral","3b32e604aa784e4e4b020ea42b2b80ef84332dcaee1497589d99dc37dc436aae",[848,850,315,235,1,"steel",[["light","spear"],["heavy","spear"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",182.5,89.5,250.5,89.5,303.5,88.5]],
+  ["core__mistral","cfd2b929730fd18b50159d7305f4d481a624b1adcdaf49896c4556c834c67fc4",[616,103,916,573,-1,"steel",[["light","spear"],["heavy","spear"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",351.5,227.5,118.5,231.5,8.5,235.5]],
+  ["core__monsoon","3f99e62e46c2e017981a13c6b7c4642e5112e8fc3bc5d356190d313db833e880",[855,904,296,209,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"AAATTT",229.5,60.5,265.5,54.5,290.5,48.5,40.5,89.5,22.5,105.5,3.5,122.5]],
+  ["core__monsoon","2d65df32154f940f97fb78ce9483dfd01991a35894cd93e4aa77ebad39b4465d",[845,882,313,203,-1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"AAA",54.5,51.5,29.5,46.5,4.5,37.5]]
+],"retro-msx");
+globalThis.CQC_TRANCHANT.register([
+  ["core__teliko","3cade8a569b437917b54082e8208300cb48a1c885a0a250e3e8ddd132592afd4",[518,663,277,283,1,"knife",[["specialForward","blade"]],"AAA",232.5,57.5,251.5,53.5,268.5,50.5]],
+  ["core__teliko","f4253f62abbdfc05eef9aa645083a7f5603a94359108899706447c382c15a943",[980,364,326,291,-1,"knife",[["specialForward","blade"]],"AAA",40.5,60.5,22.5,60.5,5.5,60.5]],
+  ["core__raiden_mgs4","7ede692753047b72ad6b750dabce126898b196466ba68a5e17a25fa1a52f77ac",[609,336,241,158,1,"hf",[["light","blade"],["special","blade"],["super","blade"]],"TTT",167.5,39.5,200.5,35.5,235.5,31.5],[591,737,222,133,-1,"hf",[["light","blade"],["special","blade"],["super","blade"]],"TTT",74.5,35.5,38.5,27.5,5.5,20.5],[426,288,157,206,1,"hf",[["heavy","blade"]],"TTT",119.5,35.5,93.5,17.5,65.5,2.5],[460,709,137,160,-1,"hf",[["heavy","blade"]],"TTT",14.5,35.5,39.5,14.5,55.5,3.5],[1379,131,314,143,1,"hf",[["low","blade"]],"TTT",204.5,90.5,252.5,101.5,308.5,111.5],[1406,578,261,136,-1,"hf",[["low","blade"]],"TTT",65.5,88.5,38.5,97.5,4.5,108.5]],
+  ["core__raiden_mgs4","55423857f620a2b4851e2ffee2864246c3cc7c89942ff7992ff303e78e12f081",[149,506,578,479,1,"hf",[["specialDown","blade"]],"TTT",398.5,125.5,505.5,62.5,568.5,10.5],[805,505,585,479,-1,"hf",[["specialDown","blade"]],"TTT",171.5,125.5,67.5,59.5,9.5,10.5]],
+  ["core__sundowner","de436ee584c37ab5193e03f1c050b7e02ed5d4022470230708497c1e75cbf00b",[20,506,341,222,1,"red",[["light","machete"]],"AAALLL",272.5,52.5,316.5,47.5,334.5,31.5,191.5,107.5,226.5,126.5,254.5,143.5],[364,726,315,271,1,"red",[["heavy","machete"]],"TTTTTT",128.5,17.5,173.5,13.5,211.5,8.5,245.5,147.5,276.5,162.5,306.5,173.5],[708,770,296,226,1,"red",[["special","blade"],["super","blade"]],"LLLLLL",191.5,119.5,152.5,147.5,130.5,173.5,231.5,119.5,266.5,146.5,288.5,168.5]],
+  ["core__sundowner","945b2a87959815801b3893ef03adc73bed0b45ddd639b3c11473be12442a888e",[512,382,278,202,-1,"red",[["light","machete"]],"AAA",58.5,34.5,31.5,24.5,6.5,13.5],[538,590,261,292,-1,"red",[["heavy","machete"]],"TTTTTT",51.5,29.5,88.5,16.5,116.5,7.5,197.5,192.5,229.5,218.5,251.5,238.5]],
+  ["core__sundowner","4377a41db0173a2bc9273f33cada6bb4af4a39dde32caf27386c94bfca3675e3",[19,110,933,825,-1,"red",[["special","blade"],["super","blade"]],"TTTTTT",262.5,236.5,138.5,141.5,29.5,27.5,292.5,325.5,153.5,385.5,24.5,449.5]]
+],"survive");
+globalThis.CQC_TRANCHANT.register([
+  ["pass40__raiden_r00","5dbd366269a59e48a0952e9424d37fa9700a5fd592ab419feb5de366000bbfbe",[12,568,491,412,1,"fist",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAA",377.5,85.5,444.5,80.5,478.5,33.5]],
+  ["core__vamp_mgs4","541faa35dcd5cfeb8c277a1b23e34f6f41baa706b769d9975be2884d41696e71",[13,563,532,406,1,"claw",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",407.5,84.5,466.5,77.5,516.5,58.5]],
+  ["core__skull_armor","34c3eddadfb47a1cac6735cfc768853e34ea83a5e6954c756172e179bc8702df",[39,537,446,471,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"TTT",339.5,100.5,396.5,97.5,430.5,100.5]],
+  ["core__boss","c928b0831b046b6cebfaedcccd564e4c3e45b83f4e270ef0c45c2850e6fc4cea",[14,563,489,429,1,"fist",[["specialForward","blade"]],"AAA",389.5,102.5,446.5,89.5,474.5,58.5]],
+  ["core__fox","2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[72,9,339,476,1,"hf",[["light","blade"]],"TTT",226.5,121.5,266.5,84.5,321.5,61.5],[523,7,454,476,1,"hf",[["heavy","blade"]],"TTT",77.5,101.5,378.5,58.5,393.5,279.5],[1032,87,492,397,1,"hf",[["special","blade"]],"TTT",289.5,147.5,375.5,159.5,475.5,119.5],[33,563,432,424,1,"hf",[["specialDown","blade"]],"TTL",371.5,24.5,394.5,164.5,295.5,323.5],[475,545,552,440,1,"hf",[["super","blade"]],"TTT",403.5,131.5,466.5,78.5,532.5,19.5]],
+  ["core__raiden","5209092c5fac3aa855965fde9792842bd3ecd60d88c23c3864dab18ff4950651",[41,524,436,494,1,"fist",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",325.5,96.5,387.5,99.5,423.5,105.5]],
+  ["core__sam","236c785d5b957222f63f2a24a2d1fed850418139613121b3068f949c6dcd7a4b",[9,569,503,432,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TAA",386.5,113.5,446.5,89.5,483.5,66.5]]
+],"survive",true);
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","5e51564e634cab3a76aefd1f014d943a0e6e65dbd0ddf91c85c95350e394c148",[30,470,614,354,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",435.5,104.5,534.5,98.5,600.5,101.5]],
+  ["archive__captain","4eb78f9ef97303a18d6ab83d77ce4ffb071014dea56e1ffbfce66e995f5e5922",[11,457,596,346,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",167.5,113.5,85.5,107.5,10.5,113.5]]
+],"survive-eva-jumpsuit-closed");
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","20e21fc7f3e11553d5b3f59430bd4f1297d444e69982ef7704101f601f85b256",[25,501,614,338,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",405.5,90.5,542.5,90.5,600.5,93.5]],
+  ["archive__captain","8ee663c0553259fc0c54e2f5ad01d57d3a7d3ba90f91d3a139572e4cf1d30188",[10,479,583,333,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",174.5,115.5,78.5,113.5,10.5,115.5]]
+],"survive-haven-trooper");
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","3521f727b832b8e6f4909c91ca5f64d94c3dadbd6cb3fbe998a021b3b4f7f32a",[38,490,626,340,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",394.5,101.5,536.5,101.5,606.5,101.5]],
+  ["archive__captain","371ff25c2263903fdc481d0bbbc5f73afeda8ac791675da98d94823159813ebd",[14,463,556,333,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",166.5,105.5,79.5,100.5,14.5,100.5]]
+],"survive-naked-snake-fatigues");
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","200b0de3fb694a2544dcee90b411d97247077a13da4aa85536dc1a7932bb9850",[15,488,655,324,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",441.5,99.5,578.5,90.5,640.5,90.5]],
+  ["archive__captain","6e2309cf8842c8c5b95834470e12917db0a0eea9546b341e1b5b57c40ce6eb25",[18,469,595,338,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",154.5,93.5,77.5,90.5,7.5,95.5]]
+],"survive-naked-snake-sneaking-suit");
+globalThis.CQC_TRANCHANT.register([
+  ["archive__captain","1dbc4021dfde570098f7704c9a061b5c67c0c9cfab7a91d081bad0b93001e104",[33,490,596,375,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",404.5,116.5,521.5,114.5,585.5,114.5]],
+  ["archive__captain","97c617a99a97005f6a754cdcc69101d148bd3f7a480ea00904c17ddc8176d080",[16,470,624,333,-1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",161.5,98.5,75.5,98.5,13.5,103.5]]
+],"survive-the-boss-sneaking-suit-closed");
+globalThis.CQC_TRANCHANT.register([
+  ["roster50__miller_mg2","1381566773577d78e970c4cbcd0044f233af5a0d81e0e3db5462378587eb208f",[80,1151,408,371,1,"fist",[["specialForward","blade"]],"TAA",279.5,77.5,342.5,70.5,398.5,72.5]],
+  ["roster50__miller_mg2","6b3239cab70e55cecec95c51f62debc12969fa02bb837fe480cdbe78c7529d7f",[63,1175,427,355,-1,"fist",[["specialForward","blade"]],"TAA",119.5,93.5,70.5,86.5,8.5,90.5]],
+  ["core__teliko","e6b2c5fd38d3bb4f337a0927edcd70aa0666ba8e220978cda0d7a0392dc2e890",[638,365,287,280,1,"fist",[["specialForward","blade"]],"AAA",214.5,66.5,253.5,68.5,278.5,69.5]],
+  ["core__teliko","55a6fe6549bad705573efe72d493733b8178c4934660d815910b651c2fa64792",[638,363,305,299,-1,"fist",[["specialForward","blade"]],"AAA",73.5,71.5,40.5,65.5,8.5,69.5]],
+  ["core__null_mpo","3d7f213cbf48f888e388942eaa7808e85a2afc31b74aafd9c7aa683a920ad1c1",[625,426,390,268,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",285.5,75.5,351.5,61.5,381.5,44.5]],
+  ["core__null_mpo","332479de1815355f6d6ec72721808f57fbaf79b9721596ef25f2504e63db7616",[595,408,353,297,-1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",94.5,93.5,20.5,65.5,6.5,42.5]],
+  ["core__gene","62addfae71087083f7fdada8218e255f7eaf8a9445af2056e3bf930ea1bebe0a",[660,350,270,259,1,"fist",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"AAA",206.5,64.5,244.5,52.5,261.5,28.5]],
+  ["core__gene","8e0b5f3ed14418cbfa11763f98546622241b563da3541bba03fd917f150aa0e3",[632,357,306,266,-1,"fist",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"TAA",80.5,60.5,39.5,56.5,8.5,56.5]],
+  ["core__raiden_mgs4","ef7a69b651a29200600869f6c618a0b039e2b3ad06ed075bcd32bc748bedb9fb",[970,720,282,277,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",196.5,55.5,236.5,52.5,276.5,50.5],[972,498,272,204,1,"kick",[["low","blade"]],"LLL",185.5,112.5,233.5,117.5,262.5,118.5]],
+  ["core__raiden_mgs4","e86c8416bda84535989023e8f7dd6b68be0e4a4d9059c6485f49bc4e21bfb11b",[860,730,393,266,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",128.5,68.5,71.5,67.5,10.5,70.5],[946,479,304,244,-1,"kick",[["low","blade"]],"LLL",116.5,143.5,56.5,141.5,6.5,138.5]],
+  ["core__vamp_mgs4","81c0609087149d255dbb3d6009f59bdec30ac35af8c459a22da2821be8e2641b",[945,688,290,283,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",240.5,45.5,260.5,40.5,283.5,31.5]],
+  ["core__vamp_mgs4","3171247e02817e58ebdcce924211c521e7b063092af97aa4cf6ca97c58cac831",[915,702,331,286,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",62.5,50.5,34.5,45.5,5.5,43.5]],
+  ["core__raiden_mgs2","e3712e175c3296710c8169f8e71de87a22c47570289b2ba3e929d5943a57a001",[625,405,374,226,1,"hf",[["specialForward","blade"]],"AAA",232.5,68.5,315.5,77.5,365.5,78.5]],
+  ["core__raiden_mgs2","cc477593b146a1768c04b762509d57aa552305c8a53b23d73cc8d442ca46f88c",[626,371,338,237,-1,"hf",[["specialForward","blade"]],"AAA",117.5,86.5,34.5,84.5,5.5,78.5]],
+  ["core__solidus","aac20d1333c8119be61feca85809a800427eb0b948b31cbfa2cdc58496c62518",[634,371,366,290,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TTTLLL",191.5,79.5,251.5,41.5,302.5,4.5,203.5,170.5,305.5,194.5,355.5,201.5]],
+  ["core__solidus","4b42b83b97fc2095d3413bd5ad542b7e2896782985848d33054425517cc6c5c3",[601,375,362,252,-1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATLL",90.5,44.5,33.5,62.5,6.5,79.5,197.5,125.5,93.5,105.5,30.5,92.5]],
+  ["core__vamp","d1011586ba113a1d11c63ca2629417724ab86c2e886adfdc1d0fbe5235ee4d56",[634,381,346,244,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",282.5,60.5,312.5,56.5,336.5,48.5]],
+  ["core__vamp","6d9ff9a9a77f5f386d9b42555ce2d62045bbf4474e08f3b041e39ef1a9a1785f",[586,407,376,270,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",63.5,55.5,36.5,53.5,8.5,53.5]],
+  ["core__boss","5c2dd5c155d19abf6b4063efea7fd26f451f512655d1a1b75b2486a951472787",[39,986,314,248,1,"knife",[["specialForward","blade"]],"AAA",266.5,73.5,286.5,82.5,306.5,94.5]],
+  ["core__boss","71bbd21cc1248f1c97a3e6b445446ce6f483e644ea3302d570acd858306cb546",[11,980,307,272,-1,"knife",[["specialForward","blade"]],"AAA",51.5,74.5,28.5,84.5,7.5,94.5]],
+  ["core__fox","ed16976f7c8dfa27450a9c4f1fb60d2795d717e189161dfdf238c4c0c3546021",[620,438,362,230,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",240.5,70.5,297.5,80.5,352.5,91.5]],
+  ["core__fox","6a9dcd4605f8f8c89b6c298c844227b4e0c75232abcd40f0040610ae28f23c33",[624,399,362,259,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",119.5,54.5,50.5,26.5,6.5,5.5]],
+  ["core__raiden","a3ccabf35e4232aa62af2442291272611751af964c6cb632f7c926b96ccfacd2",[927,756,322,248,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"TTT",234.5,105.5,289.5,123.5,313.5,124.5],[383,738,257,259,1,"fist",[["throw","zandatsu"]],"TTT",87.5,41.5,48.5,42.5,31.5,46.5]],
+  ["core__raiden","2f7db3a8628825983e13ee68cd665f011420c974c98462673d245fd4b8c8f09f",[548,420,441,282,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",161.5,75.5,68.5,77.5,7.5,79.5],[389,713,255,276,-1,"fist",[["throw","zandatsu"]],"TAA",90.5,44.5,46.5,44.5,9.5,42.5]],
+  ["core__sam","57c85acebb7c9181c93b805516ac7db73f3341c41c7f09e7675ede6936eebd22",[649,313,342,181,1,"red",[["light","blade"],["heavy","blade"]],"AAA",225.5,59.5,291.5,59.5,334.5,57.5],[625,739,282,146,-1,"red",[["light","blade"],["heavy","blade"]],"TTT",96.5,49.5,41.5,47.5,6.5,44.5]],
+  ["core__sam","77a2e1c56c0124c8ea06641d59af9373c2505170cc958730434b717a61aa0bd7",[64,526,692,456,1,"red",[["special","blade"],["super","blade"]],"AAA",432.5,130.5,571.5,130.5,679.5,115.5],[780,526,696,458,-1,"red",[["special","blade"],["super","blade"]],"AAA",233.5,134.5,86.5,128.5,15.5,115.5]],
+  ["core__sam","b746d28d9171f8de41ea5ab6734926bbb25254ed0b32d81c8c61322308a3f2a1",[54,430,560,419,1,"red",[["specialDown","blade"]],"TTT",355.5,112.5,466.5,59.5,550.5,8.5],[698,431,573,414,-1,"red",[["specialDown","blade"]],"TTT",209.5,113.5,86.5,57.5,7.5,8.5]],
+  ["core__sundowner","efa33d91a5819cbe4659ecbad06f6e9ea49852eb254744b8bfbe787a98a4adb7",[633,402,353,233,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAAAAA",283.5,47.5,318.5,43.5,346.5,36.5,272.5,62.5,293.5,58.5,315.5,54.5]],
+  ["core__sundowner","64db79fdc09c4eafa9ce93952b5c1cb702444af629abbb468d8ea821c1bdf5fe",[609,397,361,252,-1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAA",109.5,63.5,61.5,52.5,6.5,34.5]],
+  ["core__olga_ninja","bad9b4d1d5d98b297fc44a7c4f86558550cfc1dc99b6e02d579aa6d7d746a301",[937,655,307,274,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",163.5,65.5,249.5,65.5,297.5,63.5]],
+  ["core__olga_ninja","7f81736b4e6c706085b43c2f7ac83de74e299ee369b180984f7bdfa4cd5990e3",[851,682,394,285,-1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",170.5,67.5,84.5,67.5,8.5,67.5]]
+],"tuxedo");
+globalThis.CQC_TRANCHANT.register([
+  ["core__skull_armor","fc80a1d6f2b520c82a21bc6495a82cc2f0cf7304a6d16481d55f73317e88679a",[42,541,447,466,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"TAA",341.5,82.5,389.5,82.5,434.5,82.5]]
+],"tuxedo",true);
+globalThis.CQC_TRANCHANT.register([
+  ["core__raiden","2a566997ea334058c0ee63f32c35245d435cf0b8d1f8137e91087a1276c7cfbc",[622,413,409,261,1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"TTT",259.5,80.5,334.5,72.5,398.5,63.5],[984,675,261,284,1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",133.5,33.5,195.5,65.5,241.5,101.5],[22,683,309,276,1,"hf",[["throw","zandatsu"]],"TLL",43.5,145.5,96.5,180.5,162.5,215.5]],
+  ["core__raiden","c78af71bbf90417c5e90f648b06371fa3eb0ca256f5041cae0d1d4b5ceb35674",[592,425,388,258,-1,"hf",[["light","blade"],["special","blade"],["specialForward","blade"]],"TTT",126.5,70.5,43.5,70.5,8.5,77.5],[1019,688,233,279,-1,"hf",[["heavy","blade"],["specialDown","blade"]],"TTT",116.5,15.5,182.5,29.5,217.5,42.5],[36,704,344,252,-1,"fist",[["throw","zandatsu"]],"AAA",69.5,77.5,33.5,74.5,6.5,62.5]]
+],"white-armor");
+globalThis.CQC_TRANCHANT.register([
+  ["core__vamp_mgs4","9c66f954b37caa8c7326ca057610de871227a55756ea875f7e468245b58df0f1",[1012,400,299,284,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",248.5,45.5,270.5,38.5,291.5,31.5]],
+  ["core__vamp_mgs4","adb8aba6e07cc4633d2ce2aa86c8077f5c2dec15d140a96ad18344a17fbede0a",[996,452,349,248,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"AAA",42.5,98.5,23.5,96.5,7.5,93.5]],
+  ["core__raiden_mgs2","8924a9a0f7b69e7d91c861c293f654668046d915f486ce1c6bd96ea6357d0b95",[347,813,397,265,1,"hf",[["specialForward","blade"]],"AAA",219.5,101.5,313.5,96.5,388.5,89.5]],
+  ["core__raiden_mgs2","fd217302ec6ebea0ee7e20ddead00640299b20688d9c69339dbaff3b1d0f9185",[784,11,702,427,-1,"hf",[["specialForward","blade"]],"TTT",313.5,142.5,159.5,136.5,15.5,130.5]],
+  ["core__vamp","68ba02849062ce60e9f8f52d602d491dc7f9fec97c0e210f4b7f869ea54da291",[389,751,248,318,1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",137.5,23.5,168.5,18.5,194.5,14.5]],
+  ["core__vamp","2e41d009e748d9687b4706a8b0e497640e75d6b3d14dd71fd018219416bca890",[425,776,230,290,-1,"knife",[["light","knife"],["heavy","knife"],["super","blade"]],"TTT",48.5,16.5,81.5,23.5,109.5,34.5]]
+],"zombie");
+globalThis.CQC_TRANCHANT.register([
+  ["pass40__raiden_r00","cedbde1efede67491733ed09b77835642a6ee090ee871f97adae30c3f98b5299",[16,559,493,446,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"TAA",345.5,106.5,439.5,92.5,474.5,68.5]],
+  ["core__raiden_mgs4","72bb2048d102d66822627ec5496b78a5ed968a96b4dce609c1845cb39497160a",[11,534,520,472,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",385.5,100.5,456.5,78.5,500.5,49.5],[1125,163,287,338,1,"claw",[["low","blade"]],"LLL",210.5,229.5,224.5,296.5,269.5,320.5]],
+  ["core__skull_armor","a7a611adef590cf9a14d46ebcc8c5eba6482dd1224fe779a3f5c50d6a2347b5a",[22,530,475,476,1,"fist",[["heavy","blade"],["special","blade"],["super","blade"]],"TAA",337.5,104.5,403.5,93.5,461.5,98.5]],
+  ["core__boss","203802e11cad54da3d6793734aa3efbf0980d3dc287eb49d627ccadbc5c09193",[15,572,485,422,1,"claw",[["specialForward","blade"]],"AAA",372.5,92.5,440.5,82.5,468.5,57.5]],
+  ["core__fox","680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[103,31,293,447,1,"hf",[["light","blade"]],"TTT",205.5,117.5,240.5,95.5,275.5,76.5],[572,37,372,441,1,"hf",[["heavy","blade"]],"TTT",138.5,38.5,289.5,30.5,328.5,158.5],[1062,66,459,411,1,"hf",[["special","blade"]],"TTT",192.5,169.5,298.5,179.5,437.5,172.5],[49,579,404,409,1,"hf",[["specialDown","blade"]],"LLL",369.5,30.5,379.5,210.5,270.5,333.5],[544,634,407,353,1,"hf",[["super","blade"]],"TTT",341.5,103.5,369.5,62.5,397.5,13.5]],
+  ["core__raiden","aa3166231a81d2c4f8806932b3cfa918cddcba6790fa6faa8712a31e9cc5b20e",[19,587,496,416,1,"claw",[["light","blade"],["heavy","blade"],["throw","zandatsu"],["special","blade"],["specialDown","blade"],["specialForward","blade"]],"AAA",378.5,98.5,448.5,81.5,476.5,73.5]],
+  ["core__sam","37ab06e423ff5b8e14eede6b5c99f63255948ba286b7d920b106c3fc0cbe0123",[32,583,467,428,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",352.5,117.5,413.5,91.5,444.5,65.5]]
+],"zombie",true);
+globalThis.CQC_TRANCHANT.register([
+  ["pass19__raptor_mgr","ea05afe657ed05a9183d7f4388fda523a41f1909d06b454b1faba4c8df38a53f",[24,570,519,407,1,"claw",[["light","blade"],["heavy","blade"]],"LLL",347.5,285.5,428.5,349.5,504.5,386.5],[1057,128,423,338,1,"claw",[["low","blade"]],"TLL",237.5,284.5,317.5,294.5,378.5,314.5]],
+  ["completion44__parasite_camo_44","d67bc767b39e87e1ac0ba5601202ac181834ba5a005fd9b896768a0ca1d5e8a4",[60,617,417,377,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAA",287.5,91.5,347.5,91.5,403.5,89.5]],
+  ["roster50__miller_mg2","e9a39bc9b957ec137f53852feb18af9677003f3cef508d2c486ef0b95873024a",[18,597,485,413,1,"claw",[["specialForward","blade"]],"AAA",364.5,85.5,429.5,70.5,468.5,46.5]],
+  ["roster51__grayfox_tts","d145dfe0e06b1c2f7670e3d0d139542eacd3819f0080da858c87c35274cb70df",[1,568,525,395,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",414.5,77.5,474.5,72.5,507.5,58.5]],
+  ["roster51__boss_delta","7388d4ed06e1f4e63570908fbce2054c2b7189ea9a2071e40f997142ebf5a06c",[29,562,483,427,1,"stock",[["specialForward","blade"]],"AAA",390.5,93.5,424.5,70.5,470.5,65.5]],
+  ["roster51__dolzaev_mgr","c33a5826970846865070d9fd8d96b92fb5c15154f5510802911faf132f98733c",[31,542,498,438,1,"claw",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"AAA",359.5,101.5,433.5,91.5,479.5,68.5]],
+  ["core__olga_ninja","61aade9e8d457f919c98417651404cf7aa72171522a8e314046b8136e116faf8",[24,576,484,427,1,"claw",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"AAA",347.5,111.5,427.5,96.5,473.5,78.5]],
+  ["core__blade_wolf","d62ea7d89b7376f594233211c4e018e3a53d5e47f296747b4b6ed34ab50b0ed2",[12,548,494,350,1,"saw",[["heavy","blade"],["specialDown","blade"],["super","blade"]],"TTT",291.5,101.5,377.5,129.5,421.5,154.5]],
+  ["core__khamsin","22050e81f656fae453f6007e19c3271dc1d157769411988c1022416dc6bf79af",[35,633,464,319,1,"axe",[["light","spear"],["heavy","spear"],["special","blade"]],"LLL",360.5,272.5,412.5,284.5,453.5,278.5]],
+  ["core__teliko","2e7d842d71433abc51ba0e9d18757970b7f42ec1af49edb8c5cd2bedadaf0cd4",[15,588,486,419,1,"knife",[["specialForward","blade"]],"AAA",432.5,74.5,457.5,84.5,477.5,66.5]],
+  ["core__null_mpo","a29e4c863212b97ddf7a0f6f6e35e88cc9037f4826fd7b0196eafe9b71ade126",[63,533,406,469,1,"kick",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"TTT",251.5,156.5,347.5,137.5,389.5,88.5]],
+  ["core__gene","3ada132538208894e780016afe7a70d89348ae8353bd2db3d326308f9fa1e1a9",[14,586,488,410,1,"claw",[["light","knife"],["heavy","knife"],["specialForward","knife"]],"AAA",365.5,109.5,429.5,90.5,468.5,62.5]],
+  ["core__owl","7c683583f6984f9d3022d87f330f98eb954cca3906f4a8c516b9f8f903ddcf77",[15,553,517,446,1,"knife",[["light","knife"],["heavy","knife"]],"AAA",441.5,143.5,470.5,141.5,502.5,138.5]],
+  ["core__mistral","bf343b56cf73d00151bab42f9ce17bc5e5bab1364a242a46356e14e7ece1fd65",[18,564,514,444,1,"steel",[["light","spear"],["heavy","spear"],["special","blade"],["super","blade"]],"TTT",192.5,234.5,72.5,311.5,10.5,349.5],[1034,92,434,407,1,"steel",[["specialDown","blade"]],"LLL",126.5,268.5,64.5,329.5,18.5,368.5]],
+  ["core__monsoon","e84d07f04efa109cb5ae02b91836cdd1dc2a92d3dc4cec91f6f4c267619aec1e",[77,522,353,480,1,"knife",[["light","blade"],["heavy","blade"],["special","blade"]],"AAATTT",289.5,53.5,312.5,73.5,332.5,96.5,34.5,203.5,23.5,238.5,8.5,270.5]],
+  ["core__sundowner","3f793b0312e7e4e8c37464046a193b077c7b2cbd78ab0271763f25d1dea5fff6",[15,541,496,439,1,"red",[["light","machete"],["heavy","machete"],["special","blade"],["super","blade"]],"LLL",173.5,218.5,210.5,244.5,245.5,271.5]],
+  ["core__solidus","b97c834a1b478b8590afa0b4b1777b6bb8730a8e4b297ee0792fa13dcf239a05",[8,574,542,414,1,"steel",[["light","blade"],["heavy","blade"],["special","blade"],["super","blade"]],"AAATLL",418.5,125.5,475.5,125.5,530.5,123.5,98.5,205.5,176.5,245.5,238.5,275.5]],
+  ["archive__eli","753a9533207a99c4de5a2c722df073dfc8a291264dd5aa84223df8f9ab3e1eb7",[20,543,493,474,1,"steel",[["light","knife"],["heavy","knife"],["special","blade"]],"TTL",78.5,249.5,55.5,326.5,60.5,366.5]],
+  ["archive__harab","c4029a5e774bccb422aba9954251646694f1a85d530c3c4d70946316bf5a79cc",[17,556,495,430,1,"fist",[["special","blade"],["specialForward","blade"]],"TTT",340.5,110.5,418.5,102.5,483.5,115.5]],
+  ["archive__chaigidiel","cd00c1d3cea15587d8106f77e810fa875c91d816e706f60c568aebd512090e8f",[34,585,477,379,1,"stock",[["special","blade"],["specialForward","blade"]],"TTT",345.5,103.5,423.5,101.5,462.5,101.5]],
+  ["archive__captain","1881af40a425e0c4cf2373a41688b8e2272a405c86bdb67433516d74fc7b0cd4",[27,602,507,381,1,"steel",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",375.5,118.5,448.5,113.5,494.5,113.5]],
+  ["archive__reeve","e0a6f949befc2c3bcfa28c46394a8b594e24800953828a3ac813801f95f1543e",[41,582,410,402,1,"fist",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"TTT",297.5,153.5,323.5,161.5,355.5,163.5]],
+  ["archive__raiden_vr","b72e881cb48a1f1cafd851936a309ec3b4ce61ee98db7f59bb561c64aa9b1c8a",[24,590,553,388,1,"hf",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["specialForward","blade"],["super","blade"]],"AAA",409.5,118.5,478.5,118.5,540.5,118.5]],
+  ["archive__raiden_rising_proto","18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[73,104,316,379,1,"hf",[["light","blade"]],"LTT",96.5,197.5,237.5,147.5,304.5,97.5],[520,17,409,466,1,"hf",[["heavy","blade"]],"TTT",89.5,71.5,322.5,51.5,392.5,203.5],[1010,133,519,349,1,"hf",[["special","blade"]],"TTT",210.5,122.5,354.5,110.5,495.5,108.5],[50,519,371,479,1,"hf",[["specialDown","blade"]],"TTT",300.5,139.5,352.5,64.5,341.5,15.5],[464,608,612,389,1,"hf",[["super","blade"]],"TTT",428.5,108.5,535.5,81.5,592.5,26.5]],
+  ["archive__nicholas_survive","465eef5d9fd9415471b37c9c3c374926729572e414620fa0e9f5c31bd54398de",[21,554,500,444,1,"claw",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",383.5,92.5,445.5,68.5,482.5,49.5]],
+  ["archive__dan_survive","4ba9f8d7cc1c9408983bbd2df38969199f1e4ba5e0f1accefe0f216c4887ac74",[65,524,402,486,1,"claw",[["light","spear"],["heavy","spear"],["special","spear"],["super","spear"]],"AAA",303.5,80.5,350.5,39.5,385.5,30.5]],
+  ["completion44__tengu_soldier_44","cf8f669b61f16812746e172760a64cd7dc6b37cc6d84e8a17df3ac8666a47189",[76,547,376,459,1,"stock",[["light","blade"],["heavy","blade"],["special","blade"],["specialDown","blade"],["super","blade"]],"TTT",248.5,106.5,317.5,103.5,364.5,100.5]]
+],"zombie-archive",true);
+// Seventeen points along each existing coloured stroke, in local pixels.
+globalThis.CQC_TRANCHANT.painted([
+  ["680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[103,31,293,447],"#91ffb6","TTTTTTTTTTTTTTTTT",201.5,118.5,210.5,114.5,211.5,114.5,216.5,112.5,221.5,108.5,225.5,105.5,230.5,102.5,234.5,100.5,238.5,97.5,243.5,94.5,247.5,91.5,252.5,88.5,257.5,86.5,262.5,83.5,266.5,81.5,271.5,79.5,275.5,76.5],
+  ["680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[572,37,372,441],"#91ffb6","TTTTTTTTTTTTTTTTT",138.5,38.5,155.5,28.5,172.5,21.5,189.5,17.5,208.5,14.5,228.5,14.5,247.5,16.5,265.5,21.5,282.5,28.5,297.5,38.5,311.5,52.5,322.5,68.5,330.5,84.5,334.5,102.5,335.5,122.5,334.5,141.5,328.5,158.5],
+  ["680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[1062,66,459,411],"#91ffb6","TTTTTTTTTTTTTTTTT",192.5,169.5,207.5,172.5,222.5,175.5,237.5,177.5,252.5,179.5,268.5,179.5,284.5,179.5,300.5,178.5,315.5,176.5,330.5,174.5,345.5,172.5,360.5,170.5,376.5,168.5,391.5,168.5,407.5,168.5,423.5,168.5,437.5,172.5],
+  ["680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[49,579,404,409],"#91ffb6","LLLLLLLLLLLLLLLLL",369.5,30.5,376.5,50.5,381.5,71.5,385.5,92.5,387.5,114.5,387.5,137.5,385.5,159.5,382.5,180.5,379.5,202.5,369.5,220.5,359.5,239.5,348.5,257.5,335.5,275.5,320.5,292.5,304.5,308.5,287.5,322.5,270.5,333.5],
+  ["680b97f95c0227cbbafbd9482fab685418b499c85f5539c6bc722b5c17b9ca28",[544,634,407,353],"#91ffb6","TTTTTTTTTTTTTTTTT",341.5,102.5,346.5,97.5,349.5,90.5,352.5,85.5,356.5,80.5,359.5,74.5,363.5,69.5,368.5,63.5,370.5,57.5,373.5,52.5,377.5,46.5,380.5,41.5,384.5,35.5,388.5,29.5,390.5,24.5,394.5,18.5,397.5,13.5],
+  ["2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[72,9,339,476],"#70dbff","TTTTTTTTTTTTTTTTT",226.5,118.5,234.5,117.5,242.5,117.5,249.5,114.5,254.5,109.5,256.5,102.5,260.5,95.5,265.5,90.5,268.5,84.5,276.5,83.5,282.5,80.5,289.5,77.5,295.5,73.5,301.5,69.5,308.5,67.5,315.5,64.5,321.5,61.5],
+  ["2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[523,7,454,476],"#70dbff","TTTTTTTTTTTTTTTTT",77.5,99.5,104.5,74.5,133.5,57.5,164.5,43.5,198.5,36.5,234.5,36.5,271.5,36.5,306.5,39.5,338.5,52.5,371.5,58.5,382.5,86.5,402.5,115.5,416.5,146.5,419.5,181.5,419.5,217.5,410.5,250.5,393.5,279.5],
+  ["2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[1032,87,492,397],"#70dbff","TTTTTTTTTTTTTTTTT",290.5,147.5,301.5,154.5,313.5,156.5,325.5,158.5,338.5,158.5,351.5,158.5,364.5,158.5,376.5,158.5,387.5,155.5,400.5,153.5,412.5,152.5,424.5,149.5,435.5,145.5,446.5,141.5,457.5,135.5,467.5,128.5,475.5,119.5],
+  ["2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[33,563,432,424],"#70dbff","TTTTTTTTTTTTTLLLL",371.5,24.5,383.5,41.5,390.5,60.5,394.5,81.5,394.5,102.5,394.5,124.5,394.5,146.5,391.5,167.5,386.5,186.5,379.5,205.5,370.5,223.5,360.5,242.5,349.5,259.5,336.5,275.5,325.5,292.5,309.5,308.5,295.5,323.5],
+  ["2f323071a4eeac4467fd7bbc125657e1c3ba7c0715260b96309a4d6540b09cb6",[475,545,552,440],"#70dbff","TTTTTTTTTTTTTTTTT",404.5,132.5,415.5,133.5,423.5,125.5,429.5,117.5,436.5,108.5,444.5,100.5,451.5,93.5,459.5,85.5,467.5,77.5,475.5,69.5,483.5,61.5,491.5,53.5,499.5,46.5,507.5,39.5,516.5,31.5,524.5,24.5,532.5,19.5],
+  ["c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[79,29,296,434],"#ffa544","TTTTTTTTTTTTTTTTT",209.5,118.5,215.5,116.5,219.5,112.5,223.5,110.5,228.5,107.5,233.5,104.5,237.5,100.5,241.5,98.5,246.5,97.5,251.5,94.5,256.5,91.5,260.5,89.5,265.5,86.5,270.5,83.5,274.5,81.5,279.5,78.5,283.5,76.5],
+  ["c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[536,44,418,418],"#ffa544","TTTTTTTTTTTTTTTTT",173.5,39.5,187.5,29.5,203.5,23.5,219.5,19.5,236.5,17.5,254.5,17.5,272.5,18.5,289.5,21.5,306.5,23.5,319.5,36.5,331.5,48.5,344.5,61.5,353.5,75.5,357.5,91.5,357.5,109.5,355.5,127.5,350.5,142.5],
+  ["c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[1033,69,470,384],"#ffa544","TTAAAAAAAAAAAAAAA",225.5,165.5,239.5,170.5,253.5,174.5,269.5,174.5,284.5,172.5,298.5,169.5,312.5,165.5,327.5,163.5,342.5,162.5,356.5,162.5,370.5,164.5,385.5,167.5,400.5,168.5,416.5,168.5,431.5,167.5,445.5,162.5,457.5,156.5],
+  ["c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[39,575,425,386],"#ffa544","TTTTTTTTTTTTTTTTL",347.5,36.5,363.5,47.5,377.5,61.5,386.5,76.5,394.5,92.5,399.5,110.5,401.5,128.5,401.5,148.5,398.5,163.5,394.5,181.5,388.5,198.5,381.5,214.5,373.5,231.5,364.5,246.5,353.5,262.5,342.5,276.5,328.5,289.5],
+  ["c5d364f204384eb4770ca65e13b914d59467cbbfbceb4d01fb23e77a769853c5",[544,632,398,333],"#ffa544","TTTTTTTTTTTTTTTTT",343.5,94.5,348.5,89.5,348.5,84.5,351.5,79.5,354.5,74.5,358.5,70.5,362.5,66.5,363.5,60.5,364.5,55.5,367.5,50.5,370.5,45.5,373.5,40.5,376.5,35.5,378.5,31.5,381.5,26.5,384.5,21.5,387.5,17.5],
+  ["5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[64,89,408,387],"#70dbff","TTTTTTTTTTTTTTTTT",234.5,222.5,246.5,222.5,256.5,221.5,268.5,221.5,279.5,220.5,289.5,219.5,299.5,217.5,310.5,217.5,322.5,217.5,331.5,211.5,341.5,208.5,350.5,204.5,359.5,198.5,367.5,192.5,376.5,188.5,385.5,180.5,392.5,173.5],
+  ["5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[549,0,441,476],"#70dbff","TTTTTTTTTTTTTTTTT",71.5,98.5,98.5,77.5,124.5,58.5,154.5,45.5,188.5,43.5,223.5,43.5,258.5,43.5,293.5,44.5,322.5,56.5,350.5,74.5,373.5,99.5,392.5,127.5,404.5,157.5,408.5,190.5,408.5,225.5,404.5,258.5,389.5,285.5],
+  ["5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[1044,145,487,329],"#70dbff","TTTTTTTTTTTTTTTTT",179.5,150.5,194.5,157.5,212.5,159.5,232.5,159.5,250.5,160.5,269.5,160.5,289.5,160.5,308.5,160.5,327.5,160.5,346.5,160.5,365.5,160.5,384.5,159.5,403.5,159.5,420.5,154.5,436.5,145.5,452.5,137.5,465.5,124.5],
+  ["5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[54,509,377,477],"#70dbff","TTTTTTTTTTTTTTTTT",314.5,19.5,322.5,34.5,331.5,48.5,337.5,63.5,343.5,78.5,345.5,95.5,346.5,112.5,347.5,129.5,347.5,145.5,346.5,163.5,344.5,179.5,341.5,196.5,336.5,211.5,331.5,227.5,324.5,242.5,318.5,257.5,306.5,268.5],
+  ["5c7f990e8452f37a447c94a31fad12209b3c2321e8b695fda4c2ea0e2a5cb357",[510,533,504,452],"#70dbff","00000000000000000",290.5,153.5,303.5,143.5,316.5,134.5,328.5,124.5,341.5,116.5,353.5,106.5,366.5,98.5,380.5,93.5,395.5,92.5,409.5,84.5,420.5,74.5,432.5,63.5,445.5,54.5,456.5,43.5,468.5,33.5,480.5,22.5,491.5,12.5],
+  ["4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[119,48,264,422],"#70dbff","TTTTTTTTTTTTTTTTT",189.5,98.5,193.5,94.5,197.5,92.5,200.5,90.5,204.5,87.5,208.5,84.5,211.5,82.5,215.5,79.5,219.5,76.5,222.5,74.5,226.5,71.5,230.5,68.5,234.5,66.5,237.5,64.5,241.5,61.5,245.5,58.5,248.5,57.5],
+  ["4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[551,37,366,432],"#70dbff","TTTTTTTTTTTTTTTTT",344.5,115.5,341.5,96.5,334.5,78.5,322.5,63.5,308.5,49.5,293.5,37.5,276.5,29.5,258.5,23.5,240.5,19.5,220.5,19.5,200.5,19.5,180.5,21.5,162.5,25.5,144.5,31.5,128.5,39.5,112.5,49.5,97.5,61.5],
+  ["4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[1020,90,502,373],"#70dbff","TTTTTTTTTTTTTTTTT",329.5,156.5,340.5,156.5,350.5,156.5,359.5,157.5,369.5,158.5,379.5,158.5,389.5,158.5,399.5,158.5,409.5,158.5,419.5,158.5,429.5,157.5,438.5,156.5,448.5,154.5,457.5,153.5,466.5,150.5,475.5,148.5,484.5,146.5],
+  ["4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[52,557,385,413],"#70dbff","LLLLLLLLLLLLLLLLL",326.5,13.5,341.5,31.5,351.5,50.5,359.5,71.5,364.5,92.5,367.5,114.5,368.5,137.5,367.5,161.5,363.5,183.5,358.5,204.5,351.5,225.5,343.5,245.5,333.5,265.5,322.5,284.5,310.5,302.5,295.5,320.5,279.5,334.5],
+  ["4c8cbd05d10dba47562f1adf9fe0cfd4ef4140948acae1e787876c6939118dab",[535,616,407,351],"#70dbff","TTTTTTTTTTTTTTTTT",320.5,95.5,326.5,89.5,330.5,84.5,335.5,78.5,339.5,73.5,344.5,67.5,348.5,62.5,351.5,56.5,357.5,51.5,362.5,46.5,367.5,41.5,372.5,35.5,376.5,30.5,382.5,24.5,387.5,19.5,392.5,14.5,396.5,9.5],
+  ["aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[130,48,234,424],"#70dbff","TTTTTTTTTTTTTTTTT",124.5,105.5,131.5,105.5,137.5,103.5,142.5,100.5,148.5,96.5,153.5,93.5,158.5,88.5,162.5,84.5,168.5,83.5,175.5,82.5,180.5,80.5,186.5,78.5,192.5,75.5,197.5,73.5,203.5,71.5,209.5,69.5,214.5,67.5],
+  ["aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[583,50,367,421],"#70dbff","TTTTTTTTTTTTTTTTT",115.5,31.5,131.5,25.5,145.5,20.5,161.5,18.5,178.5,17.5,195.5,17.5,212.5,18.5,228.5,21.5,243.5,27.5,257.5,34.5,270.5,42.5,283.5,55.5,293.5,68.5,300.5,81.5,306.5,96.5,310.5,111.5,310.5,128.5],
+  ["aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[1070,96,453,374],"#70dbff","AAAAAAAAAAAAAAAAA",323.5,100.5,330.5,94.5,337.5,91.5,345.5,91.5,353.5,91.5,362.5,91.5,370.5,91.5,377.5,93.5,385.5,96.5,392.5,98.5,400.5,98.5,409.5,98.5,417.5,98.5,423.5,97.5,430.5,92.5,437.5,89.5,442.5,84.5],
+  ["aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[69,570,366,395],"#70dbff","TTTTTTTTTTLLLLLLL",302.5,10.5,317.5,28.5,327.5,47.5,336.5,68.5,342.5,89.5,345.5,111.5,347.5,134.5,347.5,158.5,344.5,180.5,338.5,202.5,332.5,223.5,323.5,243.5,312.5,262.5,300.5,281.5,285.5,299.5,268.5,316.5,251.5,329.5],
+  ["aa9c169e427ec56aa25cbde51739dd92fa3848b56de20b67a8c7f085be55f127",[551,552,407,407],"#70dbff","TTTTTTTTTTTTTTTTT",330.5,87.5,335.5,81.5,338.5,76.5,342.5,71.5,346.5,66.5,351.5,61.5,355.5,57.5,357.5,51.5,362.5,46.5,367.5,41.5,371.5,37.5,375.5,32.5,380.5,27.5,385.5,22.5,389.5,18.5,394.5,13.5,397.5,8.5],
+  ["20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[79,78,330,413],"#38fffa","TTLLLLLLLLLLLLLLL",163.5,179.5,172.5,181.5,182.5,181.5,191.5,182.5,200.5,182.5,210.5,182.5,219.5,182.5,228.5,181.5,238.5,180.5,247.5,179.5,255.5,177.5,265.5,175.5,273.5,173.5,281.5,171.5,290.5,167.5,298.5,164.5,305.5,160.5],
+  ["20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[575,27,386,466],"#38fffa","TTTTTTTTTTTTTTTTT",120.5,21.5,142.5,21.5,163.5,21.5,184.5,21.5,204.5,24.5,223.5,29.5,242.5,35.5,260.5,42.5,278.5,52.5,294.5,59.5,309.5,74.5,324.5,89.5,338.5,105.5,349.5,121.5,359.5,138.5,367.5,156.5,372.5,175.5],
+  ["20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[1054,144,475,348],"#38fffa","LLLLLLLLLLLLLLLLL",156.5,155.5,174.5,159.5,192.5,163.5,210.5,166.5,229.5,168.5,248.5,168.5,267.5,168.5,287.5,168.5,305.5,166.5,323.5,162.5,342.5,161.5,361.5,160.5,379.5,158.5,397.5,155.5,415.5,152.5,433.5,147.5,449.5,141.5],
+  ["20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[89,519,313,488],"#38fffa","TTTTTTTTTTTTTTTTT",265.5,30.5,272.5,41.5,277.5,51.5,282.5,63.5,286.5,74.5,289.5,85.5,290.5,97.5,292.5,110.5,293.5,122.5,294.5,134.5,294.5,147.5,294.5,160.5,293.5,173.5,291.5,185.5,288.5,196.5,284.5,208.5,279.5,218.5],
+  ["20ff93f30f053c9d43aff1a7326e4ac1768ba7ee2661285191c07f2792d1d799",[478,568,537,437],"#38fffa","TTTTTTTTTTTTTTTTT",384.5,143.5,392.5,135.5,400.5,127.5,408.5,119.5,416.5,111.5,424.5,103.5,432.5,95.5,439.5,88.5,448.5,81.5,456.5,73.5,464.5,65.5,472.5,58.5,480.5,50.5,488.5,43.5,496.5,36.5,504.5,29.5,511.5,22.5],
+  ["18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[73,104,316,379],"#70dbff","LLLLLLLTTTTTTTTTT",96.5,198.5,110.5,194.5,124.5,189.5,138.5,185.5,152.5,180.5,165.5,175.5,179.5,170.5,192.5,165.5,206.5,159.5,219.5,154.5,232.5,147.5,245.5,140.5,257.5,134.5,270.5,125.5,282.5,117.5,293.5,107.5,304.5,97.5],
+  ["18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[520,17,409,466],"#70dbff","TTTTTTTTTTTTTTTTT",90.5,71.5,111.5,52.5,133.5,41.5,157.5,32.5,183.5,29.5,211.5,29.5,238.5,29.5,265.5,33.5,288.5,42.5,312.5,51.5,329.5,65.5,349.5,85.5,365.5,106.5,378.5,128.5,388.5,151.5,393.5,176.5,392.5,203.5],
+  ["18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[1010,133,519,349],"#70dbff","TTTTTTTTTTTTTTTTT",210.5,122.5,228.5,122.5,246.5,121.5,264.5,121.5,282.5,119.5,299.5,118.5,317.5,116.5,334.5,115.5,352.5,112.5,369.5,110.5,387.5,110.5,405.5,110.5,423.5,110.5,442.5,110.5,459.5,109.5,478.5,109.5,495.5,108.5],
+  ["18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[50,519,371,479],"#70dbff","TTTTTTTTTTTTTTTTT",300.5,139.5,310.5,137.5,317.5,130.5,323.5,124.5,325.5,114.5,330.5,107.5,334.5,99.5,339.5,91.5,343.5,83.5,346.5,75.5,349.5,67.5,351.5,59.5,351.5,49.5,351.5,39.5,349.5,31.5,346.5,22.5,341.5,15.5],
+  ["18593d319af11ccb5b368b793bc93cd5a7d1e57b42a57fb31acba205b0195c49",[464,608,612,389],"#70dbff","TTTTTTTTTTTTTTTTT",427.5,108.5,436.5,116.5,449.5,116.5,459.5,109.5,468.5,100.5,480.5,96.5,491.5,92.5,502.5,88.5,513.5,82.5,525.5,81.5,537.5,78.5,546.5,69.5,555.5,60.5,564.5,51.5,574.5,42.5,583.5,33.5,592.5,26.5],
+  ["aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[34,111,395,359],"#70dbff","LTTTTTTTTTTTTTTTT",178.5,184.5,190.5,181.5,201.5,177.5,211.5,168.5,221.5,164.5,233.5,159.5,244.5,156.5,255.5,153.5,267.5,150.5,278.5,145.5,288.5,140.5,300.5,137.5,310.5,129.5,320.5,122.5,330.5,118.5,341.5,112.5,351.5,107.5],
+  ["aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[519,29,422,440],"#70dbff","TTTTTTTTTTTTTTTTT",343.5,59.5,325.5,47.5,303.5,42.5,280.5,41.5,257.5,41.5,234.5,41.5,210.5,41.5,187.5,43.5,165.5,46.5,146.5,55.5,127.5,65.5,108.5,78.5,91.5,93.5,75.5,109.5,59.5,126.5,49.5,145.5,38.5,163.5],
+  ["aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[1019,150,487,320],"#70dbff","TTTTTTTTTTTTTTTTT",237.5,130.5,252.5,130.5,266.5,130.5,280.5,130.5,295.5,130.5,308.5,129.5,323.5,129.5,337.5,128.5,351.5,128.5,365.5,128.5,379.5,127.5,393.5,127.5,408.5,127.5,422.5,127.5,436.5,126.5,450.5,126.5,463.5,126.5],
+  ["aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[24,541,375,438],"#70dbff","TTTTTTTTTTTTTTTTL",258.5,30.5,277.5,29.5,295.5,31.5,308.5,44.5,322.5,58.5,329.5,73.5,329.5,92.5,326.5,109.5,319.5,125.5,311.5,141.5,304.5,156.5,295.5,171.5,287.5,187.5,277.5,202.5,267.5,217.5,256.5,230.5,242.5,239.5],
+  ["aaa55339c66e3ab01420df134cbe79c750dd9821a7f994151a7b327dd51e4bfb",[488,589,468,390],"#70dbff","TTTTTTTTTTTTTTTTT",264.5,19.5,287.5,16.5,309.5,19.5,331.5,24.5,352.5,32.5,372.5,40.5,392.5,50.5,415.5,51.5,436.5,58.5,453.5,75.5,454.5,93.5,451.5,115.5,436.5,131.5,416.5,140.5,397.5,153.5,379.5,165.5,360.5,175.5],
+  ["3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[57,63,387,392],"#70dbff","TTTTTTTTTTTTTTTTT",68.5,112.5,84.5,120.5,100.5,128.5,116.5,135.5,132.5,141.5,148.5,148.5,164.5,156.5,179.5,166.5,194.5,175.5,211.5,181.5,227.5,187.5,243.5,196.5,259.5,203.5,275.5,211.5,290.5,219.5,306.5,226.5,322.5,232.5],
+  ["3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[511,21,499,433],"#70dbff","TTTTTTTTTTTT00000",119.5,196.5,96.5,173.5,94.5,142.5,108.5,116.5,131.5,93.5,153.5,71.5,180.5,57.5,208.5,46.5,235.5,35.5,264.5,28.5,295.5,25.5,327.5,25.5,358.5,27.5,388.5,31.5,415.5,44.5,441.5,61.5,463.5,82.5],
+  ["3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[1056,114,460,330],"#70dbff","TTTTTTTTTTTTTTTTT",142.5,140.5,159.5,148.5,174.5,157.5,188.5,171.5,206.5,175.5,225.5,175.5,244.5,175.5,263.5,175.5,283.5,174.5,302.5,174.5,321.5,174.5,341.5,174.5,360.5,175.5,379.5,175.5,399.5,175.5,418.5,175.5,437.5,174.5],
+  ["3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[57,517,388,452],"#70dbff","TTTTTTTTTTTTTTTTT",131.5,222.5,152.5,219.5,174.5,217.5,191.5,208.5,210.5,199.5,229.5,191.5,247.5,183.5,266.5,175.5,283.5,164.5,300.5,153.5,316.5,137.5,331.5,122.5,347.5,106.5,357.5,89.5,365.5,71.5,370.5,51.5,370.5,31.5],
+  ["3fe95b7b028772b4db8020a08b6f457910eb81f8f669814af4204ec832aaae1e",[472,630,583,338],"#70dbff","TTTTTTTTTT0000000",243.5,130.5,263.5,130.5,282.5,134.5,300.5,140.5,316.5,150.5,334.5,153.5,353.5,150.5,373.5,150.5,394.5,150.5,414.5,149.5,434.5,149.5,453.5,147.5,474.5,147.5,494.5,146.5,514.5,146.5,534.5,146.5,554.5,146.5],
+  ["4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[80,97,323,375],"#70dbff","TTTTTTTTTTTTTTTTT",256.5,62.5,267.5,73.5,272.5,85.5,271.5,99.5,261.5,109.5,251.5,119.5,239.5,125.5,224.5,125.5,212.5,130.5,201.5,139.5,189.5,143.5,176.5,148.5,164.5,154.5,152.5,159.5,140.5,164.5,128.5,170.5,116.5,175.5],
+  ["4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[557,28,385,444],"#70dbff","TTTTTTTTTTTTTTTTT",120.5,57.5,145.5,57.5,169.5,57.5,193.5,57.5,217.5,57.5,239.5,62.5,260.5,69.5,279.5,80.5,299.5,85.5,308.5,105.5,320.5,124.5,329.5,145.5,329.5,169.5,329.5,193.5,329.5,217.5,329.5,241.5,318.5,260.5],
+  ["4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[1041,140,455,332],"#70dbff","AAAAAAAAAAAAAAAAA",270.5,96.5,280.5,97.5,290.5,97.5,300.5,97.5,310.5,97.5,320.5,97.5,330.5,97.5,340.5,97.5,350.5,97.5,360.5,97.5,370.5,97.5,380.5,97.5,390.5,97.5,399.5,97.5,409.5,97.5,419.5,95.5,428.5,95.5],
+  ["4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[66,518,363,469],"#70dbff","TTTTTTTTTTTTTTTTT",249.5,97.5,268.5,90.5,287.5,84.5,302.5,69.5,317.5,54.5,315.5,68.5,306.5,86.5,301.5,105.5,292.5,122.5,280.5,139.5,269.5,155.5,259.5,172.5,244.5,187.5,229.5,202.5,214.5,217.5,197.5,228.5,180.5,237.5],
+  ["4f2316274da1e73c9c4763faa19d1d679d78fb791ca92ddc6c9c5ae701ae5c18",[566,627,400,359],"#70dbff","AAAAAAAAAAAAAAAAA",273.5,74.5,288.5,73.5,303.5,73.5,318.5,73.5,333.5,73.5,347.5,70.5,360.5,65.5,363.5,63.5,350.5,69.5,338.5,76.5,327.5,87.5,316.5,97.5,305.5,107.5,291.5,111.5,276.5,111.5,261.5,111.5,247.5,113.5],
+  ["69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[36,79,410,410],"#70dbff","LTTTTTTTAAAAAAAAA",138.5,196.5,155.5,191.5,171.5,186.5,187.5,182.5,203.5,177.5,219.5,172.5,235.5,166.5,251.5,161.5,266.5,155.5,282.5,149.5,298.5,143.5,313.5,136.5,328.5,128.5,344.5,125.5,360.5,118.5,374.5,110.5,387.5,100.5],
+  ["69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[528,4,455,486],"#70dbff","TTTTTTTTTTTTTTTTT",58.5,81.5,88.5,59.5,120.5,43.5,154.5,31.5,190.5,23.5,227.5,21.5,266.5,22.5,303.5,26.5,340.5,30.5,373.5,44.5,400.5,72.5,418.5,103.5,422.5,140.5,421.5,178.5,403.5,210.5,378.5,238.5,350.5,262.5],
+  ["69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[1000,102,536,385],"#70dbff","TAAAAAAAAAAAAAAAA",275.5,127.5,290.5,128.5,305.5,127.5,320.5,126.5,335.5,126.5,350.5,124.5,365.5,123.5,381.5,123.5,396.5,122.5,411.5,121.5,424.5,117.5,440.5,117.5,455.5,117.5,471.5,116.5,486.5,116.5,501.5,116.5,516.5,117.5],
+  ["69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[44,525,388,486],"#70dbff","LLTTTTTTTTTTTTTTT",135.5,303.5,159.5,296.5,181.5,286.5,204.5,277.5,226.5,267.5,247.5,254.5,268.5,240.5,287.5,224.5,305.5,206.5,323.5,187.5,339.5,167.5,350.5,145.5,356.5,122.5,363.5,99.5,365.5,73.5,365.5,47.5,357.5,24.5],
+  ["69af8a3fb2553ea3034a4aaf11c55109f211ad82bfec1522242138e98b1635eb",[469,592,631,418],"#70dbff","TTTTTTTTTTTTTTTTT",391.5,151.5,413.5,148.5,434.5,145.5,455.5,139.5,474.5,130.5,494.5,123.5,510.5,107.5,530.5,102.5,550.5,93.5,568.5,83.5,590.5,83.5,580.5,69.5,564.5,53.5,548.5,37.5,530.5,26.5,511.5,17.5,492.5,10.5]
+]);

@@ -66,28 +66,71 @@
 window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let selected=AUDIT.titles[0].id,picks=[],ready=false;window.CQC_PASS17_CODEX_ORIGINALS?.applyRoster(FIGHTERS,AUDIT);window.CQC_PASS18_ROSTER_PRESENTATION?.apply(FIGHTERS);const byUid=uid=>FIGHTERS.find(f=>f.uid===uid);function show(id){['detail','overview','gaps'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#fight').classList.add('hidden')}function drawPortrait(canvas,f){if(f.pass19Reference){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,f.color||'#566b5d');g.addColorStop(1,'#07100c');c.fillStyle=g;c.fillRect(0,0,w,h);window.CQC_MODE_ROSTER_LINKS.drawPreview(null,c,f,w*.5,h*.94,-1,Math.min(w/260,h/300),{time:0},()=>drawPortrait(canvas,f));return;}if(window.CQC_PASS17_CODEX_ART?.drawPortrait(canvas,f))return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,f.color||'#566b5d');g.addColorStop(1,'#07100c');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#0005';c.beginPath();c.ellipse(w*.63,h*.92,w*.22,h*.06,0,0,Math.PI*2);c.fill();const v=f.visual||{},col=f.color||'#6d7c70',acc=f.accent||'#c9d2c8',skin=v.skin||'#c99b7c';c.save();c.translate(w*.62,h*.94);c.scale(.52,.52);c.strokeStyle='#06100c';c.lineWidth=5;c.lineCap='round';c.strokeStyle='#06100c';c.lineWidth=21;c.beginPath();c.moveTo(-18,-70);c.lineTo(-29,0);c.moveTo(18,-70);c.lineTo(31,0);c.stroke();c.strokeStyle=col;c.lineWidth=13;c.stroke();c.fillStyle=col;c.strokeStyle='#06100c';c.lineWidth=5;c.beginPath();c.roundRect(-39,-180,78,112,17);c.fill();c.stroke();c.fillStyle=acc;c.globalAlpha=.5;c.fillRect(-27,-166,54,62);c.globalAlpha=1;c.strokeStyle='#06100c';c.lineWidth=19;c.beginPath();c.moveTo(-34,-163);c.lineTo(-62,-103);c.moveTo(34,-163);c.lineTo(69,-127);c.stroke();c.strokeStyle=col;c.lineWidth=12;c.stroke();c.fillStyle=skin;c.strokeStyle='#06100c';c.lineWidth=4;c.beginPath();c.arc(0,-218,29,0,Math.PI*2);c.fill();c.stroke();c.fillStyle=v.hairColor||'#302b26';c.beginPath();c.arc(0,-229,30,Math.PI,0);c.fill();if(v.headgear){c.fillStyle=acc;c.fillRect(-31,-244,62,11)}c.fillStyle='#27343a';c.strokeStyle='#06100c';c.lineWidth=3;c.fillRect(47,-142,86,13);c.strokeRect(47,-142,86,13);c.restore()}function gamesFiltered(){const q=$('#search').value.toLowerCase(),st=$('#status').value;return AUDIT.titles.filter(t=>(!q||`${t.name} ${t.platform}`.toLowerCase().includes(q))&&(st==='ALL'||st==='NEW'&&t.newCount>0||st==='ROSTER'&&t.fighterCount>=8))}function buildGames(){const host=$('#games');host.innerHTML='';gamesFiltered().forEach(t=>{const b=document.createElement('button');b.className='game'+(t.id===selected?' active':'');b.innerHTML=`<b>${t.name}</b><small>${t.year} · ${t.platform} · ${t.fighterCount} PROFILS</small>${t.newCount?`<span class="new">+${t.newCount}</span>`:''}`;b.onclick=()=>{selected=t.id;picks=[];buildGames();renderDetail()};host.appendChild(b)})}function choose(uid){if(picks.includes(uid))picks=picks.filter(x=>x!==uid);else{picks.push(uid);if(picks.length>2)picks.shift()}renderDetail()}function renderDetail(){show('detail');const t=AUDIT.titles.find(x=>x.id===selected),members=t.roster.map(byUid).filter(Boolean);const host=$('#detail');const retainedScroll=host.querySelector('.roster-scroll')?.scrollTop||0;host.innerHTML=`<div class="hero"><div><small style="color:var(--gold);font:900 8px ui-monospace">${t.year} · ${t.platform}</small><h2>${t.name}</h2></div><div class="status"><span class="pill ok">${t.status}</span>${t.newCount?`<span class="pill new">+${t.newCount} EN 0.53</span>`:''}</div></div><div class="summary"><div class="sum"><strong>${t.fighterCount}</strong><small>PROFILS VERSUS</small></div><div class="sum"><strong>${t.principalCovered}/${t.principalTotal}</strong><small>PERSONNAGES PRINCIPAUX</small></div><div class="sum"><strong>${t.bosses.length}</strong><small>BOSS NOMMÉS</small></div><div class="sum"><strong>${t.machines.length}</strong><small>MACHINES</small></div></div><h3 class="section-title">Roster de l’opus</h3><div class="roster" id="roster"></div><h3 class="section-title">Couverture du catalogue</h3><table class="cast-table"><thead><tr><th>PERSONNAGE</th><th>VERSUS / RÔLE</th><th>ÉTAT</th></tr></thead><tbody>${t.cast.map(c=>`<tr><td>${c.name}</td><td>${c.fighterUid?(byUid(c.fighterUid)?.name||c.fighterUid):'OPÉRATEUR / MISSION'}</td><td class="yes">${c.covered?'COUVERT':'OUVERT'}</td></tr>`).join('')}</tbody></table><div class="lists"><div class="listbox"><h3>Boss</h3>${t.bosses.map(x=>`<span>${x}</span>`).join('')||'<span>Aucun boss distinct</span>'}</div><div class="listbox"><h3>Machines</h3>${t.machines.map(x=>`<span>${x}</span>`).join('')||'<span>Aucune grande machine</span>'}</div><div class="listbox"><h3>Portée de l’audit</h3><span>${t.note}</span><span>Les machines restent dans Arsenal.</span><span>Les profils narratifs sont marqués comme simulations.</span></div></div><div class="duelbar"><div class="duel-slot"><small>P1</small><b>${picks[0]?(byUid(picks[0])?.name):'CHOISIR'}</b></div><span class="vs">VS</span><div class="duel-slot"><small>P2</small><b>${picks[1]?(byUid(picks[1])?.name):'CHOISIR'}</b></div><button class="launch" id="launch" ${picks.length<2?'disabled':''}>LANCER LE DUEL</button></div>`;const dock=host.querySelector('.duelbar');const content=document.createElement('div');content.className='roster-scroll';while(host.firstChild!==dock)content.appendChild(host.firstChild);host.insertBefore(content,dock);const grid=$('#roster');members.forEach(f=>{const b=document.createElement('button');b.className='fighter'+(picks.includes(f.uid)?' selected':'');b.innerHTML=`${f.source==='ROSTER COMPLETION 0.53'?'<span class="tag">NEW 0.53</span>':''}<canvas width="220" height="100"></canvas><b>${f.name}</b><small>${f.role} · ${f.source}</small>`;b.onclick=()=>choose(f.uid);grid.appendChild(b);drawPortrait(b.querySelector('canvas'),f)});content.scrollTop=retainedScroll;$('#launch').onclick=startDuel}function renderOverview(){show('overview');const host=$('#overview'),complete=AUDIT.titles.filter(t=>t.principalCovered===t.principalTotal).length;host.innerHTML=`<div class="hero"><div><small style="color:var(--gold);font:900 8px ui-monospace">FRANCHISE COVERAGE</small><h2>VUE GLOBALE.</h2></div><span class="pill ok">${complete}/${AUDIT.titleCount} CASTING PRINCIPAL COUVERT</span></div><div class="summary"><div class="sum"><strong>${AUDIT.fighterCount}</strong><small>COMBATTANTS</small></div><div class="sum"><strong>${AUDIT.addedCount}</strong><small>RENFORTS</small></div><div class="sum"><strong>${AUDIT.titleCount}</strong><small>OPUS / FORMATS</small></div><div class="sum"><strong>${AUDIT.titles.reduce((a,t)=>a+t.newCount,0)}</strong><small>PROFILS DISTRIBUÉS</small></div></div><div class="overview-grid">${AUDIT.titles.map(t=>`<button class="overview-card" data-id="${t.id}"><strong>${t.fighterCount}</strong><b>${t.name}</b><p>${t.status} · ${t.newCount?`+${t.newCount} en v0.53`:'roster conservé'}</p></button>`).join('')}</div>`;host.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;picks=[];buildGames();renderDetail()})}function renderGaps(){show('gaps');$('#gaps').innerHTML=`<div class="hero"><div><small style="color:var(--gold);font:900 8px ui-monospace">HONEST COMPLETION SCOPE</small><h2>CE QUI RESTE<br>OUVERT.</h2></div></div><div class="overview-grid"><div class="overview-card"><strong>0</strong><b>Personnage principal du catalogue non couvert</b><p>La couverture vise les castings principaux nommés des 31 entrées suivies.</p></div><div class="overview-card"><strong>+</strong><b>Personnages secondaires</b><p>Chaque garde nommé, costume régional, figurant ou variante promotionnelle n’est pas automatiquement un combattant distinct.</p></div><div class="overview-card"><strong>ARSENAL</strong><b>Grandes machines</b><p>REX, RAY, ZEKE, Gander ou Sahelanthropus restent à leur échelle dans Arsenal.</p></div><div class="overview-card"><strong>SIM</strong><b>Opérateurs et civils</b><p>Leur participation au Versus est explicitement une simulation non canonique.</p></div><div class="overview-card"><strong>ART</strong><b>Sprites définitifs</b><p>Les profils procéduraux préparent les futurs atlas complets mais ne les remplacent pas.</p></div><div class="overview-card"><strong>QA</strong><b>Équilibrage humain</b><p>La validation structurelle ne remplace pas plusieurs centaines d’heures de tests compétitifs humains.</p></div></div>`}function startDuel(){if(picks.length<2)return;$('#fight').classList.remove('hidden');const f=$('#fightFrame');const cfg={type:'cqc-versus-start',config:{p1:picks[0],p2:picks[1],mode:'cpu',rounds:2,seconds:99,finishers:'stylized',source:'roster-command'}};if(ready)f.contentWindow.postMessage(cfg,'*');else setTimeout(()=>f.contentWindow.postMessage(cfg,'*'),350)}addEventListener('message',e=>{if(e.data?.type==='cqc-versus-ready'){ready=true;if(!$('#fight').classList.contains('hidden')&&picks.length===2)startDuel()}});$('#closeFight').onclick=()=>{$('#fight').classList.add('hidden');$('#fightFrame').contentWindow.postMessage({type:'cqc-versus-abort'},'*')};$('#command').onclick=()=>parent!==window?parent.postMessage({type:'cqc-admin-close'},'*'):history.back();$('#overviewBtn').onclick=renderOverview;$('#gapsBtn').onclick=renderGaps;$('#search').oninput=buildGames;$('#status').onchange=buildGames;window.__CQC053Roster={audit:AUDIT,fighters:FIGHTERS,showTitle:id=>{selected=id;picks=[];buildGames();renderDetail()},getPicks:()=>picks.slice(),version:'0.53'};document.querySelectorAll('.metrics .metric').forEach((node,index)=>{node.textContent=[AUDIT.fighterCount+' COMBATTANTS',AUDIT.addedCount+' AJOUTS',AUDIT.titleCount+' OPUS'][index]||node.textContent});buildGames();renderDetail();})();
 </script><script src="../src/cqc-pass41-hideo-codex-v1.js"></script><link rel="stylesheet" href="../src/cqc-codex-tenues.css">
 <dialog id="tenues" aria-labelledby="tenue-title">
-  <header><span>Archives des opérations</span><button type="button" id="tenue-browse">Galerie</button><button type="button" class="command" id="tenue-close">Fermer ×</button></header>
+  <header><span>Archives des opérations</span><div class="tn-switches" role="group" aria-label="Options de lecture">
+      <button type="button" id="tenue-effects" aria-controls="tenue-overlay" aria-pressed="false" title="Montrer départs, trajectoires et balayages">Effets</button>
+      <button type="button" id="tenue-ecoute" aria-pressed="false">Écoute</button>
+    </div>
+    <button type="button" id="tenue-browse">Galerie</button><button type="button" class="command" id="tenue-close">Fermer ×</button></header>
   <div class="tn-layout">
     <section class="tn-stage">
       <div class="tn-grid"></div>
       <canvas width="840" height="780" id="tenue-plan" aria-label="Vue en pied"></canvas>
+      <canvas id="tenue-overlay" width="840" height="780" hidden aria-hidden="true"></canvas>
       <div id="tenue-notice" role="status"></div><button hidden id="tenue-retry">Recharger</button>
-      <button id="tenue-walk" aria-controls="tenue-plan" hidden>Marche</button>
-      <button id="tenue-face" title="Changer de côté">⇄ Retourner</button>
+      <div class="tn-modes">
+        <button id="tenue-walk" aria-controls="tenue-plan" aria-pressed="false" hidden>Marche</button>
+        <button id="tenue-jump" aria-controls="tenue-plan" aria-pressed="false" hidden>Saut</button>
+      </div>
+      <button id="tenue-face" title="Changer de côté" aria-label="Retourner le combattant">⇄ Retourner</button>
       <span id="tenue-phase"></span>
+      <button id="tenue-focus" type="button" aria-controls="tenue-plan" title="Voir le mouvement en grand" aria-pressed="false">Agrandir</button>
     </section>
-    <section class="tn-info">
+    <section class="tn-info" aria-label="Dossier et techniques">
       <div class="tn-id"><button id="tenue-enlarge" type="button" aria-label="Agrandir le portrait" title="Agrandir le portrait" disabled><canvas id="tenue-head" width="424" height="424" role="img"></canvas></button><div><h2 id="tenue-title">Tenues et gestes</h2><p id="tenue-role"></p></div></div>
       <label>Rechercher un combattant<input type="search" id="tenue-search" autocomplete="off" placeholder="Nom, jeu ou époque"></label>
       <label>Incarnation<select id="tenue-fighter"></select></label>
       <label>Tenue<select id="tenue-look"></select></label>
-      <label>Technique<select id="tenue-move"></select></label>
+      <div class="tn-action">
+        <div role="group" aria-label="Famille de mouvements">
+          <button type="button" id="tenue-actions" aria-pressed="true" aria-controls="tenue-move">Techniques</button>
+          <button type="button" id="tenue-responses" aria-pressed="false" aria-controls="tenue-reaction">Réactions</button>
+        </div>
+        <select id="tenue-move" aria-label="Technique"></select>
+        <select id="tenue-reaction" aria-label="Réaction" hidden>
+          <optgroup label="Défense">
+            <option value="cover">Garde haute</option>
+            <option value="brace">Garde basse</option>
+            <option value="duck">Accroupissement</option>
+            <option value="break">Rupture de garde</option>
+          </optgroup>
+          <optgroup label="Impacts">
+            <option value="high">Coup haut</option>
+            <option value="low">Coup bas</option>
+            <option value="power">Frappe lourde</option>
+            <option value="blade">Lame</option>
+            <option value="round">Projectile</option>
+            <option value="shock">Décharge</option>
+            <option value="lift">Soulèvement</option>
+            <option value="throw">Projection</option>
+          </optgroup>
+        </select>
+      </div>
       <p id="tenue-note"></p>
+    </section>
+    <section class="tn-console" aria-label="Lecture du mouvement">
+      <div id="tenue-course" role="group" aria-label="Direction du saut" hidden>
+        <button type="button" value="-1" aria-pressed="false">Recul</button>
+        <button type="button" value="0" aria-pressed="true">Vertical</button>
+        <button type="button" value="1" aria-pressed="false">Avance</button>
+      </div>
+      <div id="tenue-cues" role="group" aria-label="Rejoindre une phase du mouvement" hidden>
+        <button type="button"></button><button type="button"></button><button type="button"></button>
+      </div>
       <div class="tn-controls">
-        <button id="tenue-prev" aria-label="Image précédente">−1</button>
-        <button id="tenue-play">Lire</button>
-        <button id="tenue-next" aria-label="Image suivante">+1</button>
-        <select id="tenue-speed" aria-label="Vitesse de lecture"><option value="1">× 1</option><option value=".5" selected>× ½</option><option value=".25">× ¼</option></select>
+        <button id="tenue-prev" aria-keyshortcuts="ArrowLeft" aria-label="Image précédente">−1</button>
+        <button id="tenue-play" aria-keyshortcuts="l" title="Lecture ou pause (L)">Lire</button>
+        <button id="tenue-next" aria-keyshortcuts="ArrowRight" aria-label="Image suivante">+1</button>
+        <select id="tenue-speed" aria-label="Vitesse de lecture"><option value="1">× 1</option><option value=".5" selected>× ½</option><option value=".25">× ¼</option><option value=".125">× ⅛</option></select>
       </div>
       <input id="tenue-tick" type="range" min="0" max="60" value="0" aria-label="Image du mouvement">
     </section>
@@ -124,5 +167,6 @@ window.CQC_XOF_1984?.dossier(AUDIT,FIGHTERS);const $=s=>document.querySelector(s
 </dialog>
 <script src="../src/cqc-codex-portraits.js"></script>
 <script src="../src/cqc-codex-cadrages.js"></script>
-<script src="../src/cqc-codex-tenues.js"></script>
+<script src="../src/cqc-codex-mouvements.js"></script>
+<script src="../src/cqc-codex-ecoute.js"></script><script src="../src/cqc-codex-tenues.js"></script>
 </body></html>

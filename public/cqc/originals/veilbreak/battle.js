@@ -246,6 +246,7 @@ function tick(){if(!state||paused||loading||state.finished)return;updateBosses()
  cadence.advance(state,inputs);
  sound.steps?.(state,stage.id);
  globalThis.VeilbreakMachinery?.advance(state,present);
+ sound.machineSteps?.(state,stage.id,machinePacks,fx.reducedMotion());
  updateBosses();
  window.VeilbreakPanels.advance(state,present,machinePacks,sound,fx.reducedMotion(),p=>bossState.get(p)?.index,Engine.FLOOR,Engine.box);
  if(state.finished)finish();

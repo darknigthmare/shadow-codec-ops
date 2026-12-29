@@ -35,6 +35,7 @@
       look:parts[0]?.length*3+tail.length||0,
       eyes,sink:sink*(/^c/i.test(lead)?1.2:1),hold:clamp(.5+.045*wait+.018*lead.length,.51,.77),
       finish:/c/i.test(tail)?1.14:/w/i.test(tail) ? .87 : 1};
+    Object.freeze(a);
     if(cue)actors.set(uid,a);
     return a;
   }
@@ -78,8 +79,12 @@
     const span=m[phase];
     if(!Number.isInteger(span)||span<1||!Number.isFinite(pose.phaseProgress))return null;
     const t=clamp(Math.round(span*pose.phaseProgress),0,span-1);
+    // A long load or field dressing can exceed nine six-tick holds.
+    // Do not alter Core command boundaries or the independent sight lock.
+    const winds=phase==='startup'&&span>54&&!pose.cadenceCore?
+      Math.ceil(span/6):9;
     const count=phase==='active'?Math.min(6,Math.ceil(span/2)):
-      phase==='startup'?Math.min(9,Math.ceil(span/(span<=10?2.45:3.75))):
+      phase==='startup'?Math.min(winds,Math.ceil(span/(span<=10?2.45:3.75))):
         Math.min(10,Math.ceil(span/(span<=13?3.5:4.7)));
     const i=Math.floor(t*count/span);
     return {t,count,i,u:count>1?i/(count-1):phase==='startup' ? .66 : 0};
@@ -113,7 +118,14 @@
   function score(uid,pose,selected,kind){
     if(pose.ko||pose.getup||pose.reducedMotion||pose.motion===false)return null;
     const a=actor(uid);
-    if(resting(pose))return rest(a,pose.restFrame,kind);
+    if(pose.hit&&pose.impact&&root.CQC_CHOC)return root.CQC_CHOC.score(a,pose.impact,kind,pose.nativeSpriteMotion?.source);
+    if(pose.defense&&root.CQC_GARDE)return root.CQC_GARDE.score(a,pose.defense,kind,rest);
+    if(resting(pose)){
+      const hold=rest(a,pose.restFrame,kind);
+      if(pose.landing!==undefined&&pose.nativeSpriteMotion.source==='engine-versus-owner'&&root.CQC_RETOMBEES)
+        return root.CQC_RETOMBEES.settle(a,pose.landing,kind,hold);
+      return hold;
+    }
     let angle=0,arm=0,neck=0,sink=0;
     if(pose.hit){
       if(!Number.isFinite(pose.hitTime)||pose.hitTime<0)return null;
@@ -202,22 +214,32 @@
   }
   // Units are 1/200 of the selected cell. The prepared profile faces
   // forward. Return to the source orientation only at sampling time.
-  function register(sheet,restOnly=false){
+  // A transfer can reuse a jumping cell with different limits at the
+  // same hinge. Keep both definitions and both warm models independent.
+  const intervals=new Map(),intervalCells=new WeakMap();
+  function register(sheet,restOnly=false,intervalOnly=false){
+    const registry=intervalOnly?intervals:clips;
     for(const [sha,sign,kind,...rows] of sheet){
-      let entries=clips.get(sha);
-      if(!entries){entries=new Map();clips.set(sha,entries);}
+      let entries=registry.get(sha);
+      if(!entries){entries=new Map();registry.set(sha,entries);}
       for(const row of rows){
         const [left,top,w,h,body,neck,arm]=row;
         const key=[left,top,w,h].join(',');
-        if(!restOnly||!entries.has(key))entries.set(key,{sign,kind,body,neck,arm,restOnly});
+        if(!restOnly||!entries.has(key))entries.set(key,{sign,kind,body,neck,arm,restOnly,intervalOnly});
       }
     }
   }
-  function lookup(frame){
-    if(cells.has(frame))return cells.get(frame);
-    const group=clips.get(frame.sha256);
-    if(!group)return null;
-    const def=group.get(frame.rect.join(','));
+  function lookup(frame,interval=false){
+    if(interval){
+      const extra=resolve(frame,intervals,intervalCells);
+      if(extra)return extra;
+    }
+    return resolve(frame,clips,cells);
+  }
+  function resolve(frame,registry,cache){
+    const cached=cache.get(frame);
+    if(cached)return cached;
+    const def=registry.get(frame.sha256)?.get(frame.rect.join(','));
     if(!def)return null;
     let mask=null;
     const width=frame.rect[2]*200/frame.rect[3];
@@ -232,7 +254,7 @@
       mask.closePath();
     }
     const model={...def,width,mask};
-    cells.set(frame,model);
+    cache.set(frame,model);
     return model;
   }
   // A coordinate on the rigid, two-handed weapon in the drawn cell.
@@ -246,7 +268,50 @@
     motion.barrel={x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,
       angle:Math.atan2(m.b*dx+m.d*dy,face*(m.a*dx+m.c*dy))};
   }
-  function paint(c,frame,image,factor,model,velocity,motion,pose){
+  // Only release a stop when several consecutive exposures would all
+  // have the same angle AND compression. Keep the strongest drawing on
+  // its old stop, and the weaker drawings in their original order.
+  function spread(raw,cap,scale,link,uid,pose){
+    const fixed=clamp(raw,-cap,cap),knee=.5*cap;
+    if(pose?.hit&&pose.impact&&root.CQC_CHOC?.pitchLimit){
+      const source=pose.nativeSpriteMotion?.source;
+      if(source==='codex'||source==='engine-versus-owner'){
+        const peak=root.CQC_CHOC.pitchLimit(actor(uid),pose.impact,link);
+        return root.CQC_CHOC.cushion(raw,scale*peak,cap);
+      }
+    }
+    if(Math.abs(raw)<=knee||!uid||!pose?.animationActive||pose.hit||pose.ko||
+       pose.getup||pose.reducedMotion||pose.motion===false)return fixed;
+    const {attackPhase:phase,versusMove:m}=pose,span=m?.[phase];
+    if(!(span>=7)||phase==='active'&&(link!=='air'||m.kind!=='mobility')||
+       phase==='startup'&&m.kind==='projectile'&&m.telegraph)return fixed;
+    const k=timing(pose);
+    if(!k)return fixed;
+    const last=phase==='recovery'&&m.kind==='projectile'&&!pose.cadenceCore&&
+      m.count>1&&m.interval>0?(m.count-1)*m.interval:0;
+    const first=last?Math.max(0,last+1-m.active):0;
+    if(k.t<first)return fixed;
+    const tail=span-first;
+    const count=last?Math.max(2,Math.min(10,Math.ceil(tail/3.5))):k.count;
+    const direction=Math.sign(raw);
+    const probe={animationActive:true,attackPhase:phase,versusMove:m,moveSlot:pose.moveSlot,
+      cadenceCore:pose.cadenceCore,phaseProgress:0};
+    let prior=false,held=false,peak=cap;
+    for(let i=0;i<count;i++){
+      const tick=last?first+Math.round(i*(tail-1)/(count-1)):Math.ceil(i*span/count);
+      probe.phaseProgress=tick/span;
+      const v=score(uid,probe);
+      if(!v){prior=false;continue;}
+      const n=(v.tilt+(link==='air'?.15*v.arm:link==='cane'?.37*v.drop:0))*scale*direction;
+      const atStop=n>=cap&&(!!link||v.drop===4.5);
+      if(atStop&&prior)held=true;
+      prior=atStop;
+      peak=Math.max(peak,n);
+    }
+    if(!held||peak<=cap)return fixed;
+    return direction*(knee+(cap-knee)*Math.min(1,(Math.abs(raw)-knee)/(peak-knee)));
+  }
+  function paint(c,frame,image,factor,model,velocity,motion,pose,uid,flight){
     const {sign,kind,width,mask,body,arm,neck}=model;
     const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
     const [bx,by,r,edge,gain=100,strings]=body;
@@ -254,6 +319,10 @@
       const k=gain*.01;
       velocity={tilt:velocity.tilt*k,drop:velocity.drop*k,arm:velocity.arm*k,nod:velocity.nod*k};
     }
+    // A shared page may store both directions in the same measured
+    // coordinates. Keep the cut and turn its angles into the view.
+    if(pose?.plantedFacing===-sign)
+      velocity={tilt:-velocity.tilt,nod:-velocity.nod,arm:-velocity.arm,drop:velocity.drop};
     const planted=Array.isArray(edge?.[0]);
     const [seam,hx,hy]=planted?edge:[edge,bx,by];
     const f=h/200*factor,left=100-width*.5,right=100+width*.5;
@@ -265,7 +334,12 @@
     // A planted cane holds the glove in place. Limit how far the belt
     // can travel around the grip, even if the cane is held away from it.
     const limitTilt=planted?Math.min(.056,4.4/(r+Math.hypot(hx-bx,hy-by)||1)):5.8/(r||1);
-    const lean=clamp((tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1),-limitTilt,limitTilt);
+    const raw=(tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1);
+    const fit=gain===100&&!strings&&pose?.plantedFacing!==-sign;
+    const shell=kind==='box'&&uid==='pass19__assassin_box_pw'&&pose?.versusMove?.kind==='melee'&&!pose.cadenceCore;
+    const lean=(pose?.hit&&pose.impact||fit&&(planted||kind==='roll'||shell)&&!neck)?
+      spread(raw,limitTilt,radians*(rigidity ? .78 : 1),planted?'cane':null,uid,pose):
+      clamp(raw,-limitTilt,limitTilt);
     const fall=planted?0:drop*(rigidity ? .65 : 1);
     // A long tool travels farther than a short glove at the same angle.
     // Keep its end on the same arc without tearing the edge of the sleeve.
@@ -287,14 +361,48 @@
       for(const item of strings)outline(item,0);
       c.clip('evenodd');
     }
-    const sample=(torso=false)=>{
-      if(sign<0||mask)c.save();
+    // Normalizing a left-facing drawing to 200 units then reflecting it
+    // back can change which texel reaches the floor. Keep the clipping
+    // plane but sample the grounded drawing in its original coordinates.
+    const feet=pose?.plantedFacing&&c.setTransform&&c.getTransform?.();
+    // Observe the flash on the actual moving slice, including the first
+    // generation of guns whose source points are stored on the move.
+    const codex=typeof pose?.entityKey==='string'&&pose.entityKey.startsWith('codex-');
+    const tip=motion&&!frame.muzzle&&(
+      codex&&motion.source==='codex'&&motion.codexMuzzle?.(frame)||
+      (codex||motion.source==='engine-versus-owner')&&root.CQC_PROJECTILE_FLIGHT?.authoredTip?.(frame,sign,factor,pose,motion));
+    let grip=false;
+    if(tip&&arm){
+      const u=(tip[0]-x)/w,v=(tip[1]-y)*200/h;
+      grip=left+(sign>0?u:1-u)*width>=arm[0]+1&&v>=arm[2]&&v<=arm[3];
+    }
+    const readEdge=motion&&pose?.attackPhase==='active'&&pose.versusMove?.kind==='melee'&&
+      root.CQC_TRANCHANT?.reader(frame,pose,uid);
+    const sample=(torso=false,lower=false,forearm=false,mount='')=>{
+      const native=lower&&feet;
+      if(sign<0||mask||native)c.save();
       if(sign<0){c.translate(200,0);c.scale(-1,1);}
-      if(mask)c.clip(mask);
+      if(mask&&!native)c.clip(mask);
       if(torso&&frame.muzzle)barrel(c,frame,motion,sign,left,0,width,200);
+      if(tip&&(grip?forearm:torso))barrel(c,{rect:frame.rect,muzzle:tip},motion,sign,left,0,width,200);
+      if(readEdge&&!native&&(torso||forearm||lower||mount))
+        readEdge(c,forearm?'A':lower?'L':mount||'T',left,0,width,200);
       if(region)region(left,0,width,200);
-      c.drawImage(image,x,y,w,h,left,0,width,200);
-      if(sign<0||mask)c.restore();
+      if(native){
+        c.setTransform(feet);
+        const sw=w*factor,sh=h*factor;
+        if(readEdge)readEdge(c,'L',-sw*px,-sh*py,sw,sh);
+        if(mask){
+          c.beginPath();
+          for(let i=0;i<frame.clipPolygon.length;i++){
+            const p=frame.clipPolygon[i],u=(p[0]-px)*sw,v=(p[1]-py)*sh;
+            if(i)c.lineTo(u,v);else c.moveTo(u,v);
+          }
+          c.closePath();c.clip();
+        }
+        c.drawImage(image,x,y,w,h,-sw*px,-sh*py,sw,sh);
+      }else c.drawImage(image,x,y,w,h,left,0,width,200);
+      if(sign<0||mask||native)c.restore();
     };
     function joint(x,y,angle,d=0){
       c.translate(x,y+d);c.rotate(angle);c.translate(-x,-y);
@@ -308,15 +416,18 @@
     c.save();
     try{
       c.scale(sign*f,f);c.translate(-left-origin*width,-200*py);
-      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample}))return true;
-      const legs=!planted&&root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose);
+      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample,uid,pose,spread:(fit||pose?.impact)&&spread}))return true;
+      const legs=!planted&&(flight||root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose));
       const shift=legs?.x||0,sink=legs?.y??fall;
       // The boundary runs through clear air around coat tails and
       // blades before it crosses the belt. The overlap is local to the
       // load-bearing joint, never a second drawing of a weapon tip.
       function divide(upper){
-        const edge=upper?-2:202;
-        c.beginPath();c.moveTo(left-2,edge);
+        // The leg still samples its exact source polygon. Its destination
+        // may pass outside the original rectangle when the heel folds.
+        const edge=upper?-2:flight?230:202;
+        const margin=!upper&&flight?34:2;
+        c.beginPath();c.moveTo(left-margin,edge);
         function point(u,v){
           const glue=clamp(1-(Math.abs(u-bx)-r-1)/9,0,1);
           const dx=(u-hx)*(Math.cos(lean)-1)-(v-hy)*Math.sin(lean)+shift;
@@ -325,19 +436,19 @@
           else c.lineTo(u+glue*dx,v+glue*(dy-1.35));
         }
         if(seam?.length){
-          point(left-2,seam[1]);
+          point(left-margin,seam[1]);
           for(let i=0;i<seam.length;i+=2)point(seam[i],seam[i+1]);
-          point(right+2,seam.at(-1));
+          point(right+margin,seam.at(-1));
         }else{
-          point(left-2,by);point(bx-r-1,by);point(bx,by);point(bx+r+1,by);point(right+2,by);
+          point(left-margin,by);point(bx-r-1,by);point(bx,by);point(bx+r+1,by);point(right+margin,by);
         }
-        c.lineTo(right+2,edge);c.closePath();c.clip();
+        c.lineTo(right+margin,edge);c.closePath();c.clip();
       }
       c.save();
       divide(false);
       if(strings)exclude();
       if(legs)legs.paint(c,sample);
-      else sample();
+      else sample(false,true);
       c.restore();
       if(shift)c.translate(shift,0);
       joint(hx,hy,lean,sink);
@@ -357,7 +468,7 @@
         const [ex,ey,y0,y1]=arm;
         c.save();joint(ex,ey,shoulder);
         const sleeve=clamp(.65+Math.abs(shoulder)*Math.max(ey-y0,y1-ey),.65,4.5);
-        slice(ex-sleeve,y0,right+1,y1);sample();c.restore();
+        slice(ex-sleeve,y0,right+1,y1);sample(false,false,true);c.restore();
       }
       if(strings)for(const item of strings){
         // The wrist leads and the bob tends back to vertical. Both the
@@ -392,7 +503,7 @@
       if(neck){
         const [nx,ny,x0,x1]=neck;
         c.save();joint(nx,ny,turn);
-        slice(x0,-2,x1,ny+Math.abs(turn)*(x1-x0)*.45+.4);sample();c.restore();
+        slice(x0,-2,x1,ny+Math.abs(turn)*(x1-x0)*.45+.4);sample(false,false,false,'N');c.restore();
       }
     }finally{c.restore();}
     return true;
@@ -407,11 +518,19 @@
         g.file===selected.frame.file&&g.sha256===selected.frame.sha256&&
         g.rect.every((v,i)=>v===selected.frame.rect[i])))return false;
     }
-    const model=lookup(selected.frame);
+    const model=lookup(selected.frame,selected.interval);
     if(!model||selected.frame.clipPolygon&&!model.mask)return false;
-    if(model.restOnly&&!idle)return false;
+    if(model.restOnly&&!idle&&!pose.defense&&!selected.interval)return false;
+    const facing=pose.defense||pose.impact;
+    if(facing){
+      const face=facing.face;
+      const reflected=face!==entry.facing&&(!entry.oppositeActions||selected.frame.reflected===true);
+      pose={...pose,plantedFacing:reflected?-face:face};
+    }
     const velocity=score(entry.uid,pose,selected,model.kind);
-    return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose);
+    if(!velocity&&pose.versusMove?.telegraph&&root.CQC_CADENCE_VISEURS)
+      return root.CQC_CADENCE_VISEURS.draw(c,entry,selected,image,factor,pose,model.sign);
+    return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose,entry.uid);
   }
-  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel,restTicks:uid=>8*actor(uid).period});
+  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,spread,paint,draw,barrel,actor,restTicks:uid=>8*actor(uid).period});
 })(globalThis);

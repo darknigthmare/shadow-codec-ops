@@ -17,10 +17,28 @@
     'emp-pulse':[613,134], 'telekinetic-fragment':[128,123], 'magnetic-metal':[248,128],
     'small-drone':[875,141]
   };
-  const views=new WeakMap();
+  // The head of the fireball starts well above row 512. Other cells
+  // include the burnt edge of a neighbouring row. Read to the transparent
+  // seams of each drawing and leave its contact point in source pixels.
+  const contacts={
+    explosion:[null,[462],[462],[462]],
+    'ground-bullet-impact':[[869],[870],[892],[887]],
+    'electrical-contact':[[0,887]],'rail-impact':[[887]],
+    'steel-slash':[[0,373],[0,372]],
+    'dust-plume':[null,[0,760],[0,761]],'nitrogen-cloud':[null,[760],[761]],
+    'stealth-distortion':[null,[151],[151],[153]]
+  };
+  const views=new WeakMap(),impacts=new WeakMap();
   for(const a of Object.values(root.CQC_PASS18_VFX_CATALOG?.effects||{})){
     const id=a.sourceEffectID||a.id,band=bands[id];
-    if(!band||a.width!==1536||a.height!==1024)continue;
+    if(a.width!==1536||a.height!==1024)continue;
+    if(contacts[id])impacts.set(a,a.frames.map((frame,i)=>{
+      const cut=contacts[id][i];
+      if(!cut)return frame;
+      const [x,y,w,h]=frame.rect,top=cut[0]||y,height=(cut[1]||y+h)-top;
+      return {rect:[x,top,w,height],pivot:[frame.pivot[0],(frame.pivot[1]*h+y-top)/height]};
+    }));
+    if(!band)continue;
     views.set(a,a.frames.map((frame,i)=>{
       let [x,,w]=frame.rect,[y,h]=band,pivot=frame.pivot;
       if(id==='boomerang'&&i===1){x=527;w=120;}
@@ -32,7 +50,138 @@
       return {rect:[x,y,w,h],pivot};
     }));
   }
-  const cell=(a,i)=>views.get(a)?.[i]||a.frames[i];
+  const cell=(a,i,impact=false)=>(impact&&impacts.get(a)?.[i])||views.get(a)?.[i]||a.frames[i];
+
+  // A tracer frame contains the luminous point *and* a growing exposure.
+  // Centring the whole drawing makes the round slow down or go backwards
+  // at the fourth-to-first frame splice. Anchor the front of the supplied
+  // ink instead. Coordinates are in the original 1536 × 1024 sheets.
+  const fronts={
+    'pistol-tracer': [209,74,606,74,1022,74,1422,74.5],
+    'rifle-tracer': [241,190,657,190,1092,190.5,1486,190.5],
+    'sniper-tracer': [239,313.5,654,313.5,1072,313.5,1483,313.5],
+    'shotgun-pellets': [229,799,640,799,1064,799,1454,799],
+    'red-laser': [368,82.5,754,82.5,1118,82.5,1479,82.5],
+    'cyan-laser': [369,192,755,191.5,1119,190.5,1480,191],
+    'fortune-rail': [379,314,764,312.5,1136,311.5,1483,312],
+    'heavy-rail': [380,425,767,425.5,1123,426.5,1478,426.5]
+  };
+  const noses=new WeakMap(),starts=new WeakMap();
+  for(const a of Object.values(root.CQC_PASS18_VFX_CATALOG?.effects||{})){
+    const tips=fronts[a.id];
+    if(!tips||a.width!==1536||a.height!==1024)continue;
+    const k=a.displayWidth/a.sourceScaleReferenceWidth;
+    noses.set(a,a.frames.map((_,i)=>{
+      const f=cell(a,i),[x,y,w,h]=f.rect;
+      const front=(tips[i*2]-x)*k;
+      return {x:4+w*f.pivot[0]*k-front,y:(y+h*f.pivot[1]-tips[i*2+1])*k,tail:front-4};
+    }));
+  }
+  // Support of each round casing at 22.5-degree bearings, in world units.
+  // The flat side of the lever must not go through the deck on the rebound.
+  const supports={
+    'frag-grenade':[
+      [10.9,11.2,10.9,10.1,8.9,8.6,10.9,11.7,10.9,10.9,9.6,9,9.1,11.8,12.9,12],
+      [11.1,11.6,11.6,11,9.9,9.7,11.7,12,10.7,10.6,9.1,8.6,9.9,11.7,11.7,10.3],
+      [11,10.9,10.2,9.3,8,8.1,10.5,11.3,10.8,10.6,9.4,8.2,7.8,9.1,10,10.7],
+      [10.9,10.3,12,12,10.2,8.9,8.9,10.4,10.7,12,11.8,10,10.2,11.3,11.8,11.7]
+    ],
+    'pineapple-grenade':[
+      [14.5,15,13.7,11.7,10,10.9,14.2,15.5,14.5,14.6,13.9,12.5,10,12.3,13.2,14.1],
+      [14.5,14.9,13.4,11.2,9.8,10.7,14.1,15.5,14.5,14.6,13.9,12.4,9.8,12.2,13,14.2],
+      [14.8,14.8,12.6,10.5,9.2,11.5,14.5,15.4,14.3,13.8,12.3,10.1,9.2,11.3,13.8,15.1],
+      [14.8,14.3,13.3,12.3,9.7,11,12.9,14.7,14.3,15,13.5,10,9.7,11.4,13.6,15]
+    ]
+  };
+  function deckShift(radii,angle,gap){
+    const step=angle*8/PI+16,i=Math.floor(step);
+    const height=radii[i%16]+(step-i)*(radii[(i+1)%16]-radii[i%16]);
+    return min(0,gap-height-.25);
+  }
+  // Only an ignited patch or an armed field spans the ground. Both
+  // are higher and wider than the central sheet art. Keep the edges
+  // visible through the effect and leave room for the cold-field label.
+  function field(c,q,index,opts){
+    const hot=q.kind==='flamePatch',r=q.size,h=hot?115:90;
+    const age=opts.reducedMotion?0:q.age||0;
+    const vapor=!opts.reducedMotion&&opts.spray!==false&&opts.quality!==2;
+    c.translate(0,q.y);
+    c.beginPath();c.rect(-r,-h,2*r,h);c.clip();
+    c.save();c.globalAlpha*=opts.noFlash===false ? .75 : hot ? .46 : .55;
+    c.fillStyle=hot?'#ff8b426b':'#87c6db53';c.fillRect(-r,-4,r*2,4);
+    let haze=hot?'#e4532a67':'#6eb6cd7c';
+    if(opts.quality!==2){
+      haze=c.createLinearGradient(0,0,0,-h*.6);
+      haze.addColorStop(0,hot?'#ffad56ab':'#bdeeffad');
+      haze.addColorStop(.24,hot?'#f976287b':'#68c4e46a');
+      haze.addColorStop(1,hot?'#fa551500':'#70cef500');
+    }
+    for(let i=0;i<9;i++){
+      const n=i-4,x=n*r*.205,t=age*.136+i*4.137,w=r*.13;
+      const side=n<0?-1:1,lean=sin(t)*6;
+      if(hot){
+        const y=-(.55+.16*sin(.7*t+i)+.1*cos(t))*h*(1-.09*Math.abs(n));
+        const wind=4*cos(t*.85);
+        c.fillStyle=haze;c.beginPath();c.moveTo(x-w*1.36,0);
+        c.quadraticCurveTo(x+lean-w*.9,y*.27,x+wind-w*.45,y*.47);
+        c.quadraticCurveTo(x-wind-w*.15,y*.68,x+lean*1.6,y);
+        c.quadraticCurveTo(x-wind+w*.47,y*.68,x+wind+w*.59,y*.47);
+        c.quadraticCurveTo(x+lean+w*.99,y*.27,x+w*1.36,0);c.fill();
+        if(vapor){
+          if(Math.abs(n)<4)plume(c,x,-16+lean,28+wind,'#d94c1c');
+          const u=(age/41+i*.24)%1;
+          stroke(c,'#ffc079b7',1.4,x-lean,-8-u*70,x-lean*1.24,-11-u*70);
+        }
+      }else{
+        const y=-(12+(i%3)*3+Math.max(0,Math.abs(n)-2)*14);
+        const point=x+side*w*.78;
+        c.fillStyle=haze;c.beginPath();c.moveTo(x-w,0);
+        c.lineTo(point,y);c.lineTo(x+w,0);c.fill();
+        stroke(c,'#c6f5f8b5',1.1,x,y*.13,point,y);
+        stroke(c,'#a4ceddb0',1,x-w+lean*.42,-3,x-side*w*.42,y*.56);
+        if(vapor&&Math.abs(n)>1)plume(c,x*.79,-13+y*.73+lean,29+3*sin(t),ice);
+        if(Math.abs(n)>2){
+          const v=-h*.72+lean;
+          stroke(c,'#c2f4ff99',1.45,x,v-3,x+side*2,v+2);
+        }
+      }
+    }
+    c.restore();
+    // Two pairs of flame drawings have different baselines. Clip the
+    // few pixels of the adjacent atlas row at the same ground plane.
+    c.translate(0,hot?(index<2?4:-1):-14);
+  }
+  // Called inside the projectile's own save/restore, after rotation. Never
+  // applied to a beam, a muzzle, a HUD icon, a splash or a melee drawing.
+  function seat(c,a,index,scale,opts,q){
+    if(opts.coordinateY==='down')return;
+    if(!q.def&&(q.kind==='coldField'&&q.coldActive||q.kind==='flamePatch'&&q.hot)){
+      field(c,q,index,opts);return;
+    }
+    const tip=noses.get(a)?.[index];
+    if(tip){
+      if(opts.reducedMotion&&q.kind==='ohBuckshot'&&q.size>=10&&q.travel>0){
+        c.save();c.scale(scale,scale);c.globalAlpha*=opts.noFlash ? .48 : .66;
+        pellets(c,q,0,0,false,true);c.restore();
+      }
+      const vx=q.vx,vy=q.vy||0;
+      let room=q.def?(q.age-(starts.get(q)||0))*hypot(vx,vy):q.travel;
+      if(q.paintTurn)room=min(room,(q.age-q.paintTurn.age)*Math.abs(vx));
+      // Cut only the old exposure behind the bore or a new direction.
+      if(room>=0&&room<tip.tail){
+        c.beginPath();c.rect(-room*scale,-32*scale,(room+12)*scale,64*scale);c.clip();
+      }
+      c.translate(tip.x*scale,tip.y*scale);
+      return;
+    }
+    const radii=supports[a.id]?.[index];
+    if(!radii)return;
+    const gap=q.def?(root.CQCCombat048Pass8?.FLOOR??568)-q.y:q.y;
+    if(!(gap>=0&&gap<16))return;
+    const angle=Math.atan2(q.def?q.vy:-q.vy,q.vx);
+    const dy=deckShift(radii,angle,gap)*scale;
+    if(dy<0)c.translate(sin(angle)*dy,cos(angle)*dy);
+  }
 
   // Miller's gala costume throws a knife even though the move costs ammo.
   function gala(f,m){
@@ -50,6 +199,151 @@
     if(!p?.f||gala(p.f,m))return false;
     const entry=root.CQC_COMBAT_SPRITES?.getEntry?.(p.f.uid,p.f);
     return entry?.visualFirearmPresent!==false&&entry?.visualBallisticMuzzlePresent!==false;
+  }
+  // Archive weapons have their own measured bearings. The same cell can
+  // carry an underwing rack, a separate gun or a pre-painted muzzle flash.
+  // Require exact sheet, crop, owner, costume and weapon together.
+  const racks={
+    "9b6ff48e0329abb8a59bdf983e98ea829ebc60b11ac1df35037e45ad13229f6f:39,601,433,353":["pass19__hammerhead_mgr","zombie-archive",{"ballistic":[386,340.5],"rocket":[296.5,288.5]}],
+    "250fa1e961760a8bd667074e53ef0cc9bf5b6f74ff6fdab208cf8b83f4b112d1:49,584,433,392":["pass19__hammerhead_mgr","oc-furry-archive",{"ballistic":[373,380],"rocket":[265,320.5]}],
+    "7c0b41eb9f40ba74d602ffaf9b5e6377d7b1f3fa0e98995c12245b5e0c64fd7a:38,607,463,338":["pass19__hammerhead_mgr","oc-metalgear-archive",{"ballistic":[453.5,308],"rocket":[348.5,94.5]}],
+    "269e2cb79c604df698a675bc1a0172f99e5590f3afe8c525804176658e4670da:53,611,409,350":["pass19__hammerhead_mgr","oc-retro-archive",{"ballistic":[370,336],"rocket":[274,283]}],
+    "4c9edf2250ed4dea36331da9c23cd1b092b9087c6380ff781404e40fbde8ea9e:41,627,416,333":["pass19__hammerhead_mgr","oc-survive-archive",{"ballistic":[398,319.5],"rocket":[305,269.5]}],
+    "46b4ce209ef3f20a7a634147c89742fa0393abfafc34f45e018cd67397c1a5c4:59,602,414,363":["pass19__hammerhead_mgr","oc-tuxedo-archive",{"ballistic":[376,348.5],"rocket":[272.5,295]}],
+    "97e1cfd5c7296836ec4947e9f52e5ec3045eccee28f9e86c99f2520a23d596fe:69,525,418,464":["pass19__gekko_mgr","zombie-archive",{"ballistic":[324,90.5]}],
+    "c2f50540433b496c4839aac27e7357c9e2c70a06562f087c482955e784292f2e:47,515,440,474":["pass19__gekko_mgr","oc-furry-archive",{"ballistic":[330.5,130.5]}],
+    "1958eb5239e022b123c82e42034a00751efcb50d8144a79149b69a1b86055e18:81,530,392,468":["pass19__gekko_mgr","oc-metalgear-archive",{"ballistic":[341,102]}],
+    "5ba3643d5e38a451e9676418312cd1f680e690c45e0a0b0ec4e2cb51bebdd315:87,532,376,434":["pass19__gekko_mgr","oc-retro-archive",{"ballistic":[289.5,81]}],
+    "21e881c2c04c2bca2510f61f980780bec61f17ced21e3dab84f83b73af67ab03:71,518,431,471":["pass19__gekko_mgr","oc-survive-archive",{"ballistic":[335,92]}],
+    "6b25eb68e4c0dee3cc00854d3604d88d979422cb93ce80d4b244e9607539b9d7:74,531,396,455":["pass19__gekko_mgr","oc-tuxedo-archive",{"ballistic":[309.5,77]}],
+    "d556b5422f452997e9ac80be4a6ed571dec17b1ef08a3fd35215d79f1b1c3d6e:52,566,453,417":["pass19__gekko_missile_mgs4","zombie-archive",{"rocket":[417,100]}],
+    "a873f501c2e27ec95f21da1ba4cdf2baa41545a5d02a656ec00c15d5d0e91997:48,566,441,418":["pass19__gekko_missile_mgs4","oc-furry-archive",{"rocket":[392,109.5]}],
+    "7ded9618d733fe2e54a35cb3b112b27314a22a83eb4400cfac681317049126b6:29,574,474,403":["pass19__gekko_missile_mgs4","oc-metalgear-archive",{"rocket":[437,111]}],
+    "62746eda520eb63db6cb8a51640730d109e5f036b2aa75fe2945451a6e438409:51,557,455,421":["pass19__gekko_missile_mgs4","oc-retro-archive",{"rocket":[402.5,95.5]}],
+    "6db3cb9ff57175e2242baa4368e139fc6206fd6f43058d73e2d6f80a222a1295:41,540,466,419":["pass19__gekko_missile_mgs4","oc-survive-archive",{"rocket":[428.5,98.5]}],
+    "02214368e43840a9bbfad65ece4fe521790a6da2f73ad5647037ef7cbe1e1ee5:40,564,444,428":["pass19__gekko_missile_mgs4","oc-tuxedo-archive",{"rocket":[413,102.5]}],
+    "010976465294cfee86a06f9216da9732303864967806af777d538116edb2ea0c:5,577,502,407":["archive__dwalker","zombie-archive",{"tranq":[485,85],"ballistic":[485,85]}],
+    "08e27146ab81081939be388e1f597f8f7fbf07ce9a85d502374993c45a430cba:22,588,502,387":["archive__dwalker","official--flamethrower",{"tranq":[485,144.5],"ballistic":[485,144.5]}],
+    "7fb38e37e4bf3ab10cb5c29a7bcf1fd1b340c4ea1b9363719cd1353dd1f8a314:52,650,469,269":["archive__dwalker","official--fulton-ballista",{"tranq":[457,146.5],"ballistic":[457,146.5]}],
+    "a1f03dffd1be81aef82f9c7584ba734b931ca3246db04c3cff29e6bf09119a45:33,630,474,307":["archive__dwalker","oc-furry-archive",{"tranq":[459,82.5],"ballistic":[459,82.5]}],
+    "28bc037c24e6d90a21e2f09003eb49c466810d5b4448fa44ae06d52a874645a2:41,616,440,319":["archive__dwalker","oc-metalgear-archive",{"tranq":[409.5,86.5],"rocket":[319,38.5],"ballistic":[409.5,86.5]}],
+    "ac66c0a6f684d4b970c2136e0b52da2f9ed7a0a3c8ee3e7422e2ea417e50eb76:35,601,438,349":["archive__dwalker","oc-retro-archive",{"tranq":[409.5,93],"ballistic":[409.5,93]}],
+    "154fd4cb7263f6e7911df2590e7833de4fc6824c7729aace143b5c5c93e479d3:45,608,458,313":["archive__dwalker","oc-survive-archive",{"tranq":[444.5,76.5],"ballistic":[444.5,76.5]}],
+    "1f4df21a90ecbe3c6663d6c1b663cb30fd450d81ec339ff5ad45d53dafbf03a1:67,621,410,314":["archive__dwalker","oc-tuxedo-archive",{"tranq":[395,99],"ballistic":[395,99]}],
+    "cc26c9141050ebce1e3be8e74bf792577dc5595b10dddee21f870d2206225c1d:11,574,504,399":["archive__walker_gear","zombie-archive",{"ballistic":[424,111.5,1]}],
+    "46f951759d8e2383ab62510be109e2bcdd5f7cc6a7ac5126b509276e3ac9f673:115,556,325,385":["archive__walker_gear","official--pf-slate-rocket",{"ballistic":[272,78.5],"rocket":[167.5,132]}],
+    "dda0945e55e34915a9274f94ccb2b7799c0018b440d9f89ec4dcec4027616145:100,553,373,410":["archive__walker_gear","official--pf-tan-rocket",{"ballistic":[299,80],"rocket":[178.5,144]}],
+    "18741edf0386e4c8ec1daaf7f856aec760ea2db3dd94185c61aaf247ced5051e:36,609,455,323":["archive__walker_gear","oc-furry-archive",{"ballistic":[430,105.5]}],
+    "3bca0e164a7f885ee90c9ea212a383659c494f7536d485f32b7308011f088fe9:65,595,412,343":["archive__walker_gear","oc-metalgear-archive",{"ballistic":[385.5,218]}],
+    "bb84400840e4f8a8a110aacc24e0ee1a717aa376e041764db51f92117c9c7efa:51,600,456,354":["archive__walker_gear","oc-retro-archive",{"ballistic":[431,105.5]}],
+    "96d2dd3a4c08ad98942c5f625a68dec41fead40b514951ed59783dcc9386fb4a:43,603,461,372":["archive__walker_gear","oc-survive-archive",{"ballistic":[444.5,96]}],
+    "12eb6bc701d28506fac0fb0dfc34cfb22a4f42bce7f8c9f49549c3027ce203c6:30,611,460,324":["archive__walker_gear","oc-tuxedo-archive",{"ballistic":[449.5,102]}],
+    "59964b3f2651b827cce7bcd85b2fa912d3f226daa63e3bba59eafde90f596541:27,574,421,329":["pass19__slider_mgr","zombie-archive",{"rocket":[397.5,310]}],
+    "b030ba74a04f14cab54e07c04dfbd8446bbdc0791ea878beca996bb7dfc01279:36,586,419,318":["pass19__slider_mgr","oc-furry-archive",{"rocket":[346.5,304]}],
+    "ef43e5deb3bfa9c6580410cc286a982d2c09c9d9115ed3afd480cb02115c49d8:34,573,464,371":["pass19__slider_mgr","oc-metalgear-archive",{"rocket":[391,193]}],
+    "3089f731f26de9d4abaef2cf6939ad9bfc2aa1ec90cd6c4e798ba1f3107f40a4:44,569,381,319":["pass19__slider_mgr","oc-retro-archive",{"rocket":[201.5,254]}],
+    "c57efa1560b31e8ba227d64a0021f580138311bef488219fc51004348a9c2960:34,579,436,309":["pass19__slider_mgr","oc-survive-archive",{"rocket":[412,227]}],
+    "5604d49f7cd974302b084f86df12d60255e72293fba648e5c141227edc96928e:45,557,389,331":["pass19__slider_mgr","oc-tuxedo-archive",{"rocket":[219,272]}],
+    "bd4bf65ed5373ea04f161771d027e03473d70350d2c99bb230f80a08e8786269:33,527,460,468":["completion__gekko_mgs4","zombie-archive",{"ballistic":[324.5,91.5]}],
+    "0b47631aa51e151f620487ab932a39af175e72bc4c1041b27f76ca6b77693bc6:41,592,460,334":["completion__gekko_mgs4","oc-furry-archive",{"ballistic":[408,84.5]}],
+    "e6c6b8ce44cecf3edebaad6fe357e2cb5742d5297ad8a158bb0306264a1a6733:38,594,512,340":["completion__gekko_mgs4","oc-metalgear-archive",{"ballistic":[424.5,61]}],
+    "63d97a8297496cc14435cc3101dfc352e532b317d8859bb399be7698bb3db589:108,569,340,393":["completion__gekko_mgs4","oc-retro-archive",{"ballistic":[281,52.5]}],
+    "74463cf74ea25f1cec98e7bd35a3e16b85e0b9caa2f5e66004a312db48c0ca0f:53,549,427,428":["completion__gekko_mgs4","oc-survive-archive",{"ballistic":[312,57]}],
+    "67cbccfe3cc2aea47d742d37b3519a61946cd93489f60277fe70c0161a16496b:63,614,450,333":["completion__gekko_mgs4","oc-tuxedo-archive",{"ballistic":[392,65]}],
+    "a8db94009bc9f31d65cdd4e8e03df75106bb3678ddf942bca189a55312613455:96,533,359,417":["completion__gekko_mgs4","official--original-archives",{"ballistic":[350.5,66.5]}],
+    "2ee1cc6bccb24ee21b7886974dc6202094197ca463abb7fce8ae429979676cab:45,606,475,308":["pass19__fenrir_mgr","zombie-archive",{"rail":[412.5,39.5]}],
+    "6b608a0c47ac6d4fe247a8e266da3e3f8d49d1d4cb139a6c463f209146d47981:16,614,515,287":["pass19__fenrir_mgr","oc-furry-archive",{"rail":[452,38]}],
+    "8515a74742ab04f4a0bed3f5408eb3bcd4d8750b792d4c22025da27c5b996f93:20,606,494,328":["pass19__fenrir_mgr","oc-metalgear-archive",{"rail":[454.5,78]}],
+    "8212bb84aa674190c7651f92bc467cc9167caf9cf309374890a232e8ed85c22f:26,588,463,322":["pass19__fenrir_mgr","oc-retro-archive",{"rail":[443.5,61]}],
+    "97cce4171a025bd8dd403f24127d31971a1be0c8b354490de69dd9d594695d81:20,593,523,310":["pass19__fenrir_mgr","oc-survive-archive",{"rail":[459,57]}],
+    "27b5cdb8a098c717fd35fbc5a9dd3564ddc08cbb67fac8f2a8a1a96dc8b4b626:33,622,484,307":["pass19__fenrir_mgr","oc-tuxedo-archive",{"rail":[431,45]}],
+    "ff577dce180d4e97dbea986fce3a90a8cd0d7d40b7e7b665a9ce35922942c23d:38,610,477,287":["core__crying_wolf","retro",{"rail":[446.5,80]}],
+    "adaba4c75ca32e9488828e33452ac5cc693b8b64f65e5b99b0e6355188ccb0cd:24,620,496,291":["core__crying_wolf","cyborg",{"rail":[446.5,48]}],
+    "b7cb11172f0301c594f96d3467f5d3180c7c8bdc9a12692f553855d491e2f5d5:18,614,487,295":["core__crying_wolf","survive",{"rail":[429,53]}],
+    "4782b0f6b7d74526c74ffefb10a2b3a6f99b9a5e146063894339280645c3f198:21,629,497,285":["core__crying_wolf","metalgear",{"rail":[473,41.5]}],
+    "c1dab8af4bdd89525272e4702df5cb0fb6ece5aedf9d450c869e2c8edf1f7a66:9,607,528,302":["core__crying_wolf","tuxedo",{"rail":[443,27]}],
+    "99072fb3e656e7285a6edcaf6c1f5f771ae02068d9e4e22d8e400edcccadf10e:27,628,519,304":["core__crying_wolf","zombie",{"rail":[465.5,40]}],
+    "6f0268c7627dfdda76a9317c4c3c4568edd02638856ddebd6a06296819ea1760:6,617,528,269":["core__crying_wolf","furry",{"rail":[473.5,32.5]}],
+    "291167b393cf21cdcc177e7c67d29279c00266e334b543468480f2b9cff18d4a:19,607,491,292":["core__crying_wolf","mgs4-nextgen",{"rail":[445,27]}],
+    "731522f4b8fd29602381274e5820378cc3fec6a9bc8cce898a00741075491ebb:27,605,520,329":["core__khamsin","oc-metalgear-archive",{"rocket":[284,58.5]}],
+    "ea05afe657ed05a9183d7f4388fda523a41f1909d06b454b1faba4c8df38a53f:24,570,519,407":["pass19__raptor_mgr","zombie-archive",{"rocket":[390.5,58]}],
+    "f48bd53cbbbcde5fa24a35a0c0a1c72ddf79fd12b3635f5b2c008738091e6a09:37,595,478,365":["pass19__raptor_mgr","oc-furry-archive",{"rocket":[381,50.5]}],
+    "607036135a44691b11c4b5b74bb36e020b471a2a689b486ba6a601ca630d2d7d:27,622,473,345":["pass19__raptor_mgr","oc-metalgear-archive",{"rocket":[385,55]}],
+    "375a95bd73e62009b2f9244c66717248ba92f3bf3cc28da3f1071bd757ea5ac6:36,592,468,349":["pass19__raptor_mgr","oc-retro-archive",{"rocket":[355,45]}],
+    "ac07d7f735f1fbdec7a2937952b4a78d5e2be4e7a7239de8fb66d072b06b8bb0:39,598,473,349":["pass19__raptor_mgr","oc-survive-archive",{"rocket":[355,51]}],
+    "15baaeb09143034cd4954b1ae567f391bac6d418c7d28aaa6f334699a18f0fd8:24,628,475,335":["pass19__raptor_mgr","oc-tuxedo-archive",{"rocket":[406.5,61]}]
+  };
+  const archiveGunners=new Set(Object.values(racks).map(item=>item[0]));
+  function rack(fighter,move,face){
+    const uid=fighter?.uid;
+    if(!archiveGunners.has(uid)||!fighter.costume||fighter.costume==='original'||
+       move?.kind!=='projectile'||!['ballistic','precision','tranq','rail','rocket'].includes(move.tag))return null;
+    const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getPlayableEntry?.(uid,fighter);
+    if(!entry||!sprites.selectFrame)return null;
+    const opposite=face!==entry.facing&&entry.oppositeActions;
+    const source=opposite?{...entry,actions:opposite}:entry;
+    const frame=sprites.selectFrame(source,{face,animationActive:true,attack:true,attackPhase:'active',
+      moveSlot:move.slot,moveKind:move.kind,moveTag:move.tag,versusMove:move,time:move.startup/60,
+      attackTime:move.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    const owner=frame&&racks[frame.sha256+':'+frame.rect];
+    if(!owner||owner[0]!==uid||owner[1]!==fighter.costume)return null;
+    const mark=owner[2][move.tag];
+    if(!mark)return null;
+    const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+    const unit=entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||h);
+    const reflect=face!==entry.facing&&(!opposite||frame.reflected===true);
+    return {frame,dark:!!mark[2],point:[x+mark[0],y+mark[1],0],
+      dx:(mark[0]-w*px)*unit*(reflect?-1:1),dy:(mark[1]-h*py)*unit};
+  }
+
+  // Match lights and the short ignition use the same mounted gun. The
+  // simulated round, its sight line and collision volume remain in world
+  // coordinates. An archive cell certifies the instant of release only.
+  function displayMuzzle(p,m,age,frame){
+    const f=p?.f;
+    if(!f||!(age>=0&&age<=8)||m?.kind!=='projectile'||
+       !['ballistic','precision','tranq'].includes(m.tag)||!archiveGunners.has(f.uid))return;
+    const spatial=root.CQC_PASS19_VERSUS_SPATIAL;
+    if(f.costume&&f.costume!=='original'){
+      const point=rack(f,m,p.face);
+      if(!point)return;
+      if(point.dark||age>0)return {dark:true};
+      const scale=1.12*(root.CQC_PASS19_WORLD_SCALE?.height?.(f)?.ratio||1);
+      return {forward:p.face*point.dx*scale,height:-point.dy*scale};
+    }
+    // The historical dart starts inside the chassis. The separate rotary
+    // cannon is not a dart tube. Keep the dart itself and omit that flare.
+    if(f.uid==='archive__dwalker'&&m.tag==='tranq'&&!m.projectileOrigin?.[p.face])return {dark:true};
+    return spatial?.machineOrigin?.(p,m,{frame,pose:{face:p.face,versusMove:m,versusAttack:p.attack}});
+  }
+
+  // The original CQC pistol/rifle drawings predate frame.muzzle. Their
+  // projectileOrigin was measured from the pivot, at the pre-camera 1.12
+  // scale. Invert that projection only on the exact owning release cell.
+  // The caller observes a moving flash, never a new projectile origin.
+  function authoredTip(frame,face,factor,pose,motion){
+    const m=pose?.versusMove,origin=m?.projectileOrigin?.[face];
+    if(!origin||m.kind!=='projectile'||!['ballistic','precision','tranq'].includes(m.tag)||
+       pose.attackPhase!=='recovery'||!(factor>0)||frame.reflected||
+       typeof m.id!=='string'||typeof m.slot!=='string'||m.slot!==pose.moveSlot)return null;
+    const uid=m.id.slice(0,-m.slot.length-2),api=root.CQC_COMBAT_SPRITES;
+    const entry=api?.getPlayableEntry?.(uid);
+    if(!entry||!api.selectFrame||m.id!==uid+'::'+m.slot)return null;
+    const actions=face===entry.facing?entry.actions:entry.oppositeActions;
+    if(!actions)return null;
+    const fire=api.selectFrame({...entry,actions},{face,animationActive:true,attack:true,
+       attackPhase:'active',moveSlot:m.slot,moveKind:m.kind,moveTag:m.tag,versusMove:m,
+       time:m.startup/60,attackTime:m.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    if(fire!==frame){
+      // A new recovery drawing can put the hand far above the old bore.
+      // Hide only the afterglow, and only on the owning original sheet.
+      if(motion&&fire&&Object.values(actions).some(a=>a?.frames?.includes(frame)))motion.muzzleHidden=true;
+      return null;
+    }
+    const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+    const u=w*px+face*origin.forward/(1.12*factor),v=h*py-origin.height/(1.12*factor);
+    if(!(u>=0&&u<w&&v>=0&&v<h)||Math.abs(u-Math.round(u))+Math.abs(v-Math.round(v))>1e-5)return null;
+    return [x+u,y+v,0];
   }
   function release(p,shots){
     const a=p.attack,m=a.def;
@@ -145,21 +439,22 @@
     return tail;
   }
 
-  // PASS8 clamps the centre ten units above the floor, then retains 70%
-  // of horizontal speed and reverses 46% of vertical speed. Reconstruct the
-  // departing arc at that exact tick, even on a skipped or repeated paint.
+  // Invert the step actually used on each deck. Core's height is positive
+  // upwards. The two Core shells and PASS8 retain different horizontal and
+  // vertical speeds. A repeated paint resolves the same contact.
   function skip(c,q,opts,s,t,g,floor,ink){
     const n=Math.round(t);
     if(n>=8||n>=q.age||Math.abs(n-t)>1e-5)return;
-    const outgoing=q.vy-g*n,incoming=-outgoing/.46;
+    const core=!q.def,mgd=q.kind==='mgdGrenade';
+    const outgoing=(core?-q.vy:q.vy)-g*n,incoming=-outgoing/(core ? .30 : .46);
     if(incoming<1.6)return; // A settled casing must not keep kicking up dust.
-    const u=q.vx/.7,b=incoming-g*.5,d=min(8-n,q.age-n,2*b/g);
-    const x=-q.vx*n,y=floor-q.y,k=1-n/8;
+    const u=q.vx/(core&&!mgd ? .88 : .7),b=incoming-g*.5,d=min(8-n,q.age-n,2*b/g);
+    const x=-q.vx*n,y=floor-(core?-q.y:q.y),k=1-n/8;
     c.save();c.translate(x,y);
     c.globalAlpha*=k*k;
     const end=d*(g*d*.5-b);
     stroke(c,fading(c,ink,-u*d,end,opts),1.45,0,0,-u*d,end,-u*d*.5,-b*d*.5);
-    c.translate(0,10);
+    c.translate(0,core&&!mgd?8:10);
     const stage=opts.weather&&s?.stage;
     const art=stage&&root.CQC_STAGE_LAYER_DATA?.stages?.find(row=>row.id===stage.id);
     const wet=stage&&root.CQC_OPTIQUE_MATIERES?.wet(stage,art);
@@ -187,12 +482,13 @@
   // connects a parry's contact point to the displaced, newly owned round.
   function turn(c,q,id,n,type,zoom,opts){
     if(n<0||n>=7||q.vx===0)return;
-    const back=type==='return',x=-q.vx*n,y=-q.vy*n,k=1-n/7;
+    const back=type==='return',origin=q.paintTurn,k=1-n/7;
+    const x=origin?origin.x-q.x:-q.vx*n,y=origin?q.y-origin.y:-q.vy*n;
     const ink=back?ivory:id==='pistol-tracer'?copper:ice;
     c.save();c.scale(zoom,zoom);c.translate(x,y);
     c.globalAlpha*=k*k*(opts.noFlash?.44:.92);
-    c.rotate(Math.atan2(-q.vy,q.vx));
-    const length=min(back?56:id==='pistol-tracer'?50:111,Math.abs(q.vx)*(q.age-n));
+    c.rotate(origin?Math.atan2(0,-origin.vx):Math.atan2(-q.vy,q.vx));
+    const length=min(back?56:id==='pistol-tracer'?50:111,Math.abs(origin?.vx??q.vx)*(q.age-n));
     const trail=fading(c,ink,length,0,opts);
     if(back){
       for(const sign of [-1,1]){
@@ -252,7 +548,12 @@
     const ink=id==='stun-shell'?mint:id==='smoke-shell'?'#d0e6f4':
       id==='crystal-grenade'?'#adadff':id==='pineapple-grenade'?'#eec577':
       id==='chaff-cloud'||id==='chaff-canister'?ice:id==='plastic-charge'?'#ec8677':copper;
-    if(s&&g>0)skip(c,q,opts,s,t,g,floor,ink);
+    const core=!q.def&&opts.coordinateY!=='down';
+    const clearance=q.def?(root.CQCCombat048Pass8?.FLOOR??568)-q.y:q.y;
+    if((q.def||core)&&clearance>=0&&clearance<22){
+      c.beginPath();c.rect(-180,-195,360,195+clearance);c.clip();
+    }
+    if((s||core)&&g>0)skip(c,q,opts,s,t,g,floor,ink);
     const x=-vx*t,y=t*(g*t*.5-b);
     if(t>.3){
       const wake=c.createLinearGradient(0,0,x,y);
@@ -268,12 +569,14 @@
         c.fillStyle=ink+'be';c.fillRect(-w,-1,w*2,2);c.restore();
       }
     }
-    const fuse=q.def?.fuse;
+    const fuse=core&&q.fuse>0?age+q.fuse:q.def?.fuse;
     if(fuse){
-      const k=max(0,1-age/fuse);
+      const k=max(0,1-age/fuse),r=id==='pineapple-grenade'?18:14;
       const end=-PI/2+k*PI*2;
-      arc(c,ink+'ab',1.2,0,0,14,14,-PI/2,k*PI*2);
-      c.fillStyle=ink;c.fillRect(cos(end)*14-1.25,sin(end)*14-1.25,2.5,2.5);
+      const radii=clearance<16&&supports[id]?.[Math.floor(age/4)%4];
+      const cy=radii?deckShift(radii,Math.atan2(vy,vx),clearance):0;
+      arc(c,ink+'ab',1.2,0,cy,r,r,-PI/2,k*PI*2);
+      c.fillStyle=ink;c.fillRect(cos(end)*r-1.25,cy+sin(end)*r-1.25,2.5,2.5);
       if(id==='crystal-grenade'){
         for(let i=0;i<3;i++){
           const a=age*.12+i*2*PI/3;
@@ -397,11 +700,48 @@
     if(!swarm)arc(c,ink+'af',1.6,0,0,19,19,age*.17,1.6);
   }
 
+  function pellets(c,q,length,phase,detail,still=false){
+    // PASS8 sweeps a fixed 14-unit corridor. Core's buckshot is a single
+    // widening sweep. Follow the actual radius, including the final cap,
+    // instead of growing the pattern from a wall clock or a weapon name.
+    const spread=q.kind==='ohBuckshot'&&q.size>=10&&q.travel>0;
+    const radius=spread?min(q.size,48):7;
+    const width=radius-1.65,depth=min(length,87);
+    for(let i=0;i<6;i++){
+      const side=i%2?1:-1,row=(i/2)|0;
+      const wobble=still?0:sin(phase+i*1.73);
+      const k=(.21+row*.36)+wobble*.03;
+      const x=spread?width*(1-row*.44)-1-wobble:1-wobble*1.6;
+      const y=width*k*side;
+      const back=depth*(.8+.15*sin(phase*.75+i));
+      const dy=spread?(width-(radius-10)*min(1,back/q.travel))*k*side:y*.34;
+      const ink=i%3===0?ivory:copper;
+      if(detail)ribbon(c,ink,x,y,-back,dy,1.35,'d7');
+      else if(!still)taper(c,ink+'db',x,y,-back,dy,1.08);
+      if(spread){
+        // The glints are parts of the same bundle, never extra rounds.
+        taper(c,'#723d21ad',x+1,y,x-9,y,1.9);
+        taper(c,ivory,x+1,y,x-9,y,1.22);
+      }
+    }
+  }
+
   function draw(c,id,q,age,zoom,opts,ticks=age,flip=1,s){
     if(!id||opts.reducedMotion||!(ticks>0)||q.dead||q.hit||q.delay>0||q.nativePending||q.exploding)return;
     const rate=opts.coordinateY==='down'?60:1,vx=q.vx/rate,vy=(q.vy||0)*flip/rate;
     const speed=hypot(vx,vy);
     if(!(speed>0)||![speed,age,zoom].every(Number.isFinite)||zoom<=0||zoom>6)return;
+    if(!q.def&&q.kind==='puppet'&&flip<0){
+      if(q.orderDelay||!(q.orderFrames>0))return;
+      ticks=min(ticks,legs.get(q)?.motion??ticks);
+    }
+    if(q.paintTurn){
+      ticks=min(ticks,q.age-q.paintTurn.age);
+      turn(c,q,id,ticks,q.paintTurn.type,zoom,opts);
+    }
+    // A Core deflection resets distance but keeps the birth tick.
+    if(!q.def&&q.resourceOwner!==undefined&&q.owner!==q.resourceOwner&&q.travel>=0)ticks=min(ticks,q.travel/speed);
+    if(!(ticks>0))return;
     // Fade only the wake through a natural timeout. Keep the live body
     // and the fuse readable until the simulation actually removes them.
     const left=s&&!q.def?.fuse&&q.life<6?max(0,q.life)/6:1;
@@ -427,7 +767,7 @@
         taper(c,ink+'87',0,0,-l,0,scope?2.1:1.5);
         for(const side of [-1,1]){
           const y=side*(dart?3:scope?6:4),p=.13*wave*side;
-          if(detail)ribbon(c,ink,-l*(.2+p),y*.6,-l*(.95+p),y,.89,'e2');
+          if(detail)ribbon(c,ink,-l*(.2+p),y*.6,-l*min(1,.95+p),y,.89,'e2');
           else stroke(c,ink+'a9',1,-l*(.25+p),y*.6,-l*(.82+p),y);
         }
         if(scope||dart)arc(c,ink+'d9',1.15,-l*(.36+wave*.18),0,1.75,dart?4:8);
@@ -444,13 +784,7 @@
         }
         break;
       }
-      case 'shotgun-pellets':
-        for(let j=-2;j<=2;j++){
-          const a=sin(phase+j)*.11+.78;
-          if(detail)ribbon(c,j%2?copper:ivory,0,j*3,-length*a,j*4.3,1.4,'e0');
-          else stroke(c,j%2?copper:ivory,1.2,0,j*3,-length*a,j*4.3);
-        }
-        break;
+      case 'shotgun-pellets':pellets(c,q,length,phase,detail);break;
       case 'rpg-rocket':case 'stinger-missile':case 'nikita-missile':case 'rocket-arm':case 'small-drone':
         exhaust(c,id,age,length,detail,recorded);break;
       case 'red-laser':case 'cyan-laser':case 'heavy-rail':case 'fortune-rail':case 'volgin-lightning':case 'emp-pulse':
@@ -459,14 +793,14 @@
         mist(c,id,age,length);break;
       case 'boomerang':case 'four-point-shuriken':case 'acid-card':case 'hf-blue-slash':{
         const card=id==='acid-card',ink=card||q.returned||id==='hf-blue-slash'?ice:id==='boomerang'?ivory:'#c1d9e8';
-        const spin=(q.returned?2*(q.def?.returnAt||0)-age:age)*.42,r=card?13:id==='boomerang'?20:16;
+        const spin=(q.returned?2*(q.def?.returnAt||q.paintTurn?.age||0)-age:age)*.42,r=card?13:id==='boomerang'?20:16;
         for(const side of [-1,1]){
           const y=side*(r-3);
           arc(c,ink+'d6',1.4,0,0,r,card?8:r,spin+side*PI/2,1.75);
           if(detail){
             arc(c,ink+'76',2.2,0,0,r+2,card?10:r+2,spin+side*PI/2+.92,.91);
             ribbon(c,ink,0,y,-min(length,56),y*.4,1.65,'ab');
-          }else stroke(c,ink+'96',1.4,0,y,-min(length,56),y*.4,-22,y+side*5*wave);
+          }else stroke(c,ink+'96',1.4,0,y,-min(length,56),y*.4,-min(22,length*.5),y+side*5*wave);
         }
         break;
       }
@@ -488,6 +822,151 @@
     }
     c.restore();
   }
+  // Core replaces the list of rounds at each step. Its previous list still
+  // contains the actual objects resolved and removed on this step. Read them
+  // in renderer.update, before remembering the next list. Neither events nor
+  // projectiles get presentation fields. A miss or an ambiguous trade keeps
+  // its original effect, and a rewind drops the previous sample.
+  const duels=new WeakMap(),legs=new WeakMap();
+  const timed=new Set(['grenade','zgGrenade','charge','zgMine','ohPlastic']);
+  function blastHeight(q){
+    // The full-size native smoke reaches 36 units below its pivot.
+    return 36+(q.kind==='zgGrenade'?max(0,q.y-87):0);
+  }
+  function receiver(hurtbox,d,e){
+    // resolve() clears an interrupted slide before renderer.update runs.
+    if(!e.interruptedMove||!Number.isFinite(e.interruptedFrame))return hurtbox(d);
+    return hurtbox({...d,attack:{name:e.interruptedMove,t:e.interruptedFrame}});
+  }
+  // A successful deflection teleports the round to the other side of the
+  // blade. Rebuild only its incoming segment from the previous display step.
+  // A cut and the reactive shield stop the original round instead.
+  function interception(s,e,previous){
+    const d=s.fighters[e.slot],shield=e.type!=='deflect';
+    const field=shield&&e.type!=='shieldBlast'?e.type:undefined;
+    if(!d)return;
+    const span=shield?85:125,base=d.y+(shield?10:20),cap=base+(shield?235:250);
+    let point;
+    for(const q of previous){
+      if(!q.size||!(q.age>0)||q.exploding)continue;
+      if(field&&(q.x!==e.x||q.y!==e.y))continue;
+      if(shield&&(!field&&q.move==='super'||!['bullet','ricochet','knife','bolt','tranq','zgShuriken','ohBuckshot'].includes(q.kind)))continue;
+      const leg=legs.get(q);
+      if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
+      const reflected=!shield&&leg?.owner===1-e.slot&&q.owner===e.slot&&q.travel===0;
+      if(!reflected&&(!q.hit||q.owner!==1-e.slot))continue;
+      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y,end=reflected?x+leg.vx:q.x;
+      const face=Math.sign(end-x||leg?.vx||q.vx);
+      const l=max(d.x-span,min(x,end)-q.size),r=min(d.x+span,max(x,end)+q.size);
+      const bottom=max(base,min(y,q.y)-q.size),top=min(cap,max(y,q.y)+q.size);
+      if(!face||!(l<r&&bottom<top))continue;
+      if(point)return;
+      point={x:face>0?l:r,y:min(top,max(bottom,q.y)),face,kind:q.kind,projectile:true,reflected,field};
+    }
+    return point;
+  }
+  function contact(s,events,e,previous,hurtbox){
+    if(e.type==='explosion'){
+      // A timed device has its own nine live collision ticks and a longer
+      // event on the FX clock. They refer to a single native fireball.
+      let shell;
+      for(const q of previous)if(q.owner===e.slot&&q.x===e.x&&q.exploding===9&&timed.has(q.kind)){
+        if(shell)return;
+        shell=q;
+      }
+      if(shell)return {x:e.x,y:blastHeight(shell),shell};
+      return;
+    }
+    if(e.type==='deflect'||e.type==='shieldBlast'||e.type==='fieldDeflect'||e.type==='swarmBlock')return interception(s,e,previous);
+    // Guard events identify the defender and carry no move name. Only a
+    // unique stopped round at that defender's box is attributable.
+    const block=e.type==='block'||e.type==='guardbreak'||e.type==='justguard'||e.type==='objectiveImmune';
+    const slot=block?1-e.slot:e.slot,target=1-slot;
+    if(!block&&(e.type!=='hit'||e.grapple||!e.move||e.target!==target)||!s.fighters[target])return;
+    let point;
+    for(const q of previous){
+      if(q.owner!==slot||!block&&q.move!==e.move||!q.size||!(q.age>0))continue;
+      const cold=q.kind==='coldField'&&q.coldActive,hot=q.kind==='flamePatch'&&q.hot;
+      const wire=q.kind==='wire'&&q.triggered&&events.some(a=>a.id===q.id&&a.type===(block?'wireBlast':'wireHit'));
+      if(q.exploding||cold||hot||wire){
+        if(!q.hit||q.exploding&&!timed.has(q.kind))continue;
+        const d=s.fighters[target],b=receiver(hurtbox,d,e);
+        const low=q.kind==='zgGrenade'?max(0,q.y-87):0;
+        const high=low+(cold?90:hot?115:wire||q.kind==='zgMine'||q.kind==='ohPlastic'?150:175);
+        const r=cold||hot?q.size:112;
+        if(b.x>=q.x+r||b.x+b.w<=q.x-r||b.y>=high||b.y+b.h<=low)continue;
+        if(point)return;
+        point={x:min(b.x+b.w,max(b.x,q.x)),y:min(b.y+b.h,max(b.y,q.exploding?blastHeight(q):q.y)),
+          face:d.x>=q.x?1:-1,kind:q.kind,splash:!!q.exploding};
+        continue;
+      }
+      const signal=q.kind==='boomerang'?'boomerangHit':q.kind==='hawkDive'?'hawkHit':q.kind==='puppet'?'puppetHit':null;
+      if(signal){
+        // These objects emit their *Hit event only if health falls. A
+        // barrier leaves the contact tick on the object instead.
+        if(block){
+          if(q.kind==='boomerang'&&q.lastContactAge!==q.age)continue;
+          if(q.kind==='puppet'&&(!q.orderHit||legs.get(q)?.orderHit))continue;
+          if(q.kind==='hawkDive'&&(!q.hit||q.ttl<=0||events.some(a=>a.id===q.id&&a.type==='hawkRepelled')))continue;
+        }else if(!events.some(a=>a.id===q.id&&a.type===signal))continue;
+      }else if(q.kind==='rocketArm'){
+        if(!q.returning||q.ttl!==110||!events.some(a=>a.type==='armReturn'&&a.slot===slot))continue;
+      }else if(!q.hit||!(q.travel>0))continue;
+      const leg=legs.get(q);
+      if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
+      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y;
+      const b=receiver(hurtbox,s.fighters[target],e),face=Math.sign(q.x-x||q.vx||q.orderDirection);
+      const left=max(b.x,min(x,q.x)-q.size),right=min(b.x+b.w,max(x,q.x)+q.size);
+      const bottom=max(b.y,min(y,q.y)-q.size),top=min(b.y+b.h,max(y,q.y)+q.size);
+      if(!face||!(left<right&&bottom<top))continue;
+      if(point)return; // Two indistinguishable arrivals cannot be assigned by slot.
+      point={x:face>0?left:right,y:min(top,max(bottom,q.y)),face,kind:q.kind};
+      if(q.kind==='ohBuckshot')point.spread=q.size;
+      else if(leg?.precision)point.kind='precision';
+    }
+    return point;
+  }
+  function coreFrame(s,events,hurtbox){
+    if(!s||s.boss||!s.fighters||!s.projectiles||!events||!Number.isFinite(s.frame))return;
+    let view=duels.get(s);
+    if(!view){view={};duels.set(s,view);}
+    if(view.frame===s.frame&&view.events===events)return view.contacts;
+    const before=view.frame+1===s.frame&&view.round===s.round&&view.fighter===s.fighters[0]?view.shots:null;
+    let contacts;
+    if(before?.length&&hurtbox)for(const e of events){
+      const point=contact(s,events,e,before,hurtbox);
+      if(point){
+        if(e.type!=='explosion')point.projectile=true;
+        (contacts??=new Map()).set(e,point);
+      }
+    }
+    for(const q of s.projectiles){
+      let leg=before&&legs.get(q);
+      if(!leg||leg.frame!==s.frame-1){
+        leg={};legs.set(q,leg);
+        if(q.kind==='bullet')leg.precision=root.CQC_PASS18_VFX?.coreEffect?.(q,s.fighters[q.owner])==='sniper-tracer';
+      }
+      if(q.kind==='boomerang'&&q.leg&&!leg.turn){
+        const e=events.find(a=>a.type==='boomerangTurn'&&a.id===q.id);
+        const vx=e?.manual?leg.vx:q.vx;
+        if(e&&vx)leg.turn={type:'return',age:q.age-(e.manual?1:0),x:e.x,y:e.y,vx};
+      }else if(q.kind==='ricochet'&&q.bounces===0&&
+          (leg.bounces>0||q.age===1&&q.vx*(q.x-s.fighters[q.owner]?.x)<0)){
+        leg.turn={type:'ricochet',age:q.age,x:q.x,y:q.y,vx:-q.vx};
+      }
+      if(leg.turn&&(leg.owner!==undefined&&leg.owner!==q.owner||leg.turn.type==='ricochet'&&q.age-leg.turn.age>=8))leg.turn=null;
+      if(q.kind==='puppet'&&leg.age!==q.age){
+        leg.orderHit=q.orderHit;
+        leg.motion=q.orderFrames>0&&!q.orderDelay&&Number.isFinite(leg.x)&&q.x!==leg.x?(leg.motion||0)+1:0;
+      }
+      leg.x=q.x;leg.y=q.y;leg.age=q.age;leg.vx=q.vx;leg.frame=s.frame;
+      leg.bounces=q.bounces;leg.owner=q.owner;
+    }
+    view.frame=s.frame;view.round=s.round;view.fighter=s.fighters[0];view.shots=s.projectiles;
+    view.events=events;view.contacts=contacts;
+    return contacts;
+  }
+
   // Core stores some guided objects without instantaneous velocity. Derive
   // their orientation on a render copy, leaving the replay state untouched.
   function toward(q,x,y,speed,age){
@@ -497,8 +976,12 @@
   function coreShot(p,owner){
     if(p.kind==='rocketArm'&&p.returning&&owner)
       return toward(p,owner.x,owner.y+136,22,110-p.ttl);
-    if(p.kind==='boomerang'&&p.leg===1&&owner)
-      return toward(p,owner.x,owner.y+p.originalHeight,16,p.age);
+    if(p.kind==='boomerang'&&p.leg===1&&owner){
+      const shot=toward(p,owner.x,owner.y+p.originalHeight,16,p.age);
+      shot.returned=true;shot.paintTurn=legs.get(p)?.turn;
+      return shot;
+    }
+    if(p.kind==='ricochet'&&legs.get(p)?.turn)return {...p,paintTurn:legs.get(p).turn};
     if(p.kind==='hawkDive')return {...p,vy:p.age<=31?(p.y<=63?0:-8):11};
     return p;
   }
@@ -831,7 +1314,8 @@
   }
 
   function versus(c,q,p,zoom,opts,s){
-    if(opts.reducedMotion||q.age<1||q.delay>0||q.dead||q.life<=0||!q.def||zoom<=0||zoom>6||
+    if(q.age<1||q.delay>0||q.dead||q.life<=0||!q.def||zoom<=0||zoom>6||
+       opts.reducedMotion&&!q.reflections&&!(q.bounces<q.def.bounces)||
        !Number.isFinite(q.x+q.y+q.vx+q.vy+q.age+zoom))return;
     const id=effect(q,p);
     if(!id)return;
@@ -845,11 +1329,12 @@
         if(t<0||t>=q.age)continue;
         if(e.type==='reflect'&&e.projectile===q.id){ticks=t;break;}
         if((e.type==='return'||e.type==='ricochet')&&e.id===q.id){
-          ticks=t;turn(c,q,id,t,e.type,zoom,opts);break;
+          ticks=t;if(!opts.reducedMotion)turn(c,q,id,t,e.type,zoom,opts);break;
         }
       }
+      if(ticks!==q.age)starts.set(q,q.age-ticks);
     }
     draw(c,id,q,q.age,zoom,opts,ticks,1,s);
   }
-  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,armed,effect,release,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
+  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,seat,coreFrame,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
 })(globalThis);

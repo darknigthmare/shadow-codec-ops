@@ -398,13 +398,15 @@ test('A rainy heliport and a service lift do not inherit an artificial snow cap'
   }
 });
 
-function artwork(){
+function artwork(deferred=false){
+  const pending=[],timeouts=new Set(),repaints=[];
   const options={sceneryDamage:false},requests=[],cells=[],errors=new Set();
   class Image{
     naturalWidth=1254;
     naturalHeight=1254;
     set src(url){
       requests.push(url);
+      if(deferred){pending.push(this);return;}
       queueMicrotask(()=>errors.has(url.split('/').pop())?this.onerror():this.onload());
     }
   }
@@ -412,9 +414,94 @@ function artwork(){
     currentScript:{src:'https://example.test/jeu/cqc/src/cqc-degats-decor.js?v=12'},
     createElement:()=>({getContext:()=>({drawImage:(_,x,y,w,h)=>cells.push([x,y,w,h])})})
   };
-  const api=renderer({document,Image,URL,setTimeout,clearTimeout,CQC_OPTIQUE_OPTIONS:{get:()=>options}});
-  return {api,options,requests,cells,errors};
+  const api=renderer({document,Image,URL,CQC_OPTIQUE_OPTIONS:{get:()=>options},
+    CQC_OPTIQUE:{invalidate:()=>repaints.push(cells.length)},
+    setTimeout:deferred?(fn,ms)=>{assert.equal(ms,3000);timeouts.add(fn);return fn;}:setTimeout,
+    clearTimeout:deferred?fn=>timeouts.delete(fn):clearTimeout});
+  const expire=()=>{for(const fn of timeouts)fn();timeouts.clear();};
+  return {api,options,requests,cells,errors,pending,expire,repaints};
 }
+
+test('The three-second limit releases waiters while late artwork can still repaint a paused match',async()=>{
+  const {api,options,pending,expire,repaints}=artwork(true),s=state();
+  options.sceneryDamage=true;
+  const waiting=Promise.all([api.preload(),api.preload()]);
+  assert.equal(pending.length,2);
+  expire();
+  assert.deepEqual(await waiting,[true,true]);
+  api.record(s);
+  const snapshot=JSON.stringify(s),status=api.status(s);
+  const draws=()=>picture(api,s).filter(([op])=>op==='drawImage').length;
+  assert.equal(draws(),0);
+  assert.equal(api.lamps(s,view)[0].y,410);
+  pending[0].onload();
+  assert.equal(draws(),4);
+  assert.equal(api.lamps(s,view)[0].y,407);
+  pending[1].onload();
+  assert.equal(draws(),5);
+  assert.deepEqual(repaints,[4,8]);
+  assert.ok(pending.every(img=>!img.onload&&!img.onerror));
+  assert.equal(await api.preload(),true);
+  assert.equal(pending.length,2);
+  assert.deepEqual(api.status(s),status);
+  assert.equal(JSON.stringify(s),snapshot);
+});
+
+test('Late and retried requests publish each sheet exactly once, whichever completes first',async()=>{
+  const {api,options,pending,expire,repaints,cells}=artwork(true);
+  options.sceneryDamage=true;
+  const first=api.preload();
+  expire();await first;
+  const retry=api.preload();
+  assert.equal(pending.length,4);
+  for(const i of [0,3,2,1])pending[i].onload();
+  assert.equal(await retry,true);
+  assert.deepEqual(repaints,[4,8]);
+  assert.equal(cells.length,8);
+  assert.ok(pending.every(img=>!img.onload&&!img.onerror));
+});
+
+test('Late errors and incomplete images keep the silhouettes until an explicit retry',async()=>{
+  const {api,options,pending,expire,repaints}=artwork(true),s=state();
+  options.sceneryDamage=true;
+  const first=api.preload();
+  expire();await first;
+  pending[0].onerror();
+  pending[1].naturalHeight=1000;pending[1].onload();
+  assert.deepEqual(repaints,[]);
+  for(let i=0;i<5;i++)assert.ok(!picture(api,s).some(([op])=>op==='drawImage'));
+  assert.equal(pending.length,2);
+  const retry=api.preload();
+  pending[2].onload();pending[3].onload();
+  assert.equal(await retry,true);
+  assert.equal(api.lamps(s,view)[0].y,407);
+  assert.equal(repaints.length,2);
+});
+
+test('Versus starts with vector props, still waits for required resources and respects a failed load',async()=>{
+  const html=readFileSync(new URL('../public/cqc/modules/unified-versus-v055.html',import.meta.url),'utf8');
+  const loader=html.slice(html.indexOf('async function matchAssetsPass10('),html.indexOf('function attemptPreparedMatchPass10('));
+  for(const failed of ['','fighter','stage','vfx']){
+    const {api,options,pending}=artwork(true);
+    options.sceneryDamage=true;
+    const complete=[];
+    const job=key=>new Promise(resolve=>complete.push(()=>resolve(failed!==key)));
+    const root={hasNativePortraitPass10:()=>true,window:{
+      CQC_DEGATS_DECOR:api,CQC_COMBAT_SPRITES:{retainFighters(){},whenReady:()=>job('fighter')},
+      CQC_STAGE_LAYERS:{status:()=>({approved:true}),preload:()=>job('stage')},
+      CQC_PASS18_VFX:{whenReady:()=>job('vfx')}}};
+    runInNewContext(loader,root);
+    let result;
+    root.matchAssetsPass10({stage:state().stage,fighters:[{uid:'a'},{uid:'b'}]},false).then(ok=>{result=ok;});
+    assert.equal(pending.length,2);
+    assert.equal(complete.length,4);
+    for(const finish of complete){
+      assert.equal(result,undefined);
+      finish();await new Promise(resolve=>setImmediate(resolve));
+    }
+    assert.equal(result,!failed);
+  }
+});
 
 test('Only destructible scenery requests the two local sheets. Concurrent starts share all eight crops',async()=>{
   const {api,options,requests,cells}=artwork();

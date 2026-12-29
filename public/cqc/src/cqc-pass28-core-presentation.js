@@ -145,12 +145,16 @@
     const targetHeight = metres * HERO.heightWorld / HERO.heightM;
     const scale = targetHeight * g.scale / g.standingHeight, relative = scale/g.scale;
     const pose = {...(root.CQC_PASS16_CORE_SPRITES?.poseFor?.(actor,time,state,hooks) || {time})};
+    if (pose.walk) pose.nativeSpriteMotion = root.CQC_PASS16_CORE_SPRITES?.strideMotion?.(
+      actor, pose, state, scale, 'engine-core-boss');
     pose.worldScaleApplied = true;
     context.save();
     try {
       if (actor.cloak > 0) context.globalAlpha *= .42;
-      return loader.draw(context, fighter, (g.x-g.bodyX)*relative,
+      const drawn = loader.draw(context, fighter, (g.x-g.bodyX)*relative,
         (g.y-g.floor)*relative, face, scale, pose);
+      if (pose.walk) root.CQC_BRUITAGES?.coreFoot?.(state, actor, pose.nativeSpriteMotion);
+      return drawn;
     } finally { context.restore(); }
   }
   root.CQC_PASS28_CORE_PRESENTATION = Object.freeze({geometry, target, weapon, camera, flightBounds,

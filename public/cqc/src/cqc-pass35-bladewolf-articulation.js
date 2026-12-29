@@ -54,12 +54,43 @@
   const dead=pose.ko===true||pose.defeated===true||/^(ko|dead|down|defeat|destroyed)$/.test(requested),motion=resolveNativeMotion(pose,pose.spriteEntry||null,d.facing)||pose.machineMotion||state?.machineMotion,realTravel=finite(motion?.travelX),frame=finite(pose.frame)?pose.frame:finite(pose.tick)?pose.tick:finite(pose.actionTime)?pose.actionTime*60:0;
   const reduced=pose.reducedMotion===true||pose.motion===false,walking=!dead&&(pose.walk===true||/^(walk|run|dash)$/.test(requested)||realTravel&&Math.abs(value(motion.velocityX))>.02)&&(!reduced||realTravel),travel=realTravel?motion.travelX:frame*.5;
   const attacking=!dead&&(pose.attack===true||pose.attacking===true||/^(punch|heavy|low|attack)$/.test(requested)),sawAttack=attacking&&(requested==='heavy'||pose.moveSlot==='heavy'||pose.moveSlot==='specialDown'),swing=sawAttack?phaseSwing(pose):0,brace=sawAttack?Math.abs(swing)/12:attacking?.75:0;
-  const compression=dead?0:walking?9:requested==='crouch'||pose.crouch?18:pose.guard||requested==='guard'?5:brace*2;
+  const shield=!dead&&!walking&&!reduced&&!attacking&&pose.defense&&root.CQC_GARDE?.bearing(pose.defense);
+  let compression=shield?Math.max(0,5*shield.high+16*shield.low+14*shield.duck+1.6*shield.pulse+shield.sway):
+    dead?0:walking?9:requested==='crouch'||pose.crouch?18:pose.guard||requested==='guard'?5:brace*2;
   c.bodyY=compression;
   c.headAngle=dead?0:d.facing*((pose.guard||requested==='guard'?-3:0)+brace*2);
   c.chainsaw_armAngle=dead?0:d.facing*swing;c.chainsaw_receiverAngle=dead?0:-d.facing*swing*.15;
+  if(shield){
+   c.headAngle=-d.facing*(shield.sight+1.8*shield.grip);
+   c.chainsaw_armAngle=d.facing*(8.4*shield.grip-2.2*shield.duck);
+   c.chainsaw_receiverAngle=-c.chainsaw_armAngle*.15;
+  }
   const idle=!dead&&!reduced&&!attacking?Math.sin(frame*.04)*.65:0;
   c.tail_rootAngle=dead?0:idle-d.facing*swing*.08;c.tail_upperAngle=dead?0:-idle*.6;c.tail_gripperAngle=dead?0:idle*.3+d.facing*swing*.07;
+  // The paw has returned to its peg. Let the chassis take the weight,
+  // then settle the head and the counterweight over the planted feet.
+  const m=pose.versusMove,phase=pose.attackPhase;
+  const pawReturn=phase==='recovery'&&m?.kind==='melee'&&
+   ((pose.moveSlot==='low'&&requested==='low')||(pose.moveSlot==='light'&&requested==='punch'));
+  const check=phase==='active'&&m?.kind==='parry'&&pose.moveSlot==='specialBack'&&requested==='guard';
+  const span=m?.[phase],step=(pawReturn||check)&&finite(pose.phaseProgress)&&Number.isInteger(span)&&span>4?
+   Math.floor(clamp(Math.round(span*pose.phaseProgress),0,span-1)/2):0;
+  if(step&&attacking&&!walking&&!reduced&&!pose.hit&&!pose.jump&&!pose.getup&&!pose.crouch&&pose.animationActive&&
+   root.CQC_COMBAT_SPRITES?.strideEnabled?.()!==false){
+   const t=step/(Math.ceil(span/2)-1),low=requested==='low';
+   const load=Math.sin(Math.PI*Math.min(1,t/(check?1:.7)))**2;
+   const settle=check?1:1-smooth(t),sway=d.facing*Math.sin(2*Math.PI*t)*(1-t);
+   compression=compression*settle+(check?1.8:low?3.8:2.8)*load;
+   c.bodyY=compression;
+   c.headAngle=c.headAngle*settle+d.facing*(check?-2.3:low?2.45:1.55)*load-.8*sway;
+   c.chainsaw_armAngle=1.5*sway;c.chainsaw_receiverAngle=-.15*c.chainsaw_armAngle;
+   c.tail_rootAngle=-2.35*sway;c.tail_upperAngle=1.6*sway;c.tail_gripperAngle=-.9*sway;
+  }
+  // Solve the four legs from the new hip height, keeping every paw pinned.
+  if(pose.cadenceCore&&pose.coreKnifeLoad&&requested==='guard'&&pose.moveSlot==='specialBack'&&
+     m?.kind==='projectile'&&m.tag==='knife'&&attacking&&!walking&&!reduced&&phase!=='active'){
+   Object.assign(c,pose.coreKnifeLoad);compression=c.bodyY;
+  }
   const legs=[],order=['front_near','rear_far','front_far','rear_near'];
   for(const [limb,l]of Object.entries(d.legs)){
    const g=walking?gait(travel,order.indexOf(limb)):{phase:0,stance:true,shift:0,lift:0,cycle:null};
@@ -94,6 +125,23 @@
     [pin('chainsaw_receiver'),pin('rear_near_knee_bearing'),pin('body',-d.nativeBodyHeight*.78)]);
   }
   context.save();try{context.scale(factor,factor);
+   if(nativePose.attackPhase==='active'&&nativePose.nativeSpriteMotion)
+    root.CQC_TRANCHANT?.saw(context,nativePose,d.facing,tr.get('chainsaw_blade'));
+   if(nativePose.attackPhase==='active'&&nativePose.nativeSpriteMotion&&
+      (requested==='punch'||requested==='low')&&nativePose.versusMove?.kind==='melee'){
+    // This actuator replaces the flat punch/low drawings. Use the
+    // foremost opaque claw on the actual articulated front foot.
+    const read=root.CQC_FRAPPE?.reader(frame,nativePose,entry.uid);
+    if(read){
+     const x=d.facing===1?16.5:-17.5,y=d.facing===1?23.5:20.5;
+     const h=d.nativeBodyHeight,w=h*frame.rect[2]/frame.rect[3];
+     context.save();
+     try{
+      context.transform(...tr.get('front_near_foot'));
+      read(context,'joint',x,y,w,h);
+     }finally{context.restore();}
+    }
+   }
    for(const part of parts){const g=groups.get(d.id).get(part.group),m=tr.get(part.group);context.save();try{context.transform(...m);context.beginPath();for(const ring of part.rings){ring.forEach(([x,y],i)=>i?context.lineTo(x-g.pivot[0],y-g.pivot[1]):context.moveTo(x-g.pivot[0],y-g.pivot[1]));context.closePath();}context.clip('evenodd');const [sx,sy,sw,sh]=part.rect;context.drawImage(source,sx,sy,sw,sh,sx-g.pivot[0],sy-g.pivot[1],sw,sh);}finally{context.restore();}}
   }finally{context.restore();}
   return true;

@@ -85,13 +85,32 @@
   throw:[11,8,-14,-13,28,47],special:[0,0,9,6],specialDown:[-4,12,11,15],
   specialForward:[9,10,-8,-6],specialBack:[-6,9,3,-11],super:[0,0,16,9],utility:[-4,7,-9,-17]
  };
- function gesture(input,pose,motion){
+ // The forward paw clears the victim. The far wrist takes one short
+ // step under the shoulder and rests there for all three active ticks.
+ // Both hind supports remain under load. Keep the chassis and rail trajectories.
+ function grip(input,pose,motion){
+  const m=pose.versusMove;
+  if(pose.moveSlot!=='throw'||m?.kind!=='melee'||m.level!=='throw'||!(m.reach>0)||
+     !pose.animationActive||pose.hit||pose.ko||input.airborne||!Number.isFinite(pose.phaseProgress))return;
+  const t=pose.phaseProgress;
+  const age=pose.attackPhase==='startup'?(1-t)*m.startup:pose.attackPhase==='active'?0:
+   pose.attackPhase==='recovery'?t*m.recovery+1:6;
+  if(!(age>=0&&age<6))return;
+  const {facing,position:[x,y]}=input,side=facing==='right'?1:-1;
+  pads[facing]??=model.sample({position:[0,0],facing}).feet;
+  const [sole]=pads[facing].find(f=>f.name==='front_far').foot;
+  const weight=smooth(1-age/6),distance=motion?24:22;
+  const lift=(motion?36:12)*weight*(1-weight);
+  return {position:[x+sole-side*distance*weight,y-lift],contact:lift<1e-8};
+ }
+ function gesture(input,pose,motion,hold){
   const [drive,drop,bow,nod,reach=0,rise=0]=gestures[pose.moveSlot];
   const {facing,position:[x,y]}=input,side=facing==='right'?1:-1;
   const stride=root.CQC_MACHINES_SIGNAUX.transfer(motion,35,23);
   const feet={};
   pads[facing]??=model.sample({position:[0,0],facing}).feet;
   for(const {name,foot} of pads[facing]){
+   if(hold&&name==='front_far'){feet[name]=hold;continue;}
    const front=name.startsWith('front'),primary=name==='front_near';
    const step=stride?.[front!==name.endsWith('far')?0:1];
    const lift=step?step.lift:primary?rise*motion.arm:0;
@@ -112,17 +131,65 @@
    gaitPhase:motion.progress||0,authoritativePosition:input.position.slice()};
  }
  function grounded(session,input,pose,actor,scale){
+  // At both contacts the viewer can arrive directly from any tick.
+  // Never solve a fictitious ground step across the entire jump.
+  if(pose.codexJump&&!input.airborne&&!actor){
+   trails.delete(session);
+   session.reset();
+  }
+  if(input.airborne&&!actor?.attack){
+   const air=root.CQC_ENVOL_MACHINES?.take?.(UID,pose,input.facing==='right'?1:-1);
+   if(air){
+    trails.delete(session);
+    session.sample(input);
+    const side=input.facing;
+    pads[side]??=model.sample({position:[0,0],facing:side}).feet;
+    return root.CQC_ENVOL_MACHINES.paws(model,input,air.machineAir,pads[side]);
+   }
+  }
   const motion=pose.versusMove&&root.CQC_MACHINES_SIGNAUX?.command({...pose,face:input.facing==='right'?1:-1});
+  const hold=grip(input,pose,motion);
   if(motion&&!input.airborne){
    trails.delete(session);
    session.sample(input);
-   return gesture(input,pose,motion);
+   return gesture(input,pose,motion,hold);
+  }
+  if(hold){
+   // The reduced session also owns the other three supports. Replace only
+   // the closed chain solved for this grip. Leave its cached pose intact.
+   const base=session.sample(input);
+   const solved=model.sample({...input,feet:{front_far:hold}});
+   const parts=new Map(base.parts);
+   for(const name of ['front_far_upper','front_far_lower','front_far_paw'])parts.set(name,solved.parts.get(name));
+   const feet=base.feet.map((p,i)=>p.name==='front_far'?solved.feet[i]:p);
+   return {...base,parts,feet,reachable:feet.every(f=>!f.reachLimited),reachLimitedFeet:feet.filter(f=>f.reachLimited).map(f=>f.name)};
+  }
+  const brace=!input.airborne&&(pose.hit&&pose.impact?root.CQC_CHOC?.bearing(pose.impact):
+   !input.velocityX&&pose.defense&&root.CQC_GARDE?.bearing(pose.defense));
+  if(brace){
+   // Anchor all four paws before lowering the shoulders. Keep the true
+   // world target so the rail and its support still turn together.
+   const {facing,position:[x,y]}=input;
+   trails.delete(session);
+   session.sample(input);
+   pads[facing]??=model.sample({position:[0,0],facing}).feet;
+   const feet={};
+   for(const {name,foot} of pads[facing])feet[name]={position:[x+foot[0],y],contact:true};
+   const bend=11*brace.high+17*brace.low+13*brace.duck+2.6*brace.pulse+1.15*brace.sway;
+   const p=model.sample({...input,position:[x,y+bend],action:'idle',feet});
+   const neck=p.parts.get('neck'),head=p.parts.get('head');
+   neck.angle+=brace.face*brace.sight*Math.PI/180;
+   head.position=controller.transformPoint(neck,neck.spec.nativeEnd);
+   head.angle-=brace.face*brace.grip*.08;
+   return {...p,root:input.position.slice(),action:input.action,canFire:input.action!=='guard'&&input.action!=='stagger',
+    flags:{},debris:[],reachLimitedFeet:p.feet.filter(f=>f.reachLimited).map(f=>f.name),
+    gaitPhase:0,authoritativePosition:input.position.slice()};
   }
   // Stop decorative suspension and head corrections, not the clock that
   // owns the feet, the target vector, shot origins or hit reactions.
-  if(input.action==='idle'&&(!pose.action||pose.action==='idle')&&!pose.machineAim&&
+  if((input.action==='idle'||input.action==='guard')&&(!pose.action||pose.action==='idle')&&!pose.machineAim&&
      !input.airborne&&!input.velocityX&&!actor?.attack&&!pose.animationActive&&
-     !pose.walk&&!pose.attack&&!pose.crouch&&!pose.guard&&!pose.versusMove&&!Number.isFinite(pose.cueLevel)&&
+     !pose.walk&&!pose.attack&&(!(pose.crouch||pose.guard)||pose.reducedMotion)&&!pose.versusMove&&!Number.isFinite(pose.cueLevel)&&
      (pose.reducedMotion||pose.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false))
    input={...input,stillIdle:true};
   const {time,position:[x,y],facing}=input,speed=Math.abs(input.velocityX*scale/60);
@@ -168,8 +235,26 @@
   const sampled=grounded(session,{position:[worldX/nativeScale,worldY/nativeScale],facing:face===1?'right':'left',time,velocityX:finite(actor?.vx,finite(pose.nativeSpriteMotion?.velocityX))*60/nativeScale,action,actionAge:finite(pose.attackTime),target:[worldX/nativeScale+target[0],worldY/nativeScale+target[1]],airborne:!!pose.jump,destroyedParts:[]},pose,actor,nativeScale);
   samples.set(key,{face,worldX,worldY,nativeScale,root:sampled.root.slice(),feet:sampled.feet.map(f=>({name:f.name,position:f.foot.slice(),contact:f.contact})),reachable:sampled.reachable,reachLimitedFeet:sampled.reachLimitedFeet||[],jointMaxGap:Math.max(...sampled.feet.map(ft=>{const part=sampled.parts.get(ft.name+'_lower'),end=controller.transformPoint(part,part.spec.nativeEnd),paw=sampled.parts.get(ft.name+'_paw');return Math.hypot(end[0]-paw.position[0],end[1]-paw.position[1]);})),gunAim:sampled.gunAim,muzzle:sampled.muzzle?.slice(),canFire:sampled.canFire,frame:pose.frame,action});return sampled;
  }
- function draw(ctx,f,x,y,face,scale=1,pose={}){if(archived(f))return false;if(!own(f))return old.drawPlayable(ctx,f,x,y,face,scale,pose);if(![x,y,scale].every(Number.isFinite)||scale<=0)return false;if(!ready(id(face))){counters.loadingDraws++;ensure(id(face)).catch(()=>{});return true;}const actor=currentActor(pose)||pose.fenrirActor||null,owner=pose.entityKey||(actor?'player-'+actor.slot:f),p=sample(owner,face,pose,actor),base=neutral.get(face),sc=height()*scale/calibrationHeight;ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-p.root[0],-p.root[1]);const ok=registry.draw(ctx,id(face),{origin:[p.root[0],-p.root[1]],channels:model.channels(p),flags:p.flags,frame:pose.frame});
+ function draw(ctx,f,x,y,face,scale=1,pose={}){if(archived(f))return false;if(!own(f))return old.drawPlayable(ctx,f,x,y,face,scale,pose);if(![x,y,scale].every(Number.isFinite)||scale<=0)return false;if(!ready(id(face))){counters.loadingDraws++;ensure(id(face)).catch(()=>{});return true;}const actor=currentActor(pose)||pose.fenrirActor||null,owner=pose.entityKey||(actor?'player-'+actor.slot:f),p=sample(owner,face,pose,actor),base=neutral.get(face),sc=height()*scale/calibrationHeight;ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);
+  // The channels are already local. Avoid cancelling two large world
+  // translations in float canvas coordinates on each held exposure.
+  const local=p.machineAir===true;
+  if(!local)ctx.translate(-p.root[0],-p.root[1]);
+  const channels=model.channels(p);
+  // Drop only floating point residue from subtracting world positions.
+  // Targeting, attack poses and the simulation sample remain unchanged.
+  if(local)for(const key in channels)channels[key]=Math.round(channels[key]*1e7)/1e7;
+  const rig={origin:local?[0,0]:[p.root[0],-p.root[1]],channels,flags:p.flags,frame:pose.frame};
+  const ok=registry.draw(ctx,id(face),rig);
+  if(ok&&pose.nativeSpriteMotion&&pose.attackPhase==='active'&&pose.versusMove?.kind==='melee')
+   root.CQC_FRAPPE_MACHINES?.capture(ctx,{...pose,face},rigs.get(id(face)),parts,rig);
   if(ok&&pose.nativeSpriteMotion){
+   if(pose.walk&&!local&&!pose.jump&&!pose.animationActive){
+    // Each front paw lands with the opposite rear paw.
+    let mask=0;
+    for(const paw of p.feet)if(paw.contact&&paw.name.startsWith('front'))mask|=paw.name.endsWith('far')?2:1;
+    if(mask)root.CQC_BRUITAGES?.markSupport?.(pose.nativeSpriteMotion,mask);
+   }
    const [x0,y0]=p.root,gun=p.parts.get('railgun').position,end=p.muzzle||gun;
    const pin=name=>{const [u,v]=p.parts.get(name).position;return [u-x0,v-y0];};
    root.CQC_MACHINES_DEGATS?.capture?.(pose.nativeSpriteMotion,calibrationHeight,[
