@@ -497,3 +497,48 @@ Les 1 328 exécutions du Versus et les 312 du Core donnent respectivement 427 et
 Le fichier `Impulsion-commandes.jsonl.gz` a été obtenu sur la version `1a758bc0` avant les transitions suivantes. Les 48 groupes indépendants de Chromium utilisent le Codex à 840 × 780 et un tampon de contrôle à 84 × 78. Les 382 combattants et 3 441 apparences donnent 34 410 commandes et 68 820 séquences en comptant les deux sens. Aucun débordement constaté. Le total est de 3 470 742 pas, 1 018 400 changements ou premières apparitions de poses et 336 532 retours vérifiés. La somme des poses visuellement distinctes par séquence vaut 976 926. Le maximum d'immobilité est de six pas. Le minimum de poses visibles par séquence est de huit. Sur cette base, 16 182 séquences ont moins de douze poses.
 
 Dans `docs/cqc-reprise/2026-12-27/optique`, la commande `node impulsion.mjs` vérifie les valeurs, le nombre de tenues, l'horloge de chaque attaque et les deux directions. Le fichier des commandes en mouvement réduit reste distinct. Pour mesurer une nouvelle version, lire les groupes de `variantes.mjs` avec `--complet --strict --base --cadence` et passer tous les fichiers JSONL à `node impulsion.mjs` pour faire ressortir les écarts. Le contrôle des dessins sources utilise `dessins.mjs` séparément.
+
+## Six coups de talon, gardes et réceptions
+
+### Pied d'appui et dessins sources
+
+Quiet, Raiden de Big Shell, Venus, Ocelot, EVA et Raikov utilisent chacun une planche de douze dessins de frappe, six par côté. Cinq planches de 1 448 × 1 086 pixels rejoignent celle de Quiet. Ces 60 dessins s'ajoutent aux douze de la passe précédente. Ils ne s'appliquent qu'à la tenue d'origine et à la paire de planches de référence du combattant. Chaque préparation et chaque retour utilisent aussi les appuis du registre du personnage. Une planche non prête laisse jouer l'animation antérieure. La distance d'attaque, les 14 pas de préparation, 5 de contact et 24 de reprise sont inchangés.
+
+Le tableau compare la commande sans le module de talon à la nouvelle lecture. Chaque paire donne droite / gauche. Un dessin est un rectangle identifié sur une planche. Une pose est une image distincte du corps après articulation, avant les effets.
+
+| Tenue d'origine | Dessins avant | Dessins après | Poses avant | Poses après |
+| --- | --- | --- | --- | --- |
+| Quiet | 8 / 7 | 12 / 12 | 15 / 15 | 19 / 19 |
+| Raiden MGS2 | 7 / 9 | 11 / 11 | 15 / 16 | 21 / 21 |
+| Venus | 7 / 8 | 12 / 12 | 15 / 15 | 21 / 21 |
+| Ocelot | 5 / 7 | 11 / 11 | 15 / 16 | 21 / 21 |
+| EVA MGS3 | 8 / 7 | 12 / 12 | 15 / 15 | 21 / 21 |
+| Raikov MGS3 | 4 / 5 | 11 / 11 | 13 / 15 | 21 / 21 |
+| Somme sur les douze vues | 82 | 138 | 180 | 248 |
+
+Le contrôle `node docs/cqc-reprise/2026-12-27/optique/talons.mjs` utilise le navigateur local et les sources épinglées du même dossier. En 516 pas et 96 changements directs de position du curseur, les douze lectures retrouvent leur dessin et la silhouette attendue. Un seul son part au pas 14 sur chaque vue. Entre les pas 4 et 32, le centre de la semelle porteuse varie de 1,5 pixel au maximum en largeur et reste à la même hauteur sur un canevas de 840 × 780. Le contrôle utilise les colonnes opaques sur les 54 pixels inférieurs du corps. Sur le retour de Raikov à droite, le déplacement de ce point entre les pas 39 et 41 passe de 130,5 à 17,5 pixels. Trois pivots de sa tenue sont corrigés à la lecture sur leur rectangle, empreinte et pivot d'origine.
+
+Les 120 pas actifs contrôlés par `scripts/test-cqc-talon.mjs` couvrent aussi le mode réduit et l'attache au volume de contact. L'option de mouvement réduit garde la préparation, le contact et la reprise. Ces mesures n'impliquent pas que les costumes alternatifs possèdent les nouveaux dessins.
+
+### Réceptions et réactions
+
+La réception amortit la fin du saut libre tant que le joueur reste disponible. Marcher, attaquer, défendre ou reprendre son saut interrompt le geste immédiatement. Les appuis articulés ont été vérifiés sur 518 cellules de 269 tenues. Le contrôle des petits mouvements reprend les onze sauts et huit réactions signalés à la passe précédente. Les pivots de 193 cellules de 160 tenues sont corrigés sous condition. Il s'agit de 156 réactions, 20 dessins de saut et 17 pas de marche empruntés pendant un saut. L'orientation, le sens du mouvement, l'appui précédent et la provenance du dessin déterminent la correction.
+
+Sur 2 807 tenues, l'amorti passe de trois à huit poses. L'écart horizontal médian du corps sur les 204 réactions corrigées depuis le repos passe de 55,55 à 19,25 unités. Le contrôle dans Chromium compare 7 040 paires d'images de vingt profils, dont les 2 680 paires en mouvement réduit qui restent identiques. Dans le Codex, les 130 320 positions vérifiées conservent au moins 36 pixels de marge en saut et 40 en réaction.
+
+Le test de chargement tardif d'Arsenal contrôle aussi l'identité des fiches de référence. Le rendu et les aperçus utilisent la copie corrigée de Raikov. L'accès au catalogue par `getEntry` continue à rendre l'objet reçu lors de son installation. Un rechargement du registre reconstruit les corrections à partir des nouvelles empreintes.
+
+### Garde, contact et conclusion
+
+- Dans le Core, sur 5 702 situations de mêlée et 2 060 résolutions de tir, 4 165 des 8 142 réponses défensives marquaient un point hors de la zone commune. Toutes les réponses de l'essai retombent dans cette zone.
+- Le Versus maintient l'arc de garde sur 20 496 pas dans les 2 292 séquences des 382 profils. Il manquait sur 18 204 pas. Les deux modes d'animation conservent aussi la fin de la garde. Sur 294 approches, 84 points débordaient de la frappe. Ils sont maintenant tous à l'intérieur.
+- La lecture des matières sur 68 820 orientations couvre les métadonnées et le raccord visuel. Sur les 29 360 variantes de mêlée hors projections, 29 086 retrouvent leur matière et 274 gardent le rendu standard. Les 940 traces de lame posées sur un coup contondant ont disparu.
+- Des effets de conclusion apparaissent sur 1 396 fins génériques contre 754 auparavant. Les 128 autres gardent leur rendu spécialisé. Au moment du relevé, le registre compte 381 profils, sans la fiche optionnelle de Parallaxe.
+
+### Bruitages
+
+Les attaques suivent le point de contact et la distance. Dans les deux moteurs, 13 088 scénarios joués sur 434 451 pas retrouvent les mêmes états et événements de simulation. Le Versus précise la matière de 544 contacts. Les gestes de marquage à vide font entendre leur mécanisme sans annoncer de succès. Le Codex sans cible les garde silencieux.
+
+Dans 440 essais de sonorisation du décor, 491 ruptures ont été suivies. Les 52 ruptures en chaîne qui restaient silencieuses sont sonorisées ou partagent le bruit d'explosion déjà présent. Le son d'un débris suit son premier rebond et laisse la priorité au contact principal. Le réglage de mouvement réduit coupe cette retombée. Les tests de terrain traitent aussi les pas, l'impulsion, la réception et le rebond de grenade.
+
+Les rapports de Veilbreak relus avec les nouvelles empreintes couvrent douze sessions. Les quatre groupes totalisent respectivement 13 691, 13 697, 4 222 et 4 222 pas.

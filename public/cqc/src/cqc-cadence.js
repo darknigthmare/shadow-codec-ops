@@ -120,7 +120,12 @@
     const a=actor(uid);
     if(pose.hit&&pose.impact&&root.CQC_CHOC)return root.CQC_CHOC.score(a,pose.impact,kind,pose.nativeSpriteMotion?.source);
     if(pose.defense&&root.CQC_GARDE)return root.CQC_GARDE.score(a,pose.defense,kind,rest);
-    if(resting(pose))return rest(a,pose.restFrame,kind);
+    if(resting(pose)){
+      const hold=rest(a,pose.restFrame,kind);
+      if(pose.landing!==undefined&&pose.nativeSpriteMotion.source==='engine-versus-owner'&&root.CQC_RETOMBEES)
+        return root.CQC_RETOMBEES.settle(a,pose.landing,kind,hold);
+      return hold;
+    }
     let angle=0,arm=0,neck=0,sink=0;
     if(pose.hit){
       if(!Number.isFinite(pose.hitTime)||pose.hitTime<0)return null;
@@ -306,7 +311,7 @@
     if(!held||peak<=cap)return fixed;
     return direction*(knee+(cap-knee)*Math.min(1,(Math.abs(raw)-knee)/(peak-knee)));
   }
-  function paint(c,frame,image,factor,model,velocity,motion,pose,uid){
+  function paint(c,frame,image,factor,model,velocity,motion,pose,uid,flight){
     const {sign,kind,width,mask,body,arm,neck}=model;
     const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
     const [bx,by,r,edge,gain=100,strings]=body;
@@ -412,14 +417,17 @@
     try{
       c.scale(sign*f,f);c.translate(-left-origin*width,-200*py);
       if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample,uid,pose,spread:(fit||pose?.impact)&&spread}))return true;
-      const legs=!planted&&root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose);
+      const legs=!planted&&(flight||root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose));
       const shift=legs?.x||0,sink=legs?.y??fall;
       // The boundary runs through clear air around coat tails and
       // blades before it crosses the belt. The overlap is local to the
       // load-bearing joint, never a second drawing of a weapon tip.
       function divide(upper){
-        const edge=upper?-2:202;
-        c.beginPath();c.moveTo(left-2,edge);
+        // The leg still samples its exact source polygon. Its destination
+        // may pass outside the original rectangle when the heel folds.
+        const edge=upper?-2:flight?230:202;
+        const margin=!upper&&flight?34:2;
+        c.beginPath();c.moveTo(left-margin,edge);
         function point(u,v){
           const glue=clamp(1-(Math.abs(u-bx)-r-1)/9,0,1);
           const dx=(u-hx)*(Math.cos(lean)-1)-(v-hy)*Math.sin(lean)+shift;
@@ -428,13 +436,13 @@
           else c.lineTo(u+glue*dx,v+glue*(dy-1.35));
         }
         if(seam?.length){
-          point(left-2,seam[1]);
+          point(left-margin,seam[1]);
           for(let i=0;i<seam.length;i+=2)point(seam[i],seam[i+1]);
-          point(right+2,seam.at(-1));
+          point(right+margin,seam.at(-1));
         }else{
-          point(left-2,by);point(bx-r-1,by);point(bx,by);point(bx+r+1,by);point(right+2,by);
+          point(left-margin,by);point(bx-r-1,by);point(bx,by);point(bx+r+1,by);point(right+margin,by);
         }
-        c.lineTo(right+2,edge);c.closePath();c.clip();
+        c.lineTo(right+margin,edge);c.closePath();c.clip();
       }
       c.save();
       divide(false);

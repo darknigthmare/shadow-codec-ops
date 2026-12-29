@@ -454,6 +454,32 @@
     }
     return out;
   }
+  function surface(s){
+    const d=matches.get(s);
+    if(d&&d.frame===s.frame)return d.surface;
+  }
+  // Snapshot only this simulation tick. The sound mixer never receives
+  // a mutable prop, schedules a fuse, or consumes the renderer's contacts.
+  function sounds(s){
+    const d=matches.get(s);
+    if(!d||d.frame!==s.frame)return;
+    let out;
+    for(const p of d.props){
+      const age=d.frame-p.brokenAt,hit=p.hits.at(-1);
+      const {type,material}=p;
+      if(age===0){
+        (out||=[]).push({x:p.x,type,material,kind:p.fuel?'fuel':'break'});
+      }else if(p.hp&&hit?.frame===d.frame){
+        (out||=[]).push({x:p.x+hit.x,type,material,kind:'dent'});
+      }else if(age>0&&age<90&&material!=='grid'){
+        // Piece zero is present even at low quality. Its contact is the
+        // same one used for spray, before the short bounce.
+        const f=fragment(p,0,age);
+        if(age===Math.ceil(f.land))(out||=[]).push({x:p.x+f.impact,type,material,kind:'drop'});
+      }
+    }
+    return out;
+  }
   function status(s){
     const d=matches.get(s);
     if(!d)return {props:[],broken:0,marks:0,clouds:0,pending:0,chained:0};
@@ -1224,5 +1250,5 @@
       }
     }finally{c.restore();}
   }
-  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,landings,jumps,draw,lamps,reflectors,status,splashes,plume});
+  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,surface,sounds,landings,jumps,draw,lamps,reflectors,status,splashes,plume});
 })(globalThis);

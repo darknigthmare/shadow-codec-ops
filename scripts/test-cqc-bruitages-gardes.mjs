@@ -139,7 +139,7 @@ test('La garde juste, sa rupture et la tentative tardive laissent toute la place
 
 test('Les parades distinguent les matériaux à vide et cèdent le pas au premier contact',()=>{
   const sets=[
-    [vsRoom,['volgin','raiden','ocelot','monsoon','liquid','sam'],['inductionGuard','hfTurn','butt','segments','wrist','scabbard']],
+    [vsRoom,['volgin','raiden','ocelot','monsoon','liquid','sam'],['inductionGuard','hfTurn','stockGuard','segments','wrist','scabbard']],
     [dock,['breakwater','pale_current','redline','lockstep','morrow_6','boss_switch_queen']]
   ];
   for(const [r,ids,names] of sets)for(const side of [0,1]){

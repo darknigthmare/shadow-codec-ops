@@ -37,6 +37,27 @@
     return mark;
   }
 
+  // Read the same costume, command and direction as the active drawing. A
+  // blade command can make contact with a closed fist, a boot or a stock.
+  // Never apply that correction to a round fired by the same fighter.
+  const sourceCuts={hf:'hf-blue-slash',red:'hf-red-slash',saw:'chainsaw-sparks'};
+  const pressure=new WeakMap();
+  function surface(f,slot,tag,face){
+    return root.CQC_TRANCHANT?.material?.(f,slot,tag,face)||
+      root.CQC_FRAPPE?.material?.(f,slot,tag,face);
+  }
+  function blunt(part){
+    return part==='fist'||part==='kick'||part==='stock';
+  }
+  function corePart(a,name,m){
+    const slot=name===a.special?'special':name===a.secondary?'specialDown':
+      name===a.backSpecial?'specialBack':name===a.forwardSpecial?'specialForward':
+      name==='super'?'super':m.level==='low'?'low':
+      name==='light'||name==='airLight'?'light':
+      ['medium','heavy','airHeavy','launcher','rush'].includes(name)?'heavy':null;
+    if(slot)return surface(a,slot,undefined,a.facing);
+  }
+
   // The same line goes through the attack stroke and the overlap with the defender.
   function line(b,m){
     const height=m.level==='low'?.5:m.slot==='heavy'&&m.tag==='strike'?.045:
@@ -47,10 +68,11 @@
   function capture(a,d,m,q,b,h){
     const face=Math.sign(q?.vx||d.x-a.x||a.face)||1;
     const near=face>0?b.x:b.x+b.w;
+    const floor=d.onGround?d.y:root.CQCCombat048Pass8?.FLOOR;
     const low=m.level==='low';
     const metal=d.f.visual?.kind==='machine'||!!d.f.combat.passive?.machine||
       d.f.visual?.outfit==='cyborg'||/cyborg|chassis|mecha|metal[-_]gear/.test(d.f.costume||'');
-    let x=near,y=b.y+b.h*(low?.8:.45),angle=0;
+    let rim=near,x=near,y=b.y+b.h*(low?.8:.45),angle=0;
     if(q){
       // Project the leading edge onto the tick's swept segment. A short hold
       // or a subsequent side switch must not drag the spark to the torso.
@@ -62,20 +84,33 @@
       const top=Math.max(h.y,b.y),bottom=Math.min(h.y+h.h,b.y+b.h);
       if(top<=bottom)y=clamp(line(h,m),top,bottom);
       const left=Math.max(h.x,b.x),right=Math.min(h.x+h.w,b.x+b.w);
-      if(left<=right)x=clamp(near+face*Math.min(15,b.w*.16),left,right);
+      if(left<=right){
+        // A wide defender can overlap the attacker's feet. Its outer
+        // edge may then sit behind the start of the active strike.
+        rim=clamp(near,left,right);
+        x=clamp(near+face*Math.min(15,b.w*.16),left,right);
+      }
     }else if(m.tag==='wire')y=clamp(d.y-152,b.y,b.y+b.h);
     else if(m.kind==='trap'||m.kind==='stationaryMine')y=b.y+b.h*.81;
     const tag=m.tag,heavy=m.slot==='heavy'||m.slot==='super';
     return (f,result,amount)=>{
       // A timed charge has a separate blast at its fuse. Do not explode the body too.
       const splash=!q&&tags[tag]==='blast'&&(m.fuse||m.kind==='trap'||m.kind==='stationaryMine');
-      const kind=result==='hit'?(splash?'heavy':tags[tag]||(metal?'metal':heavy?'heavy':'strike')):result;
+      const close=!q&&m.kind==='melee'&&m.level!=='throw';
+      const part=close?surface(a.f,m.slot,tag,a.face):null;
+      const held=blunt(part)&&tags[tag]==='blade';
+      const direct=metal?'metal':heavy?'heavy':'strike';
+      const kind=result==='hit'?(splash?'heavy':held?direct:tags[tag]||direct):result;
       if(result==='escape'){x=f.x;y=f.y;}
-      else if(result!=='hit'&&!q)x=near;
+      else if(result!=='hit'&&!q)x=rim;
       const power=result==='hit'?clamp(.79+(amount||0)/2200,.79,1.26):1;
-      const effect=kind==='armour'||kind==='reactive'||kind==='metal'?'metal-hit':splash&&result==='hit'?'cqc-impact':null;
-      const mark=bind(f,kind,face,power,tag,{x,y,angle,metal,low,effect,
-        projectile:!!q,detonation:kind==='blast',floor:d.onGround?d.y:null});
+      const effect=kind==='armour'||kind==='reactive'||kind==='metal'?'metal-hit':
+        (splash||held)&&result==='hit'?'cqc-impact':kind==='blade'?sourceCuts[part]:null;
+      const mark=bind(f,kind,face,power,tag,{x,y,angle,metal,low,effect,close,part,
+        projectile:!!q,detonation:kind==='blast',floor:floor??null});
+      if(result==='guard'&&d.blockstun>0){
+        pressure.set(d,{x:x-d.x,y:(y-b.y)/b.h,length:d.blockstun,face:d.face});
+      }
       // Two allied melee strikes may share a slot and tag on this tick.
       if(a.actorId&&!q&&m.kind==='melee')mark.actorId=a.actorId;
       // A stopped projectile disappears before scenery observes this step.
@@ -87,6 +122,66 @@
       else if(m.fuse||m.kind==='trap'||m.kind==='stationaryMine')mark.device=true;
       else if(result==='hit'&&m.level==='throw')mark.toss=true;
     };
+  }
+  // A parry clears the source attack before the Core renderer runs. Keep its
+  // name and tick for one step only. A replay seek, rematch or changed actor
+  // cannot supply that sample. No collision or action is triggered here.
+  const duels=new WeakMap();
+  const closeKinds=new Set(['hit','block','justguard','guardbreak','parry','bladeParry',
+    'cqcIntercept','armor','nanoArmor','shieldCut','shieldBlast','objectiveImmune']);
+  function clash(e,s,old,hurtbox,hitbox,getMove){
+    if(!closeKinds.has(e.type)||e.grapple||e.frame!==s.frame)return;
+    const direct=e.type==='hit'||e.type==='shieldCut';
+    const target=direct?e.target:e.slot;
+    const d=s.fighters[target],a=s.fighters[1-target];
+    if(!a||!d||!Number.isFinite(e.y))return;
+    const prev=old?.[a.slot],hit=e.type==='hit';
+    let source=a;
+    if(!a.attack){
+      // A regular parry starts a grab. Blade, shield or simultaneous hits
+      // can also interrupt the arm before we get to see it.
+      if(!prev?.name||prev.actor!==a||prev.used)return;
+      source={...a,facing:prev.face,attack:{name:prev.name,t:prev.t+1}};
+    }else if(!a.attack.touched||prev?.actor===a&&prev.name===a.attack.name&&prev.used)return;
+    if(hit&&(!e.move||source.attack.name!==e.move||a.slot!==e.slot))return;
+    const h=hitbox(source);
+    if(!h)return;
+    const m=getMove(source,source.attack.name);
+    if(!m||m.level==='throw')return;
+    let receiver=d;
+    if(hit&&(e.interruptedMove||m.launch&&d.y===.1)){
+      receiver={...d};
+      if(m.launch&&d.y===.1)receiver.y=0;
+      if(e.interruptedMove)receiver.attack={name:e.interruptedMove,t:e.interruptedFrame};
+    }
+    const b=hurtbox(receiver);
+    const l=Math.max(b.x,h.x),r=Math.min(b.x+b.w,h.x+h.w);
+    const low=Math.max(b.y,h.y),high=Math.min(b.y+b.h,h.y+h.h);
+    if(!(l<r&&low<high))return;
+    const face=source.facing;
+    const x=hit?clamp(e.x,l,r):face>0?l:r;
+    const y=clamp(!hit&&m.level==='low'?receiver.y+50:e.type==='parry'?receiver.y+145:e.y,low,high);
+    return {x,y,face,projectile:false,level:m.level,part:corePart(source,source.attack.name,m)};
+  }
+  function blows(s,events,hurtbox,hitbox,getMove){
+    if(!s||s.boss||!s.fighters||!events||!Number.isFinite(s.frame)||!hurtbox||!hitbox||!getMove)return;
+    let view=duels.get(s);
+    if(!view){view={0:{},1:{}};duels.set(s,view);}
+    const current=view.round===s.round&&view[0].actor===s.fighters[0]&&view[1].actor===s.fighters[1];
+    if(current&&view.frame===s.frame&&view.events===events)return view.points;
+    const old=current&&view.frame+1===s.frame?view:null;
+    let points;
+    for(const e of events){
+      const p=clash(e,s,old,hurtbox,hitbox,getMove);
+      if(p)(points??=new Map()).set(e,p);
+    }
+    for(const a of s.fighters){
+      const prev=view[a.slot];if(!prev)continue;
+      prev.actor=a;prev.face=a.facing;prev.name=a.attack?.name;
+      prev.used=a.attack?.touched;prev.t=a.attack?.t;
+    }
+    view.frame=s.frame;view.round=s.round;view.events=events;view.points=points;
+    return points;
   }
   const coreKinds={
     block:'guard',justguard:'parry',parry:'parry',bladeParry:'parry',deflect:'reflect',
@@ -114,15 +209,24 @@
     // The effect is a visual copy. Keep the original event for audio and replay.
     if(contact){f.x=contact.x;f.y=contact.y;}
     const material=contact?.kind||move?.projectile?.kind||f.move?.split('-').at(-1);
-    const tag=f.tag||(move?.blade?'blade':f.grapple?'grapple':coreTags[material]||material);
+    const tag=f.tag||(move?.blade&&!blunt(contact?.part)?'blade':f.grapple?'grapple':coreTags[material]||material);
     const kind=hit?(f.counter?'counter':contact?.splash?'heavy':tags[tag]||(f.damage>=900?'heavy':'strike')):
       f.type==='block'&&f.barrier?'barrier':coreKinds[f.type];
     if(!kind)return;
     const face=contact?.face||(p?.facing||(f.slot===1?-1:1))*(hit||f.type==='shieldCut'?1:-1);
-    const effect=hit?(contact?.splash?'cqc-impact':root.CQC_PASS18_VFX_CATALOG?.fxTags[tag]):null;
+    const effect=hit?(contact?.splash?'cqc-impact':kind==='blade'&&sourceCuts[contact?.part]||
+      root.CQC_PASS18_VFX_CATALOG?.fxTags[tag]):f.type==='shieldBlast'&&!f.damage?'metal-hit':null;
     const mark=bind(f,kind,face,hit?clamp(.8+(f.damage||0)/3400,.8,1.26):1,tag,{x:f.x,y:-f.y,effect});
     if(contact){
-      mark.floor=0;mark.projectile=hit;mark.spread=contact.spread;
+      mark.floor=0;mark.projectile=contact.projectile??hit;mark.spread=contact.spread;
+      mark.low=contact.level==='low';mark.close=contact.projectile===false;mark.part=contact.part;
+      if(contact.reflected===false&&f.type==='deflect')mark.cut=true;
+      if(contact.field){
+        mark.field=contact.field;
+        mark.colour=contact.field==='swarmBlock'?'#f8c763':'#a2e8cd';
+      }
+      if(f.type==='bladeParry')mark.blade=true;
+      if(f.type==='justguard')mark.perfect=true;
       if(contact.shell){
         mark.shell=contact.shell.kind;mark.grounded=mark.shell!=='zgGrenade'||contact.shell.y<=87;
         detonations.set(contact.shell,f);
@@ -189,7 +293,7 @@
     c.save();c.globalAlpha*=Math.max(0,1-1.6*t);
     c.fillStyle=glow;c.fillRect(-r,-r,r*2,r*2);c.restore();
   }
-  function plate(c,t,ink,reactive){
+  function plate(c,t,ink,reactive,tip){
     const r=17+22*t;
     c.beginPath();
     for(let i=0;i<6;i++){
@@ -199,9 +303,9 @@
     c.closePath();c.lineWidth=7*(1-t)+1;c.strokeStyle=edge;c.stroke();
     c.lineWidth=4*(1-t)+1;c.strokeStyle=ink;c.stroke();
     if(reactive)burst(c,steel,t,ink,true);
-    else wave(c,-r*.9,r*.84,6,.16,white);
+    else wave(c,-r*.9,r*.84,6,.16,tip);
   }
-  function arc(c,t,ink){
+  function arc(c,t,ink,tip){
     const reach=19+62*(1-(1-t)**2);
     for(let side=-1;side<=1;side+=2){
       c.beginPath();c.moveTo(reach*side*t*.6,5*t);
@@ -211,7 +315,7 @@
       c.lineTo(reach*side*.6,-4*side);
       c.lineTo(reach*side,(-31+19*t)*side);
       c.lineJoin='miter';c.lineWidth=6*(1-t)+1;c.strokeStyle=ink;c.stroke();
-      c.lineWidth=2*(1-t);c.strokeStyle=white;c.stroke();
+      c.lineWidth=2*(1-t);c.strokeStyle=tip;c.stroke();
     }
   }
   // A planted block vents sideways. A round shell throws a small fan over
@@ -240,9 +344,178 @@
     }
   }
 
+  // Three unequal facets peel off each lip of the guard. Position and
+  // angular velocity are sampled on the original contact clock.
+  const flakes=[[-68,-84,6,2.1],[-45,11,4,-3.6],[-24,-112,5,4.2],
+    [-94,-38,3,-1.7],[-34,-43,3,3.8],[-59,24,3,-2.8]];
+  function chips(c,t,ink,tip,opts,split=false){
+    if(opts.reducedMotion||opts.spray===false||t>.94)return;
+    const count=opts.quality===2?2:opts.noFlash?3:split?6:4;
+    for(let i=0;i<count;i++){
+      const [x,y,size,spin]=flakes[i],u=clamp((t-.034*(i%3))*1.16,0,1);
+      if(!u||u===1)continue;
+      const flight=u*(1.46-.46*u);
+      const px=x*flight*(split&&i%3!==0?-.85:1);
+      const py=y*u+(45+6*i)*u*u;
+      const r=size*Math.min(1,6*u,2.3*(1-u))*(split?1.32:.76);
+      const a=spin*(.7+u),dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+      c.beginPath();c.moveTo(px+dx,py+dy);
+      c.lineTo(px-dy*.54,py+dx*.54);c.lineTo(px-dx*1.6,py-dy*1.6);
+      c.lineTo(px+dy*.39,py-dx*.39);c.closePath();
+      outline(c,i%3===0?tip:ink,1);
+    }
+  }
+  // Three adjoining cells close on the stopped round. The magnetic
+  // screen uses two concentric sweeps at its own interception point.
+  function screen(c,field,t,ink,tip){
+    const u=1-(1-t)**3,r=6+u*7;
+    if(field==='swarmBlock'){
+      for(const row of [-1,0,1]){
+        const x=row?r*1.5:0,y=row*r*.866;
+        c.beginPath();
+        for(let i=0;i<6;i++){
+          const a=Math.PI*i/3;
+          c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+        }
+        c.closePath();
+        c.lineWidth=5*(1-t)+.9;c.strokeStyle=edge;c.stroke();
+        c.lineWidth=2.5*(1-t)+.8;c.strokeStyle=row===0?tip:ink;c.stroke();
+      }
+      wave(c,-r,2.1*r,-12,-.17*(1-t),ink);
+    }else{
+      for(const i of [0,1]){
+        const x=6-(14+32*u)*i,h=1.6*r+19+5*i;
+        wave(c,x,h,-21,-.19*(1-t),ink);
+        wave(c,x,h,-20,-.06*(1-t),tip);
+      }
+    }
+  }
+  function stop(c,mark,t,ink,tip,opts){
+    const broken=mark.kind==='break',w=1-t;
+    const radius=15+(broken?58:49)*(1-w*w*w);
+    const split=broken?3+34*t:2+10*t;
+    const notch=broken?-2+7*t:7*w;
+    // The compressed rim opens in two. On a break, the two edges leave
+    // the centre independently and retain traces of the old blue guard.
+    for(const sign of [-1,1]){
+      const x=notch+(broken?sign*9*t:0),y=sign*split;
+      const end=x+12+(broken?32:8)*t;
+      const top=y+sign*radius*(sign===1?.83:1);
+      const turn=y+sign*radius*.56;
+      ribbon(c,x,y,x-17,turn,end,top,-sign*.36*w,edge);
+      ribbon(c,x,y,x-15,turn,end,top,-sign*.29*w,broken?colours.guard:ink);
+      ribbon(c,x,y,x-13,turn,end,top,-sign*.083*w,tip);
+      if(broken){
+        const chip=sign*(6+18*t);
+        ribbon(c,x-1,y,x-19+chip,turn*.38,x-25,turn,.19*w*sign,ink);
+      }else{
+        const end=-radius*(sign<0?.96:.63);
+        ribbon(c,-3,y,-22,y+sign*5,end,y+sign*radius*.42,-sign*.115*w,ink);
+      }
+    }
+    if(broken){
+      c.beginPath();c.moveTo(-26*t,-12);c.lineTo(1,-5);c.lineTo(-8,1);
+      c.lineTo(7,6);c.lineTo(9+20*t,16);c.strokeStyle=ink;c.lineWidth=3.5*w+.6;c.stroke();
+    }
+    chips(c,t,broken?colours.guard:ink,tip,opts,broken);
+  }
+  function riposte(c,mark,t,ink,tip,opts){
+    const w=1-t,r=14+62*(1-w*w*w),rail=mark.blade||mark.cut;
+    // A cut continues through the incoming object. A reflection instead
+    // forks back along its arrival, towards the firing side.
+    if(mark.kind==='reflect'&&!mark.cut){
+      for(const s of [-1,1]){
+        const end=-r*(s<0?1.12:.9),y=s*r*(s<0?.42:.28);
+        ribbon(c,3-t*12,0,-r*.27,s*13,end,y,s*.18*w,ink);
+        ribbon(c,2-t*12,0,-r*.29,s*10,end,y,s*.064*w,tip);
+      }
+      wave(c,6+t*12,r*.7,-23,-.15*w,ink);
+      wave(c,6+t*12,r*.7,-23,-.048*w,tip);
+    }else if(mark.perfect){
+      const offset=6+14*t;
+      wave(c,offset,r*.8,-18,-.21*w,ink);
+      wave(c,offset,r*.8,-18,-.065*w,tip);
+      ribbon(c,0,0,-16,-r*.44,-r*.67,-r*.69,.109*w,ink);
+      ribbon(c,0,0,-20,-r*.14,-r*.79,-r*.12,.063*w,tip);
+    }else{
+      const k=rail?.66:.95;
+      ribbon(c,-r*k,r*.64,7,-4,r*.61,-r,-.15*w,ink);
+      ribbon(c,-r*k,r*.64,4,-7,r*.61,-r,-.049*w,tip);
+      if(rail)ribbon(c,-r*.35,r*.61,13,-2,r*.58,-r*.77,-.063*w,ink);
+      else wave(c,-t*31,r*.65,21,.14*w,ink);
+      ribbon(c,-r*.64,-r*.38,1,-6,r*.47,r*.56,.13*w,ink);
+    }
+    chips(c,t,ink,tip,opts,!!mark.cut);
+  }
+  // Match the footprint of a boot, claw, stock or casing to the surface
+  // on the source frame. Keep the centre hollow while the body recoils.
+  function imprint(c,part,t,r,ink,tip,opts){
+    const w=1-t;
+    switch(part){
+      case 'kick':case 'boot':
+        ribbon(c,-r*.95,6,-3,-9,r*.98,-4,.09*w,ink);
+        ribbon(c,-r*.64,2,3,-7,r*.65,-2,.033*w,tip);
+        wave(c,15+t*19,r*.46,-21,-.19*w,ink);
+        c.scale(1.13,.77);
+        break;
+      case 'saw':
+        for(let i=0;i<4;i++){
+          const x=i*7-12,y=-x*.48;
+          ribbon(c,x-r*.45,y+r*.37,x-2,y+3,x+r*.23,y-r*.29,-.20*w,ink);
+        }
+        ribbon(c,-r*.81,r*.42,2,2,r*.66,-r*.51,-.059*w,tip);
+        chips(c,t,ink,tip,opts,true);
+        return true;
+      case 'claw':
+        for(let i=-1;i<=1;i++){
+          const a=i*11,len=r*(i?.69:.91);
+          ribbon(c,a-len,len*.67,9+a,2,len*.46+a,-len,-.116*w,ink);
+          ribbon(c,a-len,len*.67,6+a,1,len*.46+a,-len,-.044*w,tip);
+        }
+        return true;
+      case 'tentacle':
+        ribbon(c,-r*.88,r*.42,-12,-r*.97,r*.54,7,.16*w,ink);
+        ribbon(c,-r*.58,r*.26,8,-r*.69,r*.68,12,.074*w,tip);
+        wave(c,2+t*18,r*.55,-19,-.122*w,ink);
+        return true;
+      case 'box':{
+        // A broad fold under pressure, with one crease at each corner.
+        for(const s of [-1,1]){
+          const x=8+22*t,y=s*r*.47;
+          ribbon(c,x,0,x+6,y*.52,x-2,y,.21*w*s,ink);
+          ribbon(c,x-2,y,1,y*.72,-r*.54,y*.74,-.08*w*s,ink);
+          ribbon(c,x-4,y,x-9,y*.45,x-19,y*.12,.098*w*s,tip);
+        }
+        return true;
+      }
+      case 'gear':
+        for(const s of [-1,1]){
+          const y=s*r*.41;
+          ribbon(c,-r*.82,y*.25,-9,y*.56,r*.13,y,-.13*w*s,tip);
+          ribbon(c,3,y,13,y*1.1,r*.48,0,.19*w*s,ink);
+          ribbon(c,18,y*1.26,30,y*1.21,r*.79,0,.12*w*s,ink);
+        }
+        chips(c,t,ink,tip,opts);
+        return true;
+      case 'stock':{
+        const span=.42;
+        for(const s of [-1,1]){
+          const x=10+t*31,y=s*r*span;
+          ribbon(c,x,0,x+1,y*.62,x-9,y,.26*w*s,ink);
+          ribbon(c,x-9,y,-r*.12,y*.94,-r*.73,y*.34,-.126*w*s,tip);
+        }
+        chips(c,t,ink,tip,opts);
+        return true;
+      }
+    }
+    return false;
+  }
+
   function draw(c,mark,progress,opts){
     const reduced=opts.reducedMotion,t=reduced?.22:progress;
-    const k=mark.kind,ink=mark.colour,r=18+63*(1-(1-t)**3);
+    const k=mark.kind,r=18+63*(1-(1-t)**3);
+    const ink=k==='blade'&&mark.part==='red'?'#ff8b79':k==='blade'&&mark.part==='saw'?'#ffc677':
+      (k==='strike'||k==='heavy')&&mark.part==='box'?'#edce96':mark.colour;
     const tip=reduced||opts.noFlash!==false?ink:white;
     const w=1-t;
     c.save();
@@ -250,59 +523,32 @@
     if(mark.low)c.scale(1,.74);
     const quiet=reduced||opts.noFlash!==false;
     if(!quiet&&t<.62)shine(c,r*.8+15,ink,t);
-    switch(k){
-      case 'guard':case 'break':
-        if(k==='break'){
-          c.rotate(-.16);
-          burst(c,punch,t,ink,quiet);
-          c.rotate(.31);
-        }else{
-          wave(c,1,r*.87,21,.29*w,ink+'50');
-          wave(c,1,r*.87,21,.066*w,tip);
-        }
-        for(const side of [-1,1]){
-          c.save();c.scale(1,side);
-          const split=k==='break'?t*67:t*17;
-          if(k==='break'){
-            const x=12+t*30,y=13+split;
-            c.beginPath();c.moveTo(x,-y);c.lineTo(x+10,-y-r*.61);
-            c.lineTo(x-11,-y-r*.18);c.lineTo(x-2,-y-r*.21);c.closePath();
-            outline(c,colours.guard);
-            ribbon(c,x-4,-y-r*.21,x+5,-y-r*.43,x+10,-y-r*.61,.18*w,tip);
-          }
-          ribbon(c,3,-split,-9,-r*.62,23,-r-split*.37,-.34*w,edge);
-          ribbon(c,3,-split,-8,-r*.62,21,-r-split*.37,-.28*w,ink);
-          ribbon(c,2,-split,0,-r*.62,21,-r-split*.37,-.075*w,tip);
-          ribbon(c,-8,-8,-27,-12,-r*.84,-r*.56,-.11*w,ink);
-          c.restore();
-        }
+    if(mark.field)screen(c,mark.field,t,ink,tip);
+    else switch(k){
+      case 'guard':case 'break':stop(c,mark,t,ink,tip,opts);break;
+      case 'reflect':case 'parry':riposte(c,mark,t,ink,tip,opts);break;
+      case 'counter':
+        // The opposing parry already has a cross. Keep its immediate
+        // counter closer to the recipient, travelling the other way.
+        wave(c,6+t*27,r*.62,-26,-.21*w,ink);
+        wave(c,6+t*27,r*.62,-26,-.072*w,tip);
+        ribbon(c,-r*.73,r*.24,1,1,r*.56,-r*.46,-.089*w,ink);
         break;
-      case 'reflect':
-        for(const s of [-1,1]){
-          c.save();c.scale(1,s);
-          ribbon(c,r*.13,0,-r*.22,-12,-r,-r*.59,-.18*w,ink);
-          ribbon(c,-r*.19,-13,-r*.48,-18,-r,-r*.59,-.067*w,tip);
-          c.restore();
+      case 'blade':
+        if(mark.part==='claw'||mark.part==='saw'){
+          imprint(c,mark.part,t,r,ink,tip,opts);
+          break;
         }
-        wave(c,t*14,r,-33,-.18*w,ink);
-        wave(c,t*14,r,-33,-.055*w,tip);
-        break;
-      case 'parry':case 'counter':case 'blade':
-        if(k==='counter')c.rotate(.19);
+        if(mark.part==='knife')c.scale(.65,.78);
         ribbon(c,-r*.86,r*.67,8,-2,r*.92,-r*1.03,-.16*w,ink);
         ribbon(c,-r*.86,r*.67,1,-7,r*.92,-r*1.03,-.055*w,tip);
-        if(k==='blade'){
-          ribbon(c,-r*.67,r*.66,47,-21,r*.56,-r*.83,-.1*w,ink);
-          ribbon(c,-r*.8,r*.45,4,-5,r*.41,-r*.65,-.048*w,ink);
-          ribbon(c,-r*.43,-r*.1,5,0,r*.44,r*.13,.078*w,tip);
-        }else{
-          ribbon(c,-r*.75,-r*.54,9,-11,r*.48,r*.71,.18*w,ink);
-          ribbon(c,-r*.75,-r*.54,15,-14,r*.48,r*.71,.06*w,tip);
-          wave(c,-t*31,r*.72,25,.17*w,ink);
-        }
+        ribbon(c,-r*.67,r*.66,47,-21,r*.56,-r*.83,-.1*w,ink);
+        ribbon(c,-r*.8,r*.45,4,-5,r*.41,-r*.65,-.048*w,ink);
+        ribbon(c,-r*.43,-r*.1,5,0,r*.44,r*.13,.078*w,tip);
+        if(mark.metal)chips(c,t,ink,tip,opts);
         break;
       case 'armour':case 'barrier':case 'reactive':
-        plate(c,t,ink,k==='reactive');
+        plate(c,t,ink,k==='reactive',tip);
         if(k==='barrier')wave(c,-8,r,20,.14*w,ink);
         break;
       case 'throw':case 'escape':case 'snare':
@@ -322,7 +568,7 @@
           c.restore();
         }
         break;
-      case 'electric':arc(c,t,ink);break;
+      case 'electric':arc(c,t,ink,tip);break;
       case 'pressure':
         wave(c,-t*16,r*.63,26,.17*w,ink);
         wave(c,t*16,r*.63,-26,-.17*w,ink);
@@ -347,6 +593,8 @@
         }
         break;
       default:
+        if(mark.part&&(k==='heavy'||k==='strike'||k==='metal')&&
+           imprint(c,mark.part,t,r,ink,tip,opts))break;
         if(k==='shot'&&mark.spread){
           const half=mark.spread/mark.power;
           for(const side of [-1,1]){
@@ -357,7 +605,7 @@
         }else if(k==='shot'||k==='precision'){
           c.scale(1,.66);
           ribbon(c,-r*1.42,0,-7,-4,r*.61,3,.08*w,tip);
-        }else if(k==='heavy'||k==='strike'){
+        }else if((k==='heavy'||k==='strike')&&mark.part!=='boot'&&mark.part!=='kick'){
           wave(c,13+t*21,r*.72,-19,-.17*w,ink);
           if(k==='heavy')wave(c,22+t*34,r,-28,-.06*w,tip);
         }else if(k==='cold')c.rotate(.95);
@@ -369,18 +617,32 @@
 
   function guard(c,p,b,view){
     const a=p.attack,m=a?.def,parry=m?.kind==='parry'&&a.t>=m.startup&&a.t<m.startup+m.active;
-    if(!parry&&!p.block||p.life<=0)return;
+    if(!parry&&!p.block&&!p.blockstun||p.life<=0||p.hit&&!parry)return;
     const z=view.zoom,front=p.face>0?b.x+b.w:b.x;
     const t=!parry||view.reducedMotion?.5:(a.t-m.startup+.5)/m.active;
-    const r=clamp(b.h*(parry?.36:.29),22,108);
+    let centre=.5,push=0;
+    // The block input is unavailable during blockstun. Follow its actual
+    // duration, including after a released key, without sampling wall time.
+    const impact=!parry&&p.blockstun>0&&!view.reducedMotion&&pressure.get(p);
+    if(impact&&impact.face===p.face&&p.blockstun<=impact.length){
+      const u=1-p.blockstun/impact.length;
+      push=(u===0?.72:(1-u*u*(3-2*u))*Math.cos(2.42*u));
+      centre+=clamp(impact.y-.5,-.17,.17)*Math.max(0,push);
+    }
+    const r=Math.min(clamp(b.h*(parry?.36:.29),22,108),b.h*.44);
     const ink=parry?colours.parry:p.guard<=25?colours.break:colours.guard;
-    c.save();c.translate(view.toX(front),view.toY(b.y+b.h*.5));c.scale(p.face*z,z);
+    const rim=push>0?front+(clamp(p.x+impact.x,b.x,b.x+b.w)-front)*push:front;
+    c.save();c.translate(view.toX(rim),view.toY(b.y+b.h*centre));c.scale(p.face*z,z);
     c.globalAlpha*=view.noFlash||view.reducedMotion?.74:.93;
-    const x=4+(parry?Math.sin(t*Math.PI)*9:0);
-    wave(c,x,r,-16,-.095,edge);wave(c,x,r,-16,-.04,ink);
+    const x=4+(parry?Math.sin(t*Math.PI)*9:0)-push*8;
+    const bend=-16+8*push;
+    wave(c,x,r,bend,-.095,edge);wave(c,x,r,bend,-.04,ink);
     if(parry){
       if(m.parryMode==='projectile')wave(c,x+10,r*.77,-16,-.083,ink);
       else ribbon(c,-10,r*.68,x*2,0,x+18,-r*.77,-.085,ink);
+    }else if(push>0){
+      c.globalAlpha*=push;
+      wave(c,x+5,r*.68,-12,-.068,ink);
     }
     c.restore();
   }
@@ -399,14 +661,14 @@
     if(kind==='blade'||kind==='throw'||low){
       const y=r*(.75-t*1.5);
       ribbon(c,x*.13,r,x*.57,-r*1.16,x,y,.17,ink);
-      ribbon(c,x*.44,-r*.21,x*.69,-r*.72,x,y,.067,white);
+      ribbon(c,x*.44,-r*.21,x*.69,-r*.72,x,y,.067,opts.noFlash||opts.reducedMotion?ink:white);
     }else if(kind==='electric'){
-      c.translate(x*.64,0);c.scale(x/140,.55);arc(c,t,ink);
+      c.translate(x*.64,0);c.scale(x/140,.55);arc(c,t,ink,opts.noFlash||opts.reducedMotion?ink:white);
     }else{
       for(const s of [-1,1])ribbon(c,x*.18,r*s,x*.66,r*.73*s,x,r*.15*s,.062*s,ink);
       wave(c,x,r*.82,-12,-.115,ink);
     }
     c.restore();
   }
-  root.CQC_IMPACTS=Object.freeze({capture,core,linkedBlast,point,round:f=>rounds.get(f),line,draw,guard,melee});
+  root.CQC_IMPACTS=Object.freeze({capture,core,blows,linkedBlast,point,round:f=>rounds.get(f),line,draw,guard,melee});
 })(globalThis);

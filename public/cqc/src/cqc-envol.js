@@ -170,7 +170,18 @@
     const cadence=root.CQC_CADENCE,model=cadence?.lookup?.(frame);
     if(!model||frame.clipPolygon&&!model.mask)return false;
     const load=support(m,pose);
-    return cadence.paint(c,frame,image,factor,model,load,pose.nativeSpriteMotion,pose);
+    const source=pose.nativeSpriteMotion?.source;
+    const native=source==='engine-versus-owner'||source==='codex';
+    // Short, single-piece necks have only 24% travel at the shoulder.
+    // Lead a forward jump with the head, then let the chest catch up.
+    if(native&&load!==m.upper&&model.kind==='fauna'&&!model.neck&&!model.arm&&model.body[4]===24&&
+       frame.rect[3]*factor<150&&m.travel>0){
+      const reach=Math.min(1,m.travel/.58);
+      const lead=.54*load.tilt-2.7*Math.sin(2*Math.PI*m.u+.9)*m.toe;
+      load.tilt=clamp(mix(load.tilt,lead,reach),-4,7);
+    }
+    const flight=native&&root.CQC_RETOMBEES?.prepare(frame,model,m);
+    return cadence.paint(c,frame,image,factor,model,load,pose.nativeSpriteMotion,pose,undefined,flight);
   }
   root.CQC_ENVOL=Object.freeze({sample,tuck,metal,fauna,staff,walker,talon,support,paint});
 })(globalThis);

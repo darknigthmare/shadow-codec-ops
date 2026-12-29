@@ -62,7 +62,10 @@
     v.rem=rem;
   }
   function versusStep(s,engine){
-    for(const p of engine.onField(s))observe(s,p,false,true);
+    for(const p of engine.onField(s)){
+      observe(s,p,false,true);
+      root.CQC_RETOMBEES?.observe(s,p);
+    }
   }
   function coreStep(s,advance=true){
     for(const f of s.fighters)observe(s,f,true,advance);
@@ -81,7 +84,10 @@
     pose.impact={face,side:face*v.travel,key:v.key,age:v.age,span:v.age+v.rem,force:v.force};
     return true;
   }
-  function versus(s,p,pose,reduced=false){return attach(s,p,pose,false,reduced);}
+  function versus(s,p,pose,reduced=false){
+    root.CQC_RETOMBEES?.attach(s,p,pose,reduced);
+    return attach(s,p,pose,false,reduced);
+  }
   function core(s,f,pose){return attach(s,f,pose,true,false);}
   // Timed poses in actor space, expressed in degrees and units of the
   // 200-unit source cell. The first held drawing belongs to the contact.

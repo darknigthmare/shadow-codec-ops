@@ -100,13 +100,45 @@
     if (root.document && root.document.baseURI) return new URL('../', root.document.baseURI).href;
     return 'http://localhost/';
   }
+  // Three reviewed body axes for the original uniform. The original catalogue
+  // is signed and shared by other readers. Bind the repair to each specific
+  // sheet, crop and old pivot, leaving the artist's data intact for the rest.
+  const bodyAxes={
+    core__raikov_mgs3:[
+      ['dca12db646e0b3a96b145761be0a0138f4b41eead007345223bf2b3027038420',
+        {'84,1,168,343':[0.107143,77],'393,342,217,273':[0.087558,110]}],
+      ['ac9a498481dd1cd82e7a96ebc76bf2dc15843fca31405dadacd3b32bf1153cfb',
+        {'665,24,222,337':[0.211712,120]}]
+    ]
+  };
+  function alignOriginal(entry){
+    const axes=bodyAxes[entry.uid];
+    if(!axes)return entry;
+    function frameFor(frame){
+      const cuts=axes.find(([hash])=>hash===frame.sha256)?.[1];
+      const rule=cuts?.[frame.rect.join(',')];
+      if(!rule||frame.pivot[0]!==rule[0])return frame;
+      return {...frame,pivot:[rule[1]/frame.rect[2],frame.pivot[1]]};
+    }
+    function side(actions){
+      return actions&&Object.fromEntries(Object.entries(actions).map(([name,value])=>
+        [name,{...value,frames:value.frames.map(frameFor)}]));
+    }
+    return {...entry,actions:side(entry.actions),oppositeActions:side(entry.oppositeActions)};
+  }
+  // Roster installations use object identity to check the artist's
+  // catalogue. Only the playable and preview paths see corrected frames.
+  const registeredAxes = new Map();
   function configure(catalog, options = {}) {
+    registeredAxes.clear();
     entries.clear(); images.clear(); clocks.clear(); entryFiles.clear(); retainedFiles.clear(); previewMeasurements = new WeakMap(); previewDatumMeasurements = new WeakMap(); previewEnvelopes.clear(); baseURL = resolveBase(options);
     if (!catalog || catalog.schema !== 'cqc.combat-sprites/1' || !catalog.entries || typeof catalog.entries !== 'object') return { accepted: 0, rejected: [] };
     const rejected = [];
     for (const [uid, entry] of Object.entries(catalog.entries)) {
       if (validateEntry(uid, entry)) {
         entries.set(uid, entry);
+        const aligned=alignOriginal(entry);
+        if(aligned!==entry)registeredAxes.set(uid,aligned);
         const files = new Map();
         for (const action of [...Object.values(entry.actions), ...Object.values(entry.oppositeActions || {})])
           for (const frame of action.frames) files.set(frame.file, frame);
@@ -117,6 +149,11 @@
   }
   // Costumes stay private to the renderer. Original catalogue entries and UIDs never change.
   function entryFor(uid, options = {}) {
+    if (registeredAxes.has(uid) && (typeof options.costume!=='string' || options.costume==='original'))
+      return registeredAxes.get(uid);
+    return sourceEntry(uid,options);
+  }
+  function sourceEntry(uid, options = {}) {
     const costume = typeof options.costume === 'string' ? options.costume : 'original';
     return costume !== 'original' ? costumeEntries.get(uid)?.get(costume) || root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,costume)?.sprite || null : entries.get(uid);
   }
@@ -3421,7 +3458,10 @@
       const fire=cadence.sustain(directionalEntry,pose,selected,selectFrame);
       if(fire!==selected && getImage(fire.frame).state==='ready')selected=fire;
     }
-    if(selected.heel&&getImage(selected.frame).state!=='ready')selected=selected.fallback;
+    if((selected.heel||selected.heelStance)&&getImage(selected.frame).state!=='ready')selected=selected.fallback;
+    const step=chain&&selected.frame===foot.frames[0];
+    if(root.CQC_RECALAGE&&(air||pose.impact)&&!entry.pixelArt&&!entry.costumeParts)
+      selected=root.CQC_RECALAGE.align(selected,fighter,face,pose,air,step);
     const frame = selected.frame, loaded = getImage(frame);
     if (loaded.state !== 'ready') return false;
     if(entry.costumeParts && (root.CQC_PASS19_COSTUME_PARTS?.sources?.(entry)||[]).some(source=>{const loadedSource=getImage(source);return loadedSource.state!=='ready'||loadedSource.image.naturalWidth!==source.width||loadedSource.image.naturalHeight!==source.height;}))return false;
@@ -3432,7 +3472,7 @@
     }
     // Independently authored sheets can use different native pixel scales. Keep every pose
     // in one source at its observed upright scale; crouch/roll/KO never stretch to full height.
-    const factor = entry.displayHeight / (entry.sourceFrameHeights?.[frame.file] || entry.baseFrameHeight || sh), w = sw * factor, h = sh * factor;
+    const factor = entry.displayHeight / (selected.heel?.item.base || entry.sourceFrameHeights?.[frame.file] || entry.baseFrameHeight || sh), w = sw * factor, h = sh * factor;
     c.save();
     try {
       c.translate(x, y);
@@ -3441,12 +3481,16 @@
       if (pose.nativeSpriteMotion) root.CQC_MACHINES_DEGATS?.captureFrame?.(pose.nativeSpriteMotion,entry,selected,reflect,scale*factor);
       c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
-      if(chain&&frame===foot.frames[0]){
+      if(step){
         // Seated or kneeling drawings lift their support after the hands.
         // Shift the existing joint cycle through the apex in free flight.
         const source=pose.nativeSpriteMotion?.source;
-        const delayed=chain[6]?.brace&&(source==='codex'||source==='engine-versus-owner');
-        const phase=delayed?air.phase*(.77+.23*air.u):air.phase;
+        const brace=chain[6]?.brace;
+        const delayed=brace&&(source==='codex'||source==='engine-versus-owner');
+        // With a knee tucked beneath the hip and no supporting palm,
+        // carry the forward heel later than the shoulder.
+        const lag=brace?.knee&&brace.limbs[0]?.[0]==='boot' ? .61 : .23;
+        const phase=delayed?air.phase*(1-lag+lag*air.u):air.phase;
         walkDraw(c,image,frame,chain,phase,factor,pose.nativeSpriteMotion,air);
         return true;
       }
@@ -3488,5 +3532,5 @@
     return true;
   }
   return { nativeFramePose, hasStride, strideEnabled:walkEnabled, strideBounds: motion=>strideBounds.get(motion),
-    configure, configureCostumes, getEntry: entryFor, getPlayableEntry, draw, drawFitted, selectionFrame, selectionGestureAxis, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
+    configure, configureCostumes, getEntry: sourceEntry, getPlayableEntry, draw, drawFitted, selectionFrame, selectionGestureAxis, previewGeometry, previewDatum, has, preload, whenReady, status, validateEntry, validateCostumeEntry, actionName, selectFrame, retainFighters, cacheInfo };
 });

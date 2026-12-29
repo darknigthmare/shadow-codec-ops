@@ -23,6 +23,9 @@ function room(isCore) {
     async suspend(){this.state='suspended';}
     createGain(){return {...link(),gain:{}};}
     createDynamicsCompressor(){return {...link(),threshold:{},knee:{},ratio:{},attack:{},release:{}};}
+    createBiquadFilter(){
+      return {...link(),frequency:{},gain:{},disconnect(){this.disconnected=true;}};
+    }
     createStereoPanner(){
       return {...link(),pan:{steps:[],setValueAtTime(v,t){this.steps.push([v,t]);},
         linearRampToValueAtTime(v,t){this.steps.push([v,t]);}}};
@@ -47,7 +50,7 @@ function room(isCore) {
   const scripts=isCore?['pass18-vfx-catalog','pass18-vfx-bridge']:['pass7-combat-fidelity',
     'pass8-combat-fidelity','impacts','pass18-vfx-catalog','pass19-new-vfx-catalog','pass18-vfx-bridge',
     'projectile-flight','pass19-smoke-mechanics','pass19-new-vfx-routes','p74-tag-team','pass8-combat-engine'];
-  for(const name of [...scripts,'bruitages']){
+  for(const name of [...scripts,'tranchant','tranchant-reperes','frappe','frappe-reperes','bruitages']){
     runInContext(read('src/cqc-'+name+'.js'),h,{filename:name});
   }
   const fx=h.CQC_BRUITAGES,E=h.CQCCombat048Pass8;
@@ -315,5 +318,167 @@ test('A guided shot takes its launch point from the actual trail. Cancelling lea
     assert.ok(Math.abs(r.hits('rocket')[0].pan.value-(36+.72*456-640)/800)<1e-6);
     assert.deepEqual(times('contrail'),cut?[]:[60]);
     if(!cut)travel(r.hits('contrail')[0],1);
+  }
+});
+
+test('Guard preparations cannot overwrite the stock impact or the heavy machine seal',()=>{
+  const text=read('src/cqc-bruitages.js').split('const sounds = {')[1].split('\n  };')[0];
+  const keys=Array.from(text.matchAll(/^    (\w+): \[/gm),m=>m[1]);
+  assert.ok(keys.length>210);
+  assert.deepEqual(keys,[...new Set(keys)]);
+  const ctx={sampleRate:48000,createBuffer(_,n,hz){
+    const array=new Float32Array(n);return{duration:n/hz,getChannelData:()=>array};
+  }};
+  for(const [guard,action]of [['stockGuard','butt'],['gasket','seal']]){
+    const a=v.fx.effect(ctx,guard),b=v.fx.effect(ctx,action);
+    assert.ok(a && b && a.duration<b.duration);
+    const energy=z=>z.getChannelData(0).reduce((sum,x)=>sum+x*x,0);
+    assert.ok(energy(b)>energy(a)*2);
+  }
+  for(const side of [0,1]){
+    const idle=v.duel('ocelot',460,side);
+    const slot=Object.keys(idle.p.f.combat.moves).find(k=>idle.p.f.combat.moves[k].kind==='parry');
+    v.run(idle,40,slot);
+    assert.equal(v.hits('stockGuard').length,1);assert.deepEqual(v.times('butt'),[]);
+    v.run(v.duel('fury',460,side),42,'specialBack');
+    assert.equal(v.hits('gasket').length,1);assert.deepEqual(v.times('seal'),[]);
+    c.run(c.duel('raven',84,side),40,'heavy');
+    assert.equal(c.hits('butt').length,1);assert.deepEqual(c.times('stockGuard'),[]);
+    v.run(v.duel('raven',84,side),40,'specialDown');
+    assert.equal(v.hits('butt').length,1);
+  }
+});
+
+test('A missed search operates the lens once without certifying a lock',()=>{
+  for(const side of [0,1]){
+    for(const far of [false,true]){
+      const d=v.duel('crying_wolf',far?760:128,side);
+      v.run(d,60,'specialForward');
+      assert.deepEqual(v.times('dial'),far?[26]:[]);
+      assert.deepEqual(v.times('scan'),far?[]:[26]);
+      assert.equal(!!d.d.statuses.marked,!far);
+    }
+    v.run(v.duel('sam',780,side),60,'specialForward');
+    assert.deepEqual(v.times('scabbard'),[28]);assert.deepEqual(v.times('scan'),[]);
+    const broken=v.duel('crying_wolf',720,side);
+    v.run(broken,60,'specialForward',(i,{p})=>{if(i===18)p.attack=null;return {};});
+    assert.deepEqual(v.times('dial'),[]);
+    c.run(c.duel('fatman',320,side),65,'detonate');
+    assert.deepEqual(c.times('latch'),[18]);assert.deepEqual(c.times('blast'),[]);
+  }
+});
+
+test('The arm, card and beast use their own release and their real contact',()=>{
+  for(const side of [0,1]){
+    c.run(c.duel('mistral',84,side),58,'dwarfGekko');
+    assert.deepEqual(c.times('releasePin'),[22]);assert.deepEqual(c.times('ram'),[22]);
+    assert.deepEqual(c.times('swarm'),[]);
+    c.run(c.duel('hawk',84,side),60,'gbHawkDive');
+    assert.deepEqual(c.times('flutter'),[24]);assert.deepEqual(c.times('scratch'),[31]);
+    c.run(c.duel('venus',84,side),135,'super');
+    assert.equal(c.hits('cut').length,4);assert.deepEqual(c.times('hit'),[]);
+    c.run(c.duel('owl',320,side),60,'gbPuppet');
+    assert.deepEqual(c.times('winch'),[22]);assert.deepEqual(c.times('spin'),[]);
+  }
+  const decoy=c.duel('clown',390);
+  c.run(decoy,60,'acPlay');
+  assert.deepEqual(c.times('decoy'),[41]);assert.equal(c.starts.filter(q=>q.tick===41).length,1);
+});
+
+test('Poison and fire use one quiet aftereffect, only on an actual debit',()=>{
+  for(const side of [0,1]){
+    const d=c.duel('fear',84,side),paid=[];
+    c.run(d,180,'poisonBolt',(t,{s})=>{
+      if(s.events.some(e=>e.type==='poisonTick'&&e.damage>0))paid.push(s.frame);
+      return {};
+    });
+    assert.deepEqual(c.times('thorn'),[20]);
+    assert.deepEqual(c.times('mist'),[]);
+    assert.ok(paid.length>1);assert.deepEqual(c.times('toxin'),[paid[0]]);
+    const weak=c.duel('fear',84,side);
+    c.run(weak,130,'poisonBolt',(t,{d})=>{if(t===25)d.health=1;return {};});
+    assert.deepEqual(c.times('toxin'),[]);
+    const flame=v.duel('firetrooper',84,side);
+    v.run(flame,185,'special');
+    const ticks=flame.s.events.filter(e=>e.type==='dot' && e.amount>0);
+    assert.ok(ticks.length>3);
+    assert.deepEqual(v.times('cinder'),[ticks[2].frame]);
+  }
+});
+
+test('Retreat and sprint wait for their first free step and stay quiet at a wall',()=>{
+  for(const side of [0,1]){
+    for(const [id,slot,clip,at]of [['dirtyduck','ohRetreat','backstep',8],['runner_mg2','zgSprint','sprint',9]]){
+      const d=c.duel(id,510,side),initial=d.p.x;
+      c.run(d,57,slot);
+      assert.notEqual(d.p.x,initial);assert.deepEqual(c.times(clip),[at]);
+      const wall=c.duel(id,510,side);
+      const west=(id==='dirtyduck')!==!!side;
+      wall.p.x=west?90:1510;
+      if(id==='runner_mg2')wall.p.input=west?{left:true}:{right:true};
+      c.run(wall,57,slot);
+      assert.deepEqual(c.times(clip),[]);
+      const wet=c.duel(id,510,side,{stage:'mgs2-tanker-pont-exterieur'});
+      c.run(wet,57,slot);
+      assert.deepEqual(c.times('squelch'),[at]);assert.deepEqual(c.times(clip),[]);
+    }
+  }
+});
+
+test('One buffered swing follows the same face and loses only high frequencies with distance',()=>{
+  for(const side of [0,1])for(const core of [true,false]){
+    const r=core?c:v,far=r.duel('sam',830,side);
+    r.run(far,64,'heavy');
+    const swings=r.hits('cleaver');assert.equal(swings.length,1);
+    const q=swings[0];travel(q,side?-1:1);
+    const filter=q.source.to.to;
+    assert.equal(filter.type,'highshelf');assert.equal(filter.frequency.value,1620);
+    assert.ok(filter.gain.value< -5 && filter.gain.value>= -7);
+    assert.ok(filter.disconnected);
+    const near=r.duel('sam',350,side);r.run(near,64,'heavy');
+    const n=r.hits('cleaver')[0];
+    assert.ok(n && n.source.to.to.gain.value>filter.gain.value);
+    assert.equal(n.tick,q.tick);assert.equal(n.buffer,q.buffer);
+    assert.equal(n.source.playbackRate.value,q.source.playbackRate.value);
+  }
+});
+
+test('A partial audio implementation retains the dry source and a mute releases the filter',()=>{
+  for(const x of [{},{createBiquadFilter(){throw Error('offline');}}]){
+    assert.equal(v.fx.shade(x,{}, {hz:920,loss:3}),undefined);
+  }
+  const r=room(true),bank=r.h.bank;
+  assert.ok(bank.effect('whizz',160,1,325,{hz:1850,loss:4}));
+  const q=r.starts[0],filter=q.source.to.to;
+  assert.equal(filter.gain.value,-4);assert.equal(r.active.size,1);
+  bank.setPaused(true);
+  assert.ok(q.source.stopped&&filter.disconnected);
+  assert.equal(r.active.size,0);
+  assert.equal(bank.effect('whizz',160,2,325,{hz:1850,loss:4}),false);
+});
+
+test('Natural and mechanical strokes keep their actual implement on the body',()=>{
+  const examples=[
+    ['meryl_mgs1','low','kick','heel'],
+    ['archive__ddog','light','pounce','padHit'],
+    ['archive__ddog','special','jaw','biteDown'],
+    ['archive__dhorse','heavy','hoof','hoofbeat'],
+    ['npc53__end_parrot_mgs3','light','beak','puncture'],
+    ['npc53__jd_ai_mgs4','light','carrier','pulseHit'],
+    ['laughing_octopus','low','lash','grip'],
+    ['screaming_mantis','heavy','hydraulic','ram']
+  ];
+  for(const side of [0,1])for(const [id,slot,movement,contact]of examples){
+    const d=v.duel(id,84,side);
+    v.run(d,57,slot);
+    const damage=d.s.events.find(e=>e.type==='damage'&&e.actor===side&&!e.blocked);
+    assert.ok(damage,id);
+    assert.equal(v.hits(movement).length,1,id);
+    assert.deepEqual(v.times(contact),[damage.frame],id);
+    assert.deepEqual(v.times('hit'),[],id);
+    if(id==='archive__ddog'&&slot==='special'){
+      v.run(v.duel(id,84,side),57,slot,()=>({guard:true}));
+      assert.deepEqual(v.times(contact),[],id);
+    }
   }
 });

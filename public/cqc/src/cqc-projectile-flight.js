@@ -838,6 +838,33 @@
     if(!e.interruptedMove||!Number.isFinite(e.interruptedFrame))return hurtbox(d);
     return hurtbox({...d,attack:{name:e.interruptedMove,t:e.interruptedFrame}});
   }
+  // A successful deflection teleports the round to the other side of the
+  // blade. Rebuild only its incoming segment from the previous display step.
+  // A cut and the reactive shield stop the original round instead.
+  function interception(s,e,previous){
+    const d=s.fighters[e.slot],shield=e.type!=='deflect';
+    const field=shield&&e.type!=='shieldBlast'?e.type:undefined;
+    if(!d)return;
+    const span=shield?85:125,base=d.y+(shield?10:20),cap=base+(shield?235:250);
+    let point;
+    for(const q of previous){
+      if(!q.size||!(q.age>0)||q.exploding)continue;
+      if(field&&(q.x!==e.x||q.y!==e.y))continue;
+      if(shield&&(!field&&q.move==='super'||!['bullet','ricochet','knife','bolt','tranq','zgShuriken','ohBuckshot'].includes(q.kind)))continue;
+      const leg=legs.get(q);
+      if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
+      const reflected=!shield&&leg?.owner===1-e.slot&&q.owner===e.slot&&q.travel===0;
+      if(!reflected&&(!q.hit||q.owner!==1-e.slot))continue;
+      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y,end=reflected?x+leg.vx:q.x;
+      const face=Math.sign(end-x||leg?.vx||q.vx);
+      const l=max(d.x-span,min(x,end)-q.size),r=min(d.x+span,max(x,end)+q.size);
+      const bottom=max(base,min(y,q.y)-q.size),top=min(cap,max(y,q.y)+q.size);
+      if(!face||!(l<r&&bottom<top))continue;
+      if(point)return;
+      point={x:face>0?l:r,y:min(top,max(bottom,q.y)),face,kind:q.kind,projectile:true,reflected,field};
+    }
+    return point;
+  }
   function contact(s,events,e,previous,hurtbox){
     if(e.type==='explosion'){
       // A timed device has its own nine live collision ticks and a longer
@@ -850,15 +877,20 @@
       if(shell)return {x:e.x,y:blastHeight(shell),shell};
       return;
     }
-    if(e.type!=='hit'||e.grapple||!e.move||e.target!==1-e.slot||!s.fighters[e.target])return;
+    if(e.type==='deflect'||e.type==='shieldBlast'||e.type==='fieldDeflect'||e.type==='swarmBlock')return interception(s,e,previous);
+    // Guard events identify the defender and carry no move name. Only a
+    // unique stopped round at that defender's box is attributable.
+    const block=e.type==='block'||e.type==='guardbreak'||e.type==='justguard'||e.type==='objectiveImmune';
+    const slot=block?1-e.slot:e.slot,target=1-slot;
+    if(!block&&(e.type!=='hit'||e.grapple||!e.move||e.target!==target)||!s.fighters[target])return;
     let point;
     for(const q of previous){
-      if(q.owner!==e.slot||q.move!==e.move||!q.size||!(q.age>0))continue;
+      if(q.owner!==slot||!block&&q.move!==e.move||!q.size||!(q.age>0))continue;
       const cold=q.kind==='coldField'&&q.coldActive,hot=q.kind==='flamePatch'&&q.hot;
-      const wire=q.kind==='wire'&&q.triggered&&events.some(a=>a.type==='wireHit'&&a.id===q.id);
+      const wire=q.kind==='wire'&&q.triggered&&events.some(a=>a.id===q.id&&a.type===(block?'wireBlast':'wireHit'));
       if(q.exploding||cold||hot||wire){
         if(!q.hit||q.exploding&&!timed.has(q.kind))continue;
-        const d=s.fighters[e.target],b=receiver(hurtbox,d,e);
+        const d=s.fighters[target],b=receiver(hurtbox,d,e);
         const low=q.kind==='zgGrenade'?max(0,q.y-87):0;
         const high=low+(cold?90:hot?115:wire||q.kind==='zgMine'||q.kind==='ohPlastic'?150:175);
         const r=cold||hot?q.size:112;
@@ -870,14 +902,20 @@
       }
       const signal=q.kind==='boomerang'?'boomerangHit':q.kind==='hawkDive'?'hawkHit':q.kind==='puppet'?'puppetHit':null;
       if(signal){
-        if(!events.some(a=>a.id===q.id&&a.type===signal))continue;
+        // These objects emit their *Hit event only if health falls. A
+        // barrier leaves the contact tick on the object instead.
+        if(block){
+          if(q.kind==='boomerang'&&q.lastContactAge!==q.age)continue;
+          if(q.kind==='puppet'&&(!q.orderHit||legs.get(q)?.orderHit))continue;
+          if(q.kind==='hawkDive'&&(!q.hit||q.ttl<=0||events.some(a=>a.id===q.id&&a.type==='hawkRepelled')))continue;
+        }else if(!events.some(a=>a.id===q.id&&a.type===signal))continue;
       }else if(q.kind==='rocketArm'){
-        if(!q.returning||q.ttl!==110||!events.some(a=>a.type==='armReturn'&&a.slot===e.slot))continue;
+        if(!q.returning||q.ttl!==110||!events.some(a=>a.type==='armReturn'&&a.slot===slot))continue;
       }else if(!q.hit||!(q.travel>0))continue;
       const leg=legs.get(q);
       if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
       const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y;
-      const b=receiver(hurtbox,s.fighters[e.target],e),face=Math.sign(q.x-x||q.vx||q.orderDirection);
+      const b=receiver(hurtbox,s.fighters[target],e),face=Math.sign(q.x-x||q.vx||q.orderDirection);
       const left=max(b.x,min(x,q.x)-q.size),right=min(b.x+b.w,max(x,q.x)+q.size);
       const bottom=max(b.y,min(y,q.y)-q.size),top=min(b.y+b.h,max(y,q.y)+q.size);
       if(!face||!(left<right&&bottom<top))continue;
@@ -897,7 +935,10 @@
     let contacts;
     if(before?.length&&hurtbox)for(const e of events){
       const point=contact(s,events,e,before,hurtbox);
-      if(point)(contacts??=new Map()).set(e,point);
+      if(point){
+        if(e.type!=='explosion')point.projectile=true;
+        (contacts??=new Map()).set(e,point);
+      }
     }
     for(const q of s.projectiles){
       let leg=before&&legs.get(q);
@@ -915,6 +956,7 @@
       }
       if(leg.turn&&(leg.owner!==undefined&&leg.owner!==q.owner||leg.turn.type==='ricochet'&&q.age-leg.turn.age>=8))leg.turn=null;
       if(q.kind==='puppet'&&leg.age!==q.age){
+        leg.orderHit=q.orderHit;
         leg.motion=q.orderFrames>0&&!q.orderDelay&&Number.isFinite(leg.x)&&q.x!==leg.x?(leg.motion||0)+1:0;
       }
       leg.x=q.x;leg.y=q.y;leg.age=q.age;leg.vx=q.vx;leg.frame=s.frame;

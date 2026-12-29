@@ -5013,7 +5013,7 @@ function createAudioBank(env=globalThis){
  }
  function setPaused(on){if(paused===!!on)return Promise.resolve();paused=!!on;return reconcile();}
  function category(key){return key.endsWith('.music')?'music':key.endsWith('.intro')?'voices':'effects';}
- function stop(node){if(!node)return;active.delete(node);try{node.src.stop();node.src.disconnect();node.pan?.disconnect();}catch{/* already ended */}if(music===node)music=null;}
+ function stop(node){if(!node)return;active.delete(node);try{node.src.stop();node.src.disconnect();node.pan?.disconnect();node.filter?.disconnect();}catch{/* already ended */}if(music===node)music=null;}
  // A single display refresh can advance several 60 Hz simulation ticks.
  // Keep separate shots in order and discard the clock with their sources.
  let previousCue=null;
@@ -5028,18 +5028,18 @@ function createAudioBank(env=globalThis){
   const at=delta>=0&&delta<16?clamp(previousCue.at+delta/FPS,now,now+.1):now;
   previousCue={frame,at};return at;
  }
- function effect(name,x,frame,to){
+ function effect(name,x,frame,to,space){
   if(!enabled||paused||!groups.effects?.gain.value||context?.state!=='running'||env.document?.hidden)return false;
-  if(Number.isFinite(to)&&(active.size>=8||x+to<0||x+to>2560))return false;
+  if(Number.isFinite(to)&&!space?.swing&&(active.size>=8||x+to<0||x+to>2560))return false;
   try{
    const clip=env.CQC_BRUITAGES?.effect?.(context,name);
-   return !!clip&&!!startBuffer('fallback',false,clip,x,frame,to);
+   return !!clip&&!!startBuffer('fallback',false,clip,x,frame,to,space);
   }catch{return false;}
  }
- function startBuffer(key,loop=false,synth=null,x,frame,to){
+ function startBuffer(key,loop=false,synth=null,x,frame,to,space){
   if(!context||context.state!=='running'||!enabled||paused||(!synth&&!entries.has(key)))return null;
   if(!loop&&active.size>24)return null;
-  const detail=Number.isFinite(to);
+  const detail=Number.isFinite(to)&&!space?.swing;
   if(synth&&active.size>=12){
    if(!detail)for(const voice of active)if(voice.detail){stop(voice);break;}
    if(active.size>=12)return null;
@@ -5048,11 +5048,12 @@ function createAudioBank(env=globalThis){
   const src=context.createBufferSource(),group=synth?synthChannel:groups[category(key)];
   src.buffer=synth||entries.get(key);src.loop=loop;
   const pan=synth&&Number.isFinite(x)?context.createStereoPanner?.():null;
-  if(pan){pan.pan.value=clamp((x-640)/800,-.74,.74);src.connect(pan);pan.connect(group);}
-  else src.connect(group);
-  const at=cueTime(frame),node={src,key,pan,detail};
-  if(pan&&detail)env.CQC_BRUITAGES?.sweepPan?.(pan.pan,to,at,src.buffer.duration);
-  src.onended=()=>{active.delete(node);try{src.disconnect();pan?.disconnect();}catch{}};
+  const filter=space&&env.CQC_BRUITAGES?.shade?.(context,group,space);
+  if(pan){pan.pan.value=clamp((x-640)/800,-.74,.74);src.connect(pan);pan.connect(filter||group);}
+  else src.connect(filter||group);
+  const at=cueTime(frame),node={src,key,pan,filter,detail};
+  if(pan&&Number.isFinite(to))env.CQC_BRUITAGES?.sweepPan?.(pan.pan,to,at,src.buffer.duration);
+  src.onended=()=>{active.delete(node);try{src.disconnect();pan?.disconnect();filter?.disconnect();}catch{}};
   src.start(at);active.add(node);
   if(synth)metrics.fallbackPlays++;else metrics.realPlays++;
   return node;
@@ -6848,6 +6849,7 @@ function createRenderer(canvas) {
   };
   function update(events,dt=1/60,state) {
     const arrivals=window.CQC_PROJECTILE_FLIGHT?.coreFrame?.(state,events,hurtbox);
+    const blows=window.CQC_IMPACTS?.blows?.(state,events,hurtbox,hitbox,getMove);
     visualTime+=dt;shake=Math.max(0,shake-dt*36);flash=Math.max(0,flash-dt*5);
     fx=fx.filter(p=>(p.life-=dt)>0);marks=marks.filter(p=>(p.life-=dt)>0);
     for(const e of events) {
@@ -6863,7 +6865,11 @@ function createRenderer(canvas) {
         }else if(e.type==='voiceHit')effect.tag='voice';
         else if(e.type==='mgdLegHit'||state?.boss&&type==='hit'&&e.target===1)effect.tag='metal';
         const move=!state?.boss&&type==='hit'&&p&&e.move?getMove(p,e.move):null;
-        window.CQC_IMPACTS.core(effect,p,move,arrivals?.get(e));
+        // Preserve both labels when a last-moment guard also breaks, and
+        // draw the fracture once. The original events remain available to audio.
+        if(type==='justguard'&&events.some(a=>a.slot===e.slot&&a.type==='guardbreak'))effect.broken=true;
+        const shot=arrivals?.get(e),blow=blows?.get(e);
+        window.CQC_IMPACTS?.core?.(effect,p,move,shot&&blow?null:shot||blow);
         fx.push(effect);
         if(['hit','parry'].includes(e.type))shake=e.move==='super'?9:4;
         if(e.type==='super')flash=.25;
@@ -8888,7 +8894,7 @@ function machineSoundPoint(s){
   case 'shagohod':return r.phase===1 ? r.stall>0&&shgTarget(s,'engine') : shgExposed(s)&&shgTarget(s,'volgin');
  }
 }
-function combatEffect(name,x,to){audioBank.effect(name,stageAudioX(x),match.frame,stageAudioX(to));}
+function combatEffect(name,x,to,space){audioBank.effect(name,stageAudioX(x),match.frame,stageAudioX(to),space);}
 function beep(kind,slot=null,details){if(!soundOn)return;
  const x=details?.x??(slot!==null?match.fighters[slot]?.x:undefined);
  audioBank.play(kind,presentationEra(match),slot!==null?match.fighters[slot]?.id:null,details&&{...details,audioX:stageAudioX(x)},match);

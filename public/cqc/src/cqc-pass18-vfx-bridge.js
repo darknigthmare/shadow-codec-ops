@@ -50,8 +50,10 @@
    c.save();
    if(shot)root.CQC_PROJECTILE_FLIGHT?.seat?.(c,a,index,scale,opts,shot);
    // Bright artwork remains localized; noFlash dims it instead of replacing it with flashes.
-   if(a.bright&&opts.noFlash!==false)c.globalAlpha*=.46;
-   if(a.bright&&opts.reducedMotion)c.globalAlpha*=.78;
+   // The steel source has a white centre even without the bright flag.
+   const bright=a.bright||impact&&id==='steel-slash';
+   if(bright&&opts.noFlash!==false)c.globalAlpha*=.46;
+   if(bright&&opts.reducedMotion)c.globalAlpha*=.78;
    c.drawImage(item.image,x,y,w,h,-dw*frame.pivot[0],-dh*frame.pivot[1],dw,dh);c.restore();
    counts.nativeDraws++;seenFrames.set(id,(seenFrames.get(id)||0)|(1<<index));
    lastSelection={effect:id,frame:index,file:a.file,sha256:a.sha256,rect:frame.rect,display:[dw,dh]};return true;
@@ -185,12 +187,13 @@
    // Devices with no thermal charge keep their own material at the trigger.
    if(f?.kind==='blast')return catalog.fxTags[f.tag]||'explosion';
    if(f?.type==='explosion'||f?.type==='shieldBlast')return'explosion';
-   if(f?.kind==='guard'||['block','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
+   if(f?.kind==='guard'||['block','guardbreak','parry','justguard','deflect','throwtech','bladeParry','fieldDeflect','objectiveImmune'].includes(f?.type))return'guard-impact';
    if(['shatter','armor','nanoArmor','shieldCut','disarm'].includes(f?.type))return'metal-hit';
    if(['teleport','splitEvade','nanoRepair'].includes(f?.type))return'stealth-distortion';
    return catalog.fxTags[f?.tag]||'cqc-impact';
   }
   function drawFX(c,f,x,y,zoom=1,opts={}){
+   if(f.type==='justguard'&&f.broken)return true;
    const mark=root.CQC_IMPACTS?.point(f),id=mark?.effect||effectFor(f);
    if(!id||![x,y,zoom].every(Number.isFinite)||zoom<=0)return false;
    const age=f.max!==undefined?f.max-f.t:Math.max(0,Math.round((.65-(f.life||0))*60));
@@ -208,7 +211,7 @@
     c.globalAlpha*=Math.min(1,(duration-age)/Math.min(7,duration));
    }
    const before=counts.nativeDraws;
-   const impact=!root.VeilbreakSpace&&(!f.type&&(f.kind==='hit'||f.kind==='blast')||!!mark?.shell);
+   const impact=!root.VeilbreakSpace&&(!f.type&&(f.kind==='hit'||f.kind==='blast')||!!mark?.shell||!!mark?.close);
    // Show the fireball within its nine active ticks, then lift only the
    // spent smoke. The hit reaction and the event retain their own duration.
    if(mark?.shell){
@@ -218,7 +221,8 @@
      c.translate(0,-scale*16*t*(2-t));c.globalAlpha*=1-.72*t;
     }
    }
-   const ok=paint(c,id,age,scale,opts,mark?.shell?12:duration,impact);
+   const size=f.type==='shieldBlast'&&f.damage?.62*scale:scale;
+   const ok=paint(c,id,age,size,opts,mark?.shell?12:duration,impact);
    if(mark?.shell)c.restore();
    if(mark&&!mark.secondary&&!opts.compact&&counts.nativeDraws>before){
     c.save();c.scale(scale,scale);root.CQC_IMPACTS.draw(c,mark,age/duration,opts);c.restore();
@@ -251,10 +255,16 @@
    let id=tag==='tentacle'?'tentacle-motion':tag==='electric'?'electrical-contact':tag==='fire'?'fire-projectile':
     ['blade','knife','machete','spear'].includes(tag)?(/sam/.test(uid)?'hf-red-slash':/raiden.*mgr|blade_wolf|wolf_robot/.test(uid)?'hf-blue-slash':'steel-slash'):'cqc-impact';
    if(/blade_wolf/.test(uid)&&tag==='blade')id='chainsaw-sparks';
+   // A missed standard strike has an air wake. The spark belongs to
+   // drawFX at a confirmed contact, never to the midpoint of the reach.
+   if(id==='cqc-impact'&&root.CQC_IMPACTS?.melee&&move.reach>0&&move.id&&
+      actor?.attack?.def?.id===move.id&&images.get(catalog.effects[id].file)?.status==='ready'){
+    root.CQC_IMPACTS.melee(c,move,phase,zoom,opts);counts.melee++;return true;
+   }
    const before=counts.nativeDraws;
    c.save();c.translate((move.reach||0)*.45*zoom,0);
    if(root.CQC_IMPACTS&&id==='cqc-impact')c.globalAlpha*=.32;
-   const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24);
+   const ok=paint(c,id,Math.max(0,Math.min(1,phase))*24,zoom,opts,24,id==='steel-slash');
    c.restore();
    if(counts.nativeDraws>before)root.CQC_IMPACTS?.melee(c,move,phase,zoom,opts);
    if(ok)counts.melee++;return ok;

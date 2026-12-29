@@ -84,15 +84,15 @@ test('Les deux caméras changent le contact au corps mais préservent garde et m
       check([stroke,contact],'Zandatsu '+face);
     }
   }
-  versus('core__raiden_mgs4','low','blade',1,{hit:true});check(['kick','hit'],'talon avant');
+  versus('core__raiden_mgs4','low','blade',1,{hit:true});check(['kick','heel'],'talon avant');
   versus('core__raiden_mgs4','low','blade',-1,{hit:true});check(['hf','cut'],'lame avant');
-  versus('completion44__parasite_camo_44','heavy','blade',1,{hit:true});check(['stock','hit'],'crosse');
+  versus('completion44__parasite_camo_44','heavy','blade',1,{hit:true});check(['stock','knock'],'crosse');
 });
 
 test('Une tenue distincte peut changer de pièce en cours de geste',()=>{
   const cell=(x,part)=>[x,20,20,20,1,part,[['heavy','blade']],'TTT',0,0,1,1,2,2];
   edge.register([['core__sam','essai',cell(0,'stock'),cell(20,'fist')]],'essai');
-  for(const [costume,face,stroke,body] of [['essai',1,'stock','hit'],['original',1,'cleaver','cut'],
+  for(const [costume,face,stroke,body] of [['essai',1,'stock','knock'],['original',1,'cleaver','cut'],
       ['essai',-1,'cleaver','cut'],['absente',1,'cleaver','cut']]){
     versus('core__sam','heavy','blade',face,{hit:true,costume});
     check([stroke,body],costume+' '+face);
@@ -184,7 +184,7 @@ test('Les deux équipiers libèrent la même commande au même pas depuis leurs 
     }
     const x=t=>Math.round(t.target.pan.value*800+640);
     assert.deepEqual(taps.slice(0,2).map(x),[s.a.x,s.teams[0].assist.actor.x]);
-    if(distance===120)check(['stock','hf','slam','cut'],'deux matières au contact');
+    if(distance===120)check(['stock','hf','butt','cut'],'deux matières au contact');
     else check(['stock','hf'],'deux gestes dans le vide');
   }
   for(const timeUp of [false,true]){
@@ -299,4 +299,23 @@ test('Core emploie la matière de la tenue y compris lors de la résolution dire
   assert.ok(sound.core(ctx,'hit',e,s,()=>m)===sound.effect(ctx,'slam'));
   s.fighters[0].costume='original';
   assert.ok(sound.core(ctx,'hit',e,s,()=>m)===sound.effect(ctx,'cut'));
+});
+
+test('Une main ou une pièce non coupante de la tenue remplace le fil au contact direct',()=>{
+  const uid='core__sam',m={startup:23,rank:3,blade:true};
+  for(const [part,light,heavy] of [['stock','knock','butt'],['kick','heel','heelDrop'],['fist','hit','slam']]){
+    const costume='outil-'+part;
+    edge.register([[uid,costume,[0,0,20,20,1,part,[['heavy','blade']],'TTT',0,0,1,1,2,2]]],costume,true);
+    for(const face of [-1,1]){
+      const stroke=part==='fist'?'swing':part;
+      versus(uid,'heavy','blade',face,{costume,hit:true});check([stroke,light],part);
+      versus(uid,'heavy','blade',face,{costume,hit:true,metal:true});check([stroke,'plating'],part);
+      versus(uid,'heavy','blade',face,{costume,hit:true,guard:true});check([stroke,'guard'],part);
+      const s={fighters:[{id:'sam',costume,facing:face},{id:'solid'}]};
+      for(const [damage,voice] of [[420,light],[1000,heavy]]){
+        const e={slot:0,target:1,damage,move:'heavy'};
+        assert.equal(sound.core(ctx,'hit',e,s,()=>m)===sound.effect(ctx,voice),true,part);
+      }
+    }
+  }
 });
