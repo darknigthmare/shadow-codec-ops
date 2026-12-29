@@ -104,11 +104,15 @@
       s.events=t===1?[{type:'jump',actor:actor.slot,frame:s.frame}]:[];
       bus.versus(s);
     }
-    function step(runtime,f,p,t,before,max,gait){
+    function step(runtime,f,p,t,before,max,gait,study){
       if(!bus)return;
       if(view!==runtime||!visible()||!bus.ready())return close();
       if(t===before)return;
-      const key=p.moveSlot||(p.walk?'walk':p.airSpeed?'jump':null);
+      if(p.study&&(!study||p.reducedMotion)){
+        if(scene)stop();
+        return;
+      }
+      const key=p.study?study:p.moveSlot||(p.walk?'walk':p.airSpeed?'jump':null);
       if(!key)return;
       const face=p.face;
       const same=scene&&scene.f===f&&scene.key===key&&scene.face===face;
@@ -123,6 +127,13 @@
       const base=s.round*(max+1);
       const first=s.tick===undefined;
       s.tick=t;
+      // A late paint can cross a real pressure peak. On resuming inside
+      // an existing recoil, never play the initial contact retroactively.
+      if(p.study){
+        for(let i=t<before?0:Math.max(t-6,before+1);i<=t;i++)
+          bus.study?.(f,face,study[i],study[i-1],base+i);
+        return;
+      }
       if(key==='walk'){
         // A paw pose belongs to the painted drawing. Never reuse it for
         // skipped ticks, or move an audible foot while only lifting one.

@@ -586,7 +586,7 @@
     }
   }
 
-  function exhaust(c,id,age,length,detail,recorded){
+  function exhaust(c,id,age,length,detail,recorded,q){
     // Motor starts under the casing on the first stepped frame. In a turn
     // the long trail is already painted in world coordinates from the log.
     const arm=id==='rocket-arm',wire=id==='nikita-missile',drone=id==='small-drone';
@@ -594,6 +594,7 @@
     const start=drone?12:19;
     const end=min(max(start+6,length),start+(recorded?16:drone?32:arm?48:79));
     const width=drone?1.6:arm?4.5:3.3;
+    const leg=!recorded&&q.def?.homing&&legs.get(q),slope=leg?.slope||0;
     if(detail){
       plume(c,-start,0,(drone?6:11)+sin(age*.83),ink);
       if(age<=6&&!drone){
@@ -606,16 +607,18 @@
       const k=(i+(age%4)/4)/5,v=start+k*80;
       if(v>end)break;
       c.save();c.globalAlpha*=(1-k)*.66;
-      plume(c,-v,sin(age*.23-2*i)*k*6,5+k*10,i?'#c4cbd0':ink);c.restore();
+      const lift=leg?drift(q,leg,-v):0;
+      plume(c,-v+lift*slope,sin(age*.23-2*i)*k*6+lift,5+k*10,i?'#c4cbd0':ink);c.restore();
     }
-    if(detail)ribbon(c,ink,-start,0,-end,sin(age*.34)*3,width*1.5,'bf');
-    taper(c,ink+'88',-start,0,-end,sin(age*.34)*3,width);
+    const lift=leg?drift(q,leg,-end):0,x=-end+lift*slope,y=sin(age*.34)*3+lift;
+    if(detail)ribbon(c,ink,-start,0,x,y,width*1.5,'bf');
+    taper(c,ink+'88',-start,0,x,y,width);
     taper(c,ink,-start,0,-min(end,start+22+4*sin(age*.69)),0,width*.5);
     for(let i=0;i<3;i++){
       const d=start+((age*4+i*17)%61);
       if(d+6>end)continue;
-      const y=sin(d*.32+i)*d*.1;
-      stroke(c,ink+'aa',1,-d,y,-d-6,y*.85);
+      const y=sin(d*.32+i)*d*.1,offset=leg?drift(q,leg,-d):0;
+      stroke(c,ink+'aa',1,-d+offset*slope,y+offset,-d-6+offset*slope,y*.85+offset);
     }
   }
   function recordedWake(c,q,age,flip,zoom,detail){
@@ -674,7 +677,39 @@
       c.restore();
     }
   }
-  function orbit(c,id,age,length,tag,detail){
+  // A 112-unit wake covers fewer than 18 steps at the slowest guided
+  // speed (6.5). Reset on a skip or direction change instead of bridging
+  // the gap with a chord from the old trajectory.
+  function rememberHeight(q,leg){
+    leg.ys??=new Float64Array(20);
+    leg.steps=leg.age+1===q.age&&leg.vx===q.vx?min(20,leg.steps+1):1;
+    leg.ys[q.age%20]=q.y;
+  }
+  // Sample on simulation ticks, never at the monitor's refresh rate.
+  // PASS8 publishes the next heading after moving on the previous one.
+  function guided(q){
+    if(!(q.age>0)||!q.vx||!Number.isFinite(q.x+q.y+q.vx+q.vy))return;
+    let leg=legs.get(q);
+    if(!leg)legs.set(q,leg={});
+    if(leg.age===q.age&&leg.x===q.x&&leg.y===q.y)return;
+    rememberHeight(q,leg);
+    leg.age=q.age;leg.x=q.x;leg.y=q.y;leg.vx=q.vx;
+    leg.speed=hypot(q.vx,q.vy);leg.slope=q.vy/q.vx;
+  }
+  // Core steers each swarm member vertically while leaving vy at zero.
+  // Read its last 112 world units in projectile-local coordinates. Clamp
+  // interpolation to the measured part of the path after a seek or rewind.
+  function drift(q,leg,x){
+    if(!leg?.ys||leg.age!==q.age||leg.steps<2)return 0;
+    const back=min(leg.steps-1,-x/(leg.speed||Math.abs(q.vx))),i=Math.floor(back);
+    const j=(q.age-i)%20,y=leg.ys[j];
+    const actual=back===i?y:y+(leg.ys[(j+19)%20]-y)*(back-i);
+    // A vertical change in world coordinates has both a normal and a
+    // tangential component after rotation. Its local X is Y * slope.
+    if(leg.speed)return (actual-q.y+q.vy*back)*q.vx/leg.speed;
+    return (q.y-actual)*Math.sign(q.vx);
+  }
+  function orbit(c,id,age,length,tag,detail,q){
     const swarm=id==='hornet-swarm',voice=tag==='voice',metal=id==='magnetic-metal';
     const ink=swarm?'#ffd36b':metal?'#98e6f4':tag==='bind'?'#ed91cd':voice?'#f2dfbe':violet;
     if(voice){
@@ -684,16 +719,20 @@
       }
       return;
     }
+    const leg=swarm&&(q.kind==='hornet'||q.def?.homing)&&legs.get(q),slope=leg?.slope||0;
+    const tail=leg?drift(q,leg,-length):0,tailX=-length+slope*tail;
     for(let j=0;j<3;j++){
       const spin=age*.25+j*PI*2/3;
-      const x=-length*.55*(1+cos(spin))*.88,y=sin(spin)*(swarm?11:16);
-      const axis=sin(spin)*8;
+      const u=-length*.55*(1+cos(spin))*.88,wave=sin(spin)*(swarm?11:16);
+      const lift=leg?drift(q,leg,u):0,mid=leg?drift(q,leg,u-length*.2):0;
+      const x=u+slope*lift,y=wave+lift,end=tail-wave*.32;
+      const bendX=u-length*.2+slope*mid,bend=wave+sin(spin)*8+mid;
       if(detail){
-        const thread=c.createLinearGradient(x,y,-length,-y*.32);
+        const thread=c.createLinearGradient(x,y,tailX,end);
         thread.addColorStop(0,ink+'bd');thread.addColorStop(1,ink+'00');
-        stroke(c,thread,j?1.35:2,x,y,-length,-y*.32,x-length*.2,y+axis);
+        stroke(c,thread,j?1.35:2,x,y,tailX,end,bendX,bend);
         plume(c,x,y,swarm?3.5:6,ink);
-      }else stroke(c,ink+'85',1,x,y,-length,-y*.32,x-length*.2,y+axis);
+      }else stroke(c,ink+'85',1,x,y,tailX,end,bendX,bend);
       if(swarm||metal||tag==='object')taper(c,ink,x,y,x-4,y-2,1.9);
       else arc(c,ink,1,x,y,1.2,1.2);
     }
@@ -786,7 +825,7 @@
       }
       case 'shotgun-pellets':pellets(c,q,length,phase,detail);break;
       case 'rpg-rocket':case 'stinger-missile':case 'nikita-missile':case 'rocket-arm':case 'small-drone':
-        exhaust(c,id,age,length,detail,recorded);break;
+        exhaust(c,id,age,length,detail,recorded,q);break;
       case 'red-laser':case 'cyan-laser':case 'heavy-rail':case 'fortune-rail':case 'volgin-lightning':case 'emp-pulse':
         current(c,id,age,length,tag,detail);break;
       case 'flamethrower-stream':case 'fire-projectile':case 'nitrogen-cloud':case 'parasite-mist':case 'water-cannon':
@@ -808,17 +847,19 @@
         const wing=id==='hawk-dive',thread=id==='owl-puppet'||id==='mantis-doll';
         const ink=wing?'#efdbc1':thread?'#f4afae':id==='crossbow-bolt'?'#d5e59e':'#d6edff';
         const h=wing?16:thread?10:4;
+        const leg=wing&&q.def?.homing&&legs.get(q),slope=leg?.slope||0;
+        const d=min(length,71),mid=min(d,32);
+        const tail=leg?drift(q,leg,-d):0,bend=leg?drift(q,leg,-mid):0;
         for(const side of [-1,1]){
           const y=h*side,k=sin(phase+side)*(thread?14:wing?8:2);
-          const d=min(length,71);
-          if(detail)ribbon(c,ink,-8,y,-d,y+k,wing?1.9:1.4,'bc');
-          stroke(c,ink+'91',.8,-8,y,-d,y+k,-min(d,32),y-k);
+          if(detail)ribbon(c,ink,-8,y,-d+tail*slope,y+k+tail,wing?1.9:1.4,'bc');
+          stroke(c,ink+'91',.8,-8,y,-d+tail*slope,y+k+tail,-mid+bend*slope,y-k+bend);
         }
         break;
       }
       case 'psychic-distortion':case 'telekinetic-fragment':case 'magnetic-metal':case 'hornet-swarm':
         if(tag==='bind'&&s)bind(c,age,length,detail);
-        orbit(c,id,age,length,tag,detail);break;
+        orbit(c,id,age,length,tag,detail,q);break;
     }
     c.restore();
   }
@@ -836,12 +877,29 @@
   function receiver(hurtbox,d,e){
     // resolve() clears an interrupted slide before renderer.update runs.
     if(!e.interruptedMove||!Number.isFinite(e.interruptedFrame))return hurtbox(d);
-    return hurtbox({...d,attack:{name:e.interruptedMove,t:e.interruptedFrame}});
+    const attack={name:e.interruptedMove,t:e.interruptedFrame};
+    // The hand already contains the replacement card. For a reflected
+    // shot use the interrupted command, including its original posture.
+    if(attack.name==='acPlay')attack.cardKey=d.cards?.lastPlayed;
+    return hurtbox({...d,attack});
+  }
+  // A deflection or returning arm can already have replaced its initial
+  // position and velocity on the launch tick. Use the actual socket, or
+  // Core's simultaneous shot signal (75 units ahead versus 60 at birth).
+  function launchX(s,events,q){
+    if(Number.isFinite(q.pass40NativeOrigin?.x))return q.pass40NativeOrigin.x;
+    let x;
+    for(const a of events)if(a.frame===s.frame&&a.type==='shot'&&a.slot===q.resourceOwner){
+      if(x!==undefined&&a.x!==x)return;
+      x=a.x;
+    }
+    const face=Math.sign(x-s.fighters[q.resourceOwner]?.x);
+    if(face)return x-face*15;
   }
   // A successful deflection teleports the round to the other side of the
-  // blade. Rebuild only its incoming segment from the previous display step.
+  // blade. Rebuild only its incoming segment from the last step or socket.
   // A cut and the reactive shield stop the original round instead.
-  function interception(s,e,previous){
+  function interception(s,e,previous,events){
     const d=s.fighters[e.slot],shield=e.type!=='deflect';
     const field=shield&&e.type!=='shieldBlast'?e.type:undefined;
     if(!d)return;
@@ -853,9 +911,11 @@
       if(shield&&(!field&&q.move==='super'||!['bullet','ricochet','knife','bolt','tranq','zgShuriken','ohBuckshot'].includes(q.kind)))continue;
       const leg=legs.get(q);
       if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
-      const reflected=!shield&&leg?.owner===1-e.slot&&q.owner===e.slot&&q.travel===0;
+      const reflected=!shield&&(leg?leg.owner:q.resourceOwner)===1-e.slot&&q.owner===e.slot&&q.travel===0;
       if(!reflected&&(!q.hit||q.owner!==1-e.slot))continue;
-      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y,end=reflected?x+leg.vx:q.x;
+      const x=leg?leg.x:reflected?launchX(s,events,q):q.x-q.vx;
+      if(!Number.isFinite(x))continue;
+      const y=leg?leg.y:q.y,end=reflected?x+(leg?leg.vx:-q.vx):q.x;
       const face=Math.sign(end-x||leg?.vx||q.vx);
       const l=max(d.x-span,min(x,end)-q.size),r=min(d.x+span,max(x,end)+q.size);
       const bottom=max(base,min(y,q.y)-q.size),top=min(cap,max(y,q.y)+q.size);
@@ -877,7 +937,7 @@
       if(shell)return {x:e.x,y:blastHeight(shell),shell};
       return;
     }
-    if(e.type==='deflect'||e.type==='shieldBlast'||e.type==='fieldDeflect'||e.type==='swarmBlock')return interception(s,e,previous);
+    if(e.type==='deflect'||e.type==='shieldBlast'||e.type==='fieldDeflect'||e.type==='swarmBlock')return interception(s,e,previous,events);
     // Guard events identify the defender and carry no move name. Only a
     // unique stopped round at that defender's box is attributable.
     const block=e.type==='block'||e.type==='guardbreak'||e.type==='justguard'||e.type==='objectiveImmune';
@@ -914,7 +974,8 @@
       }else if(!q.hit||!(q.travel>0))continue;
       const leg=legs.get(q);
       if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
-      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y;
+      const x=leg?leg.x:q.kind==='rocketArm'?launchX(s,events,q):q.x-q.vx,y=leg?leg.y:q.y;
+      if(!Number.isFinite(x))continue;
       const b=receiver(hurtbox,s.fighters[target],e),face=Math.sign(q.x-x||q.vx||q.orderDirection);
       const left=max(b.x,min(x,q.x)-q.size),right=min(b.x+b.w,max(x,q.x)+q.size);
       const bottom=max(b.y,min(y,q.y)-q.size),top=min(b.y+b.h,max(y,q.y)+q.size);
@@ -955,6 +1016,7 @@
         leg.turn={type:'ricochet',age:q.age,x:q.x,y:q.y,vx:-q.vx};
       }
       if(leg.turn&&(leg.owner!==undefined&&leg.owner!==q.owner||leg.turn.type==='ricochet'&&q.age-leg.turn.age>=8))leg.turn=null;
+      if(q.kind==='hornet'&&leg.age!==q.age)rememberHeight(q,leg);
       if(q.kind==='puppet'&&leg.age!==q.age){
         leg.orderHit=q.orderHit;
         leg.motion=q.orderFrames>0&&!q.orderDelay&&Number.isFinite(leg.x)&&q.x!==leg.x?(leg.motion||0)+1:0;
@@ -1243,16 +1305,23 @@
       c.scale(mark.face,1);c.rotate(mark.angle);
       const ink=mark.kind==='reflect'?mint:mark.kind==='barrier'?ice:ivory;
       const d=1-age/6;
+      let room=1;
       if(mark.tag==='boomerang'||mark.tag==='shuriken'||mark.tag==='card'){
         const r=(mark.tag==='boomerang'?18:13)+age;
         arc(c,ice,1.8,-r*.55,0,r,.76*r,1.7+age*.21,2.05);
         arc(c,ivory,1.35,-r*.55,0,r+3,r*.87,2.3+age*.21,1.7);
       }else if(mark.tag==='bind'){
         net(c,-32*d,14*d,32*d,28*d,'#e9b5ef');
-      }else taper(c,ink+'a0',0,0,-55*d,0,2.1*d);
+      }else{
+        // Fit the dissipating wake between the muzzle and first contact.
+        // A zero-length leg leaves the independent shield flare untouched.
+        room=min(1,(mark.inbound??55)/55);
+        if(!room)return;
+        taper(c,ink+'a0',0,0,-55*d*room,0,min(2.1*d,18*d*room));
+      }
       for(const side of [-1,1]){
         const y=side*(4+age*2);
-        stroke(c,ink+'ce',1.35,-3,y,-39*d,y*.5,-16*d,y*1.65);
+        stroke(c,ink+'ce',1.35,-3*room,y,-39*d*room,y*.5,-16*d*room,y*1.65);
       }
     }else{
       // A melee cut has an exact world position even without a damage mark.
@@ -1336,5 +1405,5 @@
     }
     draw(c,id,q,q.age,zoom,opts,ticks,1,s);
   }
-  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,seat,coreFrame,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
+  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,seat,coreFrame,guided,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
 })(globalThis);

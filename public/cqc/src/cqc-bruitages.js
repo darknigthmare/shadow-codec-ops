@@ -18,6 +18,7 @@
   // modulation models the teeth on a moving chain, inside this one source.
   const wake = (from, to, ms, gain, offset, rise, width, teeth = 0) =>
     ({from, to, ms, gain, offset, rise, width, teeth});
+  const brace = [air(3890,710,57,.445), tone(591,435,106,.151), tone(201,93,135,.264,5)];
   const sounds = {
     // Low-level costume and movement sounds. One gesture gets one accent.
     cloth: [air(570,3490,139,.304,0,45), air(3990,730,108,.239,42,18), air(1140,2140,73,.169,86,24)],
@@ -123,6 +124,17 @@
     shellTap: [air(4590,1360,28,.26), tone(619,314,51,.105,0,1.3,1.1),
       tone(1980,1670,71,.046,2,1.2,.36), air(6110,2950,21,.14,18)],
     // Small mechanisms moving without a confirmed target. No report or impact.
+    // Small motions with no lock, health gain or deployment of their own.
+    cardSlip: [air(4280,1640,61,.19,0,9), wake(1940,625,109,.101,4,36,311,42),
+      air(6710,2470,58,.229,73,3), tone(452,191,62,.063,78,2,1.34)],
+    dressing: [wake(1160,3370,126,.139,0,16,910,103), air(2810,710,154,.201,24,16),
+      air(4310,1460,72,.198,101,12), tone(326,183,70,.061,149,3,.54)],
+    plunger: [air(5820,1580,26,.238), tone(606,346,44,.093,0,1.1,1.32),
+      air(3850,1940,32,.194,47), tone(1030,726,37,.069,51,1.1,.71)],
+    scent: [air(510,1460,87,.157,0,29), wake(790,2250,91,.133,10,26,358),
+      air(845,2470,74,.171,96,19), wake(1030,2540,84,.086,99,15,440)],
+    shin: [air(2530,530,61,.571), tone(208,74,134,.356,0,1.2,1.12),
+      wake(950,386,94,.206,4,2,385), air(4710,1860,42,.35,17,7)],
     dial: [air(3970,1820,43,.264,0,3), tone(1570,972,51,.079,1,1.3,1.16), wake(1140,2910,99,.113,12,23,625,104),
       air(5170,2130,52,.334,78,3), tone(951,586,58,.094,81,1.5,1.7)],
     winch: [air(5370,1690,70,.432,0,4), tone(1730,820,82,.134,3,1.2,1.7), wake(2430,716,170,.247,8,36,353,83),
@@ -382,6 +394,41 @@
     gasket: [air(1350,5290,90,.32,0,20), tone(397,246,89,.094,6,9,1.52), air(6400,1160,87,.345,31,9), tone(630,427,67,.08,64)],
     swarmRise: [wake(430,920,112,.181,0,17,284,115), air(730,4210,93,.241,5,26), tone(213,364,124,.082,12,29,1.17)],
     guard: [air(3890,710,72,.63), tone(591,435,118,.18), tone(1490,1380,144,.12,4), tone(201,93,135,.31,5)],
+    // Every ordinary block keeps the same short, descending knock. The
+    // contacting material changes its edge inside that one source. The
+    // sustained ring of a perfect parry and a guard break stay separate.
+    guardHeel: [...brace, air(1970,340,86,.44), tone(136,67,156,.22,4,2,.56),
+      wake(680,2370,84,.173,14,9,1190,57)],
+    guardStock: [...brace, air(3960,875,46,.328), tone(361,203,103,.172,0,1.3,1.3),
+      wake(1790,520,82,.194,6,3,643), air(4790,1800,31,.211,28)],
+    guardEdge: [...brace, air(6910,2030,49,.359), tone(2007,1790,146,.115,1),
+      tone(3630,3090,87,.066,4), wake(5870,2410,96,.172,7,9,981)],
+    guardArc: [...brace, tone(1530,2130,143,.095,3,2,1.8), wake(5230,1420,138,.219,0,7,710,162),
+      tone(3720,2490,96,.054,12), air(7400,1490,81,.242,19)],
+    guardTeeth: [...brace, wake(5160,1240,126,.269,0,3,1440,82),
+      tone(847,394,109,.124,3,1.4,2.1), air(6510,1980,63,.293,19), air(4480,780,49,.201,46)],
+    guardPlate: [...brace, air(5390,1440,61,.332), tone(794,696,171,.133,0,1,.6),
+      tone(1623,1520,125,.079,4), tone(124,71,114,.134,8,2,1.6)],
+    guardDrive: [...brace, air(2190,350,112,.388), tone(182,61,163,.221,0,1.4,1.12),
+      wake(690,304,137,.206,4,8,336,84), tone(921,606,102,.064,28,2,.98)],
+    guardWrap: [...brace, air(3310,920,47,.374), tone(278,97,96,.179,0,1.6,1.05),
+      wake(1140,3860,109,.181,9,7,1460,64), air(1230,510,73,.321,28)],
+    guardBox: [...brace, air(1960,310,76,.394), tone(282,150,106,.132,1,1.3,1.65),
+      wake(3610,843,133,.244,7,6,1360,69), air(6190,1230,63,.197,32)],
+    guardLive: [...brace, air(6890,1510,61,.347), tone(563,127,99,.155,1,1.3,3.8),
+      wake(6650,1160,111,.201,4,3,1760,161), air(7510,1140,35,.29,39)],
+    guardPulse: [...brace, wake(1730,375,148,.227,0,4,347), tone(389,116,132,.166,7,3,2.8),
+      wake(1140,3690,116,.171,15,12,538,58)],
+    guardHeat: [...brace, air(1970,340,132,.403), wake(840,3960,179,.192,6,12,1650),
+      air(5170,1260,141,.274,21), air(4210,850,49,.171,73)],
+    guardFrost: [...brace, air(6560,2220,51,.313), tone(2710,2470,142,.091,2),
+      tone(4190,3710,89,.06,8), wake(6750,1830,133,.186,13,9,1470,107), air(4770,1260,49,.208,39)],
+    guardShot: [...brace, air(7690,1650,33,.427), tone(433,142,74,.178,0,1,2.06),
+      tone(2147,1350,81,.079,4), air(4650,1170,72,.229,9)],
+    guardNeedle: [...brace, air(7230,2310,32,.283), tone(1627,1030,79,.114,0,1,1.77),
+      wake(4850,1270,72,.172,6,6,540), air(3140,811,44,.158,22)],
+    guardWing: [...brace, wake(576,314,162,.198,0,9,301,117), tone(341,175,114,.103,6,3,2.8),
+      wake(1960,621,129,.191,13,8,980,93), air(3420,1280,56,.177,33)],
     parry: [air(7100,3160,49,.55), tone(1530,1410,272,.19), tone(2729,2540,153,.107,1), tone(779,746,353,.18,9), air(3380,900,77,.33,34)],
     breach: [air(6440,305,211,.73), tone(867,150,214,.22,0,1,1.6), tone(189,44,327,.39,6), air(4830,680,113,.62,67), tone(1430,763,148,.1,69)],
     // A projectile can meet a target on the very tick of release.
@@ -474,6 +521,13 @@
     // Ceramic shield fragments, then a stressed hinge cut by a heavy blade.
     splinters: [air(7420,1590,113,.623), tone(307,104,161,.28,0,1.3,1.9), tone(1970,1660,146,.118,5), air(2650,430,185,.525,17), air(6960,2710,127,.363,63), tone(3190,2110,133,.073,95), air(5920,2140,73,.267,162)],
     shear: [air(1830,7990,84,.52,0,11), tone(921,328,148,.214,0,3,2.4), tone(2140,2230,125,.09,7), air(6530,380,177,.679,23), tone(180,49,283,.356,34,2,1.46), tone(608,347,173,.173,84,1,1.57), air(4230,721,139,.314,158)],
+    // Station Méridien. Folding feet, short-range field, return catch.
+    meridianPad: [air(3500,350,48,.43,0,1), tone(472,175,76,.22,0,1,1.4),
+      air(5170,2080,31,.32,16), tone(1485,985,88,.079,29), tone(150,80,88,.184,9)],
+    meridianWave: [air(2520,523,167,.44,0,13), tone(371,82,168,.238,5,8,1.3),
+      tone(1731,1222,81,.104,10), air(699,3721,88,.36,52,19), tone(292,93,123,.16,39)],
+    meridianCatch: [tone(1321,461,69,.09,0,4,.72), air(750,3170,97,.40,0,19),
+      tone(768,464,67,.163,83,1,1.6), air(5240,629,74,.43,82,1), tone(235,78,84,.144,84)],
     knockout: [tone(176,39,497,.43,0,1,.45), air(3730,175,357,.71,0,18), tone(629,157,327,.15,39,3,1.89), air(2300,250,254,.43,102)]
   };
 
@@ -778,6 +832,25 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
+  function scouting(f) {
+    switch (f.combat?.key) {
+      case 'cardgun': case 'cardshield': return 'cardSlip';
+      case 'dog': return f.visual?.species === 'bird' ? 'feather' : 'scent';
+      case 'civilian': case 'unarmed_paz': return 'cloth';
+      case 'pistol': return 'strap';
+      default: return 'dial';
+    }
+  }
+  function aid(f) {
+    switch (f.combat?.key) {
+      case 'vamp': return 'cloth';
+      case 'end': return 'leaves';
+      case 'armstrong': return 'settle';
+      case 'boxed_operator': return 'pleat';
+      case 'medic': case 'survivor': return 'dressing';
+      default: return gear(f) === 'servo' ? 'wrist' : 'strap';
+    }
+  }
   // Versus and the Codex publish one reload or recover event at activation.
   // Choose the mechanism, never infer a medical benefit from a gauge change.
   const valves = new WeakMap();
@@ -788,7 +861,9 @@
   }
   function valveSound(p, frame) {
     const next = valves.get(p);
-    return next && next.frame === frame ? next.clip : 'vent';
+    // A seek into the activation frame may skip the pressure sample.
+    // In the Codex the isolated action has no preceding heat source.
+    return next && next.frame === frame ? next.clip : audition ? 'latch' : 'vent';
   }
   function resupply(p, action, slot, frame) {
     const f = p.f, c = f.combat, key = c?.key, arm = f.visual?.weapon;
@@ -1000,6 +1075,7 @@
     if (kind === 'servo' || hand === 'gear') return key === 'high' ? 'servo' : key === 'low' ? 'flex' : 'settle';
     return key === 'high' ? kind : key === 'low' ? 'kneel' : 'hem';
   }
+  const postureDelay = key => key === 'duck' ? 5 : 4;
   // Match the first maximum of CQC_GARDE. A held key on initial load,
   // pause, tag, hit recovery or landing did not start a new free gesture.
   let postures = new WeakMap();
@@ -1013,7 +1089,7 @@
       postures.set(p,{frame, round:s.round, f:p.f, key, free, last:-Infinity});
       return;
     }
-    if (!free || h.key !== key) h.due = free && h.free && key ? frame + (key === 'duck' ? 5 : 4) : null;
+    if (!free || h.key !== key) h.due = free && h.free && key ? frame + postureDelay(key) : null;
     h.frame = frame;
     h.free = free;
     h.key = key;
@@ -1159,6 +1235,48 @@
     if (tag === 'electric' || tag === 'laser') return 'discharge';
     return amount >= 800 || tag === 'grapple' ? 'slam' : 'hit';
   }
+  function thrownKnife(e, projectile) {
+    return e.tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) &&
+      (!projectile || !k.q || k.q === projectile) && k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor);
+  }
+  function blockClip(defender, face, point, tag, gesture) {
+    if (!point || !defender) return 'guard';
+    const part = point.part;
+    if (tag === 'electric' || tag === 'laser' || tag === 'rail') return 'guardLive';
+    if (tag === 'cold') return 'guardFrost';
+    if (tag === 'fire') return 'guardHeat';
+    if (tag === 'psychic' || tag === 'bind' || tag === 'voice' || tag === 'mist') return 'guardPulse';
+    if (tag === 'swarm' || tag === 'hawk' || tag === 'puppet') return 'guardWing';
+    if (tag === 'tentacle' || tag === 'wire' || part === 'tentacle') return 'guardWrap';
+    // On a reflected shot or a team swap the current hand may have
+    // nothing to do with the round. The guard still belongs to the target.
+    const hand = leadingHand(defender, face);
+    const metal = point.metal || gear(defender) === 'servo' || hand === 'gear';
+    if (hand === 'box' || !hand && defender.combat?.key === 'boxed_operator') return 'guardBox';
+    if (point.projectile) {
+      if (tag === 'ballistic' || tag === 'precision') return metal ? 'guardPlate' : 'guardShot';
+      if (tag === 'tranq' || tag === 'bolt' || tag === 'card') return 'guardNeedle';
+      if (tag === 'dwarf' || tag === 'metal' || tag === 'object') return 'guardDrive';
+      if (cutting(tag) || tag === 'boomerang' || tag === 'shuriken') return metal ? 'guardPlate' : 'guardEdge';
+      return 'guard';
+    }
+    if (part === 'stock' || gesture === 'stock') return 'guardStock';
+    if (part === 'box' || gesture === 'fold' || gesture === 'carton') return 'guardBox';
+    if (part === 'saw' || part === 'claw' || ['chain','saw','claws','jaw'].includes(gesture)) return 'guardTeeth';
+    if (part === 'boot' || part === 'kick' || ['kick','hoof','scuff'].includes(gesture)) return 'guardHeel';
+    if (part === 'gear' || ['actuator','rotor','hydraulic','carrier','micro','axe','haft'].includes(gesture))
+      return 'guardDrive';
+    if (['red','hf'].includes(part) || ['hf','hfArc','crimson','cleaver','shears'].includes(gesture)) return 'guardArc';
+    if (['steel','knife'].includes(part) || cutting(tag) && !blunt(part)) return metal ? 'guardPlate' : 'guardEdge';
+    return metal ? 'guardPlate' : 'guard';
+  }
+  function blocked(e, owner, target, point, round) {
+    if (!point?.close && !point?.projectile) return 'guard';
+    const melee = point.close && owner.f.combat.moves[e.slot]?.kind === 'melee';
+    const voice = melee && motion(owner.f, e.slot, e.tag, owner.face, e.slot === 'heavy' || e.slot === 'super');
+    const tag = thrownKnife(e, round) ? 'knife' : e.tag;
+    return blockClip(target.f, target.face, point, tag, voice);
+  }
   function contactClip(e, p, target, contact, armoured, projectile) {
     const tag = e.tag, visual = target.f.visual;
     const metal = armoured || contact?.metal || hard(target) || visual?.kind === 'cyborg' ||
@@ -1166,9 +1284,7 @@
     const held = cutting(tag) && !projectile && !contact?.projectile && p.f.combat.moves[e.slot]?.kind === 'melee' &&
       root.CQC_TRANCHANT?.material?.(p.f, e.slot, tag, p.face);
     const edge = (cutting(tag) && !blunt(held)) ||
-      tag === 'shuriken' || tag === 'boomerang' ||
-      (tag === 'ballistic' && knives.some(k => (!k.q || k.q.dead) && (!projectile || !k.q || k.q === projectile) &&
-        k.slot === e.slot && (k.q?.owner ?? k.owner) === e.actor));
+      tag === 'shuriken' || tag === 'boomerang' || thrownKnife(e, projectile);
     if (tag === 'rocket') {
       // The launcher may have tagged out before its missile reached the body.
       const id = projectile?.def?.id ?? p.f.combat.moves[e.slot]?.id;
@@ -1311,7 +1427,8 @@
     if (kind === 'drop') {
       if (floor === 'wet') return 'droplet';
       if (floor === 'snow') return 'snowTap';
-      return material === 'wood' ? 'chip' : type === 'lamp' ? 'glassDrop' : 'metalDrop';
+      // A low hit on the lamp launches steel from the post first.
+      return material === 'wood' ? 'chip' : (event.glass ?? type === 'lamp') ? 'glassDrop' : 'metalDrop';
     }
     if (kind === 'dent') return material === 'wood' ? 'notch' : material === 'grid' ? 'gridFault' :
       type === 'valve' ? 'valveTap' : 'dent';
@@ -1331,8 +1448,8 @@
       if (score < rank || !(px >= 0 && px <= 1280)) continue;
       if (e.kind === 'dent' && contact) continue;
       if (e.kind === 'drop' && (lastCue?.frame === s.frame || root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false)) continue;
-      if (e.kind === 'fuel' && (burst.some(f => Math.abs(f.x - e.x) <= 126 && burstClip(f) === 'blast') ||
-          detonations?.some(x => Math.abs(x - e.x) <= 126))) continue;
+      if (e.kind === 'fuel' && (burst.some(f => Math.abs(f.x - (e.centre ?? e.x)) <= 126 && burstClip(f) === 'blast') ||
+          detonations?.some(x => Math.abs(x - (e.centre ?? e.x)) <= 126))) continue;
       if (score === rank && chosen.type === e.type && chosen.material === e.material) {
         at += (px - at) / ++count;
       } else if (score > rank || Math.abs(px - 640) < Math.abs(at - 640)) {
@@ -1499,12 +1616,12 @@
         // immediately after activation can confirm a target or a recovery.
         const next = s.events[i + 1];
         const outcome = next?.frame === s.frame && next.actor === e.actor && next.type;
-        if (!audition) {
-          if (e.kind === 'mark' && outcome !== 'mark') name = 'dial';
-          if (e.kind === 'heal' && outcome !== 'heal') name = 'strap';
-          if (e.kind === 'buff' && move.target === 'enemy' && outcome !== 'buff:' + move.buff)
-            name = move.buff === 'taunt' ? 'scabbard' : 'cloth';
-        }
+        if (e.kind === 'mark' && outcome !== 'mark') name = scouting(p.f);
+        if (e.kind === 'heal' && outcome !== 'heal') name = aid(p.f);
+        if (e.kind === 'buff' && move.target === 'enemy' && outcome !== 'buff:' + move.buff)
+          name = move.buff === 'taunt' ? 'scabbard' : 'cloth';
+        // Refusals and observations of another actor stay in the duel.
+        if (audition && e.kind === 'observe') name = scouting(p.f);
         if (e.kind === 'mobility') name = tag === 'psychic' ? 'pulse' : 'dash';
         if (e.kind === 'parry') {
           // A first-frame catch owns the sound. An actual disarm still
@@ -1534,7 +1651,7 @@
         const trap = s.traps?.find(t => t.age <= 1 && t.owner === e.actor && t.def.slot === e.slot);
         x = trap?.x ?? e.targetPosition ?? x;
       }
-      if (e.type === 'trapRecall') name = e.recalled ? 'latch' : 'denied';
+      if (e.type === 'trapRecall') name = e.recalled ? 'latch' : audition ? 'plunger' : 'denied';
       if (e.type === 'return' || e.type === 'ricochet') {
         name = e.type === 'return' ? 'arc' : 'ricochet';
         // A final-frame turn may precede removal in the same step.
@@ -1590,10 +1707,10 @@
         const lost = parts ? Object.values(parts).filter(part => part.broken).length : 0;
         const fracture = lost > (losses.get(body) || 0);
         if (parts) losses.set(body, lost);
+        const source = mark?.actorId && s.teams?.[e.actor]?.members?.find(a => a.actorId === mark.actorId);
         if (fracture) name = 'debris';
-        else if (e.blocked) name = broken === e.target ? 'breach' : 'guard';
+        else if (e.blocked) name = broken === e.target ? 'breach' : blocked(e, source || p, body, mark, projectile);
         else if (shock !== e.target && !burst.some(f => f.tag === e.tag && !mark?.projectile)) {
-          const source = mark?.actorId && s.teams?.[e.actor]?.members?.find(a => a.actorId === mark.actorId);
           name = contactClip(e, source || p, body, mark, armored === e.target, projectile);
         }
         broken = armored = shock = -1;
@@ -1775,6 +1892,11 @@
   };
   let scene, beat;
   function finisher(next) {
+    const station=root.CQC_MERIDIEN?.sound(next,next===scene?beat:-1,play);
+    if(Number.isFinite(station)){
+      scene=next;beat=station;
+      return;
+    }
     const phases = next.fin.phases;
     const index = Math.min(phases.length - 1, Math.floor(next.frame / next.duration * phases.length));
     if (next === scene && beat === index) return;
@@ -2117,7 +2239,7 @@
       if (e.type === 'wireHit' && e.target === details.target && e.damage === details.damage &&
           h?.ordnance?.some(q => q.id === e.id && q.owner === e.slot && q.move === details.move && q.kind === 'wire') &&
           s.events.some(v => v.type === 'wireBlast' && v.slot === e.slot && v.x === e.x)) return true;
-      if (e.type === 'explosion' && Math.abs(e.x - details.x) <= 144) {
+      if (e.type === 'explosion' && Math.abs(e.x - (details.reportX ?? details.x)) <= 144) {
         // A grenade may detonate alongside an unrelated punch.
         if (s.boss || !details.move || !h?.ordnance ||
             h.ordnance.some(q => q.owner === e.slot && q.move === details.move && q.exploding)) return true;
@@ -2132,7 +2254,17 @@
   // Core reports the defensive timing and the outcome separately. Pick the
   // final contact before routing it through the player's sample bank.
   const groundStrikes = new Set(['stomp','ray-stomp','gander-stomp','raxa-step','zeke-foot','shg-screw']);
-  function coreCue(e, s) {
+  const coreContacts = new Set(['hit', 'block', 'justguard', 'parry', 'bladeParry', 'cqcIntercept',
+    'deflect', 'fieldDeflect', 'swarmBlock', 'nanoArmor', 'shieldBlast', 'shieldCut']);
+  function corePoint(e, s, hurtbox, hitbox, getMove) {
+    // renderer.update already located these contacts. Look up the
+    // original event before the bank adds camera coordinates to a copy.
+    if (s.boss || !hurtbox || !hitbox || !getMove) return;
+    const round = root.CQC_PROJECTILE_FLIGHT?.coreFrame?.(s, s.events, hurtbox)?.get(e);
+    const hand = root.CQC_IMPACTS?.blows?.(s, s.events, hurtbox, hitbox, getMove)?.get(e);
+    if (!round || !hand) return round || hand;
+  }
+  function coreCue(e, s, hurtbox, hitbox, getMove) {
     const same = type => s.events.find(v => v.slot === e.slot && v.type === type);
     // The simulation refunds a broken weapon too. A refund is not a
     // catch, and a manual recall already turns at the object's own point.
@@ -2154,7 +2286,25 @@
             Math.abs(v.x - e.x) < 3) return;
       }
     }
-    if (!s.boss) return e;
+    if (!s.boss) {
+      // A sleep dart or a shock shares a silent hit with the vigilance
+      // event. Read only a unique partner from this exact step.
+      let source = e;
+      if (e.type === 'tranquilize') {
+        for (const v of s.events) {
+          if (v.type !== 'hit' || v.grapple || v.damage || v.slot !== e.slot ||
+              v.target !== e.target || v.vigilanceDamage !== e.amount) continue;
+          if (source !== e) return e;
+          source = v;
+        }
+      }
+      if (!coreContacts.has(source.type)) return e;
+      const contact = corePoint(source, s, hurtbox, hitbox, getMove);
+      const shock = source !== e && !contact?.projectile && s.fighters?.[e.slot] &&
+        getMove?.(s.fighters[e.slot], source.move)?.electric;
+      // Preserve the reported position for the blast grouping test.
+      return contact || shock ? {...e, reportX:e.x, x:contact?.x ?? e.x, contact, shock} : e;
+    }
     // These launch events point at the operator. Their first trail point
     // is the actual muzzle, including the direction of a guided launch.
     if (e.type === 'shot' && e.slot === 0 && (s.boss.id === 'gander' || s.boss.id === 'harrier')) {
@@ -2399,7 +2549,7 @@
       }
     }
   }
-  function observeCore(s, moveFor, send, readPoint, bodyBox) {
+  function observeCore(s, moveFor, send, readPoint, bodyBox, hitbox) {
     if (s.paused) return;
     let history = coreHistory.get(s);
     if (!history || history.frame > s.frame || history.round !== s.round) {
@@ -2468,7 +2618,9 @@
       } else if (e.type === 'charged' && s.fighters[e.slot]?.id === 'sam') {
         send('focus', x);
       } else if (coreDetails[e.type]) {
-        send(coreDetails[e.type], partContact(e, events)?.x ?? x);
+        const point = e.type === 'guardbreak' || e.type === 'armor' ?
+          corePoint(e, s, bodyBox, hitbox, moveFor) : partContact(e, events);
+        send(coreDetails[e.type], point?.x ?? x);
       }
     }
     if (s.phase !== 'fight' && !events.length) return;
@@ -2636,21 +2788,34 @@
       default: return hit;
     }
   }
+  function coreBlock(e, s, moveFor) {
+    const point = e?.contact;
+    if (!point || !s?.fighters || s.boss) return 'guard';
+    const d = s.fighters[e.slot], a = s.fighters[1 - e.slot];
+    if (!a || !d) return 'guard';
+    if (point.projectile) return blockClip(d, d.facing, point, ammunition[point.kind] || point.kind);
+    const attack = a.attack, m = attack?.touched && moveFor?.(a, attack.name);
+    const tag = m && (coreTag(a, attack.name, m) || (m.blade ? 'blade' : 'strike'));
+    return blockClip(d, d.facing, point, tag, m && coreMotion(a, attack.name, m));
+  }
   function coreContact(e, s, moveFor) {
     if (s.boss && e.slot === 1 && groundStrikes.has(e.move)) return 'slam';
     const owner = s.fighters[e.slot], target = s.fighters[e.target];
     const pose = coreHistory.get(s)?.actors[e.slot];
     const def = !s.boss && owner && e.move && (pose?.f === owner && pose.attack?.name === e.move ?
       pose.move : moveFor?.(owner, e.move));
-    const kind = def?.projectile?.kind || e.move?.split('-').at(-1);
-    const tag = (def && !def.projectile && coreTag(owner, e.move, def)) || ammunition[kind] || kind;
+    // A reflected super or card keeps its payload even though getMove()
+    // now describes the deflector's loadout.
+    const round = e.contact?.projectile && e.contact.kind;
+    const kind = round || def?.projectile?.kind || e.move?.split('-').at(-1);
+    const tag = (!round && def && !def.projectile && coreTag(owner, e.move, def)) || ammunition[kind] || kind;
     const metal = (s.boss && e.target === 1) || (target && (gear(target) === 'servo' || support(target)?.metal));
     if (tag === 'rocket' && !metal) return 'blast';
     if (tag === 'fissure') return 'fracture';
-    const hand = def?.blade && !def.projectile &&
+    const hand = !round && def?.blade && !def.projectile &&
       root.CQC_TRANCHANT?.material?.(owner, coreSlot(owner, e.move, def), undefined, owner.facing);
-    const hit = strike(tag, e.damage, metal, (def?.blade && !blunt(hand)) || cutting(tag), target && gear(target) === 'buckle');
-    if (!def || def.projectile || def.utility || (hit !== 'hit' && hit !== 'slam')) return hit;
+    const hit = strike(tag, e.damage, metal, (!round && def?.blade && !blunt(hand)) || cutting(tag), target && gear(target) === 'buckle');
+    if (round || !def || def.projectile || def.utility || (hit !== 'hit' && hit !== 'slam')) return hit;
     return bodyBlow(def.blade ? hand : coreMotion(owner, e.move, def), hit);
   }
   function core(ctx, event, details, match, moveFor) {
@@ -2680,8 +2845,13 @@
       else if (!slot && boss?.id === 'rex' && (current?.name === 'socom' || !current && coreHistory.get(match)?.sidearm)) name = 'pistol';
       else name = launches[type] || name;
     }
-    if (event === 'tranquilize' && details?.target !== undefined) name =
+    if (event === 'tranquilize' && details?.target !== undefined) name = details.shock ? 'discharge' :
       match?.events?.some(v => v.type === 'voiceHit' && v.target === details.target) ? 'disperse' : 'puncture';
+    if (event === 'deflect' && details?.contact?.reflected !== undefined)
+      name = details.contact.reflected ? 'redirect' : 'clash';
+    if (event === 'fieldDeflect') name = 'guardLive';
+    if (event === 'swarmBlock') name = 'guardWing';
+    if (event === 'block') name = coreBlock(details, match, moveFor);
     if (event === 'hit') name = details && match?.fighters ? coreContact(details, match, moveFor) :
       details?.damage >= 800 ? 'slam' : 'hit';
     if (event === 'sahelCoverHit') name = details?.hp === 0 ? 'fracture' : 'grit';
@@ -2699,7 +2869,35 @@
       context?.close?.()?.catch?.(() => {});
       return null;
     }
-    return Object.freeze({versus, silence, markFoot, markSupport,
+    // This viewer also has a library of explicit, stationary reactions.
+    // Read the same impulses as the animation. There is no attacker,
+    // projectile launch, fall or successful command to simulate here.
+    function study(f, face, pose, previous, frame) {
+      if (!pose || pose.reducedMotion || root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+      const side = face < 0 ? 1 : 0;
+      const g = pose.defense, hit = pose.impact;
+      if (g?.key) {
+        if (g.pulse > 0 && !previous?.defense?.pulse)
+          play(blockClip(f, face, g), 640, side, frame, 'action');
+        else if (g.age === postureDelay(g.key))
+          play(guardCloth({f,face}, g.key), 640, side, frame, 'detail');
+      } else if (hit?.age === 0) {
+        const metal = gear(f) === 'servo' || support(f)?.metal;
+        const key = hit.key;
+        let name;
+        if (key === 'break') name = 'breach';
+        if (key === 'shock') name = 'discharge';
+        if (key === 'round') name = metal ? 'spall' : gear(f) === 'buckle' ? 'vest' : 'snap';
+        if (key === 'blade') name = metal ? 'clash' : 'cut';
+        if (key === 'throw') name = 'lift';
+        if (key === 'lift') name = 'vault';
+        if (key === 'power') name = metal ? 'plating' : 'slam';
+        if (key === 'low') name = metal ? 'plating' : 'shin';
+        if (key === 'high') name = metal ? 'plating' : 'hit';
+        if (name) play(name, 640, side, frame, 'action');
+      }
+    }
+    return Object.freeze({versus, finisher, silence, markFoot, markSupport, study,
       stride(s, p, motion, phase) {
         if (Number.isFinite(phase)) exposed.set(motion, Math.floor(phase * 2));
         foot(s, p, 640, motion);

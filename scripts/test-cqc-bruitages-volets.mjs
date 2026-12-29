@@ -41,7 +41,7 @@ function boss(id,difficulty='normal',phase=1) {
 }
 
 test('Moving targets use the real exposure windows at all three difficulties',()=>{
-  assert.match(core,/observeCore\?\.\(match,getMove,combatEffect,machineSoundPoint,hurtbox\)/);
+  assert.match(core,/observeCore\?\.\(match,getMove,combatEffect,machineSoundPoint,hurtbox,hitbox\)/);
   for(const difficulty of ['easy','normal','hard'])for(const [id,key,method] of [
     ['ray','water','beginRayAttack'],['raxa','right','beginPortableAttack'],
     ['gander','missiles','beginGanderAttack'],['shagohod','shgSignal','beginShgAction']

@@ -430,7 +430,7 @@ function updateFullscreenLabel(){
   }
 }
 document.addEventListener('fullscreenchange',updateFullscreenLabel);
-const routeQueries={atlas63:['asset','episode','kind'],costumeArchives74:['uid','family'],chronicles56:['uid'],chronicles55:['uid'],arcade:['uid','circuit','tour'],episodes52:['pack']};function moduleURL(key,query={}){const route=modules[key]||modules.archive;const url=new URL(route,location.href);for(const field of routeQueries[key]||[]){const value=query[field];const pattern=field==='uid'?/^[a-z0-9]+__[a-z0-9_]+$/:field==='asset'?/^[a-z0-9][a-z0-9_-]*$/:/^[a-z0-9_]+$/;if(typeof value==='string'&&value.length<=120&&pattern.test(value))url.searchParams.set(field,value)}return url.href}
+const routeQueries={finishers:['uid'],atlas63:['asset','episode','kind'],costumeArchives74:['uid','family'],chronicles56:['uid'],chronicles55:['uid'],arcade:['uid','circuit','tour'],episodes52:['pack']};function moduleURL(key,query={}){const route=modules[key]||modules.archive;const url=new URL(route,location.href);for(const field of routeQueries[key]||[]){const value=query[field];const pattern=field==='uid'?/^[a-z0-9]+__[a-z0-9_]+$/:field==='asset'?/^[a-z0-9][a-z0-9_-]*$/:/^[a-z0-9_]+$/;if(typeof value==='string'&&value.length<=120&&pattern.test(value))url.searchParams.set(field,value)}return url.href}
 function openModule(key,query={}){
   if(!Object.hasOwn(modules,key))key='archive';
   loading.classList.remove('hidden');

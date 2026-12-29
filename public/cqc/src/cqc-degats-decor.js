@@ -133,15 +133,23 @@
     }
     return lo;
   }
-  function mark(d,x,size){
-    const old=d.marks.find(m=>Math.abs(m.x-x)<10);
-    if(old){old.size=Math.max(size,old.size);return;}
-    d.marks.push({x,size});
-    if(d.marks.length>16)d.marks.shift();
+  function mark(d,x,size,prop){
+    let m=d.marks.find(m=>Math.abs(m.x-x)<10);
+    if(m)m.size=Math.max(size,m.size);
+    else{
+      m={x,size};d.marks.push(m);
+      if(d.marks.length>16)d.marks.shift();
+    }
+    if(prop)m.prop=prop;
   }
   function destroy(d,p,frame,depth=0){
+    // A previous dent cannot move the ignition point of a delayed charge.
+    // Impacts keep their inset scar and the actual contact on the outer skin.
+    const impact=p.hits.at(-1),fuse=p.fuse;
+    p.origin=depth?{x:fuse.x,y:fuse.y,face:-fuse.side}:
+      {x:impact.edge,y:impact.height,face:impact.face};
     p.hp=0;p.brokenAt=frame;p.depth=depth;p.fuse=null;
-    mark(d,p.x,p.w*.61);
+    mark(d,p.x,p.w*.61,p);
     if(!p.fuel)return;
     // A pressure wave arms its nearest neighbours. At most one fuse per
     // prop, with a precise simulation deadline independent of render rate.
@@ -149,7 +157,9 @@
       if(!next.hp||!next.fuel||next.fuse)continue;
       const distance=Math.abs(next.x-p.x);
       if(distance>190)continue;
-      next.fuse={start:frame,due:frame+Math.round(distance/8),depth:depth+1,side:Math.sign(p.x-next.x)};
+      const side=Math.sign(p.x-next.x);
+      next.fuse={start:frame,due:frame+Math.round(distance/8),depth:depth+1,side,
+        fromX:p.x-next.x+p.origin.x,fromY:p.origin.y,x:next.w*.41*side,y:-next.h*.76};
     }
   }
   function advance(d){
@@ -165,28 +175,33 @@
       destroy(d,next,next.fuse.due,next.fuse.depth);
     }
   }
-  function strike(d,p,source,x,y,power,tag){
+  function strike(d,p,source,x,y,power,tag,dx){
     if(!p.hp||p.seen.has(source))return;
     p.seen.add(source);
     p.hp=Math.max(0,p.hp-power);
     const pole=p.type==='lamp'&&y>p.y-140;
-    p.hits.push({x:pole?0:clamp(x-p.x,-p.w*.4,p.w*.4),y:clamp(y-p.y,8-p.h,-8),frame:d.frame,tag});
+    p.hits.push({x:pole?0:clamp(x-p.x,-p.w*.4,p.w*.4),y:clamp(y-p.y,8-p.h,-8),frame:d.frame,tag,
+      edge:pole?0:clamp(x-p.x,-p.w*.5,p.w*.5),height:clamp(y-p.y,-p.h,-3),face:Math.sign(dx||p.x-x)||1});
     if(!p.hp)destroy(d,p,d.frame);
   }
   // The passing carrier of a timed charge cannot set fuel alight before
   // its fuse. A non-physical pulse cannot leave a permanent hole.
   const inert=tag=>/^(smoke|tranq|emp|electric|cold|psychic|voice|bind|mist|swarm|decoy|puppet|snare|wire|drone|barricade)$/.test(tag);
-  function trace(d,q,u,v){
+  function trace(d,q,u,v,approach){
     const m=q.def||{},tag=m.tag||q.kind;
     if(m.fuse||inert(tag))return;
-    const prev=d.shots.get(q),x=prev?.x??q.x-(q.vx||0),y=prev?.y??q.y-(q.vy||0);
+    const prev=d.shots.get(q),start=prev||approach;
+    const x=start?.x??q.x-(q.vx||0),y=start?.y??q.y-(q.vy||0);
     for(const p of d.props){
       if(!p.hp||p.seen.has(q))continue;
       const t=cross(p,x,y,u,v,clamp(m.radius||4,2,20));
-      if(t!==null)strike(d,p,q,x+(u-x)*t,y+(v-y)*t,/rail|rocket|explosive/.test(tag)?2:1,tag);
+      if(t!==null)strike(d,p,q,x+(u-x)*t,y+(v-y)*t,/rail|rocket|explosive/.test(tag)?2:1,tag,u-x);
     }
-    if(prev){prev.x=u;prev.y=v;}
-    else if(!q.dead)d.shots.set(q,{x:u,y:v});
+    // A reflection moves the round to a new muzzle. Keep the end of the
+    // incoming path separate from the start of its next visible segment.
+    const last=prev||{};
+    last.x=q.x;last.y=q.y;last.frame=d.frame;last.age=q.age;last.reflections=q.reflections;
+    if(!prev&&!q.dead)d.shots.set(q,last);
   }
   function land(d,x,face,power,kind,time){
     if(!Number.isFinite(x+time)||d.frame-time>=24)return;
@@ -383,15 +398,30 @@
       if(!b)continue;
       for(const p of d.props){
         if(!p.hp||p.seen.has(a)||b.x>p.x+p.w/2||b.x+b.w<p.x-p.w/2||b.y>p.y||b.y+b.h<p.y-p.h)continue;
-        strike(d,p,a,b.x+b.w/2,b.y+b.h/2,m.tag==='impact'||m.tag==='hammer'?2:1,m.tag);
+        const x=actor.face<0?b.x+b.w:b.x;
+        const y=root.CQC_IMPACTS?.line?.(b,m)??b.y+b.h/2;
+        strike(d,p,a,x,y,m.tag==='impact'||m.tag==='hammer'?2:1,m.tag,actor.face);
       }
     }
     for(const q of s.projectiles||[]){
       if(q.dead||q.delay>0||q.age===0||q.life<=0||!Number.isFinite(q.x+q.y))continue;
+      const last=d.shots.get(q);
+      if(last?.frame===d.frame&&last.age===q.age&&last.x===q.x&&last.y===q.y)continue;
+      if(q.def?.homing)root.CQC_PROJECTILE_FLIGHT?.guided?.(q);
+      if(q.reflections&&q.reflections!==last?.reflections){
+        const ring=s.fx?.find(f=>f.kind==='ring'&&f.t===f.max&&root.CQC_IMPACTS?.round?.(f)===q);
+        const point=ring&&root.CQC_IMPACTS.point(ring);
+        if(point?.kind==='reflect'){
+          trace(d,q,point.x,point.y,point.approach);
+          d.contacts.add(ring);
+          continue;
+        }
+      }
       trace(d,q,q.x,q.y);
     }
     for(const f of s.fx||[]){
-      if((f.kind!=='blast'&&f.kind!=='hit'&&f.kind!=='guard')||f.t<=0||d.contacts.has(f))continue;
+      const stopped=f.kind==='ring'&&f.t===f.max&&root.CQC_IMPACTS?.round?.(f)?.dead;
+      if((!stopped&&f.kind!=='blast'&&f.kind!=='hit'&&f.kind!=='guard')||f.t<=0||d.contacts.has(f))continue;
       d.contacts.add(f);
       const point=root.CQC_IMPACTS?.point(f)||f;
       if(point.secondary||point.device||inert(f.tag)||!Number.isFinite(point.x+point.y))continue;
@@ -429,9 +459,18 @@
           actors.some(a=>a?.attack?.def?.tag===f.tag&&p.seen.has(a?.attack)))){
           p.seen.add(f);continue;
         }
-        strike(d,p,f,x,y,blast?3:1,f.tag);
+        strike(d,p,f,x,y,blast?3:1,f.tag,p.x-u||point.face);
       }
     }
+    // Expired rounds disappear from the live list after their last step.
+    // A cancelled shot has not advanced. A stamped contact already supplied
+    // its shortened path above. Neither may leave another mark behind it.
+    if(d.live)for(const q of d.live){
+      if(!q.dead)continue;
+      const last=d.shots.get(q);
+      if(last?.frame===d.frame-1&&last.age+1===q.age&&Number.isFinite(q.x+q.y))trace(d,q,q.x,q.y);
+    }
+    d.live=s.projectiles;
   }
   function lamps(s,view,stage=s?.stage){
     if(!s||!view)return [];
@@ -448,8 +487,9 @@
       const z=view.zoom||1;
       if(p.type==='lamp'&&p.hp)out.push({x:view.toX(p.x),y:view.toY(p.y-lensHeight()),radius:460*z,color:d.color.slice(),intensity:.65,lamp:true});
       if(!p.fuel||p.hp||view.noFlash||view.reducedMotion)continue;
-      const t=(d.frame-p.brokenAt)/36;
-      if(t>0&&t<1)out.push({x:view.toX(p.x),y:view.toY(p.y-p.h*.62),radius:310*z,color:fire.slice(),
+      const age=d.frame-p.brokenAt,t=age/36,spread=Math.max(0,1-age/8);
+      if(t>0&&t<1)out.push({x:view.toX(p.x+p.origin.x*spread),
+        y:view.toY(p.y+p.origin.y*spread-p.h*.52*(1-spread)),radius:310*z,color:fire.slice(),
         intensity:Math.min(1,t*6)*(1-t)*(1-t)});
     }
     return out;
@@ -468,14 +508,16 @@
       const age=d.frame-p.brokenAt,hit=p.hits.at(-1);
       const {type,material}=p;
       if(age===0){
-        (out||=[]).push({x:p.x,type,material,kind:p.fuel?'fuel':'break'});
+        // The pressure test uses the centre of the reservoir. Its skin
+        // or the fuse facing its neighbour is what we hear tearing open.
+        (out||=[]).push({x:p.x+(p.origin?.x||0),centre:p.x,type,material,kind:p.fuel?'fuel':'break'});
       }else if(p.hp&&hit?.frame===d.frame){
-        (out||=[]).push({x:p.x+hit.x,type,material,kind:'dent'});
+        (out||=[]).push({x:p.x+(hit.edge??hit.x),type,material,kind:'dent'});
       }else if(age>0&&age<90&&material!=='grid'){
         // Piece zero is present even at low quality. Its contact is the
         // same one used for spray, before the short bounce.
-        const f=fragment(p,0,age);
-        if(age===Math.ceil(f.land))(out||=[]).push({x:p.x+f.impact,type,material,kind:'drop'});
+        const f=fragmentPlan(p,0);
+        if(age===Math.ceil(f.land))(out||=[]).push({x:p.x+f.impact,type,material,glass:f.glass,kind:'drop'});
       }
     }
     return out;
@@ -873,13 +915,13 @@
     }
   }
   function chips(c,p,hit,age,muted,quality){
-    const wood=p.material==='wood';
-    const ink=wood?'#ba8b57':muted?'#737977':p.type==='lamp'?'#addde4':'#ffc779';
+    const wood=p.material==='wood',grid=p.material==='grid';
+    const ink=wood?'#ba8b57':muted?'#737977':grid?'#59b6be':p.type==='lamp'?'#addde4':'#ffc779';
     c.save();c.globalAlpha=1-age/16;
     for(let i=0;i<(quality===2?3:6);i++){
-      const vx=(i%2===0?1:-1)*(.9+i*.6),vy=1.5+(i*3%7)*.56;
-      const x=hit.x+vx*age,y=hit.y-vy*age+.21*age*age;
-      if(y<-3)line(c,x,y,x-vx*1.6,y+(vy-.42*age)*1.6,ink,wood?2.8:1.6);
+      const vx=hit.face*((i%3===0?1:-1)*(.9+i*.6)-.28),vy=1.5+(i*3%7)*.56;
+      const x=hit.edge+vx*age,y=hit.height-vy*age+.21*age*age;
+      if(y<-2)line(c,x,y,x-vx*1.6,Math.min(-2,y+(vy-.42*age)*1.6),ink,wood?2.8:1.6);
     }
     c.restore();
   }
@@ -985,26 +1027,51 @@
     }
     c.restore();
   }
+  // Soft silhouettes for the classic tier. Reuse four small gradients
+  // without warming the full smoke volume on a mobile device.
+  const hazeTiles=new Map();
+  function haze(c,x,y,w,h,ink){
+    let tile=hazeTiles.get(ink);
+    if(!tile){
+      tile=root.document?.createElement?.('canvas');
+      const brush=tile?.getContext('2d');
+      if(!brush?.createRadialGradient||!brush.fillRect)return shadow(c,x,y,w,h,ink);
+      tile.width=tile.height=32;
+      const g=brush.createRadialGradient(16,16,0,16,16,16);
+      g.addColorStop(0,ink);g.addColorStop(.52,ink+'bc');g.addColorStop(1,ink+'00');
+      brush.fillStyle=g;brush.fillRect(0,0,32,32);hazeTiles.set(ink,tile);
+    }
+    c.drawImage(tile,x-w,y-h,w*2,h*2);
+  }
   function combustion(c,p,d,view,settings,wind){
     if(!p.fuel||view.reducedMotion)return;
     const fuse=p.fuse,{quality}=settings;
     if(!fuse&&p.hp)return;
     const age=d.frame-(fuse?fuse.start:p.brokenAt);
-    if(age>=180)return;
+    if(age<0||age>=180)return;
+    const spread=Math.max(0,1-age/8);
+    const x=fuse?fuse.x:p.origin.x*spread;
+    const y=fuse?fuse.y:p.origin.y*spread-p.h*.52*(1-spread);
     if(settings.volumes&&!fuse){
-      c.save();c.translate(0,-p.h*.52);
-      plume(c,age,p.h*.52,p.x,wind,view,settings);
+      c.save();c.translate(x,y);
+      plume(c,age,-y,p.x,wind,view,settings);
       c.restore();
       return;
     }
-    if(age<0||age>=66)return;
+    if(age>=66)return;
     const t=age/66;
-    c.save();
+    c.save();c.beginPath();c.rect(-450,-550,900,550);c.clip();c.translate(x,y);
     if(fuse){
-      // The spark starts on the side facing the previous tank. A short
-      // trail of incandescent chips follows the front until ignition.
-      c.translate(p.w*.41*fuse.side,-p.h*.76);
-      const progress=clamp(age/(fuse.due-fuse.start),0,1);
+      // Follow the front from the previous rupture to the receiving wall.
+      // Even with flashes disabled a short, dark smoke trail shows the path.
+      const duration=fuse.due-fuse.start,progress=clamp(age/duration,0,1);
+      const dx=fuse.fromX-x,dy=fuse.fromY-y,lift=clamp(Math.abs(dx)*1.48,150,240);
+      c.translate(dx*(1-progress),(dy-lift*progress)*(1-progress));
+      const tail=Math.min(3/duration,progress);
+      const u=dx*tail,v=(dy+lift*(1-2*progress+tail))*tail;
+      line(c,0,0,u,v,'#39251ded',6.6);
+      line(c,0,0,u*.83,v*.83,view.noFlash?'#c19874':'#ec843d',3);
+      if(age>0)shadow(c,0,0,4.2,3.8,view.noFlash?'#957356':'#ffce6d');
       if(!view.noFlash){
         const radius=7+22*progress;
         const glow=c.createRadialGradient(0,0,0,0,0,radius);
@@ -1013,26 +1080,26 @@
         c.fillRect(-radius,-radius,2*radius,2*radius);
         if(settings.spray)for(let i=0;i<(quality===2?3:6);i++){
           const life=(age+7*i)%12;
+          if(life>age)continue;
+          const back=life/duration;
           const vx=(.8+1.6*Math.sin(5.3*i))*fuse.side,vy=1.6+i*.64;
-          const x=vx*life,y=-vy*life+.14*life*life;
-          c.globalAlpha=progress*(1-life/12);
-          line(c,x,y,x-vx*2,y+2*(vy-.28*life),i%2?'#e4681f':'#ffce70',1.7);
+          const sx=dx*back+vx*life,sy=(dy+lift*(1-2*progress+back))*back-vy*life+.14*life*life;
+          c.globalAlpha=.88*(1-life/12);
+          line(c,sx,sy,sx-vx*2,sy+2*(vy-.28*life),i%2?'#e4681f':'#ffce70',1.7);
         }
       }
-    }else{
-      c.translate(0,-p.h*.52);
-      if(!view.noFlash&&age<36){
-        const r=30+87*Math.sqrt(age/36);
-        const glow=c.createRadialGradient(0,0,0,0,0,r);
-        glow.addColorStop(0,'#ffd472');glow.addColorStop(.36,'#ef7523d9');glow.addColorStop(1,'#b52f1000');
-        c.globalAlpha=Math.min(1,age/6)*(1-age/36);
-        c.fillStyle=glow;c.fillRect(-r,-r,r*2,r+p.h*.52);
-      }
+    }else if(!view.noFlash&&age<36){
+      const r=30+87*Math.sqrt(age/36);
+      const glow=c.createRadialGradient(0,0,0,0,0,r);
+      glow.addColorStop(0,'#ffd472');glow.addColorStop(.36,'#ef7523d9');glow.addColorStop(1,'#b52f1000');
+      c.globalAlpha=Math.min(1,(age+3)/6)*(1-age/36);
+      c.fillStyle=glow;c.fillRect(-r,-r,r*2,r*2);
     }
-    c.globalAlpha=Math.min(1,age/8)*(1-t)*(fuse ? .18 : .48);
+    const drift=(wind?.travel?.(age)??age*.36)*.44;
+    c.globalAlpha=Math.min(1,(age+1)/8)*(1-t)*(fuse?.18:.48);
     for(let i=0;i<(quality===2?3:6);i++){
       const r=(fuse?4:18)*(1+t*1.6);
-      shadow(c,Math.sin(i*7+p.x)*r*.9+age*.16,-age*(.65+i*.23),r,r*.83,i%2?'#312b28':'#534c47');
+      haze(c,Math.sin(i*7+p.x)*r*.9+drift,-age*(.65+i*.23),r,r*.83,i%2?'#312b28':'#534c47');
     }
     c.restore();
   }
@@ -1071,15 +1138,65 @@
   }
   // One ballistic model for the fragments and their first contact with
   // water. Evaluate from the destruction tick even after skipped frames.
-  function fragment(p,i,age){
-    const sign=i%2?1:-1,start=p.type==='lamp'?158:p.h*(.28+(i%6)*.12);
-    const vy=1.5+(i*7%11)*.54+(p.fuel?1.4:0),vx=sign*(.56+(i*5%9)*.3+.39*Math.sin(p.x+i));
+  // Resolve launch, first contact, rebound and rest once per piece. The
+  // leading chip leaves the struck surface. The rest tear away across the
+  // panel, with lighter shards travelling farther than steel of the same size.
+  function fragmentPlan(p,i){
+    const plans=p.fragments??=[];
+    if(plans[i])return plans[i];
+    const wood=p.material==='wood',grid=p.material==='grid',lamp=p.type==='lamp';
+    const hit=p.origin,face=hit.face,glass=lamp&&i%3===0&&(i!==0||hit.y<-140);
+    const dir=face*(i%2?-1:1),sign=i%3===1?-dir:dir;
+    const panel=(i===3||i===7)&&!grid&&(p.type==='drum'||p.type==='crate');
+    const x0=i===0?hit.x:i===1?hit.x*.85:panel?p.w*face*(i===3?-.18:.18):p.w*(i*7%13-6)*.063*face;
+    const start=i===0?-hit.y:lamp?154+(i*5%17):p.h*(.29+(i*4%7)*.093);
+    const vx=(dir*(.8+(i*5%9)*.3+.33*Math.sin(p.x+i))+face*.42)*
+      (glass?1.28:wood?1.13:grid?.8:1);
+    const vy=1.5+(i*7%11)*.5+(p.fuel?1.25:glass?.74:wood?.54:0);
     const land=(vy+Math.sqrt(vy*vy+1.14*start))/.57;
-    const t=Math.min(land,age),u=clamp(age-land,0,8);
-    const spin=t*(.1+.05*(i%3))+i,rest=Math.PI*.06*(i%3-1);
-    const delta=rest-spin;
-    return {x:vx*t+sign*u*.6,y:-start-vy*t+.285*t*t-.14*u*(8-u),
-      turn:(u===8?rest:spin+(delta-Math.round(delta/(2*Math.PI))*2*Math.PI)*u/8)*sign,land,impact:vx*land};
+    const bounce=clamp((.57*land-vy)*(grid?.48:glass?.68:wood?.76:1.04),3,12);
+    const slide=vx*bounce*(wood?.19:glass?.4:.28);
+    const speed=sign*(.09+.057*(i%3)),turn=sign*i+land*speed;
+    const rest=Math.PI*.06*(i%3-1)*sign,delta=rest-turn;
+    const settle=delta-Math.round(delta/(2*Math.PI))*2*Math.PI;
+    return plans[i]={x0,start,vx,vy,land,bounce,impact:x0+land*vx,slide,turn,speed,settle,glass,size:panel?1.6:1};
+  }
+  function fragment(p,i,age){
+    const f=fragmentPlan(p,i),{land,impact,bounce}=f;
+    if(f.rest&&age>=land+bounce)return f.rest;
+    const t=Math.min(land,age),u=clamp((age-land)/bounce,0,1);
+    const x=f.x0+f.vx*t+f.slide*u*(2-u);
+    const y=age<land?-f.start-f.vy*t+.285*t*t:-.285*bounce*bounce*u*(1-u);
+    const turn=f.turn+f.speed*(t-land)+f.settle*u;
+    const w=3+i%5*1.65,wood=p.material==='wood',glass=f.glass;
+    let centre=y;
+    // At touchdown put the lowest rotated vertex on the floor, including
+    // the bright cut edge. The visual pivot stays free during the flight.
+    if(y>-12*f.size){
+      const a=w*Math.sin(turn),b=Math.cos(turn);
+      let bottom=Math.max(-a-3*b+.63,a+(glass?2:wood?-1:-1-i%3)*b+.63);
+      if(p.material==='grid')bottom=Math.abs(a)+2*Math.abs(b)+.63;
+      else if(wood||glass)bottom=Math.max(bottom,(wood?.42:-1)*a+4*b+.53);
+      else{
+        bottom=Math.max(bottom,.54*a+(2+i%2)*b,-.8*a+b);
+        if(i%3===0)bottom=Math.max(bottom,.45*a+2*b+.6);
+      }
+      centre-=Math.max(0,bottom+.15)*(f.size+y/12);
+    }
+    const pose={x,y,turn,land,impact,centre,w,glass,size:f.size,settled:u===1};
+    if(u===1)f.rest=pose;
+    return pose;
+  }
+  // Tear two larger plates from the actual source panel. The same cut
+  // polygon is already filled underneath when the optional sheet is absent.
+  function plate(c,p,i,w,shape){
+    const tile=art[p.type==='crate'?p.material:p.type];
+    if(!tile)return;
+    const {x0,start,size}=p.fragments[i],sx=tile.width/p.w,sy=tile.height/p.h;
+    c.save();if(shape)c.clip(shape.path);else c.clip();
+    c.drawImage(tile,(p.w/2+x0-w*size)*sx,(p.h-start-4*size)*sy,
+      w*2*size*sx,8*size*sy,-w,-4,2*w,8);
+    c.restore();
   }
   function splashes(s,quality){
     const d=matches.get(s),out=[];
@@ -1090,70 +1207,133 @@
       if(age<0||age>84)continue;
       if(p.fuel&&age<30)out.push({x:p.x,age,duration:30,radius:155});
       for(let i=0;i<(quality===2?2:5);i++){
-        const f=fragment(p,i,age);
+        const f=fragmentPlan(p,i);
         if(age>=f.land&&age<f.land+18)out.push({x:p.x+f.impact,age:age-f.land,duration:18,radius:18+4*i});
       }
     }
     return out;
   }
-  function debris(c,p,d,moving,quality,climate){
-    const wood=p.material==='wood',lamp=p.type==='lamp';
+  // At most 45 local cuts. Once the pieces settle, reuse their positions
+  // without a separate pair of canvas state changes for every small chip.
+  const cuts=[];
+  function cut(c,i,w,wood,glass){
+    const key=i+(glass?15:wood?30:0);
+    if(cuts[key])return cuts[key];
+    const path=root.Path2D?new root.Path2D():c,end=glass?2:wood?-1:-1-i%3;
+    if(path===c)c.beginPath();
+    path.moveTo(-w,-3);path.lineTo(w,end);
+    if(wood||glass)path.lineTo(wood?w*.42:-w,4);
+    else{path.lineTo(.54*w,2+i%2);path.lineTo(-.8*w,1);}
+    path.closePath();
+    if(path===c)return;
+    const edge=new root.Path2D();
+    edge.moveTo(-w,-3);edge.lineTo(w,end);
+    return cuts[key]={path,edge};
+  }
+  function atRest(cut,f){
+    const a=Math.cos(f.turn),b=Math.sin(f.turn);
+    const map={a,b,c:-b,d:a,e:f.x,f:f.centre};
+    const path=new root.Path2D(),edge=new root.Path2D();
+    path.addPath(cut.path,map);edge.addPath(cut.edge,map);
+    return {path,edge};
+  }
+  function debris(c,p,d,moving,quality,climate,wind){
+    const wood=p.material==='wood',grid=p.material==='grid';
     const age=moving?d.frame-p.brokenAt:90;
     for(let i=0;i<(quality===2?9:15);i++){
-      const f=fragment(p,i,age);
-      c.save();c.translate(f.x,f.y-3);c.rotate(f.turn);
-      const w=3+i%5*1.65;
-      if(wood||lamp&&i%3===0){
-        c.fillStyle=wood?'#86582d':'#83c3d6c0';
-        c.beginPath();c.moveTo(-w,-3);c.lineTo(w,wood?-1:2);
-        c.lineTo(wood?w*.42:-w,4);c.closePath();c.fill();
-        line(c,-w,-3,w,wood?-1:2,wood?'#dbb374':'#b8ecfc',1.25);
-      }else{
-        const edge=p.material==='grid'?'#6ac8c7':p.fuel?'#ad7653':'#899792';
-        c.fillStyle=p.fuel&&i%2?'#592b23':'#202829';
-        c.beginPath();c.moveTo(-w,-3);c.lineTo(w,-1-i%3);
-        c.lineTo(.54*w,2+i%2);c.lineTo(-.8*w,1);c.closePath();c.fill();
-        line(c,-w,-3,w,-1-i%3,edge,1.2);
-        if(i%3===0)line(c,w*.45,2,w,-1-i%3,'#d7c6a9',1.2);
+      const f=fragment(p,i,age),w=f.w;
+      // Plates keep their source texture. Folded edges retain a second stroke.
+      const fold=!wood&&!f.glass&&i%3===0;
+      const fixed=f.settled&&!grid&&!fold&&f.size===1&&root.Path2D?.prototype.addPath;
+      if(!fixed){
+        c.save();c.translate(f.x,f.centre);c.rotate(f.turn);
+        if(f.size!==1)c.scale(f.size,f.size);
       }
-      c.restore();
-      if(!moving||!climate||i>=(quality===2?2:5))continue;
+      if(grid){
+        c.fillStyle='#153646';c.fillRect(-w,-2,2*w,4);
+        line(c,-w,-2,w,-2,'#6ac8c7',1.2);
+        if(i%3===0)line(c,w-1,-1,w-1,2,'#9bdef0',1.2);
+      }else{
+        const shape=fixed?(f.cut??=atRest(cut(c,i,w,wood,f.glass),f)):cut(c,i,w,wood,f.glass);
+        const ink=wood?'#dbb374':f.glass?'#b8ecfc':p.fuel?'#ad7653':'#899792';
+        const width=wood||f.glass?1.25:1.2;
+        c.fillStyle=wood?'#86582d':f.glass?'#83c3d6c0':p.fuel&&i%2?'#592b23':'#202829';
+        if(shape)c.fill(shape.path);else c.fill();
+        if(wood||f.glass){
+          c.strokeStyle=wood?'#2d180d98':'#294a618c';c.lineWidth=1;c.lineJoin='round';
+          if(shape)c.stroke(shape.path);else c.stroke();
+        }
+        if(f.size!==1&&(quality!==2||i===3))plate(c,p,i,w,shape);
+        if(shape){c.strokeStyle=ink;c.lineWidth=width;c.stroke(shape.edge);}
+        else line(c,-w,-3,w,f.glass?2:wood?-1:-1-i%3,ink,width);
+        if(fold)line(c,w*.45,2,w,-1-i%3,'#d7c6a9',1.2);
+      }
+      if(!fixed)c.restore();
+      if(!moving||!climate||p.material==='grid'||i>=(quality===2?2:5))continue;
       const t=age-f.land;
       if(t<0||t>=14)continue;
+      const drift=(wind?.travel?.(t)||0)*.47;
       c.save();c.globalAlpha=.78*(1-t/14);
       if(climate==='wet'){
         for(const sign of [-1,1]){
-          const x=f.impact+sign*t*1.6,y=t*(.3*t-4.1);
-          line(c,x,y,x-sign*1.6,y+3,'#b1daee',1.5);
+          const x=f.impact+sign*t*1.6+drift*.48,y=t*(.3*t-4.1)-1;
+          line(c,x,y,x-sign*1.6,Math.min(-1,y+3),'#b1daee',1.5);
         }
       }else{
-        shadow(c,f.impact+t*.8,-2-t*.82,3+t,2+t*.44,climate==='snow'?'#dcebf9':'#b99b78');
+        shadow(c,f.impact+drift,-2.3-t*.82,3+t,2+t*.44,climate==='snow'?'#dcebf9':'#b99b78');
       }
       c.restore();
     }
   }
   function environment(scene){
     if(scene?.wet)return 'wet';
-    if(scene?.weather==='snow')return 'snow';
-    if(['dust','sand','ash'].includes(scene?.weather))return 'dust';
+    if(scene?.weather==='snow'||scene?.weather==='petals')return scene.weather;
+    if(['dust','sand','ash','embers'].includes(scene?.weather))return 'dust';
   }
-  function spray(c,p,age,climate,quality){
+  function spray(c,p,age,climate,quality,wind){
     if(age<0||age>=33||p.material==='grid')return;
     c.save();
-    // Snow, sand and spray have different weight, colour and spread.
-    const wet=climate==='wet',snow=climate==='snow',t=age/33;
-    c.globalAlpha=.6*(1-t);
+    // Only loose matter follows the integrated gust. The metal remains on
+    // the same path for the low tier, the water ring and the sound cue.
+    const wet=climate==='wet',snow=climate==='snow',petals=climate==='petals',t=age/33;
+    const drift=(wind?.travel?.(age)||0)*(wet?.23:snow?.64:petals?1.18:.81);
+    const origin=p.origin.x*.36+p.origin.face*age*.31;
+    c.globalAlpha=.64*(1-t)*Math.min(1,age/3);
     for(let i=0;i<(quality===2?6:14);i++){
-      const sign=i%2?1:-1,x=sign*(p.w*.23+age*(1.15+(i*3%7)*.53));
-      const y=age*(.19*age-(2+(i*11%9)*.42));
+      const sign=i%2?1:-1,v=sign*(1.15+(i*3%7)*.53);
+      const x=origin+sign*p.w*(.14+i%5*.046)+v*age+drift*(.66+i%4*.19);
+      const y=age*((wet?.19:snow?.15:.11)*age-(2+(i*11%9)*.42));
       if(wet){
-        if(y<0)line(c,x,y,x-sign*2,y+5,'#c7e8f4',1.8);
+        if(y<0)line(c,x,y-1.3,x-v,Math.min(-1.3,y+3),'#c7e8f4',1.8);
+      }else if(petals){
+        const angle=i+age*.16;
+        c.fillStyle=i%3?'#e7d2c8':'#d99d8e';
+        c.beginPath();c.ellipse(x+Math.sin(angle)*4,Math.min(-4,y*.69-4),3.6,1.5,angle,0,Math.PI*2);c.fill();
       }else{
         const r=(snow?2.2:5)+t*(snow?6:15);
-        shadow(c,x,Math.min(-3,y)*.46,r,r*.79,snow?'#e7f2ff':'#b89a77');
+        haze(c,x,Math.min(0,y)*.46-r*.79-.25,r,r*.79,snow?'#e7f2ff':'#b89a77');
       }
     }
     c.restore();
+  }
+  function scars(c,m,climate,quality){
+    const p=m.prop,wood=p?.material==='wood',grid=p?.material==='grid',hot=!p||p.fuel;
+    const ink=grid?'#56b2c395':hot?'#16151195':wood?'#98704ca8':p.type==='lamp'?'#8fb1bd92':'#74797399';
+    const face=p?.origin.face||1;
+    shadow(c,m.x,2,m.size,9,hot?'#0c090682':'#0a111459');
+    shadow(c,m.x-3,-1,m.size*.76,5,hot?'#14141496':'#10181d76');
+    // Match the footprint to the broken fitting. A dead VR panel keeps
+    // straight scan lines while a fuel rupture leaves a fan of soot.
+    for(let i=0;i<(quality===2?4:7);i++){
+      const side=face*(i%2?1:-1),x=side*m.size*(.6+(i*7%5)*.24),y=i*17%19-9;
+      line(c,m.x+x*.41,grid?y:y*.53,m.x+x,y,ink,grid?1:hot?2+i%3:1.5);
+    }
+    if(!climate||grid)return;
+    const rim=climate==='wet'?'#83b1c169':climate==='snow'?'#cadaec9c':climate==='petals'?'#e7d2c8a9':'#b59b7491';
+    for(let i=0;i<3;i++){
+      const x=m.x+m.size*face*(i*.68-.53),y=5+i%2*4;
+      line(c,x,y,x+m.size*.24,y-.8,rim,climate==='wet'?1.3:2.2);
+    }
   }
   // The cover ellipse is fixed in world coordinates. Only the fine structure
   // inside it rolls with the weather. Keep this layer behind both fighters.
@@ -1189,7 +1369,8 @@
     const smoke=settings.volumes&&!view.reducedMotion&&s.fx?.some(f=>f.kind==='smoke-cloud');
     if(!props&&!plumes&&!smoke)return;
     const muted=view.noFlash||view.reducedMotion;
-    const climate=settings.weather&&environment(scene);
+    const climate=settings.weather&&!view.reducedMotion&&environment(scene);
+    const loose=settings.spray!==false&&climate;
     const wind=settings.weather&&!view.reducedMotion?root.CQC_OPTIQUE_METEO?.flow?.(stage,scene?.weather,d.frame):null;
     const r=props&&settings.reflections?{view,action,lights:muted?[]:sources.concat(reflectors(s,view))}:null;
     c.save();
@@ -1203,14 +1384,8 @@
         c.save();c.translate(b.x,-h);plume(c,d.frame-b.start,h,b.x,wind,view,settings);c.restore();
       }
       if(!props)return;
-      for(const m of d.marks){
-        shadow(c,m.x,2,m.size,9,'#0c090657');
-        shadow(c,m.x-3,-1,m.size*.76,5,'#14141496');
-        for(let i=0;i<8;i++){
-          const angle=m.x+2.4*i,x=m.size*Math.cos(angle),y=9*Math.sin(angle);
-          line(c,m.x+x*.46,y*.58,m.x+x*(1+i%3*.26),y*1.33,'#16151180',1.5+i%3);
-        }
-      }
+      for(const m of d.marks)scars(c,m,climate,settings.quality);
+      let pending=false;
       for(const p of d.props){
         c.save();c.translate(p.x,0);
         footprint(c,p,settings,scene?.wet);
@@ -1219,7 +1394,8 @@
         else if(p.hp&&p.type==='drum')drum(c,p,r);
         else if(p.hp)crate(c,p,d,r);
         else wreck(c,p,d,view,settings);
-        combustion(c,p,d,view,settings,wind);
+        if(p.fuse)pending=true;
+        else combustion(c,p,d,view,settings,wind);
         if(p.type==='valve'&&p.hits.length&&!view.reducedMotion){
           const age=d.frame-p.hits.at(-1).frame,h=p.hp?53:38;
           if(age<(settings.volumes&&!p.hp?180:65)){
@@ -1238,15 +1414,21 @@
           }
         }
         if(!p.hp){
-          if(climate&&!view.reducedMotion)spray(c,p,d.frame-p.brokenAt,climate,settings.quality);
-          debris(c,p,d,!view.reducedMotion,settings.quality,climate);
+          if(loose)spray(c,p,d.frame-p.brokenAt,loose,settings.quality,wind);
+          debris(c,p,d,!view.reducedMotion,settings.quality,loose,wind);
         }
         else for(const hit of p.hits){
-          if(!view.reducedMotion&&d.frame-hit.frame<16)chips(c,p,hit,d.frame-hit.frame,muted,settings.quality);
+          if(settings.spray!==false&&!view.reducedMotion&&d.frame-hit.frame<16)chips(c,p,hit,d.frame-hit.frame,muted,settings.quality);
           shadow(c,hit.x,hit.y,7,5,'#12100ee8');
           line(c,hit.x-3,hit.y-4,hit.x+4,hit.y+2,'#b4ac89',1.4);
         }
         c.restore();
+      }
+      // A propagating front crosses the space between objects. Draw it
+      // after both props so depth never depends on their insertion order.
+      if(pending&&!view.reducedMotion)for(const p of d.props){
+        if(!p.fuse)continue;
+        c.save();c.translate(p.x,0);combustion(c,p,d,view,settings,wind);c.restore();
       }
     }finally{c.restore();}
   }

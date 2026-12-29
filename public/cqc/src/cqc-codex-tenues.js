@@ -507,7 +507,7 @@
       }
     }
     canvas.dataset.ready='true';canvas.dataset.pose=p.study?'reaction':flight?'jump':p.walk?'walk':p.attackPhase||'idle';
-    if(before!==undefined&&playing)sound?.step(runtime,fighter,p,t,before,+timeline.max,gait);
+    if(before!==undefined&&playing)sound?.step(runtime,fighter,p,t,before,+timeline.max,gait,studyAction);
   }
   function failed(){
     clear();notice.textContent='Gestes indisponibles pour cette tenue.';
@@ -636,7 +636,7 @@
   function start(){
     if(!ready)return;
     progress=Number(timeline.value);playing=true;play.textContent='Pause';
-    if(!progress)sound?.step(runtime,fighter,pose(0),0,-1,+timeline.max,gait);
+    if(!progress)sound?.step(runtime,fighter,pose(0),0,-1,+timeline.max,gait,studyAction);
     stamp=performance.now();raf=requestAnimationFrame(advance);
   }
   function technique(auto,tick){

@@ -9016,12 +9016,12 @@ function tick(p){
   if(e.type==='bossWarning'){const def=(PW_AI_IDS.includes(e.boss)?PW_AI_ATTACKS:e.boss==='sahelanthropus'?SAHEL_ATTACKS:e.boss==='raxa'?RAXA_ATTACKS:e.boss==='icbmg'?ICBMG_ATTACKS:e.boss==='gander'?GANDER_ATTACKS:e.boss==='harrier'?HARRIER_ATTACKS:e.boss==='shagohod'?SHG_ATTACKS:e.boss==='zeke'?ZEKE_ATTACKS:e.boss==='mgd'?MGD_ATTACKS:e.boss==='tx55'?TX55_ATTACKS:e.boss==='ray'?RAY_ATTACKS:REX_ATTACKS)[e.kind];if(def)announce(def.name+'. '+def.hint);}
   if(e.type==='bossPhase')announce('Radome détruit. Phase deux : cockpit exposé.');
   if(AUDIO_EVENTS.includes(e.type)&&!(e.type==='hit'&&e.grapple)){
-   const route=window.CQC_BRUITAGES?.coreCue,cue=route?route(e,match):e;
+   const route=window.CQC_BRUITAGES?.coreCue,cue=route?route(e,match,hurtbox,hitbox,getMove):e;
    if(cue)beep(cue.type,cue.slot??null,cue);
   }
   if(e.type==='ko')announce(roundResultLabel(match.roundResult)+(e.winner===null?'':'. '+match.fighters[e.winner].name+' remporte la manche.'));
  }
- window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect,machineSoundPoint,hurtbox);
+ window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect,machineSoundPoint,hurtbox,hitbox);
  if(match.options.mode==='training'){
   if(p[0].press.length){inputLog.push(coreInputHistory(match.frame,p[0]));if(inputLog.length>20)inputLog.shift();}
   if(updateTrial(trial,match.events)&&!profile.trials.includes(trial.id)){const next=mergeProfiles(readProfile(),profile);next.trials.push(trial.id);writeProfile(next);toast('Défi validé : '+TRIALS.find(t=>t.id===trial.id).name);}
