@@ -58,7 +58,7 @@ try{
         if(!y)throw Error('Blank step '+key);
         return {y,digest};
       }
-      for(const key of list){
+      for(const key of list)try{
         const [uid,costume]=key.split(':'),f={...__CQC055Versus.fighters.find(f=>f.uid===uid),costume};
         const entry=api.getPlayableEntry(uid,f),tile=entry.actions.walk.frames[0];
         if(entry.actions.walk.frames.length!==1||!api.hasStride(f,tile))throw Error('Missing stride '+key);
@@ -72,15 +72,27 @@ try{
           const rig=(reverse||profile)?.rig;
           if(reverse&&!api.hasStride(f,entry.oppositeActions?.walk?.frames[0]))throw Error('Missing second side '+key);
           let secondary=0;
-          const distances=Array.from({length:36},(_,i)=>i*6);
-          for(const worldX of distances){
-            const nativeSpriteMotion={worldX,velocityX:face*6,nativeWorldScale:1};
+          // Use the physical height converter from Versus. In particular
+          // Peace Walker boxes use metres in the sheet, not battle pixels.
+          // The camera fits large machines without changing gait speed.
+          const nativeWorldScale=1.12*CQC_PASS19_WORLD_SCALE.height(f).ratio;
+          const cell=(face!==entry.facing&&entry.oppositeActions||entry.actions).walk.frames[0];
+          const size=nativeWorldScale*entry.displayHeight*cell.rect[3]/
+            (entry.sourceFrameHeights?.[cell.file]||entry.baseFrameHeight||cell.rect[3]);
+          const [left,right,above=200]=rig?.[6]?.reach||[0,0];
+          const zoom=Math.min(1,370*200/(size*above),230*200/(size*Math.max(left,right)));
+          const distance=extra?4*rig[0]*size/200:216;
+          for(let index=0;index<36;index++){
+            const worldX=index*distance/36;
+            const nativeSpriteMotion={worldX,velocityX:face*6,nativeWorldScale};
             const pose={walk:true,nativeSpriteMotion,frame:22,time:2};
             c.clearRect(0,0,480,420);
-            if(!api.draw(c,f,240,floor,face,1,pose))throw Error('Paint '+key);
+            if(!api.draw(c,f,240,floor,face,1.12*zoom,pose))throw Error('Paint '+key);
             const {y,digest}=frame(key);
             images.add(digest);support.push(y+1-floor);
-            if(!api.strideBounds(nativeSpriteMotion))throw Error('Missing torso datum '+key);
+            const bounds=api.strideBounds(nativeSpriteMotion);
+            if(!bounds)throw Error('Missing torso datum '+key);
+            if(extra&&Math.abs(bounds.phase-face*index/36)>1e-6)throw Error('Camera-dependent phase '+key);
             if(extra)continue;
             const moved=CQC_OPTIQUE_ACCESSOIRES.paint(c,{fighter:f,actor:{vx:6*face,lastHit:-300,life:100},
               nativePose:pose,state:{frame:22},face,x:240,y:floor,height:entry.displayHeight},
@@ -113,12 +125,15 @@ try{
           results.push({key,face,images:images.size,preview:preview.size,retreat:retreat.size,...detail,compact,
             min:Math.min(...support),max:Math.max(...support)});
         }
-      }
+      }catch(error){results.push({key,error:String(error)});}
       return results;
     },{list:picks.slice(offset,offset+16),extra:appuis});
     rows.push(...block);
+    for(const result of block)if(result.error)console.error(result);
+    if((offset+16)%160===0)console.log(offset+16,'/',picks.length);
   }
   if(process.env.CQC_CAPTURE)writeFileSync(join(process.env.CQC_CAPTURE,appuis?'appuis.json':'marches.json'),JSON.stringify(rows));
+  assert.deepEqual(rows.filter(row=>row.error),[]);
   const range=field=>[Math.min(...rows.map(r=>r[field])),Math.max(...rows.map(r=>r[field]))];
   const narrow=rows.reduce((n,r)=>n+r.compact,0);
   console.log({profiles:rows.length/2,images:range('images'),preview:range('preview'),retreat:range('retreat'),narrow,

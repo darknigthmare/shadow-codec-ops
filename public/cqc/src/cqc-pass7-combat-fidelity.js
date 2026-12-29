@@ -208,6 +208,9 @@
   const chaffProjectiles=s=>s.pass7Chaff?.grenades||[];
   function drawChaffProjectile(c,q,zoom=1){
     if(!q||q.dead||q.delay>0||q.def?.id!=='core__old_snake::specialDown'||q.def.kind!=='chaff'||q.def.tag!=='chaff'||!Number.isFinite(zoom)||zoom<=0)return false;
+    if(root.CQC_PROJECTILE_FLIGHT){
+      root.CQC_PROJECTILE_FLIGHT.canister(c,q.age||0,zoom);return true;
+    }
     // Flat canister cue; source HUD confirms Chaff, not its physical paint colour or dimensions.
     c.save();c.rotate((q.age||0)*.035);c.fillStyle='#555a5c';c.fillRect(-5*zoom,-8*zoom,10*zoom,16*zoom);
     c.strokeStyle='#c4cbcb';c.lineWidth=zoom;c.strokeRect(-5*zoom,-8*zoom,10*zoom,16*zoom);

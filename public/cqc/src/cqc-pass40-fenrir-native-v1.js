@@ -19,10 +19,107 @@
  function ready(value,options={}){const key=typeof value==='object'?value?.uid:value;return ids.includes(key)?registry.ready(key):key===UID?ids.every(x=>registry.ready(x)):old.ready(value,options);}
  async function ensure(value){const needed=ids.includes(value)?[value]:ids;for(const key of needed){if(!loads.has(key))loads.set(key,registry.load(key).catch(e=>{loads.delete(key);throw e;}));await loads.get(key);}return true;}
  function currentActor(pose){const s=root.__CQC053Versus?.getState?.();if(!s)return null;if(pose?.entityKey==='player-0')return s.a;if(pose?.entityKey==='player-1')return s.b;return null;}
+ // Both paws of each diagonal share a world-space step offset. Supply
+ // their contact targets before the native solver positions any limb.
+ const trails=new WeakMap(),pads={};
+ const smooth=t=>t*t*(3-2*t);
+ function flight(pair,i,start,dir){
+  const {x:from,h:rise}=pair[i],support=pair[1-i].x,to=support+dir*50;
+  // Nominal landing is 19 units beyond the support. A half-completed
+  // halt can shorten the run-up. Keep enough travel for a smooth return
+  // within the 42-unit extension available to the shortest rear link.
+  const room=dir*(support-start);
+  const span=Math.max(8,Math.min(room+39,Math.max(room+19,.38*Math.abs(to-from))));
+  return {i,from,to,start,span:dir*span,rise};
+ }
+ function stride(s,x){
+  const dir=Math.sign(x-s.x),pair=s.pair;
+  if(s.stop){
+   const i=pair.findIndex(v=>v.h>0);
+   if(i>=0)s.swing=flight(pair,i,s.x,dir);
+   s.stop=null;
+  }
+  // The authored stride is 100 native units. At steady speed a diagonal
+  // supports for 62, swings for 38, and trails the other by half a stride.
+  // Comparing against world coordinates keeps the same feet planted when
+  // the user reverses direction, repeats a frame or skips a drawing.
+  for(;;){
+   if(!s.swing){
+    const i=dir*(pair[1].x-pair[0].x)>=0?0:1;
+    const from=pair[i].x,support=pair[1-i].x;
+    const gate=from+.62*(support-from);
+    if(dir*(x-gate)<=1e-8)return;
+    s.swing=flight(pair,i,dir*(s.x-gate)>0?s.x:gate,dir);
+   }
+   const {i,from,to,start,span,rise}=s.swing,t=(x-start)/span;
+   if(t>0&&t<1){
+    const u=smooth(t),lift=Math.min(29-.6*rise,.29*Math.abs(to-from));
+    pair[i]={x:from+(to-from)*u,h:rise*(1-u)+lift*Math.sin(Math.PI*t)**2};
+    return;
+   }
+   pair[i]={x:t>=1?to:from,h:0};
+   s.swing=null;
+  }
+ }
+ function land(s,time){
+  // Let the moving pair land first. The second pair can now recover
+  // without dragging either of its paws along the floor.
+  if(!s.stop){
+   const first=s.swing?.i??(Math.abs(s.pair[0].x-s.x)>=Math.abs(s.pair[1].x-s.x)?0:1);
+   s.stop={start:s.time,first,pair:s.pair};s.swing=null;
+  }
+  const elapsed=(time-s.stop.start)*12;
+  s.pair=s.stop.pair.map(({x,h},i)=>{
+   const t=Math.max(0,Math.min(1,elapsed-(i===s.stop.first?0:1)));
+   if(t<1e-8)return {x,h};
+   if(t>1-1e-8)return {x:s.x,h:0};
+   const u=smooth(t),delta=s.x-x;
+   return {x:x+delta*u,h:h*(1-u)+Math.min(7,Math.abs(delta)*.35)*Math.sin(Math.PI*t)**2};
+  });
+  if(elapsed>2-1e-8)s.parked=true;
+ }
+ function grounded(session,input,pose,actor,scale){
+  const {time,position:[x,y],facing}=input,speed=Math.abs(input.velocityX*scale/60);
+  let s=trails.get(session);
+  const moving=speed>1e-5&&(pose.walk||actor?.state==='walk'||pose.crouch||pose.guard);
+  // The engine caps walking speed at 4.4 × 1.2. A dash keeps its
+  // cooldown during deceleration and must preserve its aerial phase.
+  const allowed=!input.airborne&&!actor?.cool&&!actor?.attack&&!pose.animationActive&&!pose.hit&&!pose.ko&&
+   !pose.attack&&actor?.onGround!==false&&speed<=4.4*1.2+1e-7;
+  if(s&&(time<s.time||Math.abs(x-s.x)>100||s.facing!==facing)){
+   trails.delete(session);s=null;
+  }
+  if(!allowed||(!moving&&(!s||Math.abs(x-s.x)>1e-6))){
+   trails.delete(session);
+   return session.sample(input);
+  }
+  if(!s){
+   const last=session.diagnostics().last,a=last?.position[0];
+   const start=last&&!last.airborne&&time>=last.time&&Math.abs(x-a)<40?a:x;
+   s={x:start,facing,time,pair:[{x:start,h:0},{x:start,h:0}],travel:0};
+   trails.set(session,s);
+  }
+  // Keep the native history continuous for the next dash, jump or hit.
+  // The walk is solved separately from its own four contact targets.
+  session.sample(input);
+  if(x!==s.x){stride(s,x);s.parked=false;}
+  else if(time>s.time&&!s.parked)land(s,time);
+  s.travel+=Math.abs(x-s.x)/100;s.x=x;s.time=time;
+  const feet={},low=pose.reducedMotion||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false;
+  pads[facing]??=model.sample({position:[0,0],facing}).feet;
+  for(const {name,foot} of pads[facing]){
+   const front=name.startsWith('front'),pair=s.pair[front!==name.endsWith('far')?0:1];
+   const lift=pair.h*(front?1:26/29)*(low ? .22 : 1);
+   feet[name]={position:[pair.x+foot[0],y-lift],contact:pair.h===0};
+  }
+  const p=model.sample({...input,feet});
+  return {...p,flags:{},debris:[],reachLimitedFeet:p.feet.filter(f=>f.reachLimited).map(f=>f.name),
+   gaitPhase:s.travel,authoritativePosition:input.position.slice()};
+ }
  function sample(owner,face,pose={},actor=null){const key=owner||'preview';let session=sessions.get(key);if(!session){session=model.createSession();sessions.set(key,session);}const base=neutral.get(face),nativeScale=finite(pose.fenrirNativeScale,height()*1.12/calibrationHeight),worldX=finite(actor?.x,finite(pose.machineMotion?.worldX,finite(pose.nativeSpriteMotion?.worldX))),worldY=finite(actor?.y,568),time=finite(pose.frame,finite(pose.time)*60)/60;
   let action=pose.ko?'defeated':pose.hit?'stagger':(pose.guard&&!pose.animationActive||pose.moveTag==='armor'&&pose.animationActive)?'guard':pose.attack&&pose.moveKind==='melee'?'melee':'idle';const targetActor=actor&&root.__CQC053Versus?.getState?.()?.[actor.slot?'a':'b'];
   const target=targetActor?[(targetActor.x-worldX)/nativeScale,(targetActor.y-worldY-(root.CQC_PASS19_WORLD_SCALE?.height(targetActor.f)?.pixels||220)*.60)/nativeScale]:[face*600,-210];
-  const sampled=session.sample({position:[worldX/nativeScale,worldY/nativeScale],facing:face===1?'right':'left',time,velocityX:finite(actor?.vx,finite(pose.nativeSpriteMotion?.velocityX))*60/nativeScale,action,actionAge:finite(pose.attackTime),target:[worldX/nativeScale+target[0],worldY/nativeScale+target[1]],airborne:!!pose.jump,destroyedParts:[]});
+  const sampled=grounded(session,{position:[worldX/nativeScale,worldY/nativeScale],facing:face===1?'right':'left',time,velocityX:finite(actor?.vx,finite(pose.nativeSpriteMotion?.velocityX))*60/nativeScale,action,actionAge:finite(pose.attackTime),target:[worldX/nativeScale+target[0],worldY/nativeScale+target[1]],airborne:!!pose.jump,destroyedParts:[]},pose,actor,nativeScale);
   samples.set(key,{face,worldX,worldY,nativeScale,root:sampled.root.slice(),feet:sampled.feet.map(f=>({name:f.name,position:f.foot.slice(),contact:f.contact})),reachable:sampled.reachable,reachLimitedFeet:sampled.reachLimitedFeet||[],jointMaxGap:Math.max(...sampled.feet.map(ft=>{const part=sampled.parts.get(ft.name+'_lower'),end=controller.transformPoint(part,part.spec.nativeEnd),paw=sampled.parts.get(ft.name+'_paw');return Math.hypot(end[0]-paw.position[0],end[1]-paw.position[1]);})),gunAim:sampled.gunAim,muzzle:sampled.muzzle?.slice(),canFire:sampled.canFire,frame:pose.frame,action});return sampled;
  }
  function draw(ctx,f,x,y,face,scale=1,pose={}){if(archived(f))return false;if(!own(f))return old.drawPlayable(ctx,f,x,y,face,scale,pose);if(![x,y,scale].every(Number.isFinite)||scale<=0)return false;if(!ready(id(face))){counters.loadingDraws++;ensure(id(face)).catch(()=>{});return true;}const actor=currentActor(pose)||pose.fenrirActor||null,owner=pose.entityKey||(actor?'player-'+actor.slot:f),p=sample(owner,face,pose,actor),base=neutral.get(face),sc=height()*scale/calibrationHeight;ctx.save();try{ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(-p.root[0],-p.root[1]);const ok=registry.draw(ctx,id(face),{origin:[p.root[0],-p.root[1]],channels:model.channels(p),flags:p.flags,frame:pose.frame});

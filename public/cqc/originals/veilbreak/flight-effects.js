@@ -260,7 +260,8 @@
       if(age<0||age>=8||(f.kind!=='hit'&&f.kind!=='guard'))continue;
       const electric=f.tag==='electric';
       if(!electric&&!['ballistic','precision','rail','rocket','blade','impact'].includes(f.tag))continue;
-      let point=contacts.get(f);
+      const hit=root.CQC_IMPACTS?.point(f);
+      let point=hit?{x:hit.x,face:-hit.face}:contacts.get(f);
       if(!point){
         let x=f.x,face=1;
         const p=Math.abs(s.a.x-x)<.01?s.a:Math.abs(s.b.x-x)<.01?s.b:null;
@@ -270,7 +271,7 @@
         }
         point={x,face};contacts.set(f,point);
       }
-      if(paint(c,electric?'vb_vfx_electric_contact':'vb_vfx_metal_impact',age,point.x,f.y,view,point.face,scale(view)))budget--;
+      if(paint(c,electric?'vb_vfx_electric_contact':'vb_vfx_metal_impact',age,point.x,hit?.y??f.y,view,point.face,scale(view)))budget--;
     }
   }
   root.VeilbreakFlight=Object.freeze({tracks,widths,paint,body,trail,mount,behind,device,impacts});

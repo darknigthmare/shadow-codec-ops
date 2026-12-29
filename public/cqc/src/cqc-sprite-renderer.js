@@ -1155,11 +1155,24 @@
     const sole = frame.sha256 === 'a9c87cb05fb5fc8d365d4a909077b372ab280ab7e298b2c1c940a77255cce524' &&
       frame.rect.join() === '1036,349,512,341' ? 326 : body.bottom;
     const pairedAbove = pairedCostumeUpperExtents[entry.uid]?.[fighter.costume];
-    const above = Math.max(pairedAbove || 1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
+    let above = Math.max(pairedAbove || 1, (sole - (body.inkTop ?? body.top ?? 0)) / body.height);
     const below = Math.max(0, ((body.inkBottom ?? body.bottom) - sole) / body.height);
     const paired = !fighter.costume || fighter.costume === 'original' ? pairedIdleSpans[entry.uid]
       : pairedCostumeSpans[entry.uid]?.[fighter.costume];
-    const aspect = Math.max((right - left) / body.height, paired || 0);
+    let aspect = Math.max((right - left) / body.height, paired || 0);
+    // Reserve the entire step when choosing the idle camera. A tall
+    // gait, a staff or a rotor can leave the standing silhouette. The
+    // same fit is kept on entry, rest, reversal and withdrawal.
+    const playable=getPlayableEntry(fighter.uid,fighter);
+    for(const actions of [playable?.actions,playable?.oppositeActions]){
+      const walk=actions?.walk?.frames?.[0];
+      const reach=walk&&strideProfile(fighter,walk)?.[6]?.reach;
+      if(!reach?.[2])continue;
+      const unit=walk.rect[3]/200*playable.displayHeight/sourceStandingHeight(playable,walk)
+        *sourceStandingHeight(entry,frame)/entry.displayHeight/body.height;
+      above=Math.max(above,unit*reach[2]);
+      aspect=Math.max(aspect,unit*(reach[0]+reach[1]));
+    }
     const fit = selectionFrame(box, stature.pixels, aspect, entry.archivePosture || 1, above, below);
     const ratio = fit.height / body.height;
     const sign = face !== entry.facing && !entry.oppositeActions ? -1 : 1;
@@ -1257,11 +1270,12 @@
         const back=reach?reach[0]*frame.rect[3]/200:pivot;
         const front=reach?reach[1]*frame.rect[3]/200:w-pivot;
         const ratio=entry.displayHeight/sourceStandingHeight(entry,frame);
-        if(reach)scale=Math.min(scale,Math.max(1,box.width-2)/((back+front)*ratio));
+        const inset=reach?.[2]?Math.min(box.width,box.height)*.025:0;
+        if(reach)scale=Math.min(scale,Math.max(1,box.width-2*Math.max(1,inset))/((back+front)*ratio));
         const p=scale*ratio;
         const target=(finite(pose.strideAxis)?pose.strideAxis:geometry.bodyX)-(axis-pivot)*p*(facing?1:-1);
-        const left=box.x+(facing?back:front)*p,right=box.x+box.width-(facing?front:back)*p;
-        if(left<=right)x=Math.max(left,Math.min(right,target));
+        const left=box.x+inset+(facing?back:front)*p,right=box.x+box.width-inset-(facing?front:back)*p;
+        if(left<=right+1e-6)x=Math.max(left,Math.min(right,target));
         y=geometry.floor;
       }
     }
@@ -1839,6 +1853,14 @@
     return {tilt,height,offset};
   }
 
+  function skateStep(phase,amplitude,offset,release){
+    const t=phase*2*Math.PI;
+    const recovery=Math.max(0,(phase-.60)/.4);
+    // Two long rolling contacts overlap during the transfer of weight.
+    // The unloaded skate comes up on the return, with zero impact speed.
+    const lift=Math.sin(recovery*Math.PI)**2;
+    return {dx:offset+amplitude*Math.cos(t),tilt:lift*.125,up:release*lift};
+  }
   // Solve the two rigid links to the ankle. During stance, world travel
   // cancels out at the planted sole. The other foot swings past it and
   // matches the same horizontal velocity at touchdown. A common pelvis
@@ -1852,17 +1874,24 @@
     let body=balance?balance[0]+balance[1]*Math.cos(u*4*Math.PI)+balance[4]*Math.sin(u*2*Math.PI):
       2.1*Math.cos(u*4*Math.PI);
     const joints=legs.map(([hx,hy,kx,ky,ax,ay,shoe,sole,color],i)=>{
+      // A seated support or an absent lower limb has no planted foot.
+      if(ax==null)return {hx,hy,partial:true};
       const a=Math.hypot(kx-hx,ky-hy),b=Math.hypot(ax-kx,ay-ky);
       const p=(u+(i?0:.5))%1;
       const lift=p<.5?0:Math.sin((p-.5)*Math.PI*2);
-      const foot=roll&&rollFoot(roll[i],p);
-      const dx=(p<.5?span*(1-4*p):span*(4*p-3)-2*span/Math.PI*Math.sin((p-.5)*Math.PI*4))+(legs[1-i][0]-hx)*.34+(foot?.offset||0);
-      const dy=foot?ground-foot.height-hy-balance[2]*lift*lift:
+      const skate=rig[6]?.skates;
+      const slide=skate&&skateStep(p,skate[1],skate[2+i],balance[2]);
+      const foot=slide?{tilt:slide.tilt,height:roll[i].reduce((h,y,k,v)=>k%2?Math.max(h,v[k-1]*Math.sin(slide.tilt)+y*Math.cos(slide.tilt)):h,-Infinity)}:
+        roll&&rollFoot(roll[i],p);
+      const dx=slide?slide.dx:(p<.5?span*(1-4*p):span*(4*p-3)-2*span/Math.PI*Math.sin((p-.5)*Math.PI*4))+(legs[1-i][0]-hx)*.34+(foot?.offset||0);
+      const dy=slide?ground-foot.height-hy-slide.up:
+        foot?ground-foot.height-hy-balance[2]*lift*lift:
         ground-sole-hy-(span*.56*lift+5)*lift;
       body=Math.max(body,dy-Math.sqrt((a+b-.5)**2-dx**2));
       return {a,b,hx,hy,kx,ky,ax,ay,dx,dy,color,lift,pitch:shoe*Math.PI/180+(foot?foot.tilt:.11*lift)};
     });
     for(const leg of joints){
+      if(leg.partial)continue;
       const {hx,hy,kx,ky,ax,ay,dx,a,b}=leg,dy=leg.dy-body;
       const d=Math.hypot(dx,dy);
       const alpha=Math.atan2(dy,dx)-Math.acos(Math.min(1,(a*a+d*d-b*b)/(2*a*d)));
@@ -1873,7 +1902,1097 @@
     }
     return {body,joints};
   }
+  // The elbow moves with the shoulders. The tip travels at ground speed
+  // while planted, then clears the floor as the other leg takes the load.
+  // Intersect two circles at the grip so neither forearm nor cane stretches.
+  function staffPose(rig,phase,ground,body,lean){
+    const [span,,,,,legs,{staff}]=rig;
+    const [ex,ey,gx,gy,fx,fy,lead,clearance]=staff;
+    const cx=(legs[0][0]+legs[1][0])*.5,cy=(legs[0][1]+legs[1][1])*.5;
+    const u=phase+.5-Math.floor(phase+.5),lift=u<.5?0:Math.sin(u*2*Math.PI)**2;
+    const sweep=u<.5?1-4*u:4*u-3-2/Math.PI*Math.sin(u*Math.PI*4);
+    const tx=gx+lead+span*sweep,ty=ground-body-.75-clearance*lift;
+    const c=Math.cos(lean),s=Math.sin(lean);
+    const x=cx+c*(ex-cx)-s*(ey-cy),y=cy+s*(ex-cx)+c*(ey-cy);
+    const a=Math.hypot(gx-ex,gy-ey),b=Math.hypot(fx-gx,fy-gy);
+    const d=Math.hypot(tx-x,ty-y);
+    const shoulder=Math.atan2(ty-y,tx-x)+(rig[6].outerElbow?1:-1)*Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))));
+    const hx=x+a*Math.cos(shoulder),hy=y+a*Math.sin(shoulder);
+    return {x,y,hx,hy,tx,ty,elbow:shoulder-Math.atan2(gy-ey,gx-ex),
+      handle:Math.atan2(ty-hy,tx-hx)-Math.atan2(fy-gy,fx-gx)};
+  }
+
+  // Keep the transparent atlas gutter out of the bilinear filter. Remove
+  // one texel from both rectangles so the ink and every hinge stay put.
+  function strideTile(c,img,frame,dx=0,dy=0){
+    const [x,y,w,h]=frame.rect,m=200/h,width=(w-2)*m;
+    c.drawImage(img,x+1,y+1,w-2,h-2,100-width/2+dx,m+dy,width,200-2*m);
+  }
+  // Individual armour plates stay rigid. A carrier, each rod and the shoe
+  // are separately sampled from the same registered source cell.
+  function strideTurn(pivot, point, destination, angle) {
+    const x=point[0]-pivot[0],y=point[1]-pivot[1],c=Math.cos(angle),s=Math.sin(angle);
+    return [destination[0]+c*x-s*y,destination[1]+s*x+c*y];
+  }
+  function strideHinge(a,b,length,reach,side) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(.001,Math.hypot(dx,dy));
+    const x=(d*d+length*length-reach*reach)/(2*d);
+    const y=side*Math.sqrt(Math.max(0,length*length-x*x));
+    return [a[0]+(x*dx+y*dy)/d,a[1]+(x*dy-y*dx)/d];
+  }
+  function metalPose(rig,phase,ground) {
+    const span=rig[0],model=rig[6].metal,u=phase-Math.floor(phase),turn=u*Math.PI*2;
+    const [ox,oy,ride,bounce,pitch]=model.mount,axis=[ox,oy];
+    const center=[ox+Math.sin(turn+.15)*bounce*.34,
+      oy+ride+bounce*(Math.cos(2*turn-.13)+.18*Math.sin(turn+.4))];
+    const lean=pitch*(Math.sin(turn-.4)+.34*Math.sin(2*turn+.13));
+    const legs=model.legs.map(leg=>{
+      const {p,step,lengths,sign}=leg;
+      const [start,duty,base,sole,lift,angle,roll,depth]=step;
+      const t=(u+start)%1,s=Math.max(0,(t-duty)/(1-duty));
+      // A stationary contact travels exactly the opposite of arena travel.
+      // The airborne portion meets that velocity and acceleration at both ends.
+      const surge=s*s*s*(10+s*(-15+6*s)),clear=Math.sin(Math.PI*s)**2;
+      const dx=leg.axles ? model.roll*Math.sin(2*Math.PI*t) : span*(2*duty-4*t+4*surge);
+      const tx=base+dx,ty=ground-depth-sole-lift*clear;
+      const tilt=leg.axles ? angle : angle+roll*clear*Math.cos(Math.PI*s)*2.1;
+      const h=strideTurn(axis,leg.attach||p[0],center,lean),a=[tx,ty];
+      const [upper,lower,heel]=lengths;
+      let joints;
+      if (!heel) {
+        joints=[h,strideHinge(h,a,upper,lower,sign[0]),a];
+      } else {
+        // A reverse joint first sets the reach of the folded upper pair.
+        // Solve it from the hock back to the shoulder, keeping its handedness.
+        const d=Math.hypot(tx-h[0],ty-h[1]);
+        const lo=Math.max(Math.abs(upper-lower),Math.abs(d-heel))+.08;
+        const hi=Math.min(upper+lower,d+heel)-.08;
+        const target=leg.bend[0]+(d-leg.bend[1])*(leg.bend[2]??.63);
+        const soften=Math.min(1.7,(hi-lo)*.28);
+        const raised=(target+lo+Math.hypot(target-lo,soften))*.5;
+        const first=(raised+hi-Math.hypot(raised-hi,soften))*.5;
+        const ankle=strideHinge(h,a,first,heel,sign[1]);
+        joints=[h,strideHinge(h,ankle,upper,lower,sign[0]),ankle,a];
+      }
+      // Each tyre's angular travel includes motion relative to the chassis.
+      const spin=leg.axles ? (phase*Math.PI*2)+Math.PI*dx/(2*span) : 0;
+      return {joints,tilt,t,spin};
+    });
+    return {center,axis,lean,legs,turn};
+  }
+  function metalDraw(c,img,frame,rig,phase,factor,motion) {
+    const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
+    const [px,py]=frame.pivot,ground=200*py,model=rig[6].metal;
+    const pose=metalPose(rig,phase,ground);
+    const {center,axis,lean,turn}=pose;
+    c.save();
+    c.scale(scale*factor,scale*factor);
+    c.translate(-left-px*width,-ground);
+    const base=motion&&c.getTransform?.();
+    function cell(x0=0,y0=0) { strideTile(c,img,frame,-x0,-y0); }
+    function stamp(paths,anchor,point,angle,pin,backing) {
+      c.save();c.translate(point[0],point[1]);c.rotate(angle);c.translate(-anchor[0],-anchor[1]);
+      c.beginPath();
+      if(pin)c.arc(anchor[0],anchor[1],pin,0,Math.PI*2);
+      else for(const poly of paths){
+        c.moveTo(poly[0],poly[1]);
+        for(let i=2;i<poly.length;i+=2)c.lineTo(poly[i],poly[i+1]);
+        c.closePath();
+      }
+      if(backing){c.fillStyle=model.ink;c.fill('evenodd');}
+      else{
+        c.clip('evenodd');
+        cell();
+      }
+      c.restore();
+    }
+    function bearing(p,q,r,angle){
+      c.fillStyle=model.ink;c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fill();
+      stamp(null,p,q,angle,r);
+    }
+    function piston(source,u,v,d){
+      const dx=v[0]-u[0],dy=v[1]-u[1];
+      c.save();c.translate(u[0],u[1]);c.rotate(Math.atan2(dy,dx));
+      c.drawImage(img,x+(source[0]-left-d*.5)*scale,y+(source[1]-d*.5)*scale,
+        d*scale,d*scale,0,-d*.61,Math.hypot(dx,dy),1.22*d);
+      c.restore();
+    }
+    function rollWheel(spec,p,q,tilt,spin){
+      const [cx,cy,r,hole,start,arc]=spec,hub=[cx,cy];
+      const axle=strideTurn(p,hub,q,tilt);
+      if(!hole){stamp(null,hub,axle,tilt+spin,r);return;}
+      // Use the exposed tread for the moving rim. The upper mount and fork
+      // remain stationary in front, even where they overlap the hub.
+      c.save();c.translate(axle[0],axle[1]);c.rotate(tilt);
+      c.beginPath();c.arc(0,0,r,start,start+arc);c.arc(0,0,hole,start+arc,start,true);c.closePath();c.clip();
+      const sector=Math.PI*2/3;
+      for(let i=0;i<3;i++){
+        c.save();c.rotate(spin+i*sector);
+        c.beginPath();c.moveTo(0,0);c.arc(0,0,r+.5,Math.PI/6-.02,Math.PI*5/6+.02);c.closePath();c.clip();
+        cell(cx,cy);
+        c.restore();
+      }
+      c.restore();
+    }
+    function backing() {
+      const [silhouette,texture,wave]=model.lining;
+      const tilt=lean+wave*Math.sin(turn-.55);
+      stamp([silhouette],axis,center,tilt,0,true);
+      if(texture)stamp(texture,axis,center,tilt);
+    }
+    // A shoulder can uncover the flank. A split coat passes in front
+    // of the far shin, behind the near thigh.
+    for(const arm of model.arms)if(arm.brace){
+      const [pair,pin]=arm.brace,p=arm.p,q=strideTurn(axis,p,center,lean);
+      const end=pose.legs[pair].joints[1];
+      const angle=Math.atan2(end[1]-q[1],end[0]-q[0])-Math.atan2(pin[1]-p[1],pin[0]-p[0]);
+      // Keep the fork's piston attached to the wheel-side pivot. Its upper
+      // end slides under the carrier as the suspension compresses.
+      piston(p,q,end,arm.r*.85);
+      stamp(arm.bones,pin,end,angle);
+    }
+    function swing(arm) {
+      const p=arm.p,q=strideTurn(axis,p,center,lean);
+      const angle=(arm.bias||0)+lean*arm.counter+arm.swing*Math.cos(turn+arm.phase);
+      if(arm.under) {
+        // The carried probe emerges from behind the legs. Its lead follows
+        // the same arc as its tip, right through the occluded section.
+        const [sample,...chain]=arm.under;
+        let a=q;
+        for(const pin of chain) {
+          const b=strideTurn(p,pin,q,angle);
+          piston(sample,a,b,7.5);a=b;
+        }
+      }
+      bearing(p,q,arm.r,lean);
+      stamp(arm.bones,p,q,angle);
+    }
+    for(const arm of model.arms)if(arm.under)swing(arm);
+    for(const i of model.order) {
+      if(model.lining?.[3]===i)backing();
+      const {p,r,bones,inserts,axles,heel}=model.legs[i],{joints:q,tilt,spin}=pose.legs[i],last=p.length-1;
+      // The layer cut from a foreshortened rod sometimes ends behind a plate.
+      // Carry its native bearing texture through the concealed part of its travel.
+      if(inserts)for(let j=0;j<last;j++){
+        const d=inserts[j];
+        if(!d) continue;
+        const k=r[j]>r[j+1]?j:j+1,source=p[k];
+        piston(source,q[j],q[j+1],d);
+      }
+      for(let j=0;j<=last;j++)bearing(p[j],q[j],r[j],j===last?tilt:lean);
+      // A boot may be partly hidden behind a second boot in the source.
+      // Its matching heel follows the same ankle and sole angle.
+      if(heel)stamp([heel[1]],heel[0],q[last],tilt);
+      stamp(bones[last],p[last],q[last],tilt);
+      if(axles)for(const hub of axles)rollWheel(hub,p[last],q[last],tilt,spin);
+      for(let j=last-1;j>=0;j--){
+        const a=p[j],b=p[j+1],u=q[j],v=q[j+1];
+        const angle=Math.atan2(v[1]-u[1],v[0]-u[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);
+        stamp(bones[j],[(a[0]+b[0])*.5,(a[1]+b[1])*.5],[(u[0]+v[0])*.5,(u[1]+v[1])*.5],angle);
+      }
+    }
+    stamp(model.body,axis,center,lean);
+    for(const arm of model.arms)if(!arm.brace&&!arm.under)swing(arm);
+    if(base){
+      const limbs=pose.legs.map(({joints:p})=>[p[0],p[1],p[p.length-1]].flatMap(([x,y])=>[
+        base.e+base.a*x+base.c*y,base.f+base.b*x+base.d*y
+      ]));
+      const cyclesPerTick=motion.velocityX/(4*rig[0]*motion.nativeWorldScale*factor*scale);
+      c.translate(center[0],center[1]);c.rotate(lean);c.translate(-axis[0],-axis[1]);
+      const m=c.getTransform();
+      strideBounds.set(motion,{phase,cyclesPerTick,limbs,radius:rig[1]*Math.abs(base.a),
+        left:m.e+m.a*left+m.c*100,right:m.e+m.a*(left+width)+m.c*100,top:m.f+m.b*100,height:200*m.d});
+    }
+    c.restore();
+  }
+  // The coordinates below are the measured joints of the supplied atlas
+  // cells, in the same 200-unit space as the walking figures.
+  function propulseDraw(c,img,frame,rig,phase,factor,motion){
+    const [x,y,w,h]=frame.rect,unit=h/200,width=w/unit,left=100-width*.5;
+    const profile=rig[6].propulse,turn=2*Math.PI*(phase-Math.floor(phase));
+    const paint=()=>strideTile(c,img,frame);
+    function sample(sx,sy,sw,sh,dx,dy,dw,dh){
+      // Keep every sample strictly within the atlas cell, even where an
+      // oblique rim or a blade sweep touches transparent padding.
+      const border=1/unit,a=Math.max(sx,left+border),b=Math.max(sy,border);
+      const u=Math.min(sx+sw,left+width-border)-a,v=Math.min(sy+sh,200-border)-b;
+      if(u>0&&v>0)c.drawImage(img,x+(a-left)*unit,y+b*unit,u*unit,v*unit,
+        dx+(a-sx)*dw/sw,dy+(b-sy)*dh/sh,dw*u/sw,dh*v/sh);
+    }
+    const ink={c,paint,sample,left,width};
+    c.save();
+    try{
+      c.scale(unit*factor,unit*factor);
+      c.translate(-left-frame.pivot[0]*width,-frame.pivot[1]*200);
+      const base=motion&&c.getTransform?.();
+      let datum=base;
+      const limbs=[];
+      if(profile.talon)datum=propulseTalon(ink,profile.talon,turn,rig[0],frame.pivot[1]*200,limbs,base);
+      else if(profile.walker)propulseWalker(ink,profile,turn,rig[0],limbs,base);
+      else if(profile.wheel)propulseChair(ink,profile,turn);
+      else if(profile.rotor)propulseRotor(ink,profile,turn);
+      else if(profile.wings)propulseWings(ink,profile,turn);
+      else if(profile.parts)propulseMachine(ink,profile,turn);
+      if(profile.display)propulseDisplay(ink,profile.display,turn);
+      if(base){
+        const cyclesPerTick=motion.velocityX/(4*rig[0]*unit*factor*motion.nativeWorldScale);
+        strideBounds.set(motion,{phase,cyclesPerTick,limbs,radius:rig[1]*Math.abs(base.a),
+          left:datum.e+datum.a*left+datum.c*100,right:datum.e+datum.a*(left+width)+datum.c*100,
+          top:datum.f+datum.b*100,height:200*datum.d});
+      }
+    }finally{c.restore();}
+  }
+  function propulseCut(c,path,outside=false){
+    c.beginPath();
+    if(outside)c.rect(-320,-220,840,640);
+    if(path.length<=5){
+      const [x,y,a,b,k=0]=path;
+      c.save();c.transform(1,0,k,1,-y*k,0);
+      c.moveTo(x+a,y);c.ellipse(x,y,a,b,0,0,2*Math.PI);
+      c.restore();
+    }else{
+      c.moveTo(path[0],path[1]);
+      for(let j=2;j<path.length;j+=2)c.lineTo(path[j],path[j+1]);
+      c.closePath();
+    }
+    c.clip('evenodd');
+  }
+  function propulsePivot(c,x,y,angle,u=x,v=y){
+    c.translate(u,v);c.rotate(angle);c.translate(-x,-y);
+  }
+  function propulseBack(ink,stay){
+    const {c,sample}=ink;
+    for(const [mask,crop] of stay){
+      c.save();propulseCut(c,mask);sample(...crop);c.restore();
+    }
+  }
+  // An ellipse in the illustration is a circle viewed obliquely. Rotate
+  // in the plane of the wheel, then return to the measured projection.
+  function propulseSpin(ink,wheel,turn,start=0,repeat=1,hub=0,arc=1){
+    const {c,sample}=ink,[x,y,rx,ry,k=0]=wheel;
+    const w=2*Math.hypot(rx,k*ry)+2,h=2*ry+2;
+    const sweep=2*Math.PI/repeat;
+    for(let i=0;i<repeat;i++){
+      c.save();c.transform(rx,0,k*ry,ry,x,y);c.rotate(turn+sweep*i);
+      c.beginPath();c.arc(0,0,1,start,start+sweep*arc);
+      if(hub)c.arc(0,0,hub,start+sweep*arc,start,true);
+      else if(repeat!==1||arc!==1)c.lineTo(0,0);
+      c.closePath();c.clip();c.transform(1/rx,0,-k/rx,1/ry,0,0);c.translate(-x,-y);
+      sample(x-w*.5,y-h*.5,w,h,x-w*.5,y-h*.5,w,h);c.restore();
+    }
+  }
+  // A push has two intervals. Follow the rim at its exact angular speed,
+  // then unload, raise the hand and recover with matching end velocities.
+  function propulseArms(profile,t){
+    const {arm,rider,wheel,grip}=profile;
+    const [sx,sy,ex,ey,hx,hy]=arm,[cx,cy,lean]=rider;
+    const pitch=(grip ? .83*Math.sin(2*t-.38)+.27*Math.sin(t+.74):
+      .82*Math.sin(t-.36)+.24*Math.sin(2*t-.4))*lean*Math.PI/180;
+    const vx=sx-cx,vy=sy-cy,co=Math.cos(pitch),si=Math.sin(pitch);
+    const x=cx+co*vx-si*vy,y=cy+si*vx+co*vy;
+    let u,v,attached=false;
+    if(grip){
+      const [wx,wy,rx,ry,skew=0]=wheel;
+      const start=grip[0]*Math.PI/180,span=(grip[1]-grip[0])*Math.PI/180;
+      const a=t%Math.PI,b=Math.PI-span;
+      const f=Math.max(0,(a-span)/b),k=f*(1-f);
+      const angle=start+(a<span?a:span*(1-f*f*(3-2*f))+b*k*(1-2*f)*Math.exp(-11*k));
+      const d=Math.hypot((hx-wx-skew*(hy-wy))/rx,(hy-wy)/ry);
+      u=wx+rx*d*Math.sin(angle)-skew*ry*d*Math.cos(angle);
+      v=wy-ry*d*Math.cos(angle)-grip[2]*(1+.12*Math.sin(t))*Math.sin(f*Math.PI)**2;
+      attached=a<span;
+    }else{
+      const [travel,drop]=profile.control;
+      u=hx+travel*Math.sin(t+.28);
+      v=hy+drop*Math.sin(2*t-.8)-.46*Math.cos(t);
+    }
+    return {pitch,attached,...propulseLink(arm,x,y,u,v)};
+  }
+  function propulseLink(points,x,y,u,v){
+    const [sx,sy,ex,ey,hx,hy]=points;
+    const a=Math.hypot(ex-sx,ey-sy),b=Math.hypot(hx-ex,hy-ey);
+    const d=Math.hypot(u-x,v-y);
+    const sign=Math.sign((ex-sx)*(hy-sy)-(ey-sy)*(hx-sx));
+    const alpha=Math.atan2(v-y,u-x)-sign*Math.acos(Math.max(-1,Math.min(1,(a*a+d*d-b*b)/(2*a*d))));
+    const j=x+a*Math.cos(alpha),l=y+a*Math.sin(alpha);
+    const upper=alpha-Math.atan2(ey-sy,ex-sx),lower=Math.atan2(v-l,u-j)-Math.atan2(hy-ey,hx-ex);
+    return {upper,lower,x,y,j,l,u,v};
+  }
+  function propulseChair(ink,p,t){
+    const {c,paint}=ink;
+    const {wheel,arm,rider,stay,spokes,disc,casters}=p;
+    const rx=wheel[2],[sx,sy,ex,ey,hx,hy,r,shape]=arm;
+    const {pitch,upper,lower,x,y,j,l}=propulseArms(p,t);
+    // Upholstery and the back of the frame appear when the sleeve lifts.
+    // These samples come from inside the same tile, including on pixel art.
+    propulseBack(ink,stay);
+    c.save();propulseCut(c,p.clear||shape,true);propulseCut(c,rider[4],true);
+    if(spokes)propulseCut(c,spokes[0],true);
+    if(p.tail)propulseCut(c,p.tail[3],true);
+    paint();c.restore();
+    if(p.tail){
+      const [x,y,a,path]=p.tail;
+      c.save();propulsePivot(c,x,y,a*(.8*Math.sin(t-.36)+.28*Math.sin(2*t))*Math.PI/180);
+      propulseCut(c,path);paint();c.restore();
+    }
+    if(p.crown){
+      // The resting palm occludes the handrim. Continue the visible
+      // lower arc around its projected axle, leaving the hub in place.
+      c.save();
+      if(spokes)propulseCut(c,spokes[0],true);
+      propulseSpin(ink,p.crown,Math.PI*.53,Math.PI*.86,1,p.crown[5],.17);
+      c.restore();
+    }
+    if(spokes){
+      const [face,start,repeat,hub]=spokes;
+      propulseSpin(ink,face,t,start*Math.PI/180,repeat);
+      c.save();propulseCut(c,hub);paint();c.restore();
+    }
+    if(disc)propulseSpin(ink,disc,t);
+    if(p.rim)propulseSpin(ink,p.rim[0],t,p.rim[1]*Math.PI/180,p.rim[2],p.rim[3]);
+    if(p.idler)propulseSpin(ink,p.idler,-2*t);
+    for(const [a,b,n,ry,cap] of casters){
+      // The caster fits an integer number of turns into the drive cycle.
+      // Keep its mounting fork fixed above the rolling tyre.
+      c.save();if(cap)propulseCut(c,cap,true);
+      if(cap)propulseSpin(ink,[a,b,rx/n,ry],n*t,Math.PI/3,6,.45);
+      else propulseSpin(ink,[a,b,rx/n,ry],n*t);
+      c.restore();
+    }
+    c.save();propulsePivot(c,rider[0],rider[1],pitch);
+    c.save();propulseCut(c,rider[3]);propulseCut(c,shape,true);
+    if(p.head)propulseCut(c,p.head[3],true);
+    if(p.fine){
+      // A subpixel whisker is otherwise sampled as flashing dots.
+      c.save();propulseCut(c,p.fine,true);paint();c.restore();
+      propulseCut(c,p.fine);c.globalAlpha*=.4;
+    }
+    paint();c.restore();
+    if(p.head){
+      // A seated rider keeps watching the road while the torso leans.
+      const [a,b,g,path]=p.head;
+      c.save();propulseCut(c,[a,b,r,r]);paint();c.restore();
+      c.save();propulsePivot(c,a,b,-.48*pitch+g*Math.sin(t+.72)*Math.PI/180);
+      propulseCut(c,path);paint();c.restore();
+    }
+    propulseCut(c,[sx,sy,r+1,r+1]);paint();c.restore();
+    const angle=Math.atan2(hy-sy,hx-sx)-Math.PI/2;
+    for(const forearm of [false,true]){
+      c.save();
+      if(forearm)propulsePivot(c,ex,ey,lower,j,l);
+      else propulsePivot(c,sx,sy,upper,x,y);
+      propulseCut(c,shape);
+      c.translate(ex,ey);c.rotate(angle);
+      c.beginPath();c.rect(-180,forearm?-.5:-180,360,180.5);
+      c.moveTo(r,0);c.arc(0,0,r,0,2*Math.PI);c.clip();
+      c.rotate(-angle);c.translate(-ex,-ey);
+      paint();c.restore();
+    }
+  }
+  // Blades rotate on the oblique rotor disc, not in the plane of the
+  // screen. Correct the apparent length as a blade approaches the viewer.
+  function propulseRotor(ink,p,t){
+    const {c,paint}=ink;
+    const [x,y,tilt,depth,rpm]=p.rotor,[a,b,sweep,barrel]=p.gun;
+    propulseBack(ink,p.stay);
+    c.save();
+    for(const path of p.clear)propulseCut(c,path,true);
+    propulseCut(c,barrel,true);paint();c.restore();
+    for(const tyre of p.tyres)propulseSpin(ink,tyre,t);
+    const track=(.78*Math.sin(t-.36)+.24*Math.sin(2*t+.67))*sweep*Math.PI/180;
+    c.save();propulsePivot(c,a,b,track);propulseCut(c,barrel);paint();c.restore();
+    const spin=t*rpm+.15*Math.sin(t);
+    for(const [blade,angle,offset=0] of p.blades){
+      const theta=angle*Math.PI/180,delta=spin+offset*Math.PI/180;
+      const count=p.wake?3:1;
+      for(let j=0;j<count;j++){
+        const d=delta-j*.075,side=Math.sin(d+theta);
+        const scale=(1-depth*Math.sin(theta))/(1-depth*side);
+        c.save();
+        if(p.fin&&side<0)propulseCut(c,p.fin,true);
+        c.translate(x,y);c.scale(scale,scale*tilt);c.rotate(d);
+        c.scale(1,1/tilt);c.translate(-x,-y);
+        propulseCut(c,blade);
+        if(p.wake){
+          c.globalAlpha*=j===0 ? .76 : j===1 ? .41 : .21;
+          ink.sample(114,39,125,32,114,39,125,32);
+        }else paint();
+        c.restore();
+      }
+    }
+    c.save();propulseCut(c,p.hub);paint();c.restore();
+  }
+  // Wing spars, overlapping pinions and stabilised racks each pivot on
+  // their own bearing. The exhaust stream can deflect independently.
+  function propulseWings(ink,p,t){
+    const {c,paint}=ink,[x,y,path,cone=path]=p.jet;
+    propulseBack(ink,p.stay);
+    c.save();propulseCut(c,cone,true);
+    for(const wing of p.wings)propulseCut(c,wing.root[3],true);
+    paint();c.restore();
+    c.save();c.translate(x,y);
+    c.transform(1,0,.135*Math.sin(t+.5)+.058*Math.sin(3*t),1,0,0);
+    c.translate(-x,-y);
+    c.save();propulseCut(c,path);paint();c.restore();
+    c.translate(x,y);c.scale(.87,.86+.09*Math.sin(3*t));c.translate(-x,-y);
+    c.globalAlpha*=.46+.33*Math.sin(3*t+.57);
+    propulseCut(c,path);paint();c.restore();
+    for(const wing of p.wings){
+      const [a,b,g,shape]=wing.root,[u,v,k,h=225]=wing.tip,[j,l,r,rack]=wing.rack;
+      const side=g>0?1:-1,z=t+side*.17;
+      const roll=g*(.81*Math.sin(z)+.22*Math.sin(2*z-.83))*Math.PI/180;
+      const bend=k*(.77*Math.sin(z-.78)+.25*Math.sin(2*z-1.42))*Math.PI/180;
+      c.save();propulsePivot(c,a,b,roll);
+      propulseBack(ink,wing.stay);
+      c.save();propulseCut(c,shape);propulseCut(c,wing.slot||rack,true);
+      c.beginPath();c.rect(u-4*side,-20,460*side,245);c.clip();paint();c.restore();
+      c.save();propulsePivot(c,u,v,bend);propulseCut(c,shape);propulseCut(c,wing.slot||rack,true);
+      c.beginPath();c.rect(u+4*side,-20,-460*side,h+20);c.clip();paint();c.restore();
+      c.save();propulsePivot(c,j,l,-r*roll+.018*Math.sin(2*z+.6));
+      propulseCut(c,rack);propulseCut(c,shape);paint();c.restore();
+      c.restore();
+      if(wing.cover){c.save();propulseCut(c,wing.cover);paint();c.restore();}
+      if(wing.pin){c.save();propulseCut(c,wing.pin);paint();c.restore();}
+    }
+  }
+  // Angular travel is greatest at the centre of an oblique cylindrical
+  // belt and approaches zero at the silhouette. Linear panels keep the
+  // metal seams and illuminated sectors matched at both boundaries.
+  function propulseBelt(ink,strip,t){
+    const {c,sample}=ink,[x,y,step,slope,w,h,rpm]=strip;
+    const wave=Math.min(step*.36,w*.37)*Math.sin(t*rpm);
+    c.save();c.beginPath();c.moveTo(x-w,y-h/2-slope*w);
+    c.lineTo(x+w,y-h/2+slope*w);c.lineTo(x+w,y+h/2+slope*w);
+    c.lineTo(x-w,y+h/2-slope*w);c.closePath();c.clip();
+    for(let i=0;i<4;i++){
+      const u=i*.5-1,v=u+.5,a=x+u*w,b=x+v*w;
+      const l=a+wave*(1-u*u),r=b+wave*(1-v*v),k=(b-a)/(r-l);
+      const top=y+(l-x)*slope,extent=h+(r-l)*Math.abs(slope)+2,start=top+((r-l)*slope-extent)*.5;
+      c.save();c.translate(a,y+(a-x)*slope);
+      c.transform(k,(k-1)*slope,0,1,0,0);c.translate(-l,-top);
+      sample(l-.5,start,r-l+1,extent,l-.5,start,r-l+1,extent);
+      c.restore();
+    }
+    c.restore();
+  }
+  function propulseEye(ink,eye,t){
+    const {c,sample}=ink,[x,y,rx,ry,z,gain=.28]=eye;
+    const u=gain*Math.sin(t+z),v=gain*.58*Math.cos(2*t+z-.69);
+    const zoom=1+gain+.03*Math.sin(3*t+z);
+    c.save();propulseCut(c,[x,y,rx,ry]);
+    sample(x-rx,y-ry,rx*2,ry*2,x+rx*(u-zoom),y+ry*(v-zoom),rx*2*zoom,ry*2*zoom);
+    c.restore();
+  }
+  // Brighten only pixels in the luminous line on this plate. Use its
+  // own texture, so worn areas and broken LEDs stay dark as the pulse passes.
+  function propulseSignal(ink,signal,t){
+    const {c,sample}=ink,[x,y,u,v,a,b,z,rate=1,pitch=0]=signal;
+    const q=.5+.46*Math.sin(rate*t+z),cx=x+(u-x)*q,cy=y+(v-y)*q,d=Math.max(a,b+pitch)+1;
+    c.save();c.beginPath();
+    for(let i=pitch?-1:0;i<=(pitch?1:0);i++){
+      c.ellipse(cx,cy+i*pitch,a,b,Math.atan2(v-y,u-x),0,2*Math.PI);
+      c.closePath();
+    }
+    c.clip();c.globalAlpha*=.63+.29*Math.sin(t+z);
+    c.globalCompositeOperation='screen';
+    sample(cx-d,cy-d,d*2,d*2,cx-d,cy-d,d*2,d*2);
+    c.restore();
+  }
+  // The support envelope is the lower convex hull of this joint's own
+  // opaque pixels. A retracting socket absorbs the vertical travel.
+  function propulseJoint(part,t){
+    const [x,y,amp,z,rate=1]=part.axis,k=t*rate+z;
+    const angle=(.82*Math.sin(k)+.22*Math.sin(2*k-.65))*amp*Math.PI/180;
+    let rise=0;
+    if(part.sole){
+      const pts=part.sole,co=Math.cos(angle),si=Math.sin(angle);
+      let bottom=-Infinity,projected=-Infinity;
+      for(let j=0;j<pts.length;j+=2){
+        bottom=Math.max(bottom,pts[j+1]);
+        projected=Math.max(projected,y+(pts[j]-x)*si+(pts[j+1]-y)*co);
+      }
+      rise=bottom-projected;
+    }
+    return {x,y,angle,rise};
+  }
+  function propulseMachine(ink,p,t){
+    const {c,paint}=ink;
+    if(p.stay)propulseBack(ink,p.stay);
+    c.save();
+    if(p.path)propulseCut(c,p.path);
+    if(p.parts)for(const part of p.parts)propulseCut(c,part.hole||part.path,true);
+    paint();
+    if(p.belt)propulseBelt(ink,p.belt,t);
+    if(p.axis&&p.display)propulseDisplay(ink,p.display,t);
+    if(p.eye)propulseEye(ink,p.eye,t);
+    if(p.vent)propulseSpin(ink,p.vent,t*(p.rpm||1));
+    if(p.signals)for(const signal of p.signals)propulseSignal(ink,signal,t);
+    c.restore();
+    if(!p.parts)return;
+    for(const part of p.parts){
+      const {x,y,angle,rise}=propulseJoint(part,t);
+      c.save();
+      if(part.door){
+        // Fold a planar shutter around its oblique vertical hinge.
+        const [slope,rest]=part.door,r=rest*Math.PI/180;
+        c.translate(x,y);c.transform(1,0,slope,1,0,0);
+        c.transform(Math.cos(r+angle)/Math.cos(r),.17*(Math.sin(r+angle)-Math.sin(r)),0,1,0,0);
+        c.transform(1,0,-slope,1,0,0);c.translate(-x,-y);
+      }else if(part.slide){
+        const q=Math.sin(t+part.axis[3]);
+        c.translate(q*part.slide[0],q*part.slide[1]);
+      }else propulsePivot(c,x,y,angle,x,y+rise);
+      propulseMachine(ink,part,t);
+      c.restore();
+      if(part.pin){c.save();propulseCut(c,part.pin);paint();c.restore();}
+    }
+  }
+  // Each pair of hydraulic feet supports the tower during the opposite
+  // pair's return. The pads stay parallel to their projected ground plane.
+  function propulseStep(leg,t,span){
+    const [hx,hy,ax,ay,z,level,lift,tilt]=leg;
+    const q=t/(2*Math.PI)+z,u=q-Math.floor(q),stance=.59;
+    const f=Math.max(0,(u-stance)/(1-stance)),arc=Math.sin(f*Math.PI)**2;
+    const offset=4*span*(stance*.5-u+f*f*(3-2*f));
+    const pitch=(tilt*(1-arc)+9*arc*Math.sin(f*2*Math.PI))*Math.PI/180;
+    const tx=ax+offset,ty=ay+level-lift*arc;
+    const jx=(hx+tx)*.5,jy=(hy+ty)*.5;
+    const angle=Math.atan2(ty-hy,tx-hx)-Math.atan2(ay-hy,ax-hx);
+    return {hx,hy,jx,jy,tx,ty,ax,ay,pitch,angle,planted:u<=stance};
+  }
+  function propulseWalker(ink,p,t,span,limbs,base){
+    const {c,paint}=ink;
+    for(const leg of p.walker){
+      const {hx,hy,jx,jy,tx,ty,ax,ay,pitch,angle}=propulseStep(leg,t,span);
+      const tube=leg[8],pad=leg[9];
+      if(base)limbs.push([base.e+base.a*hx,base.f+base.d*hy,
+        base.e+base.a*jx,base.f+base.d*jy,base.e+base.a*tx,base.f+base.d*ty]);
+      // Two overlapping rigid sleeves align to the ankle, with no scaling
+      // or stretching of the boot, pivot or visible piston texture.
+      const shaft=Math.atan2(ay-hy,ax-hx);
+      for(const distal of [false,true]){
+        c.save();
+        if(distal)propulsePivot(c,ax,ay,angle,tx,ty);
+        else propulsePivot(c,hx,hy,angle);
+        propulseCut(c,tube);
+        c.translate((hx+ax)*.5,(hy+ay)*.5);c.rotate(shaft);
+        c.beginPath();c.rect(distal?-8.5:-42,-24,50.5,48);c.clip();
+        c.rotate(-shaft);c.translate(-(hx+ax)*.5,-(hy+ay)*.5);
+        paint();c.restore();
+      }
+      c.save();propulsePivot(c,ax,ay,pitch,tx,ty);
+      propulseCut(c,pad);paint();c.restore();
+    }
+    propulseMachine(ink,p,t);
+  }
+  // Circular radar segments pass beneath four fixed sight lines. Omit
+  // the source cross and retain the one on the dial at the destination.
+  function propulseRing(ink,ring,t){
+    const {c,sample}=ink,[x,y,inner,outer,angle,gap,a,b,rate]=ring;
+    const mask=()=>{
+      c.beginPath();
+      for(let j=0;j<4;j++){
+        const from=(angle+j*90+gap)*Math.PI/180,to=from+(90-2*gap)*Math.PI/180;
+        c.moveTo(x+outer*Math.cos(from),y+outer*Math.sin(from));
+        c.arc(x,y,outer,from,to);c.arc(x,y,inner,to,from,true);c.closePath();
+      }
+      c.clip();
+    };
+    const h=outer*2;
+    c.save();mask();sample(a-1.6,b-1.6,3.2,3.2,x-outer,y-outer,h,h);
+    propulsePivot(c,x,y,rate*t);mask();
+    sample(x-outer,y-outer,h,h,x-outer,y-outer,h,h);c.restore();
+  }
+  // The equator follows the inclination in each source. A yawing globe
+  // has foreshortened meridians at the limb. The radar sweeps only the
+  // luminous face, leaving its bezel, mounting screws and cables fixed.
+  function propulseScope(ink,scope,t){
+    const {c,sample}=ink,[x,y,rx,ry,slope,radius,rate]=scope;
+    if(rx>0){
+      c.save();propulseCut(c,[x,y,rx,ry]);
+      propulseBelt(ink,[x,y,rx*.83,slope,rx,2.4*ry,1],t);
+      c.restore();
+    }
+    const theta=rate*t+Math.atan(slope);
+    const inner=rx>0?Math.max(rx,ry):ry;
+    c.save();c.globalCompositeOperation='screen';
+    for(let i=0;i<4;i++){
+      const end=theta-.21*i;
+      c.save();c.beginPath();c.arc(x,y,radius,end-.21,end);
+      c.arc(x,y,inner,end,end-.21,true);c.closePath();c.clip();
+      c.globalAlpha*=(4-i)*.225;
+      sample(x-radius,y-radius,2*radius,2*radius,x-radius,y-radius,2*radius,2*radius);
+      c.restore();
+    }
+    c.restore();
+  }
+  // Light packets sample the original tracks and terminal lenses. Their
+  // brightness falls smoothly to zero at either end of a circuit.
+  function propulseDisplay(ink,d,t){
+    const {c,sample,left,width}=ink,cycle=t/(2*Math.PI);
+    if(d.ring)propulseRing(ink,d.ring,t);
+    if(d.scope)propulseScope(ink,d.scope,t);
+    c.save();c.globalCompositeOperation='screen';
+    if(d.rays)for(const [x,y,u,v,delay,duration] of d.rays){
+      const f=cycle-delay,q=(f-Math.floor(f))/duration;
+      if(q>1)continue;
+      const a=x+(u-x)*q,b=y+(v-y)*q;
+      c.save();c.globalAlpha*=Math.sin(q*Math.PI)**2;
+      c.beginPath();c.ellipse(a,b,8,3.8,Math.atan2(v-y,u-x),0,2*Math.PI);
+      c.clip();sample(a-9,b-9,18,18,a-9,b-9,18,18);c.restore();
+    }
+    if(d.nodes)for(const [x,y,r,z] of d.nodes){
+      const intensity=(.5+.5*Math.cos(t-2*Math.PI*z))**6;
+      if(intensity<.005)continue;
+      const size=r*(1+.18*intensity);
+      c.save();c.globalAlpha*=intensity*.89;propulseCut(c,[x,y,size,size]);
+      sample(x-r,y-r,2*r,2*r,x-size,y-size,2*size,2*size);c.restore();
+    }
+    if(d.raster!=null){
+      // Only the projected emblems have a free-standing scan line.
+      // All three sweeps wrap outside the transparent margins.
+      for(let j=0;j<3;j++){
+        const f=cycle+j/3+d.raster,y=(f-Math.floor(f))*218-9;
+        const split=(j===1?-1:1)*(1.57+.34*Math.sin(t+j));
+        c.save();c.globalAlpha*=.56;
+        sample(left,y-1.6,width,3.2,left+split*.52,y-1.6,width,3.2);
+        sample(left,y-1.6,width,3.2,left+split,y-1.6,width,3.2);
+        sample(left,y+2,width,1,left-split*.7,y+2,width,1);
+        c.restore();
+      }
+    }
+    if(d.fault){
+      const [x,y,w,h]=d.fault;
+      c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+      for(let j=0;j<3;j++){
+        const f=cycle*(j+1)+j*.28,scan=y+(f-Math.floor(f))*h;
+        c.save();c.globalAlpha*=.72*Math.sin(f*Math.PI)**2;
+        sample(x,scan,w,2+j,x+5*Math.sin(5*t+j),scan,w,2+j);c.restore();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  // Digitigrade armour. Fold the hock inside the reachable cone of the
+  // three links, then place the upper leg and talon as a two-link chain
+  // with the known shank vector removed. Keep the knee facing forwards.
+  function propulseTalonStep(leg,hx,hy,t,span,ground){
+    const [x,y,a,b,j,l,u,v]=leg.points,[offset,centre,lift,flex]=leg.stride;
+    const r0=Math.hypot(a-x,b-y),r1=Math.hypot(j-a,l-b),r2=Math.hypot(u-j,v-l);
+    const q=t/(2*Math.PI)+offset,f=q-Math.floor(q),stance=.60;
+    const k=Math.max(0,(f-stance)/(1-stance));
+    const tx=centre+4*span*(stance*.5-f+k*k*(3-2*k));
+    const level=ground-.34-lift*Math.sin(k*Math.PI)**2;
+    const ahead=(tx-centre)/(4*span*stance)+.5;
+    const knee=.98-.115*ahead-.28*flex*Math.sin(k*Math.PI)**2;
+    let ty=level,alpha,beta,angle,kx,ky;
+    for(let i=0;i<3;i++){
+      const d=Math.hypot(tx-hx,ty-hy);
+      const cone=(d*d+r1*r1-(r0+r2)**2)/(2*r1*d);
+      const ratio=cone<-.72?-.72-.26*Math.tanh((-.72-cone)/.26):cone;
+      beta=Math.atan2(ty-hy,tx-hx)+knee*Math.acos(Math.min(1,ratio));
+      if(beta>2.42)beta=2.42+.635*Math.tanh((beta-2.42)/.635);
+      const dx=tx-hx-r1*Math.cos(beta),dy=ty-hy-r1*Math.sin(beta);
+      const distance=Math.hypot(dx,dy);
+      const bend=(r0*r0+distance*distance-r2*r2)/(2*r0*distance);
+      alpha=Math.atan2(dy,dx)-Math.acos(Math.max(-1,Math.min(1,bend)));
+      kx=hx+r0*Math.cos(alpha);ky=hy+r0*Math.sin(alpha);
+      angle=Math.atan2(ty-ky-r1*Math.sin(beta),tx-kx-r1*Math.cos(beta))-Math.atan2(v-l,u-j);
+      if(i===2)break;
+      // The point is rounded. Align the lowest actual edge pixel to
+      // the contact plane, then solve the links again at that height.
+      const co=Math.cos(angle),si=Math.sin(angle);
+      let bottom=-Infinity;
+      for(let m=0;m<leg.heel.length;m+=2)bottom=Math.max(bottom,si*leg.heel[m]+co*leg.heel[m+1]);
+      ty=level-bottom;
+    }
+    const mx=kx+r1*Math.cos(beta),my=ky+r1*Math.sin(beta);
+    return {hx,hy,kx,ky,mx,my,tx,ty,level,angle,planted:f<=stance,
+      upper:alpha-Math.atan2(b-y,a-x),shin:beta-Math.atan2(l-b,j-a)};
+  }
+  function propulseTalonPose(p,t,span,ground){
+    const [cx,cy,gain,centre]=p.balance;
+    const pitch=gain*(1.61*Math.sin(2*t-.7)+.63*Math.sin(t+.36))*Math.PI/180;
+    const x=cx+gain*.83*Math.sin(2*t+.2),y=cy+centre+gain*1.65*Math.cos(2*t);
+    const co=Math.cos(pitch),si=Math.sin(pitch);
+    const steps=p.legs.map(leg=>{
+      const dx=leg.points[0]-cx,dy=leg.points[1]-cy;
+      return propulseTalonStep(leg,x+dx*co-dy*si,y+dx*si+dy*co,t,span,ground);
+    });
+    if(!p.gun){
+      const arms=p.arms.map(arm=>propulseSwing(arm,t));
+      return {x,y,pitch,steps,arms};
+    }
+    const aim=-.65*pitch+.044*Math.sin(t-.16);
+    const u=p.arms[1].points[4],v=p.arms[1].points[5];
+    const triggerX=u+.94*Math.sin(t+.53),triggerY=v-.6*Math.cos(2*t);
+    const arms=p.arms.map(({points})=>{
+      const dx=points[4]-u,dy=points[5]-v;
+      return propulseLink(points,points[0],points[1],
+        triggerX+dx*Math.cos(aim)-dy*Math.sin(aim),triggerY+dx*Math.sin(aim)+dy*Math.cos(aim));
+    });
+    return {x,y,pitch,steps,arms,aim,triggerX,triggerY};
+  }
+  // With the hands free, the shoulders counter the advancing leg. The
+  // forearm and open fingers trail by different amounts on each silhouette.
+  function propulseSwing(arm,t){
+    const [x,y,a,b,h,k]=arm.points,[drive,curl,wrist,delay]=arm.swing;
+    const r=Math.PI/180,q=t+delay;
+    const upper=drive*r*(.88*Math.cos(q)+.19*Math.sin(2*q-.27));
+    const lower=.71*upper+curl*r*Math.cos(q-.55);
+    const hand=lower+wrist*r*Math.sin(q-.76);
+    const j=x+(a-x)*Math.cos(upper)-(b-y)*Math.sin(upper);
+    const l=y+(a-x)*Math.sin(upper)+(b-y)*Math.cos(upper);
+    const u=j+(h-a)*Math.cos(lower)-(k-b)*Math.sin(lower);
+    const v=l+(h-a)*Math.sin(lower)+(k-b)*Math.cos(lower);
+    return {x,y,j,l,u,v,upper,lower,hand};
+  }
+  function propulseTalon(ink,p,t,span,ground,limbs,base){
+    const {c,paint}=ink;
+    const {x,y,pitch,steps,arms,aim,triggerX,triggerY}=propulseTalonPose(p,t,span,ground);
+    function piece(path,a,b,angle,u=a,v=b){
+      c.save();propulsePivot(c,a,b,angle,u,v);
+      propulseCut(c,path);paint();c.restore();
+    }
+    function torso(){propulsePivot(c,p.balance[0],p.balance[1],pitch,x,y);}
+    function sleeve(i){
+      const arm=p.arms[i],[a,b,j,l,u,v]=arm.points,link=arms[i];
+      piece(arm.upper,a,b,link.upper);
+      piece(arm.lower,j,l,link.lower,link.j,link.l);
+      if(arm.hand)piece(arm.hand,u,v,link.hand,link.u,link.v);
+    }
+    const [ax,ay,sweep,offset]=p.spar;
+    c.save();torso();
+    propulsePivot(c,ax,ay,sweep*Math.PI/180*(.84*Math.sin(t+offset)+.27*Math.sin(2*t+.79)));
+    propulseMachine(ink,p.pack,t);c.restore();
+    for(let i=0;i<p.legs.length;i++){
+      const leg=p.legs[i],[a,b,j,l,u,v]=leg.points;
+      const {hx,hy,kx,ky,mx,my,tx,level,upper,shin,angle}=steps[i];
+      if(leg.spur)piece(leg.spur,j,l,.52*shin+.48*upper,kx,ky);
+      piece(leg.blade,u,v,angle,mx,my);
+      piece(leg.shin,j,l,shin,kx,ky);
+      piece(leg.upper,a,b,upper,hx,hy);
+      if(base)limbs.push([base.e+base.a*hx,base.f+base.d*hy,
+        base.e+base.a*kx,base.f+base.d*ky,base.e+base.a*tx,base.f+base.d*level]);
+    }
+    c.save();torso();
+    const datum=base&&c.getTransform();
+    if(!p.gun)sleeve(0);
+    propulseBack(ink,p.stay);
+    const [neckX,neckY,...visor]=p.head;
+    c.save();propulseCut(c,p.chest);propulseCut(c,p.clear,true);propulseCut(c,visor,true);paint();c.restore();
+    piece(visor,neckX,neckY,-.58*pitch+.014*Math.sin(t-.48));
+    // Both hands solve to points on the same rigid weapon. The rear
+    // arm passes behind the barrel and the forward grip occludes it.
+    if(p.gun){
+      sleeve(0);
+      piece(p.gun,p.arms[1].points[4],p.arms[1].points[5],aim,triggerX,triggerY);
+    }
+    if(p.armour)propulseMachine(ink,p.armour,t);
+    sleeve(1);
+    if(p.cover)propulseMachine(ink,p.cover,t);
+    c.restore();return datum;
+  }
+  // Each walk owns a set of rigid chains cut from the same painted cell.
+  // Joints are triples (x, y, hinge radius). A radius of zero at the end
+  // identifies a pointed contact, such as a blade, without a separate paw.
+  function faunaPose(rig,phase,ground){
+    const [rise,bob,tilt,delay,stance,legs]=rig[6].fauna;
+    const turn=Math.PI*2,u=phase-Math.floor(phase),travel=4*rig[0];
+    const y=rise+bob*Math.cos(turn*(2*u+delay));
+    const pitch=tilt*Math.PI/180*Math.sin(turn*(2*u+delay));
+    const co=Math.cos(pitch),si=Math.sin(pitch);
+    function solve(x,y,tx,ty,a,b,sign){
+      const vx=tx-x,vy=ty-y,d=Math.hypot(vx,vy);
+      const h=(a*a+d*d-b*b)/(2*d),k=sign*Math.sqrt(Math.max(0,a*a-h*h));
+      return [x+(h*vx+k*vy)/d,y+(h*vy-k*vx)/d];
+    }
+    const chains=legs.map(([points,,start,mid,angle,depth,lift,roll,bend,flex,,,ox=0,oy=0])=>{
+      const t=(u+start)%1,s=Math.max(0,(t-stance)/(1-stance));
+      // World travel cancels out at the planted paw. Begin and end the
+      // return at that same velocity, with zero vertical speed at contact.
+      const k=Math.sin(Math.PI*s)**2;
+      const tx=mid+travel*(.5*stance-t+s*s*(3-2*s)),ty=ground-depth-lift*k;
+      const dx=points[0]+ox-100,dy=points[1]+oy-100;
+      const hx=100+dx*co-dy*si,hy=100+dx*si+dy*co+y;
+      const length=j=>Math.hypot(points[j+3]-points[j],points[j+4]-points[j+1]);
+      const a=length(0),b=length(3);
+      let joints;
+      if(points.length===12){
+        // A hock and a knee fold in opposite directions. Distribute flexion
+        // between them while keeping thigh, shin and pastern lengths fixed.
+        const c=length(6),d=Math.hypot(tx-hx,ty-hy);
+        const ac=a+b-Math.abs(flex)*(a+b+c-d);
+        const span=Math.min(a+b,d+c,Math.max(ac,Math.abs(a-b),Math.abs(d-c)));
+        const [jx,jy]=solve(hx,hy,tx,ty,span,c,Math.sign(flex));
+        joints=[hx,hy,...solve(hx,hy,jx,jy,a,b,bend),jx,jy,tx,ty];
+      }else joints=[hx,hy,...solve(hx,hy,tx,ty,a,b,bend),tx,ty];
+      return {joints,paw:(angle+roll*k)*Math.PI/180};
+    });
+    return {y,pitch,chains};
+  }
+  const faunaWindows=new WeakMap();
+  function faunaDraw(c,img,frame,rig,phase,factor,motion){
+    const [sx,sy,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
+    const ground=frame.pivot[1]*200,x=left+width*frame.pivot[0];
+    const [rise,bob,,,,legs,parts,keep]=rig[6].fauna;
+    const cycle=phase-Math.floor(phase);
+    const {y,pitch,chains}=faunaPose(rig,phase,ground);
+    c.save();
+    c.scale(scale*factor,scale*factor);c.translate(-x,-ground);
+    const base=motion&&c.getTransform?.();
+    // Keep repeated samples local to the moving part, especially on an
+    // atlas where each hand, cable or hoof occupies just a few texels.
+    function ink(shape){
+      let box=faunaWindows.get(shape);
+      if(!box||box[4]!==w||box[5]!==h){
+        let l=w,t=h,r=0,b=0;
+        for(let j=0;j<shape.length;j+=2){
+          const x=(shape[j]-left)*scale,y=shape[j+1]*scale;
+          l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+        }
+        // All these cells have five or more edge texels with alpha <=20.
+        // Leave three texels to keep filtering off neighbouring atlas art.
+        l=Math.max(3,Math.floor(l)-2);t=Math.max(3,Math.floor(t)-2);
+        box=[l,t,Math.min(w-3,Math.ceil(r)+2)-l,Math.min(h-3,Math.ceil(b)+2)-t,w,h];
+        faunaWindows.set(shape,box);
+      }
+      const [x,y,a,b]=box;
+      c.drawImage(img,sx+x,sy+y,a,b,left+x/scale,y/scale,a/scale,b/scale);
+    }
+    function outline(shape){
+      c.moveTo(shape[0],shape[1]);
+      for(let j=2;j<shape.length;j+=2)c.lineTo(shape[j],shape[j+1]);
+      c.closePath();
+    }
+    function place(){
+      c.translate(100,100+y);c.rotate(pitch);c.translate(-100,-100);
+    }
+    function cut(ax,ay,theta,r,hoof){
+      c.translate(ax,ay);c.rotate(theta);
+      c.beginPath();c.arc(0,0,r,Math.PI*.5,Math.PI*1.5);
+      if(hoof){
+        c.lineTo(0,-500);c.lineTo(500,-500);c.lineTo(500,500);c.lineTo(0,500);
+      }else{
+        c.lineTo(r*.45,-r*1.13);c.lineTo(r*.68,-r*1.8);
+        c.lineTo(r*.68,-500);c.lineTo(500,-500);c.lineTo(500,500);
+        c.lineTo(r*.68,500);c.lineTo(r*.68,r*1.8);c.lineTo(r*.45,r*1.13);
+      }
+      c.closePath();c.clip();
+      c.rotate(-theta);c.translate(-ax,-ay);
+    }
+    function sleeve(x1,y1,r,x2,y2,v){
+      const a=Math.atan2(y2-y1,x2-x1)-Math.PI/2;
+      c.beginPath();c.arc(x2,y2,v,a,a+Math.PI);c.arc(x1,y1,r,a+Math.PI,a+Math.PI*2);c.closePath();
+    }
+    function underlay(i){
+      const [points,,,,,,,,,,shade]=legs[i];
+      const {joints}=chains[i],end=points.length-3;
+      // The seam under a pivot shares the local material of its limb.
+      c.fillStyle='#'+shade.toString(16).padStart(6,'0');
+      for(let j=0;j<end;j+=3){
+        const k=j/3*2,r=points[j+2]*.31,v=points[j+5]*.31;
+        const x1=joints[k],y1=joints[k+1],x2=joints[k+2],y2=joints[k+3];
+        // A scythe curves away from the straight line to its point.
+        // Close only its hinge to keep the blade's inner edge open.
+        if(!v)continue;
+        sleeve(x1,y1,r,x2,y2,v);c.fill();
+      }
+    }
+    function mount(i,j){
+      const points=legs[i][0],{joints,paw}=chains[i],k=j/3*2;
+      const a=j===points.length-3?paw:Math.atan2(joints[k+3]-joints[k+1],joints[k+2]-joints[k])-
+        Math.atan2(points[j+4]-points[j+1],points[j+3]-points[j]);
+      c.translate(joints[k],joints[k+1]);c.rotate(a);c.translate(-points[j],-points[j+1]);
+    }
+    function limb(i){
+      const [points,shape,,,,,,,,,,flags]=legs[i];
+      const end=points.length-3;
+      c.save();
+      if((flags&2)&&'filter' in c)c.filter='brightness(.71)';
+      const angle=j=>Math.atan2(points[j+4]-points[j+1],points[j+3]-points[j]);
+      function bevel(j){
+        const a=angle(j-3),b=j===end?((flags&8?90:0)-legs[i][4])*Math.PI/180:angle(j);
+        const weight=j===end&&!(flags&8) ? .28 : .5;
+        return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*weight;
+      }
+      for(let j=end;j>=0;j-=3){
+        if(j===end&&!points[j+2])continue;
+        c.save();mount(i,j);
+        c.beginPath();outline(shape);c.clip();
+        if((flags&16)&&j===end){
+          c.beginPath();c.arc(points[j],points[j+1],points[j+2],0,Math.PI*2);c.clip();
+        }else if((flags&48)&&points[j+5]){
+          // Rounded limbs meet in overlapping sockets. Clipping to each
+          // segment keeps the coat above a knee from following its shin.
+          sleeve(points[j],points[j+1],points[j+2],points[j+3],points[j+4],points[j+5]);
+          c.clip();
+        }else{
+          if(j)cut(points[j],points[j+1],bevel(j),points[j+2],j===end);
+          if(j+3<end||(j+3===end&&points[end+2]))cut(points[j+3],points[j+4],bevel(j+3)+Math.PI,points[j+5]);
+        }
+        ink(shape);c.restore();
+      }
+      c.restore();
+    }
+    // Downstream links inherit the carrier's pivot. Negative parents
+    // address the four slots on a leg, e.g. for a blade on the shin.
+    function pivot([px,py,,swing,speed,lag,,,parent]){
+      if(speed<0){
+        // A bird steadies its gaze through the support phase, then moves
+        // its head forward. Two harmonics cancel the ground speed at mid-
+        // hold without the head inheriting the rocking of the shoulders.
+        const turn=2*Math.PI,t=turn*(lag-speed*cycle);
+        const hold=4/3*Math.sin(t)-Math.sin(2*t)/6;
+        const dx=4*rig[0]*hold/(turn*speed),dy=rise+.58*bob*Math.cos(t);
+        c.translate(px+dx,py+dy);c.rotate(swing*Math.PI/180*Math.sin(t));c.translate(-px,-py);
+        return;
+      }
+      if(parent==null)place();
+      else if(parent<0)mount((-parent-1)>>2,3*((-parent-1)&3));
+      else pivot(parts[parent]);
+      if(swing){
+        c.translate(px,py);c.rotate(swing*Math.PI/180*Math.sin(Math.PI*2*(cycle*speed+lag)));
+        c.translate(-px,-py);
+      }
+    }
+    function part(piece){
+      const shape=piece[6],offset=piece[9];
+      c.save();pivot(piece);
+      // Extend a hidden root with its own local material under the joint.
+      if(offset)c.translate(offset[0],offset[1]);
+      c.beginPath();outline(shape);c.clip();ink(shape);c.restore();
+    }
+    for(let i=0;i<legs.length;i++)underlay(i);
+    for(const p of parts)if(p[7])part(p);
+    for(let i=0;i<legs.length;i++)if((legs[i][11]&5)===1)limb(i);
+    for(let i=0;i<legs.length;i++)if(legs[i][11]&4)limb(i);
+    c.save();place();
+    if(base){
+      const m=c.getTransform(),limbs=chains.map(({joints:p})=>{
+        const limb=[];
+        for(const j of [0,2,p.length-2]){
+          limb.push(base.e+base.a*p[j]+base.c*p[j+1],base.f+base.b*p[j]+base.d*p[j+1]);
+        }
+        return limb;
+      });
+      const cyclesPerTick=motion.velocityX/(4*rig[0]*motion.nativeWorldScale*factor*scale);
+      strideBounds.set(motion,{phase,cyclesPerTick,limbs,radius:rig[1]*Math.hypot(base.a,base.b),
+        left:m.e+m.a*left+m.c*100,right:m.e+m.a*(left+width)+m.c*100,top:m.f+m.b*100,height:200*m.d});
+    }
+    for(const shape of keep){
+      c.save();c.beginPath();outline(shape);c.clip();ink(shape);c.restore();
+    }
+    c.restore();
+    for(let i=0;i<legs.length;i++)if(!(legs[i][11]&1))limb(i);
+    for(const p of parts)if(!p[7])part(p);
+    c.restore();
+  }
+  // Some source poses move at ground level. Weight passes from a knee
+  // to a palm, or from the seated hip to a heel, instead of two boots.
+  function bracePose(rig,phase,ground){
+    const support=rig[6].brace,{axis,knee,seat,limbs}=support;
+    const turn=(phase-Math.floor(phase))*Math.PI*2;
+    const lean=axis[3]+axis[4]*Math.sin(turn-.23);
+    function transfer(start,x,y,h,lift){
+      const t=phase+start-Math.floor(phase+start),s=Math.max(0,(t-.55)/.45);
+      const advance=rig[0]*(1.1-4*t+4*s*s*s*(10+s*(-15+6*s)));
+      return [x+advance,ground-h-lift*Math.sin(Math.PI*s)**2];
+    }
+    const parts={},chains=[];
+    const direction=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const length=(a,b)=>Math.hypot(b[1]-a[1],b[0]-a[0]);
+    function link(name,a,b,u,v){
+      parts[name]=[a,u,direction(u,v)-direction(a,b)];
+    }
+    let center;
+    if(knee){
+      const end=transfer(0,...knee);
+      const rise=Math.sqrt(length(axis,knee)**2-(end[0]-axis[0])**2);
+      center=[axis[0],end[1]-rise];
+      link('thigh',axis,knee,center,end);
+      parts.shin=[knee,end,0];
+      chains.push([center,end,end]);
+    }else if(seat)center=transfer(0,axis[0],axis[1],axis[2],seat);
+    else center=[axis[0],ground-axis[2]+2.7*Math.cos(turn*2-.45)];
+    parts.body=[axis,center,lean];
+    if(seat)parts.fold=[axis,transfer(0,axis[0],axis[1],support.fold,seat),0];
+    for(const [name,start,sx,sy,ex,ey,gx,gy,h,lift] of limbs){
+      const a=[sx,sy],b=[ex,ey],p=[gx,gy];
+      const u=strideTurn(axis,a,center,lean),carry=parts[start];
+      const target=carry?strideTurn(carry[0],p,carry[1],carry[2]):transfer(start,gx,gy,h,lift);
+      const sign=-Math.sign((gx-sx)*(ey-sy)-(gy-sy)*(ex-sx));
+      const v=strideHinge(u,target,length(a,b),length(b,p),sign);
+      link(name+'1',a,b,u,v);
+      link(name+'2',b,p,v,target);
+      parts[name]=[p,target,carry?.[2]||0];
+      chains.push([u,v,target]);
+    }
+    for(const [name,owner,x,y,swing,delay,rest=0]of support.props||[]){
+      const [a,b,r]=parts[owner],p=[x,y];
+      parts[name]=[p,strideTurn(a,p,b,r),r+rest+swing*Math.sin(turn-delay)];
+    }
+    return {parts,chains,lean,center,turn};
+  }
+  function braceDraw(c,img,frame,rig,phase,factor,motion){
+    const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
+    const ground=frame.pivot[1]*200;
+    const {parts,chains}=rig[6].gown?gownPose(rig,phase,ground):bracePose(rig,phase,ground);
+    c.save();
+    c.scale(scale*factor,scale*factor);c.translate(-left-frame.pivot[0]*width,-ground);
+    const base=motion&&c.getTransform?.();
+    for(const [id,path,dx=0,dy=0] of rig[6].gown||rig[6].brace.plates){
+      const [a,b,angle]=parts[id];
+      c.save();c.translate(b[0],b[1]);c.rotate(angle);c.translate(-a[0],-a[1]);
+      c.beginPath();c.moveTo(path[0],path[1]);
+      for(let j=2;j<path.length;j+=2)c.lineTo(path[j],path[j+1]);
+      c.closePath();c.clip();strideTile(c,img,frame,dx,dy);
+      c.restore();
+    }
+    if(base){
+      const limbs=chains.map(bones=>bones.flatMap(([x,y])=>[
+        base.e+base.a*x+base.c*y,base.f+base.b*x+base.d*y
+      ]));
+      const [a,b,angle]=parts.body;
+      c.translate(b[0],b[1]);c.rotate(angle);c.translate(-a[0],-a[1]);
+      const m=c.getTransform(),cyclesPerTick=motion.velocityX/(4*rig[0]*motion.nativeWorldScale*factor*scale);
+      strideBounds.set(motion,{phase,cyclesPerTick,limbs,radius:rig[1]*Math.abs(base.a),
+        left:m.e+m.a*left+m.c*100,right:m.e+m.a*(left+width)+m.c*100,top:m.f+m.b*100,height:200*m.d});
+    }
+    c.restore();
+  }
+  // Beneath the gown the boots still use the same heel-to-toe contacts.
+  // The train hangs from the waist. The lifted panels attach to the
+  // supporting hand while the inner facing clears the passing knee.
+  function gownPose(rig,phase,ground){
+    const t=(phase-Math.floor(phase))*Math.PI*2;
+    const {body,joints}=walkBones(rig,phase,ground);
+    const waist=[123,81],center=[123,81+body],lean=.018*Math.sin(t-.36);
+    const turn=origin=>strideTurn(waist,origin,center,lean);
+    const elbow=[104,73],b=turn(elbow),hand=[127,102];
+    const arm=lean-.068+.064*Math.cos(t)+.027*Math.sin(2*t);
+    const lift=strideTurn(elbow,hand,b,arm);
+    const advance=(joints[1].jx-joints[0].jx)/64;
+    const parts={
+      body:[waist,center,lean],sleeve:[elbow,b,arm],
+      flowers:[[139,67],turn([139,67]),lean+.13*Math.sin(t+.22)],
+      skirt:[waist,center,.012+.025*Math.sin(t+.8)],
+      train:[waist,center,.012+.011*Math.sin(t+.15)],
+      front:[hand,lift,-.012-.081*advance],
+      lift:[hand,lift,-.024-.05*advance],
+      satin:[waist,center,-.055+.038*Math.sin(t-.65)],
+    };
+    const chains=joints.map(({hx,hy,jx,jy,tx,ty,pitch},i)=>{
+      parts[i?'shoe':'other']=[[162,184],[tx,ty+body],pitch];
+      return [[hx,hy+body],[jx,jy+body],[tx,ty+body]];
+    });
+    return {parts,chains};
+  }
   function walkDraw(c,img,frame,rig,phase,factor,motion){
+    if(rig[6]?.metal)return metalDraw(c,img,frame,rig,phase,factor,motion);
+    if(rig[6]?.propulse)return propulseDraw(c,img,frame,rig,phase,factor,motion);
+    if(rig[6]?.fauna)return faunaDraw(c,img,frame,rig,phase,factor,motion);
+    if(rig[6]?.brace||rig[6]?.gown)return braceDraw(c,img,frame,rig,phase,factor,motion);
     const [x,y,w,h]=frame.rect,scale=h/200,width=w/scale,left=100-width*.5;
     const [,knee,ankle,hem,split,legs,{cane,shaft,trim,arms,lining}={}]=rig;
     const [sourceX,py]=frame.pivot;
@@ -1882,12 +3001,12 @@
     c.save();
     const reverse=rig[6]?.reverse;
     c.scale((reverse?-1:1)*scale*factor,scale*factor);c.translate(-left-px*width,body-200*py);
-    const {gear,roll}=rig[6]||{};
+    const {gear,roll,staff,inset,back=0,threads,liningCuts}=rig[6]||{};
     // A few source atlases face left. Solve their joints in the same
     // forward system and undo that normalisation only when sampling.
     const paint=()=>{
       if(reverse){c.save();c.translate(200,0);c.scale(-1,1);}
-      c.drawImage(img,x,y,w,h,left,0,width,200);
+      strideTile(c,img,frame);
       if(reverse)c.restore();
     };
     function contour(part){
@@ -1895,9 +3014,20 @@
       for(let j=5;j<part.length;j+=2)c.lineTo(part[j],part[j+1]);
       c.closePath();
     }
-    const piece=!gear?paint:()=>{
+    const piece=!gear&&!staff?paint:()=>{
+      // A prop may hide two different materials. Extend the adjacent
+      // plate or cloth under that prop before the separate layers move.
+      if(inset)for(const patch of inset){
+        const [dx,dy,x,y]=patch;
+        c.save();c.beginPath();c.moveTo(x,y);
+        for(let i=4;i<patch.length;i+=2)c.lineTo(patch[i],patch[i+1]);
+        c.closePath();c.clip();c.translate(dx,dy);paint();c.restore();
+      }
       c.save();
-      for(const part of gear){
+      if(staff)for(let i=8;i<10;i++){
+        c.beginPath();c.rect(-80,-10,370,230);c.moveTo(staff[i][0],staff[i][1]);line(staff[i]);c.closePath();c.clip('evenodd');
+      }
+      if(gear)for(const part of gear){
         c.beginPath();c.rect(-80,-10,370,230);contour(part);c.clip('evenodd');
       }
       paint();c.restore();
@@ -1929,11 +3059,12 @@
       const end=cane?(edge<0?cane[5]:shaft.at(-1)):hem.at(-1);
       c.lineTo(250,end);c.lineTo(250,edge);c.closePath();
       if(edge<0){
-        const [p,q]=joints,r=knee*1.4;
-        c.moveTo(q.hx+r,q.hy);c.arc(q.hx,q.hy,r,0,-Math.PI*2,true);
+        const [p,q]=joints,r=rig[6]?.cap??knee*1.4,front=rig[6]?.waist??r;
+        c.moveTo(q.hx+front,q.hy);c.arc(q.hx,q.hy,front,0,-Math.PI*2,true);
         c.moveTo(p.hx+r,p.hy);c.arc(p.hx,p.hy,r,0,-Math.PI*2,true);
-        c.moveTo(p.hx,p.hy-knee);c.lineTo(p.hx,p.hy+knee);
-        c.lineTo(q.hx,q.hy+knee);c.lineTo(q.hx,q.hy-knee);c.closePath();
+        const band=Math.min(knee,front);
+        c.moveTo(p.hx,p.hy-band);c.lineTo(p.hx,p.hy+band);
+        c.lineTo(q.hx,q.hy+band);c.lineTo(q.hx,q.hy-band);c.closePath();
       }
       c.clip();
     }
@@ -1945,6 +3076,92 @@
     const centerX=(legs[0][0]+legs[1][0])*.5,centerY=(legs[0][1]+legs[1][1])*.5;
     const weight=rig[6]?.balance?.[3]??1;
     let lean=weight*(.017*Math.cos(phase*2*Math.PI)+.008*Math.sin(phase*4*Math.PI));
+    // A sword, rifle or trailing hem can cross more than one limb. It
+    // pivots once with its carrier, never once for each passing knee.
+    // Paint the outermost layer last. A carried blade can lie across
+    // a trailing coat, so remove that blade from the coat itself too.
+    function layer(i){
+      const part=gear[i],[ex,ey,degrees]=part;
+      // Preserve the material immediately under the sleeve at its pivot.
+      // It belongs to the upper arm and turns only with the shoulders.
+      const seam=rig[6].sleeves?.[i];
+      if(seam){
+        c.save();c.beginPath();c.arc(ex,ey,seam,0,Math.PI*2);c.clip();paint();c.restore();
+      }
+      c.save();c.translate(ex,ey);
+      let angle=(1-Math.cos(phase*2*Math.PI))*Math.PI/360*degrees;
+      // A low trailing tentacle or knuckle can brush the ground. Limit
+      // its rotation at the joint, leaving the planted feet unchanged.
+      const edge=rig[6].clear?.[i];
+      if(edge){
+        const [tx,ty]=edge,dx=tx-ex,dy=ty-ey,length=Math.hypot(dx,dy);
+        const limit=200*py-body-centerY-Math.cos(lean)*(ey-centerY)-Math.sin(lean)*(ex-centerX);
+        const a=lean+angle,h=dx*Math.sin(a)+dy*Math.cos(a);
+        if(h>limit){
+          const tilt=Math.acos(Math.max(-1,Math.min(1,limit/length)));
+          const side=Math.sign(dx*Math.cos(a)-dy*Math.sin(a));
+          angle-=side*(tilt-Math.acos(Math.max(-1,Math.min(1,h/length))));
+        }
+      }
+      c.rotate(angle);
+      c.translate(-ex,-ey);
+      // The strings rotate with the puppet about the fixed controller.
+      if(threads?.[i]){
+        c.strokeStyle='rgba(36,31,32,.85)';c.lineWidth=1.15;
+        c.beginPath();
+        for(const [x,y] of threads[i]){c.moveTo(ex,ey);c.lineTo(x,y);}
+        c.stroke();
+      }
+      const {folds,underlap}=rig[6];
+      // The leading leg may hide a strip across two panels of the same
+      // cloak. Its underlap continues behind that leg as the foot lifts.
+      if(underlap?.[i]){
+        const [dx,dy,x,y,...points]=underlap[i];
+        c.save();c.beginPath();c.moveTo(x,y);line(points);c.closePath();c.clip();
+        c.translate(dx,dy);paint();c.restore();
+      }
+      c.beginPath();contour(part);c.clip();
+      const fold=folds?.[i];
+      // The portion of an overcoat hidden by a moving prop is continued
+      // from its neighbouring material, in the space of the coat.
+      if(fold){
+        const [dx,dy,x,y]=fold;
+        c.save();c.beginPath();c.moveTo(x,y);
+        for(let k=4;k<fold.length;k+=2)c.lineTo(fold[k],fold[k+1]);
+        c.closePath();c.clip();c.translate(dx,dy);paint();c.restore();
+      }
+      for(let j=0;j<i;j++){
+        c.beginPath();c.rect(-80,-10,370,230);contour(gear[j]);c.clip('evenodd');
+      }
+      paint();c.restore();
+    }
+    // A strip of the original material stays behind each interior seam.
+    // These are islands under the sleeve or coat, clear of the free edge.
+    const weave=rig[6]?.weave;
+    if(weave){
+      c.save();c.translate(centerX,centerY);c.rotate(lean);c.translate(-centerX,-centerY);
+      c.beginPath();
+      for(const path of weave){c.moveTo(path[0],path[1]);line(path);c.closePath();}
+      c.clip();paint();c.restore();
+    }
+    if(back){
+      c.save();c.translate(centerX,centerY);c.rotate(lean);c.translate(-centerX,-centerY);
+      for(let j=gear.length-1;j>=gear.length-back;j--)layer(j);
+      c.restore();
+    }
+    const support=staff&&staffPose(rig,phase,200*py,body,lean);
+    if(staff){
+      c.save();c.translate(support.hx,support.hy);c.rotate(support.handle);
+      c.translate(-staff[2],-staff[3]);
+      c.save();c.beginPath();c.moveTo(staff[9][0],staff[9][1]);line(staff[9]);c.clip();paint();c.restore();
+      if(staff[10]){
+        // In the source the toe hides a short run of the shaft.
+        const [x,y,w,h]=staff[10];
+        c.beginPath();c.rect(x,y-.5,w,h);c.clip();c.translate(h*(staff[4]-staff[2])/(staff[5]-staff[3]),h);
+        paint();
+      }
+      c.restore();
+    }
     if(cane){
       // A third rigid support. Its tip travels with the far foot. The
       // shoulder follows the grip through the arc, even on a short step.
@@ -1967,14 +3184,25 @@
       c.restore();
     }
     for(let i=0;i<2;i++){
+      if(joints[i].partial)continue;
       const {hx,hy,kx,ky,ax,ay,upper,lower,pitch,tx,ty,jx,jy,color}=joints[i];
       const edge=i?250:-50;
       const ankleAngle=-legs[i][6]*Math.PI/180;
       // A coat, sword or pistol can hide part of a leg in the source.
       // Keep that narrow seam in the shade of its own trouser material.
       c.fillStyle='#'+color.toString(16).padStart(6,'0');
-      link(hx,hy,knee*.84,jx,jy,knee*.73);c.fill();
-      link(jx,jy,knee*.73,tx,ty,ankle*.75);c.fill();
+      // When the source coat hides a link, carry the material of its
+      // visible counterpart behind the cut, with the same rigid rotation.
+      function underlay(ax,ay,bx,by,part){
+        c.fill();
+        if(!liningCuts?.[part])return;
+        const [u,v,s,t]=liningCuts[part];
+        c.save();c.clip();c.translate((ax+bx)/2,(ay+by)/2);
+        c.rotate(Math.atan2(by-ay,bx-ax)-Math.atan2(t-v,s-u));
+        c.translate(-(u+s)/2,-(v+t)/2);paint();c.restore();
+      }
+      link(hx,hy,knee*.84,jx,jy,knee*.73);underlay(hx,hy,jx,jy,2*i);
+      link(jx,jy,knee*.73,tx,ty,ankle*.75);underlay(jx,jy,tx,ty,2*i+1);
       if(!i&&lining){
         const [cx,cy,r,up,down]=lining;
         c.save();c.clip();c.translate(jx,jy);
@@ -1996,7 +3224,20 @@
         c.beginPath();c.rect(-ankle*2,-1,70,legs[i][7]+1);c.moveTo(ankle,0);c.arc(0,0,ankle,0,2*Math.PI);
         c.clip();c.rotate(-ankleAngle);c.translate(-ax,-ay);
       }
-      piece();c.restore();
+      piece();
+      const skates=rig[6]?.skates;
+      if(skates){
+        const [radius]=skates,points=skates[4+i];
+        // The hub follows the skate, so include its travel relative to
+        // the hips. The world distance per cycle is a whole number of turns.
+        const spin=(4*rig[0]*(phase-Math.floor(phase))+tx-hx)/radius;
+        for(let n=0;n<points.length;n+=2){
+          const x=points[n],y=points[n+1];
+          c.save();c.beginPath();c.arc(x,y,radius*.79,0,Math.PI*2);c.clip();
+          c.translate(x,y);c.rotate(spin);c.translate(-x,-y);paint();c.restore();
+        }
+      }
+      c.restore();
       segment(jx,jy,lower,kx,ky);
       if(roll){
         kneeCut(kx,ky,hx,hy,ax,ay,true);bootCut(ax,ay,ankleAngle,false);
@@ -2009,13 +3250,18 @@
       else{link(hx,hy,knee*1.3,kx,ky,knee+.5);c.clip();}
       piece();c.restore();
     }
+    if(staff){
+      c.save();c.translate(support.x,support.y);c.rotate(support.elbow);
+      c.translate(-staff[0],-staff[1]);
+      c.beginPath();c.moveTo(staff[8][0],staff[8][1]);line(staff[8]);c.clip();paint();c.restore();
+    }
     const base=motion&&c.getTransform?.();
     c.translate(centerX,centerY);c.rotate(lean);c.translate(-centerX,-centerY);
     if(base){
       const m=c.getTransform();
       // Accessory anchors refer to the unbent cell, not to the changing
       // width of a passing stride. Carry the original datum with the torso.
-      const limbs=joints.map(({hx,hy,jx,jy,tx,ty})=>[
+      const limbs=joints.filter(j=>!j.partial).map(({hx,hy,jx,jy,tx,ty})=>[
         base.e+base.a*hx,base.f+base.d*hy,base.e+base.a*jx,base.f+base.d*jy,
         base.e+base.a*tx,base.f+base.d*ty
       ]);
@@ -2049,14 +3295,7 @@
     }else{
       c.save();shirt(-5);piece();c.restore();
     }
-    // A sword, rifle or trailing hem can cross more than one limb. It
-    // pivots once with its carrier, never once for each passing knee.
-    if(gear)for(const part of gear){
-      const [ex,ey,degrees]=part;
-      c.save();c.translate(ex,ey);
-      c.rotate((1-Math.cos(phase*2*Math.PI))*Math.PI/360*degrees);
-      c.translate(-ex,-ey);c.beginPath();contour(part);c.clip();paint();c.restore();
-    }
+    if(gear)for(let j=gear.length-back-1;j>=0;j--)layer(j);
     c.restore();
   }
   function drawStride(c,image,fighter,frame,pose,face,factor) {

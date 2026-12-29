@@ -94,19 +94,22 @@ function applyStatus(s,a,d,m){const machine=d.f.combat.passive.machine||d.f.visu
 }
 function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_PASS19_SMOKE?.isMove(m))return{hit:false,nonDamaging:true};if(d.life<=0)return {hit:false};const throwing=m.level==='throw';
  if(throwing&&(d.hit>0||d.blockstun>0||!d.onGround||d.throwProtect>0||!a.onGround))return{hit:false};
- if(throwing&&s.frame-d.lastTech<=7){d.throwProtect=a.throwProtect=65;a.hit=d.hit=10;a.attack=d.attack=null;a.vx=-a.face*4;d.vx=a.face*4;event(s,'throwTech',d);fx(s,(a.x+d.x)/2,(bodyY(a,160)+bodyY(d,160))/2,'ring','counter','DÉCHOPE');return{hit:true,teched:true};}
+ // Optional drawing snapshot. No visual record enters the event log or the replay.
+ const stamp=root.CQC_IMPACTS?.capture?.(a,d,m,projectile,box(d),m.kind==='melee'?hitbox(a):null);
+ if(throwing&&s.frame-d.lastTech<=7){d.throwProtect=a.throwProtect=65;a.hit=d.hit=10;a.attack=d.attack=null;a.vx=-a.face*4;d.vx=a.face*4;event(s,'throwTech',d);fx(s,(a.x+d.x)/2,(bodyY(a,160)+bodyY(d,160))/2,'ring','counter','DÉCHOPE');stamp?.(s.fx.at(-1),'escape');return{hit:true,teched:true};}
  const frontal=(a.x-d.x)*d.face>=-8;
  if(!forced&&frontal&&canParry(d,m,!!projectile)){
   const par=d.attack.def;d.stats.parries++;d.meter=clamp(d.meter+10+(d.f.combat.passive.parryMeter||0),0,100);
   if(par.restoreOnParry) {d.r=clamp(d.r+par.restoreOnParry,0,d.f.combat.resource.max);}
   if(projectile&&projectile.reflections<1){projectile.owner=d.slot;projectile.ownerActorId=d.actorId;projectile.vx=-projectile.vx;projectile.face=d.face;projectile.reflections++;projectile.hitTargets={};projectile.damageScale*=.85;projectile.x=bodyPoint(d,62,0).x;event(s,'reflect',d,{projectile:projectile.id});}
   else{if(projectile)projectile.dead=true;a.hit=32;a.attack=null;a.vx=d.face*7;damage(s,d,a,{...par,kind:'melee',level:'mid',tag:'counter'}, {forced:true});event(s,'parry',d,{target:a.slot});}
-  fx(s,d.x,bodyY(d,140),'ring','counter','PARADE');d.attack=null;d.cool=16;return{hit:true,parried:true};
+  fx(s,d.x,bodyY(d,140),'ring','counter','PARADE');stamp?.(s.fx.at(-1),projectile?.owner===d.slot?'reflect':'parry');d.attack=null;d.cool=16;return{hit:true,parried:true};
  }
- if(!forced&&projectile&&frontal&&d.buffs.barrier&& !['fire','explosive','rocket'].includes(m.tag)&&!m.fuse){buffHit(d,'barrier');projectile.dead=true;event(s,'barrier',d);fx(s,d.x,bodyY(d,130),'ring','shield','DÉVIÉ');return{hit:true,blocked:true};}
+ if(!forced&&projectile&&frontal&&d.buffs.barrier&& !['fire','explosive','rocket'].includes(m.tag)&&!m.fuse){buffHit(d,'barrier');projectile.dead=true;event(s,'barrier',d);fx(s,d.x,bodyY(d,130),'ring','shield','DÉVIÉ');stamp?.(s.fx.at(-1),'barrier');return{hit:true,blocked:true};}
  const blocking=!forced&&d.block&&frontal&&!throwing&&(m.level!=='low'||d.crouch);
  const armor=!forced&&!throwing&&!['electric','emp','rail'].includes(m.tag)&&!!d.buffs.armor;
  const reactive=!forced&&!throwing&&!['electric','emp','rail'].includes(m.tag)&&!!d.buffs.reactive;
+ let escaped=false;
  const base=Math.max(0,m.damage||0)*clamp(a.f.power||1,.85,1.18)*scale*(projectile?.damageScale||1);
  const precision=(m.tag==='precision'||m.tag==='rail')&&(projectile?.steady||a.attack?.steady)?1.15:1;
  const marked=!!d.statuses.marked&&(!!projectile||(a.f.combat.passive.markMelee||d.statuses.marked.contactUntil>s.frame)&&m.kind==='melee');
@@ -132,7 +135,7 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
   d.comboHits++;d.comboQuiet=0;const stun=Math.min(35,throwing?32:14+Math.round(amount/100));d.hit=Math.max(d.hit,stun);d.comboStun+=stun;d.block=false;d.attack=null;d.cool=0;
   d.vx=(projectile?Math.sign(projectile.vx):a.face)*(throwing?8:5);if(m.launch&&d.comboHits<4){d.vy=m.launch;d.onGround=false;}
   if(throwing){d.throwProtect=110;a.throwProtect=Math.max(a.throwProtect,30);d.x=actorX(s,d,d.x+a.face*48);}
-  if(d.comboStun>=105){d.hit=12;d.vx=a.face*14;d.throwProtect=150;d.comboStun=0;event(s,'comboEscape',d);}
+  if(d.comboStun>=105){d.hit=12;d.vx=a.face*14;d.throwProtect=150;d.comboStun=0;event(s,'comboEscape',d);escaped=true;}
   applyStatus(s,a,d,m);
   a.meter=clamp(a.meter+6,0,100);d.meter=clamp(d.meter+4,0,100);
   if(a.f.combat.passive.bladeEnergy&&['blade','knife','tentacle'].includes(m.tag))a.r=clamp(a.r+a.f.combat.passive.bladeEnergy,0,a.f.combat.resource.max);
@@ -144,6 +147,7 @@ function damage(s,a,d,m,{projectile=null,forced=false,scale=1}={}){if(root.CQC_P
   }
  }
  a.stats.hits++;a.stats.damage+=amount;s.idleTraining=0;fx(s,d.x,bodyY(d,100),blocking?'guard':'hit',m.tag);event(s,'damage',a,{target:d.slot,amount,blocked:blocking,slot:m.slot,tag:m.tag});
+ stamp?.(s.fx.at(-1),blocking?(d.blockstun?'guard':'break'):reactive?'reactive':armor?'armour':escaped?'escape':'hit',amount);
  return{hit:true,blocked:blocking,amount};
 }
 function explode(s,q){if(root.CQC_PASS19_SMOKE?.explode(s,q,{event}))return;if(q.dead)return;q.dead=true;const a=owner(s,q),radius=q.def.radius||90;

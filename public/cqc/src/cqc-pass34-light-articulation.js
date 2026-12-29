@@ -213,7 +213,20 @@
    if(JSON.stringify(m.sources)!==sources)throw Error('Light source pins changed');m.pass34LightArticulation=true;remember(m);changes.push({id:m.id,edits,parts:m.parts.length,sourcePixelsChanged:false,simulationMutation:false});
   }return{catalog:next,changes,limits:[...limits]};}
  function rotations(p,c){return value(p.rotation)+(p.channels.rotation||[]).reduce((n,b)=>n+value(c[b.channel])*b.factor,0);}
- function solve(first,second,target,reference){const a=Math.hypot(...first),b=Math.hypot(...second),requested=Math.hypot(...target),distance=clamp(requested,Math.abs(a-b)+1e-7,a+b-1e-7),q=[target[0]*distance/(requested||1),target[1]*distance/(requested||1)],base=Math.atan2(q[1],q[0]),spread=Math.acos(clamp((a*a+distance*distance-b*b)/(2*a*distance),-1,1)),solutions=[base+spread,base-spread].map(t=>{const end=[a*Math.cos(t),a*Math.sin(t)],other=Math.atan2(q[1]-end[1],q[0]-end[0]),upper=wrap((Math.atan2(first[1],first[0])-t)/DEG),lower=wrap((Math.atan2(second[1],second[0])-other)/DEG-upper);return{upper,lower,error:Math.abs(wrap(upper-reference[0]))+Math.abs(wrap(lower-reference[1]))};});return{...solutions.sort((a,b)=>a.error-b.error)[0],clamped:Math.abs(requested-distance)>1e-5,requestedDistance:requested,actualDistance:distance};}
+ function solve(first,second,target,reference,bend=0){
+  const a=Math.hypot(...first),b=Math.hypot(...second),requested=Math.hypot(...target);
+  const distance=clamp(requested,Math.abs(a-b)+1e-7,a+b-1e-7);
+  const q=[target[0]*distance/(requested||1),target[1]*distance/(requested||1)];
+  const base=Math.atan2(q[1],q[0]),spread=Math.acos(clamp((a*a+distance*distance-b*b)/(2*a*distance),-1,1));
+  function angles(t){
+   const end=[a*Math.cos(t),a*Math.sin(t)],other=Math.atan2(q[1]-end[1],q[0]-end[0]);
+   const upper=wrap((Math.atan2(first[1],first[0])-t)/DEG);
+   const lower=wrap((Math.atan2(second[1],second[0])-other)/DEG-upper);
+   return {upper,lower,error:Math.abs(wrap(upper-reference[0]))+Math.abs(wrap(lower-reference[1]))};
+  }
+  const choice=bend?angles(base+bend*spread):[angles(base+spread),angles(base-spread)].sort((u,v)=>u.error-v.error)[0];
+  return {...choice,clamped:Math.abs(requested-distance)>1e-5,requestedDistance:requested,actualDistance:distance};
+ }
  function gait(travel,phaseOffset,stride,lift){const duty=.64,cycle=2*stride/duty,phase=mod(travel/cycle+phaseOffset,1);if(phase<=duty)return{phase,stance:true,shift:cycle*(duty*.5-phase),lift:0,cycle};const t=(phase-duty)/(1-duty),smooth=t*t*(3-2*t);return{phase,stance:false,shift:-stride+2*stride*smooth,lift:Math.sin(Math.PI*t)*lift,cycle};}
  // Suspension travel, elevation at rest relative to the bore, optical
  // head pan, and near-foot reach/lift. Values are in native rig units.
@@ -293,12 +306,16 @@
   // A presentation step is made on the spot. Never convert the screen
   // coordinate or the other player's movement into travel for these feet.
   const inPlace=finite(p.cueLevel),flex=inPlace?clamp(p.cueLevel,0,1)*4.5:0;
+  // The two MGS4 drawings have collinear hip, knee and ankle sockets.
+  // The closest solution can flip the knee as the foot passes the hip.
+  // Keep the fold towards the front of the current view throughout gait.
+  const bend=activeWalking&&!inPlace?(id==='gekko_mgs4_right'?-1:id==='gekko_mgs4_ps3_2008'?1:0):0;
   const neutral=root.CQC_MACHINE_PARTS.pose(def,result),compression=dead?0:flex+(activeWalking&&!inPlace?(id==='battle_gear_mgsv2015'?12:3):0)+(move?move.compression:brace*2.4);c.pass34LightCompression=compression;const current=root.CQC_MACHINE_PARTS.pose(def,result),diagnostics=[];
   for(const [index,leg]of legs.entries()){const disabled=dead||result.flags['part'+(/far/.test(leg.key)?1:0)+'Destroyed']===true||value(c[leg.key+'Damage'])>0;if(disabled)continue;const offset=legs.length===4?{front_near:0,rear_far:0,front_far:.5,rear_near:.5}[leg.key]:index*.5,g=activeWalking?(inPlace?
     {phase:progress,stance:index!==p.stepSide,shift:0,lift:index===p.stepSide&&!p.reducedMotion?lift*Math.sin(progress*Math.PI):0}:
     gait(travel,offset,stride,lift)):{phase:0,stance:true,shift:0,lift:0},event=result.motionEvent,stomp=event&&/stomp|step|kick/.test(event.kind||event.id||'')&&(event.sources||[0]).some(i=>(i%2?'far':'near')===(/far/.test(leg.key)?'far':'near')),eventLift=stomp&&result.motionPhase==='windup'?Math.sin(clamp(value(event.age)/Math.max(1,value(event.warn)),0,1)*Math.PI)*16:0,
     near=leg.key==='near'&&move,kick=!move&&id.includes('gekko')&&leg.key==='near'&&attacking&&/heavy|light|kick|attack/.test(p.action||'')&&!/stomp|shot|gun|gatling|beam|volley|rail/.test(event?.kind||'')?Math.sin(progress*Math.PI):0,
-    foot=neutral.get(leg.foot).matrix,target=[foot[4]+g.shift+(near?move.x:kick*13),foot[5]-g.lift-eventLift-(near?move.y:kick*18)],upper=def.parts.find(p=>p.id===leg.upper),lower=def.parts.find(p=>p.id===leg.lower),end=def.parts.find(p=>p.id===leg.foot),parent=upper.parent?current.get(upper.parent).matrix:[def.scale[0],0,0,def.scale[1],0,0],q=inverse(parent,target),joint=[upper.offset[0],-upper.offset[1]],v1=[lower.offset[0],-lower.offset[1]],v2=[end.offset[0],-end.offset[1]],baseUpper=rotations(upper,c),baseLower=rotations(lower,c),delta=solve(v1,v2,[q[0]-joint[0],q[1]-joint[1]],[baseUpper,baseLower]),u=wrap(delta.upper-baseUpper),l=wrap(delta.lower-baseLower);
+    foot=neutral.get(leg.foot).matrix,target=[foot[4]+g.shift+(near?move.x:kick*13),foot[5]-g.lift-eventLift-(near?move.y:kick*18)],upper=def.parts.find(p=>p.id===leg.upper),lower=def.parts.find(p=>p.id===leg.lower),end=def.parts.find(p=>p.id===leg.foot),parent=upper.parent?current.get(upper.parent).matrix:[def.scale[0],0,0,def.scale[1],0,0],q=inverse(parent,target),joint=[upper.offset[0],-upper.offset[1]],v1=[lower.offset[0],-lower.offset[1]],v2=[end.offset[0],-end.offset[1]],baseUpper=rotations(upper,c),baseLower=rotations(lower,c),delta=solve(v1,v2,[q[0]-joint[0],q[1]-joint[1]],[baseUpper,baseLower],bend),u=wrap(delta.upper-baseUpper),l=wrap(delta.lower-baseLower);
    if(activeWalking||compression||eventLift||kick){c['pass34Light_'+leg.key+'_upper']=u;c['pass34Light_'+leg.key+'_lower']=l;c['pass34Light_'+leg.key+'_foot']=id==='battle_gear_mgsv2015'?0:-u-l;}
    diagnostics.push({key:leg.key,phase:g.phase,stance:g.stance,travelSource:realTravel?'actual-native-displacement':'engine-frame-analytic',targetRig:target,clamped:delta.clamped,requestedDistance:delta.requestedDistance,actualDistance:delta.actualDistance,sourceLengthUpper:Math.hypot(...v1),sourceLengthLower:Math.hypot(...v2),...(id==='battle_gear_mgsv2015'?{terminalMode:'rigid-native-sole-contact',contactNativeXY:clone(battleSoles[leg.key].contact),independentAnkleInvented:false}:{})});
   }

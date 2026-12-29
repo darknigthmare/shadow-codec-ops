@@ -10,6 +10,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const gitBlob=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 const docs='docs/cqc-reprise/2026-12-12/';
 const here=docs+'kinetics/archive/';
+const undeadBridge='docs/cqc-reprise/2026-12-28/parc/fenrir-undead-bridge.txt';
+const currentBridge='public/cqc/src/cqc-pass40-fenrir-native-v1.js';
 const summary=json(here+'summary.json');
 const proof=json(here+'covered.json');
 const live=json(here+'fenrir-runtime.json');
@@ -53,10 +55,12 @@ test('Fenrir has two independently defined native views on the same historical s
     const adapter=file.endsWith('/cqc-pass40-fenrir-native-v1.js');
     const bytes=read(adapter?here+'fenrir-p50-bridge.txt':file);
     if(adapter){
-      // Check the archived source and the actual game separately. The zombie
-      // option must leave both original poses and the gameplay probe identical.
+      // P50 and the later zombie admission retain their byte-exact adapters.
+      // Grounded walking has its own live pin and motion checks below.
       const current=json(docs+'undead/browser/fenrir-original.json');
       const combat=json(docs+'undead/browser/combat.json');
+      assert.equal(file,currentBridge);
+      assert.equal(sha(read(undeadBridge)),'02ec2b8f0b71ade1f828ccfbea67b051ee122cabb6c67ad56d59441e7dd2c76e');
       assert.equal(sha(read(file)),combat.hashes[file.slice('public/cqc/'.length)]);
       assert.deepEqual(current,{...live,options:[...live.options,'zombie-archive']});
       assert.deepEqual(combat.missing,[]);
@@ -125,4 +129,98 @@ test('The 24 priorities, historical refusals and six unadmitted revisions remain
   assert.equal(held.flatMap(r=>r.sources).length,16);
   for(const row of held)for(const mode of ['core','vs','support'])assert.match(row[mode],/^Non admis/);
   for(const r of [...priority,...held])assert.ok(current.has(key(r.uid,r.family)));
+});
+
+// Both bridges execute the same pinned model. Compare the complete body,
+// aim and weapons across the transition into and out of grounded motion.
+function fenrir(bridge) {
+  const box={document:{baseURI:'http://localhost/modules/unified-versus-v055.html'},URL,
+    fetch(){throw Error('Pose evaluation requested a texture');},CQC_PASS19_COMBAT_ADDITIONS:{prepare:rows=>rows}};
+  const prefix='public/cqc/src/cqc-pass40-fenrir-';
+  for(const file of ['public/cqc/src/cqc-machine-parts-renderer-v1.js',
+    ...['admission','controller','data'].map(key=>prefix+key+'-v1.js'),bridge]){
+    runInNewContext(read(file).toString(),box,{filename:file});
+  }
+  return box.CQC_PASS40_FENRIR_CANDIDATE;
+}
+
+test('Fenrir exchanges diagonal support without changing the historical jump, dash, recoil or muzzle',()=>{
+  const prior=fenrir(undeadBridge),live=fenrir(currentBridge);
+  const position=p=>JSON.stringify([p.root,p.muzzle,p.gunAim,p.canFire,p.action,
+    ...['hull','neck','head','support_base','support_link','railgun'].map(id=>p.parts.get(id))]);
+  let airborneBefore=0,holds=0,bounds=0;
+  for(const face of [-1,1]){
+    const actor={x:640,y:568,onGround:true,face},owner='side-'+face;
+    let previous,frame=310;
+    function tick(vx,flags={},checking=false,cool=0) {
+      actor.vx=face*vx;actor.x+=actor.vx;actor.cool=cool;actor.onGround=!flags.jump;
+      const pose={frame:++frame,walk:vx!==0,...flags};
+      const a=prior.sample(owner,face,pose,actor),b=live.sample(owner,face,pose,actor);
+      assert.equal(position(a),position(b));
+      const count=b.feet.filter(f=>f.contact).length;
+      if(checking){
+        if(!a.feet.some(f=>f.contact))airborneBefore++;
+        assert.ok(count>=2&&b.reachable);
+        const [u,v,w,z]=b.feet;
+        assert.equal(u.contact,z.contact);assert.equal(v.contact,w.contact);
+        for(const [j,paw]of b.feet.entries()){
+          const lower=b.parts.get(paw.name+'_lower');
+          const end=live.controller.transformPoint(lower,lower.spec.nativeEnd);
+          assert.ok(Math.hypot(end[0]-paw.ankle[0],end[1]-paw.ankle[1])<1e-8);
+          if(paw.contact&&previous?.feet[j].contact){
+            holds++;
+            assert.deepEqual(paw.foot,previous.feet[j].foot);
+          }
+        }
+        // Repainting a paused frame cannot advance a foot.
+        if(frame%17===0)assert.deepEqual(live.sample(owner,face,pose,actor).feet,b.feet);
+      }else{
+        assert.equal(JSON.stringify(a.feet),JSON.stringify(b.feet));
+        if(cool&&!count)bounds++;
+        if(flags.jump)assert.equal(count,0);
+      }
+      previous=b;
+      return count;
+    }
+    tick(0);
+    for(const [n,v,flags]of [[40,4.136,{}],[38,-4.136,{}],[46,1.2,{guard:true}],[52,1.6544,{crouch:true}]]){
+      for(let j=0;j<n;j++)tick(v,flags,true);
+    }
+    for(let k=0;k<8;k++)for(const v of [0,0,-1.2,-4.136,4.136,1.2,0,4.136])tick(v,{},true);
+    for(let i=1;i<=10;i++)assert.ok(tick(0,{},true)>=(i===10?4:2));
+    for(let i=1;i<=13;i++)tick(9.4*.82**i,{},false,14-i);
+    for(let i=0;i<20;i++)tick(0);
+    for(let i=0;i<33;i++)tick(0,{jump:true});
+    tick(0);
+    for(let i=0;i<32;i++)tick(0,{attack:true,animationActive:true,moveKind:'melee',attackTime:i/60});
+    tick(0,{hit:true});
+    tick(0,{animationActive:true,moveKind:'projectile',moveTag:'rail'});
+  }
+  assert.ok(airborneBefore>0&&holds>800&&bounds>0);
+});
+
+test('Fenrir follows the ground after skipped frames and limits lift for reduced motion',()=>{
+  const rig=fenrir(currentBridge);
+  let max=0,small=0;
+  for(const face of [-1,1]){
+    const x0=face===1?145:845;
+    for(let i=0;i<=96;i++){
+      const actor={x:x0+face*i*4.136,y:568,vx:i?face*4.136:0};
+      const pose={frame:i,walk:!!i};
+      const full=rig.sample('full'+face,face,pose,actor);
+      const reduced=rig.sample('low'+face,face,{...pose,reducedMotion:true},actor);
+      for(const [j,paw]of full.feet.entries()){
+        const other=reduced.feet[j];
+        assert.equal(other.contact,paw.contact);
+        assert.equal(other.foot[0],paw.foot[0]);
+        max=Math.max(max,full.root[1]-paw.foot[1]);
+        small=Math.max(small,reduced.root[1]-other.foot[1]);
+      }
+      if(i%3===0){
+        const skipped=rig.sample('skip'+face,face,pose,actor);
+        assert.deepEqual(skipped.feet,full.feet);
+      }
+    }
+  }
+  assert.ok(max>25&&small<max*.25);
 });

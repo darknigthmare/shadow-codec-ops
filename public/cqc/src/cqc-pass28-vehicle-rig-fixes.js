@@ -239,7 +239,9 @@ function supports(id,pose){
  const stride=small?5:sphere?6:carrier?12:8,lift=small?5:carrier?13:8;
  const distance=finite(travel)?travel:t*.42;
  const breath=reduced?0:(1-Math.cos(t*.045))*.5;
- const depth=(stroke??0)+(reduced?0:still?pose.cueLevel*3:moving?(sphere?9:3):breath*(small?1.2:2));
+ // The sphere needs another unit of flexion for the palm to stay
+ // within reach at full stride, including the native retro view.
+ const depth=(stroke??0)+(reduced?0:still?pose.cueLevel*3:moving?(sphere?10:3):breath*(small?1.2:2));
 
  c.idleBreath=0;
  // In the absence of gameplay travel, the presentation beats lift one
