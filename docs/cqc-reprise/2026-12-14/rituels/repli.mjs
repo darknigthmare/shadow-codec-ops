@@ -44,13 +44,22 @@ try{
     const cv=document.createElement('canvas');cv.width=600;cv.height=480;
     const c=cv.getContext('2d',{willReadFrequently:true}),native=c.drawImage.bind(c);
     const rejected=[],results=[],pictures=new Map(),visuals=new Map();
-    let expected=null,seen=0,frames=0;
+    let expected=null,seen=0,frames=0,masks=0,lastMask=0,articulated=false;
+    const clip=c.clip.bind(c);
+    c.clip=(...args)=>{masks++;clip(...args);};
+    window.CQC_RITUELS_MATCH={...R,articulate(...args){
+      const painted=R.articulate(...args);
+      if(painted)articulated=true;
+      return painted;
+    }};
     // Capture the rendered atlas URL and source rectangle, not only the declared action.
     c.drawImage=(image,...args)=>{
       if(image.src){
         const file=new URL(image.src).pathname.slice(1);
         const cell=file+'#'+args.slice(0,4);
         if(expected!==cell)throw Error('Autre costume ou case '+cell+' au lieu de '+expected);
+        if(seen && lastMask===masks)throw Error('Prélèvement répété sans masque '+cell);
+        lastMask=masks;
         seen++;pictures.set(file,image);
       }
       native(image,...args);
@@ -129,8 +138,12 @@ try{
             const {frame,action}=sample(pose);
             expected=file+'#'+frame.rect;seen=0;
             c.clearRect(0,0,600,480);
-            if(!R.drawActor(c,{f,face,slot:0},300,420,1,event,age,reduced)||seen!==1)
+            articulated=false;
+            if(!R.drawActor(c,{f,face,slot:0},300,420,1,event,age,reduced))
               throw Error([name,event,age,action,'dessin absent']);
+            // One whole drawing, or distinct masks from this exact cell.
+            if(articulated?(reduced||seen<2||seen>16):seen!==1)
+              throw Error([name,event,age,action,'prélèvements',seen]);
             frames++;
             const hash=await fingerprint(frame);
             (reduced?still:normal).add(hash);
@@ -172,6 +185,7 @@ try{
         await fingerprint(frame);guards++;
       }
     }
+    window.CQC_RITUELS_MATCH=R;
     return {results,rejected,frames,guards,drawnSources:pictures.size};
   },{uids,sources,catalogue,dogSheets});
   for(const row of report.results)console.log(row.uid,row.dir,'eligible',row.eligible,

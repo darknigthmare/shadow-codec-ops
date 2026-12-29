@@ -681,16 +681,17 @@
     const card=thumbnail(f.uid)?.querySelector('canvas');
     if(!card?.offsetWidth||card.closest('.fighter-card').classList.contains(s.side===1?'p2':'p1'))return;
     const sign=s.side===1?1:-1;
+    // A thumbnail remains a control throughout a handoff. Echo the
+    // individual path inside the selection camera's 2.5% safe inset.
+    const inset=Math.min(card.clientWidth,card.clientHeight)*.02;
     const frames=Array.from({length:25},(_,i)=>{
       const p=i/24,step=path(track,p,out);
-      // The released portrait still belongs to the roster. Reveal the
-      // unselected card in place once the active pose has disappeared.
       const back=out?smooth((p-.67)/.33):0;
-      const drift=out?1-back:1;
+      const drift=(1-back)*inset/Math.max(1,Math.abs(step.x),Math.abs(step.y)*4);
       const alpha=out?Math.max(back,step.alpha):step.alpha;
       const mask=track.style==='signal'||track.style==='relay'||track.style==='draw'?1-Math.max(back,step.scan):0;
-      return {opacity:alpha,clipPath:'inset('+(mask*100)+'% 0 0)',
-        transform:'translate('+(step.x*100*drift*sign)+'%,'+(step.y*100*drift)+'%)'};
+      return {opacity:.74+.26*alpha-.09*mask,
+        transform:'translate('+(step.x*drift*sign)+'px,'+(step.y*4*drift)+'px)'};
     });
     s.cards.push(card.animate(frames,{duration:track.duration}));
   }
@@ -720,8 +721,15 @@
     s.kind=old.uid===f.uid?'costume':'select';
     const track=performanceFor(f,'selection',s.kind==='costume');
     s.track=quick?{...track,style:'quick',duration:410}:track;
-    if(s.kind==='select')cue(s,thumbnail(old.uid),'release');
-    cue(s,thumbnail(s.uid),s.kind);
+    const peer=sides.get(3-side),target=thumbnail(s.uid);
+    // Taking the card the other player just released must stop its
+    // withdrawal, without interrupting either player's large portrait.
+    if(target&&peer){
+      for(const animation of peer.cards||[])if(animation.effect?.target?.parentElement===target)animation.cancel();
+      for(const node of peer.nodes)if(node.parentElement===target)remove(peer,node);
+    }
+    if(s.kind==='select'&&peer?.uid!==old.uid)cue(s,thumbnail(old.uid),'release');
+    cue(s,target,s.kind);
     const mobile=document.getElementById('mobile-costume-p'+side+'-pass17')?.closest('.cqc-wardrobe-slot-pass19');
     if(mobile?.offsetWidth&&!quick){
       s.cards=[];
@@ -749,7 +757,7 @@
     }
   }
 
-  function play(s,f,type,track,relay){
+  function play(s,f,type,track,clock){
     const api=root.CQC_COMBAT_SPRITES,R=root.CQC_RITUELS_MATCH;
     const canvas=s.canvas,face=options.face(canvas),out=type==='retrait';
     const layer=out?s.previous:surface(s,'cqc-entree');
@@ -764,6 +772,7 @@
     const idle={time:0,actionTime:0,frame:0,action:'idle'};
     const duration=R.durations[type];
     let start,width,height,colors,box,geometry,restAxis;
+    let support;
     function frameScale(frame){
       return geometry.scale*entry.displayHeight/(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight||frame.rect[3]);
     }
@@ -774,6 +783,7 @@
       else{
         geometry=api.previewGeometry(f,box,face);
         restAxis=geometry?.bodyX;
+        if(geometry)support={worldX:geometry.x,velocityX:0,nativeWorldScale:geometry.scale,source:'selection'};
         // Two independent rests can share one mirrored set of gestures. Fit
         // each transition to the visible torso on that side, keeping the
         // artist's original idle framing and combat pivot intact.
@@ -810,26 +820,30 @@
       // the idle body axis and retain the whole tile at the original scale.
       const axis=api.selectionGestureAxis(frame)??x*w;
       const target=restAxis-(axis-x*w)*(reflect?-1:1)*scale;
-      return {x:Math.max(min,Math.min(max,target)),y};
+      const anchor=Math.max(min,Math.min(max,target));
+      // On a registered guard or low stance the feet stay planted. Allow
+      // room for the shoulders and head without resizing the drawing.
+      const margin=Math.max(w,h)*scale*.04;
+      const settle=(action==='guard'||action==='crouch')&&Math.min(anchor-min,max-anchor,y-py*h*scale)>margin;
+      return {x:anchor,y,settle:settle&&action,frame};
     }
     function draw(){
       if(!s.nodes.has(layer)||sides.get(s.side)!==s)return;
       if(!enabled()||!canvas.offsetWidth||canvas.dataset.zoom==='true'){stop(s);return}
       if(canvas.width!==width||canvas.height!==height)fit();
-      const p=Math.min(1,((relay?.now??performance.now())-start)/track.duration);
-      if(p>=1&&out){c.clearRect(0,0,width,height);return}
-      const age=Math.min(duration-1,Math.floor(p*duration/.93));
-      const {x,y,alpha,scan}=relay?{x:0,y:0,alpha:1}:path(track,p,out),dx=face*x*width,dy=y*height;
+      const p=Math.min(1,(clock.now-start)/track.duration);
+      const time=p*duration/.93,tick=Math.min(duration-1,time),age=Math.floor(tick);
+      const {x,y,alpha,scan}=clock.costume?{x:0,y:0,alpha:1}:path(track,p,out),dx=face*x*width,dy=y*height;
       const floor=geometry?.floor??(box.y+box.height);
       const size=geometry?.standingHeight??box.height;
       c.clearRect(0,0,width,height);
       c.save();
-      if(relay){
-        const edge=relay.edge;
+      if(clock.costume){
+        const edge=clock.edge;
         c.beginPath();c.rect(0,out?0:edge,width,out?edge:height-edge);c.clip();
       }
       if(!machine){
-        c.globalAlpha=relay?1:out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
+        c.globalAlpha=clock.costume?1:out?1-smooth((p-.29)/.44):track.style==='quick'?1:smooth(p/.32);
         c.fillStyle=colors;c.fillRect(0,0,width,height);
       }
       c.globalAlpha=alpha;
@@ -841,7 +855,10 @@
       c.translate(dx,dy);
       const active=out?p>.035:p<.93;
       if(machine){
-        const pose=active&&R.machinePose(f,face,type,age);
+        // The mechanism has a continuous clock. Its last exposure is a
+        // hold, so the joint interpolation never runs past the cue.
+        const end=track.beats.find(b=>b.end>age)?.end??duration;
+        const pose=active&&R.machinePose(f,face,type,Math.min(tick,end-1));
         if(!pose||!R.drawMachineFitted(c,f,box,face,pose))
           root.CQC_PASS18_MACHINES.drawFitted(c,f,box,face,idle);
       }else{
@@ -849,32 +866,29 @@
         const origin=place(pose);
         c.save();
         if(origin)c.translate(origin.x-geometry.x,origin.y-geometry.y);
-        api.drawFitted(c,f,box,face,{...(origin?pose:idle),strideAxis:restAxis,entityKey:type+'-'+s.side});
+        // Utility cues sometimes choose the same guard tile. Keep that
+        // actual action and animate its hold without inventing an attack.
+        const held=origin?.settle&&root.CQC_CADENCE?.lookup?.(origin.frame)?{
+          ...pose,[origin.settle]:true,animationActive:false,motion:true,
+          nativeSpriteMotion:support,frame:Math.floor((clock.now-start)*.06)
+        }:pose;
+        api.drawFitted(c,f,box,face,{...(origin?held:idle),strideAxis:restAxis,entityKey:type+'-'+s.side});
         c.restore();
       }
       if(active){
         c.globalAlpha*=smooth(p/.08)*smooth((1-p)/.13);
-        R.accent(c,f,face,type,age,geometry?.bodyX??width/2,floor,size,false);
+        R.accent(c,f,face,type,time,geometry?.bodyX??width/2,floor,size,false);
       }
       c.restore();c.globalAlpha=1;
-      if(relay&&!out&&relay.edge>0&&relay.edge<height){
-        c.fillStyle=ink;c.fillRect(0,relay.edge,width,Math.max(1,height/320));
+      if(clock.costume&&!out&&clock.edge>0&&clock.edge<height){
+        c.fillStyle=ink;c.fillRect(0,clock.edge,width,Math.max(1,height/320));
       }
       // Even if a slow frame skipped the last beat, end at the exact
       // idle pose and anchor before releasing the overlay.
       if(p>=1){remove(s,layer);s.incoming=null;return}
-      if(!relay)requestAnimationFrame(draw);
     }
-    function enter(){
-      if(start!==undefined||!s.nodes.has(layer)||sides.get(s.side)!==s)return;
-      start=performance.now();
-      if(!out)cue(s,canvas.parentElement,s.kind);
-      draw();
-    }
-    if(out){
-      if(relay){start=relay.now;return draw}
-      enter();return;
-    }
+    start=out?clock.start:clock.enter;
+    if(out)return draw;
     s.incoming=layer;
     // Decode the handful of relevant pages concurrently with the departure.
     // Idle or slow network never blocks the menu or resurrects an old cue.
@@ -889,52 +903,42 @@
         if(!api.status(f.uid,ask).ready)api.whenReady(f.uid,ask).catch(()=>{});
       }
     }
-    if(relay){start=s.enterAt;return draw}
-    const delay=s.enterAt-performance.now();
-    if(delay>0)later(s,delay,enter);
-    else enter();
-  }
-  // Both costumes must use the same pixel boundary on the same frame.
-  // Separate bottom-up reveals hid both heads midway through the swap.
-  function changeCostume(s,f,fighter,track){
-    const relay={now:performance.now()};
-    const end=relay.now+track.duration;
-    const depart=play(s,fighter,'retrait',track,relay);
-    const arrive=play(s,f,'selection',s.track,relay);
-    let announced=false;
-    function frame(){
-      if(!s.incoming||sides.get(s.side)!==s)return;
-      relay.now=performance.now();
-      const progress=smooth((relay.now-s.enterAt)/(end-s.enterAt));
-      relay.edge=Math.round(s.canvas.height*(1-progress));
-      if(relay.now<end)depart();
-      else if(s.previous){remove(s,s.previous);s.previous=null}
-      if(s.incoming&&relay.now>=s.enterAt){
-        if(!announced){cue(s,s.canvas.parentElement,s.kind);announced=true}
-        arrive();
-      }
-      if(s.incoming)requestAnimationFrame(frame);
-    }
-    frame();
+    return draw;
   }
   function after(canvas,f,status){
     const s=sides.get(player(canvas));
     if(!s?.pending||s.key!==identity(f)||status==='loading')return;
     if(!enabled()||status!=='ready'||!canvas.offsetWidth){stop(s);return}
     s.pending=false;
-    if(s.exit){
-      const {fighter,track}=s.exit;
-      s.exit=null;
-      delete s.previous.dataset.hold;
-      // The entrance starts while the outgoing figure is still visible.
-      s.enterAt=performance.now()+track.duration*.3;
-      if(s.kind==='costume'){changeCostume(s,f,fighter,track);return}
-      play(s,fighter,'retrait',track);
-      later(s,track.duration,()=>{remove(s,s.previous);s.previous=null});
-    }else if(s.previous){
-      remove(s,s.previous);s.previous=null;
+    const exit=s.exit;
+    s.exit=null;
+    if(s.previous)delete s.previous.dataset.hold;
+    // Each player owns one clock. If a slow frame skips the handoff the
+    // incoming fighter is already in motion when the old layer is removed.
+    const start=performance.now(),duration=exit?.track.duration||0,end=start+duration;
+    const clock={start,enter:start+duration*.3,costume:!!exit&&s.kind==='costume'};
+    const depart=exit&&play(s,exit.fighter,'retrait',exit.track,clock);
+    const arrive=play(s,f,'selection',s.track,clock);
+    let announced=false;
+    function frame(){
+      if(!s.incoming||sides.get(s.side)!==s)return;
+      clock.now=performance.now();
+      if(clock.costume){
+        // Keep a single pixel boundary for the two outfits.
+        const progress=smooth((clock.now-clock.enter)/(end-clock.enter));
+        clock.edge=Math.round(s.canvas.height*(1-progress));
+      }
+      if(depart&&clock.now<end)depart();
+      else if(s.previous){remove(s,s.previous);s.previous=null}
+      if(s.incoming&&clock.now>=clock.enter){
+        if(!announced&&clock.now<clock.enter+s.track.duration){
+          cue(s,s.canvas.parentElement,s.kind);announced=true;
+        }
+        arrive();
+      }
+      if(s.incoming)requestAnimationFrame(frame);
     }
-    play(s,f,'selection',s.track);
+    frame();
   }
   function dossierControls(){
     const rail=screen.querySelector('.dossier-rail-pass16');

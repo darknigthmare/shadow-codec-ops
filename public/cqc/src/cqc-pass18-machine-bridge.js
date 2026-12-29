@@ -56,6 +56,14 @@
   function placeholder(ctx,box,failed=false){ctx.save();try{ctx.fillStyle='#091b21';ctx.fillRect(box.x,box.y,box.width,box.height);ctx.strokeStyle='#4b6865';ctx.lineWidth=1;ctx.strokeRect(box.x+1,box.y+1,box.width-2,box.height-2);ctx.textAlign='center';ctx.fillStyle='#b6cec1';ctx.font=Math.max(9,Math.min(14,box.height/12))+'px system-ui,sans-serif';ctx.fillText(failed?'DOSSIER INACCESSIBLE':'LIAISON TACTIQUE…',box.x+box.width/2,box.y+box.height/2);}finally{ctx.restore();}}
   function neutralBounds(id){const machine=definitions?.get(id);if(!machine)return null;if(root.CQC_PASS28_MACHINE_GEOMETRY)return root.CQC_PASS28_MACHINE_GEOMETRY.bounds(machine,parts);const poses=parts.pose(machine,{origin:[0,0],channels:{},flags:{},reducedMotion:true});let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;for(const p of poses.values()){if(!p.visible||p.opacity<=0)continue;const source=machine.sources.get(p.source),r=p.rect||[0,0,source.width,source.height],angle=(p.textureRotation||0)*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);for(const [u,v]of [[0,0],[r[2],0],[r[2],r[3]],[0,r[3]]]){const a=(u-p.pivot[0])*p.imageScale,b=(v-p.pivot[1])*p.imageScale,x=a*c-b*sn,y=a*sn+b*c,m=p.matrix,px=m[0]*x+m[2]*y+m[4],py=m[1]*x+m[3]*y+m[5];left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}}return{left,top,right,bottom,width:right-left,height:bottom-top};}
   const boundsCache=new Map();function bounds(id){if(!boundsCache.has(id))boundsCache.set(id,neutralBounds(id));return boundsCache.get(id);}
+  // The recorded profile can disagree with the OS preference. Apply it
+  // only at rest, before either the native or the shared rig is sampled.
+  function quietRest(p){
+   if(p.action&&p.action!=='idle'||p.animationActive||p.attack||p.attacking||p.versusMove||p.walk||
+      p.hit||p.guard||p.crouch||p.jump||p.ko||p.defeated||p.machineAim||p.motionEvent||
+      Number.isFinite(p.cueLevel)||Number.isFinite(p.machineMotion?.codexPhase))return false;
+   return p.reducedMotion===true||p.motion===false||root.CQC_COMBAT_SPRITES?.strideEnabled?.()===false;
+  }
   function animation(pose={},hp=[],mapped=null,adapt=true){pose=pose&&typeof pose==='object'?pose:{};
    // The Codex supplies elapsed attack time and a separate phase-local
    // clock. The latter resets twice and cannot drive the machine joints.
@@ -207,7 +215,10 @@
    }
    ctx.restore();
   }
-  function drawCunningham(ctx,f,x,y,face,scale,pose={}){pose=pose&&typeof pose==='object'?pose:{};const loader=root.CQC_COMBAT_SPRITES;if(!loader?.has?.('core__cunningham'))return false;const id='cunningham_hover_platform_mpo2006',height=accessoryHeight(),st=nativeStatus(id);if(st.state==='error')return false;const bodyStatus=loader.status?.('core__cunningham',{face})||{},bodyReady=bodyStatus.ready===true;if(bodyStatus.states?.some(state=>state==='failed'||state==='unavailable'))return false;if(!ready(id)||!bodyReady){placeholder(ctx,{x:x-75*scale,y:y-445*scale,width:150*scale,height:445*scale});whenReady('core__cunningham',{face}).catch(()=>{});return true;}ctx.save();try{ctx.translate(x,y);ctx.scale(scale,scale);const sourceTime=Number.isFinite(pose.frame)?pose.frame/60:finite(pose.time);ctx.translate(0,-height+(reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
+  function drawCunningham(ctx,f,x,y,face,scale,pose={}){pose=pose&&typeof pose==='object'?pose:{};const loader=root.CQC_COMBAT_SPRITES;if(!loader?.has?.('core__cunningham'))return false;const id='cunningham_hover_platform_mpo2006',height=accessoryHeight(),st=nativeStatus(id);if(st.state==='error')return false;const bodyStatus=loader.status?.('core__cunningham',{face})||{},bodyReady=bodyStatus.ready===true;if(bodyStatus.states?.some(state=>state==='failed'||state==='unavailable'))return false;if(!ready(id)||!bodyReady){placeholder(ctx,{x:x-75*scale,y:y-445*scale,width:150*scale,height:445*scale});whenReady('core__cunningham',{face}).catch(()=>{});return true;}ctx.save();try{ctx.translate(x,y);ctx.scale(scale,scale);const sourceTime=Number.isFinite(pose.frame)?pose.frame/60:finite(pose.time);
+   const still=quietRest(pose);
+   if(still&&!pose.reducedMotion)pose={...pose,reducedMotion:true};
+   ctx.translate(0,-height+(still||reduced()?0:Math.sin(sourceTime*3)*3));drawAccessory(ctx,{id:'cunningham'},sourceTime,'under',pose);drawFootboard(ctx);loader.draw(ctx,f,0,0,face,1,pose);return true;}finally{ctx.restore();}}
   function drawFitted(ctx,uid,box,face=-1,pose={}){if(!ctx||!validBox(box)||![1,-1].includes(face)||finite(box.padding)>Math.min(box.width,box.height)/2)return false;pose=pose&&typeof pose==='object'?pose:{};if(uid==='core__cunningham'){const pad=finite(box.padding,5),sc=Math.max(.001,Math.min((box.width-pad*2)/260,(box.height-pad*2)/445));return drawCunningham(ctx,{uid},box.x+box.width/2,box.y+(box.height+445*sc)/2,face,sc,pose);}const id=physical(uid,face);if(!id)return false;if(ready(id))return fit(ctx,id,box,animation(commandFacing(pose,face),[],id));const st=nativeStatus(id);placeholder(ctx,box,st.state==='error');if(st.state!=='error')ensure(id).catch(()=>{});return true;}
   function drawPortrait(canvas,uid,onRepaint,options={}){if(!hasComposite(uid)||!canvas?.getContext||![canvas.width,canvas.height].every(Number.isFinite)||canvas.width<=0||canvas.height<=0)return false;uid=typeof uid==='object'?uid.uid:uid;const face=options.face===1?1:-1,ticket=++serial;portraits.set(canvas,{ticket,uid});const ctx=canvas.getContext('2d'),box={x:0,y:0,width:canvas.width,height:canvas.height,padding:7};ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});const pending=uid==='core__cunningham'?(!ready('cunningham_hover_platform_mpo2006')||root.CQC_COMBAT_SPRITES?.status?.(uid,{face})?.ready!==true?whenReady(uid,{face}):null):!ready(physical(uid,face))?ensure(physical(uid,face)):null;if(pending)pending.then(result=>{if(result===false)return;const p=portraits.get(canvas);if(p?.ticket!==ticket||p.uid!==uid)return;if(typeof onRepaint==='function')onRepaint();else{ctx.clearRect(0,0,canvas.width,canvas.height);drawFitted(ctx,uid,box,face,{action:'idle',frame:0});}},()=>{});return true;}
   function cancelPortrait(canvas){portraits.delete(canvas);}
@@ -217,6 +228,7 @@
   // A shared radial drawing has no left/right suffix. Pass the requested
   // side into the command solver without reflecting the authored camera.
   function commandFacing(pose,face){
+   if(pose&&!pose.reducedMotion&&quietRest(pose))return {...pose,reducedMotion:true};
    return pose?.versusMove&&pose.face!==face?{...pose,face}:pose;
   }
   function actorTravelPose(actor,pose,sc,face){

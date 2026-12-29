@@ -260,6 +260,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-gestes.js"></script>
 <script src="../src/cqc-cadence.js"></script>
 <script src="../src/cqc-cadence-reperes.js"></script>
+<script src="../src/cqc-cadence-repos.js"></script>
 <script src="../src/cqc-cadence-machine.js"></script>
 <script src="../src/cqc-cadence-machine-data.js"></script>
 <script src="../src/cqc-cadence-machine-native.js"></script>
@@ -841,6 +842,12 @@ addEventListener('resize',()=>{cancelAnimationFrame(portraitResizeFramePass10);p
 function portraitStatusPass10(canvas,f,state){
  window.CQC_RITUELS_SELECTION.after(canvas,f,state);
  const holder=canvas.parentElement;if(!holder)return;let label=holder.querySelector(':scope > .portrait-status-pass10');
+ // The canvas is hidden during a transition. Keep its player and name
+ // available to assistive technology without exposing the temporary layers.
+ if(canvas.id==='p1Portrait'||canvas.id==='p2Portrait'){
+  holder.setAttribute('role','group');
+  holder.setAttribute('aria-label','J'+canvas.id[1]+' · '+fighterLabelPass18(f));
+ }
  if(state==='ready'||state==='legacy'){label?.remove();canvas.dataset.artState=state;canvas.setAttribute('aria-label',fighterLabelPass18(f));return;}
  if(!label){label=document.createElement('span');label.className='portrait-status-pass10';label.setAttribute('role','status');label.setAttribute('aria-live','polite');holder.appendChild(label);}
  label.textContent=state==='failed'?'Portrait indisponible':'Chargement du portrait…';
@@ -996,6 +1003,7 @@ function buildRoster(){
  $('#prevPage').disabled=page===0;
  $('#nextPage').disabled=page>=pages-1;
  const box=$('#roster');
+ const focused=box.contains(document.activeElement)?document.activeElement.dataset.uid:null;
  releaseRosterPortraitsPass10();box.replaceChildren();
  if(!list.length){
   const empty=document.createElement('div');
@@ -1007,6 +1015,7 @@ function buildRoster(){
  for(const {f,i,hit} of list.slice(page*PAGE,(page+1)*PAGE)){
   const b=document.createElement('button');
   b.dataset.uid=f.uid;
+  b.setAttribute('aria-pressed',String(i===(activeSlot===1?p1:p2)));
   b.className='fighter-card'+(i===p1?' p1':'')+(i===p2?' p2':'')+(f.bonus?' bonus':'');b.innerHTML='<div class="fighter-portrait-pass10"><canvas width="260" height="150"></canvas></div><span class="source">DOSSIER</span><div class="copy"><b>'+escape45(fighterLabelPass18(f))+'</b><small>'+window.CQC_SELECTION_DOSSIERS.label(f)+'</small></div>';
   if(hit.label){
    const hint=b.querySelector('.copy small');
@@ -1019,19 +1028,69 @@ function buildRoster(){
    for(const card of box.querySelectorAll('.fighter-card')){
     card.classList.toggle('p1',card.dataset.uid===FIGHTERS[p1].uid);
     card.classList.toggle('p2',card.dataset.uid===FIGHTERS[p2].uid);
+    card.setAttribute('aria-pressed',String(card===b));
    }
    updateSides();b.focus({preventScroll:true});
   };
   box.appendChild(b);drawPortrait(b.querySelector('canvas'),f);
+  if(f.uid===focused)b.focus({preventScroll:true});
  }
 }
 function chooseSlot(side){
  activeSlot=side;
  for(const i of [1,2]){
   $('#slotP'+i).classList.toggle('active',i===side);
-  $('#mobileP'+i).setAttribute('aria-pressed',String(i===side));
+  for(const button of [$('#slotP'+i),$('#mobileP'+i)]){
+   button.setAttribute('aria-pressed',String(i===side));
+   button.setAttribute('aria-controls','roster p'+i+'Portrait');
+  }
  }
+ const box=$('#roster');
+ box.setAttribute('role','group');
+ box.setAttribute('aria-label','Combattant de J'+side);
+ for(const card of box.querySelectorAll('.fighter-card'))
+  card.setAttribute('aria-pressed',String(card.classList.contains('p'+side)));
 }
+function plainSelectionKey(event){
+ return !(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey);
+}
+for(const prefix of ['#slotP','#mobileP'])for(const side of [1,2]){
+ $(prefix+side).addEventListener('keydown',event=>{
+  if(!plainSelectionKey(event))return;
+  if(event.key==='ArrowDown'){
+   event.preventDefault();
+   ($('#roster .fighter-card[aria-pressed=true]')||$('#roster .fighter-card'))?.focus();
+  }else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+   event.preventDefault();
+   const target=event.key==='ArrowLeft'?1:2;
+   chooseSlot(target);$(prefix+target).focus();
+  }
+ });
+}
+// Arrow keys move focus. Native button activation still confirms a choice.
+// Measure the actual row instead of assuming a fixed number of columns.
+$('#roster').addEventListener('keydown',event=>{
+ if(!plainSelectionKey(event))return;
+ const key=event.key,box=event.currentTarget;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(key))return;
+ const cards=[...box.querySelectorAll('.fighter-card')],index=cards.indexOf(event.target);
+ if(index<0)return;
+ event.preventDefault();
+ if(key==='PageUp'||key==='PageDown'){
+  const pager=$(key==='PageUp'?'#prevPage':'#nextPage');
+  if(pager.disabled)return;
+  pager.click();
+  const next=box.querySelectorAll('.fighter-card');
+  next[Math.min(index,next.length-1)]?.focus();
+  return;
+ }
+ const columns=cards.findIndex(c=>c.offsetTop!==cards[0].offsetTop);
+ const stride=columns>0?columns:cards.length;
+ const nextRow=(Math.floor(index/stride)+1)*stride;
+ const target={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index-stride,
+  ArrowDown:nextRow<cards.length?Math.min(index+stride,cards.length-1):index,Home:0,End:cards.length-1}[key];
+ cards[target]?.focus();
+});
 $('#slotP1').onclick=()=>chooseSlot(1);
 $('#slotP2').onclick=()=>chooseSlot(2);
 chooseSlot(activeSlot);
@@ -1207,7 +1266,9 @@ function drawGame(){const s=state;if(!s)return;
    rendered={...p.f,visual:{...p.f.visual,weapon:w}};
   }
   window.CQC_PASS19_NATIVE_AIM?.prepare(p,m,Combat.box(p.slot?s.a:s.b),{frame:s.frame});const attackPose=active||windup&&a.t>m.startup*.6;
-  const nativePosePass22={time,frame:s.frame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
+  const restFrame=s.phase==='fight'&&!a&&p.life>0&&!p.hit&&!p.blockstun&&!p.block&&!p.crouch&&
+    p.onGround&&Math.abs(p.vx)<=.5?s.frame:undefined;
+  const nativePosePass22={time,frame:s.frame,restFrame,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
   if(!paused)window.CQC_BRUITAGES?.foot(s,p,px,nativePosePass22.nativeSpriteMotion);
   placeBody(body,p,rendered,px,py,p.flash&&!s.options.noFlash55&&!vfxOptionsPass18.reducedMotion,nativePosePass22);
   if(p.buffs.armor||p.buffs.reactive||p.buffs.barrier){c.save();c.translate(px,py);const nativeBarrier=window.CQC_PASS6_PROP_ART?.drawBarrier(c,p,bodyZoom);c.restore();if(!nativeBarrier){c.save();c.strokeStyle=p.buffs.reactive?'#e9b16f':p.buffs.armor?'#b7bccb':'#86dfd2';c.lineWidth=3;c.globalAlpha=.65;c.beginPath();c.ellipse(px,py-125*bodyZoom,70*bodyZoom,129*bodyZoom,0,0,Math.PI*2);c.stroke();c.restore();}}
