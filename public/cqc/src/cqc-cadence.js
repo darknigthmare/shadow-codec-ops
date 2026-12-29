@@ -209,23 +209,26 @@
   }
   // Units are 1/200 of the selected cell. The prepared profile faces
   // forward. Return to the source orientation only at sampling time.
-  function register(sheet,restOnly=false){
+  function register(sheet,restOnly=false,intervalOnly=false){
     for(const [sha,sign,kind,...rows] of sheet){
       let entries=clips.get(sha);
       if(!entries){entries=new Map();clips.set(sha,entries);}
       for(const row of rows){
         const [left,top,w,h,body,neck,arm]=row;
         const key=[left,top,w,h].join(',');
-        if(!restOnly||!entries.has(key))entries.set(key,{sign,kind,body,neck,arm,restOnly});
+        if(!restOnly||!entries.has(key))entries.set(key,{sign,kind,body,neck,arm,restOnly,intervalOnly});
       }
     }
   }
-  function lookup(frame){
-    if(cells.has(frame))return cells.get(frame);
+  function lookup(frame,interval=false){
+    // A transfer can reuse a walking or jumping cell. Its extra hinge
+    // must not change any free walk, ritual, jump or aiming solution.
+    const cached=cells.get(frame);
+    if(cached)return cached.intervalOnly&&!interval ? null : cached;
     const group=clips.get(frame.sha256);
     if(!group)return null;
     const def=group.get(frame.rect.join(','));
-    if(!def)return null;
+    if(!def||def.intervalOnly&&!interval)return null;
     let mask=null;
     const width=frame.rect[2]*200/frame.rect[3];
     if(frame.clipPolygon&&root.Path2D){
@@ -493,9 +496,9 @@
         g.file===selected.frame.file&&g.sha256===selected.frame.sha256&&
         g.rect.every((v,i)=>v===selected.frame.rect[i])))return false;
     }
-    const model=lookup(selected.frame);
+    const model=lookup(selected.frame,selected.interval);
     if(!model||selected.frame.clipPolygon&&!model.mask)return false;
-    if(model.restOnly&&!idle&&!pose.defense)return false;
+    if(model.restOnly&&!idle&&!pose.defense&&!selected.interval)return false;
     const facing=pose.defense||pose.impact;
     if(facing){
       const face=facing.face;

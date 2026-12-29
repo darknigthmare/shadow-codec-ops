@@ -398,3 +398,38 @@ La même technique peut effleurer le sol avec une griffe, une botte ou le bord d
 Le contrôle sur masques examine l'ancrage des feuilles. Il ne couvre ni l'ordre de superposition du navigateur, ni les appels qui passent par un assemblage spécialisé. Dans le navigateur, les caisses et le loup utilisent les transformations de leurs panneaux et de leurs pattes. Avant ces branchements, 114 des 1 556 pas du premier échantillon ne présentaient aucun sillage. Ces mêmes pas sont couverts après correction.
 
 Le script `frappe.mjs`, dans le dossier `2026-12-27/optique`, lit les deux orientations du Codex successivement avec et sans effets. `--selection=chemin.json` prend un tableau d'identifiants de combattants. `--debut` et `--fin` délimitent une plage. Il compare le corps, le calque, les sorties des fenêtres actives et les retours du curseur. L'option `--court` ne vérifie qu'un côté et un retour. Les résultats complets n'utilisent pas cette option.
+
+## Enchaînements, réserves et appuis mécaniques
+
+### Ce que voit le joueur
+
+Le départ d'un coup peut emprunter une préparation, un transfert de poids ou une garde de sa propre tenue. Le combattant revient par une garde, un appui ou sa position de repos. Le moteur conserve la pose active, deux pas de préparation au contact, trois pas de dégagement, l'anticipation d'un tir signalé et la fin des salves. Une coupure intermédiaire dure au moins deux pas de 1/60 s. Une tenue, une direction, une horloge ou un dessin non reconnu garde la séquence d'origine. Le réglage de mouvement réduit est lu à la pose suivante.
+
+Les décisions sont indexées par feuille et rectangle de marche et de repos. Les 264 contours supplémentaires du bassin appartiennent uniquement à l'intervalle de transition. Ils restent invisibles à la visée, aux sauts, à la marche et aux rituels même après préchauffage du cache. Les 264 axes tombent sur un pixel visible. Le geste reste défini par la commande existante. Ce lot réemploie le matériel graphique disponible. Il n'ajoute pas de planche.
+
+### Mesure des dessins
+
+Dans le répertoire `docs/cqc-reprise/2026-12-27/optique`, le fichier `Maree-dessins.jsonl.gz` fige la référence. Le relevé suivant se nomme `Enchainements.jsonl.gz`. Depuis la racine du dépôt, ces commandes relisent les deux registres et vérifient les plages protégées.
+
+```sh
+dir=docs/cqc-reprise/2026-12-27/optique
+node "$dir/mesure-enchainements.mjs"
+node "$dir/mesure-dessins.mjs" "$dir/Enchainements.jsonl.gz"
+node --test scripts/test-cqc-enchainement.mjs scripts/test-cqc-bruitages-ressources.mjs scripts/test-cqc-veilbreak-appuis.mjs
+```
+
+Le navigateur a lu les 3 441 apparences des 382 profils. Les 27 assemblages mécaniques ont leurs propres articulations. Ils comptent pour 540 lectures dans les deux sens et n'entrent pas dans l'histogramme des dessins. Sur les 68 280 lectures restantes, 58 031 emploient au moins un intervalle différent et 56 364 utilisent plus de dessins. La somme des dessins distincts par lecture passe de 205 780 à 285 024. En regroupant les doublons par empreinte et rectangle entre toutes les lectures, on passe de 26 700 à 31 675 cellules, réparties sur 5 212 feuilles. La somme par lecture inclut les réemplois entre plusieurs commandes.
+
+| Dessins distincts dans une lecture | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lectures | 11 728 | 38 671 | 14 068 | 2 437 | 993 | 269 | 82 | 15 | 1 | 16 |
+
+Sur 3 442 704 pas, 340 930 sélections de dessin changent. Chacune des trois phases de chaque commande conserve tous ses dessins précédents. Les 298 370 pas actifs, les 639 770 pas de la fenêtre élargie du contact et les 214 070 pas protégés autour des tirs gardent leur dessin. Ces ensembles se recouvrent.
+
+Sur les 58 031 lectures qui changent, le contrôle des matrices de dessin de Cadence relève 42 499 gains et aucune perte du nombre de poses distinctes, sans tenue maximale plus longue ni exposition isolée supplémentaire. Ce contrôle compare les positions et les rotations des pièces. La comparaison visuelle distincte du Codex à 840 × 780 porte sur six techniques. Elle passe de 21 à 50 dessins cumulés et de 83 à 89 rendus distincts cumulés sur 277 pas. Sur les 100 pas où le dessin diffère, les pixels du corps diffèrent aussi. Les 177 autres pas sont identiques. La frappe lourde originale de Quiet utilise encore un bras malgré son nom de coup de talon.
+
+### Son
+
+Dans le Versus, 21 timbres de mécanismes différencient 330 des 391 recharges ou récupérations. Les 782 lectures du Codex dans les deux sens conservent le départ, la hauteur et le timbre du duel. Le Core a été vérifié séparément sur 286 situations. Le choix du son tient compte du remplissage réel de la jauge ou de la chaleur évacuée.
+
+Les sept marcheurs lourds de Veilbreak font entendre le contact avec le sol, puis la détente de l'articulation. Sur 116 parcours et 23 200 pas, 202 appuis deviennent audibles. Les 44 mouvements sans appui restent silencieux. Les deux diagonales de chaque mécanisme sur 20 terrains donnent 280 rendus. Les 70 duels comparés conservent les mêmes états de simulation et les 802 appels sonores existants. La banque d'appuis de géants charge au plus 264 000 octets par terrain. Le mouvement réduit, une pause ou l'absence de la pièce empêche l'émission d'un appui artificiel.

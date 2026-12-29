@@ -502,6 +502,10 @@
     return plan;
   }
   function selectFrame(entry, pose = {}) {
+    const source=sourceFrame(entry,pose);
+    return root.CQC_ENCHAINEMENT?.select(entry,pose,source,walkEnabled) || source;
+  }
+  function sourceFrame(entry, pose) {
     const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);
     // Keep timed bursts on their reviewed source. An exact visual slot also
     // validates its clip upstream, but may need a stance outside contact.
@@ -1824,11 +1828,19 @@
     return profile.rig;
   }
   function hasStride(fighter,frame) { return !!strideProfile(fighter,frame); }
+  let lastMotionProfile, motionAllowed=true;
   function walkEnabled() {
     if(root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
     try {
-      const settings=JSON.parse(root.localStorage?.getItem('cqc-v044-profile')||'{}').settings;
-      return settings?.motion!==false&&!settings?.reducedMotion;
+      // A command may query the same accessibility setting during
+      // selection and articulation. Observe changes on the very next pose.
+      const profile=root.localStorage?.getItem('cqc-v044-profile')||'{}';
+      if(profile!==lastMotionProfile){
+        const settings=JSON.parse(profile).settings;
+        motionAllowed=settings?.motion!==false&&!settings?.reducedMotion;
+        lastMotionProfile=profile;
+      }
+      return motionAllowed;
     } catch {return true;}
   }
 

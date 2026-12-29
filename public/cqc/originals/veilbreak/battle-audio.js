@@ -194,11 +194,139 @@
     ['vb_morrow_6',      [1.05, 214, 27, 'joint']]
   ]);
 
+  // Load, casing resonance, decay and delay of the sliding joint. Only
+  // articulated walkers belong here. Tracks, rotors and hovering hulls do not.
+  const pads = new Map([
+    ['vb_boss_umbra_r1',        [.51, 218,  76, 11, 'catch']],
+    ['vb_boss_cinder_pump',     [.72, 152, 123, 19, 'pump']],
+    ['vb_boss_counterweight',   [.81, 118, 144, 34, 'cable']],
+    ['vb_boss_spanbreaker',     [.87, 108, 163, 18, 'truss']],
+    ['vb_boss_stilt_04',        [.95,  94, 206, 29, 'link']],
+    ['vb_boss_custodian_k8',    [1.04, 89, 231, 43, 'press']],
+    ['vb_boss_drydock_goliath', [1.13, 74, 289, 54, 'crane']]
+  ]);
+  function padBuffer(context, profile, floor, near) {
+    const [load, base, tail, delay, joint] = profile;
+    const [material, hz, echo, room] = floor;
+    const weight = load * (near ? 1 : .86), pitch = base * (near ? 1 : 1.11);
+    // Keep an audible upper edge on phone speakers. One buffer contains
+    // the whole diagonal, including the cylinder seating under its load.
+    const soft = material === 'wet' || material === 'rubber';
+    const parts = [
+      tone(pitch*1.41, pitch*.51, tail, .215, 0, 4),
+      air(1210, 97, tail*.76, .317, 0, 3),
+      tone(pitch*3.47, pitch*1.69, tail*.73, .081, 4),
+      air(3820, 390, 38, soft ? .114 : .172, delay, 2),
+      air(970, 177, tail*.54, room*1.48, Math.min(echo,tail*.45), 8)
+    ];
+    switch (joint) {
+      case 'catch':
+        parts.push(air(5700, 1820, 23, .216, 1, 1), tone(1562, 884, 53, .05, 7),
+          air(3100, 650, 46, .22, near ? 19 : 29, 2), tone(718, 412, 47, .051, near ? 21 : 31));
+        break;
+      case 'pump':
+        parts.push(air(910, 4520, 137, .32, 9, 41), air(4600, 370, 97, .146, 54),
+          air(5170, 1310, 94, .102, 47, 22), tone(616, 318, 61, .074, 71));
+        break;
+      case 'cable':
+        parts.push(tone(623, 343, 153, .076, 11), air(376, 2791, 134, .252, 19, 34),
+          tone(874, 687, 119, .051, 32, 19), tone(1407, 1206, 105, .021, 43, 16));
+        break;
+      case 'truss':
+        parts.push(tone(772, 578, 140, .064, 21), air(2760, 270, 99, .188, 35, 3),
+          air(1350, 146, 131, .222, 8), air(678, 105, 121, .321, 27));
+        break;
+      case 'link':
+        parts.push(air(7260, 2270, 56, .198, 7), tone(1287, 1003, 180, .055, 33),
+          tone(379, 312, 137, .076, 44), air(1182, 3624, 144, .125, 43, 41),
+          tone(2287, 2189, 122, .034, 74), air(3183, 650, 70, .149, 79, 3));
+        break;
+      case 'press':
+        parts.push(air(2300, 370, 215, .267, 32, 54), air(5240, 620, 153, .15, 77, 42),
+          tone(364, 215, 137, .097, 46), tone(619, 429, 84, .05, 105, 8));
+        break;
+      case 'crane':
+        parts.push(air(527, 129, 244, .42, 13), air(1860, 473, 211, .168, 61, 36),
+          tone(421, 318, 189, .058, 54), air(2690, 1465, 65, .138, 127),
+          tone(136, 71, 193, .112, 78, 13), tone(1392, 1241, 151, .029, 128));
+        break;
+    }
+    switch (material) {
+      case 'wet': {
+        parts.push(air(hz, 6940, tail*.67, .185, 0, 23), air(5750, 1030, tail*.53, .191, delay+8, 24));
+        for (let i=0; i<5; i++) {
+          const t = delay + tail*[.21,.26,.38,.48,.53][i];
+          const bubble = [730,1237,986,1765,1263][i];
+          parts.push(tone(bubble, bubble*1.79, 46, .036, t), air(7250, 1730, 35, .095, t-3, 1));
+        }
+        break;
+      }
+      case 'concrete':
+        parts.push(air(hz*2.7, 408, 44, .277, 0, 2), air(hz, 301, 79, .193, delay),
+          air(hz*1.8, 678, 63, .115, delay+20, 7));
+        break;
+      case 'steel':
+        parts.push(tone(hz, hz*.965, tail, .119), tone(hz*3.43, hz*3.39, tail*.93, .073, 3),
+          tone(hz*5.73, hz*5.71, tail*.85, .041, 16), air(hz*9, 419, 109, .147, 6));
+        break;
+      case 'grate':
+        parts.push(tone(hz, hz*.96, tail*.79, .118), air(6890, 1127, 35, .233, 0, 2),
+          tone(hz*3.27, hz*3.21, 136, .068, 12), air(5311, 1870, 61, .156, delay+31));
+        break;
+      case 'tile':
+        parts.push(air(hz*1.82, 1270, 46, .211), tone(hz*.56, hz*.538, 129, .066, 5),
+          air(hz*1.62, 348, 71, .105, delay+18));
+        break;
+      case 'lino': parts.push(air(hz*.61, hz*2.36, 81, .226, 8, 17), tone(hz*.78, hz*.62, 65, .037, delay)); break;
+      case 'rubber': parts.push(air(hz*1.71, 287, 72, .267), tone(hz*.29, hz*.58, 81, .046, 5, 14)); break;
+    }
+    for (const part of parts) part.level *= weight;
+    return render(context, null, null, parts);
+  }
+
+  // Read the same layout as draw(), without loading images, touching the
+  // canvas or advancing any joint. Use the centre of the newly planted pads
+  // in world coordinates, even when two or three pads land together.
+  function plant(state, p, rig, prior) {
+    const shape = root.VeilbreakSpace?.shape(p);
+    if (!shape?.machine || !rig?.layout) return;
+    const pose = root.VeilbreakMachinery?.pose?.(p, shape.w, shape.h, state.frame, 0, false);
+    if (!Number.isFinite(pose?.walk) || pose.settle) return;
+    const bounds = state.options?.veilbreakBounds?.[p.slot+':'+p.f.id];
+    const carrier = rig === root.VeilbreakIndustrial;
+    if (carrier && (!bounds?.w || !bounds.h || typeof root.Path2D !== 'function')) return;
+    const layout = rig.layout(pose, bounds);
+    let mask = 0, sum = 0, n = 0, front = 0, depth = -Infinity;
+    function pad(i, down, x, z) {
+      // The leading diagonal includes the foremost foot. Articulated
+      // layers are ordered back to front, carriers use the ankle depth.
+      if (z > depth) { front = 1 << i; depth = z; }
+      if (!down) return;
+      const bit = 1 << i;
+      mask |= bit;
+      if (!(prior & bit)) { sum += x; n++; }
+    }
+    if (rig === root.VeilbreakStilt) {
+      pad(0, layout.near.lift < 1e-8, (layout.near.dx-386)*shape.h/1000, 1);
+      pad(1, layout.far.lift < 1e-8, (layout.far.dx+386)*shape.h/1000, 0);
+    } else {
+      const width = rig === root.VeilbreakGoliath ? 1756 : 1519;
+      for (let i=0; i<layout.legs.length; i++) {
+        const leg = layout.legs[i];
+        const u = carrier ? (leg.a-bounds.x)/bounds.w : leg.foot.x/width;
+        pad(i, carrier ? leg.pad.planted : leg.planted, (u-shape.pivot)*shape.w, carrier ? leg.b-leg.pad.y : i);
+      }
+    }
+    return {mask, x:n ? p.x+p.face*sum/n : undefined, contact:mask & ~prior & front ? 'near' : 'far'};
+  }
+
   // A dry mono buffer, also usable on the offline audio timeline. All live
   // playback goes through the same panner, compressor and SFX gain as combat.
   function stepBuffer(context, actorId, stageId, contact) {
     const shoe = shoes.get(actorId), floor = floors.get(stageId);
-    if (!shoe || !floor || (contact !== 'near' && contact !== 'far')) return null;
+    if (!floor || (contact !== 'near' && contact !== 'far')) return null;
+    if (pads.has(actorId)) return padBuffer(context, pads.get(actorId), floor, contact === 'near');
+    if (!shoe) return null;
     const [load, sole, roll, detail] = shoe, [material, hz, echo, room] = floor;
     const near = contact === 'near', power = load * (near ? 1 : .91);
     const pitch = sole * (near ? .97 : 1.04), toe = roll + (near ? 0 : 4);
@@ -616,7 +744,7 @@
     const announced = new Set();
     let callRound, callCount=0, pendingIntro;
     let stepState, stepRound, stepFrame, stepStage, stepCount = 0, lowCount = 0;
-    let feet = new WeakMap();
+    let feet = new WeakMap(), bearings = new WeakMap(), padFrame, padTime;
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
     let lastState, lastFrame, phase, lastBeat, previousTraps, heard = new WeakMap();
@@ -636,6 +764,8 @@
       for (const stop of active) stop();
       recent.clear();
       lastBeat = null;
+      padFrame = undefined;
+      bearings = new WeakMap();
     }
     function refresh() {
       let settings;
@@ -677,17 +807,19 @@
     function play(name, x, sequence, step, lowSide, call, beat) {
       if (beat?.detail && active.size >= MAX_VOICES - 4) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
-      const key = call ? name+'/'+call.side : step ? 'step' + step.side : lowSide !== undefined ?
+      const key = call ? name+'/'+call.side : step ? (step.machine ? 'pad' : 'step') + step.side : lowSide !== undefined ?
         name + '/' + lowSide : name + (beat?.side ?? (pan < 0 ? 'L' : 'R'));
       const now = context.currentTime;
       let at = now;
       // battle.js can advance up to eight 60 Hz ticks before one paint.
       // Keep those releases separate and never anticipate a future tick.
-      if (beat && lastBeat) {
+      if (step?.machine) at = Math.max(now, padTime);
+      else if (beat && lastBeat) {
         const elapsed = beat.frame - lastBeat.frame;
         if (elapsed >= 0 && elapsed < 8) at = Math.max(now, Math.min(now + 7/60, lastBeat.at + elapsed/60));
       }
-      if (at - (recent.get(key) ?? -1) < (step ? .09 : call || name === 'denied' ? .24 : .028)) return;
+      const repeat = step?.machine ? .052 : step ? .09 : call || name === 'denied' ? .24 : .028;
+      if (at - (recent.get(key) ?? -1) < repeat) return;
       if (active.size >= MAX_VOICES) {
         let retire;
         for (const stop of active) if (stop.quiet) { retire = stop; break; }
@@ -728,7 +860,7 @@
       if (sequence) endingVoice?.();
       at = Math.max(at, context.currentTime);
       source.start(at);
-      if (beat) lastBeat = {frame:beat.frame, at};
+      if (beat && !step?.machine) lastBeat = {frame:beat.frame, at};
       stop.quiet = !!(beat?.detail || step);
       if (sequence) endingVoice = stop;
       active.add(stop);
@@ -825,6 +957,64 @@
         } catch {
           // A rejected optional footstep must not suppress the rest of the mix.
           break;
+        }
+      }
+      return played;
+    }
+    // Machine motion is committed after the human walk. A guard, a hit,
+    // a dash, realignment after stopping or an assist arriving on screen
+    // does not count as a voluntary step.
+    function machineSteps(state, stageId, packs, still) {
+      if (still || disposed || !enabled() || context?.state !== 'running' || root.document.hidden ||
+          !packs?.size || !state || state !== lastState || lastFrame !== state.frame ||
+          state.phase !== 'fight' || state.finished || state.paused || !floors.has(stageId) ||
+          !(pads.has(state.a.f.id) || pads.has(state.b.f.id))) return 0;
+      // Anchor even the quiet ticks. Two pads five ticks apart can straddle
+      // a batch of eight updates. Do not shift the clock for attacks.
+      if (padFrame !== state.frame) {
+        const now = context.currentTime;
+        padTime = padFrame === state.frame-1 ? Math.max(now, Math.min(now+7/60, padTime+1/60)) : now;
+        padFrame = state.frame;
+      }
+      if (stepStage !== stageId) {
+        stepBank.clear();
+        stepStage = stageId;
+      }
+      let played = 0;
+      for (let side=0; side<2; side++) {
+        const p = side ? state.b : state.a, id = p.f.id;
+        if (!pads.has(id)) continue;
+        const old = bearings.get(p);
+        if (old?.frame === state.frame) continue;
+        if (p.state !== 'walk' || !p.onGround || !p.vx || p.life <= 0 ||
+            p.hit || p.cool || p.blockstun || p.block || p.crouch || p.attack) {
+          bearings.delete(p);
+          continue;
+        }
+        try {
+          const rig = packs.get(id)?.module;
+          const previous = old?.frame === state.frame-1 && old.face === p.face &&
+            old.rig === rig && old.stage === stageId && (p.x-old.x)*p.vx > 0 &&
+            Math.abs(p.x-old.x) <= Math.abs(p.vx)+.01;
+          const prior = previous ? old.mask : -1;
+          const track = plant(state, p, rig, prior);
+          if (!track) { bearings.delete(p); continue; }
+          const next = {frame:state.frame, x:p.x, face:p.face, rig, stage:stageId, mask:track.mask,
+            landed:previous ? old.landed : -Infinity};
+          bearings.set(p,next);
+          // Reversing at the edge of a lift can cross the same phase on
+          // consecutive updates. One real diagonal needs at least five.
+          if (!Number.isFinite(track.x) || state.frame-next.landed < 4) continue;
+          next.landed = state.frame;
+          const {contact} = track;
+          const step = {machine:true, side, id, contact, rate:1 + ((state.frame*7+side*3)%11-5)*.004};
+          const beat = {frame:state.frame, side, detail:true};
+          if (play(id+'/'+contact, screenX(state,track.x), null, step, undefined, null, beat)) {
+            stepCount++;
+            played++;
+          }
+        } catch {
+          bearings.delete(p);
         }
       }
       return played;
@@ -988,7 +1178,7 @@
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, cue, phaseCue, finalCue, panelCue, debrisCue, steps,
+      tick, silence, unlock, cue, phaseCue, finalCue, panelCue, debrisCue, steps, machineSteps,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
         context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,

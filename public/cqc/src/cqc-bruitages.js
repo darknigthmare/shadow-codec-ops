@@ -242,6 +242,53 @@
     beam: [tone(1780,289,231,.19,0,3,1.3), tone(480,159,309,.25,0,7,1.8), air(5110,620,362,.46,0,18), tone(911,552,144,.108,48,9)],
     pulse: [tone(470,104,236,.215,0,7,2.48), tone(278,646,217,.142,17,54), air(580,3870,280,.47,13,51)],
     emp: [air(5770,1040,117,.57), tone(1394,133,250,.167,0,1,3.63), tone(361,59,252,.235,33,1,2.04), air(3160,250,276,.47,52), air(7070,1400,57,.32,128)],
+    // Complete mechanisms. The one-round inserts below are separate, shorter
+    // sounds for the Core barrel and tubular magazine. Never schedule a chain.
+    magazine: [air(4820,880,66,.43), tone(348,156,78,.171,0,1.3,1.8), wake(916,3130,106,.23,18,40,1200,93),
+      air(6850,1470,42,.49,97), tone(207,106,108,.19,97,1.7,1.21), air(5160,730,76,.47,144), tone(896,636,71,.082,144,1,1.3)],
+    chamber: [air(5390,850,47,.424), tone(880,458,61,.118,0,1.2,1.52), wake(2860,495,107,.267,17,31,955,113),
+      air(3130,5960,84,.34,90,35), air(7880,1150,53,.534,174), tone(395,132,107,.193,174,1.2,.89), tone(1853,1358,80,.091,175)],
+    drum: [air(5350,730,40,.34), tone(762,365,62,.103,0,1.2,1.26), wake(1240,4250,200,.203,21,76,860,48),
+      wake(4340,1360,135,.19,80,40,560,39), air(7390,1694,42,.49,201), tone(358,148,106,.17,200,1.3,.86), tone(1733,1237,91,.084,202)],
+    cartridge: [air(5710,1950,26,.261), tone(3800,3180,60,.072,0,1.2), air(1670,4180,52,.204,9,22),
+      air(6440,542,42,.353,46), tone(509,213,69,.113,45,1.5,1.67), tone(2109,1940,106,.096,47), tone(3330,2930,80,.053,48)],
+    shell: [air(3040,1090,48,.396), wake(678,1690,86,.184,3,28,624,82), air(4420,681,59,.455,61),
+      tone(275,114,92,.165,61,1.2,1.18), tone(1527,1021,76,.08,62)],
+    rack: [air(4450,769,59,.39), tone(323,121,90,.16,0,1.2,1.27), wake(583,1487,118,.19,19,25,640,113),
+      air(5570,1200,60,.42,146), air(3450,407,83,.49,186), tone(225,82,125,.206,182,1.7,1.39)],
+    belt: [air(4180,650,55,.378), wake(5720,993,195,.21,7,47,1460,39), wake(640,2030,182,.227,27,73,715,51),
+      air(6400,1390,57,.381,137), tone(911,546,58,.087,136,1.5,1.39), air(2500,541,109,.452,190), tone(226,83,130,.185,191,1.7,1.08)],
+    stars: [wake(1660,5760,85,.22,0,16,1300), air(7380,2240,44,.381,9), tone(3120,2500,90,.105,9,1.3,.37),
+      air(7260,3030,40,.313,44), tone(3560,3020,68,.081,44), air(4320,1770,68,.388,78), tone(2034,1740,96,.085,81,1.6,.59)],
+    parcel: [wake(315,776,101,.224,0,10,379), air(570,2870,142,.395,0,33), air(3360,417,115,.423,68,11),
+      air(1450,328,122,.423,135,3), tone(165,69,106,.14,135,2,.81)],
+    canister: [air(987,286,105,.402), tone(196,78,140,.18,0,2,.82), wake(494,1471,129,.219,16,30,613),
+      air(4350,682,42,.401,79), tone(644,467,86,.086,80,1.7,.76), air(4560,558,71,.446,219), tone(289,125,94,.141,219,1,1.07)],
+    // A card flexes against the pile before it lies flat. Energy, focus
+    // and breath have no medical confirmation or voiced component.
+    discard: [air(4880,7450,94,.314,0,13), wake(6070,1340,134,.172,14,48,1700,48), air(1460,4460,116,.27,44,59),
+      air(6350,741,66,.42,139), tone(262,123,74,.101,141,1.8,.93), air(2890,617,65,.231,161,5)],
+    breath: [wake(690,1250,119,.116,0,30,387), air(1090,3120,127,.194,0,42),
+      wake(1080,402,245,.154,89,61,420), wake(430,218,191,.115,111,62,143), air(3410,652,239,.17,89,63)],
+    focus: [wake(578,1528,192,.148,0,62,256), wake(2050,822,210,.117,12,68,492),
+      air(648,3120,172,.227,0,50), wake(440,160,169,.138,102,40,156)],
+    cell: [air(3550,881,37,.375), tone(400,216,57,.091,1,1.4,.61), wake(386,2069,177,.159,8,45,506,105),
+      tone(158,641,180,.101,11,49,1.7), air(6810,1810,55,.272,132), tone(716,255,86,.115,133,2,1.39)],
+    coupler: [air(2830,414,59,.41), tone(244,114,87,.137,0,1,1.28), wake(389,1286,202,.176,22,82,494,73),
+      tone(83,262,198,.107,13,72,2.1), air(4710,944,61,.32,178), tone(429,136,95,.114,178,1,1.13)],
+    hive: [wake(335,247,275,.121,0,94,109,91), wake(1140,534,240,.102,18,89,232,69),
+      tone(246,134,292,.092,0,84,3.8), tone(322,147,262,.067,21,108,2.4), air(2940,638,173,.173,123,40)],
+    leaves: [air(3450,6270,127,.29,0,36), wake(3910,970,158,.131,11,27,1730,38),
+      air(6310,1440,107,.29,82,22), air(1820,716,158,.244,152,34), air(4040,1120,56,.226,182,4)],
+    // Hydraulic release, a thin cryogenic hiss and liquid passing a valve.
+    bleed: [air(4620,970,41,.37), tone(790,348,77,.105,0,1.4,1.21),
+      wake(3730,1460,166,.137,18,31,1580), air(2190,5150,164,.322,18,35), air(4270,1720,135,.185,97,36)],
+    purge: [air(2540,537,49,.358), tone(317,103,103,.139,0,1,1.18), wake(1193,348,294,.175,30,57,531,27),
+      wake(288,97,267,.143,32,55,131), air(3650,444,311,.298,21,65)],
+    coolant: [air(5400,730,47,.392), tone(814,494,62,.097,0,1.4,1.07),
+      wake(7210,2820,283,.118,29,79,1410), air(1330,6600,255,.266,23,57), wake(2050,740,198,.092,107,48,504)],
+    fuel: [air(4310,573,72,.393), tone(292,140,109,.131,0,1,1.11), wake(471,177,177,.189,24,49,222,21),
+      air(1850,613,184,.277,24,42), wake(903,419,121,.118,80,32,451,31), air(3680,617,65,.305,198), tone(373,151,73,.139,197,1,1.34)],
     reload: [air(4320,1220,49,.53), tone(513,258,64,.14,0,2,1.5), air(1150,4050,75,.3,45,39), air(6220,850,47,.57,95), tone(319,158,84,.21,95,1,.93), air(3700,612,66,.54,124)],
     latch: [air(5470,908,43,.49), tone(792,603,55,.147,1), air(3190,630,74,.51,42), tone(350,167,73,.18,42,1,1)],
     warning: [tone(480,1020,108,.14,0,3,1.01), air(1190,3590,131,.22,3,14), tone(870,744,104,.11,112,3,.54)],
@@ -497,7 +544,7 @@
 
   const gestures = {
     jump:'jump', dash:'dash', trapPlaced:'latch', trapDestroyed:'debris', mineMiss:'denied',
-    reload:'reload', recover:'heal', observe:'scan', mark:'scan', denied:'denied', teamDenied:'denied',
+    observe:'scan', mark:'scan', denied:'denied', teamDenied:'denied',
     observeMiss:'denied', reflect:'redirect', parry:'parry', barrier:'screen', throwTech:'parry',
     projectileDestroyed:'intercept', chaffDestroyed:'intercept', chaffProjectile:'throw',
     chaffDispersed:'emp', assistStart:'relay', tagComplete:'relay', knockoutTag:'relay',
@@ -507,6 +554,51 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
+  // Versus and the Codex publish one reload or recover event at activation.
+  // Choose the mechanism, never infer a medical benefit from a gauge change.
+  const valves = new WeakMap();
+  function pressure(p, frame, value, capacity) {
+    // A trade can remove attack on the release tick. Keep the pressure
+    // with its operator for that tick only.
+    valves.set(p, {frame:frame + 1, clip:value === 0 ? 'latch' : value < capacity ? 'bleed' : 'vent'});
+  }
+  function valveSound(p, frame) {
+    const next = valves.get(p);
+    return next && next.frame === frame ? next.clip : 'vent';
+  }
+  function resupply(p, action, slot, frame) {
+    const f = p.f, c = f.combat, key = c?.key, arm = f.visual?.weapon;
+    const kind = action === 'reload' ? 'ammo' : c?.resource?.kind;
+    switch (kind) {
+      case 'ammo':
+        if (key === 'boxed_operator') return 'parcel';
+        if (key === 'ocelot' || arm === 'revolver') return 'drum';
+        if (key === 'sniper' || arm === 'sniper') return 'chamber';
+        if (arm === 'shotgun') return 'rack';
+        if (arm === 'shuriken') return 'stars';
+        if (arm === 'grenade' || arm === 'bomb' || key === 'fatman') return 'canister';
+        if (f.id === 'machinegun_kid') return 'belt';
+        return arm === 'rifle' ? 'magazine' : 'reload';
+      case 'heat': {
+        const clip = valveSound(p, frame);
+        if (clip === 'latch') return clip;
+        if (key === 'pyth') return 'coolant';
+        if (key === 'khamsin' || key === 'gekko' || key === 'walker') return 'purge';
+        return clip;
+      }
+      case 'cost':
+        // Venus also has a distinct, faster draw in her forward slot.
+        return slot === 'specialForward' ? 'card' : 'discard';
+      case 'stamina': return 'breath';
+      case 'energy':
+        if (key === 'psychic' || key === 'parasite' || key === 'gene' || key === 'screaming') return 'focus';
+        if (key === 'pain') return 'hive';
+        if (key === 'ninja' || key === 'sundowner' || key === 'venom') return 'coupler';
+        return gear(f) === 'servo' ? 'coupler' : 'cell';
+      default: return 'cell';
+    }
+  }
+
   // One moving implement per activation. The first active drawing wins,
   // even when a follow-through changes hands. No image or draw call is
   // needed here. A missing atlas can still fall back to the move itself.
@@ -710,6 +802,10 @@
   // cannot leave a future lock playing on an independent audio timer.
   function windup(p, screen, frame) {
     const a = p?.attack, m = a?.def;
+    // Sample the frame before the release. A valve may actually empty the
+    // gauge, so its value after activation cannot identify a dry cycle.
+    if (m?.kind === 'recover' && a.t + 1 === m.startup && Number.isFinite(p.r) &&
+        p.f.combat.resource?.kind === 'heat') pressure(p, frame, p.r, m.restore || 28);
     if (!m?.telegraph || a.activated || p.hit || p.life <= 0 || a.t >= m.startup) return;
     const early = m.startup >= 30 && a.name !== 'super' && a.t === Math.floor(m.startup / 3);
     const lock = a.t === (root.CQC_VISEE?.verrou(m.startup) ?? m.startup - clamp(Math.round(m.startup * .2), 6, 11));
@@ -930,6 +1026,11 @@
         }
         if (e.kind === 'mobility') name = tag === 'psychic' ? 'pulse' : 'dash';
         if (e.kind === 'parry') name = 'latch';
+      }
+      if (e.type === 'recover' || e.type === 'reload') {
+        const previous = s.events[i - 1];
+        const slot = previous?.type === 'activate' && previous.actor === e.actor ? previous.slot : p.attack?.name;
+        name = resupply(p, e.type, slot, s.frame);
       }
       if (e.type.startsWith('buff:')) name = e.type === 'buff:cloak' ? 'mist' : 'scan';
       if (e.type === 'heal' && p.attack?.def.kind === 'heal') name = 'heal';
@@ -1447,13 +1548,29 @@
 
   // Core publishes some events without sound keys. Read the completed tick,
   // leaving the move, projectile list and replay stream entirely untouched.
+  // Core reports every inserted cartridge, but only one event for a
+  // complete reload. The same operator can carry spray in Zanzibar.
+  function coreReload(f, e, boss) {
+    if (e.individual) return 'cartridge';
+    if (boss) return 'canister';
+    if (f?.zgLoadout === 'spray') return 'coolant';
+    switch (f?.id) {
+      case 'ocelot': return 'drum';
+      case 'machinegun_kid': return 'belt';
+      case 'quiet': case 'wolf': case 'skull_sniper': case 'ed_mgs4': case 'crying_wolf': return 'chamber';
+      case 'redblaster_mg2': case 'raging_raven': case 'nick_sr': return 'canister';
+      case 'johnny_mgs4': case 'campbell_mpo': case 'jungle_evil': case 'night_fright':
+      case 'jonathan_mgs4': case 'bigboss_mg2': case 'amanda_pw': case 'jonathan_mpo': case 'viper': return 'magazine';
+      default: return 'reload';
+    }
+  }
   const coreDetails = {
-    jump:'jump', land:'land', dash:'dash', reload:'reload', ration:'heal', heal:'heal',
+    jump:'jump', land:'land', dash:'dash', ration:'heal', heal:'heal',
     shatter:'fracture', guardbreak:'breach', armor:'vest', explosion:'blast',
     teleport:'pulse', zgBlink:'pulse', zgGrenadeKick:'rebound', zgMineArmed:'pin',
-    zgMineDisarmed:'latch', zgMineTriggered:'lock', zgRecovered:'heal', zgSprintCancel:'link',
+    zgMineDisarmed:'latch', zgMineTriggered:'lock', zgRecovered:'breath', zgSprintCancel:'link',
     cardSelected:'card', cardGuard:'guard', cardDecoy:'pulse', outerRescueInterrupted:'jam',
-    legacyCharged:'charge', charged:'coil', cooled:'mist', photosynthesis:'heal',
+    charged:'coil', photosynthesis:'leaves',
     puppetReturned:'arc', supplyCalled:'relay', shgStall:'piston', shgSignal:'scan',
     bossPhase:'debris', shgPhase:'debris', zekeModule:'debris', pwLaunch:'blast', pwLaunchStop:'jam'
   };
@@ -1714,6 +1831,15 @@
         }
       } else if (e.type === 'detonate' && e.count) {
         send('pin', x);
+      } else if (e.type === 'reload') {
+        send(coreReload(s.fighters[e.slot], e, boss), x);
+      } else if (e.type === 'legacyCharged') {
+        const id = s.fighters[e.slot]?.id;
+        send(id === 'screaming_mantis' || id === 'skull_mist' || id === 'skull_armor' ? 'focus' : 'coupler', x);
+      } else if (e.type === 'cooled') {
+        send(valveSound(s.fighters[e.slot], s.frame), x);
+      } else if (e.type === 'charged' && s.fighters[e.slot]?.id === 'sam') {
+        send('focus', x);
       } else if (coreDetails[e.type]) {
         send(coreDetails[e.type], partContact(e, events)?.x ?? x);
       }
@@ -1761,6 +1887,9 @@
       if (p.t === a.t) continue;
       p.t = a.t;
       const m = p.move;
+      if ((m.utility === 'vent' || m.utility === 'pyroVent') && a.t === m.startup + m.active + m.recovery) {
+        pressure(f, s.frame, f.resource, m.utility === 'vent' ? 70 : 65);
+      }
       if (m.telegraph && a.t < m.startup) {
         const rail = m.projectile?.kind === 'rail' || m.projectile?.kind === 'fissure';
         const lock = m.startup - clamp(Math.round(m.startup / 5), 6, 11);
@@ -1806,14 +1935,15 @@
     emp:'sahelInterrupt icbmgDiverted', plating:'sahelCoverHit ganderLegHit mgdLegHit rayJawHit rayArmor nanoArmor',
     rail:'sahelRailgun', engage:'sahelPhase ganderPhase finalePhase finaleResume fight',
     relay:'sahelSupply sahelSupplyReady icbmgSupport harrierSupply outerCaptiveFreed rayReplacement puppetRecall',
-    reload:'sahelCollected harrierCollected cardReplanned outerShellLoaded outerRefuel refuel',
+    canister:'sahelCollected harrierCollected', discard:'cardReplanned', shell:'outerShellLoaded',
+    fuel:'outerRefuel refuel', breath:'breath', coupler:'armCharge', coolant:'coolant', vent:'pyroCooled',
     jet:'raxaTakeoff mgdFire mgdBurn patchIgnited', tread:'harrierDeck tx55Step', wet:'sorrowFord',
     pulse:'sorrowTouch sorrowVision sorrowReturn voicePulse', warning:'sorrowWarning rayIncoming',
     heal:'sorrowRevival sorrowCheckpoint cardHealed nanoRepair', card:'cardPlayed cardRecycle',
     land:'mgdRollComplete', denied:'tx55Mistake', spin:'outerRecall boomerangTurn armReturn',
     breach:'rayStagger', guard:'rayBrace voiceGuard swarmBlock block',
-    mist:'chilled thawed coolant coldFieldActive pyroCooled breath camouflage poisoned',
-    bolt:'wireTriggered', blast:'wireBlast shieldBlast burst', charge:'armCharge super',
+    mist:'chilled thawed coldFieldActive camouflage poisoned',
+    bolt:'wireTriggered', blast:'wireBlast shieldBlast burst', charge:'super',
     cut:'shieldCut', dart:'tranquilize', hit:'hit', rifle:'shot', grab:'grab', slam:'grappleImpact', link:'cancel'
   };
   const names = new Map();
@@ -1857,6 +1987,9 @@
   }
   function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
+    if (event === 'pyroCooled' && match && details) {
+      name = valveSound(match.fighters?.[details.slot], match.frame);
+    }
     if (event === 'stance' && details?.stance === 'blade') name = 'draw';
     if (event === 'shot' && details && match) {
       const slot = details.slot, owner = match.fighters?.[slot], boss = match.boss;
