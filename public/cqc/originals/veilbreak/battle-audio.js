@@ -415,6 +415,62 @@
     return buffer;
   }
 
+  // Short, dry accents share the 24 kHz mono path used by the footsteps.
+  // All components use the same transient envelope as the combat effects.
+  const echoes = {
+    sidearm: [air(7280,630,65,.66), tone(372,97,128,.38), air(2100,230,151,.55,9), tone(1005,590,39,.134,77)],
+    carbine: [air(6020,1130,104,.79), tone(253,52,146,.49), air(3260,313,196,.58,10), air(4920,450,86,.32,64)],
+    sentry: [air(5170,810,93,.63), tone(210,66,201,.51), tone(542,270,131,.136,7), air(2890,230,203,.58,14), tone(490,295,75,.13,109)],
+    aerial: [air(8270,3150,72,.61), tone(406,113,89,.35), air(3710,510,121,.58,12), tone(1690,912,76,.09,51)],
+    ballast: [air(860,3460,154,.5,0,23), tone(211,55,216,.36), air(3170,380,163,.42,35), tone(710,422,125,.13,16), tone(974,611,83,.09,66)],
+    piston: [air(3140,290,163,.78), tone(205,71,179,.46), air(6980,2420,163,.45,13,16), tone(91,51,189,.11,23)],
+    coolant: [air(8400,1510,166,.55), tone(673,240,96,.17), air(2470,7020,195,.43,11,45), tone(1451,1024,65,.087,26)],
+    puck: [air(3680,1090,52,.51), tone(409,162,94,.22), tone(2310,1310,109,.124,12), air(1100,3890,113,.38,26,17)],
+    tag: [tone(640,123,71,.257), air(5450,985,88,.54), air(7460,3400,86,.32,24), tone(2350,2210,52,.07,17)],
+    lob: [air(920,4790,131,.46,0,26), air(4120,420,102,.44,29), tone(278,177,73,.14,18), tone(1410,1090,66,.095,48)],
+    eject: [air(4200,660,72,.6), tone(545,118,98,.24), air(1680,380,152,.41,28), tone(899,602,68,.08,34)],
+    mortar: [air(2450,530,155,.75), tone(165,43,265,.5), air(1180,89,247,.7,36), tone(440,196,158,.12,21)],
+    // Readiness and motion. The longest lock fits in six simulation frames.
+    breech: [air(6280,2110,43,.32), tone(1170,701,69,.11), air(3270,540,53,.34,31), tone(436,252,49,.09,38)],
+    tension: [air(493,4990,85,.37,0,25), tone(208,630,83,.12,0,29), tone(649,1220,66,.05,12,25)],
+    prime: [tone(910,2150,70,.09,0,19), air(1620,7010,77,.28,0,25), air(5120,1730,42,.18,43)],
+    strut: [air(590,4160,115,.39,0,44), tone(124,330,121,.15,0,38), tone(405,718,84,.07,19,30), air(4130,540,56,.19,63)],
+    drive: [air(430,1790,182,.47,0,24), tone(214,49,164,.31), tone(751,310,105,.09,5), air(3240,310,127,.51,54)],
+    edge: [air(1470,7100,112,.49,0,28), tone(2610,1820,136,.108,20), air(4710,860,99,.37,37), tone(1040,737,130,.096,27)],
+    spring: [air(3100,450,45,.4), tone(232,479,82,.105), air(860,3700,64,.28,19,16)],
+    follow: [air(4750,1660,57,.44), tone(372,1032,92,.107), air(1840,6190,91,.31,14,27), tone(1810,1310,64,.056,21)],
+    handoff: [air(425,3910,116,.38,0,33), air(3260,590,86,.31,34), tone(540,370,75,.08,22)],
+    // Contacts. A single transient carries the material of each event.
+    rewind: [air(314,4360,171,.47,0,39), tone(310,910,123,.12,13,27), tone(812,350,137,.108,86), air(3710,390,136,.32,89)],
+    intercept: [air(7240,2910,65,.66), tone(3180,1930,96,.112), tone(756,340,143,.2,9), air(4710,650,126,.36,31)],
+    plate: [air(6350,1860,62,.76), tone(281,94,164,.37), tone(1490,1361,120,.165,3), tone(504,434,205,.116,9), air(3420,325,124,.47,13)],
+    shear: [air(6810,2600,69,.69), tone(2420,2110,157,.113), air(3250,375,148,.49,29), tone(225,87,136,.244,7)],
+    needle: [tone(399,141,83,.206), air(7080,1420,58,.51), air(1770,450,78,.4,14)],
+    spray: [air(7040,4010,97,.37), tone(360,124,91,.21), tone(2210,2170,102,.089,7), air(5920,750,223,.52,21,19)],
+    clamp: [air(4680,830,54,.68), tone(519,243,92,.207), tone(156,70,139,.27,14), air(3100,380,91,.54,26), tone(1630,1070,98,.083,43)],
+    arc: [air(7700,1160,52,.61), tone(560,113,133,.25), air(6430,2610,67,.4,31), tone(1905,502,78,.083,57), air(3280,471,91,.43,73)],
+    scatter: [air(6410,1930,49,.55), tone(1970,1490,126,.131), tone(3760,3720,96,.088,21), air(4580,650,186,.43,40)],
+    signal: [tone(2210,1070,71,.119), air(4380,677,79,.44), tone(614,101,128,.22,6), air(6880,1620,104,.31,37)],
+    // A boss changes its drive at two thresholds. Let the initial impact
+    // through before the change of mechanism, even on a double panel loss.
+    engageGear: [air(1050,4280,168,.32,0,54), tone(93,341,192,.179,0,63), tone(511,844,127,.073,34,41), air(3760,430,89,.34,142)],
+    vent: [air(5280,1860,270,.37,0,38), tone(306,104,224,.169,8,31), air(2650,359,206,.31,65,57), tone(190,72,175,.135,120)],
+    brace: [air(680,4410,103,.31,0,39), tone(390,217,104,.113,24), air(4300,730,73,.3,81), tone(811,690,68,.07,95)],
+    buckle: [air(5430,1900,71,.29,5,16), tone(680,342,83,.115,21), air(3900,560,166,.34,59,23), tone(265,133,98,.121,97)]
+  };
+
+  const equipment = {
+    vb_proj_service_round:'sidearm', vb_proj_carbine_round:'carbine',
+    vb_proj_sentry_round:'sentry', vb_proj_drone_round:'aerial',
+    vb_proj_ballast_head:'ballast', vb_proj_pressure_capsule:'piston',
+    vb_proj_coolant_canister:'coolant', vb_proj_signal_puck:'puck',
+    vb_proj_tracking_tag:'tag', vb_proj_cordon_grenade:'lob',
+    vb_proj_demining_charge:'eject', vb_proj_coupling_charge:'mortar'
+  };
+  const traps = {
+    vb_prop_floor_clamp:'clamp', vb_prop_ground_probe:'arc',
+    vb_prop_reflector_lure:'scatter', vb_prop_signal_relay:'signal'
+  };
   const launches = {
     ballistic: 'pulse', precision: 'snap', wire: 'hook', tranq: 'hiss',
     impact: 'snap', recon: 'scan', explosive: 'latch', rocket: 'thrust'
@@ -426,54 +482,128 @@
     barrier: 'deflect', throwTech: 'guard', guardBreak: 'break', tagInterrupted: 'break',
     assistStart: 'assist', tagComplete: 'relay', knockoutTag: 'relay'
   };
-  function route(state, play, cue) {
-    // Pass8 keeps a rolling history. Only inspect the current tick's suffix.
-    let first = state.events.length;
-    while (first && state.events[first - 1].frame === state.frame) first--;
-    for (let i = first; i < state.events.length; i++) {
-      const e = state.events[i], actor = e.actor === 1 ? state.b : state.a;
-      const x = e.actor < 0 ? 640 : actor.x;
-      if (e.type === 'start' && e.slot === 'super') play('charge', x);
-      if (e.actor >= 0 && (e.type === 'start' || e.type === 'activate')) {
-        const sound = lowSound(actor, e.slot);
-        if (sound) {
-          // The same move emits another event on activation. Never layer
-          // the generic swipe or dash on top, even after a mute or pause.
-          if (e.type === 'start') play(sound, x, null, null, e.actor);
+  const launch = move => equipment[move?.asset_id] || launches[move?.tag] || 'pulse';
+  const metal = p => p.f.visual?.kind === 'machine' || p.f.visual?.outfit === 'cyborg';
+  const screenX = (s,x) => x == null ? 640 : x * (root.VeilbreakSpace?.view?.(s)?.zoom || 1);
+  function drive(actor, move) {
+    return move?.kind === 'melee' && move.tag === 'strike' && move.slot === 'specialForward' &&
+      (metal(actor) && actor.f.category === 'boss' || move.travel && move.startup >= 25);
+  }
+  function contact(e, actor, victim, point, disarmed, armoured) {
+    if (armoured || disarmed || point?.metal || metal(victim)) return 'plate';
+    if (e.tag === 'blade') return 'shear';
+    if (e.tag === 'electric') return 'arc';
+    if (e.tag === 'recon') return 'signal';
+    if (e.tag === 'tranq') return 'needle';
+    if (e.tag === 'wire') return 'clamp';
+    if (e.tag === 'impact' && actor.f.combat?.moves?.[e.slot]?.asset_id === 'vb_proj_coolant_canister') return 'spray';
+    return e.amount >= 800 ? 'crush' : 'hit';
+  }
+
+  function route(state, sound, cue, previousTraps) {
+    // Events, impact markers and bursts describe the same simulation tick.
+    // Read their tails in order, even during simultaneous attacks.
+    const {events,fx,frame} = state;
+    let first = events.length, start = fx.length;
+    while (first && events[first - 1].frame === frame) first--;
+    while (start && fx[start - 1].t === fx[start - 1].max) start--;
+    if (first === events.length && start === fx.length) return;
+    let hit = start, ring = start;
+    const nextPoint = counter => {
+      while ((counter ? ring : hit) < fx.length) {
+        const f = fx[counter ? ring++ : hit++];
+        if (counter ? f.kind !== 'ring' || !['shield','counter'].includes(f.tag) :
+            f.kind !== 'hit' && f.kind !== 'guard') continue;
+        const point = root.CQC_IMPACTS?.point?.(f);
+        if (point || !counter || !f.text || !root.CQC_IMPACTS) return point || f;
+      }
+    };
+    let broken, disarmed, armoured;
+    const bursts = [];
+    for (let i = start; i < fx.length; i++) {
+      const f = fx[i];
+      if (f.kind !== 'blast') continue;
+      const device = previousTraps?.find(t => t.dead && t.def.tag === f.tag && t.x === f.x);
+      bursts.push(f.tag);
+      sound(traps[device?.def.asset_id] || 'blast', f.x, device?.owner);
+    }
+    const lead = side => side === 1 ? state.b : state.a;
+    for (let i = first; i < events.length; i++) {
+      const e = events[i], side = e.actor;
+      const aid = state.teams?.[side]?.assist?.actor;
+      const support = aid?.attack;
+      const actor = support && support.name === e.slot &&
+        support.t === (e.type === 'start' ? 1 : support.def.startup) ? aid : lead(side);
+      let name = cues[e.type], x = side < 0 ? null : actor.x;
+      if (e.type === 'start' && e.slot === 'super') name = 'charge';
+      if (side >= 0 && (e.type === 'start' || e.type === 'activate')) {
+        const low = lowSound(actor, e.slot);
+        if (low) {
+          if (e.type === 'start') sound(low, x, side);
           continue;
         }
       }
       if (e.type === 'activate') {
-        if (e.kind === 'melee') play(['heavy', 'throw', 'super'].includes(e.slot) ? 'swing' : 'swipe', x);
-        if (e.kind === 'mobility') play('dash', x);
-        if (e.kind === 'parry' || e.kind === 'buff') play('scan', x);
+        const move = actor.f.combat?.moves?.[e.slot];
+        if (e.kind === 'melee') name = drive(actor, move) ? 'drive' : move?.tag === 'blade' ? 'edge' :
+          ['heavy', 'throw', 'super'].includes(e.slot) ? 'swing' : 'swipe';
+        if (e.kind === 'mobility') name = 'dash';
+        if (e.kind === 'parry' || e.kind === 'buff') name = 'scan';
       }
       if (e.type === 'projectile' && !e.index) {
-        // The first projectile can already be gone after a point-blank hit.
         const q = state.projectiles.find(p => p.id === e.id);
-        const move = q?.def || actor.f.combat.moves[e.slot];
-        play(launches[move?.tag] || 'pulse', q ? q.x - q.vx : x);
+        name = launch(q?.def || actor.f.combat?.moves?.[e.slot]);
+        if (q && !q.reflections) x = q.x - q.vx;
+      }
+      if (e.type === 'return') {
+        name = 'rewind';
+        x = state.projectiles.find(q => q.id === e.id)?.x ?? x;
+      }
+      if (e.type === 'trapPlaced') x = state.traps?.find(t =>
+        t.age <= 1 && t.owner === side && t.def.slot === e.slot)?.x ?? x;
+      if (e.type === 'trapRecall' && !e.recalled) name = 'denied';
+      if (e.type === 'trapDestroyed') {
+        name = 'intercept';
+        x = nextPoint(false)?.x ?? x;
+      }
+      if (['reflect','parry','throwTech','barrier','projectileDestroyed'].includes(e.type)) {
+        x = nextPoint(true)?.x ?? x;
+        if (e.type === 'projectileDestroyed') name = 'intercept';
+      }
+      if (e.type === 'confirmCancel' || e.type === 'tagStart' || e.type === 'assistInterrupted') {
+        const link = e.from === 'heavy' ? 'follow' : 'spring';
+        sound(e.type === 'confirmCancel' ? link : 'handoff', aid?.x ?? x, side, true);
+      }
+      if (e.type === 'assistStart') x = aid?.x ?? x;
+      if (e.type === 'disarm') disarmed = e.target;
+      if (e.type === 'armor' || e.type === 'reactive') armoured = side;
+      if (e.type === 'guardBreak') {
+        broken = 1 - side;
+        x = lead(broken).x;
       }
       if (e.type === 'damage') {
-        // A block also produces a damage event. Give it only the guard cue.
-        const target = e.target === 1 ? state.b : state.a;
-        play(e.blocked ? 'guard' : e.amount >= 800 ? 'crush' : 'hit', target.x);
+        const point = nextPoint(false), target = lead(e.target);
+        const reserve = state.teams?.[e.target]?.assist?.actor;
+        const body = reserve?.lastHit === frame && (target.lastHit !== frame ||
+          Math.abs(point?.x - reserve.x) < Math.abs(point?.x - target.x)) ? reserve : target;
+        x = point?.x ?? body.x;
+        // A fuse, a trap or a broken guard already has its own transient.
+        if (point?.projectile || !bursts.includes(e.tag)) {
+          if (e.blocked) name = broken === e.target ? null : 'guard';
+          else name = contact(e, actor, body, point, disarmed === e.target, armoured === e.target);
+        }
+        broken = disarmed = armoured = undefined;
       }
-      // The portal unloads the iframe on matchEnd. Pass8 has already credited
-      // the winning side at roundEnd and leaves the arena visible for 90 ticks.
       if (e.type === 'roundEnd') {
-        if (e.winner===-1) cue('draw',null);
-        else if (e.winner===0 || e.winner===1) cue('win',e.winner ? state.b : state.a);
+        if (e.winner === -1) cue('draw',null);
+        else if (e.winner === 0 || e.winner === 1) cue('win',e.winner ? state.b : state.a);
         else {
-          // Older recordings may not identify the winner.
           const decisive = state.a.wins >= state.rounds || state.b.wins >= state.rounds;
-          play(decisive ? 'final' : 'round', 640);
+          name = decisive ? 'final' : 'round';
+          x = null;
         }
       }
-      if (cues[e.type]) play(cues[e.type], x);
-    }
-    for (const fx of state.fx) {
-      if (fx.kind === 'blast' && fx.t === fx.max) play('blast', fx.x);
+      if (name) sound(name, x, side);
     }
   }
 
@@ -489,7 +619,7 @@
     let feet = new WeakMap();
     let endingKey, endingVoice, finalCount = 0, panelCount = 0, debrisCount = 0, disposed = false;
     let context, output, bus, available = !!Context, muted = false, volume = 0, count = 0;
-    let lastState, lastFrame, phase;
+    let lastState, lastFrame, phase, lastBeat, previousTraps, heard = new WeakMap();
     const inAir = new WeakSet(), pending = new Set();
     function enabled() { return available && !muted && volume > 0; }
     function syncButton() {
@@ -505,6 +635,7 @@
       pendingIntro=null;
       for (const stop of active) stop();
       recent.clear();
+      lastBeat = null;
     }
     function refresh() {
       let settings;
@@ -518,16 +649,18 @@
       if (!enabled()) silence();
       syncButton();
     }
-    function unlock() {
+    function unlock(event) {
+      if (event?.isTrusted === false) return;
       if (disposed || !enabled() || root.document.hidden) return;
       try {
         if (!context) {
           context = new Context({latencyHint: 'interactive'});
           bus = context.createDynamicsCompressor();
-          bus.threshold.value = -12;
+          bus.threshold.value = -15;
           bus.knee.value = 8;
-          bus.ratio.value = 5;
-          bus.attack.value = .003;
+          // Catch coincident impacts without changing the saved master or SFX gain.
+          bus.ratio.value = 12;
+          bus.attack.value = .0015;
           bus.release.value = .15;
           output = context.createGain();
           output.gain.value = volume * .8;
@@ -541,23 +674,40 @@
         syncButton();
       }
     }
-    function play(name, x, sequence, step, lowSide, call) {
-      if (active.size >= MAX_VOICES) return;
+    function play(name, x, sequence, step, lowSide, call, beat) {
+      if (beat?.detail && active.size >= MAX_VOICES - 4) return;
       const pan = Math.max(-.72, Math.min(.72, (x - 640) / 800));
       const key = call ? name+'/'+call.side : step ? 'step' + step.side : lowSide !== undefined ?
-        name + '/' + lowSide : name + (pan < 0 ? 'L' : 'R');
+        name + '/' + lowSide : name + (beat?.side ?? (pan < 0 ? 'L' : 'R'));
       const now = context.currentTime;
-      if (now - (recent.get(key) ?? -1) < (step ? .09 : call || name === 'denied' ? .24 : .028)) return;
+      let at = now;
+      // battle.js can advance up to eight 60 Hz ticks before one paint.
+      // Keep those releases separate and never anticipate a future tick.
+      if (beat && lastBeat) {
+        const elapsed = beat.frame - lastBeat.frame;
+        if (elapsed >= 0 && elapsed < 8) at = Math.max(now, Math.min(now + 7/60, lastBeat.at + elapsed/60));
+      }
+      if (at - (recent.get(key) ?? -1) < (step ? .09 : call || name === 'denied' ? .24 : .028)) return;
+      if (active.size >= MAX_VOICES) {
+        let retire;
+        for (const stop of active) if (stop.quiet) { retire = stop; break; }
+        if (!retire && !sequence && !(call && (call.kind === 'win' || call.kind === 'draw'))) return;
+        (retire || active.values().next().value)();
+      }
       const pool = step ? stepBank : sequence ? endingBank : bank;
       if (!pool.has(name)) pool.set(name, call ?
         render(context,null,null,callScore(call.kind,call.profile,call.defeat)) : step ?
-        stepBuffer(context, step.id, stepStage, step.contact) : render(context, name, sequence));
+        stepBuffer(context, step.id, stepStage, step.contact) : render(context, name, sequence, echoes[name]));
       const source = context.createBufferSource(), panner = sequence ? null : context.createStereoPanner?.();
       source.buffer = pool.get(name);
       if (step) {
         source.playbackRate.value = step.rate;
       } else if (!call && !sequence && !['final', 'engage', 'round', 'restore', 'relay', 'assist'].includes(name)) {
-        source.playbackRate.value = 1 + (((count - stepCount - callCount) * 7) % 13 - 6) * .006;
+        // Low gestures keep their recorded voice order. An interrupted or
+        // muted volley resumes at the exact timbre of its simulation tick.
+        const take = beat && !name.startsWith('low/') ?
+          beat.frame * 7 + (beat.side === 1 ? 3 : 0) : (count - stepCount - callCount) * 7;
+        source.playbackRate.value = (beat?.pitch || 1) * (1 + (take % 13 - 6) * .006);
       }
       if (panner) {
         panner.pan.value = pan;
@@ -576,12 +726,15 @@
       // A late animation frame can put two beats very close together. Keep
       // just the newest one without cancelling unrelated combat effects.
       if (sequence) endingVoice?.();
-      source.start();
+      at = Math.max(at, context.currentTime);
+      source.start(at);
+      if (beat) lastBeat = {frame:beat.frame, at};
+      stop.quiet = !!(beat?.detail || step);
       if (sequence) endingVoice = stop;
       active.add(stop);
       // A cold render can itself take longer than the repeat window on a
       // busy device. Debounce from playback, not from buffer allocation.
-      recent.set(key, context.currentTime);
+      recent.set(key, Math.max(at,context.currentTime));
       if (lowSide !== undefined) lowCount++;
       count++;
       return true;
@@ -613,7 +766,7 @@
         (subject.ai===true || (side===1 && lastState?.options?.mode==='cpu'));
       const voice=kind==='draw' ? 'both' : profile===machineCall ? 'machine' : id;
       const name='call/'+kind+'/'+voice+(defeat?'/cpu':'');
-      const x=Number.isFinite(subject?.x) ? subject.x : 640;
+      const x=Number.isFinite(subject?.x) ? screenX(lastState,subject.x) : 640;
       // Keep the result audible on both speakers, even at a corner.
       const position=kind==='draw' ? 640 : kind==='taunt' ? x : 640+(x-640)*.54;
       try {
@@ -664,7 +817,7 @@
         const contact = motion.contact, index = last ? (last.index + 1) % 5 : 0;
         const rate = [1, .989, 1.014, 1.006, .98][index];
         try {
-          if (play(id + '/' + contact, actor.x, null, {side, id, contact, rate})) {
+          if (play(id + '/' + contact, screenX(state,actor.x), null, {side, id, contact, rate})) {
             feet.set(actor, {frame:stepFrame, index});
             stepCount++;
             played++;
@@ -721,44 +874,94 @@
       }
       return false;
     }
-    function tick(state) {
-      if (lastState === state && lastFrame === state.frame) return;
-      if (lastState !== state || callRound !== state.round || lastFrame > state.frame) {
-        announced.clear();
-        callRound=state.round;
-        pendingIntro=null;
+    // All coordinates passed by the engine are in world units. The camera
+    // can zoom out far enough for both actors to be beyond world x=640.
+    function sound(name, x, side, detail = false, pitch = 1) {
+      const lowSide = name.startsWith('low/') ? side : undefined;
+      return play(name, screenX(lastState,x), null, null, lowSide, null,
+        {frame:lastState.frame, side, detail, pitch});
+    }
+    function phaseCue(state, actor, index) {
+      if (!state || state !== lastState || state.phase !== 'fight' || state.finished || state.paused ||
+          actor?.f?.category !== 'boss' || actor.life <= 0 || (index !== 1 && index !== 2) ||
+          (actor !== state.a && actor !== state.b && actor !== state.teams?.[actor.slot]?.assist?.actor) ||
+          heard.get(actor) === state.frame) return false;
+      heard.set(actor,state.frame);
+      if (disposed || !enabled() || context?.state !== 'running' || root.document.hidden) return false;
+      try {
+        const machine = metal(actor);
+        const name = machine ? index === 1 ? 'engageGear' : 'vent' : index === 1 ? 'brace' : 'buckle';
+        const pitch = machine ? Math.max(.74, 1.12 - .035 * (actor.f.loreHeightMeters || 2)) : 1;
+        return !!sound(name, actor.x, actor.slot, true, pitch);
+      } catch {
+        return false;
       }
-      if (lastState !== state) {
+    }
+    function prepare(p) {
+      const a = p?.attack, m = a?.def;
+      if (!m || a.activated || p.hit || p.life <= 0 || heard.get(a) === a.t) return;
+      const heavy = drive(p,m);
+      if (!heavy && (m.kind !== 'projectile' || m.startup < 24 && m.tag !== 'precision')) return;
+      // Use the active move, including a boss's accelerated second cycle.
+      const lead = heavy ? Math.max(9, Math.round(m.startup * .32)) : Math.min(10, Math.round(m.startup / 4));
+      if (a.t !== m.startup - lead) return;
+      heard.set(a,a.t);
+      const name = heavy ? 'strut' : m.tag === 'recon' ? 'prime' :
+        ['wire','impact','tranq'].includes(m.tag) ? 'tension' : 'breech';
+      sound(name, p.x, p.slot, true);
+    }
+    function remember(state) {
+      previousTraps = state.traps;
+      pending.clear();
+      // Keep references through the first active tick. A point-blank hit
+      // can remove a round before presentation receives that tick.
+      for (const q of state.projectiles) {
+        if (q.age === 0 && q.delay === 0) pending.add(q);
+      }
+    }
+    function tick(state) {
+      if (lastState === state && callRound === state.round && lastFrame === state.frame) return;
+      if (lastState !== state || callRound !== state.round || lastFrame > state.frame) {
         silence();
+        announced.clear();
+        callRound = state.round;
         pending.clear();
+        previousTraps = undefined;
+        heard = new WeakMap();
         phase = null;
         lastState = state;
       }
       lastFrame = state.frame;
       const engage = phase === 'intro' && state.phase === 'fight';
       phase = state.phase;
-      if (phase!=='intro' || state.paused || state.phaseT<=40) pendingIntro=null;
+      if (phase !== 'intro' || state.paused || state.phaseT <= 40) pendingIntro = null;
       if (disposed || state.paused || !enabled() || context?.state !== 'running' || root.document.hidden) {
-        pending.clear();
+        remember(state);
         inAir.delete(state.a);
         inAir.delete(state.b);
         return;
       }
       try {
         if (engage) play('engage', 640);
-        route(state, play, cue);
-        // A delayed burst is registered all at once, but sounds as each round
-        // starts travelling. Retain the object across immediate collisions.
         for (const q of pending) {
-          if (q.age === 1) play(launches[q.def.tag] || 'pulse', q.x - q.vx);
+          if (q.age === 1) sound(launch(q.def), q.x - q.vx, q.owner);
         }
-        pending.clear();
-        for (const q of state.projectiles) {
-          if (q.age === 0 && q.delay === 0) pending.add(q);
+        route(state, sound, cue, previousTraps);
+        remember(state);
+        if (phase === 'fight') {
+          prepare(state.a);
+          prepare(state.b);
+          if (state.teams) for (const team of state.teams) prepare(team.assist?.actor);
+          // A device consumed on its arming tick only emits its release.
+          if (state.traps) for (const t of state.traps) {
+            if (t.dead || t.age !== t.arm || heard.get(t) === t.age) continue;
+            heard.set(t,t.age);
+            sound(t.def.asset_id === 'vb_prop_floor_clamp' ? 'breech' : 'prime', t.x, t.owner, true);
+          }
         }
-        for (const actor of [state.a, state.b]) {
-          if (!actor.onGround) inAir.add(actor);
-          else if (inAir.delete(actor)) play('land', actor.x);
+        for (const p of [state.a, state.b]) {
+          if (!p.onGround) inAir.add(p);
+          else if (inAir.delete(p)) sound(metal(p) ? 'plate' : 'land', p.x, p.slot);
         }
       } catch {
         // Audio device errors must never interrupt combat or campaign saves.
@@ -768,12 +971,12 @@
       }
     }
     refresh();
-    button?.addEventListener('click', () => {
+    button?.addEventListener('click', event => {
       muted = !muted;
       try { root.localStorage.setItem(PREFERENCE, muted ? 'off' : 'on'); } catch { /* session only */ }
       syncButton();
       if (muted) silence();
-      else unlock();
+      else unlock(event);
     });
     for (const type of ['pointerdown', 'pointerup', 'keydown', 'touchend']) {
       root.addEventListener(type, unlock, {capture: true, passive: true});
@@ -781,10 +984,11 @@
     root.addEventListener('storage', e => {
       if (!e.key || e.key === PROFILE || e.key === PREFERENCE) refresh();
     });
+    root.addEventListener('blur', silence);
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
     root.addEventListener('pagehide', e => { if (!e?.persisted) disposed=true; silence(); });
     return Object.freeze({
-      tick, silence, unlock, cue, finalCue, panelCue, debrisCue, steps,
+      tick, silence, unlock, cue, phaseCue, finalCue, panelCue, debrisCue, steps,
       snapshot: () => ({
         supported: available, enabled: enabled(), volume,
         context: context?.state || 'idle', cues: count, finalCues: finalCount, panelCues: panelCount,

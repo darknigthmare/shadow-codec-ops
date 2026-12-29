@@ -15,6 +15,11 @@
     ({from, to, ms, gain, offset, rise, grit});
   const air = (...args) => ({...tone(...args), air:true});
   const sounds = {
+    // Pressure release, fracture, escalating launch alarm and an arming pin.
+    piston: [air(560,4270,123,.37,0,9), tone(224,51,149,.235,0,2,1.58), air(5160,960,127,.51,72), tone(660,311,79,.115,101,2,1.63)],
+    fracture: [air(6340,1400,77,.61), tone(2560,1820,144,.127,3,1,.6), air(3740,8120,109,.28,47), tone(3872,2260,161,.068,67), tone(1400,730,108,.127,95,2,1.86)],
+    siren: [tone(188,584,223,.169,0,16,.47), air(1140,2780,237,.25,0,12), tone(359,986,176,.142,191,9,.61), air(3710,850,113,.29,267)],
+    pin: [air(4820,1730,29,.42), tone(1430,1050,61,.111,0,1.2,1.32), air(7350,3400,37,.28,55), tone(880,245,68,.143,54,1.8,1.74)],
     // Short, quiet wind-ups. Each lock decays before the next live muzzle tick.
     sight: [air(910,3210,174,.27,0,42), air(3340,710,87,.21,39,9), tone(409,272,81,.079,46,3,.6)],
     sear: [air(6670,2040,32,.39), tone(2010,1240,47,.11), air(4180,530,61,.38,23), tone(866,460,69,.13,24,1,1.2)],
@@ -132,12 +137,15 @@
   const gain = .5;
   // Build frequent transients between paints, after unlocking. No timer
   // fallback on browsers where only synchronous rendering is available.
-  function warm(ctx) {
-    if (!root.requestIdleCallback) return;
+  const warming = new WeakSet();
+  function warm(ctx, live = enabled) {
+    if (!root.requestIdleCallback || warming.has(ctx)) return;
+    warming.add(ctx);
     const queue = ['step','swipe','hit','guard','pistol','rifle','jump','land','swing','blade','rocket','blast'];
+    if (live !== enabled) queue.unshift('pin','engage','warning','dash','piston');
     if (root.CQCCombat048Pass8) queue.push('sight','sear','spall','coil');
     function next(deadline) {
-      if (disposed || !enabled() || root.document.hidden) return;
+      if (disposed || !live() || root.document?.hidden) { warming.delete(ctx); return; }
       if (deadline.timeRemaining() > 3) {
         try { buffer(ctx, queue.shift()); } catch { return; }
       }
@@ -685,37 +693,206 @@
     if (s.status === 'result') play('knockout');
   }
 
-  function challenge(s) {
-    const p = s.player, old = previous?.s === s ? previous : null;
+  // Existing standalone missions use play and their own contact callbacks.
+  // The copies in Core supply the bank's output and the rendered weapon axis.
+  function challenge(s, output, ray, target) {
+    const p = s.player, old = previous?.s === s ? previous : null, stats = s.stats || s;
     previous = {s, target:s.target, ground:p.grounded ?? p.onGround, ammo:p.ammo, heals:p.nano ?? p.rations,
-      shots:s.shots ?? s.stats?.shots, sub:p.sub ?? p.emp, cuts:s.stats?.cuts, blade:p.bladeModeT, parry:p.parryT};
-    if (!old) { silence(); play('engage'); return; }
-    if (old.shots < previous.shots) play(s.stats ? 'blade' : 'rocket', p.x);
-    if (old.cuts < previous.cuts) play('cut', s.slashes.at(-1)?.x);
-    if (old.sub > previous.sub) play('emp', p.x);
-    if (old.parry < p.parryT) play('latch', p.x);
-    if (old.blade < p.bladeModeT) play('charge', p.x);
-    if (old.heals > previous.heals) play('heal', p.x);
-    if (old.ground !== previous.ground) play(previous.ground ? 'land' : 'jump', p.x);
-    if (old.ammo < p.ammo) play('reload', p.x);
-    if (old.target !== s.target) play('scan', p.x);
+      shots:stats.shots, sub:p.sub ?? p.emp, cuts:stats.cuts, blade:p.bladeModeT, parry:p.parryT};
+    if (output) {
+      previous.damage = stats.damageTaken;
+      previous.parries = stats.parries;
+      previous.hits = stats.hits;
+      previous.overload = s.overload;
+      previous.interrupts = s.interrupts;
+      previous.heal = p.healT;
+      previous.phase = s.phase;
+      previous.broken = 0;
+      const parts = s.parts || s.legs;
+      if (parts) for (const health of parts) if (health === 0) previous.broken++;
+      previous.shield = s.shield;
+    }
+    const emit = output || play;
+    if (!old) { if (!output) silence(); emit('engage'); return; }
+    if (old.shots < previous.shots) emit(s.stats ? 'blade' : 'rocket', p.x);
+    if (old.cuts < previous.cuts) emit('cut', s.slashes.at(-1)?.x);
+    if (old.sub > previous.sub) emit('emp', p.x);
+    if (old.parry < p.parryT) emit('latch', p.x);
+    if (old.blade < p.bladeModeT) emit('charge', p.x);
+    if (old.heals > previous.heals) emit('heal', p.x);
+    if (old.ground !== previous.ground) emit(previous.ground ? 'land' : 'jump', p.x);
+    if (old.ammo < p.ammo) emit('reload', p.x);
+    if (old.target !== s.target && (!output || old.hits === stats.hits && old.blade === p.bladeModeT && old.sub === previous.sub)) emit('scan', p.x);
+    if (output) {
+      if (old.heal < p.healT) emit('pin', p.x);
+      if (old.parries < stats.parries) emit('parry', p.x);
+      if (old.damage < stats.damageTaken) emit('slam', p.x);
+      if (old.blade > 0 && p.bladeModeT <= 0) emit(p.bladeCuts < p.bladeNeed ? 'denied' : 'debris', target()?.x);
+      if (old.hits < stats.hits) {
+        const broken = old.broken < previous.broken || old.shield > 0 && s.shield <= 0;
+        emit(old.interrupts < s.interrupts ? 'jam' : broken ? 'debris' : 'plating', target(old.target, old.phase)?.x);
+      }
+      if (!old.overload && s.overload) emit('siren', target()?.x);
+      if (old.phase !== s.phase) emit('piston', target()?.x);
+    }
     for (const q of s.projectiles) {
-      if (q.side !== 'boss' || q.nativePending || released.has(q)) continue;
+      if (q.side !== 'boss' || released.has(q)) continue;
+      if (q.nativePending) {
+        if (output && !noticed.has(q)) { noticed.add(q); emit('warning', q.x); }
+        continue;
+      }
       released.add(q);
-      play(q.id === 'cannon' ? 'cannon' : q.kind === 'missile' ? 'rocket' :
-        q.type === 'orb' ? 'pulse' : 'swarm', q.x, 1);
+      emit(q.id === 'cannon' ? 'cannon' : q.kind === 'missile' ? 'rocket' :
+        q.type === 'orb' ? 'pulse' : 'swarm', output && q.nativeOrigin ? q.nativeOrigin.x : q.x, 1);
     }
     for (const h of s.hazards) {
-      const wait = h.warn ?? h.t, x = h.nativeWeapon ? 940 : h.x + h.w / 2;
-      if (!noticed.has(h)) {
+      const wait = h.warn ?? h.t, pending = !noticed.has(h);
+      const firing = wait <= 0 && h.active !== h.initialActive && !released.has(h);
+      if (!pending && !firing) continue;
+      const x = ray?.(h)?.from?.x ?? (h.nativeWeapon ? 940 : h.x + h.w / 2);
+      if (pending) {
         noticed.add(h);
-        if (wait > 0) play('warning', x, 1);
+        if (wait > 0) emit('warning', x, 1);
       }
-      if (wait > 0 || h.active === h.initialActive || released.has(h)) continue;
+      if (!firing) continue;
       released.add(h);
       const kind = h.nativeWeapon?.kind || h.id || (h.nativeSupport && h.type === 'zone' ? 'stomp' :
         ['plasma','sweep','wave'].includes(s.attackKind) ? s.attackKind : h.type);
-      play(attacks[kind], x, 1);
+      emit(attacks[kind], x, 1);
+    }
+  }
+
+  // Core publishes some events without sound keys. Read the completed tick,
+  // leaving the move, projectile list and replay stream entirely untouched.
+  const coreDetails = {
+    jump:'jump', land:'land', dash:'dash', reload:'reload', ration:'heal', heal:'heal',
+    shatter:'fracture', guardbreak:'breach', armor:'vest', explosion:'blast',
+    teleport:'pulse', zgBlink:'pulse', zgGrenadeKick:'rebound', zgMineArmed:'pin',
+    zgMineDisarmed:'latch', zgMineTriggered:'lock', zgRecovered:'heal', zgSprintCancel:'link',
+    cardSelected:'card', cardGuard:'guard', cardDecoy:'pulse', outerRescueInterrupted:'jam',
+    legacyCharged:'charge', charged:'coil', cooled:'mist', photosynthesis:'heal',
+    puppetReturned:'arc', supplyCalled:'relay', shgStall:'piston', shgSignal:'scan',
+    bossPhase:'debris', shgPhase:'debris', zekeModule:'debris', pwLaunch:'blast', pwLaunchStop:'jam'
+  };
+  const beamCues = {
+    laser:'beam', water:'jet', high:'beam', low:'beam', aimed:'beam', rail:'rail',
+    electric:'spark', napalm:'jet', fire:'jet', plume:'jet', pillars:'breach', whip:'swing',
+    stride:'piston', leap:'piston', charge:'tread', dive:'jet', rush:'tread', step:'piston'
+  };
+  const hazardCues = {
+    missile:'rocket', rayMissile:'rocket', seeker:'rocket', mortar:'cannon',
+    bullet:'rifle', rayBullet:'rifle', shock:'slam', rayWave:'slam', wave:'slam'
+  };
+  // Imported audio still takes precedence. A sedative or a nearby detonation
+  // already supplies a dedicated impact, with its own position and envelope.
+  function coveredHit(details, s) {
+    return !!details && !!s?.events?.some(e => e.slot === details.slot && (
+      e.type === 'explosion' && Math.abs(e.x - details.x) <= 144 ||
+      e.type === 'tranquilize' && e.target === details.target && !details.damage ||
+      e.type === 'pwLaunch'
+    ));
+  }
+  const coreHistory = new WeakMap();
+  function observeCore(s, moveFor, send) {
+    if (s.paused) return;
+    let history = coreHistory.get(s);
+    if (!history || history.frame > s.frame || history.round !== s.round) {
+      history = {round:s.round, actors:[], rounds:new WeakMap(), seen:new WeakSet()};
+      coreHistory.set(s, history);
+    }
+    if (history.frame === s.frame) return;
+    history.frame = s.frame;
+    const boss = s.boss, hazards = boss?.hazards, attack = boss?.attack, events = s.events;
+    const has = (kind, slot) => events.some(e => e.type === kind && (slot === undefined || e.slot === slot));
+    const machineX = attack?.from?.x ?? boss?.x ?? s.fighters[1]?.x;
+    // Ignore duplicate cues for the same object on a held frame. Separate
+    // simultaneous salvos are grouped at their source, like a shotgun spread.
+    const {seen, rounds, actors} = history;
+    for (const e of events) {
+      const x = e.x ?? (boss && e.slot === 1 ? machineX : s.fighters[e.slot]?.x);
+      if (e.type === 'bossWarning') {
+        send(e.kind === 'launch' ? 'siren' : 'warning', x);
+      } else if (e.type === 'unavailable' || e.type === 'objectiveImmune') {
+        // A buffered command can be refused on eight consecutive ticks.
+        const f = s.fighters[e.slot];
+        if (f && !seen.has(f.command || e) && s.frame > (actors[e.slot]?.denied ?? -20) + 12) {
+          seen.add(f.command || e);
+          (actors[e.slot] ||= {}).denied = s.frame;
+          send('denied', x);
+        }
+      } else if (e.type === 'detonate' && e.count) {
+        send('pin', x);
+      } else if (coreDetails[e.type]) {
+        send(coreDetails[e.type], x);
+      }
+    }
+    if (s.phase !== 'fight' && !events.length) return;
+    if (boss) {
+      // A gun which already emitted a legacy shot must keep that one sample.
+      let released = has('shot', 1);
+      if (hazards?.length) for (const q of hazards) {
+        if (seen.has(q)) continue;
+        seen.add(q);
+        const voice = hazardCues[q.kind];
+        if (!voice || released) continue;
+        released = true;
+        // Vertical missiles are first seen over their target, far from the launcher.
+        const source = (q.kind === 'missile' && !q.vx || q.kind === 'mortar') ? machineX : q.px ?? q.x;
+        // Ground shock and simultaneous damage share the same heavy transient.
+        if (voice === 'slam' && (has('grappleImpact') || events.some(e => e.type === 'hit' && e.slot === 1 && e.damage >= 800))) continue;
+        send(voice, source);
+      }
+      // A late charge cue follows the live wind-up. An interrupted railgun
+      // or stopped nuclear sequence has no queued timer to cancel.
+      if (attack && attack.t === attack.windup - 12 && history.lock !== attack &&
+          ['launch','rail','railgun'].includes(attack.kind)) {
+        history.lock = attack;
+        send(attack.kind === 'launch' ? 'lock' : 'coil', machineX);
+      }
+      if (attack && attack.t === attack.windup && !seen.has(attack)) {
+        seen.add(attack);
+        const kind = attack.kind;
+        const voice = kind === 'cannon' && boss.id === 'cocoon' ? 'cannon' :
+          kind === 'stomp' && !released ? 'piston' : beamCues[kind];
+        if (voice) send(voice, machineX);
+      }
+    }
+    for (const f of s.fighters) {
+      if (boss && f.slot === 1) continue;
+      const p = actors[f.slot] ||= {}, a = f.attack;
+      if (p.f === f && !p.grounded && f.y === 0 && !has('land', f.slot)) send('land', f.x);
+      if (p.f === f && boss && f.health > p.health && !has('heal') && !has('ration')) send('heal', f.x);
+      p.f = f;
+      p.grounded = f.y === 0;
+      p.health = f.health;
+      if (boss || !a) { p.attack = null; continue; }
+      if (a !== p.attack) { p.attack = a; p.move = moveFor(f, a.name); p.t = -1; }
+      if (p.t === a.t) continue;
+      p.t = a.t;
+      const m = p.move;
+      if (m.telegraph && a.t < m.startup) {
+        const rail = m.projectile?.kind === 'rail' || m.projectile?.kind === 'fissure';
+        const lock = m.startup - clamp(Math.round(m.startup / 5), 6, 11);
+        if (a.t === Math.floor(m.startup / 3)) send(rail ? 'winding' : 'sight', f.x);
+        if (a.t === lock) send(rail ? 'coil' : 'sear', f.x);
+      }
+      if (a.t === m.startup && !m.projectile && !m.utility && !has('grab', f.slot) &&
+          !has('hit', f.slot) && !has('block') && !has('parry')) {
+        send(m.blade ? 'blade' : m.rank >= 3 || a.name === 'throw' ? 'swing' : 'swipe', f.x);
+      }
+    }
+    if (boss) return;
+    for (const q of s.projectiles) {
+      if (q.kind === 'ricochet') {
+        const old = rounds.get(q);
+        if (old > q.bounces) send('ricochet', q.x);
+        rounds.set(q, q.bounces);
+      } else if (q.kind === 'grenade' || q.kind === 'zgGrenade') {
+        // Ignore the tiny secondary hops as the shell settles at floor height.
+        const old = rounds.get(q);
+        if (!q.exploding && q.y === 8 && q.vy > .7 && old < 0) send('rebound', q.x);
+        rounds.set(q, q.vy);
+      }
     }
   }
 
@@ -742,20 +919,29 @@
   };
   const names = new Map();
   for (const [clip, list] of Object.entries(legacy)) for (const event of list.split(' ')) names.set(event, clip);
-  function core(ctx, event, details, match) {
+  function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
     if (event === 'shot' && details && match) {
-      const hazard = details.slot === 1 && match.boss?.hazards?.at(-1);
-      const p = hazard || match.projectiles?.findLast?.(q =>
-        (q.owner === details.slot || (q.owner === 2 && !details.slot)) && (q.age ?? 0) <= 1);
-      const type = root.CQC_PASS18_VFX?.coreEffect?.(p, match.fighters?.[details.slot]);
+      const slot = details.slot, owner = match.fighters?.[slot], boss = match.boss;
+      const hazard = slot === 1 && boss?.hazards?.at(-1);
+      const shot = hazard || match.projectiles?.findLast?.(q =>
+        (q.owner === slot || (q.owner === 2 && !slot)) && (q.age ?? 0) <= 1);
+      // A point-blank hit can remove the bullet on its very first tick.
+      // Keep the firing pose and the card it actually used as the source.
+      const current = owner?.attack;
+      const pose = coreHistory.get(match)?.actors[slot];
+      const firing = current || (pose?.f === owner && pose.attack);
+      const def = !boss && firing && (firing === pose?.attack ? pose.move : moveFor?.(owner, firing.name));
+      const p = def?.projectile ? {kind:def.projectile.kind,move:firing.name,x:details.x,y:details.y} : shot;
+      const type = root.CQC_PASS18_VFX?.coreEffect?.(p, owner);
       name = launches[type] || name;
     }
+    if (event === 'tranquilize' && details?.target !== undefined) name = 'puncture';
     if (event === 'hit' && details?.damage >= 800) name = 'slam';
     return buffer(ctx, name);
   }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, volume, channel,
+    result:() => play('knockout'), core, observeCore, coveredHit, warm, effect:buffer, volume, channel,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });
 })(globalThis);

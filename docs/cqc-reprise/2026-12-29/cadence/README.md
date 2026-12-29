@@ -146,3 +146,27 @@ node --test scripts/test-cqc-visee.mjs scripts/test-cqc-bruitages.mjs scripts/te
 mkdir -p captures
 CQC_CAPTURE=captures node docs/cqc-reprise/2026-12-27/optique/visee.mjs
 ```
+
+## Signaux de combat de Veilbreak et du Core
+
+Dans Veilbreak, le tir, la traînée, le point de contact et le son suivent le même événement. Un lest marque son demi-tour. Le grappin déploie son crochet. Un tir intercepté donne deux éclats séparés. Quand une action est interrompue, sa préparation disparaît avec elle. Le premier et le deuxième changement de phase des vingt boss ont des signaux différents. Les réglages de mouvement réduit ou sans flash gardent les informations de fusée et écartent les nouveaux effets lumineux.
+
+| Contrôle de Veilbreak | Résultat |
+| --- | --- |
+| 50 profils, 53 commandes, 93 départs | 17 timbres au lieu de 7, 17 traînées distinctes au lieu de 11 |
+| Annonce avant le tir | 47 commandes longues ou de précision et les ruées de 11 machines |
+| Deux tirs rapprochés de Switchback | Les deux départs sont audibles à 100 ms d’intervalle même sur huit pas rattrapés |
+| Contact de 13 types sans fusée dans les deux sens | 26 points au bord de la cible, 208 états du signal |
+| Deux seuils de 20 boss, deux orientations | 80 transitions, 1 576 images locales sur 1 576 pas actifs |
+| Géants | 12 duels, 35 820 pas sur les quatre parcours de contrôle, dont un en mouvement réduit |
+
+Les images locales sont les empreintes des pixels de l’effet seul, comparées au sein de chaque séquence. Les volumes, la direction et les timbres sont calculés dans la banque Web Audio du jeu. Les 324 essais de charge entre 32 et 96 kHz ne montrent pas d’écrêtage.
+
+Dans le Core, le registre du mode intégré contient 66 éléments et celui du défi autonome en contient 64. La vérification contrôle les deux machines nécessaires dans chaque registre et leurs paramètres. Les deux opérations AC!D peuvent se lancer sans que les autres entrées invalident leur pilote.
+
+Le son conserve la priorité des échantillons chargés par le joueur. Les tirs déclenchés puis détruits au contact pendant un seul pas ont désormais le timbre de leur arme. Sur les 95 combattants de base à deux distances, le contrôle couvre 380 commandes et 302 tirs. Il ne reste aucune des 68 erreurs de timbre repérées au contact. Sur quinze boss, les 88 alertes, 243 pas de création de dangers et 36 explosions se font entendre. Les vérifications ciblées du Core en navigateur ont écarté les trois galeries hors parcours. La page autonome AC!D a été chargée intégralement.
+
+```sh
+node --test scripts/test-cqc-veilbreak-echos.mjs scripts/test-cqc-veilbreak-relief.mjs
+node --test scripts/test-cqc-acid-registre.mjs scripts/test-cqc-core-bruitages.mjs
+```

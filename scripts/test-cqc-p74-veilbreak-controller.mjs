@@ -13,7 +13,14 @@ function harness(){const c=vm.createContext({console,data});for(const path of ['
   const end=source.indexOf('\nfunction ', start+1);
   assert.notEqual(end,-1,'Missing end of client function '+name);
   return source.slice(start,end);
-}).join('\n');vm.runInContext(`const window=globalThis,clearInputs=()=>{},music={pause(){}},finale={play(shot,end){end();}};
+}).join('\n');vm.runInContext(`const cues=[];
+const reportPhase=channel=>(world,actor,index)=>{
+  if(world!==state||actor!==state.b)throw Error('wrong boss signal owner');
+  cues.push([channel,actor.f.id,index,bossState.get(actor).index]);
+};
+const sound={phaseCue:reportPhase('audio')};
+globalThis.VeilbreakFlight={phaseCue:reportPhase('visual')};
+const window=globalThis,clearInputs=()=>{},music={pause(){}},finale={play(shot,end){end();}};
 const Engine=CQCCombat048Pass8,clone=x=>JSON.parse(JSON.stringify(x)),allMembers=s=>s.teams?s.teams.flatMap(t=>t.members):[s.a,s.b];const all=[...data.fighters,...data.enemies,...data.bosses],actorsById=new Map(all.map(f=>[f.id,f])),actorsByUid=new Map(all.map(f=>[f.uid,f])),stagesById=new Map(data.stages.map(s=>[s.id,s]));let state,config={difficulty:'normal',mode:'cpu'},bossState=new WeakMap(),stationaryAnchors=new WeakMap(),phaseMessage=null,lastCpu=[Engine.empty(),Engine.empty()],reported=false,token='test-result-token',messages=[];const post=(type,payload)=>messages.push({type,...payload}),showDialog=()=>{};\n`+extracted,c);return expression=>vm.runInContext(expression,c);}
 test('all 20 authored bosses transition monotonically without changing the running attack or granting life/resources',()=>{const run=harness();for(const boss of data.bosses){run(`state=Engine.create(clone(data.fighters[0]),clone(actorsById.get(${JSON.stringify(boss.id)})),{skipIntro:true});bossState=new WeakMap();updateBosses();Engine.start(state,state.b,'specialForward');`);const oldStartup=run('state.b.attack.def.startup'),oldResource=run('state.b.r');run('state.b.life=6600;updateBosses()');assert.equal(run('bossState.get(state.b).index'),1,boss.id);assert.equal(run('state.b.attack.def.startup'),oldStartup,boss.id+' attack already started');assert.equal(run('state.b.f.combat.moves.specialForward.startup'),boss.phases[1].combatOverrides.specialForward.startup);assert.equal(run('state.b.r'),oldResource);assert.equal(run('state.b.life'),6600);run('state.b.life=8000;updateBosses()');assert.equal(run('bossState.get(state.b).index'),1,'healing never reverses a phase');run('state.b.life=3300;updateBosses()');assert.equal(run('bossState.get(state.b).index'),2);assert.equal(run('state.b.life'),3300);assert.equal(run('state.b.r'),oldResource);run('Engine.reset(state);updateBosses()');assert.equal(run('bossState.get(state.b).index'),0);assert.equal(run('state.b.f.combat.moves.specialForward.startup'),boss.combat.moves.specialForward.startup);}});
 test('authored stationary, jump and block restrictions constrain inputs but preserve valid attacks',()=>{const run=harness(),id='vb_enemy_fixed_sentry';assert.ok(data.enemies.some(f=>f.id===id));const result=JSON.parse(run(`JSON.stringify(constraints({f:actorsById.get('${id}')},{left:true,right:true,dash:true,jump:true,guard:true,slot:'special'}))`));assert.equal(result.left,false);assert.equal(result.right,false);assert.equal(result.dash,false);assert.equal(result.jump,false);assert.equal(result.slot,'special');for(const boss of data.bosses){const allowed=run(`constraints({f:actorsById.get(${JSON.stringify(boss.id)})},{jump:true,guard:true}).jump`);assert.equal(allowed,boss.controllerRequirements.jumpAllowed!==false);}});
@@ -34,4 +41,18 @@ test('the client reports a completed victory before closing the illustration and
   }},
   {type:'vb-finale-end',token:'test-result-token'}
  ]);
+});
+
+test('Boss signals follow the adopted phase once per channel and never announce a reset',()=>{
+  const run=harness();
+  for(const boss of data.bosses){
+    run(`cues.length=0;
+      state=Engine.create(clone(data.fighters[0]),clone(actorsById.get(${JSON.stringify(boss.id)})),{skipIntro:true});
+      bossState=new WeakMap();updateBosses();
+      for(const life of [6600,6600,8000,3300,3300]){state.b.life=life;updateBosses();}
+      Engine.reset(state);updateBosses();`);
+    const observed=JSON.parse(run('JSON.stringify(cues)'));
+    assert.deepEqual(observed,[1,2].flatMap(index=>
+      ['audio','visual'].map(channel=>[channel,boss.id,index,index])));
+  }
 });

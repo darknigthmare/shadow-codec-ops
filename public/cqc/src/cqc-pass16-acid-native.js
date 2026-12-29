@@ -4,7 +4,13 @@
   const IDS=Object.freeze({kodoque:'kodoque_acid_psp2004',chaioth:'chaioth_acid2_psp2005'});
   let registry=null,definitions=null,error=null,pending=null,serial=0,panel=null,returnFocus=null;
   const loads=new Map();
-  try{definitions=root.CQC_MACHINE_PARTS.normalizeCatalog(root.CQC_MACHINE_PARTS_CATALOG);if(definitions.size!==64)throw Error('Le registre partagé des machines est incomplet');registry=root.CQC_MACHINE_PARTS.create(root.CQC_MACHINE_PARTS_CATALOG,root.CQC_PASS18_MACHINE_RENDERER_OPTIONS||{});}catch(e){error=String(e?.message||e);}
+  try{
+    definitions=root.CQC_MACHINE_PARTS.normalizeCatalog(root.CQC_MACHINE_PARTS_CATALOG);
+    // Core may register additional machines before this adapter loads.
+    // Validate the full catalogue, then require both actual AC!D rigs.
+    for(const id of Object.values(IDS))if(!definitions.has(id))throw Error('Machine AC!D manquante : '+id);
+    registry=root.CQC_MACHINE_PARTS.create(root.CQC_MACHINE_PARTS_CATALOG,root.CQC_PASS18_MACHINE_RENDERER_OPTIONS||{});
+  }catch(e){error=String(e?.message||e);}
   const ready=key=>!!registry?.ready(IDS[key]);
   function ensure(key,retry=false){
     if(!IDS[key])return Promise.reject(Error('Machine inconnue'));

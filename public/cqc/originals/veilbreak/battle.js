@@ -208,6 +208,10 @@ function updateBosses(){
   }
   p.f=next;
   bossState.set(p,{index,phase,round:state.round});
+  if(old>=0){
+   sound.phaseCue?.(state,p,index);
+   globalThis.VeilbreakFlight?.phaseCue?.(state,p,index);
+  }
   state.metrics.bossPhase=(state.metrics.bossPhase||0)+1;
   phaseMessage={name:p.f.name+' / '+phase.name,...phaseCue(source,index),until:state.frame+260};
  }
@@ -401,6 +405,7 @@ function drawActor(p,ctx,view){
   ctx.strokeStyle=p.buffs.barrier?'#8ec8dcaa':'#d4c7a3aa';ctx.lineWidth=3/z;
   ctx.beginPath();ctx.ellipse(rect.x+w/2,rect.y+h/2,w*.5+10,h*.52,0,0,Math.PI*2);ctx.stroke();
  }
+ flight.actor?.(ctx,state,p,b,view);
  const hb=state.phase==='fight'&&Engine.hitbox(p);if(hb)fx.attack(ctx,p,hb,cell?.contact);
  if(p.attack&&p.life>0&&state.phase==='fight'){
   const a=p.attack,m=a.def,windup=a.t<m.startup;

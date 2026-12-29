@@ -4976,20 +4976,49 @@ function createAudioBank(env=globalThis){
  }
  function setSettings(next){settings={...settings,...next};if(master){for(const name of ['effects','music','voices'])groups[name].gain.value=clamp(settings[name+'Volume'],0,1);
    groups.effects.gain.value*=env.CQC_BRUITAGES?.volume()??1;
+   if(!groups.effects.gain.value)stopEffects();
    master.gain.value=enabled&&!paused?1:0;}}
  async function reconcile(){
   const ticket=++stateRevision;if(!context)return;
   master.gain.value=enabled&&!paused?1:0;
-  if(!enabled||paused)for(const node of active)if(category(node.key)==='effects')stop(node);
+  if(!enabled||paused)stopEffects();
   try{if(enabled&&!paused)await context.resume();else await context.suspend();}catch{/* A denied audio operation leaves simulation untouched. */}
   if(ticket!==stateRevision)return;
   if(enabled&&!paused)startMusic();
  }
- function setEnabled(on){enabled=!!on;if(on)try{ensure();}catch{return false;}void reconcile();return true;}
+ function setEnabled(on){
+  enabled=!!on;
+  if(enabled){
+   try{ensure();}catch{enabled=false;return false;}
+   if(groups.effects.gain.value)env.CQC_BRUITAGES?.warm?.(context,()=>enabled&&groups.effects.gain.value>0);
+  }
+  void reconcile();return true;
+ }
  function setPaused(on){if(paused===!!on)return Promise.resolve();paused=!!on;return reconcile();}
  function category(key){return key.endsWith('.music')?'music':key.endsWith('.intro')?'voices':'effects';}
  function stop(node){if(!node)return;active.delete(node);try{node.src.stop();node.src.disconnect();node.pan?.disconnect();}catch{/* already ended */}if(music===node)music=null;}
- function startBuffer(key,loop=false,synth=null,x){
+ // A single display refresh can advance several 60 Hz simulation ticks.
+ // Keep separate shots in order and discard the clock with their sources.
+ let previousCue=null;
+ function stopEffects(){
+  previousCue=null;
+  for(const node of active)if(category(node.key)==='effects')stop(node);
+ }
+ function cueTime(frame){
+  const now=context.currentTime;
+  if(!Number.isFinite(frame))return now;
+  const delta=frame-previousCue?.frame;
+  const at=delta>=0&&delta<16?clamp(previousCue.at+delta/FPS,now,now+.1):now;
+  previousCue={frame,at};return at;
+ }
+ function effect(name,x,frame){
+  if(!enabled||paused||!groups.effects?.gain.value||context?.state!=='running'||env.document?.hidden||active.size>=12)return false;
+  try{
+   const clip=env.CQC_BRUITAGES?.effect?.(context,name);
+   return !!clip&&!!startBuffer('fallback',false,clip,x,frame);
+  }catch{return false;}
+ }
+ function startBuffer(key,loop=false,synth=null,x,frame){
   if(!context||context.state!=='running'||!enabled||paused||(!synth&&!entries.has(key)))return null;
   if(!loop&&active.size>24)return null;
   if(synth&&active.size>=12)return null;
@@ -5001,15 +5030,16 @@ function createAudioBank(env=globalThis){
   else src.connect(group);
   const node={src,key,pan};
   src.onended=()=>{active.delete(node);try{src.disconnect();pan?.disconnect();}catch{}};
-  src.start();active.add(node);
+  src.start(cueTime(frame));active.add(node);
   if(synth)metrics.fallbackPlays++;else metrics.realPlays++;
   return node;
  }
  function fallback(event,details,scene){
   if(!context||context.state!=='running'||!enabled||paused||!AUDIO_EVENTS.includes(event)||['music','intro'].includes(event)||active.size>24)return false;
   try{
-   const synth=env.CQC_BRUITAGES?.core(context,event,details,scene);
-   if(synth)return !!startBuffer('fallback',false,synth,details?.x);
+   if(event==='hit'&&env.CQC_BRUITAGES?.coveredHit?.(details,scene))return false;
+   const synth=env.CQC_BRUITAGES?.core(context,event,details,scene,typeof getMove==='function'?getMove:null);
+   if(synth)return !!startBuffer('fallback',false,synth,details?.audioX??details?.x,details&&scene?.frame);
   }catch{ /* Retain the oscillator on older devices. */ }
   const o=context.createOscillator(),g=context.createGain(),now=context.currentTime;
   o.type=['hit','shot','grappleImpact'].includes(event)?'triangle':'sine';
@@ -5020,7 +5050,7 @@ function createAudioBank(env=globalThis){
  function play(event,era='mgs3',fighter=null,details,scene){
   if(!enabled||paused||(!['music','intro'].includes(event)&&groups.effects?.gain.value===0))return false;
   const key=[fighter&&`${fighter}.${event}`,`${era}.${event}`,`common.${event}`].find(k=>k&&entries.has(k));
-  if(key)return !!startBuffer(key,false);return fallback(event,details,scene);
+  if(key)return !!startBuffer(key,false,null,undefined,details&&scene?.frame);return fallback(event,details,scene);
  }
  function startMusic(){
   const key=musicTarget&&[`${musicTarget}.music`,'common.music'].find(k=>entries.has(k));
@@ -5062,7 +5092,7 @@ function createAudioBank(env=globalThis){
  function stopVoices(){for(const n of [...active])if(n.key.endsWith('.intro'))stop(n);}
  function clear(){generation++;for(const n of [...active])stop(n);entries.clear();report={loaded:[],missing:[],failed:[]};}
  function status(){return {loaded:[...report.loaded],missing:[...report.missing],failed:report.failed.map(x=>({...x})),enabled,paused,contextState:context?.state||'not-created',music:music?.key||null,metrics:{...metrics}};}
- return {load,clear,play,stopVoices,setEnabled,setPaused,setSettings,setMusic,status};
+ return {load,clear,play,effect,stopVoices,setEnabled,setPaused,setSettings,setMusic,status};
 }
 const audioBank=createAudioBank();
 window.addEventListener('storage',e=>{if(!e.key||e.key==='cqc-v044-profile')audioBank.setSettings({});});
@@ -8757,7 +8787,95 @@ function watchReplay(data){
 }
 function downloadJson(value,name){const u=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
 function activateAudio(){if(!audioBank.setEnabled(soundOn)){soundOn=false;toast('Audio indisponible ; le jeu reste utilisable.');}}
-function beep(kind,slot=null,details){if(soundOn)audioBank.play(kind,presentationEra(match),slot!==null?match.fighters[slot]?.id:null,details,match);}
+function stageAudioX(x){
+ if(!Number.isFinite(x))return;
+ const view=renderer.camera,id=match.boss?.id;
+ if(['sahelanthropus','raxa','icbmg'].includes(id))return 34+.72*x;
+ if(id==='gander'||id==='harrier')return 36+.72*x;
+ if(PW_AI_IDS.includes(id)&&view.zoom===.74&&view.x===800)return 35+.74*x;
+ return 640+(x-view.x)*view.zoom;
+}
+function combatEffect(name,x){audioBank.effect(name,stageAudioX(x),match.frame);}
+function beep(kind,slot=null,details){if(!soundOn)return;
+ const x=details?.x??(slot!==null?match.fighters[slot]?.x:undefined);
+ audioBank.play(kind,presentationEra(match),slot!==null?match.fighters[slot]?.id:null,details&&{...details,audioX:stageAudioX(x)},match);
+}
+// Both embedded challenges borrow the Core bank. Neither opens an AudioContext
+// of its own or unlocks audio on a timer, key repeat or automatic launch.
+let activeChallenge=null;
+function syncSoundButtons(){
+ for(const b of document.querySelectorAll('#sound,[data-machine-sound]')){
+  b.textContent=soundOn?'SON ON':'SON OFF';
+  b.setAttribute('aria-pressed',String(soundOn));
+ }
+}
+function toggleSound(){soundOn=!soundOn;activateAudio();syncSoundButtons();}
+function bindMachinePanel(root,{close,running,paused,suspend,ray,target,keys,leaveArena}){
+ const toggle=root.querySelector('[data-machine-sound]'),panel=root.querySelector('aside');
+ let focusBefore,overflow,underneath=[],revision=0;
+ const spoken=new Set();
+ function send(name,x){
+  if(!name||spoken.has(name)||!soundOn||root.hidden||paused())return;
+  spoken.add(name);audioBank.effect(name,x);
+ }
+ function observe(s){
+  if(!s||root.hidden||paused())return;
+  spoken.clear();
+  window.CQC_BRUITAGES?.challenge(s,send,ray,target);
+ }
+ function stop(){revision++;if(!root.hidden)audioBank.setPaused(true);keys.clear();}
+ function pause(on){
+  if(root.hidden||!running()||paused()===on||(!on&&document.hidden))return;
+  suspend(on);keys.clear();
+  for(const b of root.querySelectorAll('.active[data-mgr32-key]'))b.classList.remove('active');
+  audioBank.setPaused(on);
+ }
+ const api={
+  open(){
+   if(activeChallenge===api)return;
+   activeChallenge?.close();activeChallenge=api;
+   focusBefore=document.activeElement;overflow=document.documentElement.style.overflow;
+   if(playing&&!match.paused)window.CQC.pause(true);
+   clearInput();audioBank.stopVoices();audioBank.setMusic(null);audioBank.setPaused(true);
+   underneath=[...document.querySelectorAll('body>.toolbar,#stage,#competition-strip,#training-tools,body>.footer')].filter(n=>!n.inert);
+   for(const node of underneath)node.inert=true;
+   root.hidden=false;document.documentElement.style.overflow='hidden';
+   syncSoundButtons();toggle.focus({preventScroll:true});
+  },
+  close,
+  leave(){
+   if(activeChallenge!==api)return;
+   activeChallenge=null;root.hidden=true;document.documentElement.style.overflow=overflow;
+   for(const node of underneath)node.inert=false;
+   underneath=[];focusBefore?.focus({preventScroll:true});
+  },
+  start(s){
+   if(root.hidden)return;
+   const ticket=++revision;
+   const resume=audioBank.setPaused(false);
+   // Take the initial snapshot synchronously, including on muted starts.
+   window.CQC_BRUITAGES?.challenge(s,()=>{});
+   if(soundOn)resume.then(()=>{if(ticket===revision&&running()&&!paused())audioBank.effect('engage');});
+   if(document.hidden)pause(true);
+  },
+  observe,stop,pause,
+  finish(s){observe(s);send('knockout');}
+ };
+ toggle.addEventListener('click',()=>{
+  if(root.hidden)return;
+  toggleSound();
+  if(soundOn&&running()&&!paused())audioBank.effect('pin');
+ });
+ // A preview discards the mission state. Never leave a running loop behind it.
+ panel.addEventListener('click',e=>{if(e.target.closest('button'))leaveArena();},true);
+ panel.addEventListener('change',leaveArena,true);
+ return api;
+}
+function suspendChallenge(){activeChallenge?.pause(true);}
+window.addEventListener('blur',suspendChallenge);
+window.addEventListener('pagehide',suspendChallenge);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendChallenge();});
+
 function closeDialog(id){$(id).close();if(playing&&!match.paused)$('game').focus();else if(playing&&match.phase==='finished')$('rematch').focus();else if(playing)$('resume').focus();else $('start').focus();}
 function help(){if(playing&&!match.paused)pause(true);$('help-dialog').showModal();}
 function profileNumbers(){competitionProfileNumbers();const stats=profileStats(profile);for(const [id,k]of [['stat-matches','matches'],['stat-wins','cpuWins'],['stat-local','localMatches'],['stat-arcades','arcades'],['stat-survival','survivalBest'],['stat-trials','trials']])$(id).textContent=stats[k];$('checkpoint-info').textContent=profile.checkpoint?`Checkpoint : ${profile.checkpoint.kind.toUpperCase()} / ${ROSTER[profile.checkpoint.player].name} / duel ${profile.checkpoint.index+1}.`:'Aucun parcours en cours.';}
@@ -8801,6 +8919,7 @@ function tick(p){
   if(AUDIO_EVENTS.includes(e.type)&&!(e.type==='hit'&&e.grapple))beep(e.type,e.slot??null,e);
   if(e.type==='ko')announce(roundResultLabel(match.roundResult)+(e.winner===null?'':'. '+match.fighters[e.winner].name+' remporte la manche.'));
  }
+ window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect);
  if(match.options.mode==='training'){
   if(p[0].press.length){inputLog.push(coreInputHistory(match.frame,p[0]));if(inputLog.length>20)inputLog.shift();}
   if(updateTrial(trial,match.events)&&!profile.trials.includes(trial.id)){const next=mergeProfiles(readProfile(),profile);next.trials.push(trial.id);writeProfile(next);toast('Défi validé : '+TRIALS.find(t=>t.id===trial.id).name);}
@@ -8836,6 +8955,7 @@ function padMenu(now){
 }
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000||0);last=now;clock+=dt;
+ if(activeChallenge){requestAnimationFrame(frame);return;}
  if(!playing||match.paused||match.phase==='finished'||document.querySelector('dialog[open]'))padMenu(now);
  if(playing){
   if(match.paused){inputs();pressed.forEach(p=>p.clear());accumulator=0;}
@@ -8873,7 +8993,7 @@ $('trial-select').onchange=()=>{trial=trialState($('trial-select').value);update
 $('frame-step').onclick=()=>{if(match.options.mode!=='training')return;match.paused=false;tick(inputs());pressed.forEach(p=>p.clear());match.paused=true;accumulator=0;$('pause-panel').hidden=true;$('pause').textContent='REPRENDRE';};
 $('dummy-record').onclick=()=>{dummyRecording=!dummyRecording;dummyLoop=false;if(dummyRecording){dummyTape=[];$('dummy').value='external';match.options.dummy='external';match.options.externalDummy=true;if(match.paused)pause(false);}syncDummyButtons();$('game').focus();};
 $('dummy-play').onclick=()=>{if(!dummyTape.length)return;dummyLoop=!dummyLoop;dummyRecording=false;dummyIndex=0;syncDummyButtons();$('game').focus();};
-$('sound').onclick=()=>{soundOn=!soundOn;activateAudio();$('sound').textContent=soundOn?'SON ON':'SON OFF';$('sound').setAttribute('aria-pressed',String(soundOn));beep('block');};
+$('sound').onclick=()=>{if(!activeChallenge){toggleSound();beep('block');}};
 $('motion').onclick=()=>{reducedMotion=!reducedMotion;savePresentation({reducedMotion});motionButton();};motionButton();
 $('touch-toggle').onclick=()=>toggleTouch($('touch').hidden);toggleTouch(window.matchMedia('(pointer:coarse)').matches);
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Plein écran non disponible dans ce navigateur.');}catch{toast('Le navigateur a refusé le plein écran.');}};
@@ -8891,7 +9011,7 @@ for(const b of document.querySelectorAll('.touch button')){
  const release=e=>{touchHolds.delete(e.pointerId);if(![...touchHolds.values()].some(t=>t.button===b))b.classList.remove('active');};for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,release);
 }
 window.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(activeChallenge||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.querySelector('dialog[open]'))return;
  if(e.code==='Enter'&&playing&&(match.phase==='intro'||match.finale?.transition>0||(match.boss?.transition>0||match.boss?.collapse>0))&&!match.paused){e.preventDefault();if(!e.repeat)pressed[0].add('skip');return;}
  if(e.code==='F2'&&playing&&match.options.mode==='training'){e.preventDefault();if(!e.repeat)resetLab();return;}
@@ -8905,8 +9025,8 @@ window.addEventListener('storage',e=>{if(e.key!==PROFILE_KEY)return;profile=merg
 window.addEventListener('message',e=>{
  if(!embedded||location.origin==='null'||e.source!==window.parent||e.origin!==location.origin)return;
  const m=e.data;if(!m||m.channel!==channel||m.version!==protocol||typeof m.type!=='string')return;
- if(m.type==='ping')hostEvent('ready',{build:REPLAY_VERSION});if(m.type==='pause')pause(true);if(m.type==='resume')pause(false);
- if(m.type==='settings'){if(typeof m.payload?.reducedMotion==='boolean'){reducedMotion=m.payload.reducedMotion;motionButton();}if(m.payload?.muted===true){soundOn=false;audioBank.setEnabled(false);$('sound').textContent='SON OFF';$('sound').setAttribute('aria-pressed','false');}}
+ if(m.type==='ping')hostEvent('ready',{build:REPLAY_VERSION});if(m.type==='pause'||m.type==='resume')(activeChallenge?.pause||pause)(m.type==='pause');
+ if(m.type==='settings'){if(typeof m.payload?.reducedMotion==='boolean'){reducedMotion=m.payload.reducedMotion;motionButton();}if(m.payload?.muted===true){soundOn=false;audioBank.setEnabled(false);syncSoundButtons();}}
 });
 if(embedded){document.body.classList.add('embedded');$('host-label').textContent='/ MODULE CODEC';$('exit-host').hidden=false;$('result-codec').hidden=false;}
 $('exit-host').onclick=()=>{if(playing)pause(true);hostEvent('exit');};$('result-codec').onclick=()=>hostEvent('open-codec');
@@ -8923,7 +9043,7 @@ coreFlowPass17=window.CQC_CORE_MATCH_FLOW_PASS17.mount({
  start
 });
 window.CQC_CORE_MATCH_FLOW_PASS17_INSTANCE=coreFlowPass17;
-window.CQC={version:REPLAY_VERSION,catalogue:CATALOG,roster:ROSTER,get match(){return match;},get run(){return currentRun;},get playing(){return playing;},get replay(){return lastReplay;},get replayVerified(){return replayVerified;},getProfile:()=>JSON.parse(JSON.stringify(profile)),start,menu,pause,renderer,selectHud,activeStage,press:(slot,action)=>pressed[slot].add(action),watchReplay,artBank,audioBank,openWorkshop,getPresentation:()=>({...profile.presentation}),getFinale:()=>match.finale?JSON.parse(JSON.stringify({...match.finale,segment:FINALE_SEGMENTS[match.finale.index]})):null};
+window.CQC={version:REPLAY_VERSION,bindMachinePanel,catalogue:CATALOG,roster:ROSTER,get match(){return match;},get run(){return currentRun;},get playing(){return playing;},get replay(){return lastReplay;},get replayVerified(){return replayVerified;},getProfile:()=>JSON.parse(JSON.stringify(profile)),start,menu,pause,renderer,selectHud,activeStage,press:(slot,action)=>pressed[slot].add(action),watchReplay,artBank,audioBank,openWorkshop,getPresentation:()=>({...profile.presentation}),getFinale:()=>match.finale?JSON.parse(JSON.stringify({...match.finale,segment:FINALE_SEGMENTS[match.finale.index]})):null};
 // Test harness is absent unless explicitly enabled before the bundle loads.
 if(window.__CQC_TEST__===true)window.CQC.testing={
  advance(n,controller){const wasPaused=match.paused;match.paused=false;for(let i=0;i<Math.min(60000,n)&&match.phase!=='finished';i++){const p=playback?nextReplayInput(playback):controller?controller(match):[emptyInput(),emptyInput()];if(!p)break;tick(p);}if(match.phase==='finished')finishDisplay();else match.paused=wasPaused;return {phase:match.phase,frame:match.frame,checksum:matchChecksum(match)};},
@@ -9679,6 +9799,7 @@ $('coverage-export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.str
   <div class="acid31-shell">
     <header class="acid31-top">
       <div class="acid31-brand"><small>DOSSIERS DE COMBAT</small><strong>AC!D · ARCHIVES MACHINE</strong></div>
+      <button class="acid31-btn" id="acid31-sound" type="button" aria-pressed="false" data-machine-sound>SON OFF</button>
       <button class="acid31-close" id="acid31-close" type="button">RETOUR AU JEU PRINCIPAL</button>
     </header>
     <main class="acid31-main">
@@ -9724,12 +9845,12 @@ let profile=loadProfile();
 function saveProfile(){try{localStorage.setItem(STORAGE,JSON.stringify(profile));}catch{}}
 function refreshProfile(){document.getElementById('acid31-win-kodoque').textContent=profile.wins.kodoque||0;document.getElementById('acid31-win-chaioth').textContent=profile.wins.chaioth||0;const v=profile.best[selectedBoss];document.getElementById('acid31-best').textContent=v?formatTime(v):'—'}
 function formatTime(v){const s=Math.max(0,Math.floor(v));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
-function openModule(){root.hidden=false;document.documentElement.style.overflow='hidden';refreshProfile();drawPreview()}
-function closeModule(){window.CQC_PASS18_VFX?.cancelPendingLaunch();stop();root.hidden=true;document.documentElement.style.overflow='';}
+function openModule(){if(!root.hidden)return;panel.open();refreshProfile();drawPreview()}
+function closeModule(){window.CQC_PASS18_VFX?.cancelPendingLaunch();stop();panel.leave();ui.intro.hidden=false;ui.result.hidden=true;ui.pause.hidden=true}
 function difficultyScale(){return ui.difficulty.value==='story'?.82:ui.difficulty.value==='hard'?1.22:1}
 function resetState(){const d=defs[selectedBoss], scale=difficultyScale();state={boss:selectedBoss,mode:selectedMode,phase:1,t:d.time,startedAt:d.time,player:{x:170,y:580,vx:0,vy:0,w:44,h:82,hp:10000,maxHp:10000,grounded:true,crouch:false,ammo:d.ammo,rations:d.rations,sub:d.sub,cost:0,inv:0,action:0,dash:0},body:d.body,bodyMax:d.body,parts:d.parts.slice(),partsMax:d.parts.slice(),target:0,projectiles:[],hazards:[],particles:[],attackClock:1.5,attackIndex:0,machineEvents:[],shots:0,hits:0,subUsed:0,damageTaken:0,interrupts:0,scale,overload:false,message:'',messageT:0,chronicleStep:selectedMode==='chronicle'?1:0};}
-function start(){if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'snake_acid',opponent:selectedBoss,source:'acid31',difficulty:ui.difficulty.value},()=>start()))return;if(window.CQC_PASS16_ACID_ART?.deferStart(selectedBoss,start,{mode:selectedMode,difficulty:ui.difficulty.value}))return;resetState();running=true;paused=false;ui.intro.hidden=true;ui.result.hidden=true;ui.pause.hidden=true;last=performance.now();ui.log.textContent=`${defs[selectedBoss].episode} · ${defs[selectedBoss].name} — cible : ${targetName()}.`;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function stop(){running=false;paused=false;cancelAnimationFrame(raf);keys.clear()}
+function start(){if(root.hidden)return;if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'snake_acid',opponent:selectedBoss,source:'acid31',difficulty:ui.difficulty.value},()=>start()))return;if(window.CQC_PASS16_ACID_ART?.deferStart(selectedBoss,start,{mode:selectedMode,difficulty:ui.difficulty.value}))return;resetState();running=true;paused=false;ui.intro.hidden=true;ui.result.hidden=true;ui.pause.hidden=true;panel.start(state);last=performance.now();ui.log.textContent=`${defs[selectedBoss].episode} · ${defs[selectedBoss].name} — cible : ${targetName()}.`;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function stop(){running=false;paused=false;cancelAnimationFrame(raf);panel.stop()}
 function targetName(){if(!state)return '—';const d=defs[state.boss];if(state.phase===1){return d.partNames[state.target%d.parts.length]}return state.boss==='chaioth'&&state.target===1?'ÉMETTEUR RAILGUN':'NOYAU'}
 function cycleTarget(){if(!state)return;if(state.phase===1){state.target=(state.target+1)%state.parts.length}else if(state.boss==='chaioth'){state.target=(state.target+1)%2}else state.target=0;flash(`CIBLE · ${targetName()}`)}
 function flash(t){if(!state)return;state.message=t;state.messageT=1.25;ui.log.textContent=t}
@@ -9783,7 +9904,7 @@ function update(dt){if(!state||paused)return;const p=state.player,d=defs[state.b
  const r=playerRect();for(const h of state.hazards){h.t-=dt;if(h.t<=0&&h.active>0){h.active-=dt;const ray=machineRayFor(h),hit=h.nativeWeapon?!!ray&&rayHitsRect(ray,r):r.x<h.x+h.w&&r.x+r.w>h.x&&r.y<h.y+h.h&&r.y+r.h>h.y;if(hit&&!h.hit){h.hit=true;damagePlayer(h.damage)}}}
  state.hazards=state.hazards.filter(h=>h.t>0||h.active>0);state.attackStage=state.hazards.some(h=>h.t>0)?'warn':state.hazards.some(h=>h.active>0)?'active':'';
 }
-function finish(win,label){if(!running)return;running=false;cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;saveProfile();refreshProfile();ui.resultTitle.textContent=state.mode==='chronicle'?'DOSSIER CLASSÉ':'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label;ui.resultText.textContent=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.hits}/${state.shots} impacts · ${state.damageTaken} dégâts reçus · ${state.interrupts} interruption(s).`;ui.result.hidden=false;}
+function finish(win,label){if(!running)return;panel.finish(state);running=false;cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;saveProfile();refreshProfile();ui.resultTitle.textContent=state.mode==='chronicle'?'DOSSIER CLASSÉ':'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label;ui.resultText.textContent=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.hits}/${state.shots} impacts · ${state.damageTaken} dégâts reçus · ${state.interrupts} interruption(s).`;ui.result.hidden=false;}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#06100d';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#9fc8ac';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*Math.max(0,Math.min(1,val/max)),h-4);ctx.fillStyle='#edf4d3';ctx.font='bold 14px monospace';ctx.fillText(label,x,y-7)}
 function drawMachine(){if(window.CQC_PASS16_ACID_ART?.draw(ctx,state,selectedBoss,()=>{if(!running)drawPreview()}))return;const b=state?state.boss:selectedBoss, phase=state?state.phase:1;if(b==='kodoque'){
  ctx.save();ctx.translate(1000,0);ctx.fillStyle='#26332a';ctx.strokeStyle='#d0dc8b';ctx.lineWidth=4;ctx.fillRect(-145,315,290,145);ctx.strokeRect(-145,315,290,145);ctx.fillStyle='#4d684a';ctx.fillRect(-100,270,200,60);ctx.fillStyle='#1a241e';ctx.fillRect(-165,430,70,125);ctx.fillRect(95,430,70,125);ctx.fillStyle=phase===1?'#ffc95c':'#ff6c6c';ctx.fillRect(-115,355,42,42);ctx.fillRect(73,355,42,42);ctx.fillStyle='#89e9d1';ctx.fillRect(-34,340,68,78);ctx.restore();
@@ -9799,13 +9920,33 @@ function draw(){drawBackground();if(!state){drawMachine();ctx.fillStyle='#eaf2d0
  if(state.messageT>0){ctx.fillStyle='rgba(2,8,5,.84)';ctx.fillRect(330,635,620,46);ctx.strokeStyle='#d9f4a3';ctx.strokeRect(330,635,620,46);ctx.fillStyle='#f5f8db';ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillText(state.message,640,665);ctx.textAlign='left'}
 }
 function drawPreview(){resetState();state.t=state.startedAt;draw();state=null}
-function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function loop(now){if(!running||paused||root.hidden)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);if(running)panel.observe(state);draw();if(running)raf=requestAnimationFrame(loop)}
 function showRegistry(){ui.introTitle.textContent='REGISTRE AC!D · v0.31';ui.introText.innerHTML='<div class="acid31-registry"><div><b>KODOQUE · JOUABLE</b><small>Émetteurs, noyau, projectiles et résultat séparé.</small></div><div><b>CHAIOTH HA QADESH · JOUABLE</b><small>Articulations, cœur, surcharge et interruption du railgun.</small></div><div><b>RESTE À PRODUIRE</b><small>Campagnes tactiques complètes, grilles, collections de cartes et personnages secondaires non encore combattants.</small></div><div><b>AUTRES BRANCHES</b><small>Machines spécifiques MGS4/Revengeance, véhicules MSX/MGS1, formes Beauty et épisodes sans module propre.</small></div></div>';ui.intro.hidden=false;}
 function selectBoss(id){window.CQC_PASS18_VFX?.cancelPendingLaunch();stop();ui.result.hidden=true;ui.pause.hidden=true;ui.intro.hidden=false;ui.introTitle.textContent=defs[id].name;ui.introText.textContent='Choisissez le mode et lancez l’opération.';selectedBoss=id;document.querySelectorAll('[data-acid31-boss]').forEach(b=>b.classList.toggle('active',b.dataset.acid31Boss===id));refreshProfile();drawPreview();ui.log.textContent=`${defs[id].episode} · ${defs[id].name} sélectionné.`}
 document.getElementById('acid31-open').addEventListener('click',openModule);document.getElementById('acid31-close').addEventListener('click',closeModule);document.querySelectorAll('[data-acid31-boss]').forEach(b=>b.addEventListener('click',()=>selectBoss(b.dataset.acid31Boss)));document.querySelectorAll('[data-acid31-mode]').forEach(b=>b.addEventListener('click',()=>{window.CQC_PASS18_VFX?.cancelPendingLaunch();selectedMode=b.dataset.acid31Mode;document.querySelectorAll('[data-acid31-mode]').forEach(x=>x.classList.toggle('active',x===b));ui.log.textContent=selectedMode==='chronicle'?'Le résultat est classé dans le dossier correspondant.':'Rencontre directe, sans modifier les anciennes Chroniques.'}));
-document.getElementById('acid31-start').addEventListener('click',()=>{ui.introTitle.textContent=selectedMode==='chronicle'?`${defs[selectedBoss].episode} · DOSSIER MACHINE`:defs[selectedBoss].name;ui.introText.textContent=selectedBoss==='kodoque'?'Brisez les deux émetteurs avant d’attaquer le noyau. Les lignes hautes demandent de s’accroupir, les balayages bas de sauter.':'Détruisez les deux articulations, puis le cœur. En surcharge, interrompez le railgun ou quittez son trajet.';ui.intro.hidden=false;});document.getElementById('acid31-intro-start').addEventListener('click',start);document.getElementById('acid31-registry').addEventListener('click',showRegistry);document.getElementById('acid31-retry').addEventListener('click',start);document.getElementById('acid31-menu').addEventListener('click',()=>{ui.result.hidden=true;drawPreview()});document.getElementById('acid31-resume').addEventListener('click',()=>{paused=false;ui.pause.hidden=true;last=performance.now();raf=requestAnimationFrame(loop)});document.getElementById('acid31-pause-menu').addEventListener('click',()=>{stop();ui.pause.hidden=true;drawPreview()});ui.difficulty.addEventListener('change',()=>{stop();ui.result.hidden=true;ui.pause.hidden=true;ui.intro.hidden=false;drawPreview()});
-function keyHandler(e,down){if(root.hidden)return;const relevant=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyI','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','Escape'];if(relevant.includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}if(!down){keys.delete(e.code);return}keys.add(e.code);if(e.repeat)return;if(e.code==='Escape'&&running){paused=!paused;ui.pause.hidden=!paused;if(paused)cancelAnimationFrame(raf);else{last=performance.now();raf=requestAnimationFrame(loop)}return}if(!running||paused||!state)return;if(e.code==='KeyI'&&!keys.has('ArrowDown'))fire();if(e.code==='KeyJ')subAction();if(e.code==='KeyK')cycleTarget();if(e.code==='KeyL')heal();}
-window.addEventListener('keydown',e=>keyHandler(e,true),true);window.addEventListener('keyup',e=>keyHandler(e,false),true);document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;ui.pause.hidden=false;cancelAnimationFrame(raf)}});
+document.getElementById('acid31-start').addEventListener('click',()=>{ui.introTitle.textContent=selectedMode==='chronicle'?`${defs[selectedBoss].episode} · DOSSIER MACHINE`:defs[selectedBoss].name;ui.introText.textContent=selectedBoss==='kodoque'?'Brisez les deux émetteurs avant d’attaquer le noyau. Les lignes hautes demandent de s’accroupir, les balayages bas de sauter.':'Détruisez les deux articulations, puis le cœur. En surcharge, interrompez le railgun ou quittez son trajet.';ui.intro.hidden=false;});document.getElementById('acid31-intro-start').addEventListener('click',start);document.getElementById('acid31-registry').addEventListener('click',showRegistry);document.getElementById('acid31-retry').addEventListener('click',start);document.getElementById('acid31-menu').addEventListener('click',()=>{stop();ui.result.hidden=true;drawPreview()});document.getElementById('acid31-resume').addEventListener('click',()=>panel.pause(false));document.getElementById('acid31-pause-menu').addEventListener('click',()=>{stop();ui.pause.hidden=true;drawPreview()});ui.difficulty.addEventListener('change',()=>{stop();ui.result.hidden=true;ui.pause.hidden=true;ui.intro.hidden=false;drawPreview()});
+const panel=window.CQC.bindMachinePanel(root,{
+ close:closeModule,running:()=>running,paused:()=>paused,ray:machineRayFor,target:bossTarget,keys,
+ leaveArena(){if(running){stop();ui.pause.hidden=true;ui.intro.hidden=false;drawPreview()}},
+ suspend(on){
+  paused=on;ui.pause.hidden=!on;
+  if(on)cancelAnimationFrame(raf);
+  else{last=performance.now();raf=requestAnimationFrame(loop)}
+ }
+});
+function keyHandler(e,down){
+ if(root.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!running||paused&&e.code!=='Escape')return;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyI','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','Escape'].includes(e.code))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!down){keys.delete(e.code);return}
+ if(e.repeat)return;
+ if(e.code==='Escape'){panel.pause(!paused);return}
+ keys.add(e.code);
+ if(e.code==='KeyI'&&!keys.has('ArrowDown'))fire();if(e.code==='KeyJ')subAction();if(e.code==='KeyK')cycleTarget();if(e.code==='KeyL')heal();
+}
+window.addEventListener('keydown',e=>keyHandler(e,true),true);
+window.addEventListener('keyup',e=>keyHandler(e,false),true);
 window.CQC_ACID_MACHINES_V031={version:VERSION,open:openModule,startBoss:(id='kodoque')=>{openModule();selectBoss(defs[id]?id:'kodoque');start()},getProfile:()=>JSON.parse(JSON.stringify(profile)),getMachineGeometry:()=>state?window.CQC_PASS16_ACID_ART?.geometry(state,state.boss):null,getState:()=>state?JSON.parse(JSON.stringify(state)):null};
 refreshProfile();drawPreview();if(new URLSearchParams(location.search).get('module')==='acid-machines')openModule();
 })();
@@ -9839,6 +9980,7 @@ refreshProfile();drawPreview();if(new URLSearchParams(location.search).get('modu
   <div class="mgr32-shell">
     <header class="mgr32-top">
       <div class="mgr32-brand"><small>OPÉRATIONS CYBORGS</small><strong>REVENGEANCE · DOSSIERS MACHINE</strong></div>
+      <button class="mgr32-btn" id="mgr32-sound" type="button" aria-pressed="false" data-machine-sound>SON OFF</button>
       <button class="mgr32-close" id="mgr32-close" type="button">RETOUR AU JEU PRINCIPAL</button>
     </header>
     <main class="mgr32-main">
@@ -9971,8 +10113,8 @@ function formatTime(v){v=Math.max(0,Math.ceil(v));return `${String(Math.floor(v/
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rand(){state.seed=(Math.imul(state.seed,1664525)+1013904223)>>>0;return state.seed/4294967296}
-function openModule(){root.hidden=false;document.documentElement.style.overflow='hidden';refreshProfile();drawPreview()}
-function closeModule(){window.CQC_PASS18_VFX?.cancelPendingLaunch();stop();root.hidden=true;document.documentElement.style.overflow='';ui.intro.hidden=false;ui.result.hidden=true;ui.pause.hidden=true}
+function openModule(){if(!root.hidden)return;panel.open();refreshProfile();drawPreview()}
+function closeModule(){window.CQC_PASS18_VFX?.cancelPendingLaunch();stop();panel.leave();ui.intro.hidden=false;ui.result.hidden=true;ui.pause.hidden=true}
 function refreshProfile(){
  for(const id of ['ray','grad','excelsus'])document.getElementById(`mgr32-win-${id}`).textContent=profile.wins[id]||0;
  document.getElementById('mgr32-win-archive').textContent=profile.archiveWins||0;
@@ -9984,8 +10126,8 @@ function newState(id){const d=defs[id],m=diff[difficulty];const s={boss:id,mode:
  if(id==='excelsus')Object.assign(s,{legs:[0,1,2,3].map(()=>Math.round(1800*m.hp)),legsMax:[0,1,2,3].map(()=>Math.round(1800*m.hp)),blades:[Math.round(3000*m.hp),Math.round(3000*m.hp)],bladesMax:[Math.round(3000*m.hp),Math.round(3000*m.hp)],bladeOpen:-1,bladeOpenT:0,core:Math.round(7000*m.hp),coreMax:Math.round(7000*m.hp),target:0});
  return s}
 function resetState(id=selectedBoss){state=newState(id)}
-function start(id=selectedBoss){if(deferNativePilotLaunch(()=>start(id)))return;if(window.CQC_PASS18_MACHINES?.deferLaunch({engine:'mgr',id},o=>start(o.id)))return;if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'raiden',opponent:id,source:'mgr32',difficulty},()=>start(id)))return;stop();selectedBoss=id;resetState(id);running=true;paused=false;ui.intro.hidden=true;ui.result.hidden=true;ui.pause.hidden=true;last=performance.now();ui.log.textContent=`${defs[id].episode} · opération active.`;raf=requestAnimationFrame(loop)}
-function stop(){cancelNativePilotLaunch();window.CQC_PASS18_MACHINES?.cancelPendingLaunch();running=false;paused=false;cancelAnimationFrame(raf);keys.clear()}
+function start(id=selectedBoss){if(root.hidden)return;if(deferNativePilotLaunch(()=>start(id)))return;if(window.CQC_PASS18_MACHINES?.deferLaunch({engine:'mgr',id},o=>start(o.id)))return;if(window.CQC_PASS18_VFX?.deferCoreLaunch({mode:'boss',player:'raiden',opponent:id,source:'mgr32',difficulty},()=>start(id)))return;stop();selectedBoss=id;resetState(id);running=true;paused=false;ui.intro.hidden=true;ui.result.hidden=true;ui.pause.hidden=true;panel.start(state);last=performance.now();ui.log.textContent=`${defs[id].episode} · opération active.`;raf=requestAnimationFrame(loop)}
+function stop(){cancelNativePilotLaunch();window.CQC_PASS18_MACHINES?.cancelPendingLaunch();running=false;paused=false;cancelAnimationFrame(raf);panel.stop()}
 function showMessage(t,d=1.5){if(!state)return;state.message=t;state.messageT=d;ui.log.textContent=t}
 function playerRect(){const p=state.player,h=p.crouch?52:90;return{x:p.x-22,y:p.y-h,w:44,h}}
 function bossPoint(){const native=state&&window.CQC_PASS18_MACHINES?.mgrTargetPoint?.(state,state.target);if(native)return native;if(!state)return{x:1000,y:390};if(state.boss==='ray'){if(state.target===0)return{x:875,y:505};if(state.target===1)return{x:1060,y:505};return{x:990,y:300}}
@@ -10073,7 +10215,7 @@ function update(dt){if(!state||paused)return;const machineFrame=state.machineClo
  if(state.boss==='grad')state.batteryOpen=Math.max(0,state.batteryOpen-world);if(state.boss==='excelsus')state.bladeOpenT=Math.max(0,state.bladeOpenT-world);
  if(p.bladeModeT<=0){state.machineClock=(state.machineClock||0)+world*60;state.attackCd-=world;if(state.attackCd<=0)chooseAttack();updateProjectiles(world);updateHazards(world)}
 }
-function finish(win,label){if(!running)return;running=false;cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;const summary=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.stats.hits}/${state.stats.shots} touches · ${state.stats.parries} parade(s) · ${state.stats.cuts} coupe(s) · ${state.stats.damageTaken} dégâts reçus.`;profile.lastRuns.unshift({boss:state.boss,win,elapsed,stats:state.stats,date:new Date().toISOString()});profile.lastRuns=profile.lastRuns.slice(0,24);
+function finish(win,label){if(!running)return;panel.finish(state);running=false;cancelAnimationFrame(raf);const elapsed=state.startedAt-state.t;const summary=`${defs[state.boss].name} · ${formatTime(elapsed)} · ${state.stats.hits}/${state.stats.shots} touches · ${state.stats.parries} parade(s) · ${state.stats.cuts} coupe(s) · ${state.stats.damageTaken} dégâts reçus.`;profile.lastRuns.unshift({boss:state.boss,win,elapsed,stats:state.stats,date:new Date().toISOString()});profile.lastRuns=profile.lastRuns.slice(0,24);
  if(win&&selectedMode==='chronicle'){chainElapsed+=elapsed;if(chainIndex<2){ui.resultTitle.textContent='CIBLE NEUTRALISÉE';ui.resultText.textContent=`${summary} Prochaine cible : ${defs[['ray','grad','excelsus'][chainIndex+1]].name}.`;ui.cont.hidden=false;ui.retry.hidden=true;ui.result.hidden=false;saveProfile();return}profile.archiveWins=(profile.archiveWins||0)+1;if(!profile.archiveBest||chainElapsed<profile.archiveBest)profile.archiveBest=chainElapsed;ui.resultTitle.textContent='ARCHIVE MACHINES CLASSÉE';ui.resultText.textContent=`Trois machines neutralisées en ${formatTime(chainElapsed)}. ${summary}`;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false;return}
  if(win){profile.wins[state.boss]=(profile.wins[state.boss]||0)+1;if(!profile.best[state.boss]||elapsed<profile.best[state.boss])profile.best[state.boss]=elapsed;ui.resultTitle.textContent=label||'MACHINE NEUTRALISÉE'}else ui.resultTitle.textContent=label||'OPÉRATION ÉCHOUÉE';ui.resultText.textContent=summary;ui.cont.hidden=true;ui.retry.hidden=false;saveProfile();refreshProfile();ui.result.hidden=false}
 function bar(x,y,w,h,val,max,col,label){ctx.fillStyle='#07080c';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#657682';ctx.strokeRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x+2,y+2,(w-4)*clamp(val/max,0,1),h-4);ctx.fillStyle='#edf4f7';ctx.font='bold 13px monospace';ctx.fillText(label,x,y-7)}
@@ -10107,16 +10249,36 @@ function draw(){drawBackground();drawMachine();drawPlayer();if(!state){ctx.fillS
  if(state.messageT>0){ctx.fillStyle='rgba(4,5,9,.86)';ctx.fillRect(300,635,680,46);ctx.strokeStyle='#ff6578';ctx.strokeRect(300,635,680,46);ctx.fillStyle='#f7f2f3';ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.fillText(state.message,640,665);ctx.textAlign='left'}
 }
 function drawPreview(){resetState(selectedBoss);state.t=state.startedAt;draw();state=null}
-function loop(now){if(!running)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);draw();if(running)raf=requestAnimationFrame(loop)}
+function loop(now){if(!running||paused||root.hidden)return;const dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);if(running)panel.observe(state);draw();if(running)raf=requestAnimationFrame(loop)}
 function showRegistry(){ui.introTitle.textContent='REGISTRE REVENGEANCE · v0.32';ui.introText.innerHTML='<div class="mgr32-registry"><div><b>RAY · RENCONTRE DÉDIÉE</b><small>Deux ouvertures de tête, parades et Mode Lame.</small></div><div><b>GRAD · RENCONTRE DÉDIÉE</b><small>Bouclier frontal, EMP, charge retournable et batterie.</small></div><div><b>EXCELSUS · RENCONTRE DÉDIÉE</b><small>Appuis, lames géantes et cœur final.</small></div><div><b>RESTE À PRODUIRE</b><small>Campagne complète, séquences de découpe libre, variantes VR, géométrie et illustrations finales.</small></div><div><b>MGS4 RESTE SÉPARÉ</b><small>REX/RAY de MGS4, Gekkos et formes Beauty ne sont pas validés par ces rencontres.</small></div><div><b>ÉPISODES SANS MODULE</b><small>Survive, Mobile, Touch, Online, Arcade et plusieurs éditions restent ouverts.</small></div></div>';ui.intro.hidden=false}
 function selectBoss(id){if(!defs[id])return;cancelNativePilotLaunch();window.CQC_PASS18_VFX?.cancelPendingLaunch();selectedBoss=id;document.querySelectorAll('[data-mgr32-boss]').forEach(b=>b.classList.toggle('active',b.dataset.mgr32Boss===id));refreshProfile();drawPreview();ui.log.textContent=`${defs[id].episode} · ${defs[id].name} sélectionné.`}
 function prepareStart(){cancelNativePilotLaunch();chainIndex=0;chainElapsed=0;if(selectedMode==='chronicle')selectedBoss='ray';ui.introTitle.textContent=selectedMode==='chronicle'?'REVENGEANCE · ARCHIVE MACHINES':defs[selectedBoss].name;ui.introText.textContent=selectedMode==='chronicle'?'Affrontez RAY, GRAD puis EXCELSUS. Chaque opération redémarre avec ses ressources propres.':defs[selectedBoss].intro;ui.intro.hidden=false}
 function continueChain(){chainIndex++;selectedBoss=['ray','grad','excelsus'][chainIndex];ui.result.hidden=true;start(selectedBoss)}
 document.getElementById('mgr32-open').addEventListener('click',openModule);document.getElementById('mgr32-close').addEventListener('click',closeModule);document.querySelectorAll('[data-mgr32-boss]').forEach(b=>b.addEventListener('click',()=>selectBoss(b.dataset.mgr32Boss)));document.querySelectorAll('[data-mgr32-mode]').forEach(b=>b.addEventListener('click',()=>{window.CQC_PASS18_VFX?.cancelPendingLaunch();selectedMode=b.dataset.mgr32Mode;document.querySelectorAll('[data-mgr32-mode]').forEach(x=>x.classList.toggle('active',x===b));ui.log.textContent=selectedMode==='chronicle'?'Archive complète : RAY → GRAD → EXCELSUS.':'Rencontre directe avec la machine sélectionnée.'}));
-document.getElementById('mgr32-start').addEventListener('click',prepareStart);document.getElementById('mgr32-intro-start').addEventListener('click',()=>start(selectedBoss));document.getElementById('mgr32-registry').addEventListener('click',showRegistry);document.getElementById('mgr32-continue').addEventListener('click',continueChain);document.getElementById('mgr32-retry').addEventListener('click',()=>{chainIndex=0;chainElapsed=0;start(selectedMode==='chronicle'?'ray':selectedBoss)});document.getElementById('mgr32-menu').addEventListener('click',()=>{ui.result.hidden=true;drawPreview()});document.getElementById('mgr32-resume').addEventListener('click',()=>{paused=false;ui.pause.hidden=true;last=performance.now();raf=requestAnimationFrame(loop)});document.getElementById('mgr32-pause-menu').addEventListener('click',()=>{stop();ui.pause.hidden=true;drawPreview()});ui.difficulty.addEventListener('change',()=>{difficulty=ui.difficulty.value;drawPreview()});
-function keyHandler(e,down){if(root.hidden)return;const relevant=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyI','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','Escape'];if(relevant.includes(e.code)){e.preventDefault();e.stopImmediatePropagation()}if(!down){keys.delete(e.code);return}keys.add(e.code);if(e.repeat)return;if(e.code==='KeyI')inputAttack();if(e.code==='KeyJ')inputParry();if(e.code==='KeyK')inputSpecial();if(e.code==='KeyL')inputHeal();if(e.code==='Escape'&&running){paused=!paused;ui.pause.hidden=!paused;if(paused)cancelAnimationFrame(raf);else{last=performance.now();raf=requestAnimationFrame(loop)}}}
-window.addEventListener('keydown',e=>keyHandler(e,true),true);window.addEventListener('keyup',e=>keyHandler(e,false),true);document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused){paused=true;ui.pause.hidden=false;cancelAnimationFrame(raf)}});
-document.querySelectorAll('[data-mgr32-key]').forEach(btn=>{const code=btn.dataset.mgr32Key;const press=e=>{e.preventDefault();keys.add(code);btn.classList.add('active');if(code==='KeyI')inputAttack();if(code==='KeyJ')inputParry();if(code==='KeyK')inputSpecial();if(code==='KeyL')inputHeal()};const release=e=>{e.preventDefault();keys.delete(code);btn.classList.remove('active')};btn.addEventListener('pointerdown',press);btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('pointerleave',release)});
+document.getElementById('mgr32-start').addEventListener('click',prepareStart);document.getElementById('mgr32-intro-start').addEventListener('click',()=>start(selectedBoss));document.getElementById('mgr32-registry').addEventListener('click',showRegistry);document.getElementById('mgr32-continue').addEventListener('click',continueChain);document.getElementById('mgr32-retry').addEventListener('click',()=>{chainIndex=0;chainElapsed=0;start(selectedMode==='chronicle'?'ray':selectedBoss)});document.getElementById('mgr32-menu').addEventListener('click',()=>{stop();ui.result.hidden=true;drawPreview()});document.getElementById('mgr32-resume').addEventListener('click',()=>panel.pause(false));document.getElementById('mgr32-pause-menu').addEventListener('click',()=>{stop();ui.pause.hidden=true;drawPreview()});ui.difficulty.addEventListener('change',()=>{difficulty=ui.difficulty.value;drawPreview()});
+const panel=window.CQC.bindMachinePanel(root,{
+ close:closeModule,running:()=>running,paused:()=>paused,ray:machineRayFor,target:bossPoint,keys,
+ leaveArena(){if(running){stop();ui.pause.hidden=true;ui.intro.hidden=false;drawPreview()}},
+ suspend(on){
+  paused=on;ui.pause.hidden=!on;
+  if(on)cancelAnimationFrame(raf);
+  else{last=performance.now();raf=requestAnimationFrame(loop)}
+ }
+});
+function keyHandler(e,down){
+ if(root.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!running||paused&&e.code!=='Escape')return;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyI','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight','Escape'].includes(e.code))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!down){keys.delete(e.code);return}
+ if(e.repeat)return;
+ if(e.code==='Escape'){panel.pause(!paused);return}
+ keys.add(e.code);
+ if(e.code==='KeyI')inputAttack();if(e.code==='KeyJ')inputParry();if(e.code==='KeyK')inputSpecial();if(e.code==='KeyL')inputHeal();
+}
+window.addEventListener('keydown',e=>keyHandler(e,true),true);
+window.addEventListener('keyup',e=>keyHandler(e,false),true);
+document.querySelectorAll('[data-mgr32-key]').forEach(btn=>{const code=btn.dataset.mgr32Key;const press=e=>{if(root.hidden||paused||!running)return;e.preventDefault();keys.add(code);btn.classList.add('active');if(code==='KeyI')inputAttack();if(code==='KeyJ')inputParry();if(code==='KeyK')inputSpecial();if(code==='KeyL')inputHeal()};const release=e=>{e.preventDefault();keys.delete(code);btn.classList.remove('active')};btn.addEventListener('pointerdown',press);btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('pointerleave',release)});
 function debugScene(name){openModule();ui.intro.hidden=true;ui.result.hidden=true;ui.pause.hidden=true;stop();
  if(name==='selection'){selectBoss('ray');state=null;drawPreview();return}
  if(name==='registry'){showRegistry();return}
@@ -10125,8 +10287,8 @@ function debugScene(name){openModule();ui.intro.hidden=true;ui.result.hidden=tru
  if(name==='excelsus-legs'){selectedBoss='excelsus';resetState('excelsus');state.player.x=690;state.legs=[0,900,1800,0];state.target=1;state.hazards.push({x:360,y:430,w:180,h:160,warn:.5,active:.3,damage:1200,hit:false,parryable:true,high:false,low:false,side:1,id:'leg-stomp'});state.message='DEUX APPUIS RESTENT ACTIFS';state.messageT=99;draw();return}
  if(name==='excelsus-core'){selectedBoss='excelsus';resetState('excelsus');state.phase=3;state.core=state.coreMax*.5;state.player.x=690;state.player.fc=100;state.target=0;state.message='CŒUR FRAGILISÉ · MODE LAME FINAL';state.messageT=99;draw();return}
  if(name==='result'){selectedBoss='excelsus';resetState('excelsus');state.phase=3;state.core=0;state.stats={shots:44,hits:31,parries:6,cuts:14,damageTaken:3270,emps:0,heals:1};ui.resultTitle.textContent='ARCHIVE MACHINES CLASSÉE';ui.resultText.textContent='RAY, GRAD et EXCELSUS neutralisés. 31/44 touches · 6 parades · 14 coupes · 3 270 dégâts reçus.';ui.cont.hidden=true;ui.retry.hidden=false;ui.result.hidden=false;draw();return}}
-function debugPlay(){if(!state)return false;if(!running){running=true;paused=false;last=performance.now();raf=requestAnimationFrame(loop)}return true}
-function debugFreeze(){if(running){running=false;cancelAnimationFrame(raf)}paused=false;return true}
+function debugPlay(){if(!state)return false;if(!running){running=true;paused=false;panel.start(state);last=performance.now();raf=requestAnimationFrame(loop)}return true}
+function debugFreeze(){if(running){running=false;cancelAnimationFrame(raf);panel.stop()}paused=false;return true}
 function debugWin(){if(!state)return false;if(!running){running=true;paused=false}finish(true,'DEBUG');return true}
 window.CQC_MGR_MACHINES_V032={version:VERSION,open:openModule,startBoss:(id='ray')=>{openModule();selectBoss(defs[id]?id:'ray');start(selectedBoss)},getProfile:()=>JSON.parse(JSON.stringify(profile)),getPilotStatus:nativePilotStatus,getState:()=>state?JSON.parse(JSON.stringify(state)):null,debug:{scene:debugScene,play:debugPlay,freeze:debugFreeze,win:debugWin}};
 window.addEventListener('load',()=>setTimeout(()=>loadNativePilot().then(ok=>{if(ok&&!running)drawPreview()}),0),{once:true});refreshProfile();drawPreview();if(new URLSearchParams(location.search).get('module')==='mgr-machines')openModule();
@@ -10135,6 +10297,15 @@ window.addEventListener('load',()=>setTimeout(()=>loadNativePilot().then(ok=>{if
 <!-- CQC_V032_MGR_MACHINES_END -->
 
 <style id="v034-player-cleanup">
+:is(#acid31-root,#mgr32-root) [data-machine-sound]{margin-left:auto;white-space:nowrap;min-width:8ch}
+:is(#acid31-root,#mgr32-root) [data-machine-sound][aria-pressed="true"]{border-color:currentColor}
+@media(max-width:820px){
+ :is(.acid31-top,.mgr32-top){flex-wrap:wrap;gap:6px;padding:8px}
+ :is(.acid31-brand,.mgr32-brand){width:100%;overflow-wrap:anywhere}
+ :is(.acid31-top,.mgr32-top) button{padding:7px;font-size:12px;min-height:40px}
+ :is(#acid31-root,#mgr32-root) [data-machine-sound]{margin-left:0}
+ :is(.acid31-close,.mgr32-close){flex:1}
+}
 #open-coverage,#acid31-launcher,#mgr32-launcher,#acid31-registry,#mgr32-registry{display:none!important}
 </style>
 <script id="v034-player-cleanup-script">
