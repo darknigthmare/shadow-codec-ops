@@ -80,7 +80,10 @@
       if(a.actorId&&!q&&m.kind==='melee')mark.actorId=a.actorId;
       // A stopped projectile disappears before scenery observes this step.
       // Keep its identity off the effect and retain the original point.
-      if(q)rounds.set(f,q);
+      if(q){
+        rounds.set(f,q);
+        if(tag==='ballistic'&&root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[m.id]?.effect==='shotgun-pellets')mark.spread=7;
+      }
       else if(m.fuse||m.kind==='trap'||m.kind==='stationaryMine')mark.device=true;
       else if(result==='hit'&&m.level==='throw')mark.toss=true;
     };
@@ -101,16 +104,30 @@
     rocketArm:'metal',water:'tranq',wave:'tranq',seeker:'explosive',missile:'explosive',
     rocket:'explosive',mortar:'explosive',grenade:'explosive',zgGrenade:'explosive'
   };
-  function core(f,p,move){
+  const detonations=new WeakMap();
+  function linkedBlast(q){
+    const f=detonations.get(q);
+    return !!f&&Math.round((.65-f.life)*60)<duration.blast;
+  }
+  function core(f,p,move,contact){
     const hit=f.type==='hit';
-    const material=move?.projectile?.kind||f.move?.split('-').at(-1);
+    // The effect is a visual copy. Keep the original event for audio and replay.
+    if(contact){f.x=contact.x;f.y=contact.y;}
+    const material=contact?.kind||move?.projectile?.kind||f.move?.split('-').at(-1);
     const tag=f.tag||(move?.blade?'blade':f.grapple?'grapple':coreTags[material]||material);
-    const kind=hit?(f.counter?'counter':tags[tag]||(f.damage>=900?'heavy':'strike')):
+    const kind=hit?(f.counter?'counter':contact?.splash?'heavy':tags[tag]||(f.damage>=900?'heavy':'strike')):
       f.type==='block'&&f.barrier?'barrier':coreKinds[f.type];
     if(!kind)return;
-    const face=(p?.facing||(f.slot===1?-1:1))*(hit||f.type==='shieldCut'?1:-1);
-    const effect=hit?root.CQC_PASS18_VFX_CATALOG?.fxTags[tag]:null;
-    bind(f,kind,face,hit?clamp(.8+(f.damage||0)/3400,.8,1.26):1,tag,{x:f.x,y:-f.y,effect});
+    const face=contact?.face||(p?.facing||(f.slot===1?-1:1))*(hit||f.type==='shieldCut'?1:-1);
+    const effect=hit?(contact?.splash?'cqc-impact':root.CQC_PASS18_VFX_CATALOG?.fxTags[tag]):null;
+    const mark=bind(f,kind,face,hit?clamp(.8+(f.damage||0)/3400,.8,1.26):1,tag,{x:f.x,y:-f.y,effect});
+    if(contact){
+      mark.floor=0;mark.projectile=hit;mark.spread=contact.spread;
+      if(contact.shell){
+        mark.shell=contact.shell.kind;mark.grounded=mark.shell!=='zgGrenade'||contact.shell.y<=87;
+        detonations.set(contact.shell,f);
+      }
+    }
   }
   function point(f){
     const mark=contacts.get(f);
@@ -197,6 +214,32 @@
       c.lineWidth=2*(1-t);c.strokeStyle=white;c.stroke();
     }
   }
+  // A planted block vents sideways. A round shell throws a small fan over
+  // the fireball. The mine ejects more steeply, in the same footprint.
+  const splinters=[[-71,59],[94,48],[38,97],[-31,114],[-97,35],[69,82]];
+  function casing(c,mark,t,ink,opts){
+    if(t>=.72)return;
+    const floor=-mark.y-1,u=t/.72,w=1-u;
+    const block=mark.shell==='ohPlastic'||mark.shell==='charge',mine=mark.shell==='zgMine';
+    if(mark.grounded){
+      const span=22+88*(1-(1-Math.min(1,t*3))**3);
+      ribbon(c,-span,floor,0,floor-6,span,floor,.03*w,ink);
+      if(block)for(const side of [-1,1]){
+        const end=span*side;
+        ribbon(c,end*.26,floor-8,end*.74,floor-30,end,floor-5,-.11*w*side,ink);
+      }
+    }
+    if(block||opts.spray===false)return;
+    const count=opts.quality===2?2:opts.noFlash?4:6;
+    for(let i=0;i<count;i++){
+      const [x,h]=splinters[i],reach=mine?x*.58:x,height=mine?h+16:h;
+      const v=.08+u*.92,a=v-.065;
+      const base=mark.grounded?floor-3:0;
+      const head=base-4*height*v*(1-v),tail=base-4*height*a*(1-a);
+      ribbon(c,reach*a,tail,reach*(a+v)*.5,(tail+head)*.5,reach*v,head,.24*w,ink);
+    }
+  }
+
   function draw(c,mark,progress,opts){
     const reduced=opts.reducedMotion,t=reduced?.22:progress;
     const k=mark.kind,ink=mark.colour,r=18+63*(1-(1-t)**3);
@@ -294,6 +337,7 @@
         }
         break;
       case 'flame':case 'blast':
+        if(mark.shell&&!reduced)casing(c,mark,t,tip,opts);
         if(k==='flame')c.rotate(-.6);
         c.scale(1,.8);
         burst(c,fire,t,ink,quiet);
@@ -303,7 +347,14 @@
         }
         break;
       default:
-        if(k==='shot'||k==='precision'){
+        if(k==='shot'&&mark.spread){
+          const half=mark.spread/mark.power;
+          for(const side of [-1,1]){
+            const h=side*(half+r*.24*t);
+            ribbon(c,-r*1.14,h*.52,-r*.32,h*.82,r*.36,h,.046*w*side,tip);
+          }
+          c.scale(1,.74);
+        }else if(k==='shot'||k==='precision'){
           c.scale(1,.66);
           ribbon(c,-r*1.42,0,-7,-4,r*.61,3,.08*w,tip);
         }else if(k==='heavy'||k==='strike'){
@@ -357,5 +408,5 @@
     }
     c.restore();
   }
-  root.CQC_IMPACTS=Object.freeze({capture,core,point,round:f=>rounds.get(f),line,draw,guard,melee});
+  root.CQC_IMPACTS=Object.freeze({capture,core,linkedBlast,point,round:f=>rounds.get(f),line,draw,guard,melee});
 })(globalThis);

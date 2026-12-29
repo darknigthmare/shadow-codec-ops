@@ -176,7 +176,10 @@
     for (const fighter of fighters || []) {
       const value = typeof fighter === 'string' ? {uid:fighter} : fighter;
       const entry = getPlayableEntry(value?.uid, value || {});
-      if (entry) for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
+      if (!entry) continue;
+      for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
+      const extra=root.CQC_TALON?.page(entry,value);
+      if(extra)retainedFiles.add(extra.file);
     }
     trimImages();
     return retainedFiles.size;
@@ -210,6 +213,9 @@
         image = new root.Image(); record.image = image; image.decoding = 'async';
         image.onload = () => {
           if (!(image.naturalWidth > 0 && image.naturalHeight > 0)) { finish(false); return; }
+          if(frame.expectedSize&&(image.naturalWidth!==frame.expectedSize[0]||image.naturalHeight!==frame.expectedSize[1])){
+            finish(false);return;
+          }
           // Publish readiness after decoding, with bounded simultaneous allocations.
           if (typeof image.decode !== 'function') { finish(true); return; }
           try { Promise.resolve(image.decode()).then(() => finish(true), () => finish(false)); }
@@ -503,7 +509,8 @@
   }
   function selectFrame(entry, pose = {}) {
     const source=sourceFrame(entry,pose);
-    return root.CQC_ENCHAINEMENT?.select(entry,pose,source,walkEnabled) || source;
+    const base=root.CQC_ENCHAINEMENT?.select(entry,pose,source,walkEnabled) || source;
+    return root.CQC_TALON?.select(entry,pose,base,walkEnabled) || base;
   }
   function sourceFrame(entry, pose) {
     const reviewedBurst=root.CQC_PASS40_VS_DELAYED_BURSTS?.selectFrame?.(entry,pose);
@@ -592,13 +599,26 @@
   }
   function preload(uid, options = {}) {
     const entry = getPlayableEntry(uid, options); if (!entry) return false;
-    return recordsFor(entry, options).length > 0;
+    const ready=recordsFor(entry, options).length > 0;
+    supplement(entry,options);
+    return ready;
+  }
+  // An extra sheet is fetched with its own attack only. Keep the
+  // registered frames usable if this optional request fails.
+  function supplement(entry,options){
+    const sheet=root.CQC_TALON?.page(entry,options);
+    if(!sheet)return null;
+    if(options.retry&&['failed','unavailable'].includes(images.get(sheet.file)?.state))
+      images.delete(sheet.file);
+    return getImage(sheet);
   }
   function whenReady(uid, options = {}) {
     const entry = getPlayableEntry(uid, options);
     if (!entry) return Promise.resolve(false);
     const records = recordsFor(entry, options);
-    return Promise.all(records.map(record => record.promise)).then(results => results.length > 0 && results.every(Boolean));
+    const required=Promise.all(records.map(record => record.promise)).then(results => results.length > 0 && results.every(Boolean));
+    const extra=supplement(entry,options);
+    return extra?Promise.all([required,extra.promise]).then(([ready])=>ready):required;
   }
   function status(uid, options = {}) {
     const entry = getPlayableEntry(uid, options);
@@ -3401,6 +3421,7 @@
       const fire=cadence.sustain(directionalEntry,pose,selected,selectFrame);
       if(fire!==selected && getImage(fire.frame).state==='ready')selected=fire;
     }
+    if(selected.heel&&getImage(selected.frame).state!=='ready')selected=selected.fallback;
     const frame = selected.frame, loaded = getImage(frame);
     if (loaded.state !== 'ready') return false;
     if(entry.costumeParts && (root.CQC_PASS19_COSTUME_PARTS?.sources?.(entry)||[]).some(source=>{const loadedSource=getImage(source);return loadedSource.state!=='ready'||loadedSource.image.naturalWidth!==source.width||loadedSource.image.naturalHeight!==source.height;}))return false;
@@ -3421,7 +3442,12 @@
       c.scale(reflect ? -scale : scale, scale);
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       if(chain&&frame===foot.frames[0]){
-        walkDraw(c,image,frame,chain,air.phase,factor,pose.nativeSpriteMotion,air);
+        // Seated or kneeling drawings lift their support after the hands.
+        // Shift the existing joint cycle through the apex in free flight.
+        const source=pose.nativeSpriteMotion?.source;
+        const delayed=chain[6]?.brace&&(source==='codex'||source==='engine-versus-owner');
+        const phase=delayed?air.phase*(.77+.23*air.u):air.phase;
+        walkDraw(c,image,frame,chain,phase,factor,pose.nativeSpriteMotion,air);
         return true;
       }
       if(requested==='walk' && directionalEntry.actions.walk?.frames.length===1 &&
@@ -3440,6 +3466,7 @@
       if(air&&!entry.pixelArt&&!entry.costumeParts&&root.CQC_ENVOL.paint(c,frame,image,factor,pose,air))return true;
       if(pose.ritual&&walkEnabled()&&root.CQC_RITUELS_MATCH?.articulate?.(c,entry,frame,image,factor,pose,reflect?-face:face))return true;
       if(walkMotion&&!pose.ritual&&root.CQC_CADENCE_MARCHE.paint(c,frame,image,factor,pose,walkMotion,reflect?-face:face))return true;
+      if(selected.heel&&root.CQC_TALON.paint(c,entry,selected,image,factor,pose))return true;
       if(cadence&&cadence.draw(c,entry,selected,image,factor,pose))return true;
       if (frame.clipPolygon) {
         c.beginPath();

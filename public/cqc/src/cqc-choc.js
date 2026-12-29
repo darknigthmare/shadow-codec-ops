@@ -98,7 +98,31 @@
     shock: [[2.8,6,2,.52],[-1.2,1.7,-1.3,1.19],[3.9,7.6,1.4,.9],[1.1,.4,-1.7,1.6],[3.15,5.1,.6,1.24],[.9,.7,-.6,1.9],[-1.2,-2.1,-.8,2.27],[-.97,-.9,-.58,1.24],[0,0,0,0]],
     break: [[1.95,4,1,.25],[3.43,7.6,.44,.74],[4.42,10.8,-.99,1.4],[3.2,10.2,-2.31,1.7],[.7,7,-2.8,2.8],[-3.35,1.1,-1.43,3.9],[-2.77,-3.1,1.2,3.4],[-1.26,-1.7,1.5,1.86],[0,0,0,0]]
   };
-  function score(a,w,kind){
+  // A hard stop can freeze both the pitch and compression of a heavy
+  // impact. Ease the final half of the stroke only if it would pass
+  // the stop. The peak pose and both endpoints stay on their old marks.
+  const peaks={};
+  for(const key of Object.keys(paths)){
+    peaks[key]=[0,1,2,3].map(i=>Math.max(...paths[key].map(p=>Math.abs(p[i]))));
+  }
+  function cushion(value,peak,cap){
+    const knee=cap*.5;
+    if(peak<=cap||Math.abs(value)<=knee)return clamp(value,-cap,cap);
+    const u=Math.min(1,(Math.abs(value)-knee)/(peak-knee));
+    const ramp=u*(1+Math.min(.25,(peak-cap)/knee)*(1-u));
+    return Math.sign(value)*knee*(1+ramp);
+  }
+  function pitchLimit(a,w,link){
+    const peak=peaks[w.key];
+    if(!peak)return 0;
+    const angle=Math.min(7,peak[0]*w.force*a.lean);
+    // Airframe pitch also follows the weapon. A planted grip couples
+    // torso pitch to compression. Reserve room for that second axis.
+    if(link==='air')return angle+.15*Math.min(12,peak[1]*w.force*a.hand);
+    if(link==='cane')return angle+.37*Math.min(4.5,peak[3]*w.force*a.sink);
+    return angle;
+  }
+  function score(a,w,kind,source){
     if(!(w.age>0&&w.age<w.span)||!Number.isInteger(w.span))return null;
     const path=paths[w.key];
     if(!path)return null;
@@ -116,6 +140,19 @@
     const low=kind==='fauna'||kind==='wings';
     const force=w.force*(chassis ? .76 : 1);
     const side=force*w.side;
+    if(source==='codex'||source==='engine-versus-owner'){
+      const peak=peaks[w.key],hand=a.hand*(chassis ? .78 : 1);
+      // A light round gives the support a second, smaller catch as
+      // the shoulders counter-rotate. Preserve the initial contact.
+      const catchup=w.key==='round' ? .19*Math.max(0,1-Math.abs(5-u)) : 0;
+      const eyes=a.eyes*(low?1.26:1),sink=a.sink*(low ? .72 : 1);
+      return {
+        tilt:cushion(sample(0)*side*a.lean,peak[0]*force*a.lean,7),
+        arm:cushion(sample(1)*side*hand,peak[1]*force*hand,12),
+        nod:cushion(sample(2)*side*eyes,peak[2]*force*eyes,5),
+        drop:cushion((sample(3)+catchup)*force*sink,peak[3]*force*sink,4.5)
+      };
+    }
     return {
       tilt:clamp(sample(0)*side*a.lean,-7,7),
       arm:clamp(sample(1)*side*a.hand*(chassis ? .78 : 1),-12,12),
@@ -175,5 +212,5 @@
       sight:clamp(nod*.83-tilt*.35,-4.7,4.7),
       lens:clamp(.084*drop+.044*Math.abs(arm)-.037*nod+.016*Math.abs(tilt),0,.87)};
   }
-  root.CQC_CHOC=Object.freeze({versusStep,versus,coreStep,core,score,study,bearing});
+  root.CQC_CHOC=Object.freeze({versusStep,versus,coreStep,core,score,study,bearing,cushion,pitchLimit});
 })(globalThis);

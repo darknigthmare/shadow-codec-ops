@@ -287,7 +287,7 @@
    }else return false;
    if(!loadFactor)return false;
   }
-  const load=air ? air.upper:walkMotion||cadence.score(entry.uid,pose);
+  const load=air?(root.CQC_ENVOL?.support?.(air,pose)||air.upper):walkMotion||cadence.score(entry.uid,pose);
   if(!load||(!load.tilt&&!load.drop))return false;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
   const seam=row.seam,center=w/2;
@@ -301,7 +301,7 @@
   // torso signal alone stalls at the crest of the jump.
   const rock=air&&(.78*Math.sin(2*Math.PI*air.u) + .13*air.fold*air.travel - .08*air.land);
   const raw=load.tilt*Math.PI/360;
-  const stroke=!air&&!walkMotion&&m?.kind==='melee'&&!pose.cadenceCore&&cadence.spread;
+  const stroke=!air&&!walkMotion&&(m?.kind==='melee'||pose.hit&&pose.impact)&&!pose.cadenceCore&&cadence.spread;
   const tilt=sign*loadFactor*(air?cap*rock:stroke?
    stroke(raw,cap,Math.PI/360,null,entry.uid,pose):clamp(raw,-cap,cap));
   const press=h*load.drop*.0038*loadFactor;

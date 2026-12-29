@@ -158,10 +158,19 @@
     return {...step,kx:k[0],ky:k[1],mx:mid[0],my:mid[1],tx:end[0],ty:end[1],
       upper:step.upper+hip,shin:step.shin+knee,angle:step.angle+foot,planted:false};
   }
+  // A body on a single drawing gathers at the start of the tuck.
+  // Let the collar uncoil through the three-tick apex hold.
+  function support(m,pose){
+    const source=pose?.nativeSpriteMotion?.source;
+    if((source!=='codex'&&source!=='engine-versus-owner')||!Number.isFinite(m.load*m.toe*m.u))return m.upper;
+    const load=.9*m.load*m.toe*(1+Math.sin(2*Math.PI*m.u));
+    return {...m.upper,drop:Math.min(3.8,m.upper.drop+load)};
+  }
   function paint(c,frame,image,factor,pose,m){
     const cadence=root.CQC_CADENCE,model=cadence?.lookup?.(frame);
     if(!model||frame.clipPolygon&&!model.mask)return false;
-    return cadence.paint(c,frame,image,factor,model,m.upper,pose.nativeSpriteMotion,pose);
+    const load=support(m,pose);
+    return cadence.paint(c,frame,image,factor,model,load,pose.nativeSpriteMotion,pose);
   }
-  root.CQC_ENVOL=Object.freeze({sample,tuck,metal,fauna,staff,walker,talon,paint});
+  root.CQC_ENVOL=Object.freeze({sample,tuck,metal,fauna,staff,walker,talon,support,paint});
 })(globalThis);

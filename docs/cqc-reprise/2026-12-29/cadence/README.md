@@ -467,3 +467,33 @@ La marge minimale relevée en mouvement normal est de quatre pixels. Sur les sé
 Les prises de posture couvrent 2 292 changements d'appui du Versus et 224 de Veilbreak. Les 570 gestes ordinaires du Core restent identiques. Les 16 ouvertures spéciales auparavant muettes rejoignent le contre existant. Les 148 parades et les 142 protections réussies dès le premier instant donnent priorité au résultat. Le Codex suit le même timbre, à la même vitesse et à la même image sur 1 832 combinaisons.
 
 Sur 208 contrôles, un soin effectif se distingue de la tentative sans blessure. Les 98 manipulations sans gain de réserve produisent une touche sèche. Les 196 séquences de dépense et de récupération rejouent 16 964 pas par version. Les résultats et les 272 autres bruitages restent identiques. Les 95 extraits et 96 mélanges de douze sources restent sous la saturation. Les quatre séries de duels de géants couvrent 35 830 pas dans Chromium.
+
+## Talon de la tireuse et trajectoires
+
+### Gestes du Versus
+
+La frappe lourde de Quiet en tenue d'origine bénéficie d'une planche supplémentaire de douze dessins. Les deux orientations ont leur propre série de six vues. Sur les 43 pas de la commande, le passage par ces dessins occupe les pas 4 à 32 inclus. La garde et le retour utilisent les appuis du registre précédent. Les cinq pas de contact gardent le talon sur sa marque et la semelle porteuse au sol. Le mouvement réduit conserve trois poses distinctes. Les limites de la commande, l'horloge, l'interruption et les dégâts relèvent toujours du moteur.
+
+Les prises dans Chromium montrent 17 poses contre 15 sur chaque côté. Le nombre de dessins de la séquence passe de 8 à 11 vers la droite et de 7 à 11 vers la gauche. En tout, 58 des 86 pas changent de dessin, sans écart parmi les 28 pas conservés. Le bruitage et le sillage suivent le pied. Un essai avec le moteur du duel contrôle le point du talon dans la zone de frappe dans les deux sens et les deux modes. La sélection des autres tenues, les portraits et le Core ne doivent pas charger cette page. Elle reste en mémoire pendant le combat. Si le décodage, les dimensions ou la requête échouent, le jeu conserve le geste antérieur.
+
+Le sillage d'une petite carcasse devient parfois invisible au quart de la résolution du Codex. Sur la première image du coup bas du Slider, la marque de la variante animale occupait 17 pixels à la résolution de dessin et aucun sur la copie à 210 × 195. La largeur minimale dépend désormais de l'échelle et un trait de renfort suit le carénage au faible grossissement. Les six échecs du Slider ont disparu. Le contrôle final de son groupe dans Chromium couvre 18 combattants, 1 114 séquences, 5 400 pas actifs et 3 342 retours au curseur.
+
+L'analyse géométrique des sauts et réactions porte sur 3 414 apparences à planches. À la précision de 1/2 048 de pixel, les séquences avec plus de quatre pas sans changement passent de 201 à zéro sur 20 484 sauts, de 685 à zéro sur 61 452 réactions. À la précision de 1/16 de pixel, 11 sauts et 8 réactions conservent une portion très peu mobile. Ces contrôles suivent les articulations. Ils ne mesurent pas le nombre de nouveaux dessins.
+
+### Vol des projectiles
+
+La pointe des traceurs reste liée au projectile lors du changement de dessin. Dans le Versus, les 360 arrêts ou reculs visuels parasites mesurés disparaissent. Sur les 349 images contrôlées séparément, le saut parasite maximal de la pointe passe de 28 à 0,33 unité. La traînée se termine au départ, au rebond ou à la parade.
+
+Dans le Core, le dernier segment parcouru fournit le point de contact et la bonne orientation. Les 282 impacts directs contrôlés rejoignent leur intersection. En duel local, les 288 essais couvrent 650 tirs et 33 808 pas. Les 608 événements de touche observés ont chacun leur repère. La gerbe de chevrotine couvre 94,1 % du diamètre simulé au dernier pas mesuré, contre 19,5 % auparavant. Sur huit trajets de grenade, les 504 pas en vol gardent leur indicateur de mèche et les douze contacts significatifs avec le sol produisent un signal. Les 198 superpositions de détonation disparaissent. Le contrôle porte aussi sur les zones de feu et de froid et sur le sens des marionnettes à l'arrêt.
+
+### Mouvement du son
+
+Le signal de passage attend que l'arrière du projectile ait dépassé la cible sans la toucher. Une salve garde une seule indication par direction. Un engin détruit ne produit plus le son du retour. Les 23 nouveaux sons courts sont synthétisés à la demande. Leur coût maximal en mono est de 548 992 octets. Les 198 tampons préexistants gardent leur contenu.
+
+Les 1 328 exécutions du Versus et les 312 du Core donnent respectivement 427 et 121 déplacements stéréo. Les empreintes de simulation et d'événements restent identiques sur 149 393 pas. Le maximum simultané observé demeure de cinq voix dans le Versus et quatre dans le Core. Les 27 paires d'écoute et 92 mélanges à douze sources ont été vérifiés hors ligne. Les départs et les déplacements viennent des moteurs de combat.
+
+### Référence de cadence en mouvement normal
+
+Le fichier `Impulsion-commandes.jsonl.gz` a été obtenu sur la version `1a758bc0` avant les transitions suivantes. Les 48 groupes indépendants de Chromium utilisent le Codex à 840 × 780 et un tampon de contrôle à 84 × 78. Les 382 combattants et 3 441 apparences donnent 34 410 commandes et 68 820 séquences en comptant les deux sens. Aucun débordement constaté. Le total est de 3 470 742 pas, 1 018 400 changements ou premières apparitions de poses et 336 532 retours vérifiés. La somme des poses visuellement distinctes par séquence vaut 976 926. Le maximum d'immobilité est de six pas. Le minimum de poses visibles par séquence est de huit. Sur cette base, 16 182 séquences ont moins de douze poses.
+
+Dans `docs/cqc-reprise/2026-12-27/optique`, la commande `node impulsion.mjs` vérifie les valeurs, le nombre de tenues, l'horloge de chaque attaque et les deux directions. Le fichier des commandes en mouvement réduit reste distinct. Pour mesurer une nouvelle version, lire les groupes de `variantes.mjs` avec `--complet --strict --base --cadence` et passer tous les fichiers JSONL à `node impulsion.mjs` pour faire ressortir les écarts. Le contrôle des dessins sources utilise `dessins.mjs` séparément.

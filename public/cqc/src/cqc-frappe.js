@@ -104,7 +104,11 @@
       if(ground)c.setTransform(side*scale,0,0,scale,x,y);
       else c.setTransform(dx*scale,dy*scale,-dy*side*scale,dx*side*scale,x,y);
       const opacity=finite(c.globalAlpha)?c.globalAlpha:1;
-      const weight=Math.max(.56,Math.min(1.65,1.04/scale+.32));
+      // Thin wakes disappear between samples on small flying rigs.
+      // Keep the tip readable at the four-to-one Codex reduction.
+      // Neither the origin nor the reach of the wake depends on this.
+      const nib=group==='gear'?Math.min(5.35,(quiet?1.72:1.55)/scale):0;
+      const weight=Math.max(.56,nib,Math.min(1.65,1.04/scale+.32));
       c.lineJoin='round';c.lineCap='round';
       function line(strength,width,tint=color){
         c.globalAlpha=opacity*alpha*strength;
@@ -153,6 +157,11 @@
           c.moveTo(-span*.52,-span);c.lineTo(0,-span*.74);c.lineTo(0,span*.74);c.lineTo(-span*.63,span);
         }else{
           c.moveTo(-span*.87,-span);c.quadraticCurveTo(span*.82,0,-span*.87,span);
+        }
+        // Bow wave on a very small object. Backlight the lip of
+        // the fairing without growing the sweep or adding a flash.
+        if(group==='gear'&&scale<.64){
+          line(.54*Math.min(1,(.64-scale)*4),2);
         }
         line(.66,1.04);
         for(const lane of [-1,1]){

@@ -52,6 +52,137 @@
   }
   const cell=(a,i,impact=false)=>(impact&&impacts.get(a)?.[i])||views.get(a)?.[i]||a.frames[i];
 
+  // A tracer frame contains the luminous point *and* a growing exposure.
+  // Centring the whole drawing makes the round slow down or go backwards
+  // at the fourth-to-first frame splice. Anchor the front of the supplied
+  // ink instead. Coordinates are in the original 1536 × 1024 sheets.
+  const fronts={
+    'pistol-tracer': [209,74,606,74,1022,74,1422,74.5],
+    'rifle-tracer': [241,190,657,190,1092,190.5,1486,190.5],
+    'sniper-tracer': [239,313.5,654,313.5,1072,313.5,1483,313.5],
+    'shotgun-pellets': [229,799,640,799,1064,799,1454,799],
+    'red-laser': [368,82.5,754,82.5,1118,82.5,1479,82.5],
+    'cyan-laser': [369,192,755,191.5,1119,190.5,1480,191],
+    'fortune-rail': [379,314,764,312.5,1136,311.5,1483,312],
+    'heavy-rail': [380,425,767,425.5,1123,426.5,1478,426.5]
+  };
+  const noses=new WeakMap(),starts=new WeakMap();
+  for(const a of Object.values(root.CQC_PASS18_VFX_CATALOG?.effects||{})){
+    const tips=fronts[a.id];
+    if(!tips||a.width!==1536||a.height!==1024)continue;
+    const k=a.displayWidth/a.sourceScaleReferenceWidth;
+    noses.set(a,a.frames.map((_,i)=>{
+      const f=cell(a,i),[x,y,w,h]=f.rect;
+      const front=(tips[i*2]-x)*k;
+      return {x:4+w*f.pivot[0]*k-front,y:(y+h*f.pivot[1]-tips[i*2+1])*k,tail:front-4};
+    }));
+  }
+  // Support of each round casing at 22.5-degree bearings, in world units.
+  // The flat side of the lever must not go through the deck on the rebound.
+  const supports={
+    'frag-grenade':[
+      [10.9,11.2,10.9,10.1,8.9,8.6,10.9,11.7,10.9,10.9,9.6,9,9.1,11.8,12.9,12],
+      [11.1,11.6,11.6,11,9.9,9.7,11.7,12,10.7,10.6,9.1,8.6,9.9,11.7,11.7,10.3],
+      [11,10.9,10.2,9.3,8,8.1,10.5,11.3,10.8,10.6,9.4,8.2,7.8,9.1,10,10.7],
+      [10.9,10.3,12,12,10.2,8.9,8.9,10.4,10.7,12,11.8,10,10.2,11.3,11.8,11.7]
+    ],
+    'pineapple-grenade':[
+      [14.5,15,13.7,11.7,10,10.9,14.2,15.5,14.5,14.6,13.9,12.5,10,12.3,13.2,14.1],
+      [14.5,14.9,13.4,11.2,9.8,10.7,14.1,15.5,14.5,14.6,13.9,12.4,9.8,12.2,13,14.2],
+      [14.8,14.8,12.6,10.5,9.2,11.5,14.5,15.4,14.3,13.8,12.3,10.1,9.2,11.3,13.8,15.1],
+      [14.8,14.3,13.3,12.3,9.7,11,12.9,14.7,14.3,15,13.5,10,9.7,11.4,13.6,15]
+    ]
+  };
+  function deckShift(radii,angle,gap){
+    const step=angle*8/PI+16,i=Math.floor(step);
+    const height=radii[i%16]+(step-i)*(radii[(i+1)%16]-radii[i%16]);
+    return min(0,gap-height-.25);
+  }
+  // Only an ignited patch or an armed field spans the ground. Both
+  // are higher and wider than the central sheet art. Keep the edges
+  // visible through the effect and leave room for the cold-field label.
+  function field(c,q,index,opts){
+    const hot=q.kind==='flamePatch',r=q.size,h=hot?115:90;
+    const age=opts.reducedMotion?0:q.age||0;
+    const vapor=!opts.reducedMotion&&opts.spray!==false&&opts.quality!==2;
+    c.translate(0,q.y);
+    c.beginPath();c.rect(-r,-h,2*r,h);c.clip();
+    c.save();c.globalAlpha*=opts.noFlash===false ? .75 : hot ? .46 : .55;
+    c.fillStyle=hot?'#ff8b426b':'#87c6db53';c.fillRect(-r,-4,r*2,4);
+    let haze=hot?'#e4532a67':'#6eb6cd7c';
+    if(opts.quality!==2){
+      haze=c.createLinearGradient(0,0,0,-h*.6);
+      haze.addColorStop(0,hot?'#ffad56ab':'#bdeeffad');
+      haze.addColorStop(.24,hot?'#f976287b':'#68c4e46a');
+      haze.addColorStop(1,hot?'#fa551500':'#70cef500');
+    }
+    for(let i=0;i<9;i++){
+      const n=i-4,x=n*r*.205,t=age*.136+i*4.137,w=r*.13;
+      const side=n<0?-1:1,lean=sin(t)*6;
+      if(hot){
+        const y=-(.55+.16*sin(.7*t+i)+.1*cos(t))*h*(1-.09*Math.abs(n));
+        const wind=4*cos(t*.85);
+        c.fillStyle=haze;c.beginPath();c.moveTo(x-w*1.36,0);
+        c.quadraticCurveTo(x+lean-w*.9,y*.27,x+wind-w*.45,y*.47);
+        c.quadraticCurveTo(x-wind-w*.15,y*.68,x+lean*1.6,y);
+        c.quadraticCurveTo(x-wind+w*.47,y*.68,x+wind+w*.59,y*.47);
+        c.quadraticCurveTo(x+lean+w*.99,y*.27,x+w*1.36,0);c.fill();
+        if(vapor){
+          if(Math.abs(n)<4)plume(c,x,-16+lean,28+wind,'#d94c1c');
+          const u=(age/41+i*.24)%1;
+          stroke(c,'#ffc079b7',1.4,x-lean,-8-u*70,x-lean*1.24,-11-u*70);
+        }
+      }else{
+        const y=-(12+(i%3)*3+Math.max(0,Math.abs(n)-2)*14);
+        const point=x+side*w*.78;
+        c.fillStyle=haze;c.beginPath();c.moveTo(x-w,0);
+        c.lineTo(point,y);c.lineTo(x+w,0);c.fill();
+        stroke(c,'#c6f5f8b5',1.1,x,y*.13,point,y);
+        stroke(c,'#a4ceddb0',1,x-w+lean*.42,-3,x-side*w*.42,y*.56);
+        if(vapor&&Math.abs(n)>1)plume(c,x*.79,-13+y*.73+lean,29+3*sin(t),ice);
+        if(Math.abs(n)>2){
+          const v=-h*.72+lean;
+          stroke(c,'#c2f4ff99',1.45,x,v-3,x+side*2,v+2);
+        }
+      }
+    }
+    c.restore();
+    // Two pairs of flame drawings have different baselines. Clip the
+    // few pixels of the adjacent atlas row at the same ground plane.
+    c.translate(0,hot?(index<2?4:-1):-14);
+  }
+  // Called inside the projectile's own save/restore, after rotation. Never
+  // applied to a beam, a muzzle, a HUD icon, a splash or a melee drawing.
+  function seat(c,a,index,scale,opts,q){
+    if(opts.coordinateY==='down')return;
+    if(!q.def&&(q.kind==='coldField'&&q.coldActive||q.kind==='flamePatch'&&q.hot)){
+      field(c,q,index,opts);return;
+    }
+    const tip=noses.get(a)?.[index];
+    if(tip){
+      if(opts.reducedMotion&&q.kind==='ohBuckshot'&&q.size>=10&&q.travel>0){
+        c.save();c.scale(scale,scale);c.globalAlpha*=opts.noFlash ? .48 : .66;
+        pellets(c,q,0,0,false,true);c.restore();
+      }
+      const vx=q.vx,vy=q.vy||0;
+      let room=q.def?(q.age-(starts.get(q)||0))*hypot(vx,vy):q.travel;
+      if(q.paintTurn)room=min(room,(q.age-q.paintTurn.age)*Math.abs(vx));
+      // Cut only the old exposure behind the bore or a new direction.
+      if(room>=0&&room<tip.tail){
+        c.beginPath();c.rect(-room*scale,-32*scale,(room+12)*scale,64*scale);c.clip();
+      }
+      c.translate(tip.x*scale,tip.y*scale);
+      return;
+    }
+    const radii=supports[a.id]?.[index];
+    if(!radii)return;
+    const gap=q.def?(root.CQCCombat048Pass8?.FLOOR??568)-q.y:q.y;
+    if(!(gap>=0&&gap<16))return;
+    const angle=Math.atan2(q.def?q.vy:-q.vy,q.vx);
+    const dy=deckShift(radii,angle,gap)*scale;
+    if(dy<0)c.translate(sin(angle)*dy,cos(angle)*dy);
+  }
+
   // Miller's gala costume throws a knife even though the move costs ammo.
   function gala(f,m){
     return f?.uid==='roster50__miller_mg2'&&f.costume==='tuxedo'&&
@@ -308,21 +439,22 @@
     return tail;
   }
 
-  // PASS8 clamps the centre ten units above the floor, then retains 70%
-  // of horizontal speed and reverses 46% of vertical speed. Reconstruct the
-  // departing arc at that exact tick, even on a skipped or repeated paint.
+  // Invert the step actually used on each deck. Core's height is positive
+  // upwards. The two Core shells and PASS8 retain different horizontal and
+  // vertical speeds. A repeated paint resolves the same contact.
   function skip(c,q,opts,s,t,g,floor,ink){
     const n=Math.round(t);
     if(n>=8||n>=q.age||Math.abs(n-t)>1e-5)return;
-    const outgoing=q.vy-g*n,incoming=-outgoing/.46;
+    const core=!q.def,mgd=q.kind==='mgdGrenade';
+    const outgoing=(core?-q.vy:q.vy)-g*n,incoming=-outgoing/(core ? .30 : .46);
     if(incoming<1.6)return; // A settled casing must not keep kicking up dust.
-    const u=q.vx/.7,b=incoming-g*.5,d=min(8-n,q.age-n,2*b/g);
-    const x=-q.vx*n,y=floor-q.y,k=1-n/8;
+    const u=q.vx/(core&&!mgd ? .88 : .7),b=incoming-g*.5,d=min(8-n,q.age-n,2*b/g);
+    const x=-q.vx*n,y=floor-(core?-q.y:q.y),k=1-n/8;
     c.save();c.translate(x,y);
     c.globalAlpha*=k*k;
     const end=d*(g*d*.5-b);
     stroke(c,fading(c,ink,-u*d,end,opts),1.45,0,0,-u*d,end,-u*d*.5,-b*d*.5);
-    c.translate(0,10);
+    c.translate(0,core&&!mgd?8:10);
     const stage=opts.weather&&s?.stage;
     const art=stage&&root.CQC_STAGE_LAYER_DATA?.stages?.find(row=>row.id===stage.id);
     const wet=stage&&root.CQC_OPTIQUE_MATIERES?.wet(stage,art);
@@ -350,12 +482,13 @@
   // connects a parry's contact point to the displaced, newly owned round.
   function turn(c,q,id,n,type,zoom,opts){
     if(n<0||n>=7||q.vx===0)return;
-    const back=type==='return',x=-q.vx*n,y=-q.vy*n,k=1-n/7;
+    const back=type==='return',origin=q.paintTurn,k=1-n/7;
+    const x=origin?origin.x-q.x:-q.vx*n,y=origin?q.y-origin.y:-q.vy*n;
     const ink=back?ivory:id==='pistol-tracer'?copper:ice;
     c.save();c.scale(zoom,zoom);c.translate(x,y);
     c.globalAlpha*=k*k*(opts.noFlash?.44:.92);
-    c.rotate(Math.atan2(-q.vy,q.vx));
-    const length=min(back?56:id==='pistol-tracer'?50:111,Math.abs(q.vx)*(q.age-n));
+    c.rotate(origin?Math.atan2(0,-origin.vx):Math.atan2(-q.vy,q.vx));
+    const length=min(back?56:id==='pistol-tracer'?50:111,Math.abs(origin?.vx??q.vx)*(q.age-n));
     const trail=fading(c,ink,length,0,opts);
     if(back){
       for(const sign of [-1,1]){
@@ -415,7 +548,12 @@
     const ink=id==='stun-shell'?mint:id==='smoke-shell'?'#d0e6f4':
       id==='crystal-grenade'?'#adadff':id==='pineapple-grenade'?'#eec577':
       id==='chaff-cloud'||id==='chaff-canister'?ice:id==='plastic-charge'?'#ec8677':copper;
-    if(s&&g>0)skip(c,q,opts,s,t,g,floor,ink);
+    const core=!q.def&&opts.coordinateY!=='down';
+    const clearance=q.def?(root.CQCCombat048Pass8?.FLOOR??568)-q.y:q.y;
+    if((q.def||core)&&clearance>=0&&clearance<22){
+      c.beginPath();c.rect(-180,-195,360,195+clearance);c.clip();
+    }
+    if((s||core)&&g>0)skip(c,q,opts,s,t,g,floor,ink);
     const x=-vx*t,y=t*(g*t*.5-b);
     if(t>.3){
       const wake=c.createLinearGradient(0,0,x,y);
@@ -431,12 +569,14 @@
         c.fillStyle=ink+'be';c.fillRect(-w,-1,w*2,2);c.restore();
       }
     }
-    const fuse=q.def?.fuse;
+    const fuse=core&&q.fuse>0?age+q.fuse:q.def?.fuse;
     if(fuse){
-      const k=max(0,1-age/fuse);
+      const k=max(0,1-age/fuse),r=id==='pineapple-grenade'?18:14;
       const end=-PI/2+k*PI*2;
-      arc(c,ink+'ab',1.2,0,0,14,14,-PI/2,k*PI*2);
-      c.fillStyle=ink;c.fillRect(cos(end)*14-1.25,sin(end)*14-1.25,2.5,2.5);
+      const radii=clearance<16&&supports[id]?.[Math.floor(age/4)%4];
+      const cy=radii?deckShift(radii,Math.atan2(vy,vx),clearance):0;
+      arc(c,ink+'ab',1.2,0,cy,r,r,-PI/2,k*PI*2);
+      c.fillStyle=ink;c.fillRect(cos(end)*r-1.25,cy+sin(end)*r-1.25,2.5,2.5);
       if(id==='crystal-grenade'){
         for(let i=0;i<3;i++){
           const a=age*.12+i*2*PI/3;
@@ -560,11 +700,48 @@
     if(!swarm)arc(c,ink+'af',1.6,0,0,19,19,age*.17,1.6);
   }
 
+  function pellets(c,q,length,phase,detail,still=false){
+    // PASS8 sweeps a fixed 14-unit corridor. Core's buckshot is a single
+    // widening sweep. Follow the actual radius, including the final cap,
+    // instead of growing the pattern from a wall clock or a weapon name.
+    const spread=q.kind==='ohBuckshot'&&q.size>=10&&q.travel>0;
+    const radius=spread?min(q.size,48):7;
+    const width=radius-1.65,depth=min(length,87);
+    for(let i=0;i<6;i++){
+      const side=i%2?1:-1,row=(i/2)|0;
+      const wobble=still?0:sin(phase+i*1.73);
+      const k=(.21+row*.36)+wobble*.03;
+      const x=spread?width*(1-row*.44)-1-wobble:1-wobble*1.6;
+      const y=width*k*side;
+      const back=depth*(.8+.15*sin(phase*.75+i));
+      const dy=spread?(width-(radius-10)*min(1,back/q.travel))*k*side:y*.34;
+      const ink=i%3===0?ivory:copper;
+      if(detail)ribbon(c,ink,x,y,-back,dy,1.35,'d7');
+      else if(!still)taper(c,ink+'db',x,y,-back,dy,1.08);
+      if(spread){
+        // The glints are parts of the same bundle, never extra rounds.
+        taper(c,'#723d21ad',x+1,y,x-9,y,1.9);
+        taper(c,ivory,x+1,y,x-9,y,1.22);
+      }
+    }
+  }
+
   function draw(c,id,q,age,zoom,opts,ticks=age,flip=1,s){
     if(!id||opts.reducedMotion||!(ticks>0)||q.dead||q.hit||q.delay>0||q.nativePending||q.exploding)return;
     const rate=opts.coordinateY==='down'?60:1,vx=q.vx/rate,vy=(q.vy||0)*flip/rate;
     const speed=hypot(vx,vy);
     if(!(speed>0)||![speed,age,zoom].every(Number.isFinite)||zoom<=0||zoom>6)return;
+    if(!q.def&&q.kind==='puppet'&&flip<0){
+      if(q.orderDelay||!(q.orderFrames>0))return;
+      ticks=min(ticks,legs.get(q)?.motion??ticks);
+    }
+    if(q.paintTurn){
+      ticks=min(ticks,q.age-q.paintTurn.age);
+      turn(c,q,id,ticks,q.paintTurn.type,zoom,opts);
+    }
+    // A Core deflection resets distance but keeps the birth tick.
+    if(!q.def&&q.resourceOwner!==undefined&&q.owner!==q.resourceOwner&&q.travel>=0)ticks=min(ticks,q.travel/speed);
+    if(!(ticks>0))return;
     // Fade only the wake through a natural timeout. Keep the live body
     // and the fuse readable until the simulation actually removes them.
     const left=s&&!q.def?.fuse&&q.life<6?max(0,q.life)/6:1;
@@ -590,7 +767,7 @@
         taper(c,ink+'87',0,0,-l,0,scope?2.1:1.5);
         for(const side of [-1,1]){
           const y=side*(dart?3:scope?6:4),p=.13*wave*side;
-          if(detail)ribbon(c,ink,-l*(.2+p),y*.6,-l*(.95+p),y,.89,'e2');
+          if(detail)ribbon(c,ink,-l*(.2+p),y*.6,-l*min(1,.95+p),y,.89,'e2');
           else stroke(c,ink+'a9',1,-l*(.25+p),y*.6,-l*(.82+p),y);
         }
         if(scope||dart)arc(c,ink+'d9',1.15,-l*(.36+wave*.18),0,1.75,dart?4:8);
@@ -607,13 +784,7 @@
         }
         break;
       }
-      case 'shotgun-pellets':
-        for(let j=-2;j<=2;j++){
-          const a=sin(phase+j)*.11+.78;
-          if(detail)ribbon(c,j%2?copper:ivory,0,j*3,-length*a,j*4.3,1.4,'e0');
-          else stroke(c,j%2?copper:ivory,1.2,0,j*3,-length*a,j*4.3);
-        }
-        break;
+      case 'shotgun-pellets':pellets(c,q,length,phase,detail);break;
       case 'rpg-rocket':case 'stinger-missile':case 'nikita-missile':case 'rocket-arm':case 'small-drone':
         exhaust(c,id,age,length,detail,recorded);break;
       case 'red-laser':case 'cyan-laser':case 'heavy-rail':case 'fortune-rail':case 'volgin-lightning':case 'emp-pulse':
@@ -622,14 +793,14 @@
         mist(c,id,age,length);break;
       case 'boomerang':case 'four-point-shuriken':case 'acid-card':case 'hf-blue-slash':{
         const card=id==='acid-card',ink=card||q.returned||id==='hf-blue-slash'?ice:id==='boomerang'?ivory:'#c1d9e8';
-        const spin=(q.returned?2*(q.def?.returnAt||0)-age:age)*.42,r=card?13:id==='boomerang'?20:16;
+        const spin=(q.returned?2*(q.def?.returnAt||q.paintTurn?.age||0)-age:age)*.42,r=card?13:id==='boomerang'?20:16;
         for(const side of [-1,1]){
           const y=side*(r-3);
           arc(c,ink+'d6',1.4,0,0,r,card?8:r,spin+side*PI/2,1.75);
           if(detail){
             arc(c,ink+'76',2.2,0,0,r+2,card?10:r+2,spin+side*PI/2+.92,.91);
             ribbon(c,ink,0,y,-min(length,56),y*.4,1.65,'ab');
-          }else stroke(c,ink+'96',1.4,0,y,-min(length,56),y*.4,-22,y+side*5*wave);
+          }else stroke(c,ink+'96',1.4,0,y,-min(length,56),y*.4,-min(22,length*.5),y+side*5*wave);
         }
         break;
       }
@@ -651,6 +822,109 @@
     }
     c.restore();
   }
+  // Core replaces the list of rounds at each step. Its previous list still
+  // contains the actual objects resolved and removed on this step. Read them
+  // in renderer.update, before remembering the next list. Neither events nor
+  // projectiles get presentation fields. A miss or an ambiguous trade keeps
+  // its original effect, and a rewind drops the previous sample.
+  const duels=new WeakMap(),legs=new WeakMap();
+  const timed=new Set(['grenade','zgGrenade','charge','zgMine','ohPlastic']);
+  function blastHeight(q){
+    // The full-size native smoke reaches 36 units below its pivot.
+    return 36+(q.kind==='zgGrenade'?max(0,q.y-87):0);
+  }
+  function receiver(hurtbox,d,e){
+    // resolve() clears an interrupted slide before renderer.update runs.
+    if(!e.interruptedMove||!Number.isFinite(e.interruptedFrame))return hurtbox(d);
+    return hurtbox({...d,attack:{name:e.interruptedMove,t:e.interruptedFrame}});
+  }
+  function contact(s,events,e,previous,hurtbox){
+    if(e.type==='explosion'){
+      // A timed device has its own nine live collision ticks and a longer
+      // event on the FX clock. They refer to a single native fireball.
+      let shell;
+      for(const q of previous)if(q.owner===e.slot&&q.x===e.x&&q.exploding===9&&timed.has(q.kind)){
+        if(shell)return;
+        shell=q;
+      }
+      if(shell)return {x:e.x,y:blastHeight(shell),shell};
+      return;
+    }
+    if(e.type!=='hit'||e.grapple||!e.move||e.target!==1-e.slot||!s.fighters[e.target])return;
+    let point;
+    for(const q of previous){
+      if(q.owner!==e.slot||q.move!==e.move||!q.size||!(q.age>0))continue;
+      const cold=q.kind==='coldField'&&q.coldActive,hot=q.kind==='flamePatch'&&q.hot;
+      const wire=q.kind==='wire'&&q.triggered&&events.some(a=>a.type==='wireHit'&&a.id===q.id);
+      if(q.exploding||cold||hot||wire){
+        if(!q.hit||q.exploding&&!timed.has(q.kind))continue;
+        const d=s.fighters[e.target],b=receiver(hurtbox,d,e);
+        const low=q.kind==='zgGrenade'?max(0,q.y-87):0;
+        const high=low+(cold?90:hot?115:wire||q.kind==='zgMine'||q.kind==='ohPlastic'?150:175);
+        const r=cold||hot?q.size:112;
+        if(b.x>=q.x+r||b.x+b.w<=q.x-r||b.y>=high||b.y+b.h<=low)continue;
+        if(point)return;
+        point={x:min(b.x+b.w,max(b.x,q.x)),y:min(b.y+b.h,max(b.y,q.exploding?blastHeight(q):q.y)),
+          face:d.x>=q.x?1:-1,kind:q.kind,splash:!!q.exploding};
+        continue;
+      }
+      const signal=q.kind==='boomerang'?'boomerangHit':q.kind==='hawkDive'?'hawkHit':q.kind==='puppet'?'puppetHit':null;
+      if(signal){
+        if(!events.some(a=>a.id===q.id&&a.type===signal))continue;
+      }else if(q.kind==='rocketArm'){
+        if(!q.returning||q.ttl!==110||!events.some(a=>a.type==='armReturn'&&a.slot===e.slot))continue;
+      }else if(!q.hit||!(q.travel>0))continue;
+      const leg=legs.get(q);
+      if(leg?leg.frame!==s.frame-1||leg.age+1!==q.age:q.age!==1)continue;
+      const x=leg?leg.x:q.x-q.vx,y=leg?leg.y:q.y;
+      const b=receiver(hurtbox,s.fighters[e.target],e),face=Math.sign(q.x-x||q.vx||q.orderDirection);
+      const left=max(b.x,min(x,q.x)-q.size),right=min(b.x+b.w,max(x,q.x)+q.size);
+      const bottom=max(b.y,min(y,q.y)-q.size),top=min(b.y+b.h,max(y,q.y)+q.size);
+      if(!face||!(left<right&&bottom<top))continue;
+      if(point)return; // Two indistinguishable arrivals cannot be assigned by slot.
+      point={x:face>0?left:right,y:min(top,max(bottom,q.y)),face,kind:q.kind};
+      if(q.kind==='ohBuckshot')point.spread=q.size;
+      else if(leg?.precision)point.kind='precision';
+    }
+    return point;
+  }
+  function coreFrame(s,events,hurtbox){
+    if(!s||s.boss||!s.fighters||!s.projectiles||!events||!Number.isFinite(s.frame))return;
+    let view=duels.get(s);
+    if(!view){view={};duels.set(s,view);}
+    if(view.frame===s.frame&&view.events===events)return view.contacts;
+    const before=view.frame+1===s.frame&&view.round===s.round&&view.fighter===s.fighters[0]?view.shots:null;
+    let contacts;
+    if(before?.length&&hurtbox)for(const e of events){
+      const point=contact(s,events,e,before,hurtbox);
+      if(point)(contacts??=new Map()).set(e,point);
+    }
+    for(const q of s.projectiles){
+      let leg=before&&legs.get(q);
+      if(!leg||leg.frame!==s.frame-1){
+        leg={};legs.set(q,leg);
+        if(q.kind==='bullet')leg.precision=root.CQC_PASS18_VFX?.coreEffect?.(q,s.fighters[q.owner])==='sniper-tracer';
+      }
+      if(q.kind==='boomerang'&&q.leg&&!leg.turn){
+        const e=events.find(a=>a.type==='boomerangTurn'&&a.id===q.id);
+        const vx=e?.manual?leg.vx:q.vx;
+        if(e&&vx)leg.turn={type:'return',age:q.age-(e.manual?1:0),x:e.x,y:e.y,vx};
+      }else if(q.kind==='ricochet'&&q.bounces===0&&
+          (leg.bounces>0||q.age===1&&q.vx*(q.x-s.fighters[q.owner]?.x)<0)){
+        leg.turn={type:'ricochet',age:q.age,x:q.x,y:q.y,vx:-q.vx};
+      }
+      if(leg.turn&&(leg.owner!==undefined&&leg.owner!==q.owner||leg.turn.type==='ricochet'&&q.age-leg.turn.age>=8))leg.turn=null;
+      if(q.kind==='puppet'&&leg.age!==q.age){
+        leg.motion=q.orderFrames>0&&!q.orderDelay&&Number.isFinite(leg.x)&&q.x!==leg.x?(leg.motion||0)+1:0;
+      }
+      leg.x=q.x;leg.y=q.y;leg.age=q.age;leg.vx=q.vx;leg.frame=s.frame;
+      leg.bounces=q.bounces;leg.owner=q.owner;
+    }
+    view.frame=s.frame;view.round=s.round;view.fighter=s.fighters[0];view.shots=s.projectiles;
+    view.events=events;view.contacts=contacts;
+    return contacts;
+  }
+
   // Core stores some guided objects without instantaneous velocity. Derive
   // their orientation on a render copy, leaving the replay state untouched.
   function toward(q,x,y,speed,age){
@@ -660,8 +934,12 @@
   function coreShot(p,owner){
     if(p.kind==='rocketArm'&&p.returning&&owner)
       return toward(p,owner.x,owner.y+136,22,110-p.ttl);
-    if(p.kind==='boomerang'&&p.leg===1&&owner)
-      return toward(p,owner.x,owner.y+p.originalHeight,16,p.age);
+    if(p.kind==='boomerang'&&p.leg===1&&owner){
+      const shot=toward(p,owner.x,owner.y+p.originalHeight,16,p.age);
+      shot.returned=true;shot.paintTurn=legs.get(p)?.turn;
+      return shot;
+    }
+    if(p.kind==='ricochet'&&legs.get(p)?.turn)return {...p,paintTurn:legs.get(p).turn};
     if(p.kind==='hawkDive')return {...p,vy:p.age<=31?(p.y<=63?0:-8):11};
     return p;
   }
@@ -994,7 +1272,8 @@
   }
 
   function versus(c,q,p,zoom,opts,s){
-    if(opts.reducedMotion||q.age<1||q.delay>0||q.dead||q.life<=0||!q.def||zoom<=0||zoom>6||
+    if(q.age<1||q.delay>0||q.dead||q.life<=0||!q.def||zoom<=0||zoom>6||
+       opts.reducedMotion&&!q.reflections&&!(q.bounces<q.def.bounces)||
        !Number.isFinite(q.x+q.y+q.vx+q.vy+q.age+zoom))return;
     const id=effect(q,p);
     if(!id)return;
@@ -1008,11 +1287,12 @@
         if(t<0||t>=q.age)continue;
         if(e.type==='reflect'&&e.projectile===q.id){ticks=t;break;}
         if((e.type==='return'||e.type==='ricochet')&&e.id===q.id){
-          ticks=t;turn(c,q,id,t,e.type,zoom,opts);break;
+          ticks=t;if(!opts.reducedMotion)turn(c,q,id,t,e.type,zoom,opts);break;
         }
       }
+      if(ticks!==q.age)starts.set(q,q.age-ticks);
     }
     draw(c,id,q,q.age,zoom,opts,ticks,1,s);
   }
-  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
+  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,seat,coreFrame,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
 })(globalThis);

@@ -118,7 +118,7 @@
   function score(uid,pose,selected,kind){
     if(pose.ko||pose.getup||pose.reducedMotion||pose.motion===false)return null;
     const a=actor(uid);
-    if(pose.hit&&pose.impact&&root.CQC_CHOC)return root.CQC_CHOC.score(a,pose.impact,kind);
+    if(pose.hit&&pose.impact&&root.CQC_CHOC)return root.CQC_CHOC.score(a,pose.impact,kind,pose.nativeSpriteMotion?.source);
     if(pose.defense&&root.CQC_GARDE)return root.CQC_GARDE.score(a,pose.defense,kind,rest);
     if(resting(pose))return rest(a,pose.restFrame,kind);
     let angle=0,arm=0,neck=0,sink=0;
@@ -268,6 +268,13 @@
   // its old stop, and the weaker drawings in their original order.
   function spread(raw,cap,scale,link,uid,pose){
     const fixed=clamp(raw,-cap,cap),knee=.5*cap;
+    if(pose?.hit&&pose.impact&&root.CQC_CHOC?.pitchLimit){
+      const source=pose.nativeSpriteMotion?.source;
+      if(source==='codex'||source==='engine-versus-owner'){
+        const peak=root.CQC_CHOC.pitchLimit(actor(uid),pose.impact,link);
+        return root.CQC_CHOC.cushion(raw,scale*peak,cap);
+      }
+    }
     if(Math.abs(raw)<=knee||!uid||!pose?.animationActive||pose.hit||pose.ko||
        pose.getup||pose.reducedMotion||pose.motion===false)return fixed;
     const {attackPhase:phase,versusMove:m}=pose,span=m?.[phase];
@@ -325,7 +332,7 @@
     const raw=(tilt+(planted?drop*.37:0))*radians*(rigidity ? .78 : 1);
     const fit=gain===100&&!strings&&pose?.plantedFacing!==-sign;
     const shell=kind==='box'&&uid==='pass19__assassin_box_pw'&&pose?.versusMove?.kind==='melee'&&!pose.cadenceCore;
-    const lean=fit&&(planted||kind==='roll'||shell)&&!neck?
+    const lean=(pose?.hit&&pose.impact||fit&&(planted||kind==='roll'||shell)&&!neck)?
       spread(raw,limitTilt,radians*(rigidity ? .78 : 1),planted?'cane':null,uid,pose):
       clamp(raw,-limitTilt,limitTilt);
     const fall=planted?0:drop*(rigidity ? .65 : 1);
@@ -404,7 +411,7 @@
     c.save();
     try{
       c.scale(sign*f,f);c.translate(-left-origin*width,-200*py);
-      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample,uid,pose,spread:fit&&spread}))return true;
+      if(root.CQC_CADENCE_MACHINE?.paint(c,{frame,model,velocity,sample,uid,pose,spread:(fit||pose?.impact)&&spread}))return true;
       const legs=!planted&&root.CQC_TRANSFERT?.prepare(frame,model,velocity,lean,fall,pose);
       const shift=legs?.x||0,sink=legs?.y??fall;
       // The boundary runs through clear air around coat tails and

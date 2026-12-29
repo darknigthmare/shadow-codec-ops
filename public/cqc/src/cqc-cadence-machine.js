@@ -146,7 +146,8 @@
       stop[0]===row[0]&&stop[1]===row[1]&&stop[2]===row[2]&&stop[3]===row[3];
     const fixed=fitted||!lens.length&&row.length===9&&(free||seated||animal||kind==='metal');
     const raw=deg*(tilt+(free ? .15*arm : 0))*load;
-    const pitch=fixed&&spread?spread(raw,cap,deg*load,free?'air':null,uid,pose):limit(raw,cap);
+    const impulse=kind==='eye'&&pose?.hit&&pose.impact;
+    const pitch=(fixed||impulse)&&spread?spread(raw,cap,deg*load,free?'air':null,uid,pose):limit(raw,cap);
     const compression=free?0:drop*(seated ? .28 : animal ? .64 : .52);
     if(!free)layer(c,()=>{
       divide(c,line,true,x,y,r,pitch,compression);
