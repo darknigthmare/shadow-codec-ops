@@ -37,9 +37,21 @@ Ces relevés utilisent Chromium et le rendu logiciel. Le contrôle numérique du
 
 Une cellule est une région dessinée dans une planche. Une pose peut combiner plusieurs cellules et leurs articulations. Maintenir cette pose pendant quatre pas à 60 Hz dure environ 67 ms. Les résultats visuels ci-dessous se comptent séparément pour chaque commande, tenue et orientation. Ils ne mesurent ni le débit d’un écran physique ni un nombre de dessins inédits.
 
-### Ressac
+### Les huit tenues de Parallaxe
 
-Le direct et le coude disposent de deux nouvelles planches de Parallaxe. Chaque sens a son propre encrage. Dans le duel joué au clavier, le direct montre six cellules distinctes en 23 pas théoriques, dont trois pas actifs. Le coude en montre huit en 49 pas, dont cinq actifs. Les cellules précédentes servent à la garde et au retour. Ressac passe de 38 à 50 dessins en comptant les deux sens. Les huit tenues de la série ont à présent 316 dessins. Le contrôle par touches observe le combat après sa première mise à jour.
+Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé disposent chacun de 50 dessins sur huit planches. Chaque sens a son propre encrage. Les 14 dernières planches ajoutent 84 dessins pour arriver à 400. La tenue de base de Parallaxe conserve sa série distincte.
+
+| Frappe | Préparation | Contact | Retour | Dessins par côté | Poses rendues par côté |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 7 | 3 | 13 | 6 | 9 |
+| Coup de coude | 16 | 5 | 28 | 8 | 15 |
+
+Les contrôles de sélection des dessins couvrent les 1 152 pas du direct et du coude à 60 Hz. Le duel joué au clavier est observé après sa première mise à jour, soit 1 120 pas. Il valide les deux orientations, le début du contact et la récupération de chaque tenue. Dans le Codex en mouvement normal, les dix commandes des huit tenues couvrent 7 296 pas. On compte 2 080 vues en additionnant les signatures propres aux 160 séquences, sans sortie du cadre. Les 720 retours sur une position passée retrouvent la même vue.
+
+```sh
+node --test scripts/test-cqc-ressac.mjs
+node docs/cqc-reprise/2026-12-27/optique/ressac.mjs --maree
+```
 
 ### Machines du Versus
 

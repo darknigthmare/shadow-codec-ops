@@ -94,11 +94,11 @@ test('Ten moves per side use the intended contact, aim and instrument cells',()=
     assert.equal(root.CQC_PASS19_NATIVE_ORIGINS.projectile({f,face},{slot:'special',kind:'trap'}),null);
   }
 });
-test('The seven original designs and Ressac use 50 different sheets and 316 disjoint source drawings',()=>{
+test('The seven original designs and Ressac use 64 different sheets and 400 disjoint source drawings',()=>{
   const roster=root.CQC_PARALLAXE_STATIC_COSTUMES;
   assert.equal(roster.coverage,'action-frames');
   assert.deepEqual(Array.from(roster.ids).sort(),['cyborg','furry','metalgear','nextgen','survive','tuxedo','zombie']);
-  const sheets=new Set(),digests=new Set();
+  const sheets=new Set(),digests=new Set(),all=new Set();
   for(const name of ['unified-versus-v055','core-v032']){
     const html=read('modules/'+name+'.html').toString();
     let previous=-1;
@@ -117,7 +117,7 @@ test('The seven original designs and Ressac use 50 different sheets and 316 disj
     assert.equal(sprite.coverage,'action-frames');
     assert.equal(sprite.displayHeight,230);
     const groups=Object.groupBy(sprite.nativeDirectionRegions.regions,r=>r.file);
-    assert.equal(Object.keys(groups).length,costume===id?8:6);
+    assert.equal(Object.keys(groups).length,8);
     for(const [file,cells] of Object.entries(groups)){
       const buffer=read(file),sha=createHash('sha256').update(buffer).digest('hex');
       assert.ok(!sheets.has(file)&&!digests.has(sha));
@@ -135,7 +135,8 @@ test('The seven original designs and Ressac use 50 different sheets and 316 disj
     for(const [face,actions] of [[1,sprite.actions],[-1,sprite.oppositeActions]]){
       const drawings=new Set(cells.filter(c=>c.face===face).map(c=>c.file+'/'+c.rect));
       const used=new Set(Object.values(actions).flatMap(a=>a.frames.map(c=>c.file+'/'+c.rect)));
-      assert.equal(drawings.size,costume===id?25:19);
+      assert.equal(drawings.size,25);
+      for(const drawing of drawings)all.add(drawing);
       assert.deepEqual(used,drawings,costume);
       assert.equal(new Set(actions.walk.frames.map(c=>c.file+'/'+c.rect)).size,4);
       assert.equal(Object.keys(sprite.actionMap).length,10);
@@ -143,7 +144,7 @@ test('The seven original designs and Ressac use 50 different sheets and 316 disj
         const sequence=new Set();
         for(const [i,phase] of ['startup','active','recovery'].entries()){
           const {frame}=renderer.selectFrame({...sprite,actions},{attackPhase:phase,animationActive:true,moveSlot:slot});
-          const index=costume===id&&(slot==='light'||slot==='heavy')?[0,3,4][i]:i;
+          const index=slot==='light'||slot==='heavy'?[0,3,4][i]:i;
           assert.equal(frame,actions[action].frames[index]);
           sequence.add(frame.file+'/'+frame.rect);
         }
@@ -157,7 +158,47 @@ test('The seven original designs and Ressac use 50 different sheets and 316 disj
       assert.equal(origin.worldScaleApplied,false);
     }
   }
-  assert.equal(sheets.size,50);
+  assert.equal(sheets.size,64);
+  assert.equal(all.size,400);
+});
+
+test('Every Marée suit builds the jab and elbow on the original contact and uses the twelve new drawings only on its own side',()=>{
+  const all=new Set();
+  for(const costume of root.CQC_PARALLAXE_STATIC_COSTUMES.ids){
+    const pages=root.CQC_PARALLAXE_MAREE[costume];
+    const sprite=renderer.getEntry(uid,{uid,costume});
+    for(const [side,actions] of [sprite.actions,sprite.oppositeActions].entries()){
+      const directional={...sprite,actions},rear=side?'gauche':'droite';
+      const contacts=[[pages.contact,side],[pages[rear],6]];
+      const steps=[
+        ['light',7,3,13,6],
+        ['heavy',16,5,28,8]
+      ];
+      for(const [move,[slot,prep,active,rest,count]] of steps.entries()){
+        const [sheet,index]=contacts[move],cell=sheet.cells[index].slice(0,4);
+        const sequence=new Set();
+        for(let t=0;t<prep+active+rest;t++){
+          const strike=t>=prep&&t<prep+active;
+          const [phase,local,duration]=t<prep?['startup',t,prep]:strike?['active',t-prep,active]:['recovery',t-prep-active,rest];
+          const pose={attackPhase:phase,animationActive:true,moveSlot:slot,phaseProgress:local/duration,attackTime:t/60};
+          const {frame}=renderer.selectFrame(directional,pose);
+          assert.equal(frame.file===sheet.file&&String(frame.rect)===String(cell),strike,costume+' '+slot+' '+t);
+          const key=frame.file+'/'+frame.rect;
+          sequence.add(key);
+          if(frame.file===pages.direct.file||frame.file===pages.coude.file){
+            const [x,y,w,h]=frame.rect;
+            assert.equal(y>=512,side===1);
+            assert.ok(x>0&&x+w<1536&&y>512*side&&y+h<512*(side+1));
+            assert.ok(frame.pivot[0]>=.25&&frame.pivot[0]<=.75);
+            assert.equal(frame.pivot[1],1-2/h);
+            all.add(key);
+          }
+        }
+        assert.equal(sequence.size,count,costume+' '+slot);
+      }
+    }
+  }
+  assert.equal(all.size,84);
 });
 
 test('Codex paintings belong to an incarnation and a costume, including the second mechanical suits',()=>{

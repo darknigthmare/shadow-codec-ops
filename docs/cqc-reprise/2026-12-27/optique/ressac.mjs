@@ -22,13 +22,24 @@ const marks={
   zombie:[[447,135,476,418],[576,135,735,599]],
   furry:[[404,144,480,400],[620,143,739,611]]
 };
+// Original atlas regions, before the additional wind-up and recovery drawings.
+const impact={
+  ressac:[[12,33,487,459],[525,34,486,458],[778,523,349,494],[790,527,340,489]],
+  nextgen:[[15,29,480,462],[527,30,480,461],[742,522,364,493],[778,525,348,492]],
+  cyborg:[[20,30,476,465],[528,31,477,461],[748,520,348,490],[763,522,349,493]],
+  survive:[[18,30,475,465],[532,30,476,465],[764,518,353,500],[786,522,339,493]],
+  metalgear:[[16,44,480,445],[529,44,479,445],[738,532,363,473],[774,528,356,473]],
+  tuxedo:[[17,30,477,465],[531,32,477,463],[745,519,346,499],[769,526,355,490]],
+  zombie:[[14,28,481,469],[529,29,481,468],[767,521,361,495],[780,524,349,492]],
+  furry:[[12,25,487,474],[525,26,486,473],[743,508,351,503],[781,515,354,496]],
+};
 async function check(costume){
   const legacy=costume==='ressac';
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:85000});
+  await page.goto(base+'modules/unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded',timeout:120000});
+  await page.waitForFunction(()=>window.__CQC055Versus?.originalMode&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready',null,{timeout:120000});
   await page.evaluate(({costume,landmarks})=>{
     const uid='oc__parallaxe',game=__CQC055Versus,draws=[];
     const draw=CanvasRenderingContext2D.prototype.drawImage;
@@ -158,7 +169,7 @@ async function check(costume){
   assert.deepEqual(contact.frames.map(d=>d[0]),['contact.png','gauche.png']);
   if(legacy)assert.deepEqual(contact.frames,[['contact.png',12,33,487,459],['gauche.png',58,526,314,490]]);
   await capture('contact');
-  if(legacy){
+  {
     // At range both actors can finish their clips without hit stop. Observe
     // real keyboard inputs, the simulation clock and both atlas rectangles.
     for(const [slot,keys,span,expected] of [
@@ -182,15 +193,15 @@ async function check(costume){
       const [startup,active,recovery]=span;
       assert.equal(trace.length,startup+active+recovery-1);
       for(const side of [0,1]){
-        const seen=new Set(),contacts=slot==='light'?
-          [['contact.png',12,33,487,459],['contact.png',525,34,486,458]]:
-          [['droite.png',778,523,349,494],['gauche.png',790,527,340,489]];
+        const seen=new Set();
+        const expectedContact=slot==='light'?['contact.png',...impact[costume][side]]:
+          [side?'gauche.png':'droite.png',...impact[costume][2+side]];
         for(const [i,row] of trace.entries()){
           assert.equal(row.length,3);
           const t=row[0],cell=row[1+side];
           assert.equal(t,i+1);
-          if(t>=startup&&t<startup+active)assert.deepEqual(cell,contacts[side]);
-          else assert.notDeepEqual(cell,contacts[side]);
+          if(t>=startup&&t<startup+active)assert.deepEqual(cell,expectedContact);
+          else assert.notDeepEqual(cell,expectedContact);
           if(['direct.png','coude.png'].includes(cell[0]))assert.equal(cell[2]>=512,side===1);
           seen.add(cell.join(','));
         }

@@ -1143,7 +1143,7 @@
       Object.assign(option.sprite,root.CQC_PARALLAXE_ACTIONS(uid,pages[option.id]));
       Object.assign(option.assetReview,review);
       Object.assign(option.sprite.review,review,{
-        limits:['Quatre dessins de marche par direction. Les dix gestes réemploient leurs poses de transition.']
+        limits:['Par direction, quatre dessins de marche, six pour le direct et huit pour le coude. Les gestes partagent des transitions.']
       });
     }
   }
