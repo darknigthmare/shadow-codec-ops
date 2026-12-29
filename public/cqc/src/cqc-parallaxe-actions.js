@@ -36,7 +36,7 @@
         rect:aim.rect,pivot:aim.pivot,frameFraction:[(tipX-x)/w,(tipY-y)/h]}};
       const pose=f=>({frames:[f],fps:0,loop:true});
       function clip(...frames){return {frames,fps:13,loop:false};}
-      return {
+      const actions={
         idle:pose(idle),guard:pose(guard),crouch:pose(crouch),hit:pose(hit),ko:pose(down),jump:pose(jump),
         walk:{frames:[start,pass,end,lift],fps:8,loop:true},
         attack,heavy,low:clip(crouch,low,deploy),
@@ -44,6 +44,42 @@
         reload:clip(optic,trigger,guard),shoot:clip(guard,aim,guard),roll:clip(crouch,pass,guard),
         charge:clip(optic,deploy,trigger),optic:clip(trigger,optic,idle)
       };
+      // Keep slots 0/1/2 as the first frames of each phase. In particular
+      // the projectile socket and the two sensors stay on frame 1. Only
+      // the order in phaseMap is chronological. Repeats hold key poses.
+      if(pages.prise && pages.capteur && pages.affut){
+        const twins=(name,row)=>[0,1].map(n=>frame(name,4*row+2*side+n));
+        const [dip,brace]=twins('prise',0),[reach,draw]=twins('prise',1),[cross,back]=twins('prise',2);
+        const [unclip,rise]=twins('capteur',0),[press,clear]=twins('capteur',1),[scan,shade]=twins('capteur',2);
+        const [unsling,ready]=twins('affut',0),[shoulder,kick]=twins('affut',1),[lower,sling]=twins('affut',2);
+        // The supports stay on the ground through the sweep. The rear
+        // hand catches the body before the free leg returns underneath.
+        function path(slot,start,hit,exit){
+          const frames=[...new Set([start[0],hit[0],exit[0],...start,...hit,...exit])];
+          const track=list=>list.map(f=>frames.indexOf(f));
+          phaseMap[slot]={startup:track(start),active:track(hit),recovery:track(exit)};
+          const [startup,active,recovery]=actions[slot].frames;
+          // The arena still resolves the legacy silhouette in each
+          // phase, including where a giant sets a wider arena limit.
+          actions[slot]={...clip(...frames),footprint:{startup,active,recovery}};
+        }
+        path('low',[guard,cross,crouch,dip,dip],[low],[brace,brace,dip,crouch,cross,guard,idle]);
+        path('throw',[guard,cross,reach],[grab],[draw,draw,draw,back,back,cross,guard,guard,idle]);
+        path('roll',[guard,dip,cross],[pass,back,back,back],[cross,cross,end,guard,idle]);
+        path('deploy',[guard,clear,clear,unclip,unclip,unclip],[short],[rise,rise,clear,press,trigger,trigger,clear,guard,idle]);
+        path('reload',[guard,clear,press,press],[trigger],[press,clear,clear,cross,guard,idle]);
+        // The field scanner is put away before the long placement. The
+        // release tick still uses the outstretched hand at the far beacon.
+        path('charge',[guard,scan,optic,shade,shade,scan,clear,unclip,unclip,unclip],[deploy],
+          [rise,rise,clear,press,trigger,trigger,clear,cross,guard,idle]);
+        path('optic',[guard,clear,scan,scan,shade,shade],[optic],[shade,shade,scan,scan,clear,cross,guard,idle]);
+        // Follow the barrel while the carbine is still hot. The middle
+        // pair belongs to the same side as the active drawing.
+        [shoulder.muzzle,kick.muzzle]=pages.affut.muzzles.slice(2*side,2*side+2);
+        path('shoot',[guard,unsling,unsling,ready,ready,shoulder,shoulder],[aim],
+          [kick,kick,shoulder,shoulder,lower,lower,sling,sling,unsling,guard,idle,idle]);
+      }
+      return actions;
     }
     const actionMap={light:'attack',heavy:'heavy',low:'low',throw:'throw',special:'deploy',
       specialDown:'reload',specialForward:'shoot',specialBack:'roll',super:'charge',utility:'optic'};

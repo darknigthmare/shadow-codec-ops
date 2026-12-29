@@ -198,6 +198,17 @@
     cells.set(frame,model);
     return model;
   }
+  // A coordinate on the rigid, two-handed weapon in the drawn cell.
+  // Read only the current canvas transform. No change to a projectile,
+  // actor, replay or shared frame when the barrel rises after a shot.
+  function barrel(c,frame,motion,face,left,top,width,height){
+    if(!motion||!c.getTransform||!frame.muzzle)return;
+    const [sx,sy,sw,sh]=frame.rect,[tipX,tipY,angle]=frame.muzzle;
+    const x=left+(tipX-sx)*width/sw,y=top+(tipY-sy)*height/sh;
+    const dx=face*Math.cos(angle),dy=Math.sin(angle),m=c.getTransform();
+    motion.barrel={x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,
+      angle:Math.atan2(m.b*dx+m.d*dy,face*(m.a*dx+m.c*dy))};
+  }
   function paint(c,frame,image,factor,model,velocity,motion,pose){
     const {sign,kind,width,mask,body,arm,neck}=model;
     const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
@@ -239,10 +250,11 @@
       for(const item of strings)outline(item,0);
       c.clip('evenodd');
     }
-    const sample=()=>{
+    const sample=(torso=false)=>{
       if(sign<0||mask)c.save();
       if(sign<0){c.translate(200,0);c.scale(-1,1);}
       if(mask)c.clip(mask);
+      if(torso&&frame.muzzle)barrel(c,frame,motion,sign,left,0,width,200);
       if(region)region(left,0,width,200);
       c.drawImage(image,x,y,w,h,left,0,width,200);
       if(sign<0||mask)c.restore();
@@ -301,7 +313,7 @@
         if(neck)c.rect(neck[2],-5,neck[3]-neck[2],neck[1]+4);
         c.clip('evenodd');
       }
-      sample();c.restore();
+      sample(true);c.restore();
       if(arm){
         const [ex,ey,y0,y1]=arm;
         c.save();joint(ex,ey,shoulder);
@@ -354,5 +366,5 @@
     const velocity=score(entry.uid,pose,selected);
     return !!velocity&&paint(c,selected.frame,image,factor,model,velocity,pose.nativeSpriteMotion,pose);
   }
-  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw});
+  root.CQC_CADENCE=Object.freeze({register,lookup,score,sustain,salvo,timing,paint,draw,barrel});
 })(globalThis);

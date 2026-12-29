@@ -39,14 +39,28 @@ Une cellule est une région dessinée dans une planche. Une pose peut combiner p
 
 ### Les huit tenues de Parallaxe
 
-Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé disposent chacun de 50 dessins sur huit planches. Chaque sens a son propre encrage. Les 14 dernières planches ajoutent 84 dessins pour arriver à 400. La tenue de base de Parallaxe conserve sa série distincte.
+Ressac, Nouvelle génération, Châssis cybernétique, Tenue de soirée, Dité, Totem animal, Mort-vivant et Châssis blindé ont chacun 86 dessins sur onze planches. Chaque sens a son propre encrage. Les 14 planches de direct et de coude avaient porté le total à 400 dessins. Les 24 nouvelles planches de prise, de capteur et de carabine ajoutent 288 dessins pour atteindre 688. La tenue de base de Parallaxe conserve sa série distincte.
 
-| Frappe | Préparation | Contact | Retour | Dessins par côté | Poses rendues par côté |
+| Commande | Préparation | Action | Retour | Dessins par côté | Poses rendues par côté |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Direct | 7 | 3 | 13 | 6 | 9 |
 | Coup de coude | 16 | 5 | 28 | 8 | 15 |
+| Balayage | 13 | 4 | 24 | 7 | 20 |
+| Prise | 9 | 2 | 35 | 7 | 18 |
+| Leurre local | 30 | 1 | 27 | 8 | 20 |
+| Rappel du leurre | 12 | 1 | 18 | 6 | 12 |
+| Carabine | 18 | 1 | 29 | 9 | 19 |
+| Décrochage | 8 | 10 | 18 | 7 | 17 |
+| Trace optique | 22 | 1 | 28 | 7 | 17 |
+| Croisement de trajectoires | 38 | 1 | 34 | 12 | 31 |
 
-Les contrôles de sélection des dessins couvrent les 1 152 pas du direct et du coude à 60 Hz. Le duel joué au clavier est observé après sa première mise à jour, soit 1 120 pas. Il valide les deux orientations, le début du contact et la récupération de chaque tenue. Dans le Codex en mouvement normal, les dix commandes des huit tenues couvrent 7 296 pas. On compte 2 080 vues en additionnant les signatures propres aux 160 séquences, sans sortie du cadre. Les 720 retours sur une position passée retrouvent la même vue.
+Le test des images sources parcourt chaque phase des dix commandes à 60 Hz. Il retrouve tous les nouveaux dessins en jeu. La pose active reste celle du contact ou de l’émission à l’instant prévu. Le décrochage se poursuit pendant le déplacement. Pour les collisions et les limites de l’arène, le moteur conserve la silhouette de référence de chaque phase.
+
+Dans le Codex, les 160 séquences couvrent 7 296 pas. En additionnant les signatures propres à chaque séquence, on passe de 2 080 à 2 848 poses en mouvement normal. Les 720 retours sur une position passée retrouvent la même vue. Le contrôle en mouvement réduit compte 1 232 vues. Aucun contact avec le cadre dans les deux séries. Certaines poses de garde ou de repos servent à plusieurs commandes.
+
+En duel au clavier, le premier état observable arrive après un pas. Les huit tenues et les deux côtés représentent donc 7 136 pas observables. Les deux opérateurs s’écartent pour le contrôle du tir complet, car à distance de départ les balles interrompent le rangement de la carabine. Un essai distinct mesure la sortie réelle de la balle. Sur les huit pas suivants, le point de bouche et son angle sont projetés depuis le dessin de recul. Le test vérifie 256 alignements en classique et en nouvelle génération, ainsi que l’extinction de l’éclair si cette option est désactivée.
+
+Les canons des 24 variantes de Tank Box ont aussi été rejoués après l’ajout des articulations. Les 384 scénarios Canvas et les 384 scénarios WebGL donnent des relevés identiques à leur référence. Les 1 536 départs et impacts et les 10 624 vues contrôlées gardent un écart de pointe inférieur à 0,000024 pixel.
 
 ```sh
 node --test scripts/test-cqc-ressac.mjs
@@ -80,7 +94,7 @@ Un **dessin** désigne une région d’une planche. Une **pose** associe un dess
 
 ### Attaques et appuis
 
-- Le Versus et le Core lisent les repères par empreinte de planche et rectangle. Le registre de la première passe compte 30 765 cellules sur 4 779 planches pour la taille, le col, l’avant-bras et les éléments suspendus. Les pivots suivent le sens du dessin. Les figures, les armes et les fils utilisent leurs points d’attache propres.
+- Le Versus et le Core lisent les repères par empreinte de planche et rectangle. Le registre de la première passe compte 30 765 cellules réparties en 4 779 groupes sur 4 668 planches distinctes pour la taille, le col, l’avant-bras et les éléments suspendus. Les ajouts de Parallaxe portent ce registre à 31 137 cellules sur 4 706 planches distinctes. Les pivots suivent le sens du dessin. Les figures, les armes et les fils utilisent leurs points d’attache propres.
 - Les jambes utilisent un transfert de poids quand les deux appuis sont séparables. Le solveur à deux segments conserve les longueurs et verrouille les chevilles. Les repères couvrent 8 015 cellules de 1 884 tenues. 7 017 de ces dessins disposent en plus de lignes de coupe inclinées sur 8 683 genoux. Une posture sans séparation fiable garde sa base solidaire.
 - Sur 48 090 rendus de ces cellules, les pixels aux semelles sont les mêmes que dans le rendu neutre de la cadence. Par rapport à la source brute, 26 des 149 contrôles rapprochés diffèrent déjà par l’échantillonnage du rendu neutre. La ligne de contact ne change pas. Le contrôle numérique de continuité porte sur 777 455 positions. La planche de Cunningham a permis de rectifier 23 plis sur 16 poses.
 - Les machines et créatures ont deux registres spécialisés, 3 050 cellules d’archive et 735 cellules des séries dessinées. Les cartons utilisent le pli de la coque et laissent les appuis au sol. Sur Tank Box d’origine, les vues du léger, du lourd, de la commande avant, de la spéciale et du super passent respectivement à 9, 13, 17, 22 et 27 vers la droite. Les armes en rafale retrouvent leur pose de référence aux départs de coup.

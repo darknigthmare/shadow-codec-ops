@@ -1143,7 +1143,7 @@
       Object.assign(option.sprite,root.CQC_PARALLAXE_ACTIONS(uid,pages[option.id]));
       Object.assign(option.assetReview,review);
       Object.assign(option.sprite.review,review,{
-        limits:['Par direction, quatre dessins de marche, six pour le direct et huit pour le coude. Les gestes partagent des transitions.']
+        limits:['Chaque côté compte 43 dessins. Quatre servent à la marche. Les dix techniques utilisent aussi des transitions communes.']
       });
     }
   }

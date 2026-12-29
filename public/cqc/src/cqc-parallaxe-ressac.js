@@ -6,6 +6,19 @@
   const wardrobe=root.CQC_PASS19_COSTUMES;
   if(wardrobe.optionFor(uid,id))return;
   const pages={
+    prise:{file:'assets/ressac/prise.png',sha256:'0cb0e5af7a026d763084408e2311daaffaf8cca039d0991ecfe6c72ae7974249',height:352,
+      cells:[[73,23,200,284,183],[359,48,393,259,504],[882,25,189,283,978],[1153,48,368,259,1388],
+        [19,339,352,307,157],[388,341,315,306,583],[788,344,388,302,1005],[1218,342,303,302,1330],
+        [49,676,180,335,127],[332,681,391,330,495],[869,682,184,328,971],[1156,681,354,328,1363]]},
+    capteur:{file:'assets/ressac/capteur.png',sha256:'bf9fb118f5b51d41c104f2c3d23a78e2872b0769fdc8699dbfbbc9621d5977b2',height:346,
+      cells:[[77,21,285,282,238],[436,5,245,299,554],[831,19,287,284,963],[1209,6,260,297,1323],
+        [83,311,244,354,189],[445,311,237,354,542],[846,311,244,355,992],[1209,313,245,353,1337],
+        [80,681,246,342,189],[450,670,232,353,552],[849,683,258,340,994],[1220,668,232,355,1345]]},
+    affut:{file:'assets/ressac/affut.png',sha256:'e5d48a9167ad84a9ba42c19bbbe2f415cbfd9aecd54c6db2a0cf200d7e8e08a0',height:318,
+      muzzles:[[308.5,412.91,-0.0096],[670.5,387.25,-0.0831],[844.5,413.53,0.0175],[1249.5,386.35,-0.1472]],
+      cells:[[65,7,247,323,187],[428,25,246,305,543],[841,7,249,323,970],[1246,30,247,300,1376],
+        [33,345,279,311,159],[425,343,263,313,542],[841,346,277,311,993],[1246,346,260,310,1387],
+        [37,673,251,341,157],[419,669,263,345,546],[853,673,264,341,992],[1242,671,253,343,1371]]},
     appuis:{file:'assets/ressac/appuis.png',sha256:'5ba44746568f75de53641cf528795f579a80f17d6007cba8b1d0c9df5cad854d',height:648,
       cells:[[117,11,401,650,282],[708,13,386,648,950],[52,768,462,473,291.881988],[683,767,512,471,906.118012]]},
     droite:{file:'assets/ressac/droite.png',sha256:'da70c626c3ba3d7a0eb23cbf39f0c5c3664455a5d810d92c18a4c501f7875e5b',height:495,
@@ -36,7 +49,7 @@
     costumeConcept:{schema:'cqc.costume-design/1',family,...design},
     review:{...review,status:'approved',sourceKind:'original-character',sources,
       checks:{identity:true,costume:true,equipment:true,anatomicalSides:true,singleFigure:true,transparentBackground:true},
-      limits:['Par direction, quatre dessins de marche, six pour le direct et huit pour le coude. Les gestes partagent des transitions.']}
+      limits:['Chaque côté compte 43 dessins. Quatre servent à la marche. Les dix techniques utilisent aussi des transitions communes.']}
   };
   wardrobe.registerBatch([{uid,option:{id,label:'Ressac · Essais en mer',family,sprite,
     provenance:{kind:'original-character-costume',...design,sources},

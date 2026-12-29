@@ -1224,7 +1224,13 @@ function drawGame(){const s=state;if(!s)return;
    const {age:muzzleAge,angle:shotAngle}=window.CQC_PROJECTILE_FLIGHT.release(p,s.projectiles);
    const p46Origins=window.CQC_PASS46_NATIVE_ORIGINS,p46=p46Origins?.owns?.(p)===true;
    const p46Muzzle=p46&&['ballistic','precision','tranq'].includes(m.tag)&&muzzleAge>=0&&muzzleAge<=8?p46Origins.presentationOrigin(p,m,{frame:s.frame}):null;
-   if(!p46||p46Muzzle)window.CQC_PASS18_VFX?.drawMuzzle(c,p,m,muzzleAge,zoom,{...vfxOptionsPass18,shotAngle,quality:image.quality,position:{x:px,y:py},spriteScale:1.12,visualOrigin:p46?p46Muzzle:window.CQC_PASS19_VERSUS_SPATIAL?.projectileOrigin(p,m,{h:Combat.box(p).h/(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1)},{frame:s.frame})});
+   if(!p46||p46Muzzle){
+    const tip=muzzleAge>0&&muzzleAge<=8&&nativePosePass22.nativeSpriteMotion.barrel;
+    const visualOrigin=tip?{forward:(tip.x-px)*p.face/zoom,height:(py-tip.y)/zoom}:
+     p46?p46Muzzle:window.CQC_PASS19_VERSUS_SPATIAL?.projectileOrigin(p,m,{h:Combat.box(p).h/(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1)},{frame:s.frame});
+    window.CQC_PASS18_VFX?.drawMuzzle(c,p,m,muzzleAge,zoom,{...vfxOptionsPass18,shotAngle:tip?tip.angle:shotAngle,
+     quality:image.quality,position:{x:px,y:py},spriteScale:1.12,visualOrigin});
+   }
   }
   if(active&&m.kind==='melee'&&m.level!=='throw'){
    const meleeBox=Combat.hitbox(p),meleeReach=clamp(p.f.reach||1,.85,1.25);

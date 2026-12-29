@@ -42,8 +42,8 @@ test('Every unique authored cell has an independent rectangle in a verified tran
     const key=[file,x,y].join('/');
     assert.ok(!seen.has(key));seen.add(key);
   }
-  assert.equal(seen.size,50);
-  assert.equal(files.size,8);
+  assert.equal(seen.size,86);
+  assert.equal(files.size,11);
 });
 test('Jab and elbow have independent wind-up and recovery on both sides, with the original contact windows',()=>{
   const keys=new Set();
@@ -94,7 +94,7 @@ test('Ten moves per side use the intended contact, aim and instrument cells',()=
     assert.equal(root.CQC_PASS19_NATIVE_ORIGINS.projectile({f,face},{slot:'special',kind:'trap'}),null);
   }
 });
-test('The seven original designs and Ressac use 64 different sheets and 400 disjoint source drawings',()=>{
+test('The seven original designs and Ressac use 88 different sheets and 688 disjoint source drawings',()=>{
   const roster=root.CQC_PARALLAXE_STATIC_COSTUMES;
   assert.equal(roster.coverage,'action-frames');
   assert.deepEqual(Array.from(roster.ids).sort(),['cyborg','furry','metalgear','nextgen','survive','tuxedo','zombie']);
@@ -117,7 +117,7 @@ test('The seven original designs and Ressac use 64 different sheets and 400 disj
     assert.equal(sprite.coverage,'action-frames');
     assert.equal(sprite.displayHeight,230);
     const groups=Object.groupBy(sprite.nativeDirectionRegions.regions,r=>r.file);
-    assert.equal(Object.keys(groups).length,8);
+    assert.equal(Object.keys(groups).length,11);
     for(const [file,cells] of Object.entries(groups)){
       const buffer=read(file),sha=createHash('sha256').update(buffer).digest('hex');
       assert.ok(!sheets.has(file)&&!digests.has(sha));
@@ -135,7 +135,7 @@ test('The seven original designs and Ressac use 64 different sheets and 400 disj
     for(const [face,actions] of [[1,sprite.actions],[-1,sprite.oppositeActions]]){
       const drawings=new Set(cells.filter(c=>c.face===face).map(c=>c.file+'/'+c.rect));
       const used=new Set(Object.values(actions).flatMap(a=>a.frames.map(c=>c.file+'/'+c.rect)));
-      assert.equal(drawings.size,25);
+      assert.equal(drawings.size,43);
       for(const drawing of drawings)all.add(drawing);
       assert.deepEqual(used,drawings,costume);
       assert.equal(new Set(actions.walk.frames.map(c=>c.file+'/'+c.rect)).size,4);
@@ -158,8 +158,8 @@ test('The seven original designs and Ressac use 64 different sheets and 400 disj
       assert.equal(origin.worldScaleApplied,false);
     }
   }
-  assert.equal(sheets.size,64);
-  assert.equal(all.size,400);
+  assert.equal(sheets.size,88);
+  assert.equal(all.size,688);
 });
 
 test('Every Marée suit builds the jab and elbow on the original contact and uses the twelve new drawings only on its own side',()=>{
@@ -266,4 +266,67 @@ test('Only near-edge costumes receive a fixed Codex camera, independent of direc
     assert.ok(html.includes(path)&&html.indexOf(path)<html.indexOf('src/cqc-codex-tenues.js'));
     assert.ok(!read('modules/unified-versus-v055.html').toString().includes(path));
   }
+});
+
+test('The eight full suits use all 288 directional drawings, keeping the previous footprint for each phase',()=>{
+  install('pass19-versus-spatial');
+  const space=root.CQC_PASS19_VERSUS_SPATIAL,extra=new Set();
+  const expected=[
+    ['light',7,3,13,'melee','strike',6],
+    ['heavy',16,5,28,'melee','strike',8],
+    ['low',13,4,24,'melee','strike',7],
+    ['throw',9,2,35,'melee','grapple',7],
+    ['special',30,1,27,'trap','snare',8],
+    ['specialDown',12,1,18,'recallTrap','recovery',6],
+    ['specialForward',18,1,29,'projectile','ballistic',9],
+    ['specialBack',8,10,18,'mobility','movement',7],
+    ['utility',22,1,28,'observe','recon',7],
+    ['super',38,1,34,'trap','snare',12]
+  ];
+  let ticks=0,glow=0;
+  for(const costume of [...root.CQC_PARALLAXE_STATIC_COSTUMES.ids,id]){
+    const f={uid,costume},sprite=renderer.getEntry(uid,f);
+    for(const [side,actions] of [sprite.actions,sprite.oppositeActions].entries()){
+      const face=side?-1:1;
+      const guard=actions.guard.frames[0],duck=actions.crouch.frames[0],idle=actions.idle.frames[0];
+      const pick=(stem,i)=>sprite.nativeDirectionRegions.regions.filter(r=>r.face===face&&r.file.endsWith('/'+stem+'.png'))[i];
+      const marker=pick('contact',2),scanner=pick('signal',1),long=pick('balise',2);
+      const old={
+        low:[duck,pick('balise',1),long],throw:[guard,pick('contact',1),duck],
+        special:[duck,pick('appuis',1),marker],specialDown:[scanner,marker,guard],
+        specialForward:[guard,pick('balise',0),guard],specialBack:[duck,actions.walk.frames[1],guard],
+        utility:[marker,scanner,idle],super:[scanner,long,marker]
+      };
+      for(const [slot,startup,active,recovery,kind,tag,count] of expected){
+        const used=new Set(),def={slot,startup,active,recovery,kind,tag,lowProfile:slot==='low'};
+        const strike=old[slot]?.[1]||pick(slot==='heavy'?side?'gauche':'droite':'contact',slot==='heavy'?6:0);
+        const key=frame=>frame.file+'#'+frame.rect.join(',');
+        for(let t=0;t<startup+active+recovery;t++){
+          const p={f,x:320,y:568,face,life:100,attack:{def,name:slot,t}};
+          const {frame}=space.selectedSource(p,t,true);
+          const phase=t<startup?0:t<startup+active?1:2;
+          const where=costume+' '+face+' '+slot+' at '+t;
+          if(old[slot])assert.equal(key(space.selectedSource(p,t,false).frame),key(old[slot][phase]),where);
+          if(t===startup||phase===1&&slot!=='specialBack')assert.equal(key(frame),key(strike),where);
+          if(slot==='specialForward'&&t>startup&&t<=startup+8){
+            const [x,y,width,h]=frame.rect,[mx,my,angle]=frame.muzzle;
+            assert.ok(x<mx&&mx<x+width&&y<my&&my<y+h,where);
+            assert.ok(face*(mx-x-width/2)>0&&Math.abs(angle)<.45,where);
+            glow++;
+          }
+          if(/\/(prise|capteur|affut)\.png$/.test(frame.file)){
+            const [x,,w]=frame.rect;
+            assert.equal(Math.floor((x+w/2)/384)%4>=2,side===1,where);
+            extra.add(key(frame));
+          }
+          if(t>0)used.add(key(frame));
+          ticks++;
+        }
+        assert.equal(used.size,count,costume+' '+face+' '+slot);
+      }
+    }
+  }
+  assert.equal(ticks,7296);
+  assert.equal(glow,128);
+  assert.equal(extra.size,288);
 });
