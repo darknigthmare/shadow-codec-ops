@@ -716,7 +716,11 @@
     stop(old);
     const s={canvas,key,uid:f.uid,fighter:{...f},side,zoom,nodes:new Set(),timers:new Set(),pending:false};
     sides.set(side,s);
-    if(!old||!enabled()||zoom==='true')return;
+    if(!old||zoom==='true')return;
+    if(!enabled()){
+      if(!screen.classList.contains('hidden'))root.CQC_BRUITAGES?.choice?.(f,side,old.uid===f.uid?'costume':'quick');
+      return;
+    }
     s.leaving=old.uid;
     s.kind=old.uid===f.uid?'costume':'select';
     const track=performanceFor(f,'selection',s.kind==='costume');
@@ -744,7 +748,10 @@
       }));
       if(flashes.length)s.mobileFx=mobile.animate([...flashes,{boxShadow:'inset 0 -2px transparent'}],{duration:s.track.duration});
     }
-    if(!canvas.offsetWidth)return;
+    if(!canvas.offsetWidth){
+      if(mobile?.offsetWidth)root.CQC_BRUITAGES?.choice?.(f,side,s.kind==='costume'?'costume':'quick');
+      return;
+    }
     s.pending=true;
     // Keep the last decoded portrait through a cold load. drawPortrait
     // clears the main canvas even if the new atlas is still in flight.
@@ -771,6 +778,11 @@
     const ink=root.CQC_MOTIFS?.ink[root.CQC_GESTES?.[f.uid]?.[1]]||'#efcf82';
     const idle={time:0,actionTime:0,frame:0,action:'idle'};
     const duration=R.durations[type];
+    // A replacement discards this layer and any cue not yet crossed.
+    // The incoming beat belongs to the figure actually shown after decode.
+    const arrival=out||track.style==='quick'?0:s.kind==='costume'?2:
+      Math.max(4,Math.min(8,Math.round((track.beats[0]?.end||8)*.7)));
+    let heard=out&&s.kind==='costume';
     let start,width,height,colors,box,geometry,restAxis;
     let support;
     function frameScale(frame){
@@ -833,6 +845,10 @@
       if(canvas.width!==width||canvas.height!==height)fit();
       const p=Math.min(1,(clock.now-start)/track.duration);
       const time=p*duration/.93,tick=Math.min(duration-1,time),age=Math.floor(tick);
+      if(!heard&&age>=arrival){
+        heard=true;
+        if(p<.93&&!screen.classList.contains('hidden'))root.CQC_BRUITAGES?.choice?.(f,s.side,out?'retrait':track.style==='quick'?'quick':s.kind);
+      }
       const {x,y,alpha,scan}=clock.costume?{x:0,y:0,alpha:1}:path(track,p,out),dx=face*x*width,dy=y*height;
       const floor=geometry?.floor??(box.y+box.height);
       const size=geometry?.standingHeight??box.height;

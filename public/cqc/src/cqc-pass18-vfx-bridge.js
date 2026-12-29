@@ -37,7 +37,7 @@
   function phaseIndex(age,opts={},duration){if(opts.reducedMotion)return 1;
    const n=Number.isFinite(age)?Math.max(0,age):0;return duration?Math.min(3,Math.floor(n/Math.max(1,duration)*4)):Math.floor(n/4)%4;
   }
-  function paint(c,id,age=0,scale=1,opts={},duration){
+  function paint(c,id,age=0,scale=1,opts={},duration,impact=false){
    const a=catalog.effects[id];if(!a)return false;
    if(!c||typeof c.drawImage!=='function'||!Number.isFinite(scale)||scale<=0||scale>6){counts.invalidRequests++;return false;}
    const item=images.get(a.file);
@@ -45,7 +45,7 @@
    // A pending native source is handled without a one-frame procedural substitute.
    if(['not-requested','loading'].includes(item.status)){counts.suppressedPending++;return true;}
    if(item.status!=='ready'){counts.failedFallbacks++;return false;}
-   const index=phaseIndex(age,opts,duration),frame=root.CQC_PROJECTILE_FLIGHT?.cell(a,index)||a.frames[index],[x,y,w,h]=frame.rect,
+   const index=phaseIndex(age,opts,duration),frame=root.CQC_PROJECTILE_FLIGHT?.cell(a,index,impact)||a.frames[index],[x,y,w,h]=frame.rect,
     unit=a.displayWidth/a.sourceScaleReferenceWidth*scale,dw=w*unit,dh=h*unit;
    c.save();
    // Bright artwork remains localized; noFlash dims it instead of replacing it with flashes.
@@ -195,7 +195,8 @@
     c.globalAlpha*=Math.min(1,(duration-age)/Math.min(7,duration));
    }
    const before=counts.nativeDraws;
-   const ok=paint(c,id,age,scale,opts,duration);
+   const impact=!f.type&&!root.VeilbreakSpace&&(f.kind==='hit'||f.kind==='blast');
+   const ok=paint(c,id,age,scale,opts,duration,impact);
    if(mark&&!mark.secondary&&!opts.compact&&counts.nativeDraws>before){
     c.save();c.scale(scale,scale);root.CQC_IMPACTS.draw(c,mark,age/duration,opts);c.restore();
    }

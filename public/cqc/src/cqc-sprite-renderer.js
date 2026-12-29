@@ -3377,6 +3377,11 @@
       c.imageSmoothingEnabled = entry.renderStyle === 'painted';
       if(requested==='walk' && directionalEntry.actions.walk?.frames.length===1 &&
           drawStride(c,image,fighter,frame,pose,face,factor))return true;
+      // A looping walk has its own action clock. Preserve the selected
+      // exposure for the footfall observer, independently of camera time.
+      if(requested==='walk' && pose.nativeSpriteMotion && !pose.reducedMotion && pose.walk &&
+          !pose.jump && !pose.guard && !pose.attack && !pose.animationActive && !pose.crouch && !pose.hit)
+        root.CQC_BRUITAGES?.markFoot?.(pose.nativeSpriteMotion,directionalEntry.actions.walk,relative,selected.index);
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)

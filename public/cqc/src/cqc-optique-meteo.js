@@ -160,6 +160,11 @@
     }
     // A wet floor can splash after the storm has stopped. No wake mid-jump.
     if(!moving||Math.abs(speed)<.45||Math.abs(y-568)>3||(!wet&&!snow&&!powder&&type!=='petals'))return;
+    // Airborne lateral motion is not a step. Leave the first compression
+    // to the actual landing instead of stamping a walking wake on top.
+    if(actor.onGround===false)return;
+    const jumps=settings.spray&&root.CQC_DEGATS_DECOR?.jumps?.(state);
+    if(jumps?.some(e=>e.actor===actor&&!e.lift&&frame-e.time<5))return;
     const strength=clamp(Math.abs(speed)/7,.24,1);
     return {x,frame,speed,strength,color:wet?colors.spray:colors[type],wet,
       radius:clamp((machine?width*.18:h*.08),5,90),count:settings.quality===2?6:12};
@@ -174,7 +179,8 @@
       const py=568-4*t*(1-t)*strength*(6+(i*11)%23);
       ctx.globalAlpha=(1-t)*strength*(wet?.76:.36);
       const r=wet?1+i%2:2+3*t;
-      ctx.fillRect(px,py,r,r*(wet?1.7:1));
+      const h=r*(wet?1.7:1);
+      ctx.fillRect(px,Math.min(py,568-h),r,h);
     }
     ctx.restore();
   }
@@ -236,14 +242,37 @@
           wave('debris',view.toX(x),floor+9,radius*zoom,age/duration,radius>100?1:.77);
         }
       }
+      if(settings.spray){
+        const jumps=root.CQC_DEGATS_DECOR?.jumps?.(state);
+        if(jumps)for(const e of jumps){
+          const age=frame-e.time,duration=e.duration;
+          const radius=(e.lift?35:50)*zoom*e.power;
+          const power=(view.noFlash?.28:.62)*(e.lift?.83:1);
+          // Rings stay on the original contact even after the actor moves.
+          if(e.hovering||(e.right-e.left)*zoom<(quality===2?30:16)){
+            wave('steps',view.toX((e.left+e.right)*.5),floor+9,
+              radius+(e.right-e.left)*zoom*.35,age/duration,power);
+          }else{
+            wave('steps',view.toX(e.left),floor+9,radius,age/duration,power);
+            wave('steps',view.toX(e.right),floor+12,radius,age/duration,power);
+          }
+        }
+        const contacts=root.CQC_DEGATS_DECOR?.landings?.(state);
+        if(contacts)for(const e of contacts){
+          if(e.kind==='blast'||counts.impacts>=4)continue;
+          wave('impacts',view.toX(e.x),floor+11,(e.kind==='skid'?77:93)*zoom*e.power,
+            (frame-e.time)/24,.85);
+        }
+      }
       const effects=state.fx||[];
       for(let i=effects.length-1;i>=0&&counts.impacts<4;i--){
         const hit=effects[i],age=hit.max-hit.t;
         if(!['blast','hit','guard'].includes(hit.kind)||hit.t<=0||!Number.isFinite(age))continue;
-        const blast=hit.kind==='blast';
-        if(Math.abs(hit.y-floor)>(blast?110:26))continue;
-        wave('impacts',view.toX(hit.x),floor+17,clamp((blast?165:63)*zoom,22,214),
-          age/Math.min(hit.max,24),blast?1:.64);
+        const point=root.CQC_IMPACTS?.point(hit)||hit;
+        const blast=hit.kind==='blast'||point.detonation;
+        if(point.secondary||point.device||!point.ground&&Math.abs(point.y-floor)>(blast?110:26))continue;
+        wave('impacts',view.toX(point.x),floor+17,clamp((blast?165:63)*zoom,22,214),
+          (age-(point.ground?.delay||0))/Math.min(hit.max,24),blast?1:.64);
       }
     }
     ctx.restore();

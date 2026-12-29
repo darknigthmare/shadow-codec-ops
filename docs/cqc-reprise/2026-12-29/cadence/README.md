@@ -214,3 +214,38 @@ node docs/cqc-reprise/2026-12-27/optique/repos.mjs 0 16
 ```
 
 Le [contrôleur P50 de Fenrir](fenrir-p50-controller.txt) garde les octets du relevé initial. Le test d’archives contrôle leur empreinte et celle du script actif dans le manifeste. En mouvement normal, les deux contrôleurs donnent les mêmes articulations, les mêmes quatre appuis et la même visée sur 120 pas de chaque côté. Le mode réduit fige le balancement au repos sans arrêter le temps de simulation.
+
+## Pas, sons de manche et retombées
+
+Le portrait sortant libère sa place et l’arrivée sonne au premier geste chargé. Un changement annulé ne joue plus le signal en attente. L’entrée, la provocation, la prise et la réception ont des repères distincts. En fin de manche, un K.O., le temps écoulé et une égalité ont chacun leur signal. Le relais d’équipe reste silencieux si le combat se termine au même instant.
+
+Dans le Core, le pas lit le déplacement du combattant. L’appui articulé suit le cycle du corps. Sur les boucles de deux à quatre dessins, l’écartement de la silhouette dans les 7 % inférieurs donne une estimation de l’appui par côté. Le contrôle de 780 boucles sur 752 feuilles a relevé 2 402 franchissements du repère sur trois passages. Il ne valide pas à l’œil toute l’anatomie. Le blocage par un mur, le recul subi et les redessins du même instant ne créent pas de pas.
+
+Les 16 nouveaux timbres s’ajoutent aux 80 précédents, dont les signaux PCM restent identiques. Une fois tous demandés, les nouveaux sons occupent 387 840 octets en mémoire mono à 32 kHz. Les 101 mélanges de charge à douze sources gardent une crête inférieure à 0,866. Le duel au clavier du Core conserve la même empreinte sur 448 instants de jeu. Sur le pont du Versus, les deux pas sonnent aux instants 114 et 125, le K.O. aérien au pas 152 et sa réception au pas 155. Les réglages de volume, de sourdine et de mouvement réduit s’appliquent aux accentuations.
+
+### Contacts et sol
+
+Le décor conserve le dernier segment du tir jusqu’au point de contact après sa disparition. Dix-huit cadrages d’effets de contact séparent mieux les dessins voisins. Les explosions directes éclairent la scène et déclenchent un panache. Les débris rebondissent puis ralentissent à la hauteur du sol.
+
+| Contrôle | Résultat observé |
+| --- | --- |
+| 1 033 combats relus dans Chromium | États de jeu finaux identiques, dont 872 prises et 26 projections verticales |
+| 53 tirs de roquettes à plusieurs distances | 22 impacts directs avec lumière et panache au point d’impact |
+| 3 456 images de particules | 26 384 sommets sous le sol avant, aucun sur les 174 496 sommets après |
+| 69 envois WebGL2 | Un appel par envoi, 7 420 sommets identiques à ceux de Canvas |
+| Sauts de 382 combattants sur 141 terrains | 764 impulsions au pas 1, 764 réceptions au pas 34, 764 états finaux identiques |
+| 146 comparaisons des gerbes de saut | 14 592 sommets identiques sur les deux moteurs, aucun sous le sol |
+
+Le balayage des 764 duels précède le réglage final des pièces mécaniques et des couleurs. Les 146 comparaisons précèdent la dernière retouche de rotation et de couleur des pétales. Sur la révision retenue, les 100 scénarios ciblés couvrent 66 fins de manche aériennes, 32 interruptions par une frappe et deux appels d’assistance. Les 34 comparaisons d’images montrent les 22 projections attendues et les douze autres paires restent identiques. Les pièces exposent des appuis lisibles dans 22 des 46 orientations du catalogue natif de machines. Sans donnée d’appui, la carrure donne une estimation.
+
+Les essais ont utilisé Chromium et SwiftShader pour WebGL2. La médiane de calcul du tir simple hors dessin passe de 4,15 à 3,82 µs. Celle d’une explosion basse avec sa gerbe passe de 7,45 à 10,06 µs. Le surcoût dépend des particules visibles et ces mesures sur un hôte partagé ne permettent pas de prédire une cadence sur téléphone.
+
+```sh
+node --test scripts/test-cqc-marche-core.mjs scripts/test-cqc-bruitages-rituels.mjs scripts/test-cqc-retombees.mjs scripts/test-cqc-receptions.mjs
+```
+
+### Vérification des appuis et des collisions
+
+Sur les 94 originaux et les 21 costumes à plusieurs dessins du Core, les deux orientations couvrent 10 164 pas de simulation et 626 cellules visitées. Le contrôle Node suit les cellules, les dimensions déclarées des planches et les appels du son, sans interpréter les pixels. Les 596 appuis audibles excluent douze contacts de patins et de plate-forme. Les 920 images de garde n'ont déclenché aucun pas. Les marches à un dessin vérifient la feuille et le rectangle de la tenue avant d'appliquer le cycle.
+
+Les douze parcours des géants de Veilbreak couvrent 35 336 pas dans le navigateur, sur le terrain, aux collisions et pendant les ouvertures avec et sans mouvement réduit. Les quatre relevés des géants comportent les empreintes des scripts d'impact actuels.

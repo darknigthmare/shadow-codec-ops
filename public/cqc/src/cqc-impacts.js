@@ -2,7 +2,7 @@
  * only as long as its effect, outside the match and the replay stream. */
 (function(root){
   'use strict';
-  const contacts=new WeakMap();
+  const contacts=new WeakMap(),rounds=new WeakMap();
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const edge='#10202dcc',white='#fffee6';
   const colours={
@@ -27,6 +27,12 @@
   };
   function bind(f,kind,face,power,tag,details){
     const mark={kind,face,power,tag,duration:duration[kind]||16,colour:colours[kind],...details};
+    // The pressure front reaches the deck after the initial burst. The spray
+    // and the water sample the same delay, including during camera changes.
+    if(mark.detonation||f.kind==='blast'&&(kind==='blast'||kind==='flame')){
+      const h=Math.abs((root.CQCCombat048Pass8?.FLOOR??568)-mark.y);
+      if(h<140)mark.ground={delay:Math.round(h/22),power:1.3-h/170};
+    }
     contacts.set(f,mark);
     return mark;
   }
@@ -68,7 +74,13 @@
       else if(result!=='hit'&&!q)x=near;
       const power=result==='hit'?clamp(.79+(amount||0)/2200,.79,1.26):1;
       const effect=kind==='armour'||kind==='reactive'||kind==='metal'?'metal-hit':splash&&result==='hit'?'cqc-impact':null;
-      bind(f,kind,face,power,tag,{x,y,angle,metal,low,effect,projectile:!!q,floor:d.onGround?d.y:null});
+      const mark=bind(f,kind,face,power,tag,{x,y,angle,metal,low,effect,
+        projectile:!!q,detonation:kind==='blast',floor:d.onGround?d.y:null});
+      // A stopped projectile disappears before scenery observes this step.
+      // Keep its identity off the effect and retain the original point.
+      if(q)rounds.set(f,q);
+      else if(m.fuse||m.kind==='trap'||m.kind==='stationaryMine')mark.device=true;
+      else if(result==='hit'&&m.level==='throw')mark.toss=true;
     };
   }
   const coreKinds={
@@ -343,5 +355,5 @@
     }
     c.restore();
   }
-  root.CQC_IMPACTS=Object.freeze({capture,core,point,line,draw,guard,melee});
+  root.CQC_IMPACTS=Object.freeze({capture,core,point,round:f=>rounds.get(f),line,draw,guard,melee});
 })(globalThis);

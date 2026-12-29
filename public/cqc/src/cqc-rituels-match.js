@@ -225,6 +225,22 @@
   function lift(t,peak){
     return smooth(t<peak?t/peak:(1-t)/(1-peak));
   }
+  const exposures=(span,code)=>Math.max(3,Math.round(span/(code==='h'?2:code==='i'?3.5:2.75)));
+  // First tick of the strongest held exposure, using the same easing as
+  // the shoulders or the arm. Machine pressure changes fastest mid-beat.
+  function accentFrame(f,beat,extra=0){
+    const {code,start,end}=beat,span=end-start+extra;
+    if(rigs.has(f.uid)&&f.uid!=='core__cunningham'&&root.CQC_PASS18_MACHINES?.hasComposite(f))
+      return start+Math.floor((end-start)/2);
+    const count=exposures(span,code),peak=accents[info(f)?.[1]]?.[0]??.5;
+    const crest=code==='h'?.22:peak+('agu'.includes(code)?.13:0);
+    let sample=1,best=0;
+    for(let i=1;i<count-1;i++){
+      const weight=lift(i/(count-1),crest);
+      if(weight>best){best=weight;sample=i;}
+    }
+    return start+Math.ceil(sample*span/count);
+  }
   function gesture(f,frame,type,age,reduced,extra=0){
     if(reduced||!strength[type]||frame.ko||frame.defeated||age>=durations[type]+extra)return;
     const track=beats(f,type),beat=beatAt(f,type,age);
@@ -234,7 +250,7 @@
     const span=end-start+(next?0:extra);
     // Hold each accent for two or three simulation ticks. The first
     // exposure is always the authored drawing, as is the final release.
-    const count=Math.max(3,Math.round(span/(code==='h'?2:code==='i'?3.5:2.75)));
+    const count=exposures(span,code);
     const sample=Math.floor((age-start)*count/span);
     if(sample<=0||sample>=count-1)return;
     const u=sample/(count-1);
@@ -472,14 +488,16 @@
     const frame=machinePose(f,face,'final',age)||pose(f,face,'final',age)||current;
     return standing?{...frame,inMatch:true}:frame;
   }
+  function fallY(p,t,reduced){
+    return reduced?568:Math.min(568,p.y+Math.max(0,p.vy)*t+.36*t*(t+1));
+  }
   function actor(c,s,p,x,y,zoom,toY,reduced){
     const cue=stageCue(s,p);
     if(cue){
       // The engine freezes at the decisive hit. Land only the visible body,
       // leaving world position, collision boxes, timers and replay data intact.
       if(s.phase==='roundEnd' && p.y<568){
-        const t=cue.age;
-        y=toY(reduced?568:Math.min(568,p.y+Math.max(0,p.vy)*t+.36*t*(t+1)));
+        y=toY(fallY(p,cue.age,reduced));
       }
       const extra=cue.type==='intro'&&s.round===1?10:0;
       return drawActor(c,p,x,y,1.12*zoom,cue.type,cue.age,reduced,extra);
@@ -592,7 +610,13 @@
       c.restore();
     }
     canvas.hidden=!shown;
+    // Finishers can postpone this card. Count its first visible paint,
+    // including the case where a sprite had to finish decoding.
+    if(shown&&!card.stamped){
+      card.stamped=true;
+      if(!paused)root.CQC_BRUITAGES?.stamp?.();
+    }
   }
   root.CQC_RITUELS_MATCH=Object.freeze({eligible:(fighter,face)=>!!sheet(fighter,face),
-    tauntFrames,durations,beats,beatAt,pose,articulate,machinePose,drawMachineFitted,accent,drawActor,stageCue,actor,banner,result,finish});
+    tauntFrames,durations,beats,beatAt,accentFrame,fallY,pose,articulate,machinePose,drawMachineFitted,accent,drawActor,stageCue,actor,banner,result,finish});
 })(globalThis);

@@ -17,10 +17,28 @@
     'emp-pulse':[613,134], 'telekinetic-fragment':[128,123], 'magnetic-metal':[248,128],
     'small-drone':[875,141]
   };
-  const views=new WeakMap();
+  // The head of the fireball starts well above row 512. Other cells
+  // include the burnt edge of a neighbouring row. Read to the transparent
+  // seams of each drawing and leave its contact point in source pixels.
+  const contacts={
+    explosion:[null,[462],[462],[462]],
+    'ground-bullet-impact':[[869],[870],[892],[887]],
+    'electrical-contact':[[0,887]],'rail-impact':[[887]],
+    'steel-slash':[[0,373],[0,372]],
+    'dust-plume':[null,[0,760],[0,761]],'nitrogen-cloud':[null,[760],[761]],
+    'stealth-distortion':[null,[151],[151],[153]]
+  };
+  const views=new WeakMap(),impacts=new WeakMap();
   for(const a of Object.values(root.CQC_PASS18_VFX_CATALOG?.effects||{})){
     const id=a.sourceEffectID||a.id,band=bands[id];
-    if(!band||a.width!==1536||a.height!==1024)continue;
+    if(a.width!==1536||a.height!==1024)continue;
+    if(contacts[id])impacts.set(a,a.frames.map((frame,i)=>{
+      const cut=contacts[id][i];
+      if(!cut)return frame;
+      const [x,y,w,h]=frame.rect,top=cut[0]||y,height=(cut[1]||y+h)-top;
+      return {rect:[x,top,w,height],pivot:[frame.pivot[0],(frame.pivot[1]*h+y-top)/height]};
+    }));
+    if(!band)continue;
     views.set(a,a.frames.map((frame,i)=>{
       let [x,,w]=frame.rect,[y,h]=band,pivot=frame.pivot;
       if(id==='boomerang'&&i===1){x=527;w=120;}
@@ -32,7 +50,7 @@
       return {rect:[x,y,w,h],pivot};
     }));
   }
-  const cell=(a,i)=>views.get(a)?.[i]||a.frames[i];
+  const cell=(a,i,impact=false)=>(impact&&impacts.get(a)?.[i])||views.get(a)?.[i]||a.frames[i];
 
   // Miller's gala costume throws a knife even though the move costs ammo.
   function gala(f,m){

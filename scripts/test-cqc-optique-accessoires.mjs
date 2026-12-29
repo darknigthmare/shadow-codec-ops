@@ -287,21 +287,22 @@ test('Core derives stride from held input only on reviewed walks, without changi
   const entry=renderer.getPlayableEntry(fighter.uid,fighter);
   let pose,reduced=false;
   const core=createContext({
-    document:{body:{classList:{contains:name=>name==='reduced-motion'&&reduced}}},
+    document:{addEventListener(){},body:{classList:{contains:name=>name==='reduced-motion'&&reduced}}},
     CQC_COMBAT_COSTUME_CATALOG:{entries:{core__snake_pw:{}}},
     CQC_COSTUMES_PASS17:{normalize:(uid,costume)=>costume},
-    CQC_PASS16_CORE_SPRITES:{poseFor:()=>({walk:true})},
     CQC_COMBAT_SPRITES:{
-      hasStride:renderer.hasStride,getPlayableEntry:()=>entry,
+      ...renderer,getPlayableEntry:()=>entry,
       draw(c,f,x,y,face,scale,options){pose=options;}
     }
   });
-  runInContext(readFileSync(new URL('../public/cqc/src/cqc-pass17-core-costumes.js',import.meta.url),'utf8'),core);
-  function draw(overrides={}){
+  for(const name of ['pass16-core-sprites','pass17-core-costumes']){
+    runInContext(readFileSync(new URL('../public/cqc/src/cqc-'+name+'.js',import.meta.url),'utf8'),core);
+  }
+  function draw(overrides={},phase='fight'){
     const actor=Object.freeze({id:'snake_pw',animKey:'walkForward',costume:fighter.costume,
       x:217.25,vx:0,speed:4.5,input:Object.freeze({right:true}),...overrides});
     pose=null;
-    assert.ok(core.CQC_PASS17_CORE_COSTUMES.drawActor({save(){},restore(){}},actor,1));
+    assert.ok(core.CQC_PASS17_CORE_COSTUMES.drawActor({save(){},restore(){}},actor,1,{phase},{renderOptions:{}}));
     return pose;
   }
   const motion=draw().nativeSpriteMotion;
@@ -309,10 +310,18 @@ test('Core derives stride from held input only on reviewed walks, without changi
   assert.equal(motion.velocityX,4.5);
   assert.equal(motion.source,'engine-core-costume');
   assert.equal(draw({input:{left:true},animKey:'walkBackward'}).nativeSpriteMotion.velocityX,-4.5);
-  for(const animKey of ['dash','guard','jumpRise','hurt'])assert.equal(draw({animKey}).nativeSpriteMotion,undefined);
+  for(const animKey of ['dash','jumpRise','hurt'])assert.equal(draw({animKey}).nativeSpriteMotion,undefined);
+  // The actual owner supplies its stationary guard clock independently of the costume.
+  const guard=draw({animKey:'guard'}).nativeSpriteMotion;
+  assert.equal(guard.source,'engine-core-owner');
+  assert.equal(guard.worldX,217.25);
+  assert.equal(guard.velocityX,0);
   assert.equal(draw({costume:'oc-tuxedo-archive'}).nativeSpriteMotion,undefined);
+  assert.equal(draw({},'intro').nativeSpriteMotion,undefined);
+  assert.equal(draw({input:{left:true,right:true}}).nativeSpriteMotion,undefined);
   reduced=true;
   assert.equal(draw().reducedMotion,true);
+  assert.equal(draw().nativeSpriteMotion,undefined);
 });
 
 test('Planted shoe stays fixed in world coordinates with rigid leg segments on both sides',async()=>{

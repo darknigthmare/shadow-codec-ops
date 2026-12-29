@@ -103,7 +103,10 @@
     else add('relay',rigging,66,138,2,'steel');
     const side=['rain','storm','spray'].includes(weather)?-1:1;
     return {id,props,marks:[],clouds:[],snow,dock,side,color:snow||!dock?cold:warm,round:s.round||1,frame:s.frame||0,
-      shots:new WeakMap(),blasts:new WeakSet()};
+      shots:new WeakMap(),contacts:new WeakSet(),air:new WeakMap(),landings:[],
+      feet:new WeakMap(),jumps:[],weather,
+      surface:virtual?'grid':stage&&(stage.wet??root.CQC_OPTIQUE_MATIERES?.wet?.(stage,painting))?'wet':
+        snow?'snow':field||/dust|sand|ash/.test(weather)?'dust':'hard'};
   }
   function world(s,stage){
     let d=matches.get(s);
@@ -111,6 +114,7 @@
     if(!d||d.id!==id||d.frame>s.frame||d.round>(s.round||1)||(d.finished&&!s.finished)){
       d=create(s,id,stage);matches.set(s,d);
     }
+    if(d.round!==(s.round||1))d.jumps.length=0;
     d.frame=s.frame||0;d.round=s.round||1;d.finished=!!s.finished;
     return d;
   }
@@ -166,11 +170,210 @@
     p.hits.push({x:pole?0:clamp(x-p.x,-p.w*.4,p.w*.4),y:clamp(y-p.y,8-p.h,-8),frame:d.frame,tag});
     if(!p.hp)destroy(d,p,d.frame);
   }
+  // The passing carrier of a timed charge cannot set fuel alight before
+  // its fuse. A non-physical pulse cannot leave a permanent hole.
+  const inert=tag=>/^(smoke|tranq|emp|electric|cold|psychic|voice|bind|mist|swarm|decoy|puppet|snare|wire|drone|barricade)$/.test(tag);
+  function trace(d,q,u,v){
+    const m=q.def||{},tag=m.tag||q.kind;
+    if(m.fuse||inert(tag))return;
+    const prev=d.shots.get(q),x=prev?.x??q.x-(q.vx||0),y=prev?.y??q.y-(q.vy||0);
+    for(const p of d.props){
+      if(!p.hp||p.seen.has(q))continue;
+      const t=cross(p,x,y,u,v,clamp(m.radius||4,2,20));
+      if(t!==null)strike(d,p,q,x+(u-x)*t,y+(v-y)*t,/rail|rocket|explosive/.test(tag)?2:1,tag);
+    }
+    if(prev){prev.x=u;prev.y=v;}
+    else if(!q.dead)d.shots.set(q,{x:u,y:v});
+  }
+  function land(d,x,face,power,kind,time){
+    if(!Number.isFinite(x+time)||d.frame-time>=24)return;
+    d.landings.push({x,face,power,kind,time,surface:d.surface});
+    if(d.landings.length>6)d.landings.shift();
+  }
+  function landings(s){
+    const d=matches.get(s);
+    if(d&&d.frame===s.frame&&d.landings.length)return d.landings;
+  }
+  // Free jumps do not strike props, trigger a blast, or count as hit reactions.
+  // Read the input accepted by the engine, never an inferred upward velocity
+  // (an attack can lift its owner, and team members may share a slot).
+  function jumped(s,p){
+    if(p!==s.a&&p!==s.b)return false;
+    const events=s.events;
+    for(let i=(events?.length||0)-1;i>=0&&events[i].frame===s.frame;i--){
+      if(events[i].type==='jump'&&events[i].actor===p.slot)return true;
+    }
+    return false;
+  }
+  function jumps(s){
+    const d=matches.get(s);
+    if(d&&d.frame===s.frame&&d.jumps.length)return d.jumps;
+  }
+  // Some standing cells carry an outline instead of an articulated rig.
+  // Intersect it just above ground and admit only two distinct soles. Cache
+  // by cell, not by player: the same bitmap can face either way on screen.
+  const soles=new WeakMap();
+  function solePair(frame){
+    const path=frame?.clipPolygon;
+    if(!path?.length||!frame.pivot||!frame.rect)return;
+    if(soles.has(frame))return soles.get(frame);
+    const y=frame.pivot[1]-.04,width=frame.rect[2]*200/frame.rect[3],hits=[];
+    for(let i=0,j=path.length-1;i<path.length;j=i++){
+      const a=path[j],b=path[i];
+      if((a[1]<=y)!==(b[1]<=y))hits.push(100+width*(a[0]-.5+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])));
+    }
+    hits.sort((a,b)=>a-b);
+    const pair=[];
+    for(let i=1;i<hits.length;i+=2){
+      const size=hits[i]-hits[i-1];
+      if(size>=5&&size<=64)pair.push((hits[i]+hits[i-1])*.5);
+    }
+    const origin=100+(frame.pivot[0]-.5)*width;
+    const value=pair.length===2&&pair[1]-pair[0]>13&&pair[0]<=origin+7&&pair[1]>=origin-7?pair:null;
+    soles.set(frame,value);
+    return value;
+  }
+  // Composite machines have an independent sheet per facing. The whole
+  // image can be much wider than its undercarriage, especially with a tool
+  // extended. Measure only grounded parts in the neutral mounting once.
+  const supports=new WeakMap();
+  function chassis(id){
+    const art=root.CQC_MACHINE_PARTS_CATALOG,parts=root.CQC_MACHINE_PARTS,geometry=root.CQC_PASS28_MACHINE_GEOMETRY;
+    const raw=art?.machines?.find(m=>m.id===id);
+    if(!raw||!geometry?.bounds||!parts?.normalizeCatalog||!root.CQC_PASS18_MACHINES?.bounds)return;
+    if(supports.has(raw))return supports.get(raw);
+    const pads=raw.parts.filter(p=>/_(foot|foot_other|wheel|paw)$/.test(p.id));
+    if(!pads.length){supports.set(raw,null);return;}
+    const rig=parts.normalizeCatalog({schema:art.schema,machines:[raw]}).get(id);
+    const base=root.CQC_PASS18_MACHINES.bounds(id);
+    let lo=Infinity,hi=-Infinity,rolling=false;
+    for(const pad of pads){
+      const cell=rig.parts.find(p=>p.id===pad.id);
+      const box=geometry.bounds({...rig,paintOrder:[cell]},parts);
+      if(!box||box.bottom<base.bottom-.06*base.height)continue;
+      const wheel=pad.id.endsWith('_wheel');
+      const u=(box.left+box.width*.5-base.left-base.width*.5)/base.height;
+      const rim=wheel?box.width*.22/base.height:0;
+      lo=Math.min(lo,u-rim);hi=Math.max(hi,u+rim);rolling||=wheel;
+    }
+    const value=lo<hi?{lo,hi,rolling}:null;
+    supports.set(raw,value);
+    return value;
+  }
+  // Standing contacts in the 200-unit coordinate system of the costume.
+  // No air pose, render history, camera zoom or decoded bitmap is involved.
+  function impulse(d,p,x,lift,speed){
+    if(!p.f||!Number.isFinite(x+speed)||p.buffs?.cloak)return;
+    const f=p.f,face=p.face||1;
+    const entry=root.CQC_COMBAT_SPRITES?.getEntry?.(f.uid,f);
+    const opposite=entry&&face!==entry.facing&&entry.oppositeActions;
+    let profile=root.CQC_APPUIS?.get(f.uid+':'+(f.costume??'original'));
+    if(opposite&&profile?.opposite)profile=profile.opposite;
+    const rig=profile?.rig,detail=rig?.[6],drive=detail?.propulse;
+    const native=root.CQC_PASS19_VERSUS_SPATIAL?.machineBounds?.(p);
+    const engine=root.CQC_PASS18_MACHINE_DATA?.states?.[native?.machine]?.kind;
+    const hovering=!!(drive?.eye||drive?.wings||engine==='pod'||engine==='authored_vr'||
+      f.visual?.species==='bird'||f.visual?.outfit==='hologram'||
+      !rig&&!native&&(f.uid==='pass19__slider_mgr'||f.uid==='core__cunningham'));
+    const mount=native&&chassis(native.machine);
+    const rolling=!!(mount?.rolling||!rig&&f.uid==='core__fatman'||drive?.wheel||drive?.tyres||detail?.skates||detail?.metal?.legs?.some(l=>l.axles));
+    const mechanical=!!(native||drive||detail?.metal||f.visual?.kind==='machine'||f.combat?.passive?.machine);
+    const height=1.12*(root.CQC_PASS19_WORLD_SCALE?.height?.(f)?.pixels||entry?.displayHeight||260);
+    let lo=Infinity,hi=-Infinity;
+    function support(u){
+      if(Number.isFinite(u)){lo=Math.min(lo,u);hi=Math.max(hi,u);}
+    }
+    const actions=opposite||entry?.actions;
+    let frame=actions?.walk?.frames?.[0];
+    if(!native&&rig){
+      if(detail?.metal)for(const leg of detail.metal.legs)support(leg.step[2]);
+      else if(detail?.fauna)for(const leg of detail.fauna[5])support(leg[3]);
+      else if(drive?.talon)for(const leg of drive.talon.legs)support(leg.stride[1]);
+      else if(drive?.walker)for(const leg of drive.walker)support(leg[2]);
+      else if(drive?.tyres)for(const tyre of drive.tyres)support(tyre[0]);
+      else if(drive?.wheel){
+        support(drive.wheel[0]);
+        for(const caster of drive.casters||[])support(caster[0]);
+      }else if(rig[5])for(const leg of rig[5])support(leg[4]);
+    }else if(!native&&!hovering){
+      if(lift||Math.abs(p.vx)<=.5||!frame)frame=actions?.idle?.frames?.[0];
+      const pair=solePair(frame);
+      if(pair){lo=pair[0];hi=pair[1];}
+    }
+    let center=x,span;
+    if(mount){
+      center+=height*(mount.lo+mount.hi)*.5;
+      span=height*(mount.hi-mount.lo)*.5;
+    }else if(lo<hi){
+      const rect=profile?.rect||frame.rect,w=rect[2],h=rect[3];
+      const registered=frame?.rect&&(!profile||frame.sha256===profile.sha&&rect.every((v,i)=>frame.rect[i]===v));
+      const base=registered&&(entry.sourceFrameHeights?.[frame.file]||entry.baseFrameHeight);
+      const unit=height*h/(base||h)/200;
+      const sign=face!==(entry?.facing??1)&&(!opposite||frame?.reflected)?-1:1;
+      const pivot=registered&&frame.pivot?(frame.pivot[0]-.5)*200*w/h:0;
+      center+=sign*unit*((lo+hi)*.5-100-pivot);
+      span=(hi-lo)*.5*unit;
+    }else{
+      // No registered sole: use the stable body width, never an extended gun.
+      const body=root.CQCCombat048Pass8?.box?.(p);
+      if(body)center+=body.x+body.w*.5-p.x;
+      span=native?(native.right-native.left)*.19:(body?.w||height*.33)*.43;
+    }
+    span=clamp(span,height*.035,height*(mechanical||detail?.fauna ? .64 : .3));
+    const drift=clamp((p.vx||0)/5,-1,1);
+    const force=clamp(speed/12,.55,1.12)*clamp(Math.sqrt(height/250),.72,1.45);
+    const power=force*(mechanical?1.12:1)*(rolling?.86:hovering?.7:1);
+    d.jumps.push({actor:p,time:d.frame,duration:lift?16:22,x,left:center-span,right:center+span,lift,drift,
+      power,rolling,mechanical,hovering,surface:d.surface,weather:d.weather});
+    if(d.jumps.length>6)d.jumps.shift();
+  }
+  // Follow each actor through all simulated steps, including those between
+  // paints. A fresh air hit replaces the pending voluntary landing.
+  function follow(d,s,p){
+    let a=d.air.get(p);
+    if(a&&(a.round!==d.round||d.frame-a.frame>1)){d.air.delete(p);a=null;}
+    if(a?.frame===d.frame)return;
+    if(!p.onGround&&p.hit>0&&p.lastHit===d.frame){
+      d.air.set(p,{frame:d.frame,round:d.round,face:Math.sign(p.vx)||1,top:p.y});
+      return;
+    }
+    if(!a&&!p.onGround&&p.vy<0&&jumped(s,p)){
+      const foot=d.feet.get(p);
+      const x=foot?.round===d.round&&foot.frame===d.frame-1?foot.x:p.x-p.vx;
+      impulse(d,p,x,true,-p.vy);
+      d.air.set(p,{frame:d.frame,round:d.round,free:true,top:p.y,y:p.y,speed:0});
+      return;
+    }
+    if(a){
+      // A decisive hit freezes simulation height during the visible fall.
+      const ending=s.phase==='roundEnd'&&!p.onGround&&root.CQC_RITUELS_MATCH?.fallY;
+      const y=ending?ending(p,90-s.phaseT,false):p.y;
+      if(p.onGround||ending&&y===floor){
+        d.air.delete(p);
+        if(y===floor&&a.top<floor-8){
+          if(a.free)impulse(d,p,p.x,false,Math.max(a.speed,floor-a.y));
+          else land(d,p.x,a.face,clamp((floor-a.top)/46,.48,1.3),'drop',d.frame);
+        }
+      }else{
+        a.frame=d.frame;a.top=Math.min(a.top,y);
+        if(a.free)a.speed=Math.max(0,y-a.y);
+        a.y=y;
+      }
+    }
+    if(p.onGround){
+      let foot=d.feet.get(p);
+      if(!foot){foot={};d.feet.set(p,foot);}
+      foot.x=p.x;foot.frame=d.frame;foot.round=d.round;
+    }
+  }
   function record(s,stage=s.stage){
     const d=world(s,stage),engine=root.CQCCombat048Pass8;
     advance(d);
     const actors=engine?.onField?.(s)||[s.a,s.b];
+    for(let i=d.jumps.length-1;i>=0;i--)if(d.frame-d.jumps[i].time>=d.jumps[i].duration)d.jumps.splice(i,1);
+    for(let i=d.landings.length-1;i>=0;i--)if(d.frame-d.landings[i].time>=24)d.landings.splice(i,1);
     for(const actor of actors){
+      if(actor)follow(d,s,actor);
       const a=actor?.attack,m=a?.def;
       if(!m||m.kind!=='melee'||a.t<m.startup||a.t>=m.startup+m.active||m.level==='throw'||actor.hit||actor.life<=0)continue;
       const b=engine?.hitbox?.(actor);
@@ -182,40 +385,41 @@
     }
     for(const q of s.projectiles||[]){
       if(q.dead||q.delay>0||q.age===0||q.life<=0||!Number.isFinite(q.x+q.y))continue;
-      const prev=d.shots.get(q),m=q.def||{},tag=m.tag||q.kind;
-      // An inert canister may pass through a fuel prop and over a lamp.
-      // Its visual trail must never light a fuse or leave a permanent scar.
-      if(tag==='smoke'||tag==='tranq')continue;
-      const x=prev?.x??q.x-(q.vx||0),y=prev?.y??q.y-(q.vy||0);
-      for(const p of d.props){
-        if(!p.hp||p.seen.has(q))continue;
-        const t=cross(p,x,y,q.x,q.y,clamp(m.radius||4,2,20));
-        if(t===null)continue;
-        strike(d,p,q,x+(q.x-x)*t,y+(q.y-y)*t,/rail|rocket|explosive/.test(tag)?2:1,tag);
-      }
-      d.shots.set(q,{x:q.x,y:q.y});
+      trace(d,q,q.x,q.y);
     }
     for(const f of s.fx||[]){
-      const blast=f.kind==='blast';
-      if((!blast&&f.kind!=='hit')||f.t<=0||!Number.isFinite(f.x+f.y))continue;
-      if(f.tag==='smoke'||f.tag==='tranq')continue;
-      if(blast&&!d.blasts.has(f)){
-        d.blasts.add(f);
-        if(Math.abs(floor-f.y)<175)mark(d,f.x,47);
+      if((f.kind!=='blast'&&f.kind!=='hit'&&f.kind!=='guard')||f.t<=0||d.contacts.has(f))continue;
+      d.contacts.add(f);
+      const point=root.CQC_IMPACTS?.point(f)||f;
+      if(point.secondary||point.device||inert(f.tag)||!Number.isFinite(point.x+point.y))continue;
+      const blast=f.kind==='blast'||point.detonation;
+      const q=point.projectile&&root.CQC_IMPACTS?.round?.(f);
+      // The final clipped segment replaces the old radius around the torso.
+      // Keep using q as the key if the same round already crossed this prop.
+      if(q?.dead)trace(d,q,point.x,point.y);
+      if(f.kind==='guard'||(q&&!blast))continue;
+      const {x:u,y:v}=point;
+      if(blast){
+        if(Math.abs(floor-v)<175)mark(d,u,47);
         // A fireball may outlive the simulation's flash. Co-located bursts
         // share one plume. Cold, electronic and psychic attacks stay cold.
-        if(/^(rocket|fire|explosive|grenade|missile|napalm|bomb)$/.test(f.tag)&&
-            !d.clouds.some(b=>d.frame-b.start<8&&Math.abs(f.x-b.x)+Math.abs(f.y-b.y)<48)){
-          d.clouds.push({x:f.x,y:f.y,start:d.frame});
+        if(/^(rocket|fire|explosive|grenade|missile|napalm|bomb|volatile|mine)$/.test(f.tag)&&
+            !d.clouds.some(b=>d.frame-b.start<8&&Math.abs(u-b.x)+Math.abs(v-b.y)<48)){
+          d.clouds.push({x:u,y:v,start:d.frame});
           if(d.clouds.length>6)d.clouds.shift();
+          if(point.ground)land(d,u,point.face||1,point.ground.power,'blast',d.frame-(f.max-f.t)+point.ground.delay);
         }
+      }else if(point.toss&&point.floor===floor){
+        // The grip is at the original overlap. The skid is at the displaced feet.
+        land(d,f.x,point.face,point.power,'skid',d.frame-(f.max-f.t));
+        continue;
       }
       for(const p of d.props){
         if(!p.hp||p.seen.has(f))continue;
-        const x=clamp(f.x,p.x-p.w/2,p.x+p.w/2),y=clamp(f.y,p.y-p.h,p.y);
+        const x=clamp(u,p.x-p.w/2,p.x+p.w/2),y=clamp(v,p.y-p.h,p.y);
         // Fuel ignition requires the pressure front to reach the contents.
         // An edge alone may be in range when a neighbouring drum explodes.
-        const dist=blast&&p.fuel?Math.hypot(f.x-p.x,f.y-(p.y-p.h*.5)):Math.hypot(f.x-x,f.y-y);
+        const dist=blast&&p.fuel?Math.hypot(u-p.x,v-(p.y-p.h*.5)):Math.hypot(u-x,v-y);
         if(dist>(blast?126:15))continue;
         // A hit effect is often the second representation of a contact.
         if(!blast&&(p.hits.some(h=>h.frame===d.frame&&h.tag===f.tag)||
@@ -1017,5 +1221,5 @@
       }
     }finally{c.restore();}
   }
-  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,draw,lamps,reflectors,status,splashes,plume});
+  root.CQC_DEGATS_DECOR=Object.freeze({preload,record,landings,jumps,draw,lamps,reflectors,status,splashes,plume});
 })(globalThis);

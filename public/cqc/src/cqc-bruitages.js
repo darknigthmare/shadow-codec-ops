@@ -15,6 +15,25 @@
     ({from, to, ms, gain, offset, rise, grit});
   const air = (...args) => ({...tone(...args), air:true});
   const sounds = {
+    // Low-level costume and movement sounds. One gesture gets one accent.
+    cloth: [air(570,3490,139,.304,0,45), air(3990,730,108,.239,42,18), air(1140,2140,73,.169,86,24)],
+    strap: [air(690,3690,138,.261,0,28), air(4880,1280,52,.29,39), tone(427,278,54,.075,40,1.3,1.24), air(2840,660,89,.183,64,5)],
+    buckle: [air(4770,1490,52,.253), tone(950,511,60,.089,1,1,1.69), air(2490,650,94,.249,27), tone(411,293,93,.086,31,2,1.07)],
+    servo: [air(570,3100,162,.271,0,41), tone(143,425,126,.079,2,31,2.1), tone(436,219,94,.072,103,7,1.73), air(4770,920,69,.265,119)],
+    paw: [air(2550,760,51,.236), tone(215,97,77,.105), air(3570,612,50,.162,27), tone(156,91,68,.076,29)],
+    skid: [air(545,3370,128,.306,0,31), air(5510,460,118,.318,74), tone(219,92,114,.117,63,3,1.16)],
+    spring: [air(3200,540,62,.32), tone(277,117,84,.136,0,1.3,1.31), air(470,3870,137,.32,13,16), tone(122,328,113,.101,13,10,.97)],
+    spray: [tone(81,172,78,.165), air(720,5730,130,.431,0,11), air(3640,980,93,.241,29), air(1630,4280,62,.169,81,18)],
+    soak: [tone(140,46,204,.302), air(970,3470,126,.517,0,7), air(4410,650,166,.424,34), air(6350,930,77,.256,112), air(4310,2380,63,.18,147)],
+    fall: [air(1890,290,111,.444), tone(149,49,236,.278,0,2,.41), air(3090,570,121,.34,31,12), tone(88,53,153,.092,66), air(2700,610,119,.168,103,19)],
+    // Portrait release, change of outfit, round panel and final stamp.
+    slip: [air(3120,580,105,.267,0,8), air(1830,570,70,.155,25,11)],
+    fit: [air(670,4780,128,.208,0,39), air(5170,1300,44,.295,73), tone(863,419,68,.071,75,1,1.86)],
+    slide: [air(460,4710,181,.322,0,63), air(4360,820,103,.349,98), tone(286,109,119,.151,101,2,1.05), air(6750,2450,48,.211,137)],
+    stamp: [air(4210,830,67,.365), tone(233,104,121,.173,2,1,.95), air(1770,434,133,.25,22), air(4570,780,61,.19,63)],
+    // A clock running out and a tied round have no knockout impact.
+    timeout: [air(3380,1110,92,.351), tone(533,97,361,.187,6,9,1.6), air(2810,360,281,.376,31,17), tone(166,71,172,.138,166,1.7,.76), air(4330,810,75,.311,168)],
+    tie: [air(4120,820,120,.363), tone(361,128,168,.146,4,2,1.17), air(5410,1330,85,.272,114), tone(348,111,200,.133,116,2,1.25), air(3140,410,228,.234,151,15)],
     // Turbine winding up, gas valve opening, and metal links tearing loose.
     turbine: [air(590,2180,369,.265,0,114), tone(107,291,312,.126,0,96,1.67), tone(462,981,306,.069,32,110,.48), air(3140,620,245,.297,135,53)],
     vent: [air(5470,960,79,.385), tone(559,182,112,.132,0,2,1.94), air(890,5290,412,.421,9,92), air(4250,395,406,.364,134,85)],
@@ -153,6 +172,8 @@
       ['step','swipe','hit','guard','pistol','rifle','jump','land','swing','blade','rocket','blast'];
     if (live !== enabled) queue.unshift('pin','engage','warning','dash','piston');
     if (root.CQCCombat048Pass8) queue.push('sight','sear','spall','coil');
+    if (live !== enabled) queue.push('cloth','strap','servo');
+    else if (root.CQC_RITUELS_SELECTION) queue.unshift('slip','strap','cloth','servo','slide','engage');
     if (live === enabled && root.CQC_DEFIS_MACHINES)
       queue.splice(0,queue.length,'engage','warning','rocket','blade','slam','beam','clash','cut','shear','breach','splinters');
     function next(deadline) {
@@ -232,6 +253,7 @@
       if (!e.key || e.key === MUTE || e.key === PROFILE) refresh();
     });
     root.document.addEventListener('visibilitychange', () => { if (root.document.hidden) silence(); });
+    if (root.CQC_RITUELS_SELECTION) root.addEventListener('blur', silence);
     root.addEventListener('pagehide', e => { disposed = !e.persisted; silence(); });
   }
   function play(name, x = 640, side = 0, frame, timing) {
@@ -261,7 +283,7 @@
     if (active.size >= 12) {
       let retire;
       for (const stop of active) if (stop.quiet) { retire = stop; break; }
-      if (!retire && name !== 'knockout' && name !== 'debris') return;
+      if (!retire && !['knockout','tie','timeout','debris'].includes(name)) return;
       (retire || active.values().next().value)();
     }
     try {
@@ -336,6 +358,108 @@
   };
   const hard = p => p.f.visual?.kind === 'machine' || p.f.combat.passive?.machine;
   const cutting = tag => ['blade','machete','spear','knife','zandatsu'].includes(tag);
+  // Only actual changes of portrait reach this channel, never rollover,
+  // paging, duplicate selections or a delayed redraw of the same identity.
+  function choice(f, side, kind) {
+    if (!context || !enabled() || root.document.hidden || root.document.hasFocus?.() === false || active.size >= 4) return;
+    const slot = side - 1, key = 'choice/' + slot, now = context.currentTime;
+    if (now - (recent.get(key)?.at ?? -1) < (kind === 'quick' ? .26 : .17)) return;
+    recent.set(key, {at:now});
+    const clip = kind === 'retrait' ? 'slip' : kind === 'costume' ? 'fit' :
+      kind === 'quick' ? 'buckle' : gestureClip(f, 'u');
+    play(clip, slot ? 964 : 316, slot);
+  }
+  function gear(f) {
+    const v = f.visual;
+    if (v?.kind === 'machine' || f.combat?.passive?.machine || f.costume === 'metalgear' ||
+        f.costume?.startsWith('oc-metalgear-')) return 'servo';
+    if (f.costume === 'cyborg' || f.costume?.startsWith('oc-cyborg-') ||
+        v?.kind === 'cyborg' || v?.material === 'metal' || v?.outfit === 'cyborg' ||
+        /^(?:core__)?(?:raiden|sam|fox|mistral|monsoon|sundowner|solidus)$/.test(f.uid || f.id)) return 'servo';
+    if (v?.outfit === 'hologram') return 'link';
+    if (v?.kind === 'quadruped' || v?.species === 'monkey') return 'paw';
+    if (v?.material === 'armor' || v?.material === 'segmented-suit') return 'buckle';
+    return v?.material === 'nylon' || !v ? 'strap' : 'cloth';
+  }
+  function gestureClip(f, code) {
+    const kind = gear(f), light = f.combat?.moves?.light;
+    if (kind === 'servo' || kind === 'link' || kind === 'paw') return kind;
+    if (code === 'a') return cutting(light?.tag) ? 'draw' : 'cloth';
+    if (code === 'u') {
+      if (f.visual?.outfit === 'cards') return 'card';
+      if (cutting(light?.tag)) return 'draw';
+      if (['psychic','emp','cloak','observe'].includes(f.combat?.moves?.utility?.tag)) return 'link';
+    }
+    return code === 'c' ? 'cloth' : kind;
+  }
+  function wetFloor(s) {
+    return !!s.stage && root.CQC_OPTIQUE_MATIERES?.wet?.(s.stage);
+  }
+  function support(f) {
+    return root.CQC_APPUIS?.get?.((f.uid || 'core__' + f.id) + ':' + (f.costume || 'original'))?.rig?.[6];
+  }
+  function rolls(rig) {
+    return rig?.skates || rig?.propulse?.wheel || rig?.metal?.legs?.some(l => l.axles);
+  }
+  function stepClip(f, wet, rig) {
+    const kind = gear(f);
+    return kind === 'servo' || rig?.metal ? 'tread' : wet ? 'wet' : kind === 'paw' ? 'paw' : 'step';
+  }
+  function launchStep(f, wet) {
+    return wet ? 'spray' : gear(f) === 'servo' ? 'spring' : 'jump';
+  }
+  function landing(f, wet) {
+    const rig = support(f);
+    return glides(f, rig) ? 'skid' : wet ? 'soak' :
+      gear(f) === 'servo' || rig?.metal ? 'tread' : 'land';
+  }
+  // Choose one physical accent per performer and performance. Rank strong
+  // actions and held poses above bridges. Keep the final fall for the KO.
+  const emphasis = {a:36, u:30, g:19, w:16, c:14, h:10};
+  const principal = new WeakMap();
+  function accent(track, f, type, extra, ritual) {
+    let cue = principal.get(track);
+    if (cue?.extra === extra) return cue;
+    let score = -Infinity;
+    for (const beat of track) {
+      const code = beat.code;
+      if (type === 'ko' ? code !== 'k' : !emphasis[code]) continue;
+      const span = beat.end - beat.start;
+      const age = code === 'k' ? beat.start : ritual.accentFrame(f, beat, beat === track.at(-1) ? extra : 0);
+      // Let the round panel and the decisive hit breathe.
+      const cost = type === 'intro' ? (Math.abs(age - (45 + extra)) < 7 ? 30 : 0) :
+        type !== 'provocation' && age < 18 ? 42 : 0;
+      const weight = (emphasis[code] || 0) + span - cost;
+      if (weight > score) { score = weight; cue = {age, code, extra}; }
+    }
+    if (cue) principal.set(track, cue);
+    return cue;
+  }
+  function performanceCue(s, p, screen) {
+    const ritual = root.CQC_RITUELS_MATCH;
+    const pose = s.phase === 'fight' ? null : ritual?.stageCue?.(s,p);
+    const age = pose ? pose.age : root.CQC_PROVOCATION?.age(s,p);
+    if (!Number.isFinite(age)) return;
+    const type = pose ? pose.type : 'provocation';
+    const track = ritual?.accentFrame && ritual.beats(p.f,type);
+    if (!track) {
+      if (type === 'provocation' && !age) play('link', screen(p.x), p.slot, s.frame, 'detail');
+      return;
+    }
+    const cue = accent(track, p.f, type, type === 'intro' && s.round === 1 ? 10 : 0, ritual);
+    // Keep the existing connection click on a long taunt, but never
+    // layer it on top of a gesture in the first twelve ticks.
+    if (!age && type === 'provocation' && (root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false ||
+        cue?.age >= 12 && gestureClip(p.f, cue.code) !== 'link')) {
+      play('link', screen(p.x), p.slot, s.frame, 'detail');
+    }
+    if (age !== cue?.age || root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+    if (cue.code === 'k' && !p.onGround) return; // the airborne landing owns this fall
+    const clip = cue.code === 'k' ? (wetFloor(s) ? 'soak' : gear(p.f) === 'servo' ? 'tread' : 'fall') :
+      cue.code === 'w' && !glides(p.f, support(p.f)) && gear(p.f) !== 'servo' ? stepClip(p.f, wetFloor(s)) :
+      gestureClip(p.f, cue.code);
+    play(clip, screen(p.x), p.slot, s.frame, 'detail');
+  }
   // Visible aim is keyed to the live attack. A pause, interruption or tag
   // cannot leave a future lock playing on an independent audio timer.
   function windup(p, screen, frame) {
@@ -397,7 +521,8 @@
   }
 
   const pending = new Map(), expiring = new Set(), knives = [];
-  const airborne = new WeakSet(), losses = new WeakMap();
+  const losses = new WeakMap();
+  let airborne = new WeakMap();
   let canisters, heard = new WeakMap();
   let lastState, lastFrame, phase, feet = new WeakMap();
   function versus(s, camera) {
@@ -409,13 +534,16 @@
       knives.length = 0;
       canisters = undefined;
       heard = new WeakMap();
+      airborne = new WeakMap();
       phase = null;
       lastState = s;
     }
     lastFrame = s.frame;
     const engage = phase === 'intro' && s.phase === 'fight';
     phase = s.phase;
-    if (engage) play('engage');
+    if (engage) play('engage', 640, 0, s.frame, 'action');
+    // The banner changes to COMBAT at 45. Controls open only at zero.
+    if (s.phase === 'intro' && s.phaseT === 45) play('slide', 640, 0, s.frame, 'detail');
     let view;
     const screen = x => camera && context?.state === 'running' && enabled() ? (view ||= camera(s)).toX(x) : x;
     const actor = i => i === 1 ? s.b : s.a;
@@ -500,6 +628,18 @@
       const p = support?.attack && support.attack.name === e.slot && support.attack.t === support.attack.def.startup ?
         support : actor(e.actor);
       let name = gestures[e.type], x = e.x ?? p.x;
+      if (e.type === 'jump') name = launchStep(p.f, wetFloor(s));
+      // The end of the round cancels the queued replacement in teams.
+      if (e.type === 'knockoutPending' && s.phase === 'roundEnd') continue;
+      if (e.type === 'roundEnd') {
+        if (s.roundWinner < 0) name = 'tie';
+        else if (s.timerStart > 0 && !s.timer) {
+          // A hit on the last tick still takes precedence over the clock.
+          // In teams an eliminated point fighter may have a live reserve.
+          const side = 1 - s.roundWinner;
+          if (root.CQC_P74_TEAMS?.alive?.(s, side) ?? actor(side).life > 0) name = 'timeout';
+        }
+      }
       if (e.type === 'start' && e.slot === 'super') name = 'charge';
       if (e.type === 'activate') {
         const tag = p.f.combat.moves[e.slot]?.tag;
@@ -583,29 +723,99 @@
       if (s.teams) for (const team of s.teams) windup(team.assist?.actor, screen, s.frame);
     }
     for (const p of [s.a, s.b]) {
-      if (root.CQC_PROVOCATION?.age(s,p) === 0) play('link', screen(p.x), p.slot);
-      if (!p.onGround) airborne.add(p);
-      else if (airborne.delete(p)) play(hard(p) ? 'tread' : 'land', screen(p.x), p.slot);
+      performanceCue(s, p, screen);
+      // A decisive hit freezes simulation height. The same presentation
+      // curve as the renderer owns the one subsequent contact.
+      const falling = s.phase === 'roundEnd' && !p.onGround && root.CQC_RITUELS_MATCH?.fallY;
+      const last = airborne.get(p);
+      if (falling && last === undefined && s.phaseT < 90) continue;
+      const down = p.onGround || falling &&
+        falling(p, 90 - s.phaseT, root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) >= 568;
+      if (!down) { airborne.set(p, s.frame); feet.delete(p); }
+      else if (airborne.delete(p) && last === s.frame - 1 && !(falling && s.phaseT === 90)) {
+        play(landing(p.f, wetFloor(s)), screen(p.x), p.slot, s.frame, 'action');
+      }
     }
   }
 
-  // Stride phase is unwrapped world travel. Camera movement, mirrored poses,
-  // render retries and a change of combatant must not plant another foot.
-  function foot(s, p, px, motion) {
+  // First supporting exposure of the authored loops. Compare sole
+  // separation in the lower 7% of each supplied cell, in both directions.
+  // Most two- and three-cell clips land on their last drawing. Four cells
+  // usually plant on 0 and 2. Exceptions use the sheet digest prefix.
+  const firstPlant = new Map([
+    ...[
+      '015d912d4c4d','0381b18e0af1','05bda3f18fd2','0601615c0262','0f59a7bbed8c','11c8f0f23509','125dcab87870',
+      '134d2f8b8f9b','15187c64716a','15a6780e376a','1694b29eb3e0','1a019f83e15d','1d4c482b9959','1e231571c7a0',
+      '1ee402a07c55','1f756a76e71e','203c72cd7027','22cfdc4911cf','234307355fa4','239daa3b81a3','24de7fa13230',
+      '257627c580a3','26a9070c8d49','26efc2fb8e21','274e84705227','2afccc5b0196','2bb00687c998','2e07beb6d104',
+      '2f6404830fbe','3094d6adffc8','3210015d66c7','34a8e81701e5','358d291609e5','35a293608d55','35c689862af3',
+      '38577f7d62f1','3b2a48e1b10b','3e706014825a','3e94673c0ae0','3fdc2ecba40e','400572355e5d','463c4420665a',
+      '464fb68e4961','46cfafb2904b','47bc643e02bc','48a35b439f97','49a123fa4938','4ef08405e728','5090d3862411',
+      '5406b224419d','56273e0bcf80','587c8d0b1d5a','5906a011525f','5b411139ba77','5b806dd01757','5c99745fccf3',
+      '5ec6cf0b5c39','61a4f6f2a9e3','6296f6c3179c','64702b470047','64ffce698e44','68bb841f4ecb','6a7e73a072bc',
+      '6af27a78052d','6b6192c09a3c','7100ca8fef4b','74e452e384dc','758e36ab0039','762e3826e68d','771b83f4dccf',
+      '7b5067c0bf38','7b602344d0c0','7bc089f503fe','7ca99d3e30ee','7ce453f15180','7d00a2462358','7f3979cf45b9',
+      '80665e2b86c0','8080e520a45c','828b56968440','839db9530bef','83dcdd149a80','84eeafe2ea71','879f1045c71f',
+      '89e769d7f1ec','8a2954582849','8bd45e0e75df','8e212af4e4b4','8fceb1036246','903cd3de49b8','90c38c69cbf6',
+      '9133145de976','932014aaf186','94be1b317aaf','952bf9560c8d','95a643e5245b','96d300f6baa2','976217ebca8c',
+      '976b7e210928','9c27da79b6ed','9dfc24fd6432','a15ba9764227','a2293a46db82','a232b76a4672','a42b7509f9a8',
+      'a497dae87d34','a543bf4e51a4','a585dd685cc8','a5fade3ec473','a67b9f8f7c42','a7e3e38f0c40','a81ccbf59345',
+      'a875aa8ff45f','a89faf67fe47','a8c40ced6218','a937fb159150','ac9600513ee2','ad8d4bf1cd0d','af06132b07cc',
+      'b438e989dddd','b5a6b7b5cefa','b693e52340a9','b74d420ee71c','bb00190fefe8','bbac469531d2','c08544e3cc24',
+      'c0984e12ed10','c0e8c769837f','c2a1162666f0','c2a54d143895','c2be636b8278','c33feb64a23e','c387fb57acef',
+      'c394b151af92','c48496a63208','c54920f293b3','c59dc21b716f','c59f939d4d87','c7448eb7cc85','c7d21aebb130',
+      'c832468ebff8','c89a03619c6b','cafa75e04b05','cc9a81549805','cd0e97e59efd','ce332ba60a1d','ce87f0513f74',
+      'd25ab9c93683','d2844543e421','d2a80c15f749','d355af0724b6','d56408738614','d68afeec7325','d82559d99aaf',
+      'd962c29a17ec','d9fccc064d07','de96b58187d0','dfc362ef4d5a','dfdfb1e05d5f','e1b8b28f0f82','e1d11c273ab0',
+      'e310c4541905','e499e7e077f3','e5c24a6f08ef','e85a7bc39b61','ea144ad9dd06','eb3b7742c9db','ecd2363f3efa',
+      'ecfebaed8b45','edeedc32e5ec','edf5dbe26b7f','f00e78be328d','f04f79e8bcf9','f0f5ea9a94f5','f40a30e1a421',
+      'f718c9be5fb3','f9f4d6a7a930','fbbb2d0c6bd3','fc66f09e2f88','fd3ce400ccea',
+    ].map(key => [key, 0]),
+    ...[
+      '1da1aedda991','281f21a9df4f','2e901e61c7ff','3632a5125c82','3715649a2b61','3d4d191df2e7','3df08a310151',
+      '5350d15150f7','5edf849d7b95','6be344af8ae4','72c67503a04f','80c0fcc1d4e9','8b384d409534','9e8602874534',
+      'a79234c9f008','aa899275d276','ac6b37ff0f9d','b3896cbcebac','c3b2c9c6270c','d25cf68b7d74','f4a48ad0e147',
+      'fa789c1dfbdc','fe6e8bf17048',
+    ].map(key => [key, 1]),
+  ]);
+  // A registered walking rig reports continuous travel. Other clips use
+  // the renderer's local exposure, independent of global time and speed.
+  const exposed = new WeakMap(), plants = new WeakMap();
+  function markFoot(motion, clip, time, index) {
+    const n = clip?.frames?.length;
+    if (!motion || !clip?.loop || n < 2 || !Number.isFinite(time) || !Number.isInteger(index)) return;
+    let offset = plants.get(clip);
+    if (offset === undefined) {
+      offset = firstPlant.get(clip.frames[0].sha256?.slice(0,12)) ?? (n >= 4 ? 0 : n - 1);
+      plants.set(clip, offset);
+    }
+    const turn = Math.floor(Math.floor(time * clip.fps) / n);
+    exposed.set(motion, Math.floor((turn * n + index - offset) / (n >= 4 ? n / 2 : n)));
+  }
+  function contactAt(motion) {
     const bounds = root.CQC_COMBAT_SPRITES?.strideBounds?.(motion);
-    if (!bounds?.limbs?.length || s.phase !== 'fight' || !p.onGround || p.hit || p.cool ||
-        p.attack || p.block || p.crouch || !p.vx || !Number.isFinite(bounds.phase)) {
+    if (!bounds) return exposed.get(motion);
+    if (bounds.limbs?.length && Number.isFinite(bounds.phase)) return Math.floor(bounds.phase * 2);
+  }
+  function glides(f, rig) {
+    return rolls(rig) || /^(?:core__)?(?:cunningham|fatman)$/.test(f.uid || f.id) ||
+      f.uid === 'pass19__slider_mgr' || f.visual?.species === 'bird' || f.visual?.outfit === 'hologram';
+  }
+  function foot(s, p, px, motion) {
+    const contact = contactAt(motion);
+    if (contact === undefined || s.phase !== 'fight' || !p.onGround || p.hit || p.cool ||
+        p.attack || p.block || p.blockstun || p.crouch || !p.vx || p.life <= 0 ||
+        p.y < (root.CQCCombat048Pass8?.FLOOR ?? 568)) {
       feet.delete(p);
       return;
     }
-    const contact = Math.floor(bounds.phase * 2), prior = feet.get(p);
-    feet.set(p, {contact, face:p.face, frame:s.frame});
+    const prior = feet.get(p), x = motion.worldX;
+    feet.set(p, {contact, x, face:p.face, frame:s.frame});
     if (!prior || prior.face !== p.face || s.frame <= prior.frame || s.frame - prior.frame > 15 ||
-        contact === prior.contact) return;
-    const rig = root.CQC_APPUIS?.get(p.f.uid + ':' + (p.f.costume ?? 'original'))?.rig?.[6];
-    if (rig?.skates || rig?.propulse?.wheel || rig?.metal?.legs?.some(l => l.axles)) return;
-    const wet = s.stage && root.CQC_OPTIQUE_MATIERES?.wet(s.stage);
-    play(hard(p) || rig?.metal ? 'tread' : wet ? 'wet' : 'step', px, p.slot);
+        contact === prior.contact || Number.isFinite(x) && (x - prior.x) * p.vx <= 0) return;
+    const rig = support(p.f);
+    if (glides(p.f, rig) || root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+    play(stepClip(p.f, wetFloor(s), rig), px, p.slot, s.frame, 'detail');
   }
 
   const finales = {
@@ -896,15 +1106,82 @@
     ));
   }
   const coreHistory = new WeakMap();
+  function coreWet(s) {
+    const id = s.options?.stage;
+    if (!id) return false;
+    const native = root.CQC_PASS12_STAGE_BRIDGE?.resolve?.(id, 'core') || id;
+    const stage = root.CQC_STAGE_LAYER_DATA?.stages?.find(a => a.id === native);
+    if (typeof stage?.wet === 'boolean') return stage.wet;
+    return /rain|storm|spray/.test(stage?.weather?.type || stage?.weather || stage?.legacyVisualDefinition?.weather) ||
+      /(^|_)rain($|_)|flooded|wet_deck|tanker_deck/.test(native) || id === 'mgs2-tanker-pont-exterieur';
+  }
+  function grounded(s, f) {
+    if (s.boss?.id === 'harrier') return f.vy === 0 && f.y === (!s.boss.deck ? 280 : 0);
+    if (f.y === 0) return true;
+    return s.boss?.id === 'sahelanthropus' && f.vy === 0 &&
+      s.boss.covers?.some(c => c.hp > 0 && f.x > c.x - 30 && f.x < c.x + c.w + 30 && Math.abs(f.y - c.h) < .01);
+  }
+  // Core may draw a copy of the player on the bridge or in a boss arena.
+  // Read only the stride actually painted at this simulation tick. A wall,
+  // repeated paint, reversal, pose change or camera pan is not another step.
+  function coreFoot(s, f, motion) {
+    const h = coreHistory.get(s), state = h?.actors[f.slot];
+    if (!state?.walking || h.frame !== s.frame || s.paused || s.phase !== 'fight' ||
+        state.f !== s.fighters[f.slot] || state.f.id !== f.id || state.f.x !== f.x) return;
+    const contact = contactAt(motion);
+    if (contact === undefined || !motion?.velocityX) {
+      state.contact = null;
+      return;
+    }
+    const old = state.contact;
+    if (old?.frame === s.frame) return;
+    state.contact = {frame:s.frame, contact, x:f.x, face:f.facing};
+    if (!old || old.contact === contact || old.face !== f.facing || old.x === f.x ||
+        s.frame - old.frame > 15 || (f.x - old.x) * motion.velocityX <= 0 ||
+        s.frame - (state.planted ?? -10) < 6) return;
+    const rig = support(f);
+    if (glides(f, rig) || root.document?.body?.classList?.contains?.('reduced-motion') ||
+        root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+    state.planted = s.frame;
+    h.send(stepClip(f, h.wet, rig), f.x);
+  }
+  function coreMovement(s, h, p, f, has) {
+    const stable = s.phase === 'fight' && !s.grapple && !s.finale?.transition;
+    const down = grounded(s, f);
+    if (p.f === f && !p.grounded && down && stable && !has('land', f.slot) &&
+        !has('grappleImpact') && !has('harrierDeck')) h.send(landing(f, h.wet), f.x);
+    p.grounded = down;
+    const key = f.animKey, rise = key === 'getup';
+    // During the eight frames of standing up Core deliberately keeps
+    // hitstun and knockdown non-zero until the actor regains control.
+    const free = stable && down && !f.attack && (rise || !f.hitstun) && !f.blockstun && !f.dash;
+    p.walking = free && (f.animKey === 'walkForward' || f.animKey === 'walkBackward');
+    if (!p.walking || p.f !== f) p.contact = null;
+    // The first four-tick exposure in cadenceCore belongs to the loaded
+    // drawing. A held key, hitstop or a rebound out of blockstun is silent.
+    const pose = free && (rise || key === 'crouch' || key === 'guard' || key === 'guardLow');
+    if (!pose || p.f !== f || p.key !== key) {
+      p.key = pose ? key : null;
+      p.played = f.animFrame > 1;
+    }
+    if (!pose || p.played || f.animFrame !== (rise ? 2 : 4)) return;
+    p.played = true;
+    if (s.frame - (p.shift ?? -18) < 16 || has('block') || has('parry') || has('hit') ||
+        root.document?.body?.classList?.contains?.('reduced-motion') ||
+        root.CQC_COMBAT_SPRITES?.strideEnabled?.() === false) return;
+    p.shift = s.frame;
+    h.send(gestureClip(f, key === 'crouch' ? 'c' : 'g'), f.x);
+  }
   function observeCore(s, moveFor, send) {
     if (s.paused) return;
     let history = coreHistory.get(s);
     if (!history || history.frame > s.frame || history.round !== s.round) {
-      history = {round:s.round, actors:[], rounds:new WeakMap(), seen:new WeakSet()};
+      history = {round:s.round, wet:coreWet(s), actors:[], rounds:new WeakMap(), seen:new WeakSet()};
       coreHistory.set(s, history);
     }
     if (history.frame === s.frame) return;
     history.frame = s.frame;
+    history.send = send;
     const boss = s.boss, hazards = boss?.hazards, attack = boss?.attack, events = s.events;
     const has = (kind, slot) => events.some(e => e.type === kind && (slot === undefined || e.slot === slot));
     const machineX = attack?.from?.x ?? boss?.x ?? s.fighters[1]?.x;
@@ -913,6 +1190,10 @@
     const {seen, rounds, actors} = history;
     for (const e of events) {
       const x = e.x ?? (boss && e.slot === 1 ? machineX : s.fighters[e.slot]?.x);
+      if (e.type === 'jump' && s.fighters[e.slot]) {
+        send(launchStep(s.fighters[e.slot], history.wet), x);
+        continue;
+      }
       if (e.type === 'bossWarning') {
         send(e.kind === 'launch' ? 'siren' : 'warning', x);
       } else if (e.type === 'unavailable' || e.type === 'objectiveImmune') {
@@ -963,10 +1244,9 @@
     for (const f of s.fighters) {
       if (boss && f.slot === 1) continue;
       const p = actors[f.slot] ||= {}, a = f.attack;
-      if (p.f === f && !p.grounded && f.y === 0 && !has('land', f.slot)) send('land', f.x);
+      coreMovement(s, history, p, f, has);
       if (p.f === f && boss && f.health > p.health && !has('heal') && !has('ration')) send('heal', f.x);
       p.f = f;
-      p.grounded = f.y === 0;
       p.health = f.health;
       if (boss || !a) { p.attack = null; continue; }
       if (a !== p.attack) { p.attack = a; p.move = moveFor(f, a.name); p.t = -1; }
@@ -1024,6 +1304,7 @@
   for (const [clip, list] of Object.entries(legacy)) for (const event of list.split(' ')) names.set(event, clip);
   function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
+    if (event === 'stance' && details?.stance === 'blade') name = 'draw';
     if (event === 'shot' && details && match) {
       const slot = details.slot, owner = match.fighters?.[slot], boss = match.boss;
       const hazard = slot === 1 && boss?.hazards?.at(-1);
@@ -1043,8 +1324,8 @@
     if (event === 'hit' && details?.damage >= 800) name = 'slam';
     return buffer(ctx, name);
   }
-  root.CQC_BRUITAGES = Object.freeze({mount, silence, versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, observeCore, coveredHit, warm, effect:buffer, volume, channel,
+  root.CQC_BRUITAGES = Object.freeze({mount, silence, choice, stamp:() => play('stamp'), versus, foot, finisher, arsenal, challenge, impact,
+    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, coveredHit, warm, effect:buffer, volume, channel,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });
 })(globalThis);

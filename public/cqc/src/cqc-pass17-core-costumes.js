@@ -35,17 +35,15 @@
     const worldHeight=root.CQC_PASS19_WORLD_SCALE?.displayHeightFor?.(fighter.uid,fighter.costume,'core',entry);
     const height=Number.isFinite(worldHeight)&&worldHeight>0?worldHeight:entry.coreDisplayHeight||root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[fighter.uid]?.coreDisplayHeight||entry.displayHeight;
     const drawPose=Number.isFinite(worldHeight)&&worldHeight>0?{...pose,worldScaleApplied:true}:pose;
-    // Core moves a walking actor directly from held input, without setting
-    // vx. Use the same rounded world coordinate as its duel renderer.
-    if(pose.walk&&(actor.animKey==='walkForward'||actor.animKey==='walkBackward')&&
-       Number.isFinite(actor.x)&&Number.isFinite(actor.speed)&&actor.input&&
-       renderer.hasStride?.(fighter,entry.actions?.walk?.frames?.[0])){
-      const direction=Number(!!actor.input.right)-Number(!!actor.input.left);
-      drawPose.reducedMotion=!!root.document?.body?.classList?.contains('reduced-motion');
-      drawPose.nativeSpriteMotion={worldX:Math.round(actor.x),velocityX:direction*actor.speed,
-        nativeWorldScale:height/entry.displayHeight,source:'engine-core-costume'};
+    // A one-cell walk must match this costume's registered source.
+    // Animated loops get their own support marks from the drawn frames.
+    const walk=pose.walk&&entry.actions?.walk;
+    if(walk&&(walk.frames?.length>1&&walk.loop||renderer.hasStride?.(fighter,walk.frames?.[0]))){
+      drawPose.nativeSpriteMotion=root.CQC_PASS16_CORE_SPRITES?.strideMotion?.(
+        actor,drawPose,state,height/entry.displayHeight,'engine-core-costume');
     }
     c.save();try{if(actor.cloak>0)c.globalAlpha*=.42;renderer.draw(c,fighter,0,0,actor.facing===-1?-1:1,height/entry.displayHeight,drawPose);}finally{c.restore();}
+    if(drawPose.walk)root.CQC_BRUITAGES?.coreFoot?.(state,actor,drawPose.nativeSpriteMotion);
     // Launch waits for both decoded sheets. A mapped native costume never flashes procedural fallback.
     return true;
   }
