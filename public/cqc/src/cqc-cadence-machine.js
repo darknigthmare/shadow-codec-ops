@@ -6,8 +6,29 @@
   const shelves=new Map();
   const deg=Math.PI/180;
   const limit=(v,m)=>Math.max(-m,Math.min(m,v));
-  function register(sheets){
-    for(const entry of sheets)shelves.set(entry[0],entry);
+  function register(sheets,append=false){
+    if(!append){
+      for(const entry of sheets)shelves.set(entry[0],entry);
+      return;
+    }
+    // A supplement may only extend known sheets. Validate the entire
+    // batch before exposing any new hinge or changing a loaded array.
+    const pending=new Map();
+    for(const [sha,kind,...rows] of sheets){
+      const current=shelves.get(sha);
+      if(!current||kind!==current[1]||pending.has(sha)||!rows.length)return false;
+      const next=current.slice();
+      for(const row of rows){
+        for(let i=2;i<next.length;i++){
+          const [x,y,w,h]=next[i];
+          if(x===row[0]&&y===row[1]&&w===row[2]&&h===row[3])return false;
+        }
+        next.push(row);
+      }
+      pending.set(sha,next);
+    }
+    for(const [sha,entry] of pending)shelves.set(sha,entry);
+    return true;
   }
   function lookup(frame,kind){
     const sheet=shelves.get(frame.sha256);
@@ -117,7 +138,7 @@
     const compression=free?0:drop*(seated ? .28 : animal ? .64 : .52);
     if(!free)layer(c,()=>{
       divide(c,line,true,x,y,r,pitch,compression);
-      sample();
+      sample(false,true);
     });
     layer(c,()=>{
       if(free){

@@ -1,5 +1,5 @@
 /* CQC • Local, procedural combat effects. The mixer never owns a combat clock. */
-(function (root) {
+(function mixer(root, audition) {
   'use strict';
   const PROFILE = 'cqc-v044-profile', MUTE = 'cqc.combat.sfx.v1';
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -203,6 +203,7 @@
     level = volume();
     if (output) output.gain.value = level * gain;
     if (!enabled()) silence();
+    if (!button) return;
     button.disabled = !available || !level;
     button.textContent = !available ? 'SON INDISPONIBLE' : !level ? 'VOLUME À ZÉRO' :
       enabled() ? 'BRUITAGES · OUI' : 'BRUITAGES · NON';
@@ -229,7 +230,7 @@
         context = new Context({latencyHint:'interactive'});
         ({input:bus, output} = channel(context, context.destination));
         output.gain.value = level * gain;
-        warm(context);
+        if (!audition) warm(context);
       }
       if (context.state !== 'running') context.resume().catch(() => {});
     } catch { available = false; refresh(); }
@@ -789,14 +790,21 @@
   // A registered walking rig reports continuous travel. Other clips use
   // the renderer's local exposure, independent of global time and speed.
   const exposed = new WeakMap(), plants = new WeakMap();
-  function markFoot(motion, clip, time, index) {
+  function plantIndex(clip) {
     const n = clip?.frames?.length;
-    if (!motion || !clip?.loop || n < 2 || !Number.isFinite(time) || !Number.isInteger(index)) return;
+    if (!clip?.loop || !(n >= 2)) return;
     let offset = plants.get(clip);
     if (offset === undefined) {
       offset = firstPlant.get(clip.frames[0].sha256?.slice(0,12)) ?? (n >= 4 ? 0 : n - 1);
       plants.set(clip, offset);
     }
+    return offset;
+  }
+  function markFoot(motion, clip, time, index) {
+    if (!motion || !Number.isFinite(time) || !Number.isInteger(index)) return;
+    const offset = plantIndex(clip);
+    if (offset === undefined) return;
+    const n = clip.frames.length;
     const turn = Math.floor(Math.floor(time * clip.fps) / n);
     exposed.set(motion, Math.floor((turn * n + index - offset) / (n >= 4 ? n / 2 : n)));
   }
@@ -1342,8 +1350,36 @@
     if (event === 'hit' && details?.damage >= 800) name = 'slam';
     return buffer(ctx, name);
   }
+  // The reader can stop, seek and loop without touching the duel's state,
+  // scheduled voices or preferences. Decode only the sounds it actually uses.
+  if (audition) {
+    level = volume();
+    unlock(audition);
+    audition = true;
+    if (!context || !available) {
+      context?.close?.()?.catch?.(() => {});
+      return null;
+    }
+    return Object.freeze({versus, silence, markFoot, markSupport,
+      stride(s, p, motion, phase) {
+        if (Number.isFinite(phase)) exposed.set(motion, Math.floor(phase * 2));
+        foot(s, p, 640, motion);
+      },
+      ready() {
+        const main = root.CQC_BRUITAGES.status();
+        if (main.volume !== level) output.gain.value = (level = main.volume) * gain;
+        return main.enabled && enabled() && !disposed && context.state !== 'closed';
+      },
+      close() {
+        disposed = true;
+        silence();
+        context.close?.()?.catch?.(() => {});
+      }
+    });
+  }
   root.CQC_BRUITAGES = Object.freeze({mount, silence, choice, stamp:() => play('stamp'), versus, foot, finisher, arsenal, challenge, impact,
-    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, markSupport, coveredHit, warm, effect:buffer, volume, channel,
+    result:() => play('knockout'), core, observeCore, coreFoot, markFoot, plantIndex, markSupport, coveredHit, warm, effect:buffer, volume, channel,
+    preview:e => e?.isTrusted && enabled() && !disposed ? mixer(root, e) : null,
     status:() => ({enabled:enabled(), context:context?.state || 'idle', volume:level, active:active.size, count})
   });
 })(globalThis);

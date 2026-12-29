@@ -3419,12 +3419,15 @@
       if(requested==='walk' && pose.nativeSpriteMotion && !pose.reducedMotion && pose.walk &&
           !pose.jump && !pose.guard && !pose.attack && !pose.animationActive && !pose.crouch && !pose.hit)
         root.CQC_BRUITAGES?.markFoot?.(pose.nativeSpriteMotion,directionalEntry.actions.walk,relative,selected.index);
-      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,air,
+      const walkMotion=requested==='walk' && directionalEntry.actions.walk?.frames.length>1 &&
+        walkEnabled() && root.CQC_CADENCE_MARCHE?.sample(entry,directionalEntry.actions.walk,selected,pose,face,relative);
+      const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,air,walkMotion,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)
         ||root.CQC_PASS35_PW_BOX_ARTICULATION?.drawSourceParts(c,sourceArgs))return true;
       if(air&&!entry.pixelArt&&!entry.costumeParts&&root.CQC_ENVOL.paint(c,frame,image,factor,pose,air))return true;
-      if(pose.ritual&&walkEnabled()&&root.CQC_RITUELS_MATCH?.articulate?.(c,entry,frame,image,factor,pose))return true;
+      if(pose.ritual&&walkEnabled()&&root.CQC_RITUELS_MATCH?.articulate?.(c,entry,frame,image,factor,pose,reflect?-face:face))return true;
+      if(walkMotion&&!pose.ritual&&root.CQC_CADENCE_MARCHE.paint(c,frame,image,factor,pose,walkMotion,reflect?-face:face))return true;
       if(cadence&&cadence.draw(c,entry,selected,image,factor,pose))return true;
       if (frame.clipPolygon) {
         c.beginPath();

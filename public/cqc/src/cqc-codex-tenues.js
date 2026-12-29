@@ -9,6 +9,71 @@
   const walk=el('walk'),jump=el('jump'),course=el('course'),cues=el('cues');
   const portrait=el('head'),head=portrait.getContext('2d'),canvas=el('plan'),c=canvas.getContext('2d');
   const art=window.CQC_CODEX_PORTRAITS,images=new Map();
+  // Effects are opt-in. The actor remains the only source for portraits,
+  // silhouette measurements and the filmstrip. Never sample this overlay.
+  const sight=el('effects'),veil=el('overlay');
+  const sound=window.CQC_CODEX_ECOUTE?.bind(el('ecoute'),dialog);
+  let on=false,ink=null,mark=0,loaded=null,preferences,limit=false,warming=false;
+  function noFlash(){
+    try{
+      const data=localStorage.getItem('cqc-v044-profile');
+      if(preferences!==data){
+        const settings=JSON.parse(data||'{}').settings||{};
+        limit=!!(settings.noFlash||settings.noFlash55||settings.flashes===false);
+        preferences=data;
+      }
+    }catch{return true;}
+    return limit;
+  }
+  function buttons(){
+    sight.setAttribute('aria-pressed',String(on));
+    sight.title=on?'Masquer les effets des techniques':'Montrer départs, trajectoires et balayages';
+    veil.hidden=!on;
+  }
+  function erase(){
+    if(ink)ink.clearRect(0,0,veil.width,veil.height);
+  }
+  function cancelWarmup(){
+    warming=false;
+    sight.removeAttribute('aria-busy');
+  }
+  function prepare(){
+    const view=runtime?.CQC_CODEX_VISEE;
+    if(!on||!view||!ready||loaded===fighter)return;
+    const token=++mark;
+    const subject=loaded=fighter;
+    // Only the overlay waits for the VFX bridge. Its requests already
+    // settle on success, error or timeout. Never swap a partially loaded
+    // shell on a paused pose. The character can still play and seek.
+    warming=true;
+    sight.setAttribute('aria-busy','true');
+    function reveal(){
+      if(token!==mark)return;
+      cancelWarmup();
+      if(on&&ready&&dialog.open&&!playing)render(+timeline.value);
+    }
+    Promise.resolve().then(()=>token===mark&&view.prepare(subject)).then(reveal,()=>{
+      if(token===mark){loaded=null;reveal();}
+    });
+  }
+  function toggle(value){
+    on=value;mark++;cancelWarmup();loaded=null;erase();buttons();
+    if(on)prepare();
+    if(ready&&dialog.open)render(+timeline.value);
+  }
+  sight.onclick=()=>toggle(!on);
+  function paintEffects(p,box,t,frame,transform){
+    if(!on||warming||!p.versusMove||!runtime.CQC_CODEX_VISEE)return;
+    const quiet=reduced.matches||runtime.CQC_COMBAT_SPRITES.strideEnabled()===false;
+    if(!ink)ink=veil.getContext('2d');
+    if(!ink)return;
+    ink.save();
+    try{
+      runtime.CQC_CODEX_VISEE.draw(ink,{fighter,slot:p.moveSlot,tick:t,face,
+        pose:p,box,transform,frame,canvas,noFlash:quiet||noFlash(),reducedMotion:quiet});
+    }finally{ink.restore();}
+  }
+
   // Keep the last two sheets. Switching back to a neighbour costs no decode.
   function decode(file){
     const cached=images.get(file);
@@ -64,7 +129,7 @@
     if(row){
       const [ticks,stride,note]=row;
       const travel=runtime.CQC_PASS34_LIGHT_ARTICULATION?.gait?.(0,0,stride,0)?.cycle;
-      if(travel>0)return {ticks,travel,note};
+      if(travel>0)return {ticks,travel,stride,note};
     }
     if(uid==='pass19__fenrir_mgr')return {ticks:54,note:'Les pattes se relaient en diagonale sous le rail du canon.'};
     if(uid==='core__cunningham')return {ticks:126,label:'Survol',note:'La plateforme tient son altitude pendant que ses armes corrigent leur visée.'};
@@ -138,6 +203,7 @@
   function drawPursuit(p,box){
     const {native,registry}=pursuit,model=native.controller,rig=runtime.CQC_PASS18_MACHINES.physical(fighter.uid,face);
     const pose=p.walk?pawCycle(model,face,p.stridePhase):native.sample(p.entityKey,face,p);
+    if(p.walk)p.codexPaws=pose.feet;
     const b=native.neutralBounds(face),pad=box.padding;
     const sc=Math.min((box.width-pad*2)/b.width,(box.height-pad*2)/b.height);
     c.save();
@@ -233,10 +299,12 @@
     for(const id of ['enlarge','face','move','speed','prev','next','tick','play'])el(id).disabled=!active;
   }
   function stop(){
+    sound?.stop();
     cancelAnimationFrame(raf);playing=false;play.textContent='Lire';
   }
   function clear(){
     stop();request?.abort();ready=false;pursuit=null;
+    mark++;cancelWarmup();loaded=null;erase();
     gait=null;setWalk(null);walk.hidden=jump.hidden=cues.hidden=true;setCourse(0);
     enable(false);el('retry').hidden=true;
     canvas.dataset.ready='false';portrait.dataset.ready='false';delete portrait.dataset.kind;
@@ -287,9 +355,11 @@
       attackPhase,animationActive:true,attackTime:t/60,attack:k===1,
       phaseProgress:offset/Math.max(1,duration),actionTime:offset/60};
   }
-  function render(t){
+  function render(t,before){
     if(!ready)return;
+    erase();
     const p=pose(t);
+    if(on&&p.versusMove?.kind==='projectile')p.nativeSpriteMotion=runtime.CQC_CODEX_VISEE?.motion?.(fighter,p.moveSlot,face)||{};
     const box={x:0,y:0,width:840,height:780,padding:rig?64:95,selection:!!(p.walk&&gait.articulated)};
     c.clearRect(0,0,840,780);
     // The combat camera centres the reach of long attacks. Single-cell
@@ -310,6 +380,7 @@
       c.save();
       c.setTransform(k,0,0,k,420*(1-k)+face*(x+dx),390*(1-k)+y);
     }
+    const transform=on&&p.versusMove?c.getTransform():null;
     let painted;
     try{
       const riding=p.walk&&fighter.uid==='core__cunningham';
@@ -320,6 +391,7 @@
           runtime.CQC_COMBAT_SPRITES.drawFitted(c,fighter,box,face,p);
     }finally{if(framing)c.restore();}
     if(!painted){failed();return;}
+    paintEffects(p,box,t,painted,transform);
     timeline.value=t;
     const name=flight?(t===0?'Appui':t<17?'Montée':t<19?'Sommet':t<34?'Descente':'Réception'):
       p.walk?gait.label||'Marche':{startup:'Préparation',active:'Action',recovery:'Reprise'}[p.attackPhase]||'Repos';
@@ -334,6 +406,7 @@
       }
     }
     canvas.dataset.ready='true';canvas.dataset.pose=flight?'jump':p.walk?'walk':p.attackPhase||'idle';
+    if(before!==undefined&&playing)sound?.step(runtime,fighter,p,t,before,+timeline.max,gait);
   }
   function failed(){
     clear();notice.textContent='Gestes indisponibles pour cette tenue.';
@@ -456,12 +529,13 @@
     if(flight&&before<max&&progress>=max+1)progress=max;
     if(progress>=max+1){progress=0;}
     const tick=Math.floor(progress);
-    if(before!==tick)render(tick);
+    if(before!==tick)render(tick,before);
     if(playing)raf=requestAnimationFrame(advance);
   }
   function start(){
     if(!ready)return;
     progress=Number(timeline.value);playing=true;play.textContent='Pause';
+    if(!progress)sound?.step(runtime,fighter,pose(0),0,-1,+timeline.max,gait);
     stamp=performance.now();raf=requestAnimationFrame(advance);
   }
   function technique(auto,tick){
@@ -501,7 +575,7 @@
         await library.ensure(uid,costume,{retry:true,signal:own.signal});
       }else if(!await runtime.CQC_COMBAT_SPRITES.whenReady(uid,{...fighter,retry:true}))throw Error();
       if(own.signal.aborted||!dialog.open)return;
-      notice.textContent='';ready=true;enable(true);
+      notice.textContent='';ready=true;enable(true);prepare();
       gait=cycle();walk.hidden=!gait;
       jump.hidden=!runtime.CQC_ENVOL||!runtime.CQC_COMBAT_SPRITES.strideEnabled();
       canvas.dataset.uid=uid;canvas.dataset.costume=costume;
@@ -710,6 +784,8 @@
     runtime=frame.contentWindow;
     const game=runtime.__CQC055Versus;
     if(!game)return;
+    sight.hidden=!runtime.CQC_CODEX_VISEE;
+    el('ecoute').hidden=!sound||!runtime.CQC_BRUITAGES?.preview;
     roster=game.fighters;
     search.value='';face=1;
     const selected=window.__CQC053Roster.getPicks();
@@ -718,7 +794,7 @@
   }
   el('open').onclick=open;
   el('close').onclick=()=>dialog.close();
-  dialog.addEventListener('close',clear);
+  dialog.addEventListener('close',()=>{clear();toggle(false);});
   search.oninput=()=>filter(list.value);
   list.onchange=()=>show();look.onchange=load;el('retry').onclick=load;
   move.onchange=()=>technique(!reduced.matches);
@@ -752,6 +828,7 @@
     jump.hidden=!runtime.CQC_ENVOL||!runtime.CQC_COMBAT_SPRITES.strideEnabled();
     if(heldTick!==null&&(flight?jump.hidden:!next))technique(false,heldTick);
     gait=next;walk.hidden=!gait;
+    if(on&&heldTick===null&&move.value!=='idle')render(+timeline.value);
     if(heldTick===null){
       setWalk(null);
       if(move.value==='idle')technique(false,Math.min(+timeline.value,restLength()-1));

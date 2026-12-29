@@ -478,6 +478,7 @@
       corePixels=finite(nativeMetadata?.coreDisplayHeight,nativePixels),
       worldRatio=root.CQC_PASS19_WORLD_SCALE?.height?.({uid,costume:f.costume||'original'})?.ratio||1;
     const nativeWorldScale=corePixels/nativePixels*worldRatio;
+    if(f.animKey==='dash')pose.dash=true;
     if(pose.walk&&f.animKey!=='dash'){
       pose.nativeSpriteMotion=strideMotion(f,pose,state,nativeWorldScale,'engine-core-owner');
     }else if(Number.isFinite(f.x)&&Number.isFinite(f.vx)){

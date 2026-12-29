@@ -250,10 +250,10 @@
  // Their visible boots stay on the original sheet. The lid, panels and
  // any stowed weapon move as one, never on a calibrated firing stroke.
  function suspension(c,args,q){
-  const {cadence,air,frame,image,factor,entry,pose={}}=args;
-  if((!air&&!cadence)||q.ko||(!air&&pose.jump)||pose.versusMove?.kind==='projectile'||
+  const {cadence,air,walkMotion,frame,image,factor,entry,pose={}}=args;
+  if((!air&&!walkMotion&&!cadence)||q.ko||(!air&&pose.jump)||pose.versusMove?.kind==='projectile'||
      (q.requested==='shoot'&&!pose.versusMove)||finite(pose.boxFireAge))return false;
-  const load=air ? air.upper:cadence.score(entry.uid,pose);
+  const load=air ? air.upper:walkMotion||cadence.score(entry.uid,pose);
   if(!load||(!load.tilt&&!load.drop))return false;
   const row=byKey.get(key(frame)),w=frame.rect[2],h=frame.rect[3];
   const seam=row.seam,center=w/2;

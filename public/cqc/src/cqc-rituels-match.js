@@ -354,7 +354,7 @@
     }
     c.restore();
   }
-  function articulate(c,entry,frame,image,factor,pose){
+  function articulate(c,entry,frame,image,factor,pose,sourceFacing){
     if(!pose.ritual||pose.reducedMotion||entry.pixelArt||entry.costumeParts||
        pose.ko||pose.getup||!pose.inMatch)return false;
     const bench=root.CQC_CADENCE,model=bench?.lookup(frame);
@@ -366,7 +366,7 @@
       }
     }
     // The leg solver is allowed to bend the knee, never to move the sole.
-    return bench.paint(c,frame,image,factor,model,pose.ritual,null,{motion:true});
+    return bench.paint(c,frame,image,factor,model,pose.ritual,null,{motion:true,plantedFacing:pose.walk&&sourceFacing});
   }
 
   // Use the articulated bridge, including its paired cameras, textures and

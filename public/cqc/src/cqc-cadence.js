@@ -255,6 +255,10 @@
       const k=gain*.01;
       velocity={tilt:velocity.tilt*k,drop:velocity.drop*k,arm:velocity.arm*k,nod:velocity.nod*k};
     }
+    // A shared page may store both directions in the same measured
+    // coordinates. Keep the cut and turn its angles into the view.
+    if(pose?.plantedFacing===-sign)
+      velocity={tilt:-velocity.tilt,nod:-velocity.nod,arm:-velocity.arm,drop:velocity.drop};
     const planted=Array.isArray(edge?.[0]);
     const [seam,hx,hy]=planted?edge:[edge,bx,by];
     const f=h/200*factor,left=100-width*.5,right=100+width*.5;
@@ -288,14 +292,40 @@
       for(const item of strings)outline(item,0);
       c.clip('evenodd');
     }
-    const sample=(torso=false)=>{
-      if(sign<0||mask)c.save();
+    // Normalizing a left-facing drawing to 200 units then reflecting it
+    // back can change which texel reaches the floor. Keep the clipping
+    // plane but sample the grounded drawing in its original coordinates.
+    const feet=pose?.plantedFacing&&c.setTransform&&c.getTransform?.();
+    // Only the optional Codex layer can supply an observation point.
+    // Read it on the moving forearm if the weapon belongs to that clip.
+    const tip=motion?.source==='codex'&&!frame.muzzle&&pose?.entityKey?.startsWith('codex-')&&motion.codexMuzzle?.(frame);
+    let grip=false;
+    if(tip&&arm){
+      const u=(tip[0]-x)/w,v=(tip[1]-y)*200/h;
+      grip=left+(sign>0?u:1-u)*width>=arm[0]+1&&v>=arm[2]&&v<=arm[3];
+    }
+    const sample=(torso=false,lower=false,forearm=false)=>{
+      const native=lower&&feet;
+      if(sign<0||mask||native)c.save();
       if(sign<0){c.translate(200,0);c.scale(-1,1);}
-      if(mask)c.clip(mask);
+      if(mask&&!native)c.clip(mask);
       if(torso&&frame.muzzle)barrel(c,frame,motion,sign,left,0,width,200);
+      if(tip&&(grip?forearm:torso))barrel(c,{rect:frame.rect,muzzle:tip},motion,sign,left,0,width,200);
       if(region)region(left,0,width,200);
-      c.drawImage(image,x,y,w,h,left,0,width,200);
-      if(sign<0||mask)c.restore();
+      if(native){
+        c.setTransform(feet);
+        const sw=w*factor,sh=h*factor;
+        if(mask){
+          c.beginPath();
+          for(let i=0;i<frame.clipPolygon.length;i++){
+            const p=frame.clipPolygon[i],u=(p[0]-px)*sw,v=(p[1]-py)*sh;
+            if(i)c.lineTo(u,v);else c.moveTo(u,v);
+          }
+          c.closePath();c.clip();
+        }
+        c.drawImage(image,x,y,w,h,-sw*px,-sh*py,sw,sh);
+      }else c.drawImage(image,x,y,w,h,left,0,width,200);
+      if(sign<0||mask||native)c.restore();
     };
     function joint(x,y,angle,d=0){
       c.translate(x,y+d);c.rotate(angle);c.translate(-x,-y);
@@ -338,7 +368,7 @@
       divide(false);
       if(strings)exclude();
       if(legs)legs.paint(c,sample);
-      else sample();
+      else sample(false,true);
       c.restore();
       if(shift)c.translate(shift,0);
       joint(hx,hy,lean,sink);
@@ -358,7 +388,7 @@
         const [ex,ey,y0,y1]=arm;
         c.save();joint(ex,ey,shoulder);
         const sleeve=clamp(.65+Math.abs(shoulder)*Math.max(ey-y0,y1-ey),.65,4.5);
-        slice(ex-sleeve,y0,right+1,y1);sample();c.restore();
+        slice(ex-sleeve,y0,right+1,y1);sample(false,false,true);c.restore();
       }
       if(strings)for(const item of strings){
         // The wrist leads and the bob tends back to vertical. Both the

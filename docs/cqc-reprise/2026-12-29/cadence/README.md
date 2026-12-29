@@ -284,3 +284,29 @@ node docs/cqc-reprise/2026-12-27/optique/envol.mjs 0 8
 ```
 
 Omettre les deux bornes pour parcourir les 382 combattants. L'option `--cadres` relève les limites de l'image. Le mode complet vérifie aussi la lecture à rebours. La variable `CQC_CAPTURE` désigne un dossier existant qui recevra les mesures.
+
+## Marches, tirs et son dans le dossier
+
+Les commandes **Effets** et **Écoute** s'activent séparément dans le dossier d'une tenue. Les effets suivent la même horloge que le geste. Au ralenti, le coup part à son image et garde le timbre enregistré par le mélangeur du jeu. Le curseur et la pause restent muets. La fermeture coupe le mélangeur de consultation. Les préférences du match restent intactes.
+
+Le dessin du combattant et celui de l'arme forment l'image principale. Les lignes de visée, flammes, projectiles et balayages occupent un calque indépendant qui attend la fin du chargement des textures. La lecture du corps ne s'arrête jamais pour ce chargement. La galerie et ses mesures de silhouette gardent l'image principale. L'option sans flash retire les éclats ajoutés. Une flamme déjà peinte sur une planche reste visible.
+
+### Repères de contrôle
+
+| Essai | Résultat |
+| --- | --- |
+| 382 combattants, dix techniques et deux directions | 7 638 gestes admis par le moteur de consultation. Il manque la cible étourdie nécessaire aux deux projections conditionnelles de Raiden. |
+| 1 328 trajectoires avec géométrie complète dans Chromium | Les 3 304 départs observés conservent leurs instants du Versus. Les douze roquettes du Slider sont présentes. |
+| 61 dessins de tir historiques | 50 canons localisés dont sept avec une flamme peinte. Les onze autres conservent le projectile sans ajouter de flamme sur une main vide. L'observateur de recul prend la matrice du bras à l'instant du tir. |
+| Vérification sonore séparée, 7 640 techniques orientées | 10 328 effets aux mêmes instants que les évènements de référence. Sur 238 séquences, l'absence de cible ou d'action audible laisse le son au repos. |
+| Couche graphique et contexte audio dans le dossier | Meryl prépare la salve au pas 0 et tire aux pas 35, 41, 47, 53, 59 et 65. Retour sur image, chargement ralenti, quatre tailles de fenêtre entre 320 et 1 250 pixels, agrandissement et inversion du côté. |
+| 392 entrées de marche à plusieurs dessins, 784 vues orientées | Les poses distinctes cumulées passent de 1 826 à 6 922 aux mêmes instants. 782 vues progressent. Blade Wolf garde les neuf poses de son articulation propre dans les deux sens. |
+| 527 cellules auparavant rigides dans les gestes de match | 17 304 lectures sur 328 640 pas. Les repères sollicitent deux pièces sur 3 124 lectures, trois sur 14 022 et quatre sur 158. |
+| 13 844 échantillons de marche et 1 874 prélèvements supplémentaires de Core | Les rectangles, la ligne basse et le centre des dix lignes inférieures au seuil alpha 64 restent en place. |
+
+Les poses articulées ajoutent une reprise d'appui entre les dessins sans changer leur cadence de sélection. Les options de réduction des mouvements conservent les dessins natifs. L'essai isolé de son utilise la géométrie standard. La position des buses des machines se vérifie dans le Versus équipé. Une munition peut quitter le cadre du dossier. La simulation d'aperçu se termine avec la commande, sans cible dessinée ni faux dommage.
+
+```sh
+node --test scripts/test-cqc-cadence-marche.mjs scripts/test-cqc-codex-ecoute.mjs scripts/test-cqc-codex-visee.mjs scripts/test-cqc-codex-recul.mjs
+node docs/cqc-reprise/2026-12-27/optique/calques.mjs
+```
