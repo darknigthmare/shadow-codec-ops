@@ -84,7 +84,8 @@
       c.beginPath();c.rect(98-width*.5,cut-.28,width+4,205-cut);
       c.rect(rig.caps[k],cut-8,rig.caps[k+1]-rig.caps[k],9);c.clip();
     }
-    sample();c.restore();
+    const upper=oy<rig.ay;
+    sample(false,false,false,side<0?(upper?'R':'S'):(upper?'U':'D'));c.restore();
   }
   function leg(c,sample,rig,side,p,f,x,y){
     const {hx,hy,kx,ky,ax,ay}=p,{c:co,s,r,q}=f;
@@ -137,13 +138,13 @@
     return {x,y,paint(c,sample){
       c.save();c.translate(x,y);
       if(rig.caps&&model.body)belt(c,width,model.body);
-      c.beginPath();c.rect(98-width*.5,-4,width+4,cut+4.72);c.clip();sample();c.restore();
+      c.beginPath();c.rect(98-width*.5,-4,width+4,cut+4.72);c.clip();sample(false,false,false,'B');c.restore();
       leg(c,sample,rig,-1,rear,back,x,y);
       leg(c,sample,rig,1,lead,front,x,y);
       // One identity sampling of both boots. No scale, translation,
       // rotation or filtering change reaches either sole.
       c.save();c.beginPath();c.rect(98-width*.5,ay-.72,width+4,204-ay);
-      c.clip();sample();c.restore();
+      c.clip();sample(false,false,false,'F');c.restore();
     }};
   }
   root.CQC_TRANSFERT=Object.freeze({register,prepare});

@@ -380,4 +380,21 @@ Un pas désigne ici une mise à jour à 60 Hz. Un dessin est un rectangle préci
 
 Depuis la racine, `node docs/cqc-reprise/2026-12-27/optique/mesure-dessins.mjs` vérifie le relevé `Maree-dessins.jsonl.gz`. Le collecteur `dessins.mjs` mesure la cellule retenue par le lecteur du jeu, en préparation, pendant l'activité et pendant le retour, sans compter plusieurs fois le même rectangle. Pour les machines assemblées il n'existe pas de rectangle unique représentatif de l'ensemble.
 
-Les 3 441 apparences donnent 68 820 lectures sur 3 470 742 pas. Les 27 assemblages couvrent 540 de ces lectures. Pour les autres, 4 687 feuilles et 26 700 rectangles distincts alimentent les 68 280 lectures, dont 68 120 avec trois dessins et 160 avec six à douze dessins. Ces dernières correspondent aux huit tenues de Parallaxe. C'est l'état de référence avant l'enrichissement des transitions. Les articulations et les effets ont leur propre mesure, indépendante de ces nombres.
+Les 3 441 apparences donnent 68 820 lectures sur 3 470 742 pas. Les 27 assemblages couvrent 540 de ces lectures. Pour les autres, 4 687 feuilles et 26 700 rectangles distincts alimentent les 68 280 lectures, dont 67 932 avec trois dessins, 188 avec quatre et 160 avec six à douze dessins. Ces dernières correspondent aux huit tenues de Parallaxe. C'est l'état de référence avant l'enrichissement des transitions. Les articulations et les effets ont leur propre mesure, indépendante de ces nombres.
+
+## Gestes, matières et prises de contact
+
+La même technique peut effleurer le sol avec une griffe, une botte ou le bord d'un caisson selon la tenue choisie. Le point de départ du sillage est lu sur la feuille de cette tenue, reporté sous la transformation de la pièce et transmis à l'effet par le jeton du combattant. L'effet accompagne le geste même s'il rate. L'étincelle de contact dépend toujours de la collision du moteur. Une lame ou une hache possédant déjà un tracé garde la priorité.
+
+| Contrôle | Résultat |
+|---|---|
+| Repérage | 8 882 poses relues sur 4 193 feuilles, dont 8 804 rectangles distincts. La relecture a changé 5 651 fiches, dont 5 131 positions et 2 719 matières, avec recouvrement. |
+| Matières | 4 739 mains, 1 525 bottes, 681 crosses, 736 griffes, 1 019 mécanismes, 50 tentacules et 132 caisses. Les deux côtés possèdent leur propre entrée quand le dessin change. |
+| Calage géométrique | Sur les masques de ces poses à 225 px de référence, 122 740 positions actives sur 122 740 retrouvent la matière visible. La distance maximale au centre du pixel couvert est de 0,716 px après arrondi par excès. 197 des 26 536 passages de cellule gardent un point fixe, notamment les appuis bas. Une même commande peut changer de cellule en cours d'activité. |
+| Lecture du Codex | 17 combattants, 1 100 lectures orientées, 5 064 pas actifs avec sillage, 3 300 retours au curseur identiques. Aucune modification du corps ni sortie de cadre. La marge minimale de 7 px est mesurée sur la réduction à 210 × 195. |
+| Saisies de Fenrir | Le talon entre dans la portée et dans le volume du défenseur avant recul pour les 32 scénarios, contre zéro précédemment. Les trois autres appuis restent au sol. Le point de collision haut peut encore se trouver à 10,23 px de la matière visible lorsque le défenseur masque le membre. |
+| Bruitages | 29 nouveaux timbres. Sur 34 986 départs sans lame du Versus, 11 396 changent de son. 9 944 se distinguent du costume de base. 118 essais avec douze voix simultanées donnent une crête absolue de 0,845. |
+
+Le contrôle sur masques examine l'ancrage des feuilles. Il ne couvre ni l'ordre de superposition du navigateur, ni les appels qui passent par un assemblage spécialisé. Dans le navigateur, les caisses et le loup utilisent les transformations de leurs panneaux et de leurs pattes. Avant ces branchements, 114 des 1 556 pas du premier échantillon ne présentaient aucun sillage. Ces mêmes pas sont couverts après correction.
+
+Le script `frappe.mjs`, dans le dossier `2026-12-27/optique`, lit les deux orientations du Codex successivement avec et sans effets. `--selection=chemin.json` prend un tableau d'identifiants de combattants. `--debut` et `--fin` délimitent une plage. Il compare le corps, le calque, les sorties des fenêtres actives et les retours du curseur. L'option `--court` ne vérifie qu'un côté et un retour. Les résultats complets n'utilisent pas cette option.

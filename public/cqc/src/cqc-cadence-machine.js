@@ -194,7 +194,7 @@
             c.translate(slide,slide*part[7]/100);
           }else pivot(c,u,v,turn);
           c.beginPath();cut(c,part,left,right,tube ? .36 : .52+Math.abs(turn)*radius);
-          c.clip();sample(false,false,false,j===9?'0':'');
+          c.clip();sample(false,false,false,String(j-9));
           if(lens.length&&belongs(part,lens))sight(c,lens,arm-nod,sample);
         });
       }

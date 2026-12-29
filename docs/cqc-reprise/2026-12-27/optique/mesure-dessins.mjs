@@ -77,6 +77,10 @@ for(const [key,counts]of Object.entries(commands)){
   spread[key]={min:counts[0],median:(counts[n-1]+counts[n])/2,max:counts.at(-1),
     single:counts.filter(n=>n===1).length,atLeastFive:counts.filter(n=>n>=5).length};
 }
+const histogram={};
+for(const counts of Object.values(commands))for(const n of counts)histogram[n]=(histogram[n]||0)+1;
+assert.equal(Object.values(histogram).reduce((a,b)=>a+b,0),actions);
+console.log({histogram});
 console.log({actors:looks.size,appearances:seen.size,commands:total,steps,actions,blocks,types,
   sheets:sheets.size,sourceRectangles:frames.size,repeatRectanglesInSameLook:dupes});
 console.table(spread);

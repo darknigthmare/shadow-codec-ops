@@ -246,6 +246,23 @@
   }finally{c.restore();}
   return true;
  }
+ // Read the same seam as the shell, not the generic hip in the
+ // humanoid atlas. The toe stays grounded when the lid rocks.
+ function contact(c,args,seam=null){
+  const {entry,frame,factor,pose}=args;
+  if(pose?.attackPhase!=='active'||pose.versusMove?.kind!=='melee')return;
+  const read=root.CQC_FRAPPE?.reader(frame,pose,entry.uid);
+  if(!read)return;
+  const w=frame.rect[2]*factor,h=frame.rect[3]*factor;
+  const mark=()=>read(c,'*',-w*frame.pivot[0],-h*frame.pivot[1],w,h);
+  if(!seam){mark();return;}
+  const [x,y]=read.pixel;
+  const i=seam.findIndex(p=>p[0]>=x);
+  const a=seam[Math.max(0,i<0?seam.length-1:i-1)],b=seam[i<0?seam.length-1:i];
+  const edge=a[0]===b[0]?a[1]:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+  if(y>=edge)mark();
+  else return mark;
+ }
  // The operators take the weight under the lower edge of the box.
  // Their visible boots stay on the original sheet. The lid, panels and
  // any stowed weapon move as one, never on a calibrated firing stroke.
@@ -290,6 +307,7 @@
   const press=h*load.drop*.0038*loadFactor;
   const [u,v]=atSource([center,y],frame,factor);
   const underlap=h*.008;
+  const shellMark=contact(c,args,seam);
   c.save();
   try{
    // Follow the moving hem across both ends. The overlap is concealed
@@ -302,6 +320,7 @@
   c.save();
   try{
    c.translate(u,v+press*factor);c.rotate(tilt);c.translate(-u,-v);
+   shellMark?.();
    c.beginPath();path(c,q.parts.find(part=>part.id==='carton_shell').sourcePolygon,frame,factor);
    c.clip();whole(c,image,frame,factor);
   }finally{c.restore();}
@@ -313,7 +332,7 @@
   if(!owns(entry,frame))return drawArchive(context,args);
   const q=inspect(entry.uid,frame,pose,{factor,requested,worldMotion:args.worldMotion});
   if(q&&!q.barrel?.recoil&&!q.barrel?.rotation&&suspension(context,args,q))return true;
-  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){whole(context,image,frame,factor);return true;}
+  if(!q?.barrel||(!q.barrel.recoil&&!q.barrel.rotation)||q.ko){contact(context,args);whole(context,image,frame,factor);return true;}
   const sight=sights.get(frame.rect.join(',')),w=frame.rect[2],h=frame.rect[3];
   const [x,y]=atSource(q.barrel.pivot,frame,factor),[sx,sy]=q.barrel.slide;
   context.save();try{context.beginPath();path(context,[[0,0],[w,0],[w,h],[0,h]],frame,factor);path(context,sight.opening,frame,factor);context.clip('evenodd');whole(context,image,frame,factor);}finally{context.restore();}

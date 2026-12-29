@@ -85,13 +85,32 @@
   throw:[11,8,-14,-13,28,47],special:[0,0,9,6],specialDown:[-4,12,11,15],
   specialForward:[9,10,-8,-6],specialBack:[-6,9,3,-11],super:[0,0,16,9],utility:[-4,7,-9,-17]
  };
- function gesture(input,pose,motion){
+ // The forward paw clears the victim. The far wrist takes one short
+ // step under the shoulder and rests there for all three active ticks.
+ // Both hind supports remain under load. Keep the chassis and rail trajectories.
+ function grip(input,pose,motion){
+  const m=pose.versusMove;
+  if(pose.moveSlot!=='throw'||m?.kind!=='melee'||m.level!=='throw'||!(m.reach>0)||
+     !pose.animationActive||pose.hit||pose.ko||input.airborne||!Number.isFinite(pose.phaseProgress))return;
+  const t=pose.phaseProgress;
+  const age=pose.attackPhase==='startup'?(1-t)*m.startup:pose.attackPhase==='active'?0:
+   pose.attackPhase==='recovery'?t*m.recovery+1:6;
+  if(!(age>=0&&age<6))return;
+  const {facing,position:[x,y]}=input,side=facing==='right'?1:-1;
+  pads[facing]??=model.sample({position:[0,0],facing}).feet;
+  const [sole]=pads[facing].find(f=>f.name==='front_far').foot;
+  const weight=smooth(1-age/6),distance=motion?24:22;
+  const lift=(motion?36:12)*weight*(1-weight);
+  return {position:[x+sole-side*distance*weight,y-lift],contact:lift<1e-8};
+ }
+ function gesture(input,pose,motion,hold){
   const [drive,drop,bow,nod,reach=0,rise=0]=gestures[pose.moveSlot];
   const {facing,position:[x,y]}=input,side=facing==='right'?1:-1;
   const stride=root.CQC_MACHINES_SIGNAUX.transfer(motion,35,23);
   const feet={};
   pads[facing]??=model.sample({position:[0,0],facing}).feet;
   for(const {name,foot} of pads[facing]){
+   if(hold&&name==='front_far'){feet[name]=hold;continue;}
    const front=name.startsWith('front'),primary=name==='front_near';
    const step=stride?.[front!==name.endsWith('far')?0:1];
    const lift=step?step.lift:primary?rise*motion.arm:0;
@@ -129,10 +148,21 @@
    }
   }
   const motion=pose.versusMove&&root.CQC_MACHINES_SIGNAUX?.command({...pose,face:input.facing==='right'?1:-1});
+  const hold=grip(input,pose,motion);
   if(motion&&!input.airborne){
    trails.delete(session);
    session.sample(input);
-   return gesture(input,pose,motion);
+   return gesture(input,pose,motion,hold);
+  }
+  if(hold){
+   // The reduced session also owns the other three supports. Replace only
+   // the closed chain solved for this grip. Leave its cached pose intact.
+   const base=session.sample(input);
+   const solved=model.sample({...input,feet:{front_far:hold}});
+   const parts=new Map(base.parts);
+   for(const name of ['front_far_upper','front_far_lower','front_far_paw'])parts.set(name,solved.parts.get(name));
+   const feet=base.feet.map((p,i)=>p.name==='front_far'?solved.feet[i]:p);
+   return {...base,parts,feet,reachable:feet.every(f=>!f.reachLimited),reachLimitedFeet:feet.filter(f=>f.reachLimited).map(f=>f.name)};
   }
   const brace=!input.airborne&&(pose.hit&&pose.impact?root.CQC_CHOC?.bearing(pose.impact):
    !input.velocityX&&pose.defense&&root.CQC_GARDE?.bearing(pose.defense));

@@ -122,6 +122,21 @@
   context.save();try{context.scale(factor,factor);
    if(nativePose.attackPhase==='active'&&nativePose.nativeSpriteMotion)
     root.CQC_TRANCHANT?.saw(context,nativePose,d.facing,tr.get('chainsaw_blade'));
+   if(nativePose.attackPhase==='active'&&nativePose.nativeSpriteMotion&&
+      (requested==='punch'||requested==='low')&&nativePose.versusMove?.kind==='melee'){
+    // This actuator replaces the flat punch/low drawings. Use the
+    // foremost opaque claw on the actual articulated front foot.
+    const read=root.CQC_FRAPPE?.reader(frame,nativePose,entry.uid);
+    if(read){
+     const x=d.facing===1?16.5:-17.5,y=d.facing===1?23.5:20.5;
+     const h=d.nativeBodyHeight,w=h*frame.rect[2]/frame.rect[3];
+     context.save();
+     try{
+      context.transform(...tr.get('front_near_foot'));
+      read(context,'joint',x,y,w,h);
+     }finally{context.restore();}
+    }
+   }
    for(const part of parts){const g=groups.get(d.id).get(part.group),m=tr.get(part.group);context.save();try{context.transform(...m);context.beginPath();for(const ring of part.rings){ring.forEach(([x,y],i)=>i?context.lineTo(x-g.pivot[0],y-g.pivot[1]):context.moveTo(x-g.pivot[0],y-g.pivot[1]));context.closePath();}context.clip('evenodd');const [sx,sy,sw,sh]=part.rect;context.drawImage(source,sx,sy,sw,sh,sx-g.pivot[0],sy-g.pivot[1],sw,sh);}finally{context.restore();}}
   }finally{context.restore();}
   return true;

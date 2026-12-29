@@ -104,7 +104,8 @@
        pose.hit||pose.ko||pose.getup||!finite(pose.phaseProgress)||
        pose.phaseProgress<0||pose.phaseProgress>1)return;
     const cell=sheets.get(frame?.sha256)?.get(frame.rect.join(','));
-    if(!cell||cell.owner!==uid||!cell.moves.some(([name,tag])=>name===pose.moveSlot&&tag===move.tag))return;
+    if(!cell||cell.owner!==uid||!cell.moves.some(([name,tag])=>name===pose.moveSlot&&tag===move.tag))
+      return root.CQC_FRAPPE?.reader(frame,pose,uid);
     const {w,h,carriers,ink,side,group}=cell,points=[];
     const progress=pose.phaseProgress,slot=pose.moveSlot;
     let count=0;
@@ -249,6 +250,7 @@
   }
   function draw(ctx,token,options){
     const entries=traces.get(token);
+    if(!entries)return !!root.CQC_FRAPPE?.draw(ctx,token,options);
     if(!Array.isArray(entries))return paint(ctx,entries,options);
     for(let i=entries.length-1;i>=0;i--)if(!paint(ctx,entries[i],options,i>0))return false;
     return true;

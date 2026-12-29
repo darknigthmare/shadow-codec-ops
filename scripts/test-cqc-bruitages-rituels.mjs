@@ -212,7 +212,7 @@ test('Core throws suppress duplicate landing. Weapon changes use one existing ev
     return out;
   };
   r.unlock();
-  assert.deepEqual(run('solid','throw'),[[32,'slam'],[72,'servo']]);
+  assert.deepEqual(run('solid','throw'),[[15,'lift'],[32,'slam'],[72,'servo']]);
   assert.deepEqual(run('raiden_mgs2','d'),[[22,'latch'],[86,'draw']]);
 });
 

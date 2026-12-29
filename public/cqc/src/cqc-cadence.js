@@ -363,12 +363,13 @@
       if(mask&&!native)c.clip(mask);
       if(torso&&frame.muzzle)barrel(c,frame,motion,sign,left,0,width,200);
       if(tip&&(grip?forearm:torso))barrel(c,{rect:frame.rect,muzzle:tip},motion,sign,left,0,width,200);
-      if(readEdge&&(torso||forearm||lower||mount))
+      if(readEdge&&!native&&(torso||forearm||lower||mount))
         readEdge(c,forearm?'A':lower?'L':mount||'T',left,0,width,200);
       if(region)region(left,0,width,200);
       if(native){
         c.setTransform(feet);
         const sw=w*factor,sh=h*factor;
+        if(readEdge)readEdge(c,'L',-sw*px,-sh*py,sw,sh);
         if(mask){
           c.beginPath();
           for(let i=0;i<frame.clipPolygon.length;i++){
@@ -477,7 +478,7 @@
       if(neck){
         const [nx,ny,x0,x1]=neck;
         c.save();joint(nx,ny,turn);
-        slice(x0,-2,x1,ny+Math.abs(turn)*(x1-x0)*.45+.4);sample();c.restore();
+        slice(x0,-2,x1,ny+Math.abs(turn)*(x1-x0)*.45+.4);sample(false,false,false,'N');c.restore();
       }
     }finally{c.restore();}
     return true;

@@ -134,6 +134,74 @@
       air(6670,620,99,.443,64,5), wake(1240,173,116,.242,68,6,196)],
     induction: [air(790,6170,95,.29,0,33), wake(611,3670,106,.194,0,50,198,92), tone(526,3250,121,.207,1,51,2.08),
       wake(3470,1120,119,.232,57,14,425,92), tone(2470,792,106,.141,55,9,2.21)],
+    // The rack, ram and miniature drive move before any strike is confirmed.
+    actuator: [tone(262,971,84,.152,0,9,2.4), wake(512,3640,108,.21,0,19,412,62),
+      air(480,3570,88,.31,0,21), tone(708,183,94,.103,56,4,1.96), air(4120,1340,57,.289,65,2.5)],
+    hydraulic: [air(291,1370,160,.45,0,26), tone(72,213,167,.228,0,22,1.68), wake(184,796,133,.25,0,34,170,22),
+      wake(3810,780,194,.24,41,26,1230), tone(342,103,133,.113,44,10,2.15), air(4980,640,73,.417,126,5)],
+    micro: [air(4610,1890,47,.26), tone(971,2310,86,.112,0,21,1.7), wake(1420,4200,79,.258,3,21,830,123),
+      tone(1740,523,69,.13,56,8,2.17), air(6680,1230,44,.351,77,2)],
+    carrier: [wake(1290,345,144,.29,0,22,178,68), tone(1660,263,128,.1,0,21,3.8),
+      air(6320,1240,56,.301,12), wake(784,2870,101,.217,42,18,313,173), air(4710,2150,34,.194,86)],
+    rotor: [wake(290,1670,146,.237,0,44,174,32), wake(670,3860,151,.241,3,51,814,32),
+      tone(104,281,163,.174,0,51,2.39), air(3680,218,162,.456,70,26), wake(1390,132,165,.264,73,28,345,24)],
+    // A flat paper edge and a whole folded panel have different inertia.
+    fold: [air(870,3020,75,.352,0,8), wake(268,635,83,.215,2,11,214), air(2470,573,112,.49,29,3),
+      tone(358,148,88,.117,33,1.6,.47), wake(5290,2010,64,.154,49,5,1480,100), air(3640,1240,43,.26,84)],
+    carton: [wake(171,489,108,.278,0,27,178), air(1280,3170,109,.441,1,29), tone(217,107,132,.173,42,2,.48),
+      air(2580,418,151,.55,49,7), wake(3100,525,107,.221,77,13,1214,56), air(3810,716,82,.375,122,4)],
+    // Feathers, snapping jaws and a padded paw. Each is a single pass in the air.
+    beak: [wake(2350,7100,66,.19,0,13,930), air(6570,1860,32,.42,25), tone(1950,1280,34,.115,25,1,1.49),
+      wake(2670,910,52,.204,34,4,382), air(5120,1940,39,.33,51)],
+    flutter: [wake(1210,4570,106,.27,0,31,1150,18), air(6110,1080,83,.505,12,16),
+      wake(2740,660,118,.225,112,24,771,24), air(4870,410,108,.47,123,17), tone(319,112,85,.134,128,12,1.04)],
+    jaw: [air(580,1700,92,.417,0,21), wake(1320,427,101,.24,0,23,714), tone(322,123,98,.158,22,16,2.2),
+      air(6740,670,52,.497,59), tone(792,208,74,.171,60,1,1.7), air(3940,945,36,.305,73)],
+    pounce: [wake(240,810,124,.277,0,27,346), air(490,2120,91,.369,0,25), air(2210,281,109,.482,47,10),
+      wake(1850,481,116,.179,44,16,731,39), tone(252,81,106,.182,37,8,.64), air(4190,975,63,.189,73,13)],
+    // Moving soles and cloth during the lift. The landing has its own event.
+    scuff: [wake(720,2710,157,.25,0,21,1150,43), air(2730,510,184,.48,7,23),
+      tone(318,93,163,.105,21,21,4.27), wake(4710,925,144,.228,47,20,1103,37), air(2240,470,97,.266,99,15)],
+    lift: [air(930,4120,138,.227,0,31), wake(193,632,139,.109,0,41,232),
+      air(3330,684,139,.234,44,17), wake(872,181,143,.113,53,19,352)],
+    vault: [air(430,3180,167,.245,0,46), wake(217,761,151,.131,0,53,284), tone(140,442,134,.064,0,47,1.12),
+      air(4790,631,152,.258,58,14), wake(1860,291,138,.126,94,18,720)],
+    // A charged approach is distinct from a discharge into the defender.
+    surge: [tone(147,952,144,.183,0,45,2.85), wake(478,3910,137,.244,0,40,452,136),
+      wake(1970,363,116,.223,53,22,316,72), tone(1470,342,153,.112,55,26,3.14), air(3750,880,107,.351,91,9)],
+    primer: [air(320,2170,122,.48,0,31), wake(710,2850,127,.194,0,34,760,82), tone(106,371,111,.179,9,23,2.81),
+      air(6270,816,87,.415,71,5), tone(340,92,114,.15,69,4,.86)],
+    // The charge expends itself at activation, even beyond the reach of a victim.
+    detonation: [air(5860,520,93,.7), tone(244,49,220,.37,0,1.1,1.34), wake(540,93,201,.317,2,3,361),
+      air(2200,144,224,.486,17,5), tone(121,48,180,.187,41,2,1.05), air(4710,830,118,.264,84,7)],
+    crystalline: [air(6210,1280,81,.634), wake(2110,322,161,.372,0,3,1430), tone(174,49,215,.31,1,1.7,.67),
+      tone(3240,1820,121,.097,4,1.2,1.98), air(3070,362,157,.5,14), wake(6270,2190,155,.201,46,5,519,83),
+      tone(1870,1350,120,.071,68,1.4,1.6)],
+    // These transients replace the body hit, leaving metal, guard and parry intact.
+    wrap: [air(7160,1430,66,.771), tone(532,76,151,.362,0,1.2,1.38), wake(1870,245,143,.283,1,4,642),
+      tone(154,44,248,.361,12,1), air(3130,411,187,.541,17,5), air(1390,247,148,.445,49)],
+    hoofbeat: [tone(158,58,219,.417,0,1,.48), wake(340,125,168,.381,0,2,253),
+      air(4720,709,89,.653), tone(861,385,89,.151,4,1,.94), air(2350,332,135,.4,21,3)],
+    // Body contact, not a second movement. The long tail marks a heavy.
+    heel: [air(2130,390,71,.77), tone(167,74,128,.507,0,1.3,.62), air(1340,241,114,.51,12),
+      wake(2250,365,110,.283,12,8,710,38), tone(599,126,97,.14,18,6,.83)],
+    heelDrop: [air(2450,557,88,.87), tone(142,38,271,.503,0,1.1,.54), air(1410,154,229,.673,18),
+      tone(79,43,199,.273,38), wake(2680,381,161,.32,51,13,693,34), tone(517,91,127,.135,34,8,.93)],
+    knock: [tone(421,258,123,.264,0,1,.43), air(5820,1160,37,.689), tone(239,82,123,.417,1,1.3,.68),
+      air(1450,437,119,.461,9), tone(874,357,81,.123,31,1.7,.74), air(4910,1760,62,.555,34)],
+    butt: [tone(384,183,148,.258,0,1,.47), air(5320,1080,63,.68), tone(197,44,255,.482,0,1.3,.65),
+      air(1350,269,199,.6,13), tone(740,279,105,.181,41,1.6,.59), tone(120,49,203,.205,44), air(5660,960,93,.646,48)],
+    scratch: [wake(6940,1290,113,.324,0,4,914,63), air(7240,1960,45,.652), tone(312,72,126,.451,0,1.25,1.14),
+      air(5750,1290,81,.532,15), air(1640,290,122,.423,18), air(6610,1300,83,.442,42)],
+    rake: [wake(7110,890,173,.358,0,5,1210,49), air(6830,1330,53,.691), tone(201,42,255,.494,0,1.23,.7),
+      air(5780,901,131,.516,19), air(1430,207,212,.541,12), tone(112,54,184,.218,39), air(5930,1460,119,.535,76)],
+    grip: [air(7340,1390,43,.706), tone(758,87,123,.32,0,1.4,1.72), wake(1960,332,117,.286,1,4,481),
+      tone(194,67,113,.329,9,1.6,1.58), air(4120,413,97,.52,18), tone(123,63,105,.164,14), tone(738,179,93,.136,25,5,1.44)],
+    ram: [wake(3370,1570,83,.282,0,1.5,780,99), air(5570,984,65,.677), tone(245,69,123,.44,0,1.2,1.29),
+      tone(1184,634,141,.161,3,1.4,1.61), tone(1591,541,109,.178,21,3,1.34), air(1620,272,124,.446,9), wake(2830,641,117,.231,39,9,719,93)],
+    press: [wake(3170,1090,118,.298,0,1.5,812,82), air(5750,961,71,.751), tone(159,39,261,.478,0,1.27,.83),
+      tone(912,511,154,.203,2,1.24,2.4), tone(1487,312,166,.18,29,4,1.83), air(1440,247,209,.58,11), tone(105,44,211,.257,45),
+      wake(2870,531,169,.348,57,9,876,72)],
     swipe: [air(1350,6840,72,.71,0,27), air(4700,770,78,.63,26,10)],
     swing: [air(550,4320,145,.7,0,44), tone(179,72,128,.15,26,19), air(2340,240,157,.75,41,23)],
     grab: [air(530,2500,91,.58,0,12), air(3640,560,71,.52,29), tone(199,99,115,.19,32,1,1.2)],
@@ -448,8 +516,35 @@
     spear:'shaft', electric:'induction', kick:'kick', hoof:'hoof', tentacle:'lash'
   };
   const blunt = part => part === 'fist' || part === 'stock' || part === 'kick';
+  // Only ordinary strokes use the visible surface. A semantically specific
+  // command keeps its own voice, even if a costume hides the implement.
+  function stroke(f, slot, face, broad, core) {
+    const part = root.CQC_FRAPPE?.material?.(f, slot, core ? undefined : 'strike', face);
+    const v = f.visual, key = f.combat?.key;
+    const rig = v?.kind === 'machine' || f.combat?.passive?.machine || key === 'khamsin' || f.id === 'cunningham';
+    if (part === 'gear' || !part && rig) {
+      if (key === 'small_drone') return 'micro';
+      if (v?.body === 'machine' && v.weapon === 'drone') return 'carrier';
+      if (v?.body === 'flying' || f.id === 'hammerhead_mgr' || f.id === 'cunningham') return 'rotor';
+      return broad || slot === 'specialForward' ? 'hydraulic' : 'actuator';
+    }
+    if (part === 'box' || !part && key === 'boxed_operator') return broad || slot === 'low' ? 'carton' : 'fold';
+    if (v?.species === 'horse') return slot === 'light' || slot === 'throw' ? 'swing' : 'hoof';
+    if (v?.species === 'bird') return slot === 'light' ? 'beak' : slot === 'low' ? 'claws' : 'flutter';
+    if (v?.species === 'dog') return ['throw','special','super'].includes(slot) ? 'jaw' : 'pounce';
+    if (v?.species === 'monkey') return 'pounce';
+    if (f.id === 'crawler_survive' && slot === 'light') return 'jaw';
+    if (part === 'boot') return 'kick';
+    if (part === 'stock') return 'stock';
+    if (part === 'tentacle') return 'lash';
+    if (part === 'claw' || !part && f.id === 'blade_wolf' && slot === 'light') return 'claws';
+    return broad ? 'swing' : 'swipe';
+  }
   function motion(f, slot, tag, face, broad, core = false) {
     if (tag === 'grapple') return 'grab';
+    if (tag === 'volatile') return f.id === 'wanderer_bomber_44' ? 'crystalline' : 'detonation';
+    if (tag === 'explosive') return 'primer';
+    if (tag === 'electric' && slot === 'super') return 'surge';
     const edge = cutting(tag);
     const surface = edge && root.CQC_TRANCHANT?.material?.(f, slot, core ? undefined : tag, face, true);
     let part = surface?.group;
@@ -459,7 +554,7 @@
       if (part === 'knife') return 'prongs';
     }
     if (!part && f.id === 'khamsin' && ['light','heavy','low','special','super'].includes(slot)) part = 'axe';
-    if (f.id === 'blade_wolf' && slot === 'light' && !edge) part = 'claw';
+    if (tag === 'strike' && !part) return stroke(f, slot, face, broad, core);
     if (part === 'steel' && tag === 'spear') part = 'spear';
     if (!part && edge) {
       if (f.id === 'blade_wolf') part = 'saw';
@@ -481,10 +576,24 @@
       name === 'super' || name === 'throw' ? name : name === 'sweep' || m.level === 'low' ? 'low' :
       name === 'light' || name === 'airLight' ? 'light' : 'heavy';
   }
+  // The Core command list has distinct names, including a tentacle
+  // extension on a button occupied by a blade in the other ruleset.
+  function coreTag(f, name, m) {
+    if (m.electric) return 'electric';
+    if (name === 'snakeArm' || f.id === 'laughing_octopus' && name === f.special) return 'tentacle';
+  }
   function coreMotion(f, name, m) {
     if (m.parry) return 'latch';
     const broad = m.rank >= 3 || name === 'throw';
-    if (!m.blade && f.id !== 'khamsin' && f.id !== 'blade_wolf') return broad ? 'swing' : 'swipe';
+    if (!m.blade) {
+      const tag = coreTag(f, name, m);
+      if (tag) return motion(f, coreSlot(f, name, m), tag, f.facing, broad, true);
+      if (m.level === 'throw' || f.id === 'raiden_mgs2' && f.stance === 'gun') return broad ? 'swing' : 'swipe';
+      if (m.level === 'low' && m.travel) return 'scuff';
+      if (name === 'lg_meryl_mgs1_Down') return 'stock';
+      if (name === 'lg_khamsin_Down') return 'hydraulic';
+      if (name === 'lg_cunningham_Down' || name === 'lg_raging_raven_Down') return 'rotor';
+    }
     const tag = !m.blade ? 'strike' : f.id === 'mistral' ? 'spear' :
       ['vamp','vamp_mgs4','gene','teliko'].includes(f.id) ? 'knife' : 'blade';
     return motion(f, coreSlot(f, name, m), tag, f.facing, broad, true);
@@ -634,6 +743,8 @@
     if (metal) return edge ? 'clash' : round ? 'spall' : 'plating';
     if (edge) return 'cut';
     if (round) return vest ? 'vest' : 'snap';
+    if (tag === 'tentacle') return amount >= 800 ? 'wrap' : 'grip';
+    if (tag === 'hoof') return 'hoofbeat';
     if (tag === 'metal') return 'plating';
     if (tag === 'cold') return 'frost';
     if (tag === 'mist' || tag === 'swarm' || tag === 'fire') return 'disperse';
@@ -773,7 +884,7 @@
     }
     let first = s.events.length;
     while (first && s.events[first - 1].frame === s.frame) first--;
-    let broken = -1, armored = -1, shock = -1, shooter;
+    let broken = -1, armored = -1, shock = -1, shooter, spent;
     for (let i = first; i < s.events.length; i++) {
       const e = s.events[i], target = actor(e.target), team = s.teams?.[e.actor];
       const support = team?.assist?.actor, a = support?.attack;
@@ -789,6 +900,9 @@
         }) || p;
       }
       let name = gestures[e.type], x = e.x ?? p.x;
+      // A volatile attack spends life at release. Its detonation already
+      // includes that transient. A later victim keeps the real contact.
+      if (e.type === 'selfDamage' && spent !== undefined && e.actor === spent) continue;
       if (e.type === 'jump') name = launchStep(p.f, wetFloor(s));
       // The end of the round cancels the queued replacement in teams.
       if (e.type === 'knockoutPending' && s.phase === 'roundEnd') continue;
@@ -810,6 +924,7 @@
         // A simultaneous throw escape has one shared point, no successful grip.
         if (move?.level === 'throw' && s.events.some(v => v.frame === s.frame && v.type === 'throwTech')) continue;
         if (e.kind === 'melee') {
+          if (tag === 'volatile') spent = e.actor;
           const broad = e.slot === 'heavy' || e.slot === 'super' || (cutting(tag) && move.startup >= 16);
           name = motion(p.f, e.slot, tag, p.face, broad);
         }
@@ -1563,6 +1678,13 @@
     history.send = send;
     const boss = s.boss, hazards = boss?.hazards, attack = boss?.attack, events = s.events;
     const has = (kind, slot) => events.some(e => e.type === kind && (slot === undefined || e.slot === slot));
+    // During a throw the defender leaves the ground only after the
+    // escape window. A cancelled grab or a skipped lift stays silent.
+    const g = s.grapple, lifted = g && s.fighters[g.target];
+    if (g && consecutive && history.grounded === g && lifted?.y > 0 && g.t < g.impact) {
+      send(g.kind === 'super' ? 'vault' : 'lift', lifted.x);
+    }
+    history.grounded = g && !g.applied && lifted?.y === 0 ? g : null;
     if (boss) machineParts(s, history, readPoint, consecutive, send, has);
     // Falling rockets first appear over their target. RAXA's two launch
     // pods move in flight, so take each new round from the live open port.
@@ -1703,6 +1825,19 @@
     beam:'laser', debris:'metal', rod:'metal', rocketArm:'metal', orb:'electric', shock:'electric',
     zgShuriken:'blade', whip:'blade', boomerang:'blade', dagger:'knife', missile:'rocket', seeker:'rocket'
   };
+  // On a direct Core hit the movement is silent. Shape its one body
+  // impact with the same implement the miss would have used.
+  function coreBlow(voice, hit) {
+    const heavy = hit === 'slam';
+    switch (voice) {
+      case 'kick': case 'scuff': return heavy ? 'heelDrop' : 'heel';
+      case 'stock': case 'haft': return heavy ? 'butt' : 'knock';
+      case 'claws': return heavy ? 'rake' : 'scratch';
+      case 'lash': return heavy ? 'wrap' : 'grip';
+      case 'rotor': case 'actuator': case 'hydraulic': case 'axe': return heavy ? 'press' : 'ram';
+      default: return hit;
+    }
+  }
   function coreContact(e, s, moveFor) {
     if (s.boss && e.slot === 1 && groundStrikes.has(e.move)) return 'slam';
     const owner = s.fighters[e.slot], target = s.fighters[e.target];
@@ -1710,13 +1845,15 @@
     const def = !s.boss && owner && e.move && (pose?.f === owner && pose.attack?.name === e.move ?
       pose.move : moveFor?.(owner, e.move));
     const kind = def?.projectile?.kind || e.move?.split('-').at(-1);
-    const tag = ammunition[kind] || kind;
+    const tag = (def && !def.projectile && coreTag(owner, e.move, def)) || ammunition[kind] || kind;
     const metal = (s.boss && e.target === 1) || (target && (gear(target) === 'servo' || support(target)?.metal));
     if (tag === 'rocket' && !metal) return 'blast';
     if (tag === 'fissure') return 'fracture';
     const hand = def?.blade && !def.projectile &&
       root.CQC_TRANCHANT?.material?.(owner, coreSlot(owner, e.move, def), undefined, owner.facing);
-    return strike(tag, e.damage, metal, (def?.blade && !blunt(hand)) || cutting(tag), target && gear(target) === 'buckle');
+    const hit = strike(tag, e.damage, metal, (def?.blade && !blunt(hand)) || cutting(tag), target && gear(target) === 'buckle');
+    if (!def || def.blade || def.projectile || def.utility || (hit !== 'hit' && hit !== 'slam')) return hit;
+    return coreBlow(coreMotion(owner, e.move, def), hit);
   }
   function core(ctx, event, details, match, moveFor) {
     let name = names.get(event);
