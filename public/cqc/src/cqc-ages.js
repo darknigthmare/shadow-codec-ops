@@ -142,14 +142,57 @@
       $('feedback').textContent='Dessin indisponible.';$('retry').hidden=false;
     }finally{clearTimeout(pending);}
   }
+  function viewLink(){
+    const view=new URL(location.href);
+    view.searchParams.set('uid',current.uid);
+    view.searchParams.set('tenue',current.look.id);
+    if(compare)view.searchParams.set('origine','1');
+    else view.searchParams.delete('origine');
+    try{history.replaceState(null,'',view);}catch{}
+  }
+  function showIncarnations(row){
+    const select=$('related');
+    const others=(expansion.known?.[row.uid]?.ids||[]).filter(uid=>byActor.has(uid));
+    select.hidden=!others.length;
+    const hint=new Option('Autres incarnations','');
+    hint.disabled=true;
+    select.replaceChildren(hint,...others.map(uid=>{
+      const actor=byActor.get(uid)[0];
+      const stage=expansion.known[uid].age;
+      return new Option([stage,actor.name,actor.dossier.short].filter(Boolean).join(' · '),uid);
+    }));
+    select.value='';
+  }
+  $('related').onchange=()=>{
+    const uid=$('related').value;
+    if(!expansion.known?.[current.uid]?.ids.includes(uid))return;
+    const other=byActor.get(uid)?.[0];
+    if(!other)return;
+    // Visit the other fighter's original drawing, without equipping it here.
+    if($('episode').value!==other.dossier.id)$('episode').value='';
+    $('category').value='';
+    const words=terms();
+    const next=byActor.get(uid).find(r=>words.every(w=>r.text.includes(w)));
+    if(!next)$('search').value='';
+    current=next||other;
+    search(true);
+    $('compare').focus({preventScroll:true});
+  };
   function setCompare(on){
     compare=on;playState(false);
-    $('compare').textContent=on?'Revoir la création':'Voir l’original';
+    const age=expansion.known?.[current.uid]?.age;
+    $('kind').textContent=on?['Fiche d’origine',age].filter(Boolean).join(' · '):'Création CQC · '+current.age;
+    $('costume').textContent=on?current.ep:current.title;
+    $('note').textContent=on?'Cette incarnation a sa propre fiche de combat.':current.note;
+    $('ages').hidden=!on&&$('ages').children.length<2;
+    for(const b of $('ages').children)b.setAttribute('aria-pressed',String(!on&&b.dataset.costume===current.look.id));
+    $('compare').textContent=on?'Voir la création':'Voir l’original';
     $('compare').setAttribute('aria-pressed',String(on));
     $('studio').hidden=on||!current.look.sheet;
     $('trial').hidden=on||!current.look.sheet;
-    $('state').textContent=on?'Tu consultes le dessin d’origine. Reviens à la création pour l’essayer.':
+    $('state').textContent=on?'Choisis une création pour découvrir ses gestes et l’essayer en duel.':
       current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
+    viewLink();
   }
   function chooseTrack(name){
     $('motion').value=name;track=tracks[name];index=0;
@@ -180,30 +223,26 @@
     const rect=selected.getBoundingClientRect(),box=list.getBoundingClientRect();
     if(rect.top<box.top||rect.bottom>box.bottom)list.scrollTop+=rect.top-box.top-Math.floor((box.height-rect.height)/2/rect.height)*rect.height;
   }
-  function pick(row){
+  function pick(row,original=false){
     if(!row)return;
     current=row;
     const pilot=$('motion').querySelector('[value=pilot]');
     pilot.disabled=pilot.hidden=!row.look.pilot;
-    changePeriod(row);
-    zoomState(false);chooseTrack('idle');setCompare(false);
+    changePeriod(row);showIncarnations(row);
+    zoomState(false);chooseTrack('idle');setCompare(original);
     for(const b of $('list').children){
       const on=b.dataset.uid===row.uid;
-      b.setAttribute('aria-current',String(on));b.tabIndex=on?0:-1;
+      if(b.getAttribute('aria-current')!==String(on)){
+        b.setAttribute('aria-current',String(on));b.tabIndex=on?0:-1;
+      }
     }
-    $('kind').textContent='Création CQC · '+row.age;
     $('mission').textContent=row.dossier.title;
-    $('name').textContent=row.name;$('costume').textContent=row.title;
-    $('note').textContent=row.note;
+    $('name').textContent=row.name;
     const url=new URL('unified-versus-v055.html',location.href);
     url.searchParams.set('essai',row.uid);
     url.searchParams.set('tenue',row.look.id);
     if(row.uid==='oc__parallaxe')url.searchParams.set('original','parallaxe');
     $('trial').href=url.href;
-    const view=new URL(location.href);
-    view.searchParams.set('uid',row.uid);
-    view.searchParams.set('tenue',row.look.id);
-    try{history.replaceState(null,'',view);}catch{}
     revealSelected();paint();
   }
   function move(amount,focus=false){
@@ -214,14 +253,19 @@
   function changePeriod(row){
     const choices=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
     const box=$('ages');
-    box.hidden=choices.length<2;
     box.replaceChildren(...choices.map(choice=>{
       const b=document.createElement('button');
       b.type='button';b.textContent=choice.age;b.title=choice.title;
       b.dataset.costume=choice.look.id;
       b.setAttribute('aria-pressed',String(choice===row));
       b.addEventListener('click',()=>{
-        if(row===choice)return;
+        if(row===choice&&!compare)return;
+        if(!$('category').value&&!terms().length){
+          results[results.indexOf(current)]=choice;
+          pick(choice);
+          box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+          return;
+        }
         // Switching periods is explicit. Keep the operation and remove
         // only filters that would hide the new costume.
         if($('category').value)$('category').value=choice.look.id;
@@ -236,7 +280,7 @@
   function terms(){
     return fold($('search').value).split(' ').filter(Boolean);
   }
-  function search(){
+  function search(original=false){
     const words=terms();
     const category=$('category').value,mission=$('episode').value;
     const found=new Map();
@@ -246,20 +290,20 @@
       if(!found.has(row.uid)||current===row)found.set(row.uid,row);
     }
     results=[...found.values()];
-    $('list').replaceChildren(...results.map(row=>{
+    $('list').replaceChildren(...results.map((row,i)=>{
       const button=document.createElement('button'),name=document.createElement('b'),brief=document.createElement('small');
       name.textContent=row.name;
       brief.textContent=row.dossier.short+' · '+(category||words.length?row.age:
         byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id)).map(c=>c.age).join(' / '));
       button.type='button';button.dataset.uid=row.uid;button.append(name,brief);
-      button.addEventListener('click',()=>{pick(row);directory(false,true);});
+      button.addEventListener('click',()=>{pick(results[i]);directory(false,true);});
       return button;
     }));
     $('prev').disabled=$('next').disabled=results.length<2;
     $('found').textContent=results.length>1?results.length+' personnages':results.length?'Un personnage':'Aucun personnage';
     $('empty').hidden=!!results.length;
     if(results.length){
-      pick(results.includes(current)?current:results[0]);
+      pick(results.includes(current)?current:results[0],original===true);
     }else{
       playState(false);$('file').hidden=!phone.matches;
     }
@@ -315,5 +359,5 @@
   const versions=byActor.get(params.get('uid'))||[];
   current=versions.find(r=>r.look.id===params.get('tenue'))||versions[0]||
     rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
-  search();
+  search(versions.length>0&&params.get('origine')==='1');
 })(globalThis);

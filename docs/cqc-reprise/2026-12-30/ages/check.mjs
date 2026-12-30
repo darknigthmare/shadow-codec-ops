@@ -30,7 +30,7 @@ async function gallery() {
   const data=[...CQC_AGES.rows,...CQC_GENERATIONS.rows];
   const controls=[...document.querySelectorAll('#list button')];
   const actors=new Set(controls.map(b=>b.dataset.uid));
-  let total=0,comparisons=0,poses=0,pilots=0;
+  let total=0,comparisons=0,poses=0,pilots=0,links=0;
   async function until(uid,pose,id) {
     const start=performance.now();
     while(art.dataset.uid!==uid||art.dataset.pose!==pose||art.dataset.costume!==id) {
@@ -47,6 +47,10 @@ async function gallery() {
     const button=[...document.querySelectorAll('#list button')].find(b=>b.dataset.uid===uid);
     if(!button)throw Error('Absent '+uid);
     button.click();
+    const menu=$('#related'),other=CQC_GENERATION_REFERENCES.known[uid]?.ids||[];
+    if(menu.hidden!==!other.length||JSON.stringify([...menu.options].slice(1).map(o=>o.value))!==JSON.stringify(other))
+      throw Error('Liens '+uid);
+    links+=other.length;
     const entries=data.filter(row=>row.uid===uid);
     if($('#ages').hidden!==(entries.length<2))throw Error('Choix '+uid);
     for(const row of entries){
@@ -55,6 +59,7 @@ async function gallery() {
       if(!choice)throw Error('Option '+uid+' '+id);
       if(choice.getAttribute('aria-pressed')!=='true')choice.click();
       await until(uid,'idle',id);total++;
+      if(!button.isConnected||button.getAttribute('aria-current')!=='true')throw Error('Répertoire '+uid);
       const url=new URL($('#trial').href);
       if(url.searchParams.get('essai')!==uid||url.searchParams.get('tenue')!==id||$('#trial').hidden===!!row.sheet)
         throw Error('Essai '+uid+' '+id);
@@ -72,7 +77,29 @@ async function gallery() {
   }
   if(actors.size!==controls.length||actors.size!==new Set(data.map(row=>row.uid)).size||total!==data.length)
     throw Error('Catalogue');
-  return {total,comparisons,poses,pilots};
+  async function visit(uid,target,age){
+    document.querySelector('#list [data-uid="'+uid+'"]').click();
+    const menu=$('#related');
+    if(menu.hidden)throw Error('Autre fiche absente '+uid);
+    menu.value=target;
+    menu.dispatchEvent(new Event('change'));
+    const record=data.find(r=>r.uid===target);
+    await until(target,'original',record.id);
+    const link=new URL(location.href);
+    if(!$('#trial').hidden||link.searchParams.get('uid')!==target||link.searchParams.get('origine')!=='1'||
+       $('#ages').hidden||$('#ages [aria-pressed=true]')||!$('#kind').textContent.includes(age))
+      throw Error('Origine '+target);
+    const x=$('#ages [data-costume="'+record.id+'"]');
+    x.click();
+    await until(target,'idle',record.id);
+    if(new URL(location.href).searchParams.has('origine')||new URL($('#trial').href).searchParams.get('essai')!==target)
+      throw Error('Retour à la tenue '+target);
+  }
+  await visit('core__liquid','archive__eli','Enfance');
+  await visit('core__mantis','archive__tretij','Enfance');
+  await visit('core__meryl_mgs1','core__meryl_mgs4','Fiche d’origine');
+  await visit('core__snake_mgs2','core__old_snake','Âge avancé');
+  return {total,comparisons,poses,pilots,links,visits:4};
 }
 
 function install() {
@@ -279,7 +306,7 @@ try {
   const galleryChecks=await page.evaluate(gallery);
   await page.close();
   console.log('Galerie',galleryChecks);
-  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length,pilots:animated.filter(r=>r.pilote).length});
+  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length,pilots:animated.filter(r=>r.pilote).length,links:500,visits:4});
   const trial=await fitted();
   const versus=await actors(false),core=await actors(true);
   assert.deepEqual(errors,[]);

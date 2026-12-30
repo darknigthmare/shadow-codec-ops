@@ -1,6 +1,6 @@
 # Autres vies
 
-Depuis Extras, ouvrir **Vestiaire** puis **Autres vies**. Sélectionner la mission ou chercher le nom d’un personnage, puis choisir l’âge. Le bouton **Voir l’original** compare au dessin de la même fiche. **Essayer en Versus** équipe temporairement J1. Le choix précédent reste enregistré. La préparation du match permet aussi d’équiper chaque joueur séparément.
+Depuis Extras, ouvrir **Vestiaire** puis **Autres vies**. Sélectionner la mission ou chercher le nom d’un personnage, puis choisir l’âge. Le bouton **Voir l’original** compare au dessin de la même fiche. **Autres incarnations** ouvre la fiche d’origine d’un autre épisode, par exemple celle d’Eli depuis Liquid. Un lien partagé avec `origine=1` conserve ce mode de lecture. Les créations qui y sont proposées appartiennent uniquement à la fiche ouverte. **Essayer en Versus** équipe temporairement J1. Le choix précédent reste enregistré. La préparation du match permet aussi d’équiper chaque joueur séparément.
 
 Exemples pour une instance locale du jeu
 
@@ -30,7 +30,7 @@ Chaque entrée documente sa décision. Une tenue dessinée possède un champ `de
 
 Chaque série jouable comprend un repos, quatre temps de marche, un saut, une garde, une position basse, trois temps de frappe, un recul et une chute. La vue vers la gauche utilise le reflet des dessins vers la droite. Les techniques réutilisent ces poses selon la séquence de chaque commande. Les images d’une même planche peuvent être séparées par une coupe oblique. Les polygones de découpe des mouvements sont validés avant leur admission.
 
-La taille affichée et les règles de collision sont indépendantes. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
+La taille affichée et les règles de collision sont indépendantes. La hauteur visible des personnages en fauteuil tient compte de la position assise. Pour Chris âgé et Huey enfant dans *Peace Walker*, la roue arrière sert de repère lorsque le buste se déplace. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
 
 ## Vérification
 

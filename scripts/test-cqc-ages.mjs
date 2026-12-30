@@ -394,6 +394,46 @@ test('Child and elder decisions cover the roster. A playable incarnation at a gi
   for(const r of expansion.rows)assert.ok(sources.has(r.uid));
 });
 
+test('Autres vies links existing incarnations by identity, keeping their own episode and playable UID',()=>{
+  const roster=new Map(generations.map(v=>[v.uid,v]));
+  const known=memory.known;
+  let links=0,related=0;
+  for(const entry of generations){
+    const {uid,child,elder}=entry;
+    const age=child.existing.includes(uid)?'Enfance':elder.existing.includes(uid)?'Âge avancé':'';
+    const list=known[uid]?.ids||[];
+    assert.equal(known[uid]?.age||'',age,uid);
+    if(list.length)related++;
+    assert.equal(new Set(list).size,list.length,uid);
+    for(const id of list){
+      assert.notEqual(id,uid);
+      assert.equal(roster.get(id)?.family,entry.family,uid);
+      assert.ok(known[id].ids.includes(uid),uid);
+      assert.ok(memory.heightCm[id]>0&&memory.heightCm[uid]>0,uid);
+      links++;
+    }
+    for(const id of [...child.existing,...elder.existing])if(id!==uid)assert.ok(list.includes(id),uid);
+  }
+  assert.equal(related,164);
+  assert.equal(links,500);
+  assert.ok(known.core__liquid.ids.includes('archive__eli'));
+  assert.ok(!known.core__ocelot.ids.includes('archive__eli'));
+  assert.ok(known.core__meryl_mgs1.ids.includes('core__meryl_mgs4'));
+});
+
+test('Chairs stay on their rear axle as the upper body moves',()=>{
+  for(const [key,axles,distance] of [
+    ['roster50__huey_pw:oc-child',[62,318,574,830,62,318,574,830,62,318,574,830],55],
+    ['archive__chris_survive:oc-elder',[79,333,593,855,80,325,576,841,62,320,587,870],49]
+  ]){
+    const cells=expansion.rows.find(v=>lookKey(v)===key).sheet.cells;
+    for(const [i,p] of Object.values(cells).entries()){
+      assert.equal(p.x+Math.round(p.w*p.pivot[0])-axles[i],distance,key);
+      assert.equal(p.x+p.previewDatumX-axles[i],distance,key);
+    }
+  }
+});
+
 test('New looks are separate lossless drawings. Each atlas, pilot and motion cell belongs to the right costume',()=>{
   const manifest=JSON.parse(readFileSync(root+'planches-generations.json'));
   const allSheets=new Map(manifest.map(p=>[p.file,p]));
