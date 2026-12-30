@@ -525,18 +525,30 @@ function photoSpans(shot,floor){
   return crossings.flatMap((p,i)=>i%2?[]:[[p,crossings[i+1]]]);
 }
 
+function verifyPage(page,digests){
+  const file=readFileSync('public/cqc/'+page.file);
+  assert.equal(file.length,page.bytes);
+  assert.equal(createHash('sha256').update(file).digest('hex'),page.sha256);
+  assert.ok(!digests.has(page.sha256));
+  digests.add(page.sha256);
+  assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
+  assert.match(page.pngSha256,/^[a-f0-9]{64}$/);
+  const size=file.readUInt32LE(21);
+  assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[page.width,page.height]);
+}
+function verifyCuts(page,samples){
+  for(let y=.5;y<page.height;y++){
+    const spans=samples.flatMap(s=>photoSpans(s,y)).sort((a,b)=>a[0]-b[0]);
+    for(let j=1;j<spans.length;j++){
+      assert.ok(spans[j-1][1]-spans[j][0]<.001,page.file+' @ '+y);
+    }
+  }
+}
+
 test('Each launch drawing owns its pixels, its measured socket and the exact list of commands',()=>{
   const marked=new Map(),evidence=new Set(),digests=new Set();
   for(const page of launches){
-    const file=readFileSync('public/cqc/'+page.file);
-    assert.equal(file.length,page.bytes);
-    assert.equal(createHash('sha256').update(file).digest('hex'),page.sha256);
-    assert.ok(!digests.has(page.sha256));
-    digests.add(page.sha256);
-    assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
-    assert.match(page.pngSha256,/^[a-f0-9]{64}$/);
-    const size=file.readUInt32LE(21);
-    assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[page.width,page.height]);
+    verifyPage(page,digests);
     const samples=[];
     for(const {uid,tenue,repere,commandes} of page.acteurs){
       const key=uid+':'+tenue;
@@ -556,12 +568,7 @@ test('Each launch drawing owns its pixels, its measured socket and the exact lis
       samples.push(shot);
       evidence.add(shot);
     }
-    for(let y=.5;y<page.height;y++){
-      const spans=samples.flatMap(s=>photoSpans(s,y)).sort((a,b)=>a[0]-b[0]);
-      for(let j=1;j<spans.length;j++){
-        assert.ok(spans[j-1][1]-spans[j][0]<.001,page.file+' @ '+y);
-      }
-    }
+    verifyCuts(page,samples);
   }
   assert.equal(evidence.size,Object.values(shots).flat().length);
   assert.equal(marked.size,1421);
@@ -675,4 +682,210 @@ test('Corrupt replacement frames cannot hide a valid costume or leak a neighbour
     assert.equal(archive.optionFor(sample.uid,sample.id),null);
     assert.ok(archive.optionFor(rows[0].uid,rows[0].id));
   }
+});
+
+new Script(readFileSync(dir+'cqc-ages-core.js','utf8')).runInContext(ctx);
+const arcade=plain(ctx.CQC_AGE_CORE);
+const coreProof=JSON.parse(readFileSync(root+'gestes-arcade.json'));
+
+test('Arcade releases have disjoint silhouettes, signed sources and no silent duplicates',()=>{
+  const marked=new Set(),digests=new Set(launches.map(p=>p.sha256));
+  for(const page of coreProof.planches){
+    verifyPage(page,digests);
+    const samples=[];
+    for(const {uid,tenue,objet,repere,nom,touche} of page.acteurs){
+      const shot=arcade[uid].extra.find(s=>s.id===tenue&&s.kind===objet);
+      assert.ok(shot&&shot.label&&shot.label===nom&&shot.input&&shot.input===touche);
+      assert.equal(shot.uid,uid);
+      assert.equal(shot.file,page.file);
+      assert.equal(shot.source,dossier.get(uid+':'+tenue).sha256);
+      assert.deepEqual([shot.sha256,shot.width,shot.height],[page.sha256,page.width,page.height]);
+      assert.deepEqual(shot.tip,repere);
+      assert.ok(!marked.has(shot));
+      marked.add(shot);
+      samples.push(shot);
+    }
+    verifyCuts(page,samples);
+  }
+  assert.equal(marked.size,Object.values(arcade).flatMap(p=>p.extra).length);
+  assert.equal(marked.size,72);
+});
+
+test('The actual Arcade pose and the chosen card drive the release without changing the combatant',()=>{
+  const {h,archive,render}=game(rows,{CQC_GENERATIONS:expansion,CQC_AGE_SHOTS:shots,CQC_AGE_CORE:arcade});
+  new Script(readFileSync(dir+'cqc-pass16-core-sprites.js','utf8')).runInContext(h);
+  const links=new Set(),seen=new Set(),moves=new Set();
+  const c={save(){},restore(){}};
+  let pose;
+  h.CQC_COMBAT_SPRITES={...render,draw(ctx,f,x,y,face,scale,p){pose=p;}};
+  for(const {uid,tenue:id,name,card,kind,from,tag} of coreProof.commandes){
+    const desc=uid+' '+id+' '+name+' '+(card||'');
+    assert.ok(!seen.has(desc));
+    seen.add(desc);
+    moves.add(uid+':'+name+':'+card);
+    const entry=archive.optionFor(uid,id).sprite;
+    assert.equal(entry.coreLaunch?.id,id,desc);
+    const cue=entry.coreLaunch.commands.find(r=>r.move===name&&r.card===card);
+    assert.equal(cue.kind,kind,desc);
+    const sheet=from ? shots[uid].find(s=>s.id===id&&s.slots[from]===tag)
+      : arcade[uid].extra.find(s=>s.id===id&&s.kind===kind);
+    if(!from)links.add(sheet);
+    assert.ok(sheet&&entry.agePages.some(p=>p.file===sheet.file));
+    assert.equal(new Set(entry.agePages.map(p=>p.file)).size,entry.agePages.length);
+    assert.equal(entry.sourceFrameHeights[sheet.file],sheet.standingHeight);
+    const actor={id:uid.slice(6),costume:id,slot:0,attack:{name,t:10,cardKey:card},health:100,vigilance:100};
+    const move={startup:10,active:1,recovery:35,acidCard:card,projectile:{kind,count:3,interval:6}};
+    const before=plain({actor,move});
+    pose=null;
+    assert.ok(h.CQC_PASS17_CORE_COSTUMES.drawActor(c,actor,0,{phase:'fight'},{getMove:()=>move}),desc);
+    assert.deepEqual({actor,move},before,desc);
+    assert.ok(pose?.coreRelease,desc);
+    const select=extra=>render.selectFrame(entry,{...pose,...extra});
+    const cell=select();
+    assert.equal(cell.action,cue.action,desc);
+    assert.equal(cell.frame.file,sheet.file,desc);
+    assert.deepEqual(plain(cell.frame.muzzle),[sheet.x+sheet.tip[0],sheet.y+sheet.tip[1],sheet.tip[2]]);
+    assert.deepEqual(plain(cell.frame.rect),[sheet.x,sheet.y,sheet.w,sheet.h]);
+    const release=pose.coreRelease;
+    assert.equal(select({attackPhase:'recovery',coreRelease:{...release,t:25}}).frame,cell.frame);
+    for(const extra of [{hit:true},{jump:true},{ko:true},{attackPhase:'startup',phaseProgress:.05},
+      {attackPhase:'recovery',coreRelease:{...release,t:31}},
+      {attackPhase:'recovery',reducedMotion:true},
+      ...[{uid:'core__wrong'},{id:'original'},{name:'reload'},{move:{...move,acidCard:'other'}},
+        {move:{...move,projectile:{kind:'unknown'}}}].map(m=>({coreRelease:{...release,...m}}))]){
+      assert.notEqual(select(extra).frame,cell.frame,desc);
+    }
+  }
+  assert.equal(seen.size,391);
+  assert.equal(moves.size,156);
+  assert.equal(links.size,72);
+});
+
+test('Invalid Arcade sheets leave Versus throws and the complete walk intact',()=>{
+  const uid='core__snake_acid2',id='oc-child';
+  for(const change of [data=>{data.extra[0].source='';},data=>{data.commands.push(data.commands[0]);},
+      data=>{data.extra[0].tip[0]=-1;},data=>{data.commands[0].card=null;}]){
+    const data=plain(arcade[uid]);
+    change(data);
+    const {archive}=game(rows,{CQC_GENERATIONS:expansion,CQC_AGE_SHOTS:shots,CQC_AGE_CORE:{[uid]:data}});
+    const actor=archive.optionFor(uid,id).sprite;
+    assert.ok(actor.ageLaunch);
+    assert.equal(actor.coreLaunch,undefined);
+    assert.equal(actor.actions.walk.frames.length,4);
+    assert.equal(actor.actions.arcade0,undefined);
+  }
+});
+
+for(const file of ['objets','accessoires'])new Script(readFileSync(dir+'cqc-ages-'+file+'.js','utf8')).runInContext(ctx);
+const propReport=JSON.parse(readFileSync(root+'accessoires.json'));
+const props=ctx.CQC_AGE_PROPS;
+const items=plain(ctx.CQC_AGE_TOYS);
+const child='oc-child';
+
+test('Each toy matches the child drawing in both engines, even with separate cards for the same pocket',()=>{
+  const marked=new Set(),shown=new Set();
+  function drawing(shot){
+    const row=propReport.dessins.find(r=>r.planche===shot.file&&r.uid===shot.uid&&r.x===shot.x&&r.y===shot.y);
+    assert.ok(row);
+    assert.equal(row.source,shot.sha256);
+    assert.ok(row.couleurs.length===2&&row.couleurs.every(c=>/^#[0-9a-f]{6}$/i.test(c)));
+    marked.add(row);
+    return [row.forme,...row.couleurs];
+  }
+  let matches=0,n=0;
+  for(const [uid,bundle] of Object.entries(shots)){
+    for(const shot of bundle.filter(s=>s.id===child)){
+      const sample=drawing(shot);
+      for(const [slot,tag] of Object.entries(shot.slots)){
+        const cue=items[uid].versus[slot];
+        assert.deepEqual(cue,[tag,...sample]);
+        const def={id:uid+'::'+slot,kind:'projectile',slot,tag};
+        const f={uid,costume:child,combat:{moves:{[slot]:def}}},owner={slot:0,f};
+        const q={def,owner:0};
+        const other={slot:1,f:{...f,costume:'original'}};
+        const eq=(state,who,what)=>assert.deepEqual(plain(props.versusItem(what,who,state)),cue);
+        eq({},owner,q);
+        const reflected={...q,owner:1,reflections:1};
+        eq({a:owner,b:other},other,reflected);
+        eq({teams:[{members:[{f:{uid:'other'}},owner]}]},other,reflected);
+        assert.equal(props.versusItem(reflected,other,{a:other}),undefined);
+        assert.equal(props.versusItem({...q,def:{...def}},owner),undefined);
+        assert.equal(props.versusItem(q,other),undefined);
+        assert.equal(props.versusItem(q,{...owner,f:{...f,costume:'oc-elder'}}),undefined);
+        assert.equal(props.versusItem(q,{...owner,f:{...f,uid:'wrong'}}),undefined);
+        shown.add(cue[1]);matches++;
+      }
+    }
+  }
+  for(const {uid,tenue,name,card,kind,from,tag} of coreProof.commandes){
+    if(tenue!==child)continue;
+    const shot=from?shots[uid].find(s=>s.id===child&&s.slots[from]===tag):
+      arcade[uid].extra.find(s=>s.id===child&&s.kind===kind);
+    const p={move:name,m:{acidCard:card},kind},owner={id:uid.slice(6),costume:child};
+    const item=plain(props.arcadeItem(p,owner));
+    assert.deepEqual(item,[kind,...drawing(shot)]);
+    for(const patch of [{move:'reload'},{kind:'other'},{m:{acidCard:'other'}},{hit:true},{exploding:1}]){
+      assert.equal(props.arcadeItem({...p,...patch},owner),undefined);
+    }
+    assert.equal(props.arcadeItem(p,{...owner,costume:'original'}),undefined);
+    shown.add(item[1]);n++;
+  }
+  assert.equal(matches,567);
+  assert.equal(matches,propReport.versus);
+  assert.equal(n,154);
+  assert.equal(n,propReport.arcade);
+  assert.equal(marked.size,379);
+  assert.equal(marked.size,propReport.dessins.length);
+  assert.deepEqual([...shown].sort(),Object.keys(propReport.formes).sort());
+});
+
+test('Flight effects respect reduced motion, countdowns and the canvas transform',()=>{
+  function brush(){
+    let depth=0;
+    const painted=[];
+    const c=new Proxy({save(){++depth;},restore(){assert.ok(--depth>=0);}},{
+      get(obj,k){return obj[k]??((...args)=>{
+        assert.ok(args.every(Number.isFinite));
+        painted.push([k,...args]);
+      });}
+    });
+    return {c,report(){assert.equal(depth,0);return painted;}};
+  }
+  const seen=new Set();
+  for(const [uid,data] of Object.entries(items)){
+    for(const [key,item] of Object.entries(data.arcade)){
+      const [move,card]=key.split(':'),[kind,shape]=item;
+      const owner={id:uid.slice(6),costume:child};
+      const p=Object.freeze({x:50,y:18,vx:12,vy:1,age:8,size:9,move,m:{acidCard:card},kind});
+      const run=(age,options)=>{
+        const pen=brush();
+        assert.equal(props.core(pen.c,{...p,age},owner,options),true);
+        return pen.report();
+      };
+      assert.deepEqual(run(1,{reducedMotion:true}),run(11,{reducedMotion:true}));
+      assert.ok(run(4,{noFlash:true}).some(a=>a[0]==='fill'||a[0]==='stroke'));
+      assert.equal(props.core(brush().c,{...p,hot:true},owner),false);
+      assert.equal(props.core(brush().c,{...p,coldActive:true},owner),false);
+      seen.add(shape);
+    }
+    for(const [slot,[tag,shape]] of Object.entries(data.versus)){
+      const def={slot,kind:'projectile',id:uid+'::'+slot,tag};
+      const owner={slot:1,f:{uid,costume:child,combat:{moves:{[slot]:def}}}};
+      const q=Object.freeze({age:7,owner:1,vx:-12,vy:-2,def});
+      const run=(age,options)=>{
+        const pen=brush();
+        assert.equal(props.versus(pen.c,{...q,age},owner,.85,options),true);
+        return pen.report();
+      };
+      assert.deepEqual(run(2,{reducedMotion:true}),run(12,{reducedMotion:true}));
+      assert.ok(run(7,{spray:false}).some(a=>a[0]==='fill'||a[0]==='stroke'));
+      for(const patch of [{delay:1},{dead:true},{age:0},{life:0},{vy:Infinity}]){
+        const pen=brush();
+        assert.equal(props.versus(pen.c,{...q,...patch},owner,1),false);
+        assert.equal(pen.report().length,0);
+      }
+      seen.add(shape);
+    }
+  }
+  assert.equal(seen.size,51);
 });

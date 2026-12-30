@@ -379,6 +379,9 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-ages-pages.js"></script>
 <script src="../src/cqc-ages-generations.js"></script>
 <script src="../src/cqc-ages-tirs.js"></script>
+<script src="../src/cqc-ages-core.js"></script>
+<script src="../src/cqc-ages-objets.js"></script>
+<script src="../src/cqc-ages-accessoires.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -415,6 +418,12 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <link rel="stylesheet" href="../src/cqc-pass17-core-pause.css">
 <script src="../src/cqc-bruitages.js"></script>
 <script src="../src/cqc-pass17-core-pause.js"></script>
+<!-- Arsenal installs its pilot catalogue once. Complete that change before
+     Core requests the first roster portraits from the shared image cache. -->
+<script src="../src/cqc-pass27-arsenal-player-catalog.js"></script>
+<script src="../src/cqc-pass31-raiden-r00.js"></script>
+<script src="../src/cqc-arsenal-gestes.js"></script>
+<script src="../src/cqc-pass27-arsenal-native-player.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -6012,9 +6021,9 @@ function createRenderer(canvas) {
     }
     c.restore();
   }
-  function ghostObject(c,p,time){
+  function ghostObject(c,p,time,accessory){
     if(!['boomerang','puppet','wire','flamePatch','hawkDive'].includes(p.kind))return false;
-    const nativeProjectile=p.kind!=='wire'&&(p.kind!=='flamePatch'||p.hot)&&window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
+    const nativeProjectile=accessory||p.kind!=='wire'&&(p.kind!=='flamePatch'||p.hot)&&window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
     c.save();
     if(p.kind==='boomerang'){
       if(!nativeProjectile){c.translate(p.x,-p.y);c.rotate(p.age*.38*(p.leg?-1:1));outline(c,[[-34,-25],[-10,-32],[26,-9],[36,30],[16,27],[3,-3]],p.leg?'#e5b774':'#c7d187',3);rect(c,-13,-21,14,5,'#f1e8b1');}
@@ -6028,7 +6037,7 @@ function createRenderer(canvas) {
       if(p.orderDelay>0)label(c,'ORDRE',0,-169,11,'#efc181','center');
     }else if(p.kind==='wire'){
       rect(c,p.x-51,-13,12,13,'#465d4c');rect(c,p.x+41,-13,12,13,'#465d4c');c.strokeStyle=p.triggered?'#f2ad7b':p.arming>0?'#a8b7a0':'#f1dfb2';c.lineWidth=2;c.setLineDash(p.arming>0?[5,4]:[]);c.beginPath();c.moveTo(p.x-43,-34);c.lineTo(p.x+43,-34);c.stroke();
-      rect(c,p.x-10,-15,20,12,'#708063');rect(c,p.x-3,-13,6,5,p.triggered?'#efa37b':'#d2d589');
+      if(!nativeProjectile){rect(c,p.x-10,-15,20,12,'#708063');rect(c,p.x-3,-13,6,5,p.triggered?'#efa37b':'#d2d589');}
       label(c,p.triggered?'DANGER '+(p.triggerDelay/60).toFixed(1):p.arming>0?'ARMEMENT':'FIL ARMÉ',p.x,-49,11,p.triggered?'#ffbd94':'#dce5b2','center');
     }else if(p.kind==='flamePatch'){
       if(!p.hot){c.strokeStyle='#e0b575';c.lineWidth=2;c.setLineDash([7,6]);c.strokeRect(p.x-75,-10,150,10);label(c,'FEU / '+(p.arming/60).toFixed(1),p.x,-28,11,'#f0d1a0','center');}
@@ -6126,9 +6135,9 @@ function createRenderer(canvas) {
     else {poly(c,[[-23,-245],[-24,-260],[-7,-274],[14,-269],[29,-250],[15,-253],[4,-260],[-7,-244]],boss?'#afb3a1':runner?'#514739':fox?'#927d5c':'#354650');if(snake){rect(c,-22,-250,51,7,'#49677a');poly(c,[[-23,-246],[-67,-228+Math.sin(t*4)*7],[-66,-239],[-20,-252]],'#8fa6af');}if(boss){poly(c,[[-9,-231],[24,-232],[25,-216],[7,-209],[-11,-221]],'#b5b6a3');rect(c,12,-245,15,9,'#192b2b');c.strokeStyle='#273533';c.lineWidth=3;c.beginPath();c.moveTo(-15,-257);c.lineTo(27,-235);c.stroke();}else {rect(c,12,-241,15,4,'#243c3b');rect(c,17,-225,9,3,'#7c6a52');}}
     c.restore();
   }
-  function zanzibarObject(c,p,time){
+  function zanzibarObject(c,p,time,accessory){
     if(!['zgMine','zgGrenade','zgShuriken'].includes(p.kind))return false;
-    const nativeProjectile=window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
+    const nativeProjectile=accessory||window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
     c.save();
     if(p.kind==='zgShuriken'){if(!nativeProjectile){c.translate(p.x,-p.y);c.rotate(p.age*.45);outline(c,[[0,-17],[5,-5],[17,0],[5,5],[0,17],[-5,5],[-17,0],[-5,-5]],'#d2dacb',2);rect(c,-2,-2,4,4,'#45596a');}}
     else if(p.exploding){if(!nativeProjectile){const center=p.kind==='zgGrenade'?Math.max(87,p.y):75;c.translate(0,64-center);c.strokeStyle='#f7d893';c.lineWidth=5;c.beginPath();c.ellipse(p.x,-64,111,80,0,0,Math.PI*2);c.stroke();for(let j=0;j<8;j++){const q=j*Math.PI/4;poly(c,[[p.x+Math.cos(q)*32,-64+Math.sin(q)*22],[p.x+Math.cos(q+.11)*112,-64+Math.sin(q+.11)*80],[p.x+Math.cos(q-.2)*68,-64+Math.sin(q-.2)*51]],j%2?'#db9855':'#f2c475');}}}
@@ -6220,8 +6229,8 @@ function createRenderer(canvas) {
     if(f.chill>0){c.save();c.strokeStyle='#c3ebf1';c.lineWidth=2;for(let j=0;j<6;j++){const x=-32+j*13;c.beginPath();c.moveTo(x,-29);c.lineTo(x-7,-48-j%3*7);c.lineTo(x+4,-40);c.stroke();}c.restore();}
     c.restore();
   }
-  function portableObject(c,p,time){
-    if(!['nitrogen','coldField'].includes(p.kind))return false;const nativeProjectile=(p.kind!=='coldField'||p.coldActive)&&window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});c.save();
+  function portableObject(c,p,time,accessory){
+    if(!['nitrogen','coldField'].includes(p.kind))return false;const nativeProjectile=accessory||(p.kind!=='coldField'||p.coldActive)&&window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});c.save();
     if(p.kind==='coldField'){
       c.strokeStyle=p.coldActive?'#cbe9eb':'#9bb9cb';c.lineWidth=2;c.setLineDash(p.coldActive?[]:[8,6]);c.strokeRect(p.x-87,-9,174,9);
       label(c,p.coldActive?'ZONE FROIDE':'FROID / '+Math.max(0,p.fuse/60).toFixed(1),p.x,-30,11,'#d3e8df','center');
@@ -6288,9 +6297,9 @@ function createRenderer(canvas) {
     else{poly(c,[[-23,-246],[-24,-263],[-8,-276],[13,-269],[31,-252],[15,-254],[3,-258],[-6,-243]],boss?'#c0b98d':'#343c32');if(snake){rect(c,-24,-251,52,7,'#80a0a5');poly(c,[[-23,-250],[-69,-240+Math.sin(t*4)*8],[-66,-250],[-22,-255]],'#91b2ad');}if(duck){outline(c,[[-25,-249],[-22,-269],[12,-274],[32,-258],[49,-253],[37,-246]],'#5b754e',3);rect(c,-17,-242,47,8,'#294337');}if(boss){poly(c,[[9,-229],[30,-232],[28,-215],[12,-207],[-8,-216]],'#8a8361');rect(c,9,-244,18,9,'#253b32');outline(c,[[-25,-245],[27,-241]],'#263b34',2);}else rect(c,12,-241,16,4,'#233c32');}
     c.restore();
   }
-  function outerObject(c,p,time){
+  function outerObject(c,p,time,accessory){
     if(!['ohPlastic','ohBuckshot'].includes(p.kind))return false;
-    const nativeProjectile=window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
+    const nativeProjectile=accessory||window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,renderMatch?.fighters[p.owner],{time,reducedMotion:nativeRenderOptions.reducedMotion,noFlash:true});
     c.save();
     if(p.kind==='ohPlastic'){
       if(p.exploding){if(!nativeProjectile){c.globalAlpha=.55;poly(c,[[p.x-112,0],[p.x-78,-92],[p.x-25,-143],[p.x+18,-78],[p.x+57,-148],[p.x+112,-64],[p.x+112,0]],'#efcd93');c.globalAlpha=1;c.strokeStyle='#f9e0aa';c.lineWidth=4;c.strokeRect(p.x-112,-150,224,150);}}
@@ -8470,8 +8479,9 @@ function createRenderer(canvas) {
       if(['teleport','zgBlink'].includes(m?.utility)&&f.attack.t<m.startup){const x=f.attack.destination;c.save();c.globalAlpha=.55;c.strokeStyle='#d1b6e2';c.lineWidth=3;c.setLineDash([7,9]);c.strokeRect(x-43,-236,86,230);label(c,'DESTINATION',x,-253,12,'#d8c4e7','center');c.restore();}
     }
     for(const p of s.projectiles||[]){
-      if(outerObject(c,p,time)||zanzibarObject(c,p,time)||portableObject(c,p,time)||ghostObject(c,p,time))continue;
-      if(window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,s.fighters[p.owner],vfxOptionsPass18)){if(p.kind==='charge'&&!p.exploding)label(c,(p.fuse/60).toFixed(1),p.x,-30,13,p.fuse<45?'#ffd4a3':'#e0edce','center');continue;}
+      const accessory=window.CQC_AGE_PROPS?.core(c,p,s.fighters[p.resourceOwner??p.owner],vfxOptionsPass18);
+      if(outerObject(c,p,time,accessory)||zanzibarObject(c,p,time,accessory)||portableObject(c,p,time,accessory)||ghostObject(c,p,time,accessory))continue;
+      if(accessory||window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,s.fighters[p.owner],vfxOptionsPass18)){if(p.kind==='charge'&&!p.exploding)label(c,(p.fuse/60).toFixed(1),p.x,-30,13,p.fuse<45?'#ffd4a3':'#e0edce','center');continue;}
       if(p.exploding){c.strokeStyle='#f9d79a';c.lineWidth=5;c.beginPath();c.ellipse(p.x,-65,110,77,0,0,Math.PI*2);c.stroke();}
       else if(p.kind==='rocketArm'){
         c.save();c.translate(p.x,-p.y);c.scale(p.returning?-1:Math.sign(p.vx)||1,1);outline(c,[[-26,-12],[12,-12],[26,-6],[30,7],[8,13],[-26,11]],'#a55943',3);rect(c,-20,-5,22,5,'#d5b57d');if(!p.returning)poly(c,[[-27,-9],[-52,0],[-27,9]],'#efc170');c.restore();
@@ -8716,9 +8726,20 @@ function coreCostumeOptionsPass17(value){
 function createMenuPreview(value){return createMatch({...coreCostumeOptionsPass17(value),mode:value.mode==='boss'?'boss':'local'});}
 let profile=readProfile(),selection={...profile.settings};
 let coreFlowPass17=null;
-const requestedMenuMode=new URLSearchParams(location.search).get('mode');
+const menuRequest=new URLSearchParams(location.search);
+const requestedMenuMode=menuRequest.get('mode');
 if(['chronicle','training'].includes(requestedMenuMode))selection.mode=requestedMenuMode;
 if(requestedMenuMode==='chronicle'&&Object.hasOwn(CHRONICLES,selection.chapter))selection.player=CHRONICLES[selection.chapter].player;
+// Temporary J1 fitting from the gallery. Never replace a campaign pilot
+// or a pair supplied by the host. Selection stays private until confirmed.
+let fittingInDojo=false;
+if(requestedMenuMode==='training'&&!menuRequest.has('embed')&&menuRequest.has('essai')){
+ const uid=menuRequest.get('essai'),id=uid.slice(6);
+ if(uid.startsWith('core__')&&Object.hasOwn(ROSTER,id)&&
+    window.CQC_COSTUMES_PASS17?.tryAge(uid,menuRequest.get('tenue'))){
+   selection.player=id;fittingInDojo=true;
+ }
+}
 let match=createMenuPreview(selection);
 let playing=false,debug=false,reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 reducedMotion=profile.presentation.reducedMotion??reducedMotion;
@@ -9088,7 +9109,7 @@ function frame(now){
 // Build accessible selection widgets from the SAME runtime roster as the engine.
 for(const f of Object.values(ROSTER)){
  const b=document.createElement('button');b.className='fighter-card';b.dataset.player=f.id;b.setAttribute('aria-pressed',String(f.id===selection.player));b.setAttribute('aria-label',`${f.name} — ${window.CQC_SELECTION_DOSSIERS.label(f)}`);
- const canvas=document.createElement('canvas'),title=document.createElement('strong'),era=document.createElement('small');renderer.portrait(canvas,f.id);title.textContent=f.name;era.textContent=window.CQC_SELECTION_DOSSIERS.dossier(f).short;b.append(canvas,title,era);
+ const canvas=document.createElement('canvas'),title=document.createElement('strong'),era=document.createElement('small');title.textContent=f.name;era.textContent=window.CQC_SELECTION_DOSSIERS.dossier(f).short;b.append(canvas,title,era);
  b.onclick=()=>{if(selection.mode==='chronicle'||selection.mode==='boss'){toast('Le protagoniste est fixé par ce dossier ou cette rencontre.');return;}selection.player=f.id;rememberSelection();match=createMenuPreview(selection);};$('roster').append(b);$('opponent').add(new Option(f.name,f.id));
  const block=document.createElement('div');block.className='move-summary';const strong=document.createElement('strong');strong.textContent=f.name+' / '+f.drive;const p=document.createElement('p');p.textContent=f.tip;const frame=document.createElement('small'),a=getMove(f,f.special),d=getMove(f,f.secondary);frame.textContent=`D : ${a.startup}/${a.active}/${a.recovery}f · Bas + D : ${d.startup}/${d.active}/${d.recovery}f · Super : ${getMove(f,'super').projectile?.count||1} × ${getMove(f,'super').damage} dégâts bruts avant réduction combo`;block.append(strong,p,frame);$('move-list').append(block);
 }
@@ -9116,7 +9137,22 @@ $('profile-file').onchange=async()=>{const f=$('profile-file').files?.[0];if(!f)
 $('watch-replay').onclick=()=>watchReplay(lastReplay);$('load-replay').onclick=()=>$('replay-file').click();$('save-replay').onclick=()=>{if(lastReplay)downloadJson(lastReplay,'CQC-replay-v027.json');};
 $('replay-file').onchange=async()=>{const f=$('replay-file').files?.[0];if(!f)return;try{if(f.size>6_000_000)throw new Error('Fichier trop volumineux.');watchReplay(JSON.parse(await f.text()));}catch(e){toast('Replay refusé : '+e.message);}$('replay-file').value='';};
 $('open-media').onclick=()=>{if(playing&&!match.paused)pause(true);$('media-dialog').showModal();};$('close-media').onclick=()=>closeDialog('media-dialog');$('import-art').onclick=()=>$('art-file').click();
-function refreshPortraits(){for(const b of document.querySelectorAll('[data-player]'))renderer.portrait(b.querySelector('canvas'),b.dataset.player);}
+function refreshPortraits(){
+ const grid=$('roster'),cards=Array.from(grid.querySelectorAll('[data-player]'));
+ const selected=cards.find(b=>b.dataset.player===selection.player);
+ if(selected&&fittingInDojo){
+  fittingInDojo=false;
+  selected.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ // Queue the active dossier and the rows the player sees before the rest.
+ const box=grid.getBoundingClientRect();
+ const order=cards.map(b=>{
+   const rect=b.getBoundingClientRect();
+   const visible=rect.bottom>Math.max(0,box.top)&&rect.top<Math.min(innerHeight,box.bottom);
+   return {b,priority:b===selected?0:visible?1:2};
+ });
+ for(const {b} of order.sort((a,b)=>a.priority-b.priority))renderer.portrait(b.querySelector('canvas'),b.dataset.player);
+}
 $('art-file').onchange=async()=>{const f=$('art-file').files?.[0];if(!f)return;try{if(f.size>32_000_000)throw new Error('Pack JSON trop lourd (32 Mo maximum).');$('art-status').textContent='Chargement et validation…';visualRevision++;const raw=JSON.parse(await f.text());const ids=await artBank.load(raw);visualPacks.fighters=raw;$('art-status').textContent=`Pack chargé pour ${ids.length} combattant(s) : ${ids.map(id=>ROSTER[id].name).join(', ')}. Import valable pour cette session ; le panneau DÉCORS permet de le conserver sur cet appareil.`;refreshPortraits();}catch(e){$('art-status').textContent='Import refusé : '+e.message+' Le pack précédent est conservé.';}$('art-file').value='';};
 $('clear-art').onclick=()=>{visualRevision++;visualPacks.fighters=null;artBank.clear();refreshPortraits();$('art-status').textContent='Dessins de travail actifs.';};
 for(const b of document.querySelectorAll('.touch button')){
@@ -9145,7 +9181,7 @@ if(embedded){document.body.classList.add('embedded');$('host-label').textContent
 $('exit-host').onclick=()=>{if(playing)pause(true);hostEvent('exit');};$('result-codec').onclick=()=>hostEvent('open-codec');
 /* PASS17: standalone Core setup, without changing operation routes or checkpoints. */
 let coreStageRendererPass17=null,coreStagePreviewPass17=null,coreStagePreviewKeyPass17='';
-window.CQC_COSTUMES_PASS17.mountCore({document,getFighters:()=>[{uid:'core__'+selection.player},{uid:'core__'+selection.opponent}],onChange:()=>{window.CQC_PASS17_CORE_COSTUMES.cancelPendingLaunch();window.CQC_PASS16_CORE_SPRITES?.cancelPendingLaunch();syncSelectionUI();refreshPortraits();match=createMenuPreview(selection);}});
+window.CQC_COSTUMES_PASS17.mountCore({document,getFighters:()=>[{uid:'core__'+selection.player},{uid:'core__'+selection.opponent}],onChange:()=>{window.CQC_PASS17_CORE_COSTUMES.cancelPendingLaunch();window.CQC_PASS16_CORE_SPRITES?.cancelPendingLaunch();syncSelectionUI();const card=document.querySelector('[data-player][aria-pressed=true]');if(card)renderer.portrait(card.querySelector('canvas'),selection.player);match=createMenuPreview(selection);}});
 coreFlowPass17=window.CQC_CORE_MATCH_FLOW_PASS17.mount({
  document,
  stages:playableStages().map(stage=>({...stage,ep:CATALOG.episodes.find(episode=>episode.id===stage.episodeId)?.title||CATALOG.episodes.find(episode=>episode.id===stage.episodeId)?.name||stage.episodeId})),
@@ -9159,10 +9195,11 @@ window.CQC_CORE_MATCH_FLOW_PASS17_INSTANCE=coreFlowPass17;
 window.CQC={version:REPLAY_VERSION,bindMachinePanel,catalogue:CATALOG,roster:ROSTER,get match(){return match;},get run(){return currentRun;},get playing(){return playing;},get replay(){return lastReplay;},get replayVerified(){return replayVerified;},getProfile:()=>JSON.parse(JSON.stringify(profile)),start,menu,pause,renderer,selectHud,activeStage,press:(slot,action)=>pressed[slot].add(action),watchReplay,artBank,audioBank,openWorkshop,getPresentation:()=>({...profile.presentation}),getFinale:()=>match.finale?JSON.parse(JSON.stringify({...match.finale,segment:FINALE_SEGMENTS[match.finale.index]})):null};
 // Test harness is absent unless explicitly enabled before the bundle loads.
 if(window.__CQC_TEST__===true)window.CQC.testing={
+ getMove,deckFor(id){return [...(ACID_DECKS[id]||[])];},
  advance(n,controller){const wasPaused=match.paused;match.paused=false;for(let i=0;i<Math.min(60000,n)&&match.phase!=='finished';i++){const p=playback?nextReplayInput(playback):controller?controller(match):[emptyInput(),emptyInput()];if(!p)break;tick(p);}if(match.phase==='finished')finishDisplay();else match.paused=wasPaused;return {phase:match.phase,frame:match.frame,checksum:matchChecksum(match)};},
  get dummyFrames(){return dummyTape.length;},get trial(){return trial;},get recording(){return recording;}
 };
-syncSelectionUI();audioBank.setSettings(profile.presentation);hostEvent('ready',{build:REPLAY_VERSION});requestAnimationFrame(frame);
+syncSelectionUI();refreshPortraits();audioBank.setSettings(profile.presentation);hostEvent('ready',{build:REPLAY_VERSION});requestAnimationFrame(frame);
 
 function openBossGuide(){
  if(playing&&!match.paused)pause(true);
@@ -9942,10 +9979,6 @@ $('coverage-export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.str
   </div>
 </section>
 
-<script src="../src/cqc-pass27-arsenal-player-catalog.js"></script>
-<script src="../src/cqc-pass31-raiden-r00.js"></script>
-<script src="../src/cqc-arsenal-gestes.js"></script>
-<script src="../src/cqc-pass27-arsenal-native-player.js"></script>
 <script id="acid31-script">
 (()=>{'use strict';
 const VERSION='0.31', STORAGE='cqc-versus-acid-machines-v031';

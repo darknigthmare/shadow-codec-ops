@@ -3493,6 +3493,28 @@
   const launchTags=new Set(['ballistic','precision','rail','tranq','rocket','fire','explosive',
     'psychic','bind','knife','laser','card','boomerang','shuriken','cold','voice','hawk',
     'puppet','metal','swarm','bolt','electric','mist','emp']);
+  function releaseCell(row,shot) {
+    const {file,sha256,width,height,x,y,w,h,tip,standingHeight,previewDatumX,clipPolygon}=shot;
+    if (shot.uid!==row.uid || shot.source!==row.sha256 || !validCell(shot) ||
+        !/^assets\/ages\/distance-[a-z0-9-]+\.webp$/.test(file) ||
+        !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
+        ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
+        x+w>width || y+h>height || standingHeight>height ||
+        !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w ||
+        !Array.isArray(tip) || tip.length!==3 || !tip.every(Number.isFinite) ||
+        tip[0]<0 || tip[0]>w || tip[1]<0 || tip[1]>h || Math.abs(tip[2])>Math.PI ||
+        shot.contour) return;
+    // Sleeves and boots in neighbouring cells can require a stepped
+    // outline. The shipping audit checks separation for these cuts too.
+    if (clipPolygon!==undefined && (!Array.isArray(clipPolygon) ||
+        clipPolygon.length<3 || clipPolygon.length>12 ||
+        !clipPolygon.every(p=>Array.isArray(p) && p.length===2 &&
+          p.every(v=>Number.isFinite(v) && v>=0 && v<=1)))) return;
+    const frame=frameFor(shot);
+    frame.muzzle=[x+tip[0],y+tip[1],tip[2]];
+    frame.muzzleLocal=true;
+    return frame;
+  }
   function attachLaunch(sprite,row) {
     const list=root.CQC_AGE_SHOTS?.[row.uid];
     if (!Array.isArray(list)) return;
@@ -3500,29 +3522,14 @@
     if (!sheets.length || sheets.length>2) return;
     const slots={},actions={},heights={};
     for (const [i,shot] of sheets.entries()) {
-      const {file,sha256,width,height,x,y,w,h,tip,standingHeight,previewDatumX,clipPolygon}=shot;
-      if (shot.uid!==row.uid || shot.source!==row.sha256 || !validCell(shot) ||
-          !/^assets\/ages\/distance-[a-z0-9-]+\.webp$/.test(file) ||
-          !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
-          ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
-          x+w>width || y+h>height || standingHeight>height ||
-          !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w ||
-          !Array.isArray(tip) || tip.length!==3 || !tip.every(Number.isFinite) ||
-          tip[0]<0 || tip[0]>w || tip[1]<0 || tip[1]>h || Math.abs(tip[2])>Math.PI ||
-          shot.contour || !shot.slots || !Object.keys(shot.slots).length) return;
-      // Sleeves and boots in neighbouring cells can require a stepped
-      // outline. The shipping audit checks separation for these cuts too.
-      if (clipPolygon!==undefined && (!Array.isArray(clipPolygon) ||
-          clipPolygon.length<3 || clipPolygon.length>12 ||
-          !clipPolygon.every(p=>Array.isArray(p) && p.length===2 &&
-            p.every(v=>Number.isFinite(v) && v>=0 && v<=1)))) return;
-      const action=i?'launch':'shoot',frame=frameFor(shot);
+      if (!shot.slots || !Object.keys(shot.slots).length) return;
+      const {file,standingHeight}=shot,action=i?'launch':'shoot';
+      const frame=releaseCell(row,shot);
+      if (!frame) return;
       for (const [slot,tag] of Object.entries(shot.slots)) {
         if (!/^(special(Down|Forward|Back)?|super)$/.test(slot) || !launchTags.has(tag) || slots[slot]) return;
         slots[slot]={tag,action};
       }
-      frame.muzzle=[x+tip[0],y+tip[1],tip[2]];
-      frame.muzzleLocal=true;
       if (heights[file]) return;
       heights[file]=standingHeight;
       actions[action]={fps:0,loop:false,frames:[frame]};
@@ -3531,6 +3538,43 @@
     Object.assign(sprite.sourceFrameHeights,heights);
     sprite.ageLaunch={id:row.id,slots};
     sprite.review.limits=['Création originale. Treize poses et '+(sheets.length===1?'un geste de lancement':'deux gestes de lancement')+' vers la droite, reflet à gauche.'];
+  }
+
+  // Arcade names can represent a deck, not a single animation. Bind each
+  // card and projectile to a drawing of this exact incarnation. A missing
+  // or inconsistent table leaves the original movement cycle available.
+  function attachCore(sprite,row) {
+    const data=root.CQC_AGE_CORE?.[row.uid];
+    if (!Array.isArray(data?.extra) || !Array.isArray(data.commands) || !data.commands.length) return;
+    const sheets=data.extra.filter(s=>s?.id===row.id);
+    const byKind=new Map(),commands=[],seen=new Set(),actions={},heights={};
+    for (const [i,shot] of sheets.entries()) {
+      if (!/^[a-zA-Z][a-zA-Z0-9]+$/.test(shot.kind) || byKind.has(shot.kind)) return;
+      const frame=releaseCell(row,shot),action='arcade'+i;
+      if (!frame || sprite.sourceFrameHeights[shot.file] ||
+          (heights[shot.file] && heights[shot.file]!==shot.standingHeight)) return;
+      heights[shot.file]=shot.standingHeight;
+      actions[action]={fps:0,loop:false,frames:[frame]};
+      byKind.set(shot.kind,action);
+    }
+    for (const cmd of data.commands) {
+      if (!cmd || typeof cmd.move!=='string' || !cmd.move || typeof cmd.kind!=='string' ||
+          (cmd.move==='acPlay' ? typeof cmd.card!=='string' || !cmd.card : cmd.card!==null)) return;
+      const {move,card,kind,from,tag}=cmd;
+      const key=move+':'+(card||'');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const cue=sprite.ageLaunch?.slots[from];
+      const action=from===undefined && tag===undefined ? byKind.get(kind)
+        : cue && cue.tag===tag && launchTags.has(tag) ? cue.action : null;
+      if (!action) return;
+      commands.push({move,card,kind,action});
+    }
+    if ([...byKind.values()].some(a=>!commands.some(c=>c.action===a))) return;
+    Object.assign(sprite.actions,actions);
+    Object.assign(sprite.sourceFrameHeights,heights);
+    sprite.coreLaunch={id:row.id,commands};
+    if (sheets.length) sprite.review.limits.push('Gestes additionnels en arcade, selon la commande et la carte.');
   }
 
   // A corrected pose can live on a different page from the other eleven.
@@ -3620,7 +3664,8 @@
       for (const pose of ['jump','windup','follow']) actions[pose]={fps:0,loop:false,frames:[age.frames[pose]]};
       sprite.review.limits=['Création originale. Treize dessins vers la droite, reflet à gauche.'];
       attachLaunch(sprite,row);
-      if (sprite.ageLaunch || row.revisions) {
+      attachCore(sprite,row);
+      if (sprite.ageLaunch || sprite.coreLaunch || row.revisions) {
         const pages=new Map();
         for (const action of Object.values(actions)) {
           for (const f of action.frames) if (!pages.has(f.file)) pages.set(f.file,f);

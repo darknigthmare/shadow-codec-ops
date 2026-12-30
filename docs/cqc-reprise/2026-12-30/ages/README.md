@@ -1,6 +1,6 @@
 # Autres vies
 
-Depuis Extras, ouvrir **Vestiaire** puis **Autres vies**. Sélectionner la mission ou chercher le nom d’un personnage, puis choisir l’âge. Le bouton **Voir l’original** compare au dessin de la même fiche. **Autres incarnations** ouvre la fiche d’origine d’un autre épisode, par exemple celle d’Eli depuis Liquid. Un lien partagé avec `origine=1` conserve ce mode de lecture. Les créations qui y sont proposées appartiennent uniquement à la fiche ouverte. **Essayer en Versus** équipe temporairement J1. Le choix précédent reste enregistré. La préparation du match permet aussi d’équiper chaque joueur séparément.
+Depuis Extras, ouvrir **Vestiaire** puis **Autres vies**. Sélectionner la mission ou chercher le nom d’un personnage, puis choisir l’âge. Le bouton **Voir l’original** compare au dessin de la même fiche. **Autres incarnations** ouvre la fiche d’origine d’un autre épisode, par exemple celle d’Eli depuis Liquid. Un lien partagé avec `origine=1` conserve ce mode de lecture. Les créations qui y sont proposées appartiennent uniquement à la fiche ouverte. **Essayer en Versus** équipe temporairement J1. Le bouton **Dojo** apparaît pour les 227 tenues dont le personnage figure dans la sélection Arcade. Il ouvre directement l’entraînement. Dans les deux cas, le choix précédent reste enregistré. La préparation du match permet aussi d’équiper chaque joueur séparément.
 
 Exemples pour une instance locale du jeu
 
@@ -10,6 +10,12 @@ Exemples pour une instance locale du jeu
 - [Khamsin et sa machine de concours](../../../../public/cqc/modules/costume-ages.html?uid=core__khamsin&tenue=oc-child)
 
 Les tenues inventées sont signalées par « Création CQC ». Leurs mensurations et leur histoire relèvent de la direction artistique du jeu. Les personnages existants conservent leurs dessins et leurs fiches, y compris les différentes périodes d’une même vie.
+
+## Suivi
+
+Le [classeur Autres vies](Autres-vies.xlsx) permet de filtrer les personnages, d’ouvrir les tenues et de retrouver leurs commandes, accessoires et retouches. Dans l’onglet *Aperçu*, la cellule B26 indique l’adresse du vestiaire à utiliser. Elle pointe vers l’aperçu Vercel de la branche, qui peut demander une connexion et différer du dernier commit. Pour utiliser un serveur local, remplacer cette valeur par l’URL complète de son module `costume-ages.html`.
+
+Depuis ce répertoire, exécuter `python3 tableau.py` avec XlsxWriter installé pour reconstruire le classeur à partir des registres et des contrôles.
 
 ## Recensement
 
@@ -34,18 +40,22 @@ Les 790 créations sont jouables, soit 10 270 dessins de base. Les deux pilote
 
 Les [gestes de tir et de lancer](tirs.json) ajoutent 874 dessins aux 528 tenues dotées de techniques à distance en Versus. Les 1 421 commandes sont vérifiées dans les deux orientations. Le repère d’émission est mesuré sur l’objet ou l’arme du dessin. Une seconde pose permet par exemple de distinguer un lancer d’un tir. Les commandes de mêlée et les autres tenues conservent leurs gestes.
 
+En Arcade et au Dojo, les [391 associations de commande et de tenue](gestes-arcade.json) couvrent 184 tenues de 75 combattants. Le moteur réemploie le dessin du Versus dans 313 cas. Les 78 autres utilisent 72 dessins propres à ces techniques. La carte effectivement choisie dans AC!D, le SOCOM de Raiden et le spray de Zanzibar ont chacun leur geste. Le vestiaire indique comment les déclencher. Les techniques de mission restent soumises aux conditions du scénario.
+
+Les [accessoires des enfants](accessoires.json) reprennent en vol les formes et les couleurs des 379 dessins à distance. Les 51 silhouettes se répartissent entre huit sons de départ et deux sons de passage. La commande et le propriétaire initial déterminent l’objet. Une parade ou un relais ne lui font pas changer de forme. La trajectoire, les zones d’effet, les dégâts et les délais restent ceux de la simulation.
+
 Les [retouches de poses](reprises.json) remplacent 64 dessins dans 41 tenues. Elles concernent notamment la garde, les appuis et les chutes. Ce sont des corrections du cycle principal. Elles ne s’ajoutent pas au nombre de poses.
 
-La taille affichée et les règles de collision sont indépendantes. La hauteur visible des personnages en fauteuil tient compte de la position assise. Pour Chris âgé et Huey enfant dans *Peace Walker*, la roue arrière sert de repère lorsque le buste se déplace. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
+Les [gabarits](gabarits.json) distinguent la taille estimée du personnage (`taille`), la hauteur de la fiche du jeu (`origine`) et celle retenue pour le rendu de la création (`visuel`). Ces trois mesures sont en centimètres. Les jeunes adultes gardent la hauteur de référence de leur épisode. La taille affichée et les règles de collision sont indépendantes. Les coefficients `collision` et `collisionOrigine` restent identiques pour les 790 tenues. La hauteur visible des personnages en fauteuil tient compte de la position assise. Pour Chris âgé et Huey enfant dans *Peace Walker*, la roue arrière sert de repère lorsque le buste se déplace. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
 
 ## Vérification
 
 Depuis la racine du dépôt, avec Node et Chromium pour les deux derniers contrôles. La variable `CQC_BROWSER_PATH` peut indiquer le chemin de Chromium.
 
 ```sh
-node --test scripts/test-cqc-ages.mjs
+node --test scripts/test-cqc-ages.mjs scripts/test-cqc-bruitages-vol.mjs
 node docs/cqc-reprise/2026-12-30/ages/check.mjs
 node docs/cqc-reprise/2026-12-30/ages/equite.mjs
 ```
 
-Le contrôle de galerie et de combat vérifie les appels de dessin dans les deux orientations, la correspondance des cellules, les essais et les lancements de duels. Le contrôle d’équité compare la simulation avec celle des apparences d’origine et relit un combat contre Gander après un changement de sauvegarde. Avec `--write`, chacun enregistre ses résultats après réussite dans [controle.json](controle.json) et [equite.json](equite.json). Les vérifications automatiques ne jugent ni la ressemblance ni tous les détails de continuité graphique.
+Le contrôle de galerie et de combat vérifie les appels de dessin dans les deux orientations, la correspondance des cellules, les essais et les lancements de duels. Il couvre aussi les objets des enfants dans les deux moteurs, la présence des portraits dans la grille et l’arrivée au Dojo au format mobile. Le contrôle d’équité compare la simulation avec celle des apparences d’origine et relit un combat contre Gander après un changement de sauvegarde. La date de départ est fixe dans la page de test. L’enregistrement est relu avec sa tenue, puis trois copies rejouent les mêmes entrées avec l’original, l’enfant et la version âgée. Leur résultat doit être identique. Ce contrôle régénère aussi `gabarits.json` avec l’option `--write`. Avec `--write`, chacun enregistre ses résultats après réussite dans [controle.json](controle.json) et [equite.json](equite.json). Les vérifications automatiques ne jugent ni la ressemblance ni tous les détails de continuité graphique.

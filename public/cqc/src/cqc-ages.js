@@ -19,7 +19,9 @@
     const [age,...subtitle]=look.label.split(' · ');
     const shots=(root.CQC_AGE_SHOTS?.[look.uid]||[])
       .filter(s=>s.id===look.id&&s.source===look.sha256);
-    const entry={...ref,look,age,title:subtitle.join(' · '),dossier,shots};
+    const extras=(root.CQC_AGE_CORE?.[look.uid]?.extra||[])
+      .filter(s=>s.id===look.id&&s.source===look.sha256);
+    const entry={...ref,look,age,title:subtitle.join(' · '),dossier,shots,extras};
     entry.note=expansion.notes[look.uid+':'+look.id]??catalog.notes[look.uid];
     entry.text=fold([ref.name,ref.ep,dossier.title,dossier.episode,look.label].join(' '));
     if(!byActor.has(look.uid))byActor.set(look.uid,[]);
@@ -79,8 +81,8 @@
       return {...o,x,y,w,h,pivot:[.5,1],stature:h};
     }
     const {look}=row;
-    if(key==='shoot'||key==='launch'){
-      const shot=row.shots[key==='shoot'?0:1];
+    if(key==='shoot'||key==='launch'||key.startsWith('arcade')){
+      const shot=key.startsWith('arcade')?row.extras[Number(key.slice(6))]:row.shots[key==='shoot'?0:1];
       return {...shot,stature:shot.standingHeight};
     }
     if(key==='pilot')return {...look.pilot,stature:look.pilot.h};
@@ -207,9 +209,18 @@
     $('compare').setAttribute('aria-pressed',String(on));
     $('studio').hidden=on||!current.look.sheet;
     $('trial').hidden=on||!current.look.sheet;
-    $('state').textContent=on?'Choisis une création pour découvrir ses gestes et l’essayer en duel.':
-      current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
+    $('dojo').hidden=$('trial').hidden||!current.uid.startsWith('core__');
+    trialHint();
     viewLink();
+  }
+  function trialHint(){
+    const name=$('motion').value;
+    const special=name.startsWith('arcade')&&current.extras[Number(name.slice(6))];
+    const dojo=special&&special.input&&!special.input.startsWith('Mission');
+    $('dojo').parentElement.classList.toggle('arcade',!!dojo);
+    $('state').textContent=compare?'Choisis une création pour découvrir ses gestes et l’essayer en duel.':
+      special?.input?(dojo?'Dojo · ':'')+special.input+'. Essai sur J1 sans sauvegarde.':
+      current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
   }
   function chooseTrack(name){
     const choice=[...$('motion').options].find(o=>o.value===name&&!o.disabled);
@@ -223,6 +234,7 @@
       return b;
     }));
     $('frames').hidden=track.length<2;
+    trialHint();
   }
   function zoomState(value){
     zoom=value;$('zoom').setAttribute('aria-pressed',String(zoom));
@@ -255,6 +267,15 @@
       const option=$('motion').querySelector('[value='+name+']');
       option.hidden=option.disabled=!row.shots[i];
     }
+    const arcade=$('arcade');
+    arcade.replaceChildren();
+    arcade.hidden=arcade.disabled=!row.extras.length;
+    for(const [i,item] of row.extras.entries()){
+      const key='arcade'+i;
+      poses[key]=item.label;
+      tracks[key]=[['idle',310],['windup',155],[key,250],['follow',170],['guard',180]];
+      arcade.append(new Option(item.label,key));
+    }
     changePeriod(row);showIncarnations(row);
     zoomState(false);chooseTrack('idle');setCompare(original);
     for(const b of $('list').children){
@@ -270,6 +291,11 @@
     url.searchParams.set('tenue',row.look.id);
     if(row.uid==='oc__parallaxe')url.searchParams.set('original','parallaxe');
     $('trial').href=url.href;
+    const dojo=new URL('core-v032.html',location.href);
+    dojo.searchParams.set('mode','training');
+    dojo.searchParams.set('essai',row.uid);
+    dojo.searchParams.set('tenue',row.look.id);
+    $('dojo').href=dojo.href;
     revealSelected();paint();
   }
   function move(amount,focus=false){

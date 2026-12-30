@@ -10,6 +10,7 @@
   <script defer src="../src/cqc-ages-pages.js"></script>
   <script defer src="../src/cqc-ages-generations.js"></script>
   <script defer src="../src/cqc-ages-tirs.js"></script>
+  <script defer src="../src/cqc-ages-core.js"></script>
   <script defer src="../src/cqc-ages-references.js"></script>
   <script defer src="../src/cqc-ages-memoire.js"></script>
   <script defer src="../src/cqc-ages.js"></script>
@@ -97,13 +98,17 @@
                 <option value="pilot-jump">À pied · saut</option>
                 <option value="pilot-hit">À pied · chute</option>
               </optgroup>
+              <optgroup id="arcade" label="Gestes d’arcade" hidden disabled></optgroup>
             </select>
             <button type="button" id="play" aria-pressed="false">Lire</button>
           </div>
           <div id="frames" role="group" aria-label="Poses du mouvement"></div>
         </div>
         <div class="launch">
-          <a id="trial" href="unified-versus-v055.html">Essayer en Versus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+          <div class="destinations">
+            <a id="trial" href="unified-versus-v055.html">Essayer en Versus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+            <a id="dojo" href="core-v032.html?mode=training" hidden>Dojo</a>
+          </div>
           <small id="state"></small>
         </div>
       </div>

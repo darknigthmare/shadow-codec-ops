@@ -28,6 +28,9 @@
       pose.getup=true;pose.hit=false;pose.crouch=false;pose.walk=false;
     }
     const move=actor.attack?hooks.getMove?.(actor,actor.attack.name):null;
+    if(entry.coreLaunch && move?.projectile && !state.grapple && !actor.boss){
+      pose.coreRelease={uid:fighter.uid,id:fighter.costume,name:actor.attack.name,t:actor.attack.t,move};
+    }
     const coreVisual=root.CQC_PASS40_CORE_NATIVE_ORIGINS?.poseFor?.(actor,move,pose);
     if(coreVisual)Object.assign(pose,coreVisual);
     if(move?.utility&&/reload|cylinder/i.test(move.utility))pose.moveSlot=Object.keys(entry.actionMap||{}).find(key=>entry.actionMap[key]==='reload')||pose.moveSlot;

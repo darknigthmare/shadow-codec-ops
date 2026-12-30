@@ -1,0 +1,446 @@
+"""Reconstruit le suivi des projections jouables. Requiert Python 3 et XlsxWriter."""
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+import textwrap
+
+import xlsxwriter
+
+ROOT = Path(__file__).parent
+PREVIEW = 'https://shadow-codec-ops-git-codex-cqc-a-585264-darknigthmares-projects.vercel.app/cqc/modules/costume-ages.html'
+PR = 'https://github.com/darknigthmare/shadow-codec-ops/pull/47'
+
+
+def load(stem):
+    return json.loads((ROOT / (stem + '.json')).read_text(encoding='utf-8'))
+
+
+def by_id(rows):
+    assert len(rows) == len({row['uid'] for row in rows})
+    return {row['uid']: row for row in rows}
+
+
+actors = by_id(load('registre'))
+generations = by_id(load('generations'))
+versus = load('tirs')
+arcade = load('gestes-arcade')
+toys = load('accessoires')
+fixes = load('reprises')
+qa = load('controle')
+fair = load('equite')
+assert actors.keys() == generations.keys()
+ages = {
+    'oc-child': 'Enfance', 'oc-young': 'Jeune adulte',
+    'oc-adult': 'Âge adulte', 'oc-elder': 'Âge avancé',
+}
+kinds = {'machine': 'Machine ou IA', 'animal': 'Animal', 'other': 'Autre'}
+shapes = dict(zip(
+    'glider disc ball plane bird leaf card bag moon hawk owl bee kite chute bear fox frog '
+    'biplane star snowball crow mantis squid heli heart boomerang saturn sun butterfly prism '
+    'seaplane burger whale triangle cube boat prop ring cat luna ship parcel marble bubble frost '
+    'lantern top hand robot football marker'.split(),
+    ['Planeur', 'Disque', 'Balle', 'Avion en papier', 'Oiseau en papier', 'Feuille', 'Carte',
+     'Sachet lesté', 'Croissant', 'Faucon', 'Chouette', 'Abeille', 'Cerf-volant', 'Parachute',
+     'Ours', 'Renard', 'Grenouille', 'Biplan', 'Étoile', 'Boule de neige', 'Corbeau', 'Mante',
+     'Calmar', 'Hélicoptère', 'Cœur', 'Boomerang', 'Saturne', 'Soleil', 'Papillon', 'Prisme',
+     'Hydravion', 'Hamburger', 'Baleine', 'Triangle', 'Cube', 'Bateau', 'Avion à hélice',
+     'Anneau', 'Chat', 'Avion lunaire', 'Fusée de papier', 'Colis', 'Bille', 'Bulle',
+     'Palet givré', 'Lanterne', 'Toupie', 'Gant mécanique', 'Robot', 'Ballon ovale', 'Balise']))
+assert set(shapes) == set(toys['formes'])
+sound_groups = {
+    ('Aile légère','Passage d’air'): 'glider biplane prop seaplane chute crow hawk heli',
+    ('Caoutchouc','Souffle feutré'): 'ball snowball frog football whale heart burger',
+    ('Tôle fine','Souffle feutré'): 'cube marker lantern hand robot mantis bee',
+    ('Rotation','Passage d’air'): 'moon disc star sun ring frost boomerang saturn top',
+    ('Tissu','Souffle feutré'): 'bag bear cat owl fox squid parcel',
+    ('Cartes','Passage d’air'): 'card triangle prism',
+    ('Pétillement','Souffle feutré'): 'marble bubble',
+    ('Papier plié','Passage d’air'): 'plane bird leaf kite butterfly boat luna ship',
+}
+sounds = {shape: cue for cue, group in sound_groups.items() for shape in group.split()}
+assert sounds.keys() == shapes.keys()
+buttons = {
+    'special': 'Spéciale', 'specialForward': 'Avant + spéciale',
+    'specialBack': 'Arrière + spéciale', 'specialDown': 'Bas + spéciale', 'super': 'Super',
+    'spray': 'D avec le spray', 'gun': 'D au SOCOM',
+}
+cards = {'pistol': 'SOCOM', 'precision': 'PSG-1', 'tranq': 'MK22', 'burst': 'Rafale',
+         'shotgun': 'Dispersion', 'grenade': 'Grenade', 'shuriken2': 'Shurikens',
+         'carbine2': 'Carabine / double'}
+pose_names = {'walk': 'Appui 1', 'passing': 'Passage 1', 'stride': 'Appui 2',
+              'passingBack': 'Passage 2', 'jump': 'Saut', 'guard': 'Garde', 'ko': 'Chute',
+              'hit': 'Recul', 'windup': 'Préparation', 'attack': 'Contact',
+              'follow': 'Retour', 'crouch': 'Position basse'}
+names = {uid: a['nomPersonnage'] for uid, a in actors.items()}
+numbered = sorted(actors, key=lambda uid: (names[uid], actors[uid]['jeu'], uid))
+human = {uid for uid in actors if actors[uid]['category'] not in kinds}
+ordered = []
+for uid in numbered:
+    actor, g = actors[uid], generations[uid]
+    for age in ages:
+        if age in ('oc-child', 'oc-elder'):
+            group = g['child' if age == 'oc-child' else 'elder']
+            if not group['eligible']:
+                assert 'design' not in group
+                continue
+            d = group['design']
+        elif actor.get('tenue') == age:
+            d = {'nom': actor['nom'], 'texte': actor['intention'], 'tailleCm': actor['heightCm'],
+                 'portrait': actor['planche'], 'gestes': actor['gestes'], 'tenue': age}
+        else:
+            continue
+        assert d['tenue'] == age and d['gestes'] and d['portrait']
+        ordered.append(((uid, age), d))
+outfits = dict(ordered)
+assert len(outfits) == len(ordered) and {uid for uid, _ in outfits} == human
+age_counts = Counter(age for uid, age in outfits)
+retouches = Counter((r['uid'], r['tenue']) for p in fixes for r in p['acteurs'])
+base = {}
+extra = {}
+uses = Counter()
+gestures = Counter()
+cartouches = []
+for table, role in [(versus,'Versus'), (arcade['planches'],'Arcade')]:
+    for p in table:
+        for r in p['acteurs']:
+            key = (r['uid'], r['tenue'])
+            assert key in outfits
+            gestures[role, key] += 1
+            if role == 'Versus':
+                for order in r['commandes']:
+                    slot = order['slot']
+                    assert (*key, slot) not in base
+                    base[key + (slot,)] = (p['file'], order['tag'], order['nom'])
+                    uses[role, key] += 1
+                    cartouches.append((key, role, buttons[slot], order['nom'], '', p['file'],
+                                       'Versus', slot, order['tag']))
+            else:
+                extra[key + (r['objet'],)] = (p['file'], r['touche'], r['nom'])
+for c in arcade['commandes']:
+    key = (c['uid'], c['tenue'])
+    uses['Arcade', key] += 1
+    if 'from' in c:
+        sheet, tag, title = base[key + (c['from'],)]
+        assert tag == c['tag']
+        button = buttons[c['slot']].replace('spéciale','D').replace('Spéciale','D')
+        shared = 'Partagé'
+    else:
+        sheet, button, title = extra[key + (c['kind'],)]
+        shared = 'Arcade'
+    card = cards[c['card']] if c['card'] else ''
+    cartouches.append((key,'Arcade',button,title,card,sheet,shared,c['name'],c['kind']))
+assert len(base) == len({(i[0], i[7]) for i in cartouches if i[1] == 'Versus'})
+assert len(extra) == sum(len(p['acteurs']) for p in arcade['planches'])
+heights = {(r['uid'],r['costume']): r for r in load('gabarits')}
+assert set(heights) == outfits.keys() and all(v['collision'] == v['collisionOrigine'] for v in heights.values())
+assert not qa['errors'] and not fair['errors'] and not fair['combat']['faults']
+assert fair['core']['replay']['verified']
+assert {r['actors'][0][1] for r in fair['core']['variations']} == {'original','oc-child','oc-elder'}
+assert all(r['verified'] and r['outcome'] == fair['core']['replay']['outcome'] for r in fair['core']['variations'])
+assert qa['versus'] == len(outfits)
+assert qa['launchesRendered'] == 2*len(base)
+assert qa['arcadeRendered'] == 2*len(arcade['commandes'])
+assert qa['flying'] == [2*toys['versus'], 2*toys['arcade']]
+assert qa['dojo'] == ['training', 'snake_acid2', 'oc-child', 'oc-child', 'oc-elder']
+
+
+wb = xlsxwriter.Workbook(ROOT / 'Autres-vies.xlsx', {'strings_to_formulas':False, 'strings_to_urls':False})
+wb.set_properties({'title':'Autres vies • Vestiaire CQC', 'author':'CQC',
+                   'created':datetime(2026, 12, 30), 'comments':'Synthèse des registres du jeu et des contrôles sur navigateur.'})
+navy, green, jade = '#0D2726', '#19483E', '#28634F'
+gold, amber, ink, light = '#F1D493','#FBE7B7','#183630','#F4F8F5'
+white = '#FFFFFF'
+
+
+def fmt(**opts):
+    return wb.add_format({'font_name':'Calibri', 'font_size':11, 'font_color':ink, 'valign':'vcenter', **opts})
+
+
+ribbon = fmt(bg_color=jade, font_color=white, bold=True, font_size=10, indent=1)
+title = fmt(bg_color=navy, font_color=white, bold=True, font_size=21, indent=1)
+desc = fmt(bg_color=navy, font_color='#C9DFD1', font_size=11, indent=2, text_wrap=True)
+nav = fmt(bg_color=amber, font_color=green, bold=True, align='center', underline=True)
+head = fmt(bg_color=green, font_color=white, bold=True, indent=1, text_wrap=True)
+number = fmt(bg_color='#E6F2EB', font_color=jade, font_size=22, bold=True, align='center', num_format='#,##0')
+hero = fmt(bg_color=amber, font_color=navy, font_size=22, bold=True, align='center', num_format='#,##0')
+slug = fmt(bg_color=green, font_color=white, bold=True, font_size=10, align='center')
+guide = fmt(bg_color=light, font_color=ink, text_wrap=True, indent=1)
+link = fmt(font_color='#126654', underline=True, align='center', text_wrap=True)
+address = fmt(bg_color='#FFF5E1', font_color='#765013', font_size=10, indent=1)
+stripe = fmt(bg_color=green,font_color=gold,bold=True,indent=1)
+tag = fmt(bg_color='#E8F4EB',font_color='#0F653D',bold=True)
+dim = fmt(font_color='#617169',bg_color='#EFF2EF')
+available = fmt(font_color='#835308',bg_color='#FFF2D3',bold=True)
+ratio = fmt(font_color=jade,bold=True,align='center',num_format='0%')
+strong = fmt(font_color=navy,bold=True,indent=1)
+cache = {}
+
+
+def style(i, kind='text'):
+    key = (i%2, kind)
+    if key not in cache:
+        options={'bg_color': light if i%2 else white, 'text_wrap':True, 'indent':1}
+        if kind == 'name':
+            options.update(bold=True, font_color=green)
+        if kind in ('count','height','mid','url'):
+            options.update(align='center',indent=0)
+        if kind == 'count':
+            options.update(num_format='#,##0;[Red](#,##0);"-"')
+        if kind == 'height':
+            options.update(num_format='0.0')
+        if kind == 'url':
+            options.update(underline=True,font_color='#106250',bold=True)
+        if kind == 'id':
+            options.update(font_name='Consolas', font_size=9, font_color='#476158')
+        cache[key]=fmt(**options)
+    return cache[key]
+
+
+def setup(s, color):
+    s.hide_gridlines(2)
+    s.set_tab_color(color)
+    s.set_landscape()
+    s.set_paper(9)
+    s.set_margins(.22,.22,.38,.38)
+    s.set_footer('&L&8CQC     /     AUTRES VIES&R&8&A     •     &P / &N',{'margin':.16})
+    s.fit_to_pages(1,0)
+    s.set_zoom(90)
+
+
+overview=wb.add_worksheet('Aperçu')
+setup(overview,'#C58F35')
+overview.set_column(0,7,17)
+overview.merge_range('A1:H1','CQC      /      VESTIAIRE                                      ÉDITION DU 30 DÉCEMBRE 2026',ribbon)
+overview.merge_range('A2:H2','Autres vies',title)
+overview.merge_range('A3:H3','Quatre âges imaginés pour les fiches humaines. Les incarnations des autres épisodes restent jouables séparément.',desc)
+overview.set_row(0,22)
+overview.set_row(1,35)
+overview.set_row(2,27)
+overview.set_row(4,21)
+overview.set_row(5,35)
+overview.set_row(7,23)
+overview.set_row(8,28)
+overview.set_row(13,25)
+overview.set_row(15,24)
+overview.set_row(22,28)
+overview.set_row(24,22)
+for i in [9,10,11,12,16,17,18,19,20,21,25,26]:
+    overview.set_row(i,21)
+for i in [3,6,14,23]:
+    overview.set_row(i,9)
+overview.fit_to_pages(1,1)
+overview.print_area('A1:H27')
+
+
+def new_sheet(name, caption, line, widths, fields, count, freeze=1, color=jade):
+    s=wb.add_worksheet(name)
+    setup(s,color)
+    for j,w in enumerate(widths):
+        s.set_column(j,j,w)
+    assert len(fields)==len(widths)
+    s.set_row(0,22)
+    s.set_row(1,34)
+    s.set_row(2,29)
+    s.set_row(3,31)
+    s.write_url(0,0,"internal:'Aperçu'!A1",nav,'← Aperçu')
+    s.merge_range(0,1,0,len(widths)-1,'CQC      /      AUTRES VIES                                   '+name.upper(),ribbon)
+    s.merge_range(1,0,1,min(4,len(fields)-1),caption,title)
+    s.merge_range(2,0,2,min(6,len(fields)-1),line,desc)
+    for ri,last,form in [(1,4,title),(2,6,desc)]:
+        for j in range(last+1,len(widths)):
+            s.write_blank(ri,j,None,form)
+    for j,h in enumerate(fields):
+        s.write(3,j,h,head)
+    if count:
+        s.autofilter(3,0,3+count,len(fields)-1)
+    s.repeat_rows(0,3)
+    s.freeze_panes(4,freeze)
+    s.print_area(0,0,3+count,len(fields)-1)
+    return s
+
+
+def write_row(s, row, cells, widths, formats=None, min_h=29):
+    height=min_h
+    for j,value in enumerate(cells):
+        kind=(formats or {}).get(j,'text')
+        s.write(row,j,value,style(row,kind))
+        if isinstance(value,str):
+            lines=sum(len(textwrap.wrap(text,max(7,int(widths[j]*.86)-2))) for text in value.splitlines())
+            height=max(height,min(160,6+15*lines))
+    s.set_row(row,height)
+
+
+def mark(s, area, word, form):
+    s.conditional_format(area, {'type':'cell','criteria':'==','value':'"'+word+'"','format':form})
+
+
+def actor_name(uid):
+    return names[uid]+' · '+actors[uid]['jeu']
+
+
+def refs(keys):
+    return '\n'.join(actor_name(k) for k in keys) or '—'
+
+
+widths=[34,24,17,17,19,17,12,34,41,46,45,46,46,33]
+s=new_sheet('Personnages','Personnages et périodes',
+    '« Existe » couvre aussi les alias du même personnage. Les colonnes H à J donnent les autres fiches concernées.',
+    widths,['Personnage','Épisode','Nature','Enfance','Autre période','Âge avancé','Créés',
+            'Déjà enfant','Incarnations liées','Déjà âgé','Motif enfant','Motif autre période','Motif âge avancé','Identifiant'],
+    len(actors),2)
+for i,uid in enumerate(numbered,4):
+    a=actors[uid]
+    c,e=(generations[uid][p] for p in ('child','elder'))
+    def state(age):
+        if uid not in human:
+            return 'Hors série'
+        return 'Créé' if age['eligible'] else 'Existe'
+    middle=ages[a['tenue']] if 'tenue' in a else 'Existe' if uid in human else 'Hors série'
+    made=int(c['eligible'])+int(e['eligible'])+int('tenue' in a)
+    write_row(s,i,[names[uid],a['jeu'],kinds.get(a['category'],'Humaine'),state(c),middle,state(e),made,
+        refs(c['existing']),refs(a['related']),refs(e['existing']),c['reason'],a['reason'],e['reason'],uid],
+        widths,{0:'name',2:'mid',3:'mid',4:'mid',5:'mid',6:'count',13:'id'})
+    s.write_formula(i,6,f'=COUNTIF(Tenues!$O$5:$O${len(outfits)+4},N{i+1})',style(i,'count'),made)
+for word,form in [('Créé',tag),('Jeune adulte',tag),('Âge adulte',tag),('Existe',available),('Hors série',dim)]:
+    mark(s,'D5:F'+str(len(actors)+4),word,form)
+s.set_column(10,12,46,None,{'level':1})
+
+widths=[32,23,17,34,13,12,12,13,13,14,14,13,12,62,34,16,30,30]
+s=new_sheet('Tenues','Créations jouables',
+    'Ouvrir affiche la tenue dans le vestiaire. Le gabarit tient compte de la posture, du fauteuil ou du véhicule. Les tailles sont des estimations.',
+    widths,['Personnage','Épisode','Âge','Tenue','Galerie','Taille (cm)','Gabarit (cm)','Poses','Tirs VS','Gestes arcade','Cmd. VS','Cmd. arcade',
+            'Retouches','Intention du dessin','Identifiant','Code tenue','Portrait','Mouvements'],len(outfits),2,color='#B6833F')
+for i,((uid,age),d) in enumerate(ordered,4):
+    key=(uid,age)
+    write_row(s,i,[names[uid],actors[uid]['jeu'],ages[age],d['nom'],'',d['tailleCm'],heights[key]['visuel'],13,
+        gestures['Versus',key],gestures['Arcade',key],uses['Versus',key],uses['Arcade',key],retouches[key],
+        d['texte'],uid,age,Path(d['portrait']).name,Path(d['gestes']).name],
+        widths,{0:'name',2:'mid',3:'name',5:'height',6:'height',**{j:'count' for j in range(7,13)},**{j:'id' for j in range(14,18)}})
+    s.write_formula(i,4,f'=HYPERLINK(\'Aperçu\'!$B$26&"?uid="&O{i+1}&"&tenue="&P{i+1},"Ouvrir")',style(i,'url'),'Ouvrir')
+s.set_column(14,14,34,None,{'level':1})
+s.set_column(15,15,16,None,{'level':1})
+s.set_column(16,17,30,None,{'level':1})
+s.conditional_format(4,12,3+len(outfits),12,{'type':'cell','criteria':'>','value':0,'format':available})
+widths=[31,18,16,39,34,23,17,24,32,28,21]
+s=new_sheet('Commandes','Gestes à distance',
+    'Une ligne correspond à une commande pour une tenue. Arcade comprend le Dojo. « Partagé » indique un dessin également utilisé en Versus.',
+    widths,['Personnage','Âge','Mode','Commande','Geste associé','Carte','Dessin','Planche','Identifiant','Action','Type'],
+    len(cartouches),2)
+for i,((uid,age),mode,command,name,card,page,source,slot,tag_id) in enumerate(
+        sorted(cartouches,key=lambda p:(names[p[0][0]],p[0],p[1],p[2],p[4])),4):
+    write_row(s,i,[names[uid],ages[age],mode,command,name,card or '—',source,Path(page).name,uid,slot,tag_id],
+              widths,{0:'name',1:'mid',2:'mid',6:'mid',7:'id',8:'id',9:'id',10:'id'})
+for term,form in [('Versus',tag),('Arcade',available)]:
+    mark(s,f'C5:C{len(cartouches)+4}',term,form)
+widths=[31,26,24,18,18,20,20,24,12,12,34]
+s=new_sheet('Accessoires','Accessoires des enfants',
+    'Au lancer, le bruit dépend du matériau. Le son de passage se déclenche quand le projectile frôle la cible. X et Y sont exprimés en pixels.',
+    widths,['Personnage','Épisode','Accessoire','Couleur','Accent','Au lancer','Au passage','Planche','X','Y','Identifiant'],
+    len(toys['dessins']),1,color='#D59C48')
+colors={}
+for i,x in enumerate(sorted(toys['dessins'],key=lambda t:(names[t['uid']],t['planche'],t['x'])),4):
+    uid=x['uid']
+    write_row(s,i,[names[uid],actors[uid]['jeu'],shapes[x['forme']],'','',*sounds[x['forme']],Path(x['planche']).name,
+        x['x'],x['y'],uid],widths,{0:'name',5:'mid',6:'mid',7:'id',8:'mid',9:'mid',10:'id'})
+    for j,color in enumerate(x['couleurs'],3):
+        if color not in colors:
+            rgb=[int(color[z:z+2],16)/255 for z in [1,3,5]]
+            luma=sum(a*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for a,v in zip([.2126,.7152,.0722],rgb))
+            colors[color]=fmt(bg_color=color,font_color='#07100E' if luma>.185 else white,font_name='Consolas',
+                              bold=True,align='center')
+        s.write(i,j,color.upper(),colors[color])
+widths=[32,24,17,34,20,24,15,34]
+s=new_sheet('Retouches','Corrections de poses',
+    'Chaque retouche remplace un dessin du cycle principal. Le nombre de poses par tenue reste le même.',
+    widths,['Personnage','Épisode','Âge','Tenue','Pose','Nouvelle planche','Repère','Identifiant'],sum(retouches.values()))
+for i,(sheet,d) in enumerate(((p['file'],r) for p in fixes for r in p['acteurs']),4):
+    uid,age=d['uid'],d['tenue']
+    write_row(s,i,[names[uid],actors[uid]['jeu'],ages[age],outfits[uid,age]['nom'],pose_names[d['pose']],
+        Path(sheet).name,d['repere'],uid],widths,{0:'name',2:'mid',5:'id',6:'id',7:'id'})
+
+
+comp=qa['galleryChecks']
+replay=fair['core']['replay']
+summary=[
+    ('Galerie','Tenues comparées',comp['comparisons'],'Retour à l’original, choix d’âge, image de repos et pose de frappe.'),
+    ('Galerie','Liens entre incarnations',comp['links'],'Les combattants des différents épisodes restent distincts.'),
+    ('Galerie','Pilotes à pied',comp['pilots'],'Treize poses supplémentaires par pilote. La machine reste en combat.'),
+    ('Versus','Créations essayées',qa['versus'],'Mêmes cellules observées à gauche et à droite avec le reflet attendu.'),
+    ('Versus','Duels lancés',qa['duels'],'Présence des deux combattants dans le cadre. Les 790 tenues passent une fois.'),
+    ('Arcade','Créations essayées',qa['core'],'Le moteur du Dojo propose une sélection plus restreinte que Versus.'),
+    ('Tous modes','Rendus de poses',qa['rendered'],'Nombre de poses de combat effectivement dessinées, orientations et commandes comprises.'),
+    ('Versus','Gestes à distance',qa['launchesRendered'],'Les positions d’émission sont mesurées sur le dessin de chaque geste.'),
+    ('Arcade','Gestes à distance',qa['arcadeRendered'],'Les cartes, le SOCOM de Raiden et le spray de Zanzibar sont vérifiés séparément.'),
+    ('Versus','Objets en vol',qa['flying'][0],'Accessoires des versions enfant vérifiés des deux côtés.'),
+    ('Arcade','Objets en vol',qa['flying'][1],'Lecture sur le canevas avec et sans réduction des mouvements.'),
+    ('Équité','Placements',fair['combat']['comparisons'],'Position, saut, accroupissement et portée comparés à la fiche originale.'),
+    ('Équité','Frappes',fair['combat']['strikes'],'Essais à différentes distances, des deux côtés, sur un échantillon de combattants.'),
+    ('Arcade','Rencontres de boss',len(fair['core']['bosses']),'Contrôle du pilote et des tenues proposés dans le menu.'),
+    ('Arcade','Relecture contre Gander',replay['outcome']['frame'],'Images du combat. Même empreinte '+replay['outcome']['checksum']+' avec l’original, l’enfant, le jeune adulte et la version âgée.'),
+]
+widths=[22,38,19,80,22]
+s=new_sheet('Contrôles','Vérifications dans le jeu',
+    'Ces contrôles mesurent les comportements et la présence des dessins. La ressemblance et la continuité graphique demandent aussi un regard humain.',
+    widths,['Périmètre','Vérification','Nombre','Ce qui est vérifié','Fichier source'],len(summary))
+for i,(scope,name,value,note) in enumerate(summary,4):
+    write_row(s,i,[scope,name,value,note,'controle.json' if i<len(summary) else 'equite.json'],widths,{0:'name',2:'count',4:'id'},34)
+
+end=len(outfits)+4
+blocks=[
+    ('A','B','FICHES HUMAINES',len(human),f'=COUNTIF(Personnages!C5:C{len(actors)+4},"Humaine")'),
+    ('C','D','TENUES JOUABLES',len(outfits),f'=COUNTA(Tenues!D5:D{end})'),
+    ('E','F','POSES DE BASE',13*len(outfits),f'=SUM(Tenues!H5:H{end})'),
+    ('G','H','GESTES À DISTANCE',sum(gestures.values()),f'=SUM(Tenues!I5:J{end})'),
+]
+for a,b,n,v,formula in blocks:
+    overview.merge_range(a+'5:'+b+'5',n,slug)
+    form=hero if a=='C' else number
+    overview.merge_range(a+'6:'+b+'6','',form)
+    overview.write_formula(a+'6',formula,form,v)
+overview.merge_range('A8:H8','01     /     TENUES PAR ÂGE',stripe)
+overview.merge_range('A9:B9','Âge de la création',head)
+for j,label in enumerate(['Prévues','Jouables','Couverture','Poses de base','Gestes VS','Gestes arcade'],2):
+    overview.write(8,j,label,head)
+for i,(age,caption) in enumerate(ages.items(),10):
+    if age in ('oc-child','oc-elder'):
+        field='child' if age=='oc-child' else 'elder'
+        k=sum(d[field]['eligible'] for d in generations.values())
+    else:
+        k=sum(r['category']==age[3:] for r in actors.values())
+    assert k==age_counts[age]
+    overview.merge_range(f'A{i}:B{i}',caption,strong)
+    overview.write_number('C'+str(i),k,style(i,'count'))
+    overview.write_formula('D'+str(i),f'=COUNTIF(Tenues!$C$5:$C${end},A{i})',style(i,'count'),k)
+    overview.write_formula('E'+str(i),f'=IFERROR(D{i}/C{i},0)',ratio,1)
+    for c,col,role in [('F','H',''),('G','I','Versus'),('H','J','Arcade')]:
+        v=sum(z for (source,(_,outfit)),z in gestures.items() if source==role and outfit==age) if role else 13*k
+        overview.write_formula(c+str(i),f'=SUMIF(Tenues!$C$5:$C${end},A{i},Tenues!${col}$5:${col}${end})',style(i,'count'),v)
+overview.merge_range('A14:B14','Total',head)
+for c,v in [('C',len(outfits)),('D',len(outfits)),('E',1),('F',13*len(outfits)),
+            ('G',sum(len(p['acteurs']) for p in versus)),('H',len(extra))]:
+    form=fmt(bg_color=green,font_color=white,bold=True,align='center',num_format='0%' if c=='E' else '#,##0')
+    fn='=IFERROR(D14/C14,0)' if c=='E' else f'=SUM({c}10:{c}13)'
+    overview.write_formula(c+'14',fn,form,v)
+overview.conditional_format('E10:E13',{'type':'data_bar','bar_color':'#B3E5CF','min_type':'num','min_value':0,
+                                       'max_type':'num','max_value':1})
+overview.merge_range('A16:H16','02     /     OUVRIR UN REGISTRE',stripe)
+registers=[
+    ('Personnages',f'{len(actors)} fiches. Les âges existants et les alias sont détaillés pour éviter les doublons.'),
+    ('Tenues',f'{len(outfits)} créations. Ouvrir la galerie, lire les intentions et comparer les tailles.'),
+    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade, toutes tenues comprises.'),
+    ('Accessoires',f'{len(toys["dessins"])} dessins pour les enfants. Les {len(shapes)} formes en vol reprennent les couleurs des objets tenus.'),
+    ('Retouches',f'{sum(retouches.values())} poses corrigées sur {len(retouches)} tenues, sans double comptage.'),
+    ('Contrôles','Rendus sur navigateur, essais au format mobile, collisions, duels et relecture contre Gander.'),
+]
+for i,(name,meaning) in enumerate(registers,17):
+    overview.merge_range(f'A{i}:B{i}','',nav)
+    overview.write_url('A'+str(i),f"internal:'{name}'!A1",nav,name+'   →')
+    overview.merge_range(f'C{i}:H{i}',meaning,guide)
+overview.merge_range('A23:H23','Les versions déjà présentes couvrent 17 fiches pour l’enfance et 63 pour l’âge avancé. Les 61 fiches non humaines ou sans pilote identifiable restent à part. Seules les tenues prévues dans cette série entrent dans le calcul de couverture.',guide)
+overview.merge_range('A25:H25','03     /     LIENS DU JEU',stripe)
+overview.write('A26','Galerie',strong)
+overview.merge_range('B26:H26',PREVIEW,address)
+overview.write_url('A27',PR,link,'PR 47')
+overview.merge_range('B27:H27','Les essais ouvrent l’aperçu Vercel de la branche. Modifiez B26 pour ouvrir une autre instance du jeu.',guide)
+wb.close()

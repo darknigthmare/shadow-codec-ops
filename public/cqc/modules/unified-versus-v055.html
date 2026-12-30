@@ -290,6 +290,8 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-ages-pages.js"></script>
 <script src="../src/cqc-ages-generations.js"></script>
 <script src="../src/cqc-ages-tirs.js"></script>
+<script src="../src/cqc-ages-objets.js"></script>
+<script src="../src/cqc-ages-accessoires.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -1366,6 +1368,7 @@ function drawGame(){const s=state;if(!s)return;
   if(q.dead||q.delay>0||q.age===0)continue;
   const owner=window.CQC_PROJECTILE_FLIGHT.source(s,q,Combat.owner(s,q)),col=tagColors45[q.def.tag]||'#ddd6b0';
   c.save();c.translate(toX(q.x),toY(q.y));
+  if(window.CQC_AGE_PROPS?.versus(c,q,owner,zoom,shotView,s)){c.restore();continue;}
   window.CQC_PROJECTILE_FLIGHT.versus(c,q,owner,zoom,shotView,s);
   const prop=shotView.reducedMotion?{...q,age:0}:q;
   if(window.CQC_PASS9_PROJECTILE_ART?.drawProjectile(c,prop,zoom,owner)){c.restore();continue;}

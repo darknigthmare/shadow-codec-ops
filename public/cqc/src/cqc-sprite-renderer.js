@@ -545,12 +545,22 @@
     return plan;
   }
   function launchFrame(entry,pose) {
-    if (!entry.ageLaunch || pose.animationActive!==true || pose.moveKind!=='projectile' ||
-        pose.ko || pose.hit || pose.getup || pose.jump) return;
+    if (pose.animationActive!==true || pose.ko || pose.hit || pose.getup || pose.jump) return;
+    if (pose.coreRelease) {
+      const {uid,id,name,move,t}=pose.coreRelease;
+      if (!entry.coreLaunch || uid!==entry.uid || id!==entry.coreLaunch.id || !move?.projectile) return;
+      const cue=entry.coreLaunch.commands.find(c=>c.move===name &&
+        c.card===(move.acidCard??null) && c.kind===move.projectile.kind);
+      return cue && releaseDuring(pose,cue,move,move.projectile,t);
+    }
+    if (!entry.ageLaunch || pose.moveKind!=='projectile') return;
     const cue=entry.ageLaunch.slots[pose.moveSlot],move=pose.versusMove;
     if (!cue || cue.tag!==pose.moveTag || !move || move.kind!=='projectile' ||
         move.slot!==pose.moveSlot || move.tag!==cue.tag ||
         (move.id && move.id!==entry.uid+'::'+move.slot)) return;
+    return releaseDuring(pose,cue,move,move,pose.attackTime*60);
+  }
+  function releaseDuring(pose,cue,move,burst,t) {
     // Keep a readable release for one-tick shots and for every round in
     // a burst. Preserve the command's original preparation and recovery.
     const phase=pose.attackPhase;
@@ -559,9 +569,9 @@
       if (phase==='startup') {
         if (!(pose.phaseProgress>=(move.telegraph ? .55 : .78) && pose.phaseProgress<1)) return;
       } else if (phase==='recovery') {
-        const age=Number.isFinite(pose.attackTime) ? pose.attackTime*60-move.startup
+        const age=Number.isFinite(t) ? t-move.startup
           : pose.phaseProgress*move.recovery+move.active;
-        const last=Math.max(0,(move.count||1)-1)*(move.interval||0);
+        const last=Math.max(0,(burst.count||1)-1)*(burst.interval||0);
         if (!(age>=0 && age<last+9)) return;
       } else return;
     }

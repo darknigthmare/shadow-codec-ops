@@ -74,6 +74,13 @@ h3{font-size:clamp(1.05rem,1.5vw,1.35rem);font-weight:550;line-height:1.26;color
 #frames button::before{content:'';height:5px;width:100%;background:#456052}
 #frames button[aria-current=step]::before,#frames button:hover::before{background:var(--gold)}
 .launch{margin-top:12px}
+.destinations{display:flex;gap:8px;align-items:stretch}
+#dojo{border:1px solid var(--gold);color:var(--gold);font-weight:700;min-width:28%;padding:0 12px}
+#dojo:hover,#dojo:focus-visible{background:#324236}
+.destinations.arcade #dojo{background:var(--gold);color:#15221b}
+.destinations.arcade #trial{border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:500}
+.destinations.arcade #trial:hover{border-color:var(--gold)}
+.destinations #trial{flex:1;min-width:0;font-size:clamp(.85rem,1.12vw,1rem);padding:4px 8px}
 #studio[hidden]+.launch{margin-top:auto}
 #trial{width:100%;min-height:52px;font-weight:700;background:var(--gold);color:#15221b;letter-spacing:.015em}
 #trial:hover{background:#ffdf9a}

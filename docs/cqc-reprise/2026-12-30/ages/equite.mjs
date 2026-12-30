@@ -88,6 +88,9 @@ function compareCombat(){
 }
 
 async function core(page,root){
+  // Core seeds new fights from wall time. Freeze this page's date only.
+  // Elapsed performance time and the input/replay clocks remain live.
+  await page.clock.setFixedTime(new Date('2026-12-30T00:00:00.000Z'));
   await page.addInitScript(()=>{window.__CQC_TEST__=true;});
   page.on('dialog',d=>d.accept());
   await page.goto(root+'core-v032.html',{waitUntil:'domcontentloaded'});
@@ -155,7 +158,29 @@ async function core(page,root){
   assert.deepEqual(replay.actors,battle.actors);
   assert.deepEqual(replay.outcome,battle.outcome);
   assert.ok(replay.verified);
-  return {...menu,replay};
+  // Replay exactly the same controls and seed in three more costumes.
+  // Work on clones. The captured recording retains its own original choice.
+  const variations=[];
+  for(const id of ['original','oc-child','oc-elder']){
+    await page.evaluate(({record,id})=>{
+      CQC.menu();
+      const clip=structuredClone(record);
+      clip.options.costumes[0]=id;
+      CQC.watchReplay(clip);
+    },{record:battle.rec,id});
+    await waitActive();
+    const snapshot=await page.evaluate(()=>{
+      const actors=CQC.match.fighters.map(f=>[f.id,f.costume||'original']);
+      const outcome=CQC.testing.advance(30000);
+      return {actors,outcome,verified:CQC.replayVerified};
+    });
+    assert.deepEqual(snapshot.actors,[['snake_gb',id],['gander','original']]);
+    assert.deepEqual(snapshot.outcome,battle.outcome);
+    assert.ok(snapshot.verified);
+    variations.push(snapshot);
+  }
+  assert.equal(battle.rec.options.costumes[0],'oc-young');
+  return {...menu,seed:battle.rec.options.seed,replay,variations};
 }
 
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -171,13 +196,32 @@ try {
   await page.goto(root+'unified-versus-v055.html?original=parallaxe',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__CQC055Versus&&
     window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+  const heights=await page.evaluate(()=>{
+    const scale=CQC_PASS19_WORLD_SCALE;
+    return [...CQC_AGES.rows,...CQC_GENERATIONS.rows].filter(r=>r.sheet).map(row=>{
+      const {uid,id:costume,heightCm:taille}=row;
+      const base=scale.height(uid),active=scale.height({uid,costume});
+      return {uid,costume,taille,origine:base.metres*100,visuel:active.metres*100,
+        collisionOrigine:scale.simulationRatio(uid),collision:scale.simulationRatio({uid,costume}),
+        source:active.evidence};
+    });
+  });
+  const locale=new Intl.Collator('en');
+  heights.sort((a,b)=>locale.compare(a.uid,b.uid)||locale.compare(a.costume,b.costume));
+  for(const entry of heights){
+    assert.equal(entry.collisionOrigine,entry.collision,entry.uid+' '+entry.costume);
+    assert.ok([entry.origine,entry.taille,entry.visuel,entry.collision].every(n=>Number.isFinite(n)&&n>0));
+  }
   const combat=await page.evaluate(compareCombat);
+  assert.equal(heights.length,combat.outfits);
   assert.ok(combat.outfits>=228);
   assert.deepEqual(combat.faults,[]);
   assert.ok(combat.damage.length>=2&&combat.damage.every(n=>n>0));
   const result={combat,core:await core(page,root),errors};
   assert.deepEqual(errors,[]);
   if(process.argv.includes('--write')){
+    const lines=heights.map(entry=>JSON.stringify(entry));
+    await writeFile(new URL('gabarits.json',import.meta.url),'[\n  '+lines.join(',\n  ')+'\n]\n');
     await writeFile(new URL('equite.json',import.meta.url),JSON.stringify(result,null,2)+'\n');
   }
   console.log(combat.comparisons,'placements',combat.strikes,'frappes',result.core.replay);
