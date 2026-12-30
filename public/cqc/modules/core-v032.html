@@ -8671,20 +8671,21 @@ function createRenderer(canvas) {
       const grab=s.grapple;rect(c,373,186,534,40,'#081a20de');label(c,grab.techFrames&&grab.t<grab.techFrames?'DÉCHOPPE : PROJECTION MAINTENANT':'CQC / '+(grab.t<8?'SAISIE':grab.t<grab.impact?'ROTATION':'IMPACT'),640,214,18,h.accent,'center');
     }
   }
-  function portrait(target,id) {
+  function portrait(target,id,override) {
     const c=target.getContext('2d');target.width=190;target.height=170;
     window.CQC_PASS18_MACHINES?.cancelPortrait(target);
     window.CQC_MACHINE_PARTS_BRIDGE?.cancelPortrait(target);
     window.CQC_PASS16_CORE_SPRITES?.cancelPortrait(target);
     window.CQC_PASS17_CORE_COSTUMES?.cancelPortrait(target);
-    const portraitCostume=id===selection.player&&(target.closest('[data-player]')||!target.isConnected)?window.CQC_COSTUMES_PASS17?.chosen(0,'core__'+id)||'original':'original';
+    const portraitCostume=override??(id===selection.player&&(target.closest('[data-player]')||!target.isConnected)
+      ?window.CQC_COSTUMES_PASS17?.chosen(0,'core__'+id)||'original':'original');
     const portraitFighter={uid:'core__'+id,costume:portraitCostume};
-    if(!artBank.status().some(row=>row.id===id)&&window.CQC_PASS18_MACHINES?.hasComposite(portraitFighter)&&window.CQC_PASS18_MACHINES.drawPortrait(target,portraitFighter,()=>portrait(target,id),{face:1}))return;
+    if(!artBank.status().some(row=>row.id===id)&&window.CQC_PASS18_MACHINES?.hasComposite(portraitFighter)&&window.CQC_PASS18_MACHINES.drawPortrait(target,portraitFighter,()=>portrait(target,id,override),{face:1}))return;
     if(window.CQC_PASS17_CORE_COSTUMES?.drawPortrait(target,id,0,portraitCostume))return;
     if(window.CQC_PASS16_CORE_SPRITES?.drawPortrait(target,id,pass16SpriteHooks()))return;
     if(id==='rex'||id==='ray'||id==='mgd'||id==='tx55'||id==='icbmg'||id==='raxa'||id==='gander'||id==='zeke'||id==='shagohod'||id==='sahelanthropus'||PW_AI_IDS.includes(id)){
       const nativePortraitMatch=id==='rex'?createBossMatch():id==='ray'?createRayMatch():id==='mgd'?createMgdMatch():id==='icbmg'?createIcbmgMatch():id==='tx55'?createTx55Match():id==='raxa'?createRaxaMatch():id==='gander'?createGanderMatch():id==='zeke'?createZekeMatch():id==='shagohod'?createShagohodMatch():id==='sahelanthropus'?createSahelMatch():createPwAiMatch({},id);
-      if(window.CQC_MACHINE_PARTS_BRIDGE?.drawPortrait(target,nativePortraitMatch,()=>portrait(target,id)))return;
+      if(window.CQC_MACHINE_PARTS_BRIDGE?.drawPortrait(target,nativePortraitMatch,()=>portrait(target,id,override)))return;
     }
     c.clearRect(0,0,190,170);if(PW_AI_IDS.includes(id)){const s=createPwAiMatch({},id);s.boss.x=0;s.boss.y=0;c.save();c.translate(95,125);c.scale(.31,.31);pwAiArt(c,s,0);c.restore();return;}if(id==='sahelanthropus'){c.save();c.translate(-207,168);c.scale(.25,.25);sahelArt(c,createSahelMatch(),0);c.restore();return;}if(id==='raxa'){const s=createRaxaMatch();c.save();c.translate(-260,158);c.scale(.30,.30);raxaArt(c,s,0);c.restore();return;}if(id==='icbmg'){const s=createIcbmgMatch();c.save();c.translate(-176,169);c.scale(.24,.24);icbmgArt(c,s,0);c.restore();return;}if(id==='gander'){c.save();c.translate(-210,167);c.scale(.27,.27);ganderMachine(c,{boss:{phase:1,legs:{near:2400,far:2400},modules:{cannon:2400,missiles:2400,fire:2400},attack:null,defeated:false,transition:0}},0);c.restore();return;}if(id==='harrier'){c.save();c.translate(95,85);c.scale(.43,.43);harrierAircraft(c,{x:0,y:0,health:12000,defeated:false},0);c.restore();return;}if(id==='sorrow'){sorrowSilhouette(c,95,188,1.1,0,true);return;}if(id==='shagohod'){c.save();c.translate(-280,158);c.scale(.30,.30);shagohodMachine(c,{boss:{x:1190,phase:1,stall:0,engine:5600,signal:null}},0);c.restore();return;}if(id==='zeke'){c.save();c.translate(-332,166);c.scale(.34,.34);zekeMachine(c,{boss:{jet:1600,rail:2400,core:10000,attack:null,defeated:false}});c.restore();return;}if((ROSTER[id]?.expansion024||ROSTER[id]?.legacy021||ROSTER[id]?.expansion022||ROSTER[id]?.expansion023)){c.save();const kind=ROSTER[id].visual.kind;const quad=kind==='quadruped';c.translate(quad?80:86,quad?160:244);const sc=quad?.51:kind==='mech'?.7:.86;c.scale(sc,sc);fighter(c,{...actor(id,0),id,facing:1,x:0,y:0,input:{},invul:0,hitstun:0},0);c.restore();return;}if(id==='mgd'){c.save();c.translate(-245,165);c.scale(.30,.30);mgdMachine(c,{boss:{x:1120,legs:{near:4800,far:4800},attack:null,destroyed:false}},0);c.restore();return;}if(id==='tx55'){c.save();c.translate(-137,159);c.scale(.28,.28);tx55Machine(c,{defeated:false,progress:0},0);c.restore();return;}if(id==='ray'){c.save();c.translate(-302,164);c.scale(.28,.28);rayMachine(c,{boss:{id:'ray',unit:0,kneeLocks:{nearKnee:0,farKnee:0},stagger:0,transition:0,defeated:false,attack:null}},0);c.restore();return;}if(id==='rex'){c.save();c.translate(-251,162);c.scale(.29,.29);rexMachine(c,{phase:1,transition:0,attack:null},0);c.restore();return;}c.save();c.translate(id==='raven'?67:92,id==='volgin'?248:id==='raven'?246:240);const ps=id==='armstrong'?.76:id==='volgin'?.78:id==='raven'?.71:.88;c.scale(ps,ps);
     fighter(c,{...actor(id,0),id,facing:1,x:0,y:0,input:{},invul:0,hitstun:0},0);c.restore();
@@ -8702,7 +8703,12 @@ for(const id of Object.keys(BOSS_DEFS))if(![...$('boss-select').options].some(o=
 }
 const renderer=createRenderer($('game'));
 function coreCostumeOptionsPass17(value){
- const ids=[value.player,value.opponent],costumes=ids.map((id,slot)=>window.CQC_COSTUMES_PASS17?.chosen(slot,'core__'+id)||'original');
+ // A mission can impose a different pilot. A boss has no J2 wardrobe,
+ // even if the previous duel had a saved costume in that slot.
+ const boss=value.mode==='boss'?bossDefinition(value.encounter||value.bossId)
+  :value.mode==='chronicle'&&Object.hasOwn(BOSS_DEFS,value.encounter)?BOSS_DEFS[value.encounter]:null;
+ const ids=boss?[boss.player,null]:[value.player,value.opponent];
+ const costumes=ids.map((id,slot)=>id&&window.CQC_COSTUMES_PASS17?.chosen(slot,'core__'+id)||'original');
  return costumes.some(costume=>costume!=='original')?{...value,costumes}:value;
 }
 function createMenuPreview(value){return createMatch({...coreCostumeOptionsPass17(value),mode:value.mode==='boss'?'boss':'local'});}
@@ -8824,12 +8830,14 @@ function start(){
 function saveCheckpoint(){const next=mergeProfiles(readProfile(),profile);next.checkpoint=currentRun&&!currentRun.done?currentRun:null;writeProfile(next);}
 function prepareEncounter(){
  const e=runEncounter(currentRun);playing=false;playback=null;recording=null;runOutcome=null;clearInput();
- match=createMatch(runMatchOptions(currentRun,selection));
+ match=createMatch(coreCostumeOptionsPass17(runMatchOptions(currentRun,selection)));
  for(const id of ['menu','pause-panel','end-panel','training-tools','pause','playback-badge'])$(id).hidden=true;
  $('brief-panel').hidden=false;document.body.classList.add('playing');renderer.reset();setEra(finaleHudOptions(match));
  $('brief-tag').textContent=`${currentRun.kind.toUpperCase()} / ${currentRun.kind==='survival'?currentRun.index+1:Math.min(currentRun.index+1,currentRun.route.length)}${currentRun.kind==='survival'?'':' / '+currentRun.route.length} / ${ROSTER[currentRun.player].era.toUpperCase()}`;
  $('brief-title').textContent=e.title+' — '+encounterName(e.opponent);$('brief-text').textContent=e.brief;
- renderer.portrait($('brief-left'),currentRun.player);renderer.portrait($('brief-right'),e.opponent);$('brief-start').focus();
+ renderer.portrait($('brief-left'),match.options.player,match.options.costumes?.[0]||'original');
+ renderer.portrait($('brief-right'),e.opponent,match.options.costumes?.[1]||'original');
+ $('brief-start').focus();
 }
 function resumeRun(){const run=validateRun(profile.checkpoint);if(!run){toast('Aucun checkpoint valide.');return;}currentRun=run;prepareEncounter();}
 function storeResult(){
