@@ -243,3 +243,60 @@ test('The wardrobe offers completed looks only. Its walk has four real steps and
     }
   }
 });
+
+test('An age fitting is confined to the requested J1 incarnation and never saved when J2 changes outfit',()=>{
+  const uid='core__fortune',id='oc-adult';
+  const {choices,launch}=game([fixture(uid,1)]);
+  assert.equal(choices.tryAge('unknown'),false);
+  assert.equal(choices.select(0,uid,'original'),true);
+  assert.equal(choices.tryAge(uid),true);
+  assert.equal(choices.chosen(0,uid),id);
+  assert.equal(choices.chosen(1,uid),'original');
+  assert.equal(launch.fighterFor({uid},0).costume,id);
+  assert.equal(launch.fighterFor({uid},0,'original').costume,undefined);
+  assert.equal(choices.select(1,uid,id),true);
+  assert.equal(choices.snapshot().slots[0][uid],'original');
+  assert.equal(choices.snapshot().slots[1][uid],id);
+  assert.equal(choices.select(0,uid,'original'),true);
+  assert.equal(choices.chosen(0,uid),'original');
+  assert.equal(choices.chosen(1,uid),id);
+});
+
+test('Disjoint diagonal cuts preserve a long weapon. Malformed or intersecting polygons cannot expose neighbouring drawings',()=>{
+  const uid='core__fortune';
+  function admitted(left,right){
+    const row=fixture(uid,1);
+    row.sheet.cells.attack={...row.sheet.cells.attack,w:86,clipPolygon:left};
+    row.sheet.cells.follow={...row.sheet.cells.follow,clipPolygon:right};
+    return game([row]).archive.optionFor(uid,row.id);
+  }
+  const left=[[0,0],[1,0],[.73,1],[0,1]];
+  const right=[[.38,0],[1,0],[1,1],[0,1]];
+  const option=admitted(left,right);
+  assert.ok(option);
+  assert.deepEqual(plain(option.sprite.actions.attack.frames[0].clipPolygon),left);
+  assert.equal(admitted(left,undefined),null);
+  for(const path of [null,[],[[0,0],[1,0],[1,.8],[.8,.5],[0,1]],
+    [[0,0],[1,1],[1,0],[0,1]],[[0,-.1],[1,0],[1,1]],[[NaN,0],[1,0],[1,1]]]){
+    assert.equal(admitted(path,right),null);
+  }
+});
+
+test('Every gallery entry compares to the correct in-game source and exact episode',()=>{
+  new Script(readFileSync(dir+'cqc-ages-references.js','utf8')).runInContext(ctx);
+  const reference=new Map(plain(ctx.CQC_AGE_REFERENCES).map(d=>[d.uid,d]));
+  const files=new Map();
+  assert.equal(reference.size,rows.length);
+  for(const row of register.filter(r=>r.tenue)){
+    const ref=reference.get(row.uid);
+    assert.equal(ref.name,row.nomPersonnage);
+    assert.equal(ref.ep,row.jeu);
+    const original=ref.original;
+    assert.equal(original.file,row.modele.file);
+    assert.equal(original.sha256,row.modele.sha256);
+    assert.deepEqual(original.rect,row.modele.rect);
+    if(!files.has(original.file))files.set(original.file,createHash('sha256').update(readFileSync('public/cqc/'+original.file)).digest('hex'));
+    assert.equal(files.get(original.file),original.sha256,row.uid);
+    if(row.tenue==='oc-adult')assert.ok(original.relativeHeight>0&&original.relativeHeight<=1);
+  }
+});

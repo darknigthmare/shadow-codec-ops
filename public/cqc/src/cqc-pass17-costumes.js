@@ -14,7 +14,19 @@
     return options.map(({id,label})=>({id,label}));
   }
   function normalize(uid,id){return optionsFor(uid).some(option=>option.id===id)?id:'original';}
-  function chosen(slot,uid){return normalize(uid,slots[slot===1?1:0][uid]);}
+  // A link from Autres vies is a fitting, scoped to this page and J1.
+  // Never write it into a save, including when J2 changes costume.
+  let fitting=null;
+  function tryAge(uid){
+    const row=root.CQC_AGES?.rows?.find(r=>r.uid===uid&&r.sheet);
+    if(!row||!['oc-adult','oc-young'].includes(row.id)||
+       !root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,row.id)||normalize(uid,row.id)!==row.id)return false;
+    fitting={uid,id:row.id};return true;
+  }
+  function chosen(slot,uid){
+    if(slot===0&&fitting&&fitting.uid===uid)return normalize(uid,fitting.id);
+    return normalize(uid,slots[slot===1?1:0][uid]);
+  }
   try{
     const saved=JSON.parse(root.localStorage?.getItem(KEY)||'null');
     if(saved?.schema==='cqc.slot-costumes/1'&&Array.isArray(saved.slots))for(let slot=0;slot<2;slot++){
@@ -26,6 +38,7 @@
   function snapshot(){return {schema:'cqc.slot-costumes/1',slots:slots.map(slot=>Object.fromEntries(Object.entries(slot).map(([uid,id])=>[uid,normalize(uid,id)])))};}
   function select(slot,uid,id){
     if(![0,1].includes(slot)||(!record(uid)&&!root.CQC_ZOMBIE_ARCHIVE?.optionsFor(uid).length)||normalize(uid,id)!==id)return false;
+    if(slot===0&&fitting?.uid===uid)fitting=null;
     slots[slot][uid]=id;
     try{root.localStorage?.setItem(KEY,JSON.stringify(snapshot()));}catch{}
     return true;
@@ -99,6 +112,6 @@
     }
     ui.bar.hidden=!available;
   }
-  const api={version:'pass17-costumes/1',displayLabel,optionsFor,normalize,chosen,select,snapshot,fighterFor,spriteOptions,mount,mountCore,updateUI};
+  const api={version:'pass17-costumes/1',displayLabel,optionsFor,normalize,chosen,tryAge,select,snapshot,fighterFor,spriteOptions,mount,mountCore,updateUI};
   return api;
 });

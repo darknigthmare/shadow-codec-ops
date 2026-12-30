@@ -1,0 +1,259 @@
+/* Autres vies. A dossier can be read before its combat poses are released.
+ * Trying a costume passes only the actor UID to Versus, which owns admission. */
+(function(root){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const fields=['search','category','episode'];
+  const phone=matchMedia('(max-width:960px)');
+  const fold=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const catalog=root.CQC_AGES, operations=root.CQC_SELECTION_DOSSIERS;
+  const references=new Map(root.CQC_AGE_REFERENCES.map(r=>[r.uid,r]));
+  const rows=catalog.rows.map(look=>{
+    const ref=references.get(look.uid);
+    const dossier=operations.dossier(ref);
+    const [age,...subtitle]=look.label.split(' · ');
+    const entry={...ref,look,age,title:subtitle.join(' · '),dossier};
+    entry.text=fold([ref.name,ref.ep,dossier.title,dossier.episode,look.label].join(' '));
+    return entry;
+  }).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  const poses={
+    idle:'Au repos',walk:'Premier appui',passing:'Premier passage',stride:'Second appui',passingBack:'Second passage',
+    windup:'Préparation',attack:'Contact',follow:'Accompagnement',guard:'Garde',crouch:'Accroupi',jump:'En l’air',hit:'Recul',ko:'À terre'
+  };
+  const tracks={
+    idle:[['idle',500]],
+    walk:[['walk',115],['passing',105],['stride',115],['passingBack',105]],
+    attack:[['idle',280],['guard',150],['windup',170],['attack',110],['follow',155],['guard',180]],
+    guard:[['idle',250],['guard',340],['crouch',370],['guard',270]],
+    jump:[['idle',240],['crouch',140],['jump',330],['crouch',135],['guard',150]],
+    hit:[['guard',260],['hit',220],['ko',640],['crouch',260],['idle',350]]
+  };
+  const cache=new Map();
+  function bitmap(file){
+    if(cache.has(file)){
+      const hit=cache.get(file);
+      cache.delete(file);cache.set(file,hit);
+      return hit;
+    }
+    const image=new Image();
+    image.decoding='async';image.src=new URL('../'+file,location.href).href;
+    const pending=image.decode().then(()=>image).catch(error=>{
+      if(cache.get(file)===pending)cache.delete(file);
+      throw error;
+    });
+    cache.set(file,pending);
+    while(cache.size>6)cache.delete(cache.keys().next().value);
+    return pending;
+  }
+  let results=rows,current,track=tracks.idle,index=0,timer=0,playing=false,serial=0;
+  let compare=false,flip=false,zoom=false;
+  const canvas=$('art'),ctx=canvas.getContext('2d');
+  function atlasCell(row,key){
+    if(compare){
+      const o=row.original,[x,y,w,h]=o.rect;
+      return {...o,x,y,w,h,pivot:[.5,1],stature:h};
+    }
+    const {look}=row;
+    if(key==='idle')return {...look,stature:look.h};
+    const sheet=look.sheet;
+    return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
+  }
+  function draw(row,key,c,image){
+    const ratio=Math.min(2,Math.max(1,devicePixelRatio||1));
+    const W=Math.round(canvas.clientWidth*ratio),H=Math.round(canvas.clientHeight*ratio);
+    if(W<1||H<1)return;
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+    ctx.clearRect(0,0,W,H);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    // Fit the whole sequence once. A landing, a hit and a step keep their
+    // shared scale, so a change of pose cannot enlarge a crouching body.
+    const all=compare?[c]:track.map(([pose])=>atlasCell(row,pose));
+    let span=0,head=0;
+    for(const f of all){
+      const pivot=f.previewDatumX??f.w*f.pivot[0];
+      span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
+      head=Math.max(head,f.pivot[1]*f.h/f.stature);
+    }
+    const size=Math.min(.895*H/head*(c.relativeHeight||1),.451*W/span)*(zoom?1.69:1);
+    const scale=size/c.stature;
+    const baseline=c.portrait?H/2+c.h*scale/2:H*.953;
+    const x=c.previewDatumX??c.pivot[0]*c.w;
+    const lift=!compare&&key==='jump'?Math.min(.115*H,Math.max(0,baseline-c.h*scale-H*.02)):0;
+    const top=baseline-c.pivot[1]*c.h*scale-lift;
+    const y=zoom?Math.max(.018*H,top):top;
+    ctx.save();ctx.translate(W/2,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
+    if(c.clipPolygon){
+      ctx.beginPath();
+      c.clipPolygon.forEach(([u,v],i)=>i?ctx.lineTo(u*c.w,v*c.h):ctx.moveTo(u*c.w,v*c.h));
+      ctx.closePath();ctx.clip();
+    }
+    ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
+    ctx.restore();
+    canvas.dataset.uid=row.uid;canvas.dataset.pose=compare?'original':key;
+    canvas.setAttribute('aria-label',row.name+' · '+$('view').textContent);
+  }
+  function playState(yes){
+    clearTimeout(timer);playing=yes;
+    $('play').setAttribute('aria-pressed',String(yes));$('play').textContent=yes?'Pause':'Lire';
+  }
+  async function paint(){
+    if(!current)return;
+    clearTimeout(timer);
+    const row=current,request=++serial,[key,delay]=track[index];
+    const c=atlasCell(row,key);
+    const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):poses[key];
+    $('view').textContent=view;
+    $('retry').hidden=true;$('feedback').textContent='';
+    for(const [i,button] of [...$('frames').children].entries())button.setAttribute('aria-current',i===index?'step':'false');
+    if(canvas.dataset.uid!==row.uid||compare!==(canvas.dataset.pose==='original')){
+      ctx.clearRect(0,0,canvas.width,canvas.height);delete canvas.dataset.uid;
+    }
+    const pending=setTimeout(()=>{if(request===serial)$('feedback').textContent='Ouverture du dessin…';},250);
+    try{
+      const image=await bitmap(c.file);
+      if(request!==serial)return;
+      $('feedback').textContent='';
+      draw(row,key,c,image);
+      if(playing&&!compare&&!document.hidden)timer=setTimeout(()=>{index=(index+1)%track.length;paint();},delay);
+    }catch{
+      if(request!==serial)return;
+      playState(false);ctx.clearRect(0,0,canvas.width,canvas.height);
+      delete canvas.dataset.uid;delete canvas.dataset.pose;
+      $('feedback').textContent='Dessin indisponible.';$('retry').hidden=false;
+    }finally{clearTimeout(pending);}
+  }
+  function setCompare(on){
+    compare=on;playState(false);
+    $('compare').textContent=on?'Revoir la création':'Voir l’original';
+    $('compare').setAttribute('aria-pressed',String(on));
+    $('studio').hidden=on||!current.look.sheet;
+    $('trial').hidden=on||!current.look.sheet;
+    $('state').textContent=on?'Tu consultes le dessin d’origine. Reviens à la création pour l’essayer.':
+      current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
+  }
+  function chooseTrack(name){
+    $('motion').value=name;track=tracks[name];index=0;
+    $('frames').replaceChildren(...track.map(([key],i)=>{
+      const b=document.createElement('button');b.type='button';
+      b.title=poses[key];b.setAttribute('aria-label','Pose '+(i+1)+' · '+poses[key]);
+      b.addEventListener('click',()=>{playState(false);index=i;paint();});
+      return b;
+    }));
+    $('frames').hidden=track.length<2;
+  }
+  function zoomState(value){
+    zoom=value;$('zoom').setAttribute('aria-pressed',String(zoom));
+    $('zoom').title=zoom?'Revoir en entier':'Agrandir le dessin';
+    $('zoom').setAttribute('aria-label',$('zoom').title);
+  }
+  function directory(open,focus){
+    if(!open&&!results.length&&phone.matches){for(const id of fields)$(id).value='';search();}
+    $('directory').dataset.open=String(open);
+    $('directory-toggle').setAttribute('aria-expanded',String(open));
+    if(open){
+      revealSelected();if(focus)$('search').focus();
+    }else if(focus&&phone.matches)$('directory-toggle').focus();
+  }
+  function revealSelected(){
+    const list=$('list'),selected=list.querySelector('[aria-current=true]');
+    if(!selected)return;
+    const rect=selected.getBoundingClientRect(),box=list.getBoundingClientRect();
+    if(rect.top<box.top||rect.bottom>box.bottom)list.scrollTop+=rect.top-box.top-Math.floor((box.height-rect.height)/2/rect.height)*rect.height;
+  }
+  function pick(row){
+    if(!row)return;
+    current=row;
+    zoomState(false);chooseTrack('idle');setCompare(false);
+    for(const b of $('list').children){
+      const on=b.dataset.uid===row.uid;
+      b.setAttribute('aria-current',String(on));b.tabIndex=on?0:-1;
+    }
+    $('kind').textContent='Création CQC · '+row.age;
+    $('mission').textContent=row.dossier.title;
+    $('name').textContent=row.name;$('costume').textContent=row.title;
+    $('note').textContent=catalog.notes[row.uid];
+    const url=new URL('unified-versus-v055.html',location.href);
+    url.searchParams.set('essai',row.uid);
+    if(row.uid==='oc__parallaxe')url.searchParams.set('original','parallaxe');
+    $('trial').href=url.href;
+    const view=new URL(location.href);
+    view.searchParams.set('uid',row.uid);
+    try{history.replaceState(null,'',view);}catch{}
+    revealSelected();paint();
+  }
+  function move(amount,focus=false){
+    if(results.length<2)return;
+    const n=(results.indexOf(current)+amount+results.length)%results.length;
+    pick(results[n]);if(focus)$('list').children[n].focus({preventScroll:true});
+  }
+  function search(){
+    const words=fold($('search').value).split(' ').filter(Boolean);
+    const category=$('category').value,mission=$('episode').value;
+    results=rows.filter(row=>(!category||row.look.id===category)&&(!mission||row.dossier.id===mission)&&words.every(w=>row.text.includes(w)));
+    $('list').replaceChildren(...results.map(row=>{
+      const button=document.createElement('button'),name=document.createElement('b'),brief=document.createElement('small');
+      name.textContent=row.name;brief.textContent=row.dossier.short+' · '+row.age;
+      button.type='button';button.dataset.uid=row.uid;button.append(name,brief);
+      button.addEventListener('click',()=>{pick(row);directory(false,true);});
+      return button;
+    }));
+    $('prev').disabled=$('next').disabled=results.length<2;
+    $('found').textContent=results.length>1?results.length+' personnages':results.length?'Un personnage':'Aucun personnage';
+    $('empty').hidden=!!results.length;
+    if(results.length){
+      pick(results.includes(current)?current:results[0]);
+    }else{
+      playState(false);$('file').hidden=!phone.matches;
+    }
+    if(results.length)$('file').hidden=false;
+    if(!results.length){
+      if(phone.matches)directory(true,false);
+    }
+  }
+  for(const entry of operations.dossiers){
+    if(!rows.some(r=>r.dossier.id===entry.id))continue;
+    $('episode').add(new Option(entry.short,entry.id));
+  }
+  for(const id of fields)$(id).addEventListener(id==='search'?'input':'change',search);
+  $('reset').onclick=()=>{for(const id of fields)$(id).value='';search();$('search').focus();};
+  $('list').addEventListener('keydown',event=>{
+    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const relative=event.key==='Home'?-results.indexOf(current):event.key==='End'?results.length-1-results.indexOf(current):event.key==='ArrowDown'?1:-1;
+    move(relative,true);
+  });
+  $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+  $('retry').onclick=paint;
+  $('compare').onclick=()=>{setCompare(!compare);paint();};
+  $('face').onclick=()=>{flip=!flip;$('face').setAttribute('aria-pressed',String(flip));paint();};
+  $('zoom').onclick=()=>{zoomState(!zoom);paint();};
+  $('motion').onchange=()=>{
+    chooseTrack($('motion').value);
+    playState(track.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches);paint();
+  };
+  $('play').onclick=()=>{
+    if(track.length===1)chooseTrack('walk');
+    playState(!playing);paint();
+  };
+  $('directory-toggle').onclick=()=>directory($('directory').dataset.open!=='true',true);
+  $('command').onclick=event=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||root.parent===root||location.origin==='null')return;
+    event.preventDefault();root.parent.postMessage({type:'cqc-admin-close'},location.origin);
+  };
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&$('directory').dataset.open==='true'){event.preventDefault();directory(false,true);return;}
+    if(event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.target.matches('input,select'))return;
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();move(event.key==='ArrowRight'?1:-1,$('list').contains(event.target));
+    }else if(event.key==='Escape'&&compare){setCompare(false);paint();}
+  });
+  document.addEventListener('visibilitychange',()=>{
+    clearTimeout(timer);
+    if(!document.hidden)paint();
+  });
+  phone.addEventListener('change',()=>{directory(false,false);$('file').hidden=!phone.matches&&!results.length;revealSelected();});
+  new ResizeObserver(()=>paint()).observe(canvas.parentElement);
+  const uid=new URLSearchParams(location.search).get('uid');
+  current=rows.find(r=>r.uid===uid)||rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
+  search();
+})(globalThis);

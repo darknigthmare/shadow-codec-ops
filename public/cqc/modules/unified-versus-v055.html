@@ -1825,6 +1825,17 @@ commands:commands45,getBindings:getBindings48,setBinding:setBinding48,resetBindi
 getReplays:replayHistory48,clearReplays:clearReplays48,getLastReplay:()=>replay48.last,startReplay:(rep)=>prepareReplayPass10(rep,null),startGhost:(rep,ghostSlot=1)=>prepareReplayPass10(rep,ghostSlot)};
 window.__CQC053Versus.getLoadingState=()=>matchRequestPass10?{id:matchRequestPass10.id,status:matchRequestPass10.status,attempt:matchRequestPass10.attempt,fighters:matchRequestPass10.fighters.map(f=>f.uid),stage:matchRequestPass10.stage.id}:null;window.__CQC053Versus.aiProfiles=AI_PROFILES49;window.__CQC053Versus.mutators=MUTATORS49;window.__CQC048Versus=window.__CQC053Versus;window.__V040=window.__CQC053Versus;window.__V043=window.__CQC053Versus;window.__CQC044Versus=window.__CQC053Versus;window.__CQC045Versus=window.__CQC053Versus;window.__CQC046Versus=window.__CQC053Versus;window.__CQC047Versus=window.__CQC053Versus;
 const story55=new URLSearchParams(location.search).get('embed')==='story55'||window.frameElement?.dataset?.story55==='1',link55={token:null,starts:0,results:0,rejected:0};const q48=new URLSearchParams(location.search),externalEmbed48=story55||['arcade','battle','replay','academy','story55'].includes(q48.get('embed'))||window.frameElement?.dataset?.arcade==='1';
+// An archive trial selects an exact roster incarnation. Campaigns, replays
+// and embedded game sessions always keep their supplied participants.
+if(!externalEmbed48 && !q48.has('embed') && q48.has('essai')){
+ const uid=q48.get('essai'),index=FIGHTERS.findIndex(f=>f.uid===uid);
+ if(index>=0 && window.CQC_COSTUMES_PASS17.tryAge(uid)){
+  p1=index;
+  filter=FIGHTERS[p1].source==='ORIGINAL'?'ORIGINAL':'TOUS';
+  page=Math.floor(FIGHTERS.slice(0,p1).filter(matches).length/PAGE);
+  buildRoster();updateSides();
+ }
+}
 function findFighter47(value){return FIGHTERS.findIndex(f=>f.uid===value||f.id===value||f.name===value)}
 function findStage47(value){if(typeof value==='number')return clamp(value,0,STAGES.length-1);const q=String(value||'').toUpperCase();const i=STAGES.findIndex(x=>x.name.toUpperCase()===q||x.id===value);return i<0?0:i}
 function startExternal48(cfg={}){const a=findFighter47(cfg.p1),b=findFighter47(cfg.p2);if(a<0||b<0)throw Error('Fighter not found');p1=a;p2=b;stageIndex=findStage47(cfg.stage);$('#mode').value=(cfg.mode==='academy'||cfg.mode==='training')?'training':cfg.mode==='local'?'local':'cpu';$('#rounds').value=String(cfg.rounds||2);$('#timer').value=String(cfg.seconds??99);finishSettings46.mode=cfg.finishers||'off';$('#finishMode46').value=finishSettings46.mode;saveFinish46();trial45=null;externalConfig48={...cfg,source:cfg.source||q48.get('embed')||'external'};$('#arcadeWait47')?.classList.add('hidden');startMatch();if(state){state.options.arcade=q48.get('embed')==='arcade';state.options.battle=q48.get('embed')==='battle';state.options.academy=q48.get('embed')==='academy'||!!cfg.academy;state.options.arcadeDifficulty=cfg.difficulty||'normal';state.options.arcadeMatch=cfg.match||1;state.options.arcadeRoute=cfg.route||'';emitTelemetry49(state,Combat.empty(),Combat.empty(),true);}return state}

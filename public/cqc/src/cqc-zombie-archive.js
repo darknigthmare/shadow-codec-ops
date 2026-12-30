@@ -152,6 +152,29 @@
     if (source===row.file && sourceSHA256===row.sha256 &&
         sheet?.file==='assets/wardrobe-archive/releve-actions-'+pair[1]+'.png') return sheet;
   }
+  // A long blade may pass over a neighbouring boot. The two painted regions
+  // must still be disjoint even when their source rectangles intersect.
+  function paintedCell({x,y,w,h,clipPolygon}) {
+    const points=clipPolygon===undefined ? [[0,0],[1,0],[1,1],[0,1]] : clipPolygon;
+    if (!Array.isArray(points) || points.length<3 || points.length>12 ||
+        !points.every(p=>Array.isArray(p) && p.length===2 && p.every(v=>Number.isFinite(v) && v>=0 && v<=1))) return;
+    const poly=points.map(([u,v])=>[x+u*w,y+v*h]);
+    if (clipPolygon!==undefined) {
+      // Require a strictly convex, clockwise polygon in image coordinates.
+      // Testing every other vertex also rejects a self-intersecting star.
+      for (let i=0;i<poly.length;i++) {
+        const a=poly[i],next=(i+1)%poly.length,b=poly[next];
+        if (poly.some((p,j)=>j!==i && j!==next && side(a,b,p)<=0)) return;
+      }
+    }
+    return poly;
+  }
+  function side(a,b,p) {
+    return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+  }
+  function separated(a,b) {
+    return a.some((p,i)=>b.every(q=>side(p,a[(i+1)%a.length],q)<=0));
+  }
   function readCells(sheet,sourceSHA,slots) {
     if (!sheet) return;
     const {file,sha256,width,height,standingHeight,cells} = sheet;
@@ -164,15 +187,18 @@
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
       // Some gestures carry a measured torso axis independent of the foot
       // pivot. Older sheets continue using the renderer’s decoded image.
-      const {x,y,w,h,pivot,previewDatumX} = cells[action];
+      const {x,y,w,h,pivot,previewDatumX,clipPolygon} = cells[action];
       if (previewDatumX!==undefined &&
           (!Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w)) return;
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
           x+w>width || y+h>height || !Array.isArray(pivot) || pivot.length!==2 ||
           ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
-          bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
-      bounds.push({left:x,top:y,right:x+w,bottom:y+h});
-      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX});
+          (clipPolygon!==undefined && slots!==ageCells)) return;
+      const poly=paintedCell(cells[action]);
+      if (!poly || bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h &&
+          !separated(poly,b.poly) && !separated(b.poly,poly))) return;
+      bounds.push({left:x,top:y,right:x+w,bottom:y+h,poly});
+      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX,clipPolygon});
     }
     return frames;
   }
