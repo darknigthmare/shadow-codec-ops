@@ -30,6 +30,7 @@
     const move=actor.attack?hooks.getMove?.(actor,actor.attack.name):null;
     if(entry.coreLaunch && move?.projectile && !state.grapple && !actor.boss){
       pose.coreRelease={uid:fighter.uid,id:fighter.costume,name:actor.attack.name,t:actor.attack.t,move};
+      pose.ageRelease=root.CQC_AGE_RELEASE?.core(actor,state,move,hooks.renderOptions);
     }
     const coreVisual=root.CQC_PASS40_CORE_NATIVE_ORIGINS?.poseFor?.(actor,move,pose);
     if(coreVisual)Object.assign(pose,coreVisual);

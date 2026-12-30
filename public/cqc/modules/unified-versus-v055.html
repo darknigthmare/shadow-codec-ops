@@ -292,6 +292,10 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-ages-tirs.js"></script>
 <script src="../src/cqc-ages-objets.js"></script>
 <script src="../src/cqc-ages-accessoires.js"></script>
+<script src="../src/cqc-ages-mains.js"></script>
+<script src="../src/cqc-ages-depart.js"></script>
+<script src="../src/cqc-ages-suivi.js"></script>
+<script src="../src/cqc-ages-lancer.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -1322,6 +1326,7 @@ function drawGame(){const s=state;if(!s)return;
   const restFrame=free&&p.onGround&&Math.abs(p.vx)<=.5?s.frame:undefined;
   const airVelocity=free&&!p.onGround&&!vfxOptionsPass18.reducedMotion?p.vy:undefined;
   const nativePosePass22={time,frame:s.frame,restFrame,airVelocity,airSpeed:12.6,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};
+  if(m?.kind==='projectile')nativePosePass22.ageRelease=window.CQC_AGE_RELEASE?.versus(s,p,zoom,vfxOptionsPass18);
   window.CQC_GARDE?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
   window.CQC_CHOC?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
   if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();

@@ -83,7 +83,7 @@
     const {look}=row;
     if(key==='shoot'||key==='launch'||key.startsWith('arcade')){
       const shot=key.startsWith('arcade')?row.extras[Number(key.slice(6))]:row.shots[key==='shoot'?0:1];
-      return {...shot,stature:shot.standingHeight};
+      return {...shot,stature:shot.standingHeight,shot:flight.inspect(shot)};
     }
     if(key==='pilot')return {...look.pilot,stature:look.pilot.h};
     if(onFoot(key)){
@@ -96,26 +96,40 @@
     const sheet=look.sheet;
     return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
   }
+  const flight=root.CQC_AGE_FLIGHT_PREVIEW;
   function envelope(all){
-    let span=0,head=0;
+    let left=0,right=0,head=0;
     for(const f of all){
-      const pivot=f.previewDatumX??f.w*f.pivot[0];
-      span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
-      head=Math.max(head,f.pivot[1]*f.h/f.stature);
+      const extents=flight.margins(f);
+      left=Math.max(left,extents.left);
+      right=Math.max(right,extents.right);
+      head=Math.max(head,extents.head);
     }
-    return {span,head};
+    const distance=all.some(c=>c.shot);
+    const span=distance?(left+right)/2:Math.max(left,right);
+    return {left,right,head,span,offset:distance?(left-right)/2:0};
   }
-  function stamp(ctx,c,image,scale,center,y,x){
+  function stamp(ctx,c,image,scale,center,y,x,detail){
     ctx.save();ctx.translate(center,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
-    if(c.clipPolygon){
-      ctx.beginPath();
-      c.clipPolygon.forEach(([u,v],i)=>i?ctx.lineTo(u*c.w,v*c.h):ctx.moveTo(u*c.w,v*c.h));
-      ctx.closePath();ctx.clip();
-    }
-    ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
-    ctx.restore();
+    try{
+      if(!detail||!flight.illustrate(ctx,c,image,detail)){
+        ctx.save();
+        if(c.clipPolygon){
+          ctx.beginPath();
+          c.clipPolygon.forEach(([u,v],i)=>i?ctx.lineTo(u*c.w,v*c.h):ctx.moveTo(u*c.w,v*c.h));
+          ctx.closePath();ctx.clip();
+        }
+        ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
+        ctx.restore();
+      }
+      if(detail)flight.fly(ctx,c,detail);
+    }finally{ctx.restore();}
   }
-  function draw(row,key,c,image){
+  function momentLabel(key,step=index){
+    const tag=track[step]?.[3];
+    return tag||poseName(key);
+  }
+  function draw(row,key,c,image,detail){
     const ratio=Math.min(2,Math.max(1,devicePixelRatio||1));
     const W=Math.round(canvas.clientWidth*ratio),H=Math.round(canvas.clientHeight*ratio);
     if(W<1||H<1)return;
@@ -125,7 +139,7 @@
     // Fit the whole sequence once. A landing, a hit and a step keep their
     // shared scale, so a change of pose cannot enlarge a crouching body.
     const all=compare?[c]:track.map(([pose])=>atlasCell(row,pose));
-    const {span,head}=envelope(all);
+    const {span,head,offset}=envelope(all);
     const relative=compare?c.relativeHeight:onFoot(key)?1:row.relativeHeight;
     const size=Math.min(.895*H/head,.451*W/span)*(zoom?1.69:relative||1);
     const scale=size/c.stature;
@@ -134,14 +148,9 @@
     const lift=!compare&&(key==='jump'||key==='pilot-jump')?Math.min(.115*H,Math.max(0,baseline-c.h*scale-H*.02)):0;
     const top=baseline-c.pivot[1]*c.h*scale-lift;
     const y=zoom?Math.max(.018*H,top):top;
-    ctx.save();ctx.translate(W/2,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
-    if(c.clipPolygon){
-      ctx.beginPath();
-      c.clipPolygon.forEach(([u,v],i)=>i?ctx.lineTo(u*c.w,v*c.h):ctx.moveTo(u*c.w,v*c.h));
-      ctx.closePath();ctx.clip();
-    }
-    ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
-    ctx.restore();
+    const center=W/2+(flip?-1:1)*size*offset;
+    stamp(ctx,c,image,scale,center,y,x,detail);
+    canvas.dataset.phase=detail?String(detail.tick):'';
     canvas.dataset.uid=row.uid;canvas.dataset.costume=row.look.id;canvas.dataset.pose=compare?'original':key;
     canvas.setAttribute('aria-label',row.name+' · '+$('view').textContent);
   }
@@ -154,9 +163,9 @@
   async function paint(){
     if(!current)return;
     clearTimeout(timer);
-    const row=current,request=++serial,[key,delay]=track[index];
+    const row=current,request=++serial,[key,delay,tick]=track[index];
     const c=atlasCell(row,key);
-    const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):poseName(key);
+    const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):momentLabel(key);
     $('view').textContent=view;
     $('retry').hidden=true;$('feedback').textContent='';
     for(const [i,button] of [...$('frames').children].entries())button.setAttribute('aria-current',i===index?'step':'false');
@@ -171,10 +180,10 @@
     }
     const pending=setTimeout(()=>{if(request===serial)feedback.textContent='Ouverture du dessin…';},250);
     try{
-      const image=await bitmap(c.file);
+      const [image,detail]=await Promise.all([bitmap(c.file),flight.prepare(c,tick,bitmap)]);
       if(request!==serial)return;
       $('feedback').textContent='';
-      draw(row,key,c,image);
+      draw(row,key,c,image,detail);
       if(pair.open)await drawPair(row,key,request);
       if(request!==serial)return;
       feedback.textContent='';
@@ -295,10 +304,19 @@
     const choice=[...$('motion').options].find(o=>o.value===name&&!o.disabled);
     if(!choice)name='idle';
     track=name.startsWith('pilot-') ? tracks[name.slice(6)].map(([key,ms])=>[key==='idle'?'pilot':'pilot-'+key,ms]) : tracks[name];
+    if(name==='shoot'||name==='launch'||name.startsWith('arcade')){
+      const s=atlasCell(current,name,false).shot;
+      const drop=s.anchored;
+      track=[...track.slice(0,2),[name,174],
+        [name,65,0,drop?'Pose au sol':'Départ'],
+        [name,76,2,drop?'Lâcher':'En vol'],
+        [name,85,5,'Accompagnement'],
+        [name,92,8,'Reprise'],...track.slice(3)];
+    }
     $('motion').value=name;index=0;
     $('frames').replaceChildren(...track.map(([key],i)=>{
       const b=document.createElement('button');b.type='button';
-      b.title=poseName(key);b.setAttribute('aria-label','Pose '+(i+1)+' · '+poseName(key));
+      b.title=momentLabel(key,i);b.setAttribute('aria-label','Pose '+(i+1)+' · '+b.title);
       b.addEventListener('click',()=>{playState(false);index=i;viewLink();paint();});
       return b;
     }));
@@ -399,7 +417,7 @@
       name=n>=0?'arcade'+n:null;
     }
     if(!name)return;
-    const step=name===was?index:index===2?2:index===0?0:1;
+    const step=name===was||index<=6?index:1;
     return {name,step,playing,zoom};
   }
   function changePeriod(row){
@@ -450,15 +468,14 @@
       const c=cells[index],foot=!!row?.look.pilot&&onFoot(track[index][0]);
       const relative=!row?c.relativeHeight:foot?row.look.heightCm/expansion.heightCm[row.uid]*row.relativeHeight:row.relativeHeight;
       // Use full width including asymmetrical silhouettes and extended arms.
-      const dims=envelope(cells),r=relative||1;
-      const anchors=cells.map(f=>(f.previewDatumX??f.w*f.pivot[0])/f.stature);
-      const left=Math.max(...anchors),right=Math.max(...cells.map((f,i)=>f.w/f.stature-anchors[i]));
+      const dims=envelope(cells),r=relative||1,{left,right}=dims;
       return {c,r,width:(left+right)*r,head:dims.head*r,offset:(left-right)*r/2};
     });
   }
   async function drawPair(row,key,ticket){
     const other=pairOther(),both=fitPair(other);
-    const images=await Promise.all(both.map(s=>bitmap(s.c.file)));
+    const tick=track[index][2];
+    const images=await Promise.all(both.map(({c})=>Promise.all([bitmap(c.file),flight.prepare(c,tick,bitmap)])));
     if(ticket!==serial||!pair.open)return;
     const density=Math.min(2,Math.max(1,devicePixelRatio||1));
     const W=Math.round(pairArt.clientWidth*density),H=Math.round(pairArt.clientHeight*density);
@@ -480,15 +497,17 @@
       const rise=jumping?Math.min(.115*H,Math.max(0,base-c.h*factor-H*.02)):0;
       const x=c.previewDatumX??c.pivot[0]*c.w;
       const mid=W*(side ? .75 : .25)+offset*size*(flip?-1:1);
-      stamp(pairCtx,c,images[side],factor,mid,base-c.pivot[1]*c.h*factor-rise,x);
+      stamp(pairCtx,c,images[side][0],factor,mid,base-c.pivot[1]*c.h*factor-rise,x,images[side][1]);
     }
     const original=other?null:both[1].c;
     const idleRight=other&&(onFoot(key)&&!other.look.pilot||
       (key==='shoot'||key==='launch'||key.startsWith('arcade'))&&!sameMoment(other));
     const displayed=other&&!idleRight?both[1].c.label:null;
-    $('pair-view').textContent=poseName(key)+(displayed&&displayed!==poseName(key)?' / '+displayed:'');
+    $('pair-view').textContent=momentLabel(key)+(tick==null&&displayed&&displayed!==poseName(key)?' / '+displayed:'');
     $('pair-note').textContent=original?.portrait?'Portrait d’origine hors échelle.':
-      original?'Original au repos.':idleRight?'Cette tenue reste au repos pour ce geste.':'Même échelle, même ligne de sol.';
+      original?'Original au repos.':idleRight?'Cette tenue reste au repos pour ce geste.':
+      tick!=null?'Même échelle. Trajet raccourci pour observer le geste.':'Même échelle, même ligne de sol.';
+    pairArt.dataset.phase=tick==null?'':String(tick);
     pairArt.dataset.uid=row.uid;pairArt.dataset.first=row.look.id;
     pairArt.dataset.second=partner.value;pairArt.dataset.pose=key;
     pairArt.setAttribute('aria-label',[row.name,row.age,other?.age||'Original',$('pair-view').textContent].join(' · '));
@@ -592,7 +611,7 @@
   $('zoom').onclick=()=>{zoomState(!zoom);paint();};
   $('motion').onchange=()=>{
     chooseTrack($('motion').value);
-    playState(track.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches);viewLink();paint();
+    playState(track.length>1&&!flight.settings().reducedMotion);viewLink();paint();
   };
   $('play').onclick=()=>{
     if(track.length===1)chooseTrack($('motion').value==='pilot'?'pilot-walk':'walk');

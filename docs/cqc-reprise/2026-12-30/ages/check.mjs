@@ -17,10 +17,11 @@ const orders=launches.flatMap(a=>a.commandes);
 const arcade=JSON.parse(await read('gestes-arcade.json'));
 const store=process.argv.includes('--write');
 const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
-const sources=['accessoires.json','gestes-arcade.json','tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
+const sources=['accompagnements.json','accessoires.json','gestes-arcade.json','tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
   ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
       'src/cqc-ages.js','src/cqc-ages-generations.js','src/cqc-ages-memoire.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
-      'src/cqc-ages-objets.js','src/cqc-ages-accessoires.js','src/cqc-ages-core.js','src/cqc-pass17-core-costumes.js','src/cqc-ages-tirs.js','src/cqc-projectile-flight.js','src/cqc-cadence.js',
+      'src/cqc-ages-mains.js','src/cqc-ages-depart.js','src/cqc-ages-lancer.js','src/cqc-ages-suivi.js','src/cqc-ages-vol.js',
+      'src/cqc-pass18-vfx-bridge.js','src/cqc-ages-objets.js','src/cqc-ages-accessoires.js','src/cqc-ages-core.js','src/cqc-pass17-core-costumes.js','src/cqc-ages-tirs.js','src/cqc-projectile-flight.js','src/cqc-cadence.js',
       'src/cqc-zombie-archive.js','src/cqc-pass17-costumes.js','src/cqc-sprite-renderer.js',
       'src/cqc-pass19-versus-spatial.js','src/cqc-pass19-world-scale.js'].map(f=>'../../../../public/cqc/'+f)];
 async function checksums(){

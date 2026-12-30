@@ -1,4 +1,4 @@
-/* Enfance · dessins en vol. Read-only decoration on the engine's actual
+/* Autres vies · accessoires au sol et en vol. Read-only decoration on the engine's actual
  * position. The original owner keeps the toy after a parry or a tag. */
 (function(root){
   'use strict';
@@ -313,7 +313,111 @@
     }finally{c.restore();}
   }
 
+  // Phase de pose. Les repères et chronomètres restent à leur vraie place.
+  // Une fois l'appui obtenu, le déplacement de l'acteur n'intervient plus.
+  function deposit(c,p,owner,opts){
+    if(opts.reducedMotion||opts.motion===false||p.age<1||p.age>8||p.triggered||p.armed||
+       owner.attack?.name!==p.move||owner.slot!==p.owner||p.reflections||
+       !Number.isFinite(owner.x+owner.y+p.age+p.x)||![-1,1].includes(owner.facing))return;
+    if(p.kind==='wire'||p.kind==='flamePatch'){
+      if(!(p.arming>0))return;
+    }else if(!(p.fuse>0))return;
+    const uid='core__'+owner.id,costume=owner.costume;
+    const entry=root.CQC_COMBAT_SPRITES?.getPlayableEntry?.(uid,{uid,costume});
+    const cmd=entry?.coreLaunch?.commands.find(v=>v.move===p.move&&v.kind===p.kind&&v.card==null);
+    const frame=cmd&&entry.actions[cmd.action]?.frames?.[0];
+    if(!frame?.muzzleLocal||!frame.muzzle||entry.coreLaunch.id!==costume)return;
+    const height=root.CQC_PASS19_WORLD_SCALE?.displayHeightFor?.(uid,costume,'core',entry)||
+      entry.coreDisplayHeight||entry.displayHeight;
+    const unit=height/entry.sourceFrameHeights?.[frame.file];
+    if(!Number.isFinite(unit)||unit<=0)return;
+    const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+    const facing=owner.facing===entry.facing?1:-1;
+    const dx=Math.round(owner.x)+facing*(frame.muzzle[0]-x-w*px)*unit-p.x;
+    const reach=Math.abs(dx);
+    if(!(reach<=235))return;
+    const slide=p.kind==='coldField'||p.kind==='wire';
+    const duration=Math.min(8,Math.max(3,Math.ceil(reach/18)));
+    const t=(p.age-1)/duration;
+    if(t>=1)return;
+    const lift=Math.max(0,Math.round(owner.y)+(h*py+y-frame.muzzle[1])*unit-10);
+    // The disk skims along the ground. A thrown toy follows a short arc.
+    const z=slide?lift*Math.max(0,1-t*t*4):lift*(1-t*t)+Math.min(20,.14*reach)*4*t*(1-t);
+    c.translate(dx*(1-t)*(1-t*.46),-z);
+  }
+  // Three deployable props for six outfits. The loader owns the texture.
+  // Never replace an active field, a detonating case or an arming indicator.
+  const devices=Object.freeze({
+    core__fatman:['plantCharge','charge',0,42,46],
+    core__viper:['gbWire','wire',1,34,36],
+    core__python_mpo:['poColdField','coldField',2,43,47]
+  });
+  const page=Object.freeze({file:'assets/ages/appuis-01.webp',width:1536,height:1024,
+    sha256:'97c62ef23a400186e799321e01217a1f97944512d3d26157a3623a8e4c34b718',
+    cells:[[100,143,356,263],[626,190,285,220],[1076,225,366,151],
+           [62,604,428,320],[590,608,356,323],[1036,676,446,210]]});
+  let lookup;
+  function devicePage(uid,id){
+    return Object.hasOwn(devices,uid)&&(id==='oc-young'||id==='oc-elder')?page:undefined;
+  }
+  function prepare(uid,id,load){
+    if(!devicePage(uid,id))return;
+    lookup=load;
+    return lookup(page);
+  }
+  function device(uid,id,move,kind){
+    if(!devicePage(uid,id))return;
+    const [order,tag,i,older,younger]=devices[uid];
+    if(order!==move||kind!==tag)return;
+    const young=id==='oc-young';
+    return {page,kind,rect:page.cells[i+(young?3:0)],width:young?younger:older};
+  }
+  function lay(c,gear,image,opts={},tick=0){
+    if(image?.naturalWidth!==page.width||image.naturalHeight!==page.height)return false;
+    const {rect:[x,y,w,h],width,kind}=gear,k=width/w;
+    c.save();
+    try{
+      c.lineCap=c.lineJoin='round';
+      const inset=(h-2)*k;
+      if(kind==='wire'){
+        // A short loose end remains on the reel. The trip line itself
+        // belongs to the Ghost Babel HUD, including both of its posts.
+        const rest=opts.reducedMotion?0:Math.sin(.19*tick)*Math.max(0,8-tick);
+        for(const [color,line] of [['#241524',3],['#e33920',1.45]]){
+          c.strokeStyle=color;c.lineWidth=line;c.beginPath();c.moveTo(0,-inset+4);
+          c.bezierCurveTo(width*.74,-inset-8,width*.53,-3+rest,width*.86,-3);
+          c.stroke();
+        }
+      }
+      c.drawImage(image,x,y,w,h,-width/2,-inset,width,h*k);
+      if(kind==='coldField'){
+        const t=opts.reducedMotion?0:tick*.18;
+        c.strokeStyle='#c7f7ff';c.lineWidth=.85;
+        c.beginPath();c.ellipse(0,-inset*.66,width*.32,inset*.21,0,t,t+1.7);c.stroke();
+      }
+    }finally{c.restore();}
+    return true;
+  }
+  function place(c,p,owner,opts){
+    if(!lookup||!p||!owner||p.dead||p.hit||p.exploding||p.hot||p.coldActive||p.delay>0||
+      p.reflections||p.m?.acidCard!=null||!(p.age>=1)||!Number.isFinite(p.x+p.age)||
+      p.owner!==owner.slot||(p.resourceOwner??p.owner)!==owner.slot)return false;
+    const gear=device('core__'+owner.id,owner.costume,p.move,p.kind);
+    if(!gear)return false;
+    const record=lookup(page);
+    if(record?.state!=='ready'||record.image?.naturalWidth!==page.width||
+      record.image.naturalHeight!==page.height)return false;
+    c.save();
+    try{deposit(c,p,owner,opts);c.translate(p.x,0);return lay(c,gear,record.image,opts,p.age);}
+    finally{c.restore();}
+  }
+
+  // Sole of each deposited object in the miniature's local coordinates.
+  // Leave the physical centre and all the original arming labels intact.
+  const feet={marker:9.3,frost:9.3,parcel:11.7,lantern:11.7,owl:10,top:13.7};
+  const sole=item=>feet[item?.[1]]??14;
   function core(c,p,owner,opts={}){
+    if(owner?.costume!=='oc-child')return place(c,p,owner,opts);
     const item=arcadeItem(p,owner);
     if(!item||!Number.isFinite(p.x+p.y+p.vx+p.vy)||p.coldActive||p.hot)return false;
     const shot=root.CQC_PROJECTILE_FLIGHT?.coreShot?.(p,owner)||p;
@@ -321,15 +425,25 @@
     c.save();
     try{
       // Keep every arming indicator, timer and affected zone in the HUD.
-      c.translate(p.x,anchored?-14:-p.y);
+      if(anchored)deposit(c,p,owner,opts);
+      c.translate(p.x,anchored?-sole(item)*14/15:-p.y);
       if(p.kind==='puppet'){c.scale(2.4,2.4);}
       if(p.kind==='ohBuckshot'||p.kind==='fissure'||p.kind==='nitrogen'||p.kind==='hornet'){
         c.save();c.globalAlpha*=.48;c.strokeStyle=item[2];c.lineWidth=1.8;
         c.beginPath();c.arc(0,0,p.size||18,0,Math.PI*2);c.stroke();c.restore();
       }
-      return paint(c,item,anchored?0:shot.vx,anchored?0:-shot.vy,p.age,
+      return paint(c,item,anchored?0:shot.vx,anchored?0:-shot.vy,anchored&&item[1]!=='top'?0:p.age,
         anchored?14:p.size,opts);
     }finally{c.restore();}
   }
-  root.CQC_AGE_PROPS=Object.freeze({versusItem,arcadeItem,versus,core});
+  // Galerie uniquement. Les coordonnées sont déjà relatives à la main.
+  function preview(c,item,tick,angle,zoom,opts={}){
+    if(!item||!Number.isFinite(tick+angle)||!(zoom>0&&zoom<=8))return false;
+    c.save();
+    try{
+      c.scale(zoom,zoom);
+      return paint(c,item,6*Math.cos(angle),6*Math.sin(angle),tick,15,opts);
+    }finally{c.restore();}
+  }
+  root.CQC_AGE_PROPS=Object.freeze({versusItem,arcadeItem,versus,core,preview,sole,devicePage,device,prepare,lay});
 })(globalThis);

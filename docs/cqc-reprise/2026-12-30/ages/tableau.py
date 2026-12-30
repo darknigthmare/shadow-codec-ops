@@ -29,6 +29,11 @@ toys = load('accessoires')
 fixes = load('reprises')
 qa = load('controle')
 fair = load('equite')
+release = load('lachers')
+flight = {(r['uid'], r['tenue'], r['geste']): r for r in load('detail-lancers')}
+assert len(flight) == release['gestes'] == 946
+assert sum(bool(r['dessins']) for r in flight.values()) == release['accompagnements']
+assert sum(r['objet'] != 'conservé' for r in flight.values()) == release['empreintes']
 assert actors.keys() == generations.keys()
 ages = {
     'oc-child': 'Enfance', 'oc-young': 'Jeune adulte',
@@ -343,21 +348,28 @@ s.set_column(14,14,34,None,{'level':1})
 s.set_column(15,15,16,None,{'level':1})
 s.set_column(16,17,30,None,{'level':1})
 s.conditional_format(4,12,3+len(outfits),12,{'type':'cell','criteria':'>','value':0,'format':available})
-def pose_link(s,i,j,uid,age,track,step):
+def pose_link(s,i,j,uid,age,track,step,label='Voir'):
     query=f'?uid={uid}&tenue={age}&geste={track}&pose={step}'
-    s.write_formula(i,j,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","Voir")',style(i,'url'),'Voir')
+    s.write_formula(i,j,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","{label}")',style(i,'url'),label)
 
 
-widths=[31,18,16,39,34,14,23,17,24,32,28,21]
+widths=[31,18,16,34,30,15,15,15,23,28,18,23,17,24,32,28,21]
 s=new_sheet('Commandes','Gestes à distance',
-    'Une ligne correspond à une commande pour une tenue. Arcade comprend le Dojo. « Partagé » indique un dessin également utilisé en Versus.',
-    widths,['Personnage','Âge','Mode','Commande','Geste associé','Galerie','Carte','Dessin','Planche','Identifiant','Action','Type'],
+    'Chaque lien ouvre un instant du geste. « Partagé » renvoie au même dessin de départ en Versus et en Arcade, Dojo compris.',
+    widths,['Personnage','Âge','Mode','Commande','Nom du coup','Avant','Départ','Après','Main','Pose du jeu','Poses en plus','Carte','Dessin','Planche','Identifiant','Action','Type'],
     len(cartouches),2)
+hand_names={'pose':'Objet déposé','lâcher':'Objet lancé','conservé':'Objet conservé'}
 for i,((uid,age),mode,command,name,card,page,source,slot,tag_id,track) in enumerate(
         sorted(cartouches,key=lambda p:(names[p[0][0]],p[0],p[1],p[2],p[4])),4):
-    write_row(s,i,[names[uid],ages[age],mode,command,name,'',card or '—',source,Path(page).name,uid,slot,tag_id],
-              widths,{0:'name',1:'mid',2:'mid',7:'mid',8:'id',9:'id',10:'id',11:'id'})
-    pose_link(s,i,5,uid,age,track,3)
+    detail=flight[uid,age,track]
+    drawings=len(detail['dessins'])
+    write_row(s,i,[names[uid],ages[age],mode,command,name,'','','',hand_names[detail['objet']],
+                   detail['nom'],drawings,card or '—',source,Path(page).name,uid,slot,tag_id],
+              widths,{0:'name',1:'mid',2:'mid',8:'mid',10:'count',12:'mid',13:'id',14:'id',15:'id',16:'id'})
+    for j,(step,label) in enumerate([(3,'Prêt'),(4,'Lancer' if detail['objet']!='conservé' else 'Départ'),(6,'Suite')],5):
+        pose_link(s,i,j,uid,age,track,step,label)
+s.set_column(13,16,31,None,{'level':1})
+s.conditional_format(4,10,3+len(cartouches),10,{'type':'cell','criteria':'>','value':0,'format':available})
 for term,form in [('Versus',tag),('Arcade',available)]:
     mark(s,f'C5:C{len(cartouches)+4}',term,form)
 widths=[31,26,24,18,18,20,20,24,12,12,34]
@@ -410,12 +422,22 @@ summary=[
     ('Arcade','Rencontres de boss',len(fair['core']['bosses']),'Contrôle du pilote et des tenues proposés dans le menu.'),
     ('Arcade','Relecture contre Gander',replay['outcome']['frame'],'Images du combat. Même empreinte '+replay['outcome']['checksum']+' avec l’original, l’enfant, le jeune adulte et la version âgée.'),
 ]
+source_file=['controle.json']*(len(summary)-4)+['equite.json']*4
+release_checks=[
+    ('Galerie','Gestes à distance',release['gestes'],'Tous les dessins de départ des tenues concernées. Plusieurs commandes peuvent partager un dessin.'),
+    ('Galerie','Départs avec main libérée',release['empreintes'],'Le personnage lâche l’objet. La main ouverte remplace la main qui le tenait.'),
+    ('Galerie','Gestes avec deux poses de plus',release['accompagnements'],'Deux dessins du corps entier prolongent le lâcher. Les autres mouvements gardent leur animation de main.'),
+    ('Galerie','Images vérifiées en vol',release['images'],'Quatre moments observés dans les deux orientations pour chaque geste.'),
+    ('Galerie','Images de dépôt',release['depots'],'Six objets dessinés pour les mallettes de Fatman, les bobines de Viper et les disques de Python.'),
+]
+summary+=release_checks
+source_file+=['lachers.json']*len(release_checks)
 widths=[22,38,19,80,22]
 s=new_sheet('Contrôles','Vérifications dans le jeu',
     'Ces contrôles mesurent les comportements et la présence des dessins. La ressemblance et la continuité graphique demandent aussi un regard humain.',
     widths,['Périmètre','Vérification','Nombre','Ce qui est vérifié','Fichier source'],len(summary))
 for i,(scope,name,value,note) in enumerate(summary,4):
-    write_row(s,i,[scope,name,value,note,'controle.json' if i<len(summary) else 'equite.json'],widths,{0:'name',2:'count',4:'id'},34)
+    write_row(s,i,[scope,name,value,note,source_file[i-4]],widths,{0:'name',2:'count',4:'id'},34)
 
 end=len(outfits)+4
 blocks=[
@@ -447,6 +469,7 @@ for i,(age,caption) in enumerate(ages.items(),10):
     for c,col,role in [('F','H',''),('G','I','Versus'),('H','J','Arcade')]:
         v=sum(z for (source,(_,outfit)),z in gestures.items() if source==role and outfit==age) if role else 13*k
         overview.write_formula(c+str(i),f'=SUMIF(Tenues!$C$5:$C${end},A{i},Tenues!${col}$5:${col}${end})',style(i,'count'),v)
+assert len(extra)==sum(len(p['acteurs']) for p in arcade['planches'])==72
 overview.merge_range('A14:B14','Total',head)
 for c,v in [('C',len(outfits)),('D',len(outfits)),('E',1),('F',13*len(outfits)),
             ('G',sum(len(p['acteurs']) for p in versus)),('H',len(extra))]:
@@ -459,7 +482,7 @@ overview.merge_range('A16:H16','02     /     OUVRIR UN REGISTRE',stripe)
 registers=[
     ('Personnages',f'{len(actors)} fiches. Comparer deux âges côte à côte. Les alias et les âges existants sont indiqués.'),
     ('Tenues',f'{len(outfits)} créations. Ouvrir la galerie, lire les intentions et comparer les tailles.'),
-    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Chaque lien ouvre le geste correspondant.'),
+    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Trois liens par commande pour voir le geste avant, pendant et après le lancer.'),
     ('Accessoires',f'{len(toys["dessins"])} dessins pour les enfants. Les {len(shapes)} formes en vol reprennent les couleurs des objets tenus.'),
     ('Retouches',f'{sum(retouches.values())} poses corrigées sur {len(retouches)} tenues, sans double comptage.'),
     ('Contrôles','Rendus sur navigateur, essais au format mobile, collisions, duels et relecture contre Gander.'),

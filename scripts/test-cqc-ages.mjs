@@ -938,3 +938,314 @@ test('Frame links in the workbook follow the same shot order as the gallery and 
     assert.equal(cue.input,(card?'Bas + D pour choisir '+cards[card]+', puis ':'')+slots[slot]);
   }
 });
+
+for(const part of ['ages-mains','ages-depart','ages-suivi','ages-lancer','pass18-vfx-catalog',
+  'pass19-new-vfx-catalog','pass18-vfx-bridge','projectile-flight','ages-vol']){
+  new Script(readFileSync(dir+'cqc-'+part+'.js','utf8')).runInContext(ctx);
+}
+const preview=ctx.CQC_AGE_FLIGHT_PREVIEW,release=ctx.CQC_AGE_RELEASE;
+const flight=ctx.CQC_PROJECTILE_FLIGHT,fx=ctx.CQC_PASS18_VFX_CATALOG.effects;
+const gestures=[...Object.values(shots).flat(),...Object.values(arcade).flatMap(f=>f.extra||[])];
+const handKey=s=>s.file+'#'+[s.x,s.y,s.w,s.h].join();
+
+function releaseCanvas(){
+  const ink=[];
+  let depth=0;
+  const gradient={addColorStop(n,color){assert.ok(n>=0&&n<=1&&typeof color==='string');}};
+  const c=new Proxy({globalAlpha:1,save(){depth++;},restore(){assert.ok(--depth>=0);}},{
+    get(o,k){
+      return o[k]??((...args)=>{
+        if(k==='drawImage')assert.ok(args.shift());
+        assert.ok(args.every(a=>a==='evenodd'||Number.isFinite(a)),[k,...args].join(' '));
+        ink.push([k,...args]);
+        if(k.startsWith('create'))return gradient;
+      });
+    }
+  });
+  return {c,report(){assert.equal(depth,0);return ink;}};
+}
+
+test('Each release opens the matching hand only. Objects that stay in the hand keep their original pixels',()=>{
+  const keys=new Set(),actors=new Set(),retained=[];
+  const childKeys=Object.keys(ctx.CQC_AGE_GRIPS),heldKeys=Object.keys(ctx.CQC_AGE_HELD);
+  let changes=0,children=0;
+  for(const s of gestures){
+    const key=handKey(s);
+    assert.ok(!keys.has(key),key);
+    keys.add(key);
+    const {uid,id}=s,{frame,gear,toy,tag,atlas}=preview.inspect(s);
+    actors.add(uid);
+    assert.equal([gear,toy,atlas].filter(Boolean).length,1,key);
+    const item=toy||[tag,'release','#cfe6dc'];
+    const r=(id===child?ctx.CQC_AGE_GRIPS:ctx.CQC_AGE_HELD)[key];
+    if(id===child){
+      assert.ok(toy&&r,key);
+      children++;
+    }
+    const cut=!!r?.[1].length;
+    if(r){
+      assert.equal(r[0],uid);
+      assert.equal(r[4]||child,id);
+      const [,points,hands,style]=r;
+      assert.ok(style&&points.length%2===0&&points.every(Number.isFinite));
+      if(cut)assert.ok(points.length>=6);
+      else retained.push(uid);
+      for(const [x,y,a,w,palette] of hands){
+        assert.ok([x,y,a,w].every(Number.isFinite)&&x>=0&&x<=s.w&&y>=0&&y<=s.h&&w>0&&palette.length,key);
+      }
+    }
+    const cue={uid,costume:id,tick:0,item,still:false,line:[92,-37]};
+    const paint=(x,scale,apply=cut)=>{
+      const pen=releaseCanvas();
+      assert.equal(release.paint(pen.c,{},frame,.75,x,scale),apply,key);
+      const ink=pen.report();
+      if(apply){
+        const draws=ink.filter(a=>a[0]==='drawImage');
+        assert.equal(draws.length,1);
+        assert.deepEqual(draws[0].slice(1,5),plain(frame.rect));
+        assert.ok(ink.some(a=>a[0]==='clip'&&a[1]==='evenodd'));
+      }else assert.equal(ink.length,0);
+    };
+    paint(cue,1);
+    paint({...cue,tick:3,still:true,line:null},-1);
+    paint({...cue,uid:uid+'_'},1,false);
+    paint({...cue,tick:-1},1,false);
+    paint({...cue,costume:'original'},1,false);
+    if(cut)changes++;
+  }
+  assert.deepEqual(retained.sort(),['core__snake_mg2','core__venom']);
+  assert.deepEqual([keys.size,children,changes],[946,379,607]);
+  assert.equal(actors.size,221);
+  assert.deepEqual([childKeys.length,heldKeys.length],[379,230]);
+  assert.ok([...childKeys,...heldKeys].every(k=>keys.has(k)));
+});
+
+test('Post-release drawings, unready pages and devices keep the exact launcher, provenance and scale',()=>{
+  const proofs=JSON.parse(readFileSync(root+'accompagnements.json')),groups=new Map(),seen=new Set();
+  let total=0,linked=0,devices=0;
+  function collect(cell){
+    const {file,x,y,w,h,sha256,width,height}=cell;
+    assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=width&&y+h<=height,file);
+    assert.equal(proofs[file].packed,sha256,file);
+    if(!groups.has(file)){
+      verifyPage({...cell,bytes:proofs[file].bytes,pngSha256:proofs[file].original},seen);
+      groups.set(file,[]);
+    }
+    groups.get(file).push(cell);
+  }
+  for(const s of gestures){
+    const {uid,id}=s,{frame,gear,poses}=preview.inspect(s);
+    if(gear){
+      const [x,y,w,h]=gear.rect;
+      assert.equal(props.devicePage(uid,id),gear.page);
+      collect({...gear.page,x,y,w,h});
+      devices++;
+    }
+    const link=release.follow(frame);
+    if(!link){assert.equal(poses.length,0);continue;}
+    linked++;
+    assert.equal(link.uid,uid);
+    assert.equal(link.id,id);
+    assert.equal(link.base,s.standingHeight);
+    assert.equal(link.poses,poses);
+    assert.equal(release.follow({...frame,sha256:'bad'}),undefined);
+    assert.equal(release.follow({...frame,muzzleLocal:false}),undefined);
+    const cue={uid,costume:id,tick:5};
+    for(const bad of [{tick:1},{still:true},{uid:uid+'_'},{costume:'original'}])
+      assert.equal(release.after(frame,{...cue,...bad}),undefined);
+    for(const [n,p] of poses.entries()){
+      total++;
+      collect(p);
+      const q={...cue,tick:n?5:2};
+      assert.equal(release.after(frame,q),p);
+      for(const state of ['loading','failed','wrong-size','ready']){
+        const pen=releaseCanvas(),image={naturalWidth:p.width,naturalHeight:p.height};
+        if(state==='wrong-size')image.naturalHeight--;
+        const ok=release.paint(pen.c,{},frame,.54,q,-1,()=>({state:state==='wrong-size'?'ready':state,image}));
+        const ink=pen.report(),draw=ink.find(a=>a[0]==='drawImage');
+        assert.equal(ok,true);
+        const native=state==='ready';
+        assert.deepEqual(draw.slice(1,5),native?[p.x,p.y,p.w,p.h]:plain(frame.rect));
+        const scale=ink.find(a=>a[0]==='scale');
+        assert.equal(scale[1],native ? .54*link.base/p.standingHeight : .54);
+      }
+    }
+  }
+  assert.deepEqual([groups.size,linked,total,devices],[11,40,80,6]);
+  assert.equal(linked,Object.keys(ctx.CQC_AGE_FOLLOW).length);
+  assert.equal(groups.size,Object.keys(proofs).length);
+  for(const [file,cells] of groups){
+    assert.equal(cells.length,file.includes('appuis-')?6:8);
+    verifyCuts(cells[0],cells);
+  }
+});
+
+test('The cue follows the actual burst, projectile owner and chosen card in both engines',()=>{
+  let v=0,a=0;
+  for(const s of gestures)for(const [slot,tag] of Object.entries(s.slots||{})){
+    const {uid,costume=s.id}=s;
+    const def=Object.freeze({id:uid+'::'+slot,slot,tag,kind:'projectile',startup:12});
+    const p={f:{uid,costume,combat:{moves:{[slot]:def}}},x:50,y:110,actorId:7,slot:1};
+    const q={x:93,y:43,age:1,ownerActorId:7,burstId:29,owner:1,def};
+    const fire=(t,change={},opts={},scale=1.5)=>release.versus({projectiles:[{...q,...change}]},
+      {...p,attack:{t,id:29,def}},scale,opts);
+    assert.equal(fire(11),undefined);
+    assert.equal(fire(12,{}, {},-1),undefined);
+    const cue=fire(18);
+    assert.deepEqual(plain(cue.line),[64.5,-100.5]);
+    assert.deepEqual([cue.uid,cue.costume,cue.item[0],cue.tick],[uid,costume,tag,0]);
+    for(const change of [{burstId:11},{owner:0},{ownerActorId:6},{reflections:1},{dead:true},{delay:1},{def:{...def}}]){
+      assert.equal(fire(18,change).line,null);
+      assert.equal(fire(18,change).tick,6);
+    }
+    for(const opts of [{noFlash:true},{spray:false},{quality:2},{reducedMotion:true},{motion:false}])
+      assert.equal(fire(18,{},opts).line,null);
+    assert.equal(fire(18,{},{motion:false}).still,true);
+    v++;
+  }
+  for(const row of coreProof.commandes){
+    const {uid,tenue,name,kind,card}=row;
+    const f={id:uid.slice(6),costume:tenue,x:130,y:5,slot:0};
+    const move={projectile:{kind},startup:15,acidCard:card};
+    const p=Object.freeze({move:name,kind,m:{acidCard:card},age:1,x:213,y:133,owner:0,resourceOwner:0});
+    const emit=(t,change={},opts={})=>release.core({...f,attack:{name,t}},{projectiles:[{...p,...change}]},move,opts);
+    assert.equal(emit(14),undefined);
+    const cue=emit(16);
+    assert.ok(cue,JSON.stringify(row));
+    assert.deepEqual([cue.uid,cue.costume,cue.item[0],cue.tick,cue.line[0]],[uid,tenue,kind,0,83]);
+    assert.equal(emit(16,{}, {preview:true}),undefined);
+    for(const change of [{resourceOwner:1},{hit:true},{exploding:1},{returning:true},{hot:true},{coldActive:true},{m:{acidCard:'other'}}]){
+      assert.equal(emit(16,change).line,null);
+      assert.equal(emit(16,change).tick,1);
+    }
+    const calm=emit(16,{},{reducedMotion:true});
+    assert.ok(calm.still&&!calm.line);
+    a++;
+  }
+  assert.deepEqual([v,a],[1421,391]);
+});
+
+test('Device handoff starts at the right wrist, stops before arming and never alters a timer or hitbox',()=>{
+  let count=0;
+  const previous=ctx.CQC_COMBAT_SPRITES;
+  try{
+    for(const s of gestures){
+      const {gear,frame}=preview.inspect(s);
+      if(!gear)continue;
+      const {uid,id:costume,kind}=s;
+      const command=arcade[uid].commands.find(c=>c.kind===kind);
+      const {move}=command;
+      const {page}=gear;
+      const e={uid,displayHeight:250,facing:1,coreLaunch:{id:costume,commands:[{...command,action:'drop'}]},
+        sourceFrameHeights:{[s.file]:s.standingHeight},actions:{drop:{frames:[frame]}}};
+      ctx.CQC_COMBAT_SPRITES={getPlayableEntry(k,f){return k===uid&&f.costume===costume?e:undefined;}};
+      const ready={state:'ready',image:{naturalWidth:page.width,naturalHeight:page.height}};
+      for(const facing of [1,-1]){
+        const a=Object.freeze({x:460,y:0,id:uid.slice(6),slot:0,costume,attack:{name:move},facing});
+        const p=Object.freeze({x:460+facing*(kind==='charge'?60:200),age:1,kind,move,owner:0,resourceOwner:0,arming:33,fuse:49});
+        function run(changes,settings,expected=true){
+          const pen=releaseCanvas();
+          assert.equal(props.core(pen.c,Object.freeze({...p,...changes}),a,settings),expected);
+          const ops=pen.report();
+          if(!expected){assert.equal(ops.length,0);return;}
+          assert.deepEqual(ops.find(v=>v[0]==='drawImage').slice(1,5),plain(gear.rect));
+          return ops.filter(v=>v[0]==='translate').reduce((n,t)=>n+t[1],0);
+        }
+        props.prepare(uid,costume,()=>({state:'loading'}));
+        run({}, {},false);
+        props.prepare(uid,costume,()=>({...ready,image:{naturalWidth:128,naturalHeight:128}}));
+        run({}, {},false);
+        props.prepare(uid,costume,source=>{assert.equal(source,page);return ready;});
+        const from=a.x+facing*(s.tip[0]-s.w*s.pivot[0])*250/s.standingHeight;
+        let delta=Infinity;
+        for(let age=1;age<=10;age++){
+          const x=run({age});
+          if(age===1)assert.ok(Math.abs(from-x)<1e-5);
+          assert.ok(Math.abs(p.x-x)<=delta);
+          delta=Math.abs(p.x-x);
+        }
+        assert.equal(delta,0);
+        assert.equal(run({},{reducedMotion:true}),p.x);
+        assert.equal(run({},{motion:false}),p.x);
+        for(const patch of [{owner:1},{resourceOwner:1},{hot:true},{coldActive:true},{reflections:1},{exploding:true},{delay:1},{age:0},{move:'other'}])
+          run(patch,{},false);
+        count++;
+      }
+    }
+  }finally{ctx.CQC_COMBAT_SPRITES=previous;}
+  assert.equal(count,12);
+});
+
+test('All release previews fit their measured reference, with and without a loaded follow-through',async()=>{
+  let n=0,follows=0;
+  const load=async file=>({file,naturalWidth:1536,naturalHeight:1024});
+  for(const s of gestures){
+    const c={...s,stature:s.standingHeight,shot:preview.inspect(s)};
+    const {head,left,right}=preview.margins(c);
+    assert.ok([head,left,right].every(x=>x>0&&x<4),handKey(s));
+    const key=handKey(s),h=(s.id===child?ctx.CQC_AGE_GRIPS:ctx.CQC_AGE_HELD)[key];
+    for(const tick of [0,2,5,8]){
+      const detail=await preview.prepare(c,tick,load);
+      const {u,v,angle,zoom}=detail;
+      assert.ok([u,v,angle,zoom].every(Number.isFinite));
+      assert.ok(v>=-head*c.stature+c.h*c.pivot[1]-.1&&v<=c.h*c.pivot[1]+.1,key);
+      const pen=releaseCanvas();
+      assert.equal(preview.illustrate(pen.c,c,{},detail),!!h?.[1].length,key);
+      preview.fly(pen.c,c,detail);
+      const ink=pen.report();
+      assert.ok(ink.some(v=>v[0]==='drawImage'||v[0]==='fill'||v[0]==='stroke'),key);
+      if(detail.follow){
+        follows++;
+        const missing=releaseCanvas();
+        assert.equal(preview.illustrate(missing.c,c,{},{...detail,image:null}),true);
+        assert.ok(missing.report().some(v=>v[0]==='clip'&&v[1]==='evenodd'));
+      }
+      n++;
+    }
+  }
+  assert.deepEqual([n,follows],[3784,120]);
+});
+
+test('Shared effect boundaries use complementary cuts and planted devices stop at the ground',()=>{
+  let masks=0;
+  for(const e of Object.values(fx))for(const [i,raw] of e.frames.entries()){
+    const src=flight.cell(e,i,false)||raw;
+    const [x,y,w,h]=src.rect;
+    assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=e.width&&y+h<=e.height,e.id);
+    assert.ok(src.pivot.every(Number.isFinite),e.id);
+    if(!src.masks)continue;
+    const b=releaseCanvas();
+    flight.clipCell(b.c,src,.43);
+    assert.equal(b.report().filter(a=>a[0]==='clip').length,src.masks.length);
+    masks+=src.masks.length;
+  }
+  assert.equal(masks,18);
+  for(const [a,b,n] of [['acid-card','hornet-swarm',1],['hornet-swarm','hawk-dive',0],
+      ['mantis-doll','ground-fissure',2],['parasite-mist','parasite-crystal',0]]){
+    const seam=id=>{
+      const c=flight.cell(fx[id],n,false),[x,y,w,h]=c.rect;
+      return c.masks.map(r=>r.slice(2,-2).map(([u,v])=>[Math.round(x+w*c.pivot[0]+u),Math.round(y+h*c.pivot[1]+v)]));
+    };
+    assert.ok(seam(a).some(s=>seam(b).some(t=>JSON.stringify(s)===JSON.stringify(t))),a);
+  }
+  for(const [id,kind] of [['plastic-charge','charge'],['plastic-charge','ohPlastic'],['claymore-mine','zgMine'],['ground-fissure','fissure']]){
+    const b=releaseCanvas();
+    flight.seat(b.c,fx[id],1,1,{},Object.freeze({kind,y:18}));
+    assert.deepEqual(b.report(),[['translate',0,18]]);
+  }
+});
+
+test('The register follows the same Versus and Arcade indexes as the game, including alternate cards',()=>{
+  const list=JSON.parse(readFileSync(root+'detail-lancers.json'));
+  const ordinals=new Map();
+  const annotated=gestures.map(s=>{
+    const {uid,id,label}=s,route=uid+':'+id+(s.slots?':versus':':arcade');
+    const n=ordinals.get(route)||0;
+    ordinals.set(route,n+1);
+    const geste=s.slots?['shoot','launch'][n]:'arcade'+n;
+    const r=(id===child?ctx.CQC_AGE_GRIPS:ctx.CQC_AGE_HELD)[handKey(s)];
+    const {poses,gear}=preview.inspect(s);
+    return {uid,tenue:id,geste,nom:label,objet:gear?'pose':r?.[1].length?'lâcher':'conservé',dessins:poses.map(p=>p.file)};
+  });
+  assert.deepEqual(list,plain(annotated));
+});

@@ -214,7 +214,12 @@
       const value = typeof fighter === 'string' ? {uid:fighter} : fighter;
       const entry = getPlayableEntry(value?.uid, value || {});
       if (!entry) continue;
-      for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
+      const gear=root.CQC_PASS17_CORE_COSTUMES&&root.CQC_AGE_PROPS?.devicePage?.(entry.uid,entry.coreLaunch?.id);
+      if(gear)retainedFiles.add(gear.file);
+      for (const frame of framesFor(entry)) {
+        retainedFiles.add(frame.file);
+        if(frame.muzzleLocal)for(const step of root.CQC_AGE_RELEASE?.follow(frame)?.poses||[])retainedFiles.add(step.file);
+      }
       const extra=root.CQC_TALON?.page(entry,value);
       if(extra)retainedFiles.add(extra.file);
     }
@@ -683,6 +688,21 @@
       }
     }
     for (const frame of frames) records.add(getImage(frame));
+    if(root.CQC_PASS17_CORE_COSTUMES && entry.coreLaunch && options.action!=='idle'){
+      const device=root.CQC_AGE_PROPS?.devicePage?.(entry.uid,entry.coreLaunch.id);
+      if(device&&options.retry===true&&['failed','unavailable'].includes(images.get(device.file)?.state))images.delete(device.file);
+      root.CQC_AGE_PROPS?.prepare?.(entry.uid,entry.coreLaunch.id,getImage);
+    }
+    // These optional pages complete a gesture. A slow or missing download
+    // must not delay the match or take away the hand-drawn launch pose.
+    if(!options.reducedMotion && options.motion!==false && entry.agePages) {
+      for(const frame of frames)if(frame.muzzleLocal){
+        for(const extra of root.CQC_AGE_RELEASE?.follow(frame)?.poses||[]){
+          if(options.retry===true && ['failed','unavailable'].includes(images.get(extra.file)?.state))images.delete(extra.file);
+          getImage(extra);
+        }
+      }
+    }
     return [...records];
   }
   function preload(uid, options = {}) {
@@ -3554,6 +3574,8 @@
         root.CQC_BRUITAGES?.markFoot?.(pose.nativeSpriteMotion,directionalEntry.actions.walk,relative,selected.index);
       const walkMotion=requested==='walk' && directionalEntry.actions.walk?.frames.length>1 &&
         walkEnabled() && root.CQC_CADENCE_MARCHE?.sample(entry,directionalEntry.actions.walk,selected,pose,face,relative);
+      if(frame.muzzleLocal && pose.ageRelease && fighter.costume===pose.ageRelease.costume &&
+          root.CQC_AGE_RELEASE?.paint(c,image,frame,factor,pose.ageRelease,reflect?-scale:scale,getImage))return true;
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,air,walkMotion,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)

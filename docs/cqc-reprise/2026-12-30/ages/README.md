@@ -9,6 +9,8 @@ Exemples pour une instance locale du jeu
 - [Meryl de Shadow Moses, enfant](../../../../public/cqc/modules/costume-ages.html?uid=core__meryl_mgs1&tenue=oc-child)
 - [Meryl de Shadow Moses, âgée](../../../../public/cqc/modules/costume-ages.html?uid=core__meryl_mgs1&tenue=oc-elder)
 - [Meryl de Shadow Moses, deux versions au contact](../../../../public/cqc/modules/costume-ages.html?uid=core__meryl_mgs1&tenue=oc-child&duo=oc-elder&geste=attack&pose=4)
+- [Meryl, l’avion vient de quitter sa main](../../../../public/cqc/modules/costume-ages.html?uid=core__meryl_mgs1&tenue=oc-child&duo=oc-elder&geste=shoot&pose=5)
+- [Fatman après la pose au sol](../../../../public/cqc/modules/costume-ages.html?uid=core__fatman&tenue=oc-child&duo=oc-elder&geste=arcade0&pose=6)
 - [Sunny, projection adulte](../../../../public/cqc/modules/costume-ages.html?uid=roster50__sunny_mgs4&tenue=oc-adult)
 - [Khamsin et sa machine de concours](../../../../public/cqc/modules/costume-ages.html?uid=core__khamsin&tenue=oc-child)
 
@@ -16,7 +18,7 @@ Les tenues inventées sont signalées par « Création CQC ». Leurs mensuration
 
 ## Suivi
 
-Le [classeur Autres vies](Autres-vies.xlsx) permet de filtrer les personnages, d’ouvrir les tenues et de retrouver leurs commandes, accessoires et retouches. Dans l’onglet *Aperçu*, la cellule B26 indique l’adresse du vestiaire à utiliser. Elle pointe vers l’aperçu Vercel de la branche, qui peut demander une connexion et différer du dernier commit. Pour utiliser un serveur local, remplacer cette valeur par l’URL complète de son module `costume-ages.html`.
+Le [classeur Autres vies](Autres-vies.xlsx) permet de filtrer les personnages, d’ouvrir les tenues et de retrouver leurs commandes, accessoires et retouches. Dans *Commandes*, trois liens par ligne ouvrent la préparation, le départ et la suite du geste. Seules les commandes partageant un même dessin renvoient à la même vue. Dans l’onglet *Aperçu*, la cellule B26 indique l’adresse du vestiaire à utiliser. Elle pointe vers l’aperçu Vercel de la branche, qui peut demander une connexion et différer du dernier commit. Pour utiliser un serveur local, remplacer cette valeur par l’URL complète de son module `costume-ages.html`.
 
 Depuis ce répertoire, exécuter `python3 tableau.py` avec XlsxWriter installé pour reconstruire le classeur à partir des registres et des contrôles.
 
@@ -47,18 +49,35 @@ En Arcade et au Dojo, les [391 associations de commande et de tenue](gestes-arca
 
 Les [accessoires des enfants](accessoires.json) reprennent en vol les formes et les couleurs des 379 dessins à distance. Les 51 silhouettes se répartissent entre huit sons de départ et deux sons de passage. La commande et le propriétaire initial déterminent l’objet. Une parade ou un relais ne lui font pas changer de forme. La trajectoire, les zones d’effet, les dégâts et les délais restent ceux de la simulation.
 
+### Du lâcher à la reprise
+
+La galerie décompose chaque lancer en quatre moments après la préparation. **Départ** et **En vol** deviennent **Pose au sol** et **Lâcher** pour les accessoires déposés. **Accompagnement** puis **Reprise** terminent le mouvement. Les trajectoires sont raccourcies pour tenir dans la vue. La touche de changement de sens et le mode côte à côte permettent de comparer les appuis.
+
+Les [946 gestes à distance](detail-lancers.json) concernent 221 fiches de personnage. L’objet quitte la main sur 607 dessins de départ, dont 377 pour les enfants. Un contour propre à chaque pose sépare l’objet des doigts. L’animation des doigts et de la poignée se cale sur le temps du tir. Elle laisse les 339 autres dessins intacts. Le lanceur, la baguette à bulles ou le bras restent visibles quand ils doivent le rester.
+
+Pour 40 gestes, [deux dessins supplémentaires](accompagnements.json) prolongent le mouvement du corps. Ces 80 poses ont chacune leur propre ancrage. Les 40 gestes sont compris dans les 607 lâchers. Le moteur peut déjà dessiner la main ouverte si la page suivante est encore en cours de chargement. Les options de réduction des mouvements et des éclairs sont prises en compte.
+
+Les versions jeune et âgée de Fatman, Viper et Python utilisent six objets distincts au sol. Le trajet part de l’appui mesuré, puis se termine à l’emplacement réel avant l’activation. Les chronomètres et les zones restent fixes. En combat, l’effet suit le propriétaire et la commande de la simulation. Une parade ne crée pas de deuxième raccord avec la main.
+
+La lecture de 52 cellules d’effets sur 16 séries corrige les empiétements sur les effets voisins. Neuf limites partagées séparent les dessins adjacents, notamment le faucon de l’essaim et la marionnette des éclats de roche. Les planches d’origine sont conservées.
+
+### Retouches et échelle
+
 Les [retouches de poses](reprises.json) remplacent 124 dessins dans 98 tenues. Les neuf dernières planches reprennent 53 appuis de marche et sept poses de combat. Le Doktor porte la pièce articulée à hauteur du torse. Le coup de Gálvez part du bras muni de la prothèse. Eguabon garde sa carte, Flemming son carnet et Dalton son dossier. Ce sont des corrections du cycle principal. Elles ne s’ajoutent pas au nombre de poses.
 
 Les [gabarits](gabarits.json) distinguent la taille estimée du personnage (`taille`), la hauteur de la fiche du jeu (`origine`) et celle retenue pour le rendu de la création (`visuel`). Ces trois mesures sont en centimètres. Les jeunes adultes gardent la hauteur de référence de leur épisode. La taille affichée et les règles de collision sont indépendantes. Les coefficients `collision` et `collisionOrigine` restent identiques pour les 790 tenues. La hauteur visible des personnages en fauteuil tient compte de la position assise. Pour Chris âgé et Huey enfant dans *Peace Walker*, la roue arrière sert de repère lorsque le buste se déplace. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
 
 ## Vérification
 
-Depuis la racine du dépôt, avec Node et Chromium pour les deux derniers contrôles. La variable `CQC_BROWSER_PATH` peut indiquer le chemin de Chromium.
+Depuis la racine du dépôt, avec Node et Chromium pour les trois derniers contrôles. La variable `CQC_BROWSER_PATH` peut indiquer le chemin de Chromium.
 
 ```sh
 node --test scripts/test-cqc-ages.mjs scripts/test-cqc-bruitages-vol.mjs
 node docs/cqc-reprise/2026-12-30/ages/check.mjs
+node docs/cqc-reprise/2026-12-30/ages/lachers.mjs
 node docs/cqc-reprise/2026-12-30/ages/equite.mjs
 ```
 
-Le contrôle de galerie et de combat parcourt les 790 comparaisons côte à côte, y compris les 241 fiches avec les deux créations Enfance et Âge avancé, et les 469 changements de tenue au cours du mouvement. Il vérifie les appels de dessin dans les deux orientations, la correspondance des cellules, les essais et les lancements de duels. Il couvre aussi les objets des enfants dans les deux moteurs, la présence des portraits dans la grille et l’arrivée au Dojo au format mobile. Le contrôle d’équité compare la simulation avec celle des apparences d’origine et relit un combat contre Gander après un changement de sauvegarde. La date de départ est fixe dans la page de test. L’enregistrement est relu avec sa tenue, puis trois copies rejouent les mêmes entrées avec l’original, l’enfant et la version âgée. Leur résultat doit être identique. Ce contrôle régénère aussi `gabarits.json` avec l’option `--write`. Avec `--write`, chacun enregistre ses résultats après réussite dans [controle.json](controle.json) et [equite.json](equite.json). Les vérifications automatiques ne jugent ni la ressemblance ni tous les détails de continuité graphique.
+Le contrôle de galerie et de combat parcourt les 790 comparaisons côte à côte, y compris les 241 fiches avec les deux créations Enfance et Âge avancé, et les 469 changements de tenue au cours du mouvement. Il vérifie les appels de dessin dans les deux orientations, la correspondance des cellules, les essais et les lancements de duels. Il couvre aussi les objets des enfants dans les deux moteurs, la présence des portraits dans la grille et l’arrivée au Dojo au format mobile. Le contrôle d’équité compare la simulation avec celle des apparences d’origine et relit un combat contre Gander après un changement de sauvegarde. La date de départ est fixe dans la page de test. L’enregistrement est relu avec sa tenue, puis trois copies rejouent les mêmes entrées avec l’original, l’enfant et la version âgée. Leur résultat doit être identique. Ce contrôle régénère aussi `gabarits.json` avec l’option `--write`. Avec `--write`, ces deux contrôles enregistrent leurs résultats après réussite dans [controle.json](controle.json) et [equite.json](equite.json).
+
+Le contrôle des [lâchers](lachers.json) choisit les mouvements dans le vestiaire, avance de pose en pose et inverse le sens. Il vérifie la cellule utilisée, la présence de l’objet et les limites visibles sur le canevas à une résolution de 980 × 676. Il couvre 7 568 rendus, soit 946 gestes à quatre instants dans les deux orientations. L’option `--write` enregistre le relevé. Les vérifications automatiques ne jugent ni la ressemblance ni tous les détails de continuité graphique.

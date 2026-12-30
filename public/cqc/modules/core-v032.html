@@ -382,6 +382,10 @@ body{background:#030508!important;overflow:hidden}.toolbar,.footer{display:none!
 <script src="../src/cqc-ages-core.js"></script>
 <script src="../src/cqc-ages-objets.js"></script>
 <script src="../src/cqc-ages-accessoires.js"></script>
+<script src="../src/cqc-ages-mains.js"></script>
+<script src="../src/cqc-ages-depart.js"></script>
+<script src="../src/cqc-ages-suivi.js"></script>
+<script src="../src/cqc-ages-lancer.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -8481,7 +8485,7 @@ function createRenderer(canvas) {
     for(const p of s.projectiles||[]){
       const accessory=window.CQC_AGE_PROPS?.core(c,p,s.fighters[p.resourceOwner??p.owner],vfxOptionsPass18);
       if(outerObject(c,p,time,accessory)||zanzibarObject(c,p,time,accessory)||portableObject(c,p,time,accessory)||ghostObject(c,p,time,accessory))continue;
-      if(accessory||window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,s.fighters[p.owner],vfxOptionsPass18)){if(p.kind==='charge'&&!p.exploding)label(c,(p.fuse/60).toFixed(1),p.x,-30,13,p.fuse<45?'#ffd4a3':'#e0edce','center');continue;}
+      if(accessory||window.CQC_PASS18_VFX?.drawCoreProjectile(c,p,s.fighters[p.owner],vfxOptionsPass18)){if(p.kind==='charge'&&!p.exploding)label(c,(p.fuse/60).toFixed(1),p.x,accessory&&s.fighters[p.owner]?.costume!=='oc-child'?-43:-30,13,p.fuse<45?'#ffd4a3':'#e0edce','center');continue;}
       if(p.exploding){c.strokeStyle='#f9d79a';c.lineWidth=5;c.beginPath();c.ellipse(p.x,-65,110,77,0,0,Math.PI*2);c.stroke();}
       else if(p.kind==='rocketArm'){
         c.save();c.translate(p.x,-p.y);c.scale(p.returning?-1:Math.sign(p.vx)||1,1);outline(c,[[-26,-12],[12,-12],[26,-6],[30,7],[8,13],[-26,11]],'#a55943',3);rect(c,-20,-5,22,5,'#d5b57d');if(!p.returning)poly(c,[[-27,-9],[-52,0],[-27,9]],'#efc170');c.restore();
