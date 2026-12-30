@@ -544,8 +544,34 @@
     cache.set(key,plan);
     return plan;
   }
+  function launchFrame(entry,pose) {
+    if (!entry.ageLaunch || pose.animationActive!==true || pose.moveKind!=='projectile' ||
+        pose.ko || pose.hit || pose.getup || pose.jump) return;
+    const cue=entry.ageLaunch.slots[pose.moveSlot],move=pose.versusMove;
+    if (!cue || cue.tag!==pose.moveTag || !move || move.kind!=='projectile' ||
+        move.slot!==pose.moveSlot || move.tag!==cue.tag ||
+        (move.id && move.id!==entry.uid+'::'+move.slot)) return;
+    // Keep a readable release for one-tick shots and for every round in
+    // a burst. Preserve the command's original preparation and recovery.
+    const phase=pose.attackPhase;
+    if (phase!=='active') {
+      if (pose.reducedMotion || pose.motion===false) return;
+      if (phase==='startup') {
+        if (!(pose.phaseProgress>=(move.telegraph ? .55 : .78) && pose.phaseProgress<1)) return;
+      } else if (phase==='recovery') {
+        const age=Number.isFinite(pose.attackTime) ? pose.attackTime*60-move.startup
+          : pose.phaseProgress*move.recovery+move.active;
+        const last=Math.max(0,(move.count||1)-1)*(move.interval||0);
+        if (!(age>=0 && age<last+9)) return;
+      } else return;
+    }
+    return cue.action;
+  }
+
   function selectFrame(entry, pose = {}) {
     const source=sourceFrame(entry,pose);
+    const release=launchFrame(entry,pose);
+    if(release)return {...source,phase:pose.attackPhase,action:release,frame:entry.actions[release].frames[0],index:0};
     // Keep the command's original contact. Insert the drawn anticipation
     // and follow-through strictly inside its existing timing windows.
     if (entry.heightCm && pose.animationActive===true && pose.moveKind==='melee' &&
@@ -606,6 +632,10 @@
   function framesFor(entry, options = {}) {
     // Both authored action directions must be ready before a match starts.
     // Portrait-only requests still load just their historical idle view.
+    if (entry.ageLaunch && options.action !== 'idle') {
+      return [...entry.actions.idle.frames,entry.archiveActionFrame,
+        entry.actions.shoot.frames[0],...(entry.actions.launch?.frames || [])];
+    }
     if (entry.techniqueFrames && options.action !== 'idle') {
       return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
         entry.archiveActionFrame,entry.techniqueFrames.light];

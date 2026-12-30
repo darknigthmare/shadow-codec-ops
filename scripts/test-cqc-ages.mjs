@@ -424,6 +424,8 @@ test('Autres vies links existing incarnations by identity, keeping their own epi
 test('Chairs stay on their rear axle as the upper body moves',()=>{
   for(const [key,axles,distance] of [
     ['roster50__huey_pw:oc-child',[62,318,574,830,62,318,574,830,62,318,574,830],55],
+    ['roster50__huey_pw:oc-elder',[54,311,566,823,65,315,570,826,56,313,573,845],66],
+    ['npc53__zero_2014_mgs4:oc-child',[72,330,586,842,72,330,586,842,72,330,586,842],56],
     ['archive__chris_survive:oc-elder',[79,333,593,855,80,325,576,841,62,320,587,870],49]
   ]){
     const cells=expansion.rows.find(v=>lookKey(v)===key).sheet.cells;
@@ -452,7 +454,7 @@ test('New looks are separate lossless drawings. Each atlas, pilot and motion cel
   const {archive,choices,wardrobe}=game(rows,{CQC_GENERATIONS:expansion});
   for(const r of expansion.rows){
     const {uid,id,sheet}=r;
-    for(const p of [r,r.pilot,sheet].filter(Boolean)){
+    for(const p of [r,r.pilot,r.pilot?.sheet,sheet].filter(Boolean)){
       const page=allSheets.get(p.file);
       assert.equal(page.sha256,p.sha256);
       used.add(p.file);
@@ -500,4 +502,115 @@ test('The age parameter selects the exact outfit. A fitting with an absent perio
   assert.equal(choices.snapshot().slots[1][uid],'oc-child');
   assert.equal(choices.tryAge('roster50__sunny_mgs4'),true);
   assert.equal(choices.chosen(0,'roster50__sunny_mgs4'),'oc-adult');
+});
+
+new Script(readFileSync(dir+'cqc-ages-tirs.js','utf8')).runInContext(ctx);
+const shots=plain(ctx.CQC_AGE_SHOTS);
+const launches=JSON.parse(readFileSync(root+'tirs.json'));
+const dossier=new Map([...rows,...expansion.rows].map(r=>[lookKey(r),r]));
+
+// A separating axis alone cannot verify the stepped edge between
+// a boot and the next arm. Check the visible spans on every scanline.
+function photoSpans(shot,floor){
+  const {x,y,w,h,clipPolygon}=shot;
+  if(floor<y||floor>=y+h)return [];
+  if(!clipPolygon)return [[x,x+w]];
+  const crossings=[];
+  for(const [i,[a,b]] of clipPolygon.entries()){
+    const [u,v]=clipPolygon[(i+1)%clipPolygon.length],r=(floor-y)/h;
+    if((b>r)!==(v>r))crossings.push(x+w*(a+(u-a)*(r-b)/(v-b)));
+  }
+  crossings.sort((l,r)=>l-r);
+  assert.equal(crossings.length%2,0);
+  return crossings.flatMap((p,i)=>i%2?[]:[[p,crossings[i+1]]]);
+}
+
+test('Each launch drawing owns its pixels, its measured socket and the exact list of commands',()=>{
+  const marked=new Map(),evidence=new Set(),digests=new Set();
+  for(const page of launches){
+    const file=readFileSync('public/cqc/'+page.file);
+    assert.equal(file.length,page.bytes);
+    assert.equal(createHash('sha256').update(file).digest('hex'),page.sha256);
+    assert.ok(!digests.has(page.sha256));
+    digests.add(page.sha256);
+    assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
+    assert.match(page.pngSha256,/^[a-f0-9]{64}$/);
+    const size=file.readUInt32LE(21);
+    assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[page.width,page.height]);
+    const samples=[];
+    for(const {uid,tenue,repere,commandes} of page.acteurs){
+      const key=uid+':'+tenue;
+      const shot=shots[uid].find(s=>s.id===tenue&&s.file===page.file);
+      const outfit=dossier.get(key);
+      assert.ok(shot&&outfit?.sheet,key);
+      assert.equal(shot.uid,uid);
+      assert.equal(shot.source,outfit.sha256,key);
+      assert.deepEqual([shot.sha256,shot.width,shot.height],[page.sha256,page.width,page.height]);
+      assert.deepEqual(shot.tip,repere);
+      assert.deepEqual(Object.entries(shot.slots),commandes.map(c=>[c.slot,c.tag]));
+      for(const {slot,tag,nom} of commandes){
+        const id=key+':'+slot;
+        assert.ok(!marked.has(id)&&nom?.length,id);
+        marked.set(id,tag);
+      }
+      samples.push(shot);
+      evidence.add(shot);
+    }
+    for(let y=.5;y<page.height;y++){
+      const spans=samples.flatMap(s=>photoSpans(s,y)).sort((a,b)=>a[0]-b[0]);
+      for(let j=1;j<spans.length;j++){
+        assert.ok(spans[j-1][1]-spans[j][0]<.001,page.file+' @ '+y);
+      }
+    }
+  }
+  assert.equal(evidence.size,Object.values(shots).flat().length);
+  assert.equal(marked.size,415);
+});
+
+test('Versus selects a drawn release only for its own costume, actor, command, phase and tag',()=>{
+  const {archive,render}=game(rows,{CQC_GENERATIONS:expansion,CQC_AGE_SHOTS:shots});
+  for(const [uid,bundle] of Object.entries(shots)){
+    for(const shot of bundle){
+      const entry=archive.optionFor(uid,shot.id).sprite;
+      assert.equal(entry.ageLaunch?.id,shot.id,uid);
+      const own=bundle.filter(r=>r.id===shot.id);
+      for(const [slot,tag] of Object.entries(shot.slots)){
+        const move={id:uid+'::'+slot,kind:'projectile',slot,tag,startup:12,active:1,recovery:30,count:2,interval:7};
+        const pose={attack:true,animationActive:true,attackPhase:'active',phaseProgress:0,attackTime:.2,
+          moveSlot:slot,moveKind:move.kind,moveTag:tag,versusMove:move};
+        const get=extra=>render.selectFrame(entry,{...pose,...extra});
+        const cell=get({});
+        assert.equal(cell.action,own.indexOf(shot)?'launch':'shoot');
+        assert.equal(cell.frame.file,shot.file);
+        assert.equal(entry.sourceFrameHeights[shot.file],shot.standingHeight);
+        assert.deepEqual(plain(cell.frame.muzzle),[shot.x+shot.tip[0],shot.y+shot.tip[1],shot.tip[2]]);
+        assert.deepEqual(plain(cell.frame.rect),[shot.x,shot.y,shot.w,shot.h]);
+        for(const extra of [{reducedMotion:true},{attackPhase:'startup',phaseProgress:.92},
+          {attackPhase:'recovery',attackTime:22/60}]){
+          assert.equal(get(extra).frame,cell.frame);
+        }
+        for(const extra of [{moveKind:'melee'},{moveTag:'unknown'},{hit:true},{jump:true},{ko:true},
+          {attackPhase:'startup',phaseProgress:.4},{attackPhase:'recovery',attackTime:39/60},
+          {attackPhase:'recovery',attackTime:14/60,reducedMotion:true},
+          {versusMove:{...move,id:'other::'+slot}},{versusMove:null},{animationActive:false}]){
+          assert.notEqual(get(extra).frame.file,shot.file,uid+' '+JSON.stringify(extra));
+        }
+      }
+    }
+  }
+});
+
+test('Bad or duplicate launch metadata never replaces a valid movement cycle',()=>{
+  const shot=Object.values(shots)[0][0],{uid,id}=shot;
+  const row=dossier.get(lookKey(shot));
+  for(const update of [{uid:'not-owner'},{source:'0'.repeat(64)},{sha256:row.sha256},
+    {slots:{heavy:'ballistic'}},{slots:{special:'invented'}},{tip:[shot.w+1,0,0]},
+    {file:'assets/ages/../distance-01.webp'},{standingHeight:0},{clipPolygon:[[0,0],[0,2],[0,1]]},null]){
+    const data=update?[{...shot,...update}]:[shot,{...shot}];
+    const {archive}=game([row],{CQC_AGE_SHOTS:{[uid]:data}});
+    const actor=archive.optionFor(uid,id).sprite;
+    assert.equal(actor.ageLaunch,undefined);
+    assert.equal(actor.actions.shoot,undefined);
+    assert.equal(actor.actions.walk.frames.length,4);
+  }
 });

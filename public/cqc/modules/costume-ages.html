@@ -9,6 +9,7 @@
   <script defer src="../src/cqc-pass16-selection-dossiers.js"></script>
   <script defer src="../src/cqc-ages-pages.js"></script>
   <script defer src="../src/cqc-ages-generations.js"></script>
+  <script defer src="../src/cqc-ages-tirs.js"></script>
   <script defer src="../src/cqc-ages-references.js"></script>
   <script defer src="../src/cqc-ages-memoire.js"></script>
   <script defer src="../src/cqc-ages.js"></script>
@@ -84,9 +85,18 @@
               <option value="pilot" hidden disabled>Hors du cockpit</option>
               <option value="walk">Marche</option>
               <option value="attack">Attaque</option>
+              <option value="shoot" hidden disabled>À distance</option>
+              <option value="launch" hidden disabled>Second lancer</option>
               <option value="guard">Garde et esquive</option>
               <option value="jump">Saut</option>
               <option value="hit">Recul et chute</option>
+              <optgroup label="Hors du cockpit" hidden disabled>
+                <option value="pilot-walk">À pied · marche</option>
+                <option value="pilot-attack">À pied · geste</option>
+                <option value="pilot-guard">À pied · garde</option>
+                <option value="pilot-jump">À pied · saut</option>
+                <option value="pilot-hit">À pied · chute</option>
+              </optgroup>
             </select>
             <button type="button" id="play" aria-pressed="false">Lire</button>
           </div>

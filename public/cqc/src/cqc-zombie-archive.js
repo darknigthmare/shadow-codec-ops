@@ -3488,6 +3488,51 @@
   const ageWalk=['walk','passing','stride','passingBack'];
   const ageCells=[...ageWalk,'jump','guard','crouch','windup','attack','follow','hit','ko'];
   const agePath=/^assets\/ages\/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\.(?:png|webp)$/;
+  // A launch drawing belongs to one costume, one source and the actual
+  // command slots. It must not replace a melee strike or an unarmed ability.
+  const launchTags=new Set(['ballistic','precision','rail','tranq','rocket','fire','explosive',
+    'psychic','bind','knife','laser','card','boomerang','shuriken','cold','voice','hawk',
+    'puppet','metal','swarm','bolt','electric','mist','emp']);
+  function attachLaunch(sprite,row) {
+    const list=root.CQC_AGE_SHOTS?.[row.uid];
+    if (!Array.isArray(list)) return;
+    const sheets=list.filter(s=>s?.id===row.id);
+    if (!sheets.length || sheets.length>2) return;
+    const slots={},actions={},heights={};
+    for (const [i,shot] of sheets.entries()) {
+      const {file,sha256,width,height,x,y,w,h,tip,standingHeight,previewDatumX,clipPolygon}=shot;
+      if (shot.uid!==row.uid || shot.source!==row.sha256 || !validCell(shot) ||
+          !/^assets\/ages\/distance-[a-z0-9-]+\.webp$/.test(file) ||
+          !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
+          ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
+          x+w>width || y+h>height || standingHeight>height ||
+          !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w ||
+          !Array.isArray(tip) || tip.length!==3 || !tip.every(Number.isFinite) ||
+          tip[0]<0 || tip[0]>w || tip[1]<0 || tip[1]>h || Math.abs(tip[2])>Math.PI ||
+          shot.contour || !shot.slots || !Object.keys(shot.slots).length) return;
+      // Sleeves and boots in neighbouring cells can require a stepped
+      // outline. The shipping audit checks separation for these cuts too.
+      if (clipPolygon!==undefined && (!Array.isArray(clipPolygon) ||
+          clipPolygon.length<3 || clipPolygon.length>12 ||
+          !clipPolygon.every(p=>Array.isArray(p) && p.length===2 &&
+            p.every(v=>Number.isFinite(v) && v>=0 && v<=1)))) return;
+      const action=i?'launch':'shoot',frame=frameFor(shot);
+      for (const [slot,tag] of Object.entries(shot.slots)) {
+        if (!/^(special(Down|Forward|Back)?|super)$/.test(slot) || !launchTags.has(tag) || slots[slot]) return;
+        slots[slot]={tag,action};
+      }
+      frame.muzzle=[x+tip[0],y+tip[1],tip[2]];
+      frame.muzzleLocal=true;
+      if (heights[file]) return;
+      heights[file]=standingHeight;
+      actions[action]={fps:0,loop:false,frames:[frame]};
+    }
+    Object.assign(sprite.actions,actions);
+    Object.assign(sprite.sourceFrameHeights,heights);
+    sprite.ageLaunch={id:row.id,slots};
+    sprite.review.limits=['Création originale. Treize poses et '+(sheets.length===1?'un geste de lancement':'deux gestes de lancement')+' vers la droite, reflet à gauche.'];
+  }
+
   function ageEntry(row) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !row.sheet ||
         row.origin!=='invented' || row.family!=='alternate' ||
@@ -3549,6 +3594,7 @@
       sprite.phaseMap={walk:{startup:[0],active:[0],recovery:[0]}};
       for (const pose of ['jump','windup','follow']) actions[pose]={fps:0,loop:false,frames:[age.frames[pose]]};
       sprite.review.limits=['Création originale. Treize dessins vers la droite, reflet à gauche.'];
+      attachLaunch(sprite,row);
     } else addActionSheet(sprite,row,choice);
     // Keep Cimes' original signed entries and their provenance visible to
     // the wardrobe. The renderer augments only the selected incarnation.

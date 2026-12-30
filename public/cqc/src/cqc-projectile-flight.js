@@ -196,7 +196,7 @@
     return root.CQC_PASS18_VFX?.versusEffect(q)||null;
   }
   function armed(p,m){
-    if(!p?.f||gala(p.f,m))return false;
+    if(!p?.f||p.f.costume==='oc-child'||gala(p.f,m))return false;
     const entry=root.CQC_COMBAT_SPRITES?.getEntry?.(p.f.uid,p.f);
     return entry?.visualFirearmPresent!==false&&entry?.visualBallisticMuzzlePresent!==false;
   }
@@ -276,8 +276,10 @@
   const archiveGunners=new Set(Object.values(racks).map(item=>item[0]));
   function rack(fighter,move,face){
     const uid=fighter?.uid;
-    if(!archiveGunners.has(uid)||!fighter.costume||fighter.costume==='original'||
-       move?.kind!=='projectile'||!['ballistic','precision','tranq','rail','rocket'].includes(move.tag))return null;
+    if(typeof fighter?.costume!=='string'||!fighter.costume||fighter.costume==='original'||move?.kind!=='projectile')return null;
+    const age=root.CQC_AGE_SHOTS?.[uid]?.some?.(s=>s?.id===fighter.costume);
+    if(!age&&(!archiveGunners.has(uid)||
+       !['ballistic','precision','tranq','rail','rocket'].includes(move.tag)))return null;
     const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getPlayableEntry?.(uid,fighter);
     if(!entry||!sprites.selectFrame)return null;
     const opposite=face!==entry.facing&&entry.oppositeActions;
@@ -285,6 +287,16 @@
     const frame=sprites.selectFrame(source,{face,animationActive:true,attack:true,attackPhase:'active',
       moveSlot:move.slot,moveKind:move.kind,moveTag:move.tag,versusMove:move,time:move.startup/60,
       attackTime:move.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    if(age){
+      const cue=entry.ageLaunch?.slots[move.slot];
+      if(!cue||entry.ageLaunch.id!==fighter.costume||cue.tag!==move.tag||
+         !frame?.muzzleLocal||frame!==entry.actions[cue.action].frames[0])return null;
+      const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+      const unit=entry.displayHeight/entry.sourceFrameHeights[frame.file];
+      const [tx,ty]=frame.muzzle;
+      return {frame,point:frame.muzzle,local:true,dark:fighter.costume==='oc-child',
+        dx:(tx-x-w*px)*unit*(face===entry.facing?1:-1),dy:(ty-y-h*py)*unit};
+    }
     const owner=frame&&racks[frame.sha256+':'+frame.rect];
     if(!owner||owner[0]!==uid||owner[1]!==fighter.costume)return null;
     const mark=owner[2][move.tag];
@@ -302,7 +314,8 @@
   function displayMuzzle(p,m,age,frame){
     const f=p?.f;
     if(!f||!(age>=0&&age<=8)||m?.kind!=='projectile'||
-       !['ballistic','precision','tranq'].includes(m.tag)||!archiveGunners.has(f.uid))return;
+       !['ballistic','precision','tranq'].includes(m.tag)||
+       !archiveGunners.has(f.uid)&&!root.CQC_AGE_SHOTS?.[f.uid])return;
     const spatial=root.CQC_PASS19_VERSUS_SPATIAL;
     if(f.costume&&f.costume!=='original'){
       const point=rack(f,m,p.face);
@@ -311,6 +324,7 @@
       const scale=1.12*(root.CQC_PASS19_WORLD_SCALE?.height?.(f)?.ratio||1);
       return {forward:p.face*point.dx*scale,height:-point.dy*scale};
     }
+    if(!archiveGunners.has(f.uid))return;
     // The historical dart starts inside the chassis. The separate rotary
     // cannon is not a dart tube. Keep the dart itself and omit that flare.
     if(f.uid==='archive__dwalker'&&m.tag==='tranq'&&!m.projectileOrigin?.[p.face])return {dark:true};

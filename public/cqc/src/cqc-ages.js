@@ -17,7 +17,9 @@
     const ref=references.get(look.uid);
     const dossier=operations.dossier(ref);
     const [age,...subtitle]=look.label.split(' · ');
-    const entry={...ref,look,age,title:subtitle.join(' · '),dossier};
+    const shots=(root.CQC_AGE_SHOTS?.[look.uid]||[])
+      .filter(s=>s.id===look.id&&s.source===look.sha256);
+    const entry={...ref,look,age,title:subtitle.join(' · '),dossier,shots};
     entry.note=expansion.notes[look.uid+':'+look.id]??catalog.notes[look.uid];
     entry.text=fold([ref.name,ref.ep,dossier.title,dossier.episode,look.label].join(' '));
     if(!byActor.has(look.uid))byActor.set(look.uid,[]);
@@ -35,17 +37,22 @@
     }
   }
   const poses={
-    idle:'Au repos',pilot:'Hors du cockpit',walk:'Premier appui',passing:'Premier passage',stride:'Second appui',passingBack:'Second passage',
+    idle:'Au repos',pilot:'Hors du cockpit',shoot:'À distance',launch:'Second lancer',walk:'Premier appui',passing:'Premier passage',stride:'Second appui',passingBack:'Second passage',
     windup:'Préparation',attack:'Contact',follow:'Accompagnement',guard:'Garde',crouch:'Accroupi',jump:'En l’air',hit:'Recul',ko:'À terre'
   };
   const tracks={
     idle:[['idle',500]],pilot:[['pilot',500]],
+    shoot:[['idle',310],['guard',130],['shoot',280],['guard',190]],
+    launch:[['idle',310],['windup',165],['launch',240],['follow',150],['guard',160]],
     walk:[['walk',115],['passing',105],['stride',115],['passingBack',105]],
     attack:[['idle',280],['guard',150],['windup',170],['attack',110],['follow',155],['guard',180]],
     guard:[['idle',250],['guard',340],['crouch',370],['guard',270]],
     jump:[['idle',240],['crouch',140],['jump',330],['crouch',135],['guard',150]],
     hit:[['guard',260],['hit',220],['ko',640],['crouch',260],['idle',350]]
   };
+  // A pilot can be examined on foot, while Versus always takes the vehicle.
+  function onFoot(key){return key==='pilot'||key.startsWith('pilot-');}
+  function poseName(key){return key.startsWith('pilot-')?'À pied · '+poses[key.slice(6)]:poses[key];}
   const cache=new Map();
   function bitmap(file){
     if(cache.has(file)){
@@ -72,7 +79,15 @@
       return {...o,x,y,w,h,pivot:[.5,1],stature:h};
     }
     const {look}=row;
+    if(key==='shoot'||key==='launch'){
+      const shot=row.shots[key==='shoot'?0:1];
+      return {...shot,stature:shot.standingHeight};
+    }
     if(key==='pilot')return {...look.pilot,stature:look.pilot.h};
+    if(onFoot(key)){
+      const {sheet}=look.pilot;
+      return {...sheet.cells[key.slice(6)],file:sheet.file,stature:sheet.standingHeight};
+    }
     if(key==='idle')return {...look,stature:look.h};
     const sheet=look.sheet;
     return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
@@ -93,12 +108,12 @@
       span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
       head=Math.max(head,f.pivot[1]*f.h/f.stature);
     }
-    const relative=compare?c.relativeHeight:key==='pilot'?1:row.relativeHeight;
+    const relative=compare?c.relativeHeight:onFoot(key)?1:row.relativeHeight;
     const size=Math.min(.895*H/head,.451*W/span)*(zoom?1.69:relative||1);
     const scale=size/c.stature;
     const baseline=c.portrait?H/2+c.h*scale/2:H*.953;
     const x=c.previewDatumX??c.pivot[0]*c.w;
-    const lift=!compare&&key==='jump'?Math.min(.115*H,Math.max(0,baseline-c.h*scale-H*.02)):0;
+    const lift=!compare&&(key==='jump'||key==='pilot-jump')?Math.min(.115*H,Math.max(0,baseline-c.h*scale-H*.02)):0;
     const top=baseline-c.pivot[1]*c.h*scale-lift;
     const y=zoom?Math.max(.018*H,top):top;
     ctx.save();ctx.translate(W/2,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
@@ -121,7 +136,7 @@
     clearTimeout(timer);
     const row=current,request=++serial,[key,delay]=track[index];
     const c=atlasCell(row,key);
-    const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):poses[key];
+    const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):poseName(key);
     $('view').textContent=view;
     $('retry').hidden=true;$('feedback').textContent='';
     for(const [i,button] of [...$('frames').children].entries())button.setAttribute('aria-current',i===index?'step':'false');
@@ -195,10 +210,13 @@
     viewLink();
   }
   function chooseTrack(name){
-    $('motion').value=name;track=tracks[name];index=0;
+    const choice=[...$('motion').options].find(o=>o.value===name&&!o.disabled);
+    if(!choice)name='idle';
+    track=name.startsWith('pilot-') ? tracks[name.slice(6)].map(([key,ms])=>[key==='idle'?'pilot':'pilot-'+key,ms]) : tracks[name];
+    $('motion').value=name;index=0;
     $('frames').replaceChildren(...track.map(([key],i)=>{
       const b=document.createElement('button');b.type='button';
-      b.title=poses[key];b.setAttribute('aria-label','Pose '+(i+1)+' · '+poses[key]);
+      b.title=poseName(key);b.setAttribute('aria-label','Pose '+(i+1)+' · '+poseName(key));
       b.addEventListener('click',()=>{playState(false);index=i;paint();});
       return b;
     }));
@@ -228,6 +246,13 @@
     current=row;
     const pilot=$('motion').querySelector('[value=pilot]');
     pilot.disabled=pilot.hidden=!row.look.pilot;
+    const foot=$('motion').querySelector('optgroup');
+    foot.hidden=foot.disabled=!row.look.pilot?.sheet;
+    for(const option of foot.children)option.disabled=foot.disabled;
+    for(const [i,name] of ['shoot','launch'].entries()){
+      const option=$('motion').querySelector('[value='+name+']');
+      option.hidden=option.disabled=!row.shots[i];
+    }
     changePeriod(row);showIncarnations(row);
     zoomState(false);chooseTrack('idle');setCompare(original);
     for(const b of $('list').children){
