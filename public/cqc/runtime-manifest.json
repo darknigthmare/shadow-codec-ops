@@ -35888,13 +35888,13 @@
     },
     {
       "path": "modules/core-v032.html",
-      "bytes": 1602459,
-      "sha256": "8b1291d2d7a2b60ff7cae4fb001abae8a58a5555971887314b8f95ab6f9d7347"
+      "bytes": 1602557,
+      "sha256": "20b37eb81fb9d0fc23e76abeacc7e9bf68dbdc86cd74ea5020994fb1861c2bf9"
     },
     {
       "path": "modules/costume-ages.html",
-      "bytes": 9195,
-      "sha256": "b021d3bcbea42519b64388008a4ea76e995d707ed6a43a01440c60cea014d8a7"
+      "bytes": 10852,
+      "sha256": "4fe443f81d736065cf5159f6d71c3029d301be043bee97c454c3cfa38da74810"
     },
     {
       "path": "modules/costume-archives-v074.html",
@@ -35983,8 +35983,8 @@
     },
     {
       "path": "modules/unified-versus-v055.html",
-      "bytes": 3528524,
-      "sha256": "ffa3599b4053dd774590e55799b5dfa9d9f746d07822f908a8b9d65c42a01391"
+      "bytes": 3528574,
+      "sha256": "9e539c391d9e5c77ed8b7c3eb5f7fe3195d4d598525e40142b5741c42c265f81"
     },
     {
       "path": "originals/parallaxe/assets/portraits/parallaxe.webp",
@@ -40642,6 +40642,11 @@
       "sha256": "0f796e2f83743a5bbcbdb9f1fcf91e0a146dc62e6d2129a7a2819249321e9779"
     },
     {
+      "path": "src/cqc-ages-appuis.js",
+      "bytes": 1229727,
+      "sha256": "d117646263f0f3e6199cc94d44f27a6b25b163d495f5c225179c739ee5d04c46"
+    },
+    {
       "path": "src/cqc-ages-commandes.js",
       "bytes": 29829,
       "sha256": "abefc9898471a50363b16a33e78315a8c6c3f33724e51d644818de3113093606"
@@ -40652,9 +40657,19 @@
       "sha256": "8b2604ea6c46ed5ef4f573a240824e4b13fa59f372927148d55b0cbbf02287e1"
     },
     {
+      "path": "src/cqc-ages-coups.js",
+      "bytes": 183059,
+      "sha256": "4c7643a82ca40e370f36c3e137e87ef172c38e9091992514e3c75fddc97e5ff1"
+    },
+    {
       "path": "src/cqc-ages-depart.js",
       "bytes": 38814,
       "sha256": "c52add1c03f7775fa2026f52b0b4e7196f45d088d4119c9af4589de951e9036d"
+    },
+    {
+      "path": "src/cqc-ages-etude.js",
+      "bytes": 5710,
+      "sha256": "c3f0dec77a818047e17793755026068febef8eab713c409ea0d71cb9760e1278"
     },
     {
       "path": "src/cqc-ages-generations.js",
@@ -40708,13 +40723,13 @@
     },
     {
       "path": "src/cqc-ages.css",
-      "bytes": 14661,
-      "sha256": "a87df94acc64409e9f04cd285230e75ed4184f813d109fc8598635c9c377ea8d"
+      "bytes": 18633,
+      "sha256": "d9b745fb0b3ab0d7ef5c325818de899fff66654be3a39a3b6dd246bb6c201af6"
     },
     {
       "path": "src/cqc-ages.js",
-      "bytes": 37173,
-      "sha256": "c9609819ee59c46996bd7fb3713fa48fd2ea39146951678142f836a29556e872"
+      "bytes": 44099,
+      "sha256": "28ee808bf579b6b293e43c8eb3d6abaa1bd50a11294c8b28ddcc1cc7c8e63b6f"
     },
     {
       "path": "src/cqc-appuis.js",
@@ -40913,8 +40928,8 @@
     },
     {
       "path": "src/cqc-envol.js",
-      "bytes": 9897,
-      "sha256": "5a9c3e9d8c67bc455466790ac87a8ff85dd909d9bb509ac95a7478b7946e841a"
+      "bytes": 10138,
+      "sha256": "7637b7e52d5e14472e0d3340247ffb4446e97bd9ce41381ef1ac7cac05c33911"
     },
     {
       "path": "src/cqc-frappe-machines.js",
@@ -42508,8 +42523,8 @@
     },
     {
       "path": "src/cqc-retombees.js",
-      "bytes": 61915,
-      "sha256": "cfa7fd2ff0d8077285139825d12df83001aed52bf42f9562ec05817f19eabc86"
+      "bytes": 61965,
+      "sha256": "7f95879f2b45764b07c002f0c86e8d06fde2a6090cebafb7e386eb387bc95889"
     },
     {
       "path": "src/cqc-rising-stage-completion-20261214.js",
@@ -42667,7 +42682,7 @@
       "sha256": "6e50272dbd7244c9be4f0a9c39b5d63512fa397167e9eb6a0c325206e138ad02"
     }
   ],
-  "totalBytes": 9130046586,
+  "totalBytes": 9131478076,
   "references": [
     {
       "from": "assets/combat-costumes-pass21/archive__big_mama/retro/costume-v2.json",
@@ -48399,6 +48414,10 @@
     },
     {
       "from": "modules/core-v032.html",
+      "to": "src/cqc-ages-appuis.js"
+    },
+    {
+      "from": "modules/core-v032.html",
       "to": "src/cqc-ages-core.js"
     },
     {
@@ -49259,6 +49278,10 @@
     },
     {
       "from": "modules/core-v032.html",
+      "to": "src/cqc-retombees.js"
+    },
+    {
+      "from": "modules/core-v032.html",
       "to": "src/cqc-rising-stage-completion-20261214.js"
     },
     {
@@ -49347,6 +49370,10 @@
     },
     {
       "from": "modules/costume-ages.html",
+      "to": "src/cqc-ages-appuis.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
       "to": "src/cqc-ages-commandes.js"
     },
     {
@@ -49355,7 +49382,15 @@
     },
     {
       "from": "modules/costume-ages.html",
+      "to": "src/cqc-ages-coups.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
       "to": "src/cqc-ages-depart.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-ages-etude.js"
     },
     {
       "from": "modules/costume-ages.html",
@@ -49407,6 +49442,22 @@
     },
     {
       "from": "modules/costume-ages.html",
+      "to": "src/cqc-cadence-marche.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-cadence.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-envol.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-gestes.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
       "to": "src/cqc-optique-options.js"
     },
     {
@@ -49428,6 +49479,14 @@
     {
       "from": "modules/costume-ages.html",
       "to": "src/cqc-projectile-flight.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-retombees.js"
+    },
+    {
+      "from": "modules/costume-ages.html",
+      "to": "src/cqc-transfert.js"
     },
     {
       "from": "modules/costume-archives-v074.html",
@@ -50908,6 +50967,10 @@
     {
       "from": "modules/unified-versus-v055.html",
       "to": "src/cqc-ages-accessoires.js"
+    },
+    {
+      "from": "modules/unified-versus-v055.html",
+      "to": "src/cqc-ages-appuis.js"
     },
     {
       "from": "modules/unified-versus-v055.html",

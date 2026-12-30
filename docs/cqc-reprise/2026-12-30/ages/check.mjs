@@ -19,6 +19,8 @@ const store=process.argv.includes('--write');
 const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
 const sources=['detail-lancers.json','accompagnements.json','accessoires.json','gestes-arcade.json','tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
   ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
+      'src/cqc-ages-appuis.js','src/cqc-ages-coups.js','src/cqc-ages-etude.js','src/cqc-cadence-marche.js',
+      'src/cqc-envol.js','src/cqc-retombees.js','src/cqc-transfert.js','src/cqc-gestes.js',
       'src/cqc-ages.js','src/cqc-ages-generations.js','src/cqc-ages-memoire.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
       'src/cqc-ages-commandes.js','src/cqc-ages-mains.js','src/cqc-ages-depart.js','src/cqc-ages-lancer.js','src/cqc-ages-suivi.js','src/cqc-ages-vol.js',
       'src/cqc-pass18-vfx-bridge.js','src/cqc-ages-objets.js','src/cqc-ages-accessoires.js','src/cqc-ages-core.js','src/cqc-pass17-core-costumes.js','src/cqc-ages-tirs.js','src/cqc-projectile-flight.js','src/cqc-cadence.js',
@@ -395,6 +397,7 @@ async function actors(core) {
   if(!core) {
     for(let i=0;i<keys.length;i+=2){
       duels.push(await page.evaluate(pair=>ageQA.match(pair),[keys[i],keys[(i+1)%keys.length]]));
+      if(duels.length%50===0)console.log('Duels',duels.length,'/',Math.ceil(keys.length/2));
     }
   }
   await page.close();

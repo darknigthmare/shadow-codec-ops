@@ -1312,3 +1312,166 @@ test('The gallery selects the exact mode, card and controller slot for every wor
   assert.deepEqual([duel,dojo,commands.size],[1421,391,0]);
   assert.deepEqual([otherDuel,otherDojo,differences.size],[40,29,32]);
 });
+
+// Use the same signed cells that Versus and the Dojo load. Count the
+// registrations before resolving them, so an accidental duplicate cannot
+// silently replace a cell in one of the maps.
+const motionLab=createContext({});
+for(const part of ['gestes','cadence','cadence-marche','transfert','retombees','envol','ages-appuis','ages-coups','ages-etude']){
+  const file=dir+'cqc-'+part+'.js';
+  new Script(readFileSync(file,'utf8'),{filename:file}).runInContext(motionLab);
+}
+const {CQC_CADENCE:breathing,CQC_AGE_STUDY:studio}=motionLab;
+function ageFrame(row,key){
+  const c=row.revisions?.[key]||(key==='idle'?row:row.sheet.cells[key]);
+  return {sha256:c.sha256||row.sheet.sha256,file:c.file||row.sheet.file,
+    rect:[c.x,c.y,c.w,c.h],pivot:c.pivot,clipPolygon:c.clipPolygon};
+}
+
+test('Joint registrations match each retained drawing and exclude fallen poses and unrelated clips',()=>{
+  const keys=new Set(),legs=new Set(),air=new Set();
+  const captures={
+    CQC_CADENCE:{register(defs){
+      for(const [sha,sign,kind,...cells] of defs){
+        assert.equal(sign,1);
+        assert.ok(['metal','walker','wheel','roll'].includes(kind));
+        for(const [x,y,w,h,body,neck,arm] of cells){
+          const key=sha+'/'+[x,y,w,h];
+          assert.ok(!keys.has(key));keys.add(key);
+          const [u,v,r,edge,gain]=body;
+          assert.ok(Math.abs(u-100)<w*100/h&&v>=50&&v<=140&&r>0);
+          assert.ok(edge.length>=6&&edge.length%2===0&&gain>0&&gain<=100);
+          assert.ok([u,v,r,...edge,...neck||[],...arm||[]].every(Number.isFinite));
+          if(neck)assert.ok(neck[2]<neck[0]&&neck[0]<neck[3]&&neck[1]<v);
+          if(arm)assert.ok(arm[2]<arm[1]&&arm[1]<arm[3]);
+        }
+      }
+    }},
+    CQC_TRANSFERT:{register(defs){
+      for(const [sha,...rows] of defs)for(const item of rows){
+        const [x,y,w,h,cut,,,ay,,,,a0,,,,a1]=item;
+        assert.ok([16,20].includes(item.length)&&item.every(Number.isFinite));
+        assert.ok(ay-cut>26&&ay<=182&&a0<a1);
+        const id=sha+'/'+[x,y,w,h];
+        assert.ok(keys.has(id)&&!legs.has(id));legs.add(id);
+      }
+    }},
+    CQC_RETOMBEES:{register(defs){
+      for(const [sha,...rows] of defs)for(const item of rows){
+        assert.ok(item.length===14&&item.every(Number.isFinite));
+        const id=sha+'/'+item.slice(0,4);
+        assert.ok(keys.has(id)&&!legs.has(id)&&!air.has(id));air.add(id);
+      }
+    }}
+  };
+  new Script(readFileSync(dir+'cqc-ages-appuis.js','utf8')).runInNewContext(captures);
+  assert.equal(keys.size,9480);
+  assert.equal(air.size,34);
+  assert.ok(legs.size>=2500);
+  const proof={roll:0,metal:0,walker:0,wheel:0};
+  for(const a of dossier.values()){
+    const atRest=ageFrame(a,'idle');
+    assert.equal(breathing.lookup(ageFrame(a,'ko')),null);
+    assert.equal(breathing.lookup({...atRest,sha256:'0000'}),null);
+    const rest={restFrame:48,nativeSpriteMotion:{source:'engine-versus-owner'}};
+    assert.ok(breathing.score(a.uid,rest,{},'roll'));
+    for(const override of [{ko:true},{getup:true},{motion:false},{reducedMotion:true}]){
+      assert.equal(breathing.score(a.uid,{...rest,...override},{},'roll'),null);
+    }
+    for(const name of ['idle',...poses.filter(k=>k!=='ko')]){
+      const f=ageFrame(a,name);
+      const id=f.sha256+'/'+f.rect;
+      assert.ok(keys.delete(id),[a.uid,a.id,name].join(' '));
+      const rig=breathing.lookup(f);
+      assert.ok(rig);
+      proof[rig.kind]++;
+      if(legs.has(id)){
+        assert.ok(!['walk','passing','stride','passingBack','jump'].includes(name));
+        const block=motionLab.CQC_TRANSFERT.prepare;
+        for(const pose of [{ko:true},{jump:true},{motion:false},{reducedMotion:true}])
+          assert.equal(block(f,rig,{tilt:1},.02,.9,pose),undefined);
+      }
+      if(air.has(id)){
+        assert.equal(name,'jump');
+        assert.equal(typeof motionLab.CQC_RETOMBEES.prepare(f,rig,{}).paint,'function');
+      }
+    }
+  }
+  assert.equal(keys.size,0);
+  assert.deepEqual(proof,{roll:9372,metal:60,walker:24,wheel:24});
+});
+
+test('The ten Versus inputs stay attached to their own fighter and their first active tick in both motion settings',()=>{
+  const inputNames=new Set();
+  const report=JSON.parse(readFileSync(root+'techniques.json'));
+  let active=0,flight=0,ticks=0,exposures=0;
+  for(const a of dossier.values()){
+    const {uid,id}=a;
+    const commands=studio.choices(uid);
+    const names=commands.map(c=>c.slot);
+    const shotsFor=(shots[uid]||[]).filter(s=>s.id===id).flatMap(s=>Object.keys(s.slots));
+    flight+=shotsFor.length;
+    assert.deepEqual([...names,...shotsFor].sort(),[...slots].sort());
+    for(const {code,slot,move,title} of commands){
+      inputNames.add(uid+'.'+slot);
+      const lengths=[move.startup,move.active,move.recovery];
+      const times=lengths.reduce((x,y)=>x+y,0);
+      assert.ok(lengths.every(t=>Number.isInteger(t)&&t>0));
+      for(const still of [false,true]){
+        const steps=studio.command(uid,code,still).slice(1,-1);
+        let holds=0;
+        for(const [name,ms,,,samples] of steps){
+          assert.ok(ms>0&&breathing.lookup(ageFrame(a,name)));
+          if(still)assert.equal(samples.length,0);
+          else{
+            assert.equal(samples[0].at,0);
+            let last=-1;
+            for(const {at,pose} of samples){
+              assert.ok(at>last&&at<ms);last=at;
+              assert.ok(breathing.timing(pose));
+              assert.equal(pose.moveSlot,slot);
+            }
+          }
+          holds+=samples.length;
+        }
+        const when=steps.findIndex(c=>c[5]==='active');
+        assert.equal(Math.round(steps.slice(0,when).reduce((n,c)=>n+c[1],0)*.06),move.startup);
+        assert.equal(Math.round(steps[when][1]*.06),move.active);
+        assert.equal(Math.round(steps.reduce((n,c)=>n+c[1],0)*.06),times);
+        if(still){
+          assert.equal(steps.length,3);
+          assert.equal(steps[when][0],report.techniques[uid][slot][7]);
+        }else{
+          assert.deepEqual(report.techniques[uid][slot],[title,move.kind,move.tag,...lengths,when+2,steps[when][0],holds]);
+          active++;ticks+=times;exposures+=holds;
+        }
+      }
+    }
+  }
+  assert.deepEqual({active,ticks,flight,exposures},{active:6479,ticks:310596,flight:1421,exposures:91980});
+  assert.equal(inputNames.size,2631);
+  assert.equal(studio.command('core__meryl_mgs1','vs.__proto__'),undefined);
+  assert.equal(studio.command('unknown','vs.light'),undefined);
+});
+
+test('The study clock follows each entrance, gait and air sample. Walking does not change the supplied track',()=>{
+  const periods=new Set();
+  const walking=['walk','passing','stride','passingBack'].map(k=>[k,101]);
+  const jump=[['jump',800]];
+  for(const uid of new Set([...dossier.values()].map(s=>s.uid))){
+    const breath=studio.study(uid,'breath',null,null,false);
+    const length=breath.reduce((sum,c)=>sum+c[1],0);
+    assert.equal(Math.round(length*.06),breathing.restTicks(uid));
+    periods.add(breathing.restTicks(uid));
+    const steps=studio.study(uid,'walk',walking);
+    assert.equal(steps.flatMap(c=>c[4]).length,12);
+    assert.equal(studio.study(uid,'walk',walking,'',true),walking);
+    const flight=studio.study(uid,'jump',jump)[0];
+    assert.equal(Math.round(flight[1]*.06),34);
+    const samples=flight[4];
+    assert.ok(samples.length>=12&&samples[0].at===0);
+    assert.ok(samples.every(x=>x.rise>0&&x.rise<=1&&x.air&&x.at<flight[1]));
+  }
+  assert.ok(periods.size>=5);
+  assert.ok(walking.every(c=>c[1]===101&&c.length===2));
+});

@@ -120,7 +120,7 @@
     const revision=look.revisions?.[key];
     if(revision)return {...revision,stature:revision.standingHeight};
     const sheet=look.sheet;
-    return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
+    return {...sheet.cells[key],file:sheet.file,sha256:sheet.sha256,stature:sheet.standingHeight};
   }
   const flight=root.CQC_AGE_FLIGHT_PREVIEW;
   function envelope(all){
@@ -135,9 +135,10 @@
     const span=distance?(left+right)/2:Math.max(left,right);
     return {left,right,head,span,offset:distance?(left-right)/2:0};
   }
-  function stamp(ctx,c,image,scale,center,y,x,detail){
+  function stamp(ctx,c,image,scale,center,y,x,detail,row,part){
     ctx.save();ctx.translate(center,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
     try{
+      if(row&&part&&rehearsal.draw(ctx,row.uid,c,image,part))return;
       if(!detail||!flight.illustrate(ctx,c,image,detail)){
         ctx.save();
         if(c.clipPolygon){
@@ -160,7 +161,6 @@
     const W=Math.round(canvas.clientWidth*ratio),H=Math.round(canvas.clientHeight*ratio);
     if(W<1||H<1)return;
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
-    ctx.clearRect(0,0,W,H);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     // Fit the whole sequence once. A landing, a hit and a step keep their
     // shared scale, so a change of pose cannot enlarge a crouching body.
@@ -175,11 +175,92 @@
     const top=baseline-c.pivot[1]*c.h*scale-lift;
     const y=zoom?Math.max(.018*H,top):top;
     const center=W/2+(flip?-1:1)*size*offset;
-    stamp(ctx,c,image,scale,center,y,x,detail);
+    const show=part=>{
+      ctx.clearRect(0,0,W,H);
+      stamp(ctx,c,image,scale,center,y+lift*(1-(part?.rise??1)),x,detail,row,part);
+      canvas.dataset.exposure=String(sub);
+    };
+    show(sample());
     canvas.dataset.order=compare?'':order;
     canvas.dataset.phase=detail?String(detail.tick):'';
     canvas.dataset.uid=row.uid;canvas.dataset.costume=row.look.id;canvas.dataset.pose=compare?'original':key;
     canvas.setAttribute('aria-label',row.name+' · '+$('view').textContent);
+    return show;
+  }
+  // One decoded pose can have several authored joint exposures. Keep
+  // its source and framing until the next drawing, including in a duo.
+  const rehearsal=root.CQC_AGE_STUDY;
+  let sub=0,slow=1;
+  function speed(factor){
+    slow=[1,2,4].includes(factor)?factor:1;
+    for(const id of ['speed','pair-speed']){
+      const button=$(id),next=slow===4?1:slow*2;
+      button.textContent=slow===1?'1×':slow===2?'½×':'¼×';
+      const title=f=>f===1?'vitesse normale':f===2?'demi-vitesse':'quart de vitesse';
+      button.title='Lecture à '+title(slow)+'. Passer à '+title(next)+'.';
+      button.setAttribute('aria-label',button.title);
+      button.classList.toggle('slower',slow!==1);
+    }
+  }
+  for(const id of ['speed','pair-speed'])$(id).onclick=()=>{
+    speed(slow===4?1:slow*2);viewLink();paint();
+  };
+  // A labelled button changes the drawing. This jog control reaches the
+  // timing samples inside that drawing, with the same index on both sides.
+  const bars=[$('inspect'),$('pair-inspect')];
+  let moments=[],starts=[];
+  function prepareMoments(){
+    moments=[];starts=[];
+    for(const [i,part] of track.entries()){
+      starts.push(moments.length);
+      const n=part[4]?.length||1;
+      for(let j=0;j<n;j++)moments.push([i,j]);
+    }
+    for(const bar of bars)bar.max=String(moments.length-1);
+  }
+  function locate(){
+    const at=starts[index]+sub;
+    const label=momentLabel(track[index][0])+' · image '+(at+1)+' sur '+moments.length;
+    for(const bar of bars){
+      const hide=compare||moments.length===track.length;
+      if(bar.hidden!==hide)bar.hidden=hide;
+      if(hide)continue;
+      if(bar.valueAsNumber!==at)bar.value=String(at);
+      bar.style.setProperty('--elapsed',100*at/(moments.length-1)+'%');
+      bar.setAttribute('aria-valuetext',label);
+      bar.title=label;
+    }
+  }
+  for(const bar of bars){
+    bar.oninput=()=>{
+      const point=moments[bar.valueAsNumber];
+      if(!point||compare)return;
+      playState(false);
+      [index,sub]=point;
+      paint();
+    };
+    bar.onchange=()=>viewLink();
+  }
+  function sample(){
+    return !compare&&track[index][4]?.[sub];
+  }
+  function advance(ticket,render,due){
+    if(!playing||compare||ticket!==serial||document.hidden||!sequence)return;
+    const [,duration,,,samples]=track[index];
+    const now=performance.now();
+    const span=((samples?.[sub+1]?.at??duration)-(samples?.[sub]?.at??0))*slow;
+    // A cold start can extend the first pose. Every subsequent joint
+    // exposure is presented in order even when rendering runs behind.
+    const next=Math.max(due+span,now+span*.8);
+    timer=setTimeout(()=>{
+      if(!playing||ticket!==serial||document.hidden||!sequence)return;
+      if(samples?.[sub+1]){
+        sub++;locate();
+        render(sample());advance(ticket,render,next);
+      }else{
+        sub=0;index=(index+1)%track.length;paint(next);
+      }
+    },Math.max(0,next-performance.now()));
   }
   function playState(yes){
     clearTimeout(timer);playing=yes;
@@ -192,7 +273,8 @@
   async function paint(due=0){
     if(!current||document.hidden)return;
     clearTimeout(timer);
-    const row=current,request=++serial,[key,delay,tick]=track[index];
+    const row=current,request=++serial,[key,,tick]=track[index];
+    locate();
     const c=atlasCell(row,key);
     const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):momentLabel(key);
     $('view').textContent=tick!=null&&c.shot?view+' · '+c.shot.label:view;
@@ -213,15 +295,16 @@
     },250);
     try{
       if(playing&&!compare&&!document.hidden&&!sequence)plan();
-      if(pair.open)await drawPair(row,key,request);
+      let render;
+      if(pair.open)render=await drawPair(row,key,request);
       else{
         const [image,detail]=await Promise.all([bitmap(c.file),flight.prepare(c,tick,bitmap)]);
         if(request!==serial)return;
-        draw(row,key,c,image,detail);
+        render=draw(row,key,c,image,detail);
       }
       if(request!==serial)return;
       feedback.textContent='';
-      if(playing&&!compare&&!document.hidden&&sequence){
+      if(render&&playing&&!compare&&!document.hidden&&sequence){
         // Show the first pose immediately and decode the rest before
         // advancing. A late response cannot restart a paused or replaced loop.
         buffering=true;
@@ -230,11 +313,7 @@
         await sequence.ready;
         if(request!==serial||!sequence||document.hidden)return;
         buffering=false;feedback.textContent='';
-        // Keep authored timing on a warm loop. Never skip a drawing after
-        // a slow decode, even when the previous deadline is far behind.
-        const first=!Number.isFinite(due)||!due;
-        const next=first?start+delay:Math.max(due+delay,start+delay*.8);
-        timer=setTimeout(()=>{index=(index+1)%track.length;paint(next);},Math.max(0,next-performance.now()));
+        advance(request,render,Number.isFinite(due)&&due||start);
       }
     }catch{
       if(request!==serial)return;
@@ -271,12 +350,46 @@
     else view.searchParams.delete('ordre');
     if(index>0&&!playing&&name!=='idle')view.searchParams.set('pose',String(index+1));
     else view.searchParams.delete('pose');
+    if(!playing&&!compare&&name==='technique'&&track[index]?.[5]==='active')view.searchParams.set('phase','active');
+    else view.searchParams.delete('phase');
+    if(sub&&!playing&&!compare)view.searchParams.set('instant',String(sub+1));
+    else view.searchParams.delete('instant');
+    if(slow!==1)view.searchParams.set('ralenti',String(slow));
+    else view.searchParams.delete('ralenti');
     if(pair.open)view.searchParams.set('duo',partner.value);
     else view.searchParams.delete('duo');
     if(view.href===location.href)return;
     try{history.replaceState(null,'',view);}catch{}
   }
+  // Existing ages belong to their own roster entry. Offer a direct visit
+  // to that entry without ever admitting its sprite as the current outfit.
+  const sourceAge=uid=>expansion.known[uid]?.age||'';
+  const originalAges={'source-child':'Enfance','source-elder':'Âge avancé'};
+  const selectedSource=()=>originalAges[$('category').value]||'';
+  function shortcut(row){
+    const choices=expansion.known[row.uid]?.ids||[];
+    const known=choices.filter(uid=>sourceAge(uid)&&byActor.has(uid));
+    // When several releases show the same age, favour the principal
+    // presentation over a portable reprise. All remain in the selector.
+    const ref=known.find(uid=>['core__old_snake','core__liquid_ocelot',
+      'completion__big_boss_epilogue','npc53__zero_2014_mgs4'].includes(uid))||known[0];
+    const button=$('canonical');
+    button.hidden=!!sourceAge(row.uid)||!ref;
+    button.dataset.uid=button.hidden?'':ref;
+    if(button.hidden)return;
+    const target=byActor.get(ref)[0];
+    const label=sourceAge(ref)+' · '+target.name;
+    $('canonical-title').textContent=label;
+    button.title='Ouvrir la fiche d’origine · '+label+' · '+target.dossier.short;
+    button.setAttribute('aria-label',button.title);
+  }
+  $('canonical').onclick=()=>{
+    if($('canonical').hidden)return;
+    $('related').value=$('canonical').dataset.uid;
+    $('related').dispatchEvent(new Event('change'));
+  };
   function showIncarnations(row){
+    shortcut(row);
     const select=$('related');
     const others=(expansion.known?.[row.uid]?.ids||[]).filter(uid=>byActor.has(uid));
     select.hidden=!others.length;
@@ -313,7 +426,10 @@
     $('ages').hidden=!on&&$('ages').children.length<2;
     for(const b of $('ages').children)b.setAttribute('aria-pressed',String(!on&&b.dataset.costume===current.look.id));
     $('side-by-side').hidden=on;
-    $('compare').textContent=on?'Voir la création':'Voir l’original';
+    $('compare').textContent=on?'Voir la création':age||'Voir l’original';
+    const comparison=!on&&age?'Voir l’original · '+age:$('compare').textContent;
+    $('compare').title=comparison;
+    $('compare').setAttribute('aria-label',comparison);
     $('compare').setAttribute('aria-pressed',String(on));
     $('studio').hidden=on||!current.look.sheet;
     $('trial').hidden=on||!current.look.sheet;
@@ -338,7 +454,9 @@
         code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Pavé ');
     }
     const special=key(vs?.special,'I'),azerty=controls?.layout==='azerty';
-    return {special,specialDown:'Bas + '+special,specialForward:'Avant + '+special,specialBack:'Arrière + '+special,
+    const light=key(vs?.light,'J');
+    return {light,low:'Bas + '+light,heavy:key(vs?.heavy,'K'),throw:key(vs?.throw,'U'),utility:key(vs?.utility,'L'),
+      special,specialDown:'Bas + '+special,specialForward:'Avant + '+special,specialBack:'Arrière + '+special,
       super:key(vs?.super,'O'),D:key(core?.d,'I',azerty),Super:key(core?.super,'O',azerty)};
   }
   const keys=keyLabels();
@@ -356,7 +474,7 @@
     return binding.startsWith('Mission')?binding:'Dojo · '+binding;
   }
   function showOrders(name,wanted){
-    const s=recordFor(current,name),choices=s?flight.orders(s):[];
+    const s=recordFor(current,name),choices=name==='technique'?rehearsal.choices(current.uid):s?flight.orders(s):[];
     order=choices.find(o=>o.code===wanted)?.code||choices[0]?.code||'';
     for(const select of [$('order'),$('pair-order')]){
       select.replaceChildren(...choices.map(o=>new Option(orderName(o),o.code)));
@@ -367,11 +485,11 @@
   }
   function changeOrder(wanted){
     const name=$('motion').value;
-    if(!recordFor(current,name))return;
+    if(name!=='technique'&&!recordFor(current,name))return;
     const at=index,active=playing;
     playState(false);
     chooseTrack(name,wanted);
-    index=at;
+    index=name==='technique'?0:at;
     if(active)playState(true);
     viewLink();paint();
   }
@@ -386,6 +504,10 @@
     const input=special?.input||alts.join(alts.some(x=>x.includes('puis'))?' / ':' ou ');
     const dojo=input&&!input.startsWith('Mission');
     const hints=[];
+    if(name==='technique'){
+      const choice=rehearsal.choices(current.uid).find(o=>o.code===order);
+      if(choice)hints.push('Versus · '+keys[choice.slot]+' · '+choice.title);
+    }
     if(shot)hints.push('Versus · '+Object.keys(shot.slots).map(k=>keys[k]).join(' ou '));
     if(input){
       const legends=['D','Super'].filter(action=>input.split(' ').includes(action)).map(action=>action+'\u00a0sur\u00a0'+keys[action]);
@@ -410,11 +532,14 @@
         [name,85,5,'Accompagnement'],
         [name,92,8,'Reprise'],...track.slice(3)];
     }
-    $('motion').value=name;index=0;
+    track=rehearsal.study(current.uid,name,track,order,flight.settings().reducedMotion);
+    $('motion').value=name;index=0;sub=0;prepareMoments();
+    $('speed').hidden=track.length<2;
+    $('pair-speed').hidden=track.length<2;
     $('frames').replaceChildren(...track.map(([key],i)=>{
       const b=document.createElement('button');b.type='button';
       b.title=momentLabel(key,i);b.setAttribute('aria-label','Pose '+(i+1)+' · '+b.title);
-      b.addEventListener('click',()=>{playState(false);index=i;viewLink();paint();});
+      b.addEventListener('click',()=>{playState(false);sub=0;index=i;viewLink();paint();});
       return b;
     }));
     $('frames').hidden=track.length<2;
@@ -471,6 +596,11 @@
     chooseTrack(moment?.name||'idle',moment?.order);
     if(moment?.name===$('motion').value&&Number.isInteger(moment.step)&&moment.step>=0&&moment.step<track.length)
       index=moment.step;
+    if(moment?.phase==='active'&&moment.name==='technique'&&moment.order===order){
+      const contact=track.findIndex(part=>part[5]==='active');
+      if(contact>=0)index=contact;
+    }
+    if(Number.isInteger(moment?.sub)&&moment.sub>=0&&track[index][4]?.[moment.sub]&&moment?.name===$('motion').value)sub=moment.sub;
     setCompare(original);
     if(moment?.playing&&!compare&&track.length>1)playState(true);
     for(const b of $('list').children){
@@ -496,7 +626,7 @@
   function move(amount,focus=false){
     if(results.length<2)return;
     const n=(results.indexOf(current)+amount+results.length)%results.length;
-    pick(results[n]);if(focus)$('list').children[n].focus({preventScroll:true});
+    pick(results[n],!!selectedSource());if(focus)$('list').children[n].focus({preventScroll:true});
   }
   // Keep the moment of the movement across age changes. Sheet order alone is
   // ambiguous, e.g. a paired card can share the other gesture in one costume.
@@ -514,7 +644,7 @@
     }
     if(!name)return;
     const step=name===was||index<=6?index:1;
-    return {name,step,playing,zoom,order};
+    return {name,step,sub,playing,zoom,order};
   }
   function changePeriod(row){
     const choices=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
@@ -577,13 +707,13 @@
     const W=Math.round(pairArt.clientWidth*density),H=Math.round(pairArt.clientHeight*density);
     if(W<1||H<1)return;
     if(pairArt.width!==W||pairArt.height!==H){pairArt.width=W;pairArt.height=H;}
-    pairCtx.clearRect(0,0,W,H);
     pairCtx.imageSmoothingEnabled=true;pairCtx.imageSmoothingQuality='high';
     const fit=({head,width})=>Math.min(.86*H/head,.46*W/width);
     const actors=both.filter(a=>!a.c.portrait);
     const scale=Math.min(...actors.map(fit));
     const floor=Math.min(H*.93,H*.5+scale*Math.max(...actors.map(a=>a.head))*.5);
     pairArt.parentElement.style.setProperty('--floor',100*floor/H+'%');
+    const painters=[];
     for(const [side,entry] of both.entries()){
       const {c,r,offset}=entry;
       const size=c.portrait?fit(entry):scale;
@@ -593,12 +723,20 @@
       const rise=jumping?Math.min(.115*H,Math.max(0,base-c.h*factor-H*.02)):0;
       const x=c.previewDatumX??c.pivot[0]*c.w;
       const mid=W*(side ? .75 : .25)+offset*size*(flip?-1:1);
-      stamp(pairCtx,c,images[side][0],factor,mid,base-c.pivot[1]*c.h*factor-rise,x,images[side][1]);
+      const actor=side?other:row;
+      painters.push(part=>stamp(pairCtx,c,images[side][0],factor,mid,
+        base-c.pivot[1]*c.h*factor-rise*(part?.rise??1),x,images[side][1],actor,part));
     }
+    const render=part=>{
+      pairCtx.clearRect(0,0,W,H);
+      for(const display of painters)display(part);
+      pairArt.dataset.exposure=String(sub);
+    };
+    render(sample());
     const original=other?null:both[1].c;
     const idleRight=other&&(onFoot(key)&&!other.look.pilot||
       (key==='shoot'||key==='launch'||key.startsWith('arcade'))&&!sameMoment(other));
-    const displayed=other&&!idleRight?both[1].c.label:null;
+    const displayed=other&&!idleRight&&both[1].c.shot?both[1].c.label:null;
     $('pair-view').textContent=momentLabel(key)+(tick==null&&displayed&&displayed!==poseName(key)?' / '+displayed:'');
     const names=[...new Set(both.map(side=>side.c.shot?.label).filter(Boolean))].join(' / ');
     $('pair-note').textContent=original?.portrait?'Portrait d’origine hors échelle.':
@@ -609,6 +747,7 @@
     pairArt.dataset.uid=row.uid;pairArt.dataset.first=row.look.id;
     pairArt.dataset.second=partner.value;pairArt.dataset.pose=key;
     pairArt.setAttribute('aria-label',[row.name,row.age,other?.age||'Original',$('pair-view').textContent].join(' · '));
+    return render;
   }
   function preparePair(){
     sequence=null;
@@ -638,7 +777,7 @@
   }
   function stepPair(delta){
     if(track.length<2)return;
-    playState(false);index=(index+delta+track.length)%track.length;
+    playState(false);sub=0;index=(index+delta+track.length)%track.length;
     viewLink();paint();
   }
   $('side-by-side').onclick=()=>openPair();
@@ -662,27 +801,32 @@
   function search(original=false,moment){
     const words=terms();
     const category=$('category').value,mission=$('episode').value;
-    const found=new Map();
+    const found=new Map(),source=selectedSource();
     for(const row of rows){
-      if((category&&row.look.id!==category)||(mission&&row.dossier.id!==mission)||
-         !words.every(w=>row.text.includes(w)))continue;
+      if(mission&&row.dossier.id!==mission)continue;
+      if(source?sourceAge(row.uid)!==source:category&&row.look.id!==category)continue;
+      const label=source?fold([row.name,row.ep,row.dossier.title,row.dossier.episode,source].join(' ')):row.text;
+      if(!words.every(w=>label.includes(w)))continue;
       if(!found.has(row.uid)||current===row)found.set(row.uid,row);
     }
     results=[...found.values()];
     $('list').replaceChildren(...results.map((row,i)=>{
       const button=document.createElement('button'),name=document.createElement('b'),brief=document.createElement('small');
       name.textContent=row.name;
-      brief.textContent=row.dossier.short+' · '+(category||words.length?row.age:
-        byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id)).map(c=>c.age).join(' / '));
+      const ages=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id)).map(c=>c.age);
+      const originalAge=sourceAge(row.uid);
+      if(originalAge==='Enfance')ages.unshift(originalAge+' d’origine');
+      if(originalAge==='Âge avancé')ages.push(originalAge+' d’origine');
+      brief.textContent=row.dossier.short+' · '+(source?'Original · '+source:category||words.length?row.age:ages.join(' / '));
       button.type='button';button.dataset.uid=row.uid;button.append(name,brief);
-      button.addEventListener('click',()=>{pick(results[i]);directory(false,true);});
+      button.addEventListener('click',()=>{pick(results[i],!!source);directory(false,true);});
       return button;
     }));
     $('prev').disabled=$('next').disabled=results.length<2;
     $('found').textContent=results.length>1?results.length+' personnages':results.length?'Un personnage':'Aucun personnage';
     $('empty').hidden=!!results.length;
     if(results.length){
-      pick(results.includes(current)?current:results[0],original===true,moment);
+      pick(results.includes(current)?current:results[0],original===true||!!source,moment);
     }else{
       playState(false);$('file').hidden=!phone.matches;
     }
@@ -705,7 +849,14 @@
   });
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
   $('retry').onclick=retry;
-  $('compare').onclick=()=>{setCompare(!compare);paint();};
+  $('compare').onclick=()=>{
+    if(compare&&selectedSource()){
+      $('category').value=current.look.id;
+      if(!terms().every(w=>current.text.includes(w)))$('search').value='';
+      search();return;
+    }
+    setCompare(!compare);paint();
+  };
   $('face').onclick=()=>{flip=!flip;$('face').setAttribute('aria-pressed',String(flip));paint();};
   $('zoom').onclick=()=>{zoomState(!zoom);paint();};
   $('motion').onchange=()=>{
@@ -723,7 +874,7 @@
   };
   document.addEventListener('keydown',event=>{
     if(pair.open){
-      if(event.target.tagName!=='SELECT'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
+      if(!event.target.matches('select,input')&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
         (event.key==='ArrowRight'||event.key==='ArrowLeft')){
         event.preventDefault();stepPair(event.key==='ArrowRight'?1:-1);
       }
@@ -733,7 +884,7 @@
     if(event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.target.matches('input,select'))return;
     if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
       event.preventDefault();move(event.key==='ArrowRight'?1:-1,$('list').contains(event.target));
-    }else if(event.key==='Escape'&&compare){setCompare(false);paint();}
+    }else if(event.key==='Escape'&&compare)$('compare').click();
   });
   document.addEventListener('visibilitychange',()=>{
     clearTimeout(timer);
@@ -743,11 +894,12 @@
   phone.addEventListener('change',()=>{directory(false,false);$('file').hidden=!phone.matches&&!results.length;revealSelected();});
   new ResizeObserver(()=>paint()).observe(canvas.parentElement);
   const params=new URLSearchParams(location.search);
+  speed(Number(params.get('ralenti')));
   const versions=byActor.get(params.get('uid'))||[];
   current=versions.find(r=>r.look.id===params.get('tenue'))||versions[0]||
     rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
   const moment=versions.includes(current)&&current.look.id===params.get('tenue')?
-    {name:params.get('geste'),order:params.get('ordre'),step:Number(params.get('pose'))-1}:null;
+    {name:params.get('geste'),order:params.get('ordre'),phase:params.get('phase'),sub:Number(params.get('instant'))-1,step:Number(params.get('pose'))-1}:null;
   search(versions.length>0&&params.get('origine')==='1',moment);
   const partnerId=params.get('duo');
   if(moment&&(partnerId==='original'||versions.some(r=>r!==current&&r.look.id===partnerId)))openPair(partnerId);

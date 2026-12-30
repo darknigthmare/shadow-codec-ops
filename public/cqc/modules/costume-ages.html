@@ -26,6 +26,15 @@
   <script defer src="../src/cqc-optique-options.js"></script>
   <script defer src="../src/cqc-ages-commandes.js"></script>
   <script defer src="../src/cqc-ages-vol.js"></script>
+  <script defer src="../src/cqc-gestes.js"></script>
+  <script defer src="../src/cqc-cadence.js"></script>
+  <script defer src="../src/cqc-cadence-marche.js"></script>
+  <script defer src="../src/cqc-transfert.js"></script>
+  <script defer src="../src/cqc-retombees.js"></script>
+  <script defer src="../src/cqc-envol.js"></script>
+  <script defer src="../src/cqc-ages-appuis.js"></script>
+  <script defer src="../src/cqc-ages-coups.js"></script>
+  <script defer src="../src/cqc-ages-etude.js"></script>
   <script defer src="../src/cqc-ages.js"></script>
 </head>
 <body>
@@ -43,10 +52,16 @@
         <div class="selects">
           <select id="category" aria-label="Version d’âge">
             <option value="">Tous les âges</option>
-            <option value="oc-child">Enfance</option>
-            <option value="oc-young">Jeune adulte</option>
-            <option value="oc-adult">Âge adulte</option>
-            <option value="oc-elder">Âge avancé</option>
+            <optgroup label="Créations CQC">
+              <option value="oc-child">Enfance</option>
+              <option value="oc-young">Jeune adulte</option>
+              <option value="oc-adult">Âge adulte</option>
+              <option value="oc-elder">Âge avancé</option>
+            </optgroup>
+            <optgroup label="Fiches d’origine">
+              <option value="source-child">Enfance · original</option>
+              <option value="source-elder">Âge avancé · original</option>
+            </optgroup>
           </select>
           <select id="episode" aria-label="Opération"><option value="">Opérations</option></select>
         </div>
@@ -76,7 +91,9 @@
           <button id="face" type="button" aria-pressed="false" aria-label="Changer de côté" title="Changer de côté">
             <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M14 1v22M9 5 2 19h7zM19 5l7 14h-7z"/></svg>
           </button>
-          <span id="view"></span>
+          <div class="detail"><span id="view"></span>
+            <input id="inspect" type="range" min="0" max="1" value="0" step="1" aria-label="Décomposer le geste image par image" hidden>
+          </div>
           <button id="zoom" type="button" aria-pressed="false" aria-label="Agrandir le dessin" title="Agrandir le dessin">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8"/><path class="plus" d="M10 6v8"/></svg>
           </button>
@@ -94,15 +111,21 @@
           <h3 id="costume"></h3>
         </div>
         <div id="ages" role="group" aria-label="Âges du personnage" hidden></div>
+        <button id="canonical" type="button" hidden>
+          <span id="canonical-title"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+        </button>
         <select id="related" aria-label="Ouvrir la fiche d’origine d’une autre incarnation" hidden></select>
         <p id="note"></p>
         <div id="studio">
           <div class="motion">
             <select id="motion" aria-label="Mouvement">
               <option value="idle">Au repos</option>
+              <option value="breath">Respiration</option>
               <option value="pilot" hidden disabled>Hors du cockpit</option>
               <option value="walk">Marche</option>
-              <option value="attack">Attaque</option>
+              <option value="attack">Frappe en trois temps</option>
+              <option value="technique">Techniques du Versus</option>
               <option value="shoot" hidden disabled>À distance</option>
               <option value="launch" hidden disabled>Second lancer</option>
               <option value="guard">Garde et esquive</option>
@@ -117,6 +140,7 @@
               </optgroup>
               <optgroup id="arcade" label="Gestes d’arcade" hidden disabled></optgroup>
             </select>
+            <button type="button" id="speed" hidden aria-label="Vitesse de lecture">1×</button>
             <button type="button" id="play" aria-pressed="false">Lire</button>
           </div>
           <select id="order" hidden aria-label="Technique et mode de jeu"></select>
@@ -153,10 +177,13 @@
         <span id="pair-error"></span><button hidden id="pair-retry">Réessayer</button>
       </div>
     </div>
-    <div class="pair-info"><span id="pair-view"></span><span id="pair-note"></span></div>
+    <div class="pair-info"><span id="pair-view"></span>
+      <input id="pair-inspect" type="range" min="0" max="1" value="0" step="1" aria-label="Comparer image par image" hidden>
+      <span id="pair-note"></span></div>
     <div class="pair-buttons">
       <select id="pair-motion" aria-label="Mouvement à comparer"></select>
       <select id="pair-order" hidden aria-label="Technique à comparer"></select>
+      <button type="button" id="pair-speed" hidden aria-label="Vitesse de lecture">1×</button>
       <button id="pair-prev" aria-label="Pose précédente">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7z"/></svg>
       </button>

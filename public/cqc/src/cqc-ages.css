@@ -216,7 +216,6 @@ body:has(#pair[open]){overflow:hidden}
 #order,#pair-order{text-overflow:ellipsis;color:var(--gold);font-size:.87rem}
 #order{margin-top:7px}
 #pair-order{width:min(380px,39%)}
-.pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:min(294px,calc(56% - 194px))}
 @media(max-width:800px){
  .pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:calc(44% - 4px)}
  #pair-order{width:calc(56% - 4px)}
@@ -225,7 +224,95 @@ body:has(#pair[open]){overflow:hidden}
  #pair:has(#pair-order:not([hidden])){height:min(100dvh,calc(77vw + 364px))}
  .pair-buttons:has(#pair-order:not([hidden])) #pair-motion,#pair-order{width:100%}
 }
-@media(max-height:520px) and (min-width:560px){
- .pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:calc(45% - 91px)}
- #pair-order{width:calc(55% - 106px)}
+
+/* Vitesse de la séquence, commune à la planche et au duo. */
+#speed,#pair-speed{min-width:45px;padding:0 6px;font-size:1rem;font-variant-numeric:tabular-nums}
+#speed{align-self:stretch}
+#speed.slower,#pair-speed.slower{color:var(--gold);border-color:var(--gold)}
+#motion{min-width:0;text-overflow:ellipsis}
+
+@media(max-width:520px){
+ #play{min-width:68px;padding:0 9px}
+ #pair-play{min-width:80px}
+}
+/* Deux listes longues ne doivent pas repousser Suivant sous la barre. */
+@media(min-width:801px),(min-width:560px) and (max-height:520px){
+ .pair-buttons:has(#pair-order:not([hidden])){
+   display:grid;
+   grid-template-columns:minmax(0,.82fr) minmax(0,1fr) repeat(4,auto);
+   max-width:1100px;width:100%;margin-inline:auto
+ }
+ .pair-buttons:has(#pair-order:not([hidden])) #pair-motion,#pair-order{width:100%;min-width:0}
+}
+@media(min-width:560px) and (max-width:680px) and (max-height:520px){
+ .pair-buttons{gap:4px;padding-inline:6px}
+ .pair-buttons select{font-size:.83rem;padding-inline:4px}
+}
+/* En mode portrait, garder les commandes de lecture près du dessin. */
+@media(max-width:680px) and (min-height:501px){
+ .viewer{height:clamp(282px,51svh,600px)}
+ .record{grid-template-columns:minmax(0,1fr);padding:10px 12px 18px}
+ .arrows,.identity{grid-area:1 / 1}
+ .arrows{border-bottom:0;padding:0}
+ #mission{align-self:flex-start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .identity{margin:19px 49px 0;text-align:center}
+ #kind{font-size:.64rem;letter-spacing:.045em}
+ h2{font-size:clamp(1.17rem,5.4vw,1.53rem);margin:4px 0;line-height:1.04}
+ h3{font-size:.93rem}
+ #ages{margin-top:10px}
+ #related,#note,.launch{order:1}
+ #studio{padding-top:9px;border:0}
+ #frames{min-height:44px}
+ #related{margin:0}
+ #order{font-size:.9rem}
+}
+@media(max-width:680px) and (min-height:501px) and (max-height:748px){
+ .viewer{height:clamp(256px,47svh,348px)}
+ .record{padding-top:7px}
+ #ages{margin-top:6px}
+ .motion{gap:5px}
+}
+@media(max-width:359px) and (min-height:501px){
+ .record{padding-inline:9px}
+ .motion select,#order{padding-inline:5px;font-size:.81rem}
+ .identity{margin-inline:46px}
+ #kind{font-size:.6rem}
+}
+/* La ligne sous le nom du geste suit le même instant dans les deux dessins. */
+.detail{display:grid;place-items:center;min-width:0;width:min(76%,23rem);align-self:stretch}
+.detail:has(#inspect:not([hidden])){position:relative;padding-bottom:19px}
+input[type=range]{margin:0;cursor:ew-resize;accent-color:var(--gold);height:44px;touch-action:pan-y}
+input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#inspect{position:absolute;inset:auto 0 0;width:100%;padding:0;--drop:10px}
+#pair-inspect{flex:1 1 11rem;max-width:min(36vw,22rem);min-width:68px}
+@media(min-height:521px) and (max-width:680px){
+ .pair-info:has(#pair-inspect:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;padding-block:2px}
+ #pair-inspect{width:100%;height:38px;max-width:none;min-width:0}
+ .pair-info #pair-note{grid-column:1 / -1;padding-bottom:3px}
+}
+@media(max-height:520px) {
+ #pair-inspect{height:28px}
+}
+/* Les grandes zones tactiles et l’anneau de focus restent disponibles. */
+@media(forced-colors:none){
+ input[type=range]{
+   appearance:none;--ink:linear-gradient(to right,var(--gold) 0 var(--elapsed,0%),#526b5f var(--elapsed,0%) 100%);
+   background:var(--ink) center calc(50% + var(--drop,0px)) / 100% 4px no-repeat
+ }
+ input[type=range]::-webkit-slider-thumb{
+   appearance:none;width:12px;height:16px;border:2px solid #12231e;border-radius:2px;
+   background:var(--gold);transform:translateY(var(--drop,0px))
+ }
+ input[type=range]::-moz-range-thumb{
+   width:9px;height:13px;border:2px solid #12231e;border-radius:2px;
+   background:var(--gold);transform:translateY(var(--drop,0px))
+ }
+}
+@media(forced-colors:active){#inspect{height:24px}}
+/* Un âge déjà présent ouvre sa propre fiche. */
+#canonical{justify-content:space-between;margin-top:8px;color:#bce9d5;text-align:left;background:#112721;border-color:#406653;font-size:.86rem}
+#canonical:hover{border-color:var(--gold);color:var(--gold)}
+#canonical-title{overflow-wrap:anywhere}
+@media(max-width:680px) and (min-height:501px){
+ #canonical{order:1;margin:0 0 7px}
 }

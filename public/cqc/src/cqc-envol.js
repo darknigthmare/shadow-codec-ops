@@ -180,7 +180,10 @@
       const lead=.54*load.tilt-2.7*Math.sin(2*Math.PI*m.u+.9)*m.toe;
       load.tilt=clamp(mix(load.tilt,lead,reach),-4,7);
     }
-    const flight=native&&root.CQC_RETOMBEES?.prepare(frame,model,m);
+    // Only the new age sheets also have knee cuts for Core. Keep the
+    // motion profile of older costumes when both modes load the same file.
+    const extra=source==='engine-core-owner'&&frame.file?.startsWith('assets/ages/');
+    const flight=(native||extra)&&root.CQC_RETOMBEES?.prepare(frame,model,m);
     return cadence.paint(c,frame,image,factor,model,load,pose.nativeSpriteMotion,pose,undefined,flight);
   }
   root.CQC_ENVOL=Object.freeze({sample,tuck,metal,fauna,staff,walker,talon,support,paint});

@@ -30,6 +30,12 @@ fixes = load('reprises')
 qa = load('controle')
 fair = load('equite')
 release = load('lachers')
+study = load('techniques')
+joints = load('appuis')
+assert joints['poses'] == 9480 and not joints['anomalies']
+assert study['normal']['contacts'] == study['reduit']['events'] == 6479
+assert study['normal']['ticks'] == study['reduit']['ticks']
+assert study['champs'] == ['nom', 'type', 'action', 'avant', 'actif', 'apres', 'pose', 'dessin', 'instants']
 flight = {(r['uid'], r['tenue'], r['geste']): r for r in load('detail-lancers')}
 assert len(flight) == release['gestes'] == 946
 assert sum(bool(r['dessins']) for r in flight.values()) == release['accompagnements']
@@ -247,11 +253,11 @@ overview.set_row(7,23)
 overview.set_row(8,28)
 overview.set_row(13,25)
 overview.set_row(15,24)
-overview.set_row(22,28)
+overview.set_row(23,29)
 overview.set_row(24,22)
-for i in [9,10,11,12,16,17,18,19,20,21,25,26]:
+for i in [9,10,11,12,16,17,18,19,20,21,22,25,26]:
     overview.set_row(i,21)
-for i in [3,6,14,23]:
+for i in [3,6,14]:
     overview.set_row(i,9)
 overview.fit_to_pages(1,1)
 overview.print_area('A1:H27')
@@ -356,8 +362,45 @@ def pose_link(s,i,j,uid,age,track,step,label='Voir',code=None):
     query=f'?uid={uid}&tenue={age}&geste={track}&pose={step}'
     if code:
         query+='&ordre='+code
+    if track=='technique':
+        query+='&phase=active&ralenti=2'
     s.write_formula(i,j,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","{label}")',style(i,'url'),label)
 
+
+# Chaque ligne provient du relevé de l'exécution dans Chromium. Le point
+# d'entrée est la première image active, y compris si les mouvements sont réduits.
+types = {'melee': 'Corps à corps', 'recover': 'Récupération', 'observe': 'Observation',
+         'mobility': 'Déplacement', 'mark': 'Marquage', 'trap': 'Piège', 'recallTrap': 'Rappel',
+         'parry': 'Parade', 'buff': 'Renfort', 'reload': 'Recharge', 'heal': 'Soin',
+         'stationaryMine': 'Mine', 'detonate': 'Déclenchement', 'chaff': 'Brouillage'}
+inputs = {'light': 'J', 'heavy': 'K', 'low': 'Bas + J', 'throw': 'U', 'utility': 'L',
+          'special': 'I', 'specialForward': 'Avant + I', 'specialDown': 'Bas + I',
+          'specialBack': 'Arrière + I', 'super': 'O'}
+motion_data = [(uid, age, k, v) for uid,age in outfits for k,v in study['techniques'][uid].items()]
+assert len(motion_data) == study['normal']['events'] == 10 * len(outfits) - len(base)
+assert sum(sum(row[3:6]) for *_,row in motion_data) == study['normal']['ticks']
+assert sum(row[8] for *_,row in motion_data) == study['normal']['shown']
+assert len({(uid, slot) for uid, _, slot, _ in motion_data}) == 2631
+widths = [30, 18, 30, 17, 15, 20, 13, 12, 12, 12, 14, 21, 21, 33, 23, 24]
+s = new_sheet('Techniques', 'Du premier geste à la reprise',
+    'Versus hors tirs et lancers. Les durées sont en images à 60 Hz. « Voir » ouvre le début de l’action à demi-vitesse. Les touches sont celles de J1 par défaut.',
+    widths, ['Personnage','Âge','Technique','Entrée J1','Action','Famille',
+             'Préparation','Active','Retour','Total','Instants','Pose active','Épisode',
+             'Identifiant','Commande','Type du jeu'], len(motion_data), 2)
+for i,(uid,age,slot,row) in enumerate(motion_data,4):
+    name,kind,tag_id,before,active,after,contact,drawing,exposures = row
+    pose = 'Repos' if drawing=='idle' else pose_names[drawing]
+    write_row(s,i,[names[uid],ages[age],name,inputs[slot],'',types[kind],
+                    before,active,after,'',exposures,pose,actors[uid]['jeu'],uid,slot,tag_id],
+              widths,{0:'name',1:'mid',3:'mid',6:'count',7:'count',8:'count',
+                      9:'count',10:'count',11:'mid',13:'id',14:'id',15:'id'})
+    pose_link(s,i,4,uid,age,'technique',contact,'Voir','vs.'+slot)
+    s.write_formula(i,9,f'=SUM(G{i+1}:I{i+1})',style(i,'count'),before+active+after)
+s.set_column(13,15,28,None,{'level':1,'hidden':True})
+s.conditional_format(4,9,3+len(motion_data),9,{'type':'data_bar','bar_color':'#A2D8C7',
+                     'bar_solid':True,'min_type':'num','min_value':0})
+s.write_comment('K4','Nombre d’instants articulés de la séquence normale. Une même pose dessinée peut garder plusieurs instants.')
+s.write_comment('J4','Préparation + durée active + retour, au rythme du combat. La pause de lecture avant et après le geste est exclue.')
 
 widths=[31,18,16,34,30,15,15,15,23,28,18,23,17,24,32,28,21]
 s=new_sheet('Commandes','Gestes à distance',
@@ -440,6 +483,16 @@ release_checks=[
 ]
 summary+=release_checks
 source_file+=['lachers.json']*len(release_checks)
+extra_checks=[
+    ('Versus','Techniques hors tirs',study['normal']['events'],'Chaque couple tenue et commande est vérifié sur l’intégralité du geste en Versus.'),
+    ('Versus','Instants du geste',study['normal']['shown'],'L’aperçu prend les poses et les durées des gestes de chaque combattant. Le total inclut les maintiens articulés d’un même dessin.'),
+    ('Versus','Temps de jeu',study['normal']['ticks'],'Contrôles à 60 Hz. La pose active et ses deux phases voisines sont vérifiées dans le moteur.'),
+    ('Versus','Mouvements réduits',study['reduit']['ticks'],'Même durée de simulation. Les instants intermédiaires sont retirés.'),
+    ('Galerie','Poses articulées',joints['poses'],'Douze poses par tenue. La treizième, à terre, reste immobile.'),
+    ('Galerie','Rendus articulés',joints['rendus'],'Deux orientations. Contrôle du contour, des raccords et des semelles au sol.'),
+]
+summary+=extra_checks
+source_file+=['techniques.json']*4+['appuis.json']*2
 widths=[22,38,19,80,22]
 s=new_sheet('Contrôles','Vérifications dans le jeu',
     'Ces contrôles mesurent les comportements et la présence des dessins. La ressemblance et la continuité graphique demandent aussi un regard humain.',
@@ -490,7 +543,8 @@ overview.merge_range('A16:H16','02     /     OUVRIR UN REGISTRE',stripe)
 registers=[
     ('Personnages',f'{len(actors)} fiches. Comparer deux âges côte à côte. Les alias et les âges existants sont indiqués.'),
     ('Tenues',f'{len(outfits)} créations. Ouvrir la galerie, lire les intentions et comparer les tailles.'),
-    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Chaque lien ouvre la technique, le mode et la carte à l’instant choisi.'),
+    ('Techniques',f'{len(motion_data)} gestes hors tirs et lancers. Ouvrir la phase active, comparer les âges et les durées.'),
+    ('Commandes',f'{len(base)} tirs et lancers en Versus et {len(arcade["commandes"])} en Arcade. Chaque lien ouvre la technique, le mode et la carte à l’instant choisi.'),
     ('Accessoires',f'{len(toys["dessins"])} dessins pour les enfants. Les {len(shapes)} formes en vol reprennent les couleurs des objets tenus.'),
     ('Retouches',f'{sum(retouches.values())} poses corrigées sur {len(retouches)} tenues, sans double comptage.'),
     ('Contrôles','Rendus sur navigateur, essais au format mobile, collisions, duels et relecture contre Gander.'),
@@ -499,7 +553,7 @@ for i,(name,meaning) in enumerate(registers,17):
     overview.merge_range(f'A{i}:B{i}','',nav)
     overview.write_url('A'+str(i),f"internal:'{name}'!A1",nav,name+'   →')
     overview.merge_range(f'C{i}:H{i}',meaning,guide)
-overview.merge_range('A23:H23','Les versions déjà présentes couvrent 17 fiches pour l’enfance et 63 pour l’âge avancé. Les 61 fiches non humaines ou sans pilote identifiable restent à part. Seules les tenues prévues dans cette série entrent dans le calcul de couverture.',guide)
+overview.merge_range('A24:H24','Les versions déjà présentes couvrent 17 fiches pour l’enfance et 63 pour l’âge avancé. Les 61 fiches non humaines ou sans pilote identifiable restent à part. Seules les tenues prévues dans cette série entrent dans le calcul de couverture.',guide)
 overview.merge_range('A25:H25','03     /     LIENS DU JEU',stripe)
 overview.write('A26','Galerie',strong)
 overview.merge_range('B26:H26',PREVIEW,address)
