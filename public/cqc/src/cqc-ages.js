@@ -1,5 +1,5 @@
 /* Autres vies. A dossier can be read before its combat poses are released.
- * Trying a costume passes only the actor UID to Versus, which owns admission. */
+ * Trying a costume passes the actor and costume to Versus, which owns admission. */
 (function(root){
   'use strict';
   const $=id=>document.getElementById(id);
@@ -7,21 +7,39 @@
   const phone=matchMedia('(max-width:960px)');
   const fold=s=>s.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const catalog=root.CQC_AGES, operations=root.CQC_SELECTION_DOSSIERS;
-  const references=new Map(root.CQC_AGE_REFERENCES.map(r=>[r.uid,r]));
-  const rows=catalog.rows.map(look=>{
+  const expansion=root.CQC_GENERATION_REFERENCES;
+  const references=new Map([...root.CQC_AGE_REFERENCES,...expansion.actors].map(r=>[r.uid,r]));
+  const periods=['oc-child','oc-young','oc-adult','oc-elder'];
+  const byActor=new Map();
+  // A directory entry is still one fighter from one episode. Alternate
+  // periods are separate costumes within that entry, including in deep links.
+  const rows=[...catalog.rows,...root.CQC_GENERATIONS.rows].map(look=>{
     const ref=references.get(look.uid);
     const dossier=operations.dossier(ref);
     const [age,...subtitle]=look.label.split(' · ');
     const entry={...ref,look,age,title:subtitle.join(' · '),dossier};
+    entry.note=expansion.notes[look.uid+':'+look.id]??catalog.notes[look.uid];
     entry.text=fold([ref.name,ref.ep,dossier.title,dossier.episode,look.label].join(' '));
+    if(!byActor.has(look.uid))byActor.set(look.uid,[]);
+    byActor.get(look.uid).push(entry);
     return entry;
   }).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  for(const [uid,looks] of byActor) {
+    const source=expansion.heightCm[uid];
+    if(!source)continue;
+    const stature=look=>look.bodyCm||(look.id==='oc-adult'?look.heightCm:source);
+    const tallest=Math.max(source,...looks.map(v=>stature(v.look)));
+    for(const entry of looks){
+      entry.relativeHeight=stature(entry.look)/tallest;
+      entry.original={...entry.original,relativeHeight:entry.original.portrait?1:source/tallest};
+    }
+  }
   const poses={
-    idle:'Au repos',walk:'Premier appui',passing:'Premier passage',stride:'Second appui',passingBack:'Second passage',
+    idle:'Au repos',pilot:'Hors du cockpit',walk:'Premier appui',passing:'Premier passage',stride:'Second appui',passingBack:'Second passage',
     windup:'Préparation',attack:'Contact',follow:'Accompagnement',guard:'Garde',crouch:'Accroupi',jump:'En l’air',hit:'Recul',ko:'À terre'
   };
   const tracks={
-    idle:[['idle',500]],
+    idle:[['idle',500]],pilot:[['pilot',500]],
     walk:[['walk',115],['passing',105],['stride',115],['passingBack',105]],
     attack:[['idle',280],['guard',150],['windup',170],['attack',110],['follow',155],['guard',180]],
     guard:[['idle',250],['guard',340],['crouch',370],['guard',270]],
@@ -54,6 +72,7 @@
       return {...o,x,y,w,h,pivot:[.5,1],stature:h};
     }
     const {look}=row;
+    if(key==='pilot')return {...look.pilot,stature:look.pilot.h};
     if(key==='idle')return {...look,stature:look.h};
     const sheet=look.sheet;
     return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
@@ -74,7 +93,8 @@
       span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
       head=Math.max(head,f.pivot[1]*f.h/f.stature);
     }
-    const size=Math.min(.895*H/head*(c.relativeHeight||1),.451*W/span)*(zoom?1.69:1);
+    const relative=compare?c.relativeHeight:key==='pilot'?1:row.relativeHeight;
+    const size=Math.min(.895*H/head,.451*W/span)*(zoom?1.69:relative||1);
     const scale=size/c.stature;
     const baseline=c.portrait?H/2+c.h*scale/2:H*.953;
     const x=c.previewDatumX??c.pivot[0]*c.w;
@@ -89,7 +109,7 @@
     }
     ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
     ctx.restore();
-    canvas.dataset.uid=row.uid;canvas.dataset.pose=compare?'original':key;
+    canvas.dataset.uid=row.uid;canvas.dataset.costume=row.look.id;canvas.dataset.pose=compare?'original':key;
     canvas.setAttribute('aria-label',row.name+' · '+$('view').textContent);
   }
   function playState(yes){
@@ -105,7 +125,7 @@
     $('view').textContent=view;
     $('retry').hidden=true;$('feedback').textContent='';
     for(const [i,button] of [...$('frames').children].entries())button.setAttribute('aria-current',i===index?'step':'false');
-    if(canvas.dataset.uid!==row.uid||compare!==(canvas.dataset.pose==='original')){
+    if(canvas.dataset.uid!==row.uid||canvas.dataset.costume!==row.look.id||compare!==(canvas.dataset.pose==='original')){
       ctx.clearRect(0,0,canvas.width,canvas.height);delete canvas.dataset.uid;
     }
     const pending=setTimeout(()=>{if(request===serial)$('feedback').textContent='Ouverture du dessin…';},250);
@@ -163,6 +183,9 @@
   function pick(row){
     if(!row)return;
     current=row;
+    const pilot=$('motion').querySelector('[value=pilot]');
+    pilot.disabled=pilot.hidden=!row.look.pilot;
+    changePeriod(row);
     zoomState(false);chooseTrack('idle');setCompare(false);
     for(const b of $('list').children){
       const on=b.dataset.uid===row.uid;
@@ -171,13 +194,15 @@
     $('kind').textContent='Création CQC · '+row.age;
     $('mission').textContent=row.dossier.title;
     $('name').textContent=row.name;$('costume').textContent=row.title;
-    $('note').textContent=catalog.notes[row.uid];
+    $('note').textContent=row.note;
     const url=new URL('unified-versus-v055.html',location.href);
     url.searchParams.set('essai',row.uid);
+    url.searchParams.set('tenue',row.look.id);
     if(row.uid==='oc__parallaxe')url.searchParams.set('original','parallaxe');
     $('trial').href=url.href;
     const view=new URL(location.href);
     view.searchParams.set('uid',row.uid);
+    view.searchParams.set('tenue',row.look.id);
     try{history.replaceState(null,'',view);}catch{}
     revealSelected();paint();
   }
@@ -186,13 +211,46 @@
     const n=(results.indexOf(current)+amount+results.length)%results.length;
     pick(results[n]);if(focus)$('list').children[n].focus({preventScroll:true});
   }
+  function changePeriod(row){
+    const choices=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
+    const box=$('ages');
+    box.hidden=choices.length<2;
+    box.replaceChildren(...choices.map(choice=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=choice.age;b.title=choice.title;
+      b.dataset.costume=choice.look.id;
+      b.setAttribute('aria-pressed',String(choice===row));
+      b.addEventListener('click',()=>{
+        if(row===choice)return;
+        // Switching periods is explicit. Keep the operation and remove
+        // only filters that would hide the new costume.
+        if($('category').value)$('category').value=choice.look.id;
+        if(!terms().every(w=>choice.text.includes(w)))$('search').value='';
+        current=choice;
+        search();
+        box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+      });
+      return b;
+    }));
+  }
+  function terms(){
+    return fold($('search').value).split(' ').filter(Boolean);
+  }
   function search(){
-    const words=fold($('search').value).split(' ').filter(Boolean);
+    const words=terms();
     const category=$('category').value,mission=$('episode').value;
-    results=rows.filter(row=>(!category||row.look.id===category)&&(!mission||row.dossier.id===mission)&&words.every(w=>row.text.includes(w)));
+    const found=new Map();
+    for(const row of rows){
+      if((category&&row.look.id!==category)||(mission&&row.dossier.id!==mission)||
+         !words.every(w=>row.text.includes(w)))continue;
+      if(!found.has(row.uid)||current===row)found.set(row.uid,row);
+    }
+    results=[...found.values()];
     $('list').replaceChildren(...results.map(row=>{
       const button=document.createElement('button'),name=document.createElement('b'),brief=document.createElement('small');
-      name.textContent=row.name;brief.textContent=row.dossier.short+' · '+row.age;
+      name.textContent=row.name;
+      brief.textContent=row.dossier.short+' · '+(category||words.length?row.age:
+        byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id)).map(c=>c.age).join(' / '));
       button.type='button';button.dataset.uid=row.uid;button.append(name,brief);
       button.addEventListener('click',()=>{pick(row);directory(false,true);});
       return button;
@@ -253,7 +311,9 @@
   });
   phone.addEventListener('change',()=>{directory(false,false);$('file').hidden=!phone.matches&&!results.length;revealSelected();});
   new ResizeObserver(()=>paint()).observe(canvas.parentElement);
-  const uid=new URLSearchParams(location.search).get('uid');
-  current=rows.find(r=>r.uid===uid)||rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
+  const params=new URLSearchParams(location.search);
+  const versions=byActor.get(params.get('uid'))||[];
+  current=versions.find(r=>r.look.id===params.get('tenue'))||versions[0]||
+    rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
   search();
 })(globalThis);

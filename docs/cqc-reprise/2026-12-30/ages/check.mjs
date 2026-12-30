@@ -7,14 +7,17 @@ import { chromium,server } from '../../2026-12-12/scale/archive/local-browser.mj
 
 const read=async file=>readFile(new URL(file,import.meta.url));
 const register=JSON.parse(await read('registre.json'));
-const eligible=register.filter(r=>r.tenue), animated=eligible.filter(r=>r.gestes);
+const generations=JSON.parse(await read('generations.json'));
+const eligible=[...register.filter(r=>r.tenue),...generations.flatMap(r=>
+  [r.child,r.elder].filter(q=>q.design).map(q=>({uid:r.uid,...q.design})))];
+const animated=eligible.filter(r=>r.gestes);
 const store=process.argv.includes('--write');
 const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
-const sources=['registre.json','planches.json',
+const sources=['registre.json','planches.json','generations.json','planches-generations.json',
   ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
-      'src/cqc-ages.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
+      'src/cqc-ages.js','src/cqc-ages-generations.js','src/cqc-ages-memoire.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
       'src/cqc-zombie-archive.js','src/cqc-pass17-costumes.js','src/cqc-sprite-renderer.js',
-      'src/cqc-pass19-world-scale.js'].map(f=>'../../../../public/cqc/'+f)];
+      'src/cqc-pass19-versus-spatial.js','src/cqc-pass19-world-scale.js'].map(f=>'../../../../public/cqc/'+f)];
 async function checksums(){
   const stamps={};
   for(const file of sources)stamps[file.split('/').pop()]=await digest(file);
@@ -24,12 +27,13 @@ const hashes=await checksums();
 
 async function gallery() {
   const $=s=>document.querySelector(s),art=$('#art');
-  const data=new Map(CQC_AGES.rows.map(v=>[v.uid,v]));
+  const data=[...CQC_AGES.rows,...CQC_GENERATIONS.rows];
   const controls=[...document.querySelectorAll('#list button')];
-  let total=0,comparisons=0,poses=0;
-  async function until(uid,pose) {
+  const actors=new Set(controls.map(b=>b.dataset.uid));
+  let total=0,comparisons=0,poses=0,pilots=0;
+  async function until(uid,pose,id) {
     const start=performance.now();
-    while(art.dataset.uid!==uid||art.dataset.pose!==pose) {
+    while(art.dataset.uid!==uid||art.dataset.pose!==pose||art.dataset.costume!==id) {
       if(!$('#retry').hidden||performance.now()-start>12000)
         throw Error('Chargement '+uid+' '+pose+' '+$('#feedback').textContent);
       await new Promise(resolve=>requestAnimationFrame(resolve));
@@ -39,27 +43,44 @@ async function gallery() {
     for(let i=3;i<alpha.length;i+=40)if(alpha[i]>=64)visible++;
     if(visible<24)throw Error(uid+' '+pose+' dessin vide');
   }
-  for(const button of controls){
-    const uid=button.dataset.uid,row=data.get(uid);
-    button.click();await until(uid,'idle');total++;
-    if(new URL($('#trial').href).searchParams.get('essai')!==uid||$('#trial').hidden===!!row.sheet)
-      throw Error('Essai '+uid);
-    $('#compare').click();await until(uid,'original');comparisons++;
-    if(!$('#trial').hidden||!$('#studio').hidden)throw Error('Comparaison '+uid);
-    if(!row.sheet)continue;
-    $('#compare').click();await until(uid,'idle');
-    $('#motion').value='attack';$('#motion').dispatchEvent(new Event('change'));
-    $('#frames').children[3].click();await until(uid,'attack');poses++;
+  for(const uid of actors){
+    const button=[...document.querySelectorAll('#list button')].find(b=>b.dataset.uid===uid);
+    if(!button)throw Error('Absent '+uid);
+    button.click();
+    const entries=data.filter(row=>row.uid===uid);
+    if($('#ages').hidden!==(entries.length<2))throw Error('Choix '+uid);
+    for(const row of entries){
+      const id=row.id;
+      const choice=$('#ages [data-costume="'+id+'"]');
+      if(!choice)throw Error('Option '+uid+' '+id);
+      if(choice.getAttribute('aria-pressed')!=='true')choice.click();
+      await until(uid,'idle',id);total++;
+      const url=new URL($('#trial').href);
+      if(url.searchParams.get('essai')!==uid||url.searchParams.get('tenue')!==id||$('#trial').hidden===!!row.sheet)
+        throw Error('Essai '+uid+' '+id);
+      $('#compare').click();await until(uid,'original',id);comparisons++;
+      if(!$('#trial').hidden||!$('#studio').hidden)throw Error('Comparaison '+uid);
+      $('#compare').click();await until(uid,'idle',id);
+      if(!row.sheet)continue;
+      if(row.pilot){
+        $('#motion').value='pilot';$('#motion').dispatchEvent(new Event('change'));
+        await until(uid,'pilot',id);pilots++;
+      }
+      $('#motion').value='attack';$('#motion').dispatchEvent(new Event('change'));
+      $('#frames').children[3].click();await until(uid,'attack',id);poses++;
+    }
   }
-  if(new Set(controls.map(b=>b.dataset.uid)).size!==data.size||total!==data.size)throw Error('Catalogue');
-  return {total,comparisons,poses};
+  if(actors.size!==controls.length||actors.size!==new Set(data.map(row=>row.uid)).size||total!==data.length)
+    throw Error('Catalogue');
+  return {total,comparisons,poses,pilots};
 }
 
 function install() {
   const game=window.__CQC055Versus;
   const pool=game?.fighters || Object.keys(CQC.roster).map(k=>({uid:'core__'+k}));
   const roster=new Map(pool.map(f=>[f.uid,f]));
-  const rows=new Map(CQC_AGES.rows.filter(r=>r.sheet&&roster.has(r.uid)).map(r=>[r.uid,r]));
+  const rows=new Map([...CQC_AGES.rows,...CQC_GENERATIONS.rows]
+    .filter(r=>r.sheet&&roster.has(r.uid)).map(r=>[r.uid+':'+r.id,r]));
   const ui=CQC_NATIVE_WARDROBE_UI.createSource(), wardrobe=CQC_COSTUMES_PASS17, sprites=CQC_COMBAT_SPRITES;
   const field=document.getElementById('game'), seen=new WeakMap();
   const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage;
@@ -102,8 +123,8 @@ function install() {
     }
     return [l,t,r,b,count];
   }
-  async function check(uid) {
-    const row=rows.get(uid),{id}=row,source=roster.get(uid), before=source.costume;
+  async function check(key) {
+    const row=rows.get(key),{uid,id}=row,source=roster.get(uid), before=source.costume;
     function expect(ok,what){if(!ok)throw Error(uid+' · '+what);}
     const entry=sprites.getPlayableEntry(uid,{...source,costume:id});
     expect(entry?.uid===uid&&entry.mirror&&entry.facing===1&&entry.heightCm===row.heightCm,'admission');
@@ -157,10 +178,10 @@ function install() {
     const [a,b]=views;
     expect(Math.abs(a[1]-b[1])<=2&&Math.abs(a[3]-b[3])<=2,'hauteur recto/verso');
     for(const slot of [0,1])expect(wardrobe.select(slot,uid,'original')&&wardrobe.chosen(slot,uid)==='original','restauration');
-    return {uid,views,counts};
+    return {uid,id,views,counts};
   }
-  async function match(uids) {
-    const pair=uids.map(uid=>rows.get(uid));
+  async function match(keys) {
+    const pair=keys.map(k=>rows.get(k)),uids=pair.map(r=>r.uid);
     for(const [slot,r] of pair.entries()) if(!wardrobe.select(slot,r.uid,r.id))throw Error(r.uid+' équipement de match');
     let timer;
     try {
@@ -178,7 +199,7 @@ function install() {
       const action=pose?sprites.actionName(pose,sprites.getEntry(row.uid,{costume:row.id})):'idle';
       const bounds=stamp(field,row,p.face,action),[x,y,x1,y1]=bounds;
       if(!(x1>x&&y1>y&&x1>0&&y1>0&&x<field.width&&y<field.height))throw Error(row.uid+' hors champ');
-      actors.push({uid:p.f.uid,action,bounds});
+      actors.push({uid:p.f.uid,id:row.id,action,bounds});
     }
     return actors;
   }
@@ -192,7 +213,7 @@ async function actors(core) {
   await page.goto(root+url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
   const keys=await page.evaluate(install);
-  const scope=animated.filter(row=>!core||row.uid.startsWith('core__')).map(row=>row.uid);
+  const scope=animated.filter(row=>!core||row.uid.startsWith('core__')).map(row=>row.uid+':'+row.tenue);
   assert.deepEqual([...keys].sort(),scope.sort());
   const attempts=[],duels=[];
   for(const uid of keys)attempts.push(await page.evaluate(k=>ageQA.check(k),uid));
@@ -204,7 +225,7 @@ async function actors(core) {
   await page.close();
   assert.equal(attempts.length,scope.length);
   assert.ok(attempts.every(r=>r.counts.length===2&&r.counts.every(heights=>heights.length===13)));
-  if(!core)assert.equal(new Set(duels.flat().map(a=>a.uid)).size,animated.length);
+  if(!core)assert.equal(new Set(duels.flat().map(a=>a.uid+':'+a.id)).size,animated.length);
   console.log(url,attempts.length,'combattants',duels.length,'lancements');
   return {attempts,duels};
 }
@@ -258,7 +279,7 @@ try {
   const galleryChecks=await page.evaluate(gallery);
   await page.close();
   console.log('Galerie',galleryChecks);
-  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length});
+  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length,pilots:animated.filter(r=>r.pilote).length});
   const trial=await fitted();
   const versus=await actors(false),core=await actors(true);
   assert.deepEqual(errors,[]);

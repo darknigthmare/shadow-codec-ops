@@ -17,9 +17,13 @@
   // A link from Autres vies is a fitting, scoped to this page and J1.
   // Never write it into a save, including when J2 changes costume.
   let fitting=null;
-  function tryAge(uid){
-    const row=root.CQC_AGES?.rows?.find(r=>r.uid===uid&&r.sheet);
-    if(!row||!['oc-adult','oc-young'].includes(row.id)||
+  const ages=['oc-child','oc-young','oc-adult','oc-elder'];
+  function tryAge(uid,id){
+    if(id!=null&&!ages.includes(id))return false;
+    const match=r=>r.uid===uid&&r.sheet&&(id==null||r.id===id);
+    // Older links arrive without a costume. Prefer the original dossier.
+    const row=root.CQC_AGES?.rows?.find(match)||root.CQC_GENERATIONS?.rows?.find(match);
+    if(!row||!ages.includes(row.id)||
        !root.CQC_ZOMBIE_ARCHIVE?.optionFor(uid,row.id)||normalize(uid,row.id)!==row.id)return false;
     fitting={uid,id:row.id};return true;
   }
@@ -100,7 +104,7 @@
           node.value=option.id;
           // The name and its dossier remain in the wardrobe. Fit the age
           // choice on the two small controls beside each portrait.
-          const age=option.id==='oc-adult'||option.id==='oc-young';
+          const age=ages.includes(option.id);
           node.textContent=age?full.split(' · ')[0]:full;
           if(age)node.title=full;
           if(current===option.id)title=full;

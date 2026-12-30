@@ -682,7 +682,7 @@
     const physical = root.CQC_PASS19_WORLD_SCALE?.height?.(fighter);
     const pixels = finite(physical?.pixels) && physical.pixels > 0 ? physical.pixels : entry.displayHeight;
     // A mechanical reinterpretation is a separately sized body, not an enlarged coat.
-    const transformed = entry.costumeConcept?.family === 'metalgear' || fighter?.costume === 'oc-adult';
+    const transformed = entry.costumeConcept?.family === 'metalgear' || ['oc-adult','oc-child','oc-elder'].includes(fighter?.costume);
     return { pixels, statureUID: transformed ? `${entry.uid}:${fighter?.costume || 'metalgear'}` : entry.uid,
       evidence: physical?.evidence || 'preserved-display-height' };
   }

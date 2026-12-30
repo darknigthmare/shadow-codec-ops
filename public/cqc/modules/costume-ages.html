@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="../src/cqc-ages.css">
   <script defer src="../src/cqc-pass16-selection-dossiers.js"></script>
   <script defer src="../src/cqc-ages-pages.js"></script>
+  <script defer src="../src/cqc-ages-generations.js"></script>
   <script defer src="../src/cqc-ages-references.js"></script>
+  <script defer src="../src/cqc-ages-memoire.js"></script>
   <script defer src="../src/cqc-ages.js"></script>
 </head>
 <body>
@@ -26,8 +28,10 @@
         <div class="selects">
           <select id="category" aria-label="Version d’âge">
             <option value="">Tous les âges</option>
+            <option value="oc-child">Enfance</option>
             <option value="oc-young">Jeune adulte</option>
             <option value="oc-adult">Âge adulte</option>
+            <option value="oc-elder">Âge avancé</option>
           </select>
           <select id="episode" aria-label="Opération"><option value="">Toutes les opérations</option></select>
         </div>
@@ -70,11 +74,13 @@
           <h2 id="name"></h2>
           <h3 id="costume"></h3>
         </div>
+        <div id="ages" role="group" aria-label="Âges du personnage" hidden></div>
         <p id="note"></p>
         <div id="studio">
           <div class="motion">
             <select id="motion" aria-label="Mouvement">
               <option value="idle">Au repos</option>
+              <option value="pilot" hidden disabled>Hors du cockpit</option>
               <option value="walk">Marche</option>
               <option value="attack">Attaque</option>
               <option value="guard">Garde et esquive</option>

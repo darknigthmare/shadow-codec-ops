@@ -288,6 +288,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-retombees.js"></script>
 <script src="../src/cqc-recalage.js"></script>
 <script src="../src/cqc-ages-pages.js"></script>
+<script src="../src/cqc-ages-generations.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -1829,7 +1830,7 @@ const story55=new URLSearchParams(location.search).get('embed')==='story55'||win
 // and embedded game sessions always keep their supplied participants.
 if(!externalEmbed48 && !q48.has('embed') && q48.has('essai')){
  const uid=q48.get('essai'),index=FIGHTERS.findIndex(f=>f.uid===uid);
- if(index>=0 && window.CQC_COSTUMES_PASS17.tryAge(uid)){
+ if(index>=0 && window.CQC_COSTUMES_PASS17.tryAge(uid,q48.get('tenue'))){
   p1=index;
   filter=FIGHTERS[p1].source==='ORIGINAL'?'ORIGINAL':'TOUS';
   page=Math.floor(FIGHTERS.slice(0,p1).filter(matches).length/PAGE);

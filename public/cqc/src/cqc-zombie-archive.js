@@ -3491,7 +3491,7 @@
   function ageEntry(row) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !row.sheet ||
         row.origin!=='invented' || row.family!=='alternate' ||
-        !['oc-young','oc-adult'].includes(row.id) || typeof row.label!=='string' || !row.label.trim() ||
+        !['oc-child','oc-young','oc-adult','oc-elder'].includes(row.id) || typeof row.label!=='string' || !row.label.trim() ||
         !Number.isFinite(row.heightCm) || row.heightCm<100 || row.heightCm>500 || row.left || (row.facing??1)!==1 ||
         row.scale!==undefined || row.clipPolygon || row.contour || !validCell(row) ||
         !agePath.test(row.file) || !agePath.test(row.sheet.file) || !/^[0-9a-f]{64}$/.test(row.sha256) ||
@@ -3499,6 +3499,12 @@
     const {left,top,right,bottom}=row.previewStatureBounds || {};
     if (![left,top,right,bottom].every(Number.isFinite) || left<0 || top<0 ||
         right<=left || bottom<=top || right>row.w || bottom>row.h) return;
+    if (row.id==='oc-child'||row.id==='oc-elder') {
+      // The owner's standing height and the size of a piloted machine
+      // or a seated silhouette are independent visual measurements.
+      if (!Number.isFinite(row.bodyCm) || row.bodyCm<90 || row.bodyCm>500 ||
+          (row.id==='oc-child' && row.heightCm>175)) return;
+    }
     const {sheet}=row;
     const frames=readCells(sheet,row.sha256,ageCells);
     if (!frames || row.file===sheet.file) return;
@@ -3553,7 +3559,7 @@
     const label=uid==='archive__man_on_fire' && choice==='official--extinguished'
       ? 'État non enflammé' : row.label || (survival?'Dité':'Zombie');
     return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label, sprite,
-      ...(age ? {heightCm:row.heightCm} : {}),
+      ...(age ? {heightCm:row.heightCm,bodyCm:row.bodyCm??row.heightCm} : {}),
       provenance: {kind: sprite.archiveActionFrame ? 'archived-action-costume' : 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
         originalDesign: row.origin !== 'official', canonicalAppearanceAttested: false, mirrored: !left}});
   }
@@ -3594,8 +3600,15 @@
     if (official || custom) addWardrobe(row);
   }
   const ages=new Map();
-  for (const row of Array.isArray(root.CQC_AGES?.rows) ? root.CQC_AGES.rows : []) {
-    if (row?.uid) ages.set(row.uid,ages.has(row.uid)?null:row);
+  // A second period for the same actor is valid. Two definitions of
+  // the same option quarantine that option only.
+  for (const source of [root.CQC_AGES,root.CQC_GENERATIONS]) {
+    if (!Array.isArray(source?.rows)) continue;
+    for (const row of source.rows) {
+      if (!row?.uid || !row.id) continue;
+      const key=row.uid+':'+row.id;
+      ages.set(key,ages.has(key)?null:row);
+    }
   }
   for (const row of ages.values()) {
     const age=ageEntry(row);

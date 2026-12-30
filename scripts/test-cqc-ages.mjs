@@ -321,3 +321,136 @@ test('Adult projections keep the original simulation. Khamsin retains his rig si
   assert.equal(world.height(adult).metres,looks[1].heightCm/100);
   assert.equal(world.simulationRatio(adult),world.simulationRatio(sunny));
 });
+
+for(const file of ['generations','memoire'])new Script(readFileSync(dir+'cqc-ages-'+file+'.js','utf8')).runInContext(ctx);
+const generations=JSON.parse(readFileSync(root+'generations.json'));
+const expansion=plain(ctx.CQC_GENERATIONS);
+const memory=plain(ctx.CQC_GENERATION_REFERENCES);
+const lookKey=r=>r.uid+':'+r.id;
+
+test('Child and elder decisions cover the roster. A playable incarnation at a given age excludes its aliases at that age only',()=>{
+  const roster=new Map(generations.map(v=>[v.uid,v]));
+  const names=new Map(register.map(v=>[v.uid,v]));
+  const looks=new Map(expansion.rows.map(v=>[lookKey(v),v]));
+  assert.deepEqual([...roster.keys()].sort(),[...uids].sort());
+  assert.equal(roster.size,generations.length);
+  assert.equal(looks.size,expansion.rows.length);
+  assert.deepEqual([...looks.keys()].sort(),Object.keys(memory.notes).sort());
+  assert.equal(new Set(expansion.rows.map(v=>v.label)).size,looks.size);
+  assert.equal(new Set(Object.values(memory.notes)).size,looks.size);
+  assert.equal(roster.get('core__liquid').child.existing.includes('archive__eli'),true);
+  assert.equal(roster.get('core__mantis').child.existing.includes('archive__tretij'),true);
+  assert.equal(roster.get('core__ocelot').elder.existing.includes('core__liquid_ocelot'),true);
+  assert.equal(roster.get('core__ocelot').child.eligible,true);
+  assert.equal(roster.get('core__snake_mgs2').elder.eligible,false);
+  assert.equal(generations.filter(v=>v.child.eligible&&v.elder.eligible).length,241);
+  for(const [stage,label,count,known] of [['child','Enfance',304,17],['elder','Âge avancé',258,63]]){
+    assert.equal(generations.filter(v=>v[stage].eligible).length,count);
+    assert.equal(generations.filter(v=>v[stage].existing.length).length,known);
+    for(const entry of generations){
+      const {uid}=entry,{existing,eligible,reason,design}=entry[stage];
+      const key=uid+':oc-'+stage,look=looks.get(key);
+      assert.ok(reason,uid);
+      for(const other of existing){
+        assert.equal(roster.get(other)?.family,entry.family,key);
+        assert.ok(roster.get(other)?.[stage].existing.includes(other),other);
+      }
+      if(!eligible||existing.length)assert.equal(design,undefined,key);
+      if(!design){assert.equal(look,undefined,key);continue;}
+      assert.ok(look,key);
+      assert.equal(look.label,label+' · '+design.nom);
+      assert.equal(look.origin,'invented');
+      assert.equal(look.family,'alternate');
+      assert.equal(look.file,design.portrait);
+      assert.equal(look.sheet?.file,design.gestes);
+      assert.equal(look.pilot?.file,design.pilote);
+      assert.equal(look.id,design.tenue);
+      assert.equal(memory.notes[key],design.texte);
+      assert.equal(look.heightCm,design.tailleCm);
+      assert.equal(look.bodyCm,design.hauteurAfficheeCm);
+      assert.ok(memory.heightCm[uid]>0);
+      if(look.pilot){
+        assert.equal(look.id,'oc-child');
+        assert.ok(['core__khamsin','core__bigboss_sr'].includes(uid));
+        assert.equal(look.bodyCm,memory.heightCm[uid]);
+      }
+    }
+  }
+  const sources=new Set(rows.map(r=>r.uid));
+  for(const r of memory.actors){
+    assert.equal(sources.has(r.uid),false);
+    assert.equal(r.name,names.get(r.uid).nomPersonnage);
+    assert.equal(r.ep,names.get(r.uid).jeu);
+    sources.add(r.uid);
+    assert.equal(createHash('sha256').update(readFileSync('public/cqc/'+r.original.file)).digest('hex'),r.original.sha256);
+  }
+  for(const r of expansion.rows)assert.ok(sources.has(r.uid));
+});
+
+test('New looks are separate lossless drawings. Each atlas, pilot and motion cell belongs to the right costume',()=>{
+  const manifest=JSON.parse(readFileSync(root+'planches-generations.json'));
+  const allSheets=new Map(manifest.map(p=>[p.file,p]));
+  assert.equal(allSheets.size,manifest.length);
+  assert.equal(new Set(manifest.map(p=>p.sha256)).size,manifest.length);
+  const used=new Set(),cells=new Set();
+  for(const p of manifest){
+    const file=readFileSync('public/cqc/'+p.file);
+    assert.equal(createHash('sha256').update(file).digest('hex'),p.sha256,p.file);
+    assert.equal(file.length,p.bytes);
+    assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
+    const size=file.readUInt32LE(21);
+    assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[p.width,p.height]);
+    assert.match(p.pngSha256,/^[a-f0-9]{64}$/);
+  }
+  const {archive,choices,wardrobe}=game(rows,{CQC_GENERATIONS:expansion});
+  for(const r of expansion.rows){
+    const {uid,id,sheet}=r;
+    for(const p of [r,r.pilot,sheet].filter(Boolean)){
+      const page=allSheets.get(p.file);
+      assert.equal(page.sha256,p.sha256);
+      used.add(p.file);
+      if(p.cells){
+        assert.deepEqual([page.width,page.height],[p.width,p.height]);
+        assert.deepEqual(Object.keys(p.cells).sort(),[...poses].sort());
+      }
+      for(const {x,y,w,h} of Object.values(p.cells||[p])){
+        const key=[p.file,x,y,w,h].join();
+        assert.equal(cells.has(key),false,key);
+        cells.add(key);
+        assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=page.width&&y+h<=page.height,key);
+      }
+    }
+    const option=archive.optionFor(uid,id);
+    if(!sheet){
+      assert.equal(option,null,uid);
+      assert.equal(choices.normalize(uid,id),'original',uid);
+      continue;
+    }
+    assert.ok(option,lookKey(r));
+    assert.equal(wardrobe.selectable(uid,id),true,lookKey(r));
+    assert.equal(option.provenance.sourceUID,uid);
+    assert.equal(option.provenance.canonicalAppearanceAttested,false);
+    assert.equal(option.sprite.actions.walk.frames.length,4);
+    const frames=Object.values(option.sprite.actions).flatMap(a=>a.frames);
+    assert.equal(new Set(frames.filter(f=>f.file===sheet.file||f.file===r.file).map(f=>[f.file,...f.rect].join())).size,13,uid);
+  }
+  assert.equal(used.size,manifest.length);
+});
+
+test('The age parameter selects the exact outfit. A fitting with an absent period leaves both players and their saves intact',()=>{
+  const uid='core__meryl_mgs1';
+  const {choices,launch}=game(rows,{CQC_GENERATIONS:expansion});
+  assert.equal(choices.select(0,uid,'original'),true);
+  assert.equal(choices.select(1,uid,'oc-child'),true);
+  assert.equal(choices.tryAge(uid,'oc-elder'),true);
+  assert.equal(launch.fighterFor({uid},0).costume,'oc-elder');
+  assert.equal(launch.fighterFor({uid},1).costume,'oc-child');
+  assert.equal(choices.chosen(0,'core__meryl_mgs4'),'original');
+  assert.equal(choices.tryAge(uid,'oc-adult'),false);
+  assert.equal(choices.tryAge(uid,'original'),false);
+  assert.equal(choices.chosen(0,uid),'oc-elder');
+  assert.equal(choices.snapshot().slots[0][uid],'original');
+  assert.equal(choices.snapshot().slots[1][uid],'oc-child');
+  assert.equal(choices.tryAge('roster50__sunny_mgs4'),true);
+  assert.equal(choices.chosen(0,'roster50__sunny_mgs4'),'oc-adult');
+});
