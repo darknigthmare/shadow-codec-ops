@@ -300,3 +300,24 @@ test('Every gallery entry compares to the correct in-game source and exact episo
     if(row.tenue==='oc-adult')assert.ok(original.relativeHeight>0&&original.relativeHeight<=1);
   }
 });
+
+test('Adult projections keep the original simulation. Khamsin retains his rig size in both engines',()=>{
+  const uid='core__khamsin',sunny='roster50__sunny_mgs4';
+  const looks=[fixture(uid),fixture(sunny,1)];
+  const {h,archive}=game(looks,{
+    CQC_COMBAT_SPRITE_CATALOG:{schema:'cqc.combat-sprites/1',entries:{[sunny]:{displayHeight:145}}},
+    CQC_PASS18_MACHINE_DATA:{
+      playable:{[uid]:['khamsin_1','khamsin_2']},
+      states:{khamsin_1:{kind:'heavy_biped'},khamsin_2:{kind:'heavy_biped'}}
+    }
+  });
+  new Script(readFileSync(dir+'cqc-pass19-world-scale.js','utf8')).runInContext(h);
+  const world=h.CQC_PASS19_WORLD_SCALE;
+  const rig={uid,costume:looks[0].id},adult={uid:sunny,costume:looks[1].id};
+  assert.equal(archive.optionFor(uid,rig.costume).sprite.displayHeight,420);
+  assert.equal(world.height(rig).pixels,world.height(uid).pixels);
+  assert.equal(world.height(rig).pixels,420);
+  assert.equal(world.simulationRatio(rig),world.simulationRatio(uid));
+  assert.equal(world.height(adult).metres,looks[1].heightCm/100);
+  assert.equal(world.simulationRatio(adult),world.simulationRatio(sunny));
+});

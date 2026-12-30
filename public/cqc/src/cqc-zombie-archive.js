@@ -3513,8 +3513,11 @@
     const base = root.CQC_COMBAT_SPRITES?.getEntry(uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid];
     const record = root.CQC_PASS19_COSTUME_REQUEST_DATA?.entries?.[uid];
     const frame = frameFor(row), left = row.left && frameFor(row.left);
-    const rigHeight=compactRigs.has(uid)
-      ? root.CQC_PASS19_WORLD_SCALE?.height?.(uid)?.originalPixels || compactRigs.get(uid)
+    // Khamsin's age variant still rides his heavy biped. Its pilot's
+    // estimated height must never become the chassis' collision height.
+    const fallbackRigHeight=age && uid==='core__khamsin' ? 420 : compactRigs.get(uid);
+    const rigHeight=fallbackRigHeight
+      ? root.CQC_PASS19_WORLD_SCALE?.height?.(uid)?.originalPixels || fallbackRigHeight
       : null;
     const height = f => f.previewStatureBounds ? f.previewStatureBounds.bottom - f.previewStatureBounds.top : f.rect[3];
     const idle = f => ({idle: {fps: 0, loop: true, frames: [f]}});

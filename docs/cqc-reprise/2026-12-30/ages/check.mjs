@@ -1,0 +1,281 @@
+/** Reproduce from the repository root with Node and Playwright's Chromium.
+ * --write stores a receipt only after every check finishes successfully. */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile,writeFile } from 'node:fs/promises';
+import { chromium,server } from '../../2026-12-12/scale/archive/local-browser.mjs';
+
+const read=async file=>readFile(new URL(file,import.meta.url));
+const register=JSON.parse(await read('registre.json'));
+const eligible=register.filter(r=>r.tenue), animated=eligible.filter(r=>r.gestes);
+const store=process.argv.includes('--write');
+const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
+const sources=['registre.json','planches.json',
+  ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
+      'src/cqc-ages.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
+      'src/cqc-zombie-archive.js','src/cqc-pass17-costumes.js','src/cqc-sprite-renderer.js',
+      'src/cqc-pass19-world-scale.js'].map(f=>'../../../../public/cqc/'+f)];
+async function checksums(){
+  const stamps={};
+  for(const file of sources)stamps[file.split('/').pop()]=await digest(file);
+  return stamps;
+}
+const hashes=await checksums();
+
+async function gallery() {
+  const $=s=>document.querySelector(s),art=$('#art');
+  const data=new Map(CQC_AGES.rows.map(v=>[v.uid,v]));
+  const controls=[...document.querySelectorAll('#list button')];
+  let total=0,comparisons=0,poses=0;
+  async function until(uid,pose) {
+    const start=performance.now();
+    while(art.dataset.uid!==uid||art.dataset.pose!==pose) {
+      if(!$('#retry').hidden||performance.now()-start>12000)
+        throw Error('Chargement '+uid+' '+pose+' '+$('#feedback').textContent);
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+    const alpha=art.getContext('2d').getImageData(0,0,art.width,art.height).data;
+    let visible=0;
+    for(let i=3;i<alpha.length;i+=40)if(alpha[i]>=64)visible++;
+    if(visible<24)throw Error(uid+' '+pose+' dessin vide');
+  }
+  for(const button of controls){
+    const uid=button.dataset.uid,row=data.get(uid);
+    button.click();await until(uid,'idle');total++;
+    if(new URL($('#trial').href).searchParams.get('essai')!==uid||$('#trial').hidden===!!row.sheet)
+      throw Error('Essai '+uid);
+    $('#compare').click();await until(uid,'original');comparisons++;
+    if(!$('#trial').hidden||!$('#studio').hidden)throw Error('Comparaison '+uid);
+    if(!row.sheet)continue;
+    $('#compare').click();await until(uid,'idle');
+    $('#motion').value='attack';$('#motion').dispatchEvent(new Event('change'));
+    $('#frames').children[3].click();await until(uid,'attack');poses++;
+  }
+  if(new Set(controls.map(b=>b.dataset.uid)).size!==data.size||total!==data.size)throw Error('Catalogue');
+  return {total,comparisons,poses};
+}
+
+function install() {
+  const game=window.__CQC055Versus;
+  const pool=game?.fighters || Object.keys(CQC.roster).map(k=>({uid:'core__'+k}));
+  const roster=new Map(pool.map(f=>[f.uid,f]));
+  const rows=new Map(CQC_AGES.rows.filter(r=>r.sheet&&roster.has(r.uid)).map(r=>[r.uid,r]));
+  const ui=CQC_NATIVE_WARDROBE_UI.createSource(), wardrobe=CQC_COSTUMES_PASS17, sprites=CQC_COMBAT_SPRITES;
+  const field=document.getElementById('game'), seen=new WeakMap();
+  const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage;
+  proto.drawImage=function(image,...args) {
+    const painted=draw.call(this,image,...args);
+    if(image instanceof HTMLCanvasElement && this.canvas===field && args.length===4) {
+      seen.set(field,seen.get(image)||[]); seen.delete(image);
+    }
+    const url=image.currentSrc||image.src;
+    if(args.length!==8 || !url?.includes('/assets/ages/')) return painted;
+    const file=url.slice(url.indexOf('/assets/')+1);
+    const t=this.getTransform(), [x,y,w,h,dx,dy,dw,dh]=args;
+    const p=t.transformPoint({x:dx,y:dy}), q=t.transformPoint({x:dx+dw,y:dy+dh});
+    const bounds=[Math.min(p.x,q.x),Math.min(p.y,q.y),Math.max(p.x,q.x),Math.max(p.y,q.y)].map(Math.round);
+    const list=seen.get(this.canvas)||[];
+    list.push({file,rect:[x,y,w,h].join(),face:Math.sign(t.a),bounds});
+    seen.set(this.canvas,list.slice(-18));
+    return painted;
+  };
+  function stamp(canvas,row,face,k) {
+    const cell=k==='idle'?row:row.sheet.cells[k];
+    const file=k==='idle'?row.file:row.sheet.file;
+    const shot=seen.get(canvas)?.find(s=>s.file===file&&s.face===face&&s.rect===[cell.x,cell.y,cell.w,cell.h].join());
+    if(!shot)throw Error([row.uid,canvas.id,face,k,file,JSON.stringify(seen.get(canvas))].join(' '));
+    return shot.bounds;
+  }
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+  canvas.width=384;canvas.height=348;canvas.id='essai';
+  const box={x:0,y:0,width:canvas.width,height:canvas.height,padding:12};
+  function clear(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    seen.delete(canvas);
+  }
+  function extent(){
+    let l=canvas.width,t=canvas.height,r=-1,b=-1,count=0;
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    for(let i=3;i<pixels.length;i+=4) if(pixels[i]>=64) {
+      const x=(i>>2)%canvas.width,y=Math.floor((i>>2)/canvas.width);
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;
+    }
+    return [l,t,r,b,count];
+  }
+  async function check(uid) {
+    const row=rows.get(uid),{id}=row,source=roster.get(uid), before=source.costume;
+    function expect(ok,what){if(!ok)throw Error(uid+' · '+what);}
+    const entry=sprites.getPlayableEntry(uid,{...source,costume:id});
+    expect(entry?.uid===uid&&entry.mirror&&entry.facing===1&&entry.heightCm===row.heightCm,'admission');
+    expect(ui.availableFor(uid).filter(o=>o.id===id).length===1,'vestiaire');
+    expect(wardrobe.optionsFor(uid).filter(o=>o.id===id).length===1,'choix');
+    const moveSlot=Object.keys(entry.actionMap).find(k=>entry.actionMap[k]==='attack'&&source.combat?.moves?.[k]?.kind==='melee')
+      ||Object.keys(entry.actionMap).find(k=>entry.actionMap[k]==='attack');
+    expect(moveSlot,'contact');
+    const attack={moveSlot,animationActive:true,moveKind:'melee',attack:true};
+    const poses={
+      idle:{},walk:{walk:true,actionTime:.02},passing:{walk:true,actionTime:.12},stride:{walk:true,actionTime:.22},
+      passingBack:{walk:true,actionTime:.32},jump:{jump:true},guard:{guard:true},crouch:{crouch:true},
+      windup:{...attack,attackPhase:'startup',phaseProgress:.7},attack:{...attack,attackPhase:'active',phaseProgress:0},
+      follow:{...attack,attackPhase:'recovery',phaseProgress:.2},hit:{hit:true},ko:{ko:true}
+    };
+    const views=[],counts=[],state=!game&&CQC_PASS17_CORE_COSTUMES.applyActors({
+      options:{costumes:[id,id]},fighters:[0,1].map(slot=>({id:uid.slice(6),slot,facing:slot?-1:1,animKey:'idle'}))
+    });
+    for(const slot of [0,1]) {
+      const face=slot?-1:1;
+      const selection=await ui.select(slot,uid,id,{getFighter:()=>source});
+      expect(selection.committed&&wardrobe.chosen(slot,uid)===id,'équipement');
+      if(!slot)expect(wardrobe.chosen(1,uid)==='original','indépendance');
+      const actor=CQC_NATIVE_WARDROBE_LAUNCH.fighterFor(source,slot);
+      expect(actor.uid===uid&&actor.costume===id&&source.costume===before,'identité');
+      if(game)expect(CQC_PASS19_WORLD_SCALE.simulationRatio(actor)===CQC_PASS19_WORLD_SCALE.simulationRatio(source),'collisions');
+      clear();
+      expect(ui.drawPreview(ctx,actor,box,face,{time:0,actionTime:0}),'aperçu');
+      stamp(canvas,row,face,'idle');
+      const v=extent();
+      expect(v[4]>100&&v[0]>0&&v[1]>0&&v[2]<canvas.width-1&&v[3]<canvas.height-1,'cadrage '+v);
+      views.push(v);
+      if(game) {
+        const portrait=document.getElementById(slot?'p2Portrait':'p1Portrait');
+        seen.delete(portrait);game.drawPortrait(portrait,actor);stamp(portrait,row,face,'idle');
+      }else{
+        clear();ctx.save();ctx.translate(box.width/2,box.height);
+        expect(state.fighters[slot].costume===id&&CQC_PASS17_CORE_COSTUMES.drawActor(ctx,state.fighters[slot],0,state),'Core');
+        ctx.restore();stamp(canvas,row,face,'idle');
+      }
+      const heights=[];
+      for(const [name,pose] of Object.entries(poses)) {
+        clear();
+        expect(sprites.draw(ctx,actor,192,310,face,.65,{time:0,...pose}),'pose '+name);
+        const bounds=stamp(canvas,row,face,name);
+        expect(bounds[2]>bounds[0]&&bounds[3]>bounds[1]&&bounds[0]<canvas.width&&bounds[3]>0,'visibilité '+name);
+        heights.push(bounds[3]-bounds[1]);
+      }
+      counts.push(heights);
+    }
+    const [a,b]=views;
+    expect(Math.abs(a[1]-b[1])<=2&&Math.abs(a[3]-b[3])<=2,'hauteur recto/verso');
+    for(const slot of [0,1])expect(wardrobe.select(slot,uid,'original')&&wardrobe.chosen(slot,uid)==='original','restauration');
+    return {uid,views,counts};
+  }
+  async function match(uids) {
+    const pair=uids.map(uid=>rows.get(uid));
+    for(const [slot,r] of pair.entries()) if(!wardrobe.select(slot,r.uid,r.id))throw Error(r.uid+' équipement de match');
+    let timer;
+    try {
+      const stop=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(uids+' chargement')),35000);});
+      if(!await Promise.race([game.start(...uids,0,'local'),stop]))throw Error(uids+' lancement');
+    } finally {clearTimeout(timer);}
+    const state=game.getState();
+    seen.delete(field);game.draw();
+    const actors=[];
+    for(const [slot,p] of [state.a,state.b].entries()) {
+      const row=pair[slot];
+      if(p.f.uid!==row.uid||p.f.costume!==row.id||p.face!==(slot?-1:1))throw Error(row.uid+' acteur en match');
+      const cue=state.phase==='intro'&&window.CQC_RITUELS_MATCH.stageCue(state,p);
+      const pose=cue&&CQC_RITUELS_MATCH.pose(p.f,p.face,cue.type,cue.age);
+      const action=pose?sprites.actionName(pose,sprites.getEntry(row.uid,{costume:row.id})):'idle';
+      const bounds=stamp(field,row,p.face,action),[x,y,x1,y1]=bounds;
+      if(!(x1>x&&y1>y&&x1>0&&y1>0&&x<field.width&&y<field.height))throw Error(row.uid+' hors champ');
+      actors.push({uid:p.f.uid,action,bounds});
+    }
+    return actors;
+  }
+  window.ageQA={check,match};
+  return [...rows.keys()];
+}
+
+async function actors(core) {
+  const page=await openPage();
+  const url=core?'core-v032.html':'unified-versus-v055.html?original=parallaxe';
+  await page.goto(root+url,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+  const keys=await page.evaluate(install);
+  const scope=animated.filter(row=>!core||row.uid.startsWith('core__')).map(row=>row.uid);
+  assert.deepEqual([...keys].sort(),scope.sort());
+  const attempts=[],duels=[];
+  for(const uid of keys)attempts.push(await page.evaluate(k=>ageQA.check(k),uid));
+  if(!core) {
+    for(let i=0;i<keys.length;i+=2){
+      duels.push(await page.evaluate(pair=>ageQA.match(pair),[keys[i],keys[(i+1)%keys.length]]));
+    }
+  }
+  await page.close();
+  assert.equal(attempts.length,scope.length);
+  assert.ok(attempts.every(r=>r.counts.length===2&&r.counts.every(heights=>heights.length===13)));
+  if(!core)assert.equal(new Set(duels.flat().map(a=>a.uid)).size,animated.length);
+  console.log(url,attempts.length,'combattants',duels.length,'lancements');
+  return {attempts,duels};
+}
+
+async function fitted() {
+  const page=await openPage();
+  await page.goto(root+'costume-archives-v074.html',{waitUntil:'domcontentloaded'});
+  await page.locator('#open-ages').click();
+  await page.waitForURL(/costume-ages/);
+  await page.waitForFunction(()=>document.getElementById('art')?.dataset?.uid);
+  await page.evaluate(()=>localStorage.setItem('cqc-v056-costumes',
+    JSON.stringify({schema:'cqc.slot-costumes/1',slots:[{'roster50__sunny_mgs4':'original'},{}]})));
+  await page.locator('#trial').click();
+  await page.waitForURL(/essai=roster50/);
+  await page.waitForFunction(()=>window.__CQC055Versus&&window.CQC_PASS21_NATIVE_MACHINE_REGISTRATION?.status()?.phase==='ready');
+  const screens=[];
+  for(const [width,height] of [[1366,768],[390,844]]){
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(()=>document.querySelector('.fighter-card.p1')?.dataset.uid==='roster50__sunny_mgs4'
+      &&document.querySelector('#costume-p1-pass17')?.value==='oc-adult');
+    const values=await page.evaluate(()=>{
+      const uid='roster50__sunny_mgs4';
+      return [CQC_COSTUMES_PASS17.chosen(0,uid),CQC_NATIVE_WARDROBE_LAUNCH.fighterFor({uid},0).costume,
+        CQC_COSTUMES_PASS17.chosen(1,uid),JSON.parse(localStorage.getItem('cqc-v056-costumes')).slots[0][uid]];
+    });
+    assert.deepEqual(values,['oc-adult','oc-adult','original','original']);
+    screens.push([width,height,...values]);
+  }
+  await page.close();
+  return screens;
+}
+
+async function openPage(){
+  const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference',hasTouch:true});
+  page.setDefaultTimeout(139000);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/^https:/,route=>route.abort());
+  return page;
+}
+
+const errors=[];
+const browser=await chromium.launch({executablePath:process.env.CQC_BROWSER_PATH||undefined,
+  args:['--disable-gpu','--disable-webgl','--disable-dev-shm-usage']});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const root='http://127.0.0.1:'+server.address().port+'/modules/';
+try {
+  const page=await openPage();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(root+'costume-ages.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.getElementById('art')?.dataset?.uid);
+  const galleryChecks=await page.evaluate(gallery);
+  await page.close();
+  console.log('Galerie',galleryChecks);
+  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length});
+  const trial=await fitted();
+  const versus=await actors(false),core=await actors(true);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(await checksums(),hashes,'Les sources ont changé pendant le contrôle');
+  const results={browser:browser.version(),hashes,errors,galleryChecks,trial,
+    versus:versus.attempts.length,core:core.attempts.length,duels:versus.duels.length,
+    rendered:(versus.attempts.length+core.attempts.length)*26};
+  console.log('Contrôle terminé',results.rendered,'poses dessinées');
+  if(store){
+    const lines=['{',...Object.entries(results).map(([k,v])=>'  '+JSON.stringify(k)+': '+JSON.stringify(v)+',')];
+    for(const [section,entries] of [['versusSamples',versus.attempts],['coreSamples',core.attempts],['matches',versus.duels]]){
+      lines.push('  "'+section+'": [',entries.map(v=>'    '+JSON.stringify(v)).join(',\n'),section==='matches'?'  ]':'  ],');
+    }
+    const body=[...lines,'}',''].join('\n');
+    assert.equal(JSON.parse(body).matches.length,results.duels);
+    await writeFile(new URL('controle.json',import.meta.url),body);
+  }
+} finally {
+  await browser.close();server.closeAllConnections();server.close();
+}
