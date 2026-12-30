@@ -101,21 +101,32 @@ extra = {}
 uses = Counter()
 gestures = Counter()
 cartouches = []
+views = {}
+pose_map = {
+    'walk': ('walk', 1), 'passing': ('walk', 2), 'stride': ('walk', 3), 'passingBack': ('walk', 4),
+    'jump': ('jump', 3), 'guard': ('guard', 2), 'crouch': ('guard', 3),
+    'hit': ('hit', 2), 'ko': ('hit', 3), 'windup': ('attack', 3),
+    'attack': ('attack', 4), 'follow': ('attack', 5),
+}
 for table, role in [(versus,'Versus'), (arcade['planches'],'Arcade')]:
     for p in table:
         for r in p['acteurs']:
             key = (r['uid'], r['tenue'])
             assert key in outfits
+            n=gestures[role,key]
+            track=['shoot','launch'][n] if role=='Versus' else 'arcade'+str(n)
             gestures[role, key] += 1
             if role == 'Versus':
                 for order in r['commandes']:
                     slot = order['slot']
                     assert (*key, slot) not in base
+                    views[key+(slot,)]=track
                     base[key + (slot,)] = (p['file'], order['tag'], order['nom'])
                     uses[role, key] += 1
                     cartouches.append((key, role, buttons[slot], order['nom'], '', p['file'],
-                                       'Versus', slot, order['tag']))
+                                       'Versus', slot, order['tag'], track))
             else:
+                views[key+(r['objet'],)]=track
                 extra[key + (r['objet'],)] = (p['file'], r['touche'], r['nom'])
 for c in arcade['commandes']:
     key = (c['uid'], c['tenue'])
@@ -129,7 +140,8 @@ for c in arcade['commandes']:
         sheet, button, title = extra[key + (c['kind'],)]
         shared = 'Arcade'
     card = cards[c['card']] if c['card'] else ''
-    cartouches.append((key,'Arcade',button,title,card,sheet,shared,c['name'],c['kind']))
+    track=views[key+(c.get('from',c['kind']),)]
+    cartouches.append((key,'Arcade',button,title,card,sheet,shared,c['name'],c['kind'],track))
 assert len(base) == len({(i[0], i[7]) for i in cartouches if i[1] == 'Versus'})
 assert len(extra) == sum(len(p['acteurs']) for p in arcade['planches'])
 heights = {(r['uid'],r['costume']): r for r in load('gabarits')}
@@ -144,6 +156,9 @@ assert qa['arcadeRendered'] == 2*len(arcade['commandes'])
 assert qa['flying'] == [2*toys['versus'], 2*toys['arcade']]
 assert qa['dojo'] == ['training', 'snake_acid2', 'oc-child', 'oc-child', 'oc-elder']
 
+assert qa['galleryChecks']['pairs'] == len(outfits)
+assert qa['galleryChecks']['transitions'] == len(outfits) - len(human)
+assert qa['galleryChecks']['both'] == sum((uid,'oc-child') in outfits and (uid,'oc-elder') in outfits for uid in human)
 
 wb = xlsxwriter.Workbook(ROOT / 'Autres-vies.xlsx', {'strings_to_formulas':False, 'strings_to_urls':False})
 wb.set_properties({'title':'Autres vies • Vestiaire CQC', 'author':'CQC',
@@ -283,10 +298,10 @@ def refs(keys):
     return '\n'.join(actor_name(k) for k in keys) or '—'
 
 
-widths=[34,24,17,17,19,17,12,34,41,46,45,46,46,33]
+widths=[34,24,17,17,19,17,12,18,34,41,46,45,46,46,33]
 s=new_sheet('Personnages','Personnages et périodes',
-    '« Existe » couvre aussi les alias du même personnage. Les colonnes H à J donnent les autres fiches concernées.',
-    widths,['Personnage','Épisode','Nature','Enfance','Autre période','Âge avancé','Créés',
+    '« Existe » couvre aussi les alias du même personnage. « Comparer » ouvre deux tenues d’une même fiche. Les colonnes I à K indiquent les autres incarnations.',
+    widths,['Personnage','Épisode','Nature','Enfance','Autre période','Âge avancé','Créés','Côte à côte',
             'Déjà enfant','Incarnations liées','Déjà âgé','Motif enfant','Motif autre période','Motif âge avancé','Identifiant'],
     len(actors),2)
 for i,uid in enumerate(numbered,4):
@@ -298,13 +313,19 @@ for i,uid in enumerate(numbered,4):
         return 'Créé' if age['eligible'] else 'Existe'
     middle=ages[a['tenue']] if 'tenue' in a else 'Existe' if uid in human else 'Hors série'
     made=int(c['eligible'])+int(e['eligible'])+int('tenue' in a)
-    write_row(s,i,[names[uid],a['jeu'],kinds.get(a['category'],'Humaine'),state(c),middle,state(e),made,
+    write_row(s,i,[names[uid],a['jeu'],kinds.get(a['category'],'Humaine'),state(c),middle,state(e),made,'',
         refs(c['existing']),refs(a['related']),refs(e['existing']),c['reason'],a['reason'],e['reason'],uid],
-        widths,{0:'name',2:'mid',3:'mid',4:'mid',5:'mid',6:'count',13:'id'})
-    s.write_formula(i,6,f'=COUNTIF(Tenues!$O$5:$O${len(outfits)+4},N{i+1})',style(i,'count'),made)
+        widths,{0:'name',2:'mid',3:'mid',4:'mid',5:'mid',6:'count',14:'id'})
+    s.write_formula(i,6,f'=COUNTIF(Tenues!$O$5:$O${len(outfits)+4},O{i+1})',style(i,'count'),made)
+    if made:
+        choices=[age for age in ages if (uid,age) in outfits]
+        assert len(choices)==made
+        target=choices[-1] if made>1 else 'original'
+        query=f'?uid={uid}&tenue={choices[0]}&duo={target}'
+        s.write_formula(i,7,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","Comparer")',style(i,'url'),'Comparer')
 for word,form in [('Créé',tag),('Jeune adulte',tag),('Âge adulte',tag),('Existe',available),('Hors série',dim)]:
     mark(s,'D5:F'+str(len(actors)+4),word,form)
-s.set_column(10,12,46,None,{'level':1})
+s.set_column(11,13,46,None,{'level':1})
 
 widths=[32,23,17,34,13,12,12,13,13,14,14,13,12,62,34,16,30,30]
 s=new_sheet('Tenues','Créations jouables',
@@ -322,15 +343,21 @@ s.set_column(14,14,34,None,{'level':1})
 s.set_column(15,15,16,None,{'level':1})
 s.set_column(16,17,30,None,{'level':1})
 s.conditional_format(4,12,3+len(outfits),12,{'type':'cell','criteria':'>','value':0,'format':available})
-widths=[31,18,16,39,34,23,17,24,32,28,21]
+def pose_link(s,i,j,uid,age,track,step):
+    query=f'?uid={uid}&tenue={age}&geste={track}&pose={step}'
+    s.write_formula(i,j,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","Voir")',style(i,'url'),'Voir')
+
+
+widths=[31,18,16,39,34,14,23,17,24,32,28,21]
 s=new_sheet('Commandes','Gestes à distance',
     'Une ligne correspond à une commande pour une tenue. Arcade comprend le Dojo. « Partagé » indique un dessin également utilisé en Versus.',
-    widths,['Personnage','Âge','Mode','Commande','Geste associé','Carte','Dessin','Planche','Identifiant','Action','Type'],
+    widths,['Personnage','Âge','Mode','Commande','Geste associé','Galerie','Carte','Dessin','Planche','Identifiant','Action','Type'],
     len(cartouches),2)
-for i,((uid,age),mode,command,name,card,page,source,slot,tag_id) in enumerate(
+for i,((uid,age),mode,command,name,card,page,source,slot,tag_id,track) in enumerate(
         sorted(cartouches,key=lambda p:(names[p[0][0]],p[0],p[1],p[2],p[4])),4):
-    write_row(s,i,[names[uid],ages[age],mode,command,name,card or '—',source,Path(page).name,uid,slot,tag_id],
-              widths,{0:'name',1:'mid',2:'mid',6:'mid',7:'id',8:'id',9:'id',10:'id'})
+    write_row(s,i,[names[uid],ages[age],mode,command,name,'',card or '—',source,Path(page).name,uid,slot,tag_id],
+              widths,{0:'name',1:'mid',2:'mid',7:'mid',8:'id',9:'id',10:'id',11:'id'})
+    pose_link(s,i,5,uid,age,track,3)
 for term,form in [('Versus',tag),('Arcade',available)]:
     mark(s,f'C5:C{len(cartouches)+4}',term,form)
 widths=[31,26,24,18,18,20,20,24,12,12,34]
@@ -350,20 +377,24 @@ for i,x in enumerate(sorted(toys['dessins'],key=lambda t:(names[t['uid']],t['pla
             colors[color]=fmt(bg_color=color,font_color='#07100E' if luma>.185 else white,font_name='Consolas',
                               bold=True,align='center')
         s.write(i,j,color.upper(),colors[color])
-widths=[32,24,17,34,20,24,15,34]
+widths=[32,24,17,34,20,14,24,15,34]
 s=new_sheet('Retouches','Corrections de poses',
     'Chaque retouche remplace un dessin du cycle principal. Le nombre de poses par tenue reste le même.',
-    widths,['Personnage','Épisode','Âge','Tenue','Pose','Nouvelle planche','Repère','Identifiant'],sum(retouches.values()))
+    widths,['Personnage','Épisode','Âge','Tenue','Pose','Galerie','Nouvelle planche','Repère','Identifiant'],sum(retouches.values()))
 for i,(sheet,d) in enumerate(((p['file'],r) for p in fixes for r in p['acteurs']),4):
     uid,age=d['uid'],d['tenue']
-    write_row(s,i,[names[uid],actors[uid]['jeu'],ages[age],outfits[uid,age]['nom'],pose_names[d['pose']],
-        Path(sheet).name,d['repere'],uid],widths,{0:'name',2:'mid',5:'id',6:'id',7:'id'})
+    write_row(s,i,[names[uid],actors[uid]['jeu'],ages[age],outfits[uid,age]['nom'],pose_names[d['pose']],'',
+        Path(sheet).name,d['repere'],uid],widths,{0:'name',2:'mid',6:'id',7:'id',8:'id'})
+    pose_link(s,i,5,uid,age,*pose_map[d['pose']])
 
 
 comp=qa['galleryChecks']
 replay=fair['core']['replay']
 summary=[
     ('Galerie','Tenues comparées',comp['comparisons'],'Retour à l’original, choix d’âge, image de repos et pose de frappe.'),
+    ('Galerie','Vues côte à côte',comp['pairs'],'Deux dessins visibles sur la même ligne de sol. Les portraits en buste s’affichent hors échelle.'),
+    ('Galerie','Enfance et âge avancé',comp['both'],'Les deux âges inédits sont visibles côte à côte pour la même fiche de combat.'),
+    ('Galerie','Passages entre âges',comp['transitions'],'En changeant de tenue, on retrouve la même pose de contact si elle existe.'),
     ('Galerie','Liens entre incarnations',comp['links'],'Les combattants des différents épisodes restent distincts.'),
     ('Galerie','Pilotes à pied',comp['pilots'],'Treize poses supplémentaires par pilote. La machine reste en combat.'),
     ('Versus','Créations essayées',qa['versus'],'Mêmes cellules observées à gauche et à droite avec le reflet attendu.'),
@@ -426,9 +457,9 @@ overview.conditional_format('E10:E13',{'type':'data_bar','bar_color':'#B3E5CF','
                                        'max_type':'num','max_value':1})
 overview.merge_range('A16:H16','02     /     OUVRIR UN REGISTRE',stripe)
 registers=[
-    ('Personnages',f'{len(actors)} fiches. Les âges existants et les alias sont détaillés pour éviter les doublons.'),
+    ('Personnages',f'{len(actors)} fiches. Comparer deux âges côte à côte. Les alias et les âges existants sont indiqués.'),
     ('Tenues',f'{len(outfits)} créations. Ouvrir la galerie, lire les intentions et comparer les tailles.'),
-    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade, toutes tenues comprises.'),
+    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Chaque lien ouvre le geste correspondant.'),
     ('Accessoires',f'{len(toys["dessins"])} dessins pour les enfants. Les {len(shapes)} formes en vol reprennent les couleurs des objets tenus.'),
     ('Retouches',f'{sum(retouches.values())} poses corrigées sur {len(retouches)} tenues, sans double comptage.'),
     ('Contrôles','Rendus sur navigateur, essais au format mobile, collisions, duels et relecture contre Gander.'),

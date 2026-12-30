@@ -35,7 +35,7 @@ async function gallery() {
   const data=[...CQC_AGES.rows,...CQC_GENERATIONS.rows];
   const controls=[...document.querySelectorAll('#list button')];
   const actors=new Set(controls.map(b=>b.dataset.uid));
-  let total=0,comparisons=0,poses=0,pilots=0,links=0,drawings=0,arcadeDrawings=0,onFoot=0;
+  let total=0,comparisons=0,poses=0,pilots=0,links=0,drawings=0,arcadeDrawings=0,onFoot=0,transitions=0,pairs=0,both=0;
   async function until(uid,pose,id) {
     const start=performance.now();
     while(art.dataset.uid!==uid||art.dataset.pose!==pose||art.dataset.costume!==id) {
@@ -48,6 +48,30 @@ async function gallery() {
     for(let i=3;i<alpha.length;i+=40)if(alpha[i]>=64)visible++;
     if(visible<24)throw Error(uid+' '+pose+' dessin vide');
   }
+  async function paired(uid,id,target){
+    const pair=$('#pair'),art=$('#pair-art'),stamp=performance.now();
+    $('#side-by-side').click();
+    while(!pair.open||art.dataset.first!==id||art.dataset.uid!==uid||
+        !art.dataset.second||art.dataset.pose!=='attack'){
+      if(!$('#pair-retry').hidden||performance.now()-stamp>12000)
+        throw Error('Comparaison '+uid+' '+id+' '+$('#pair-error').textContent);
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+    const right=art.dataset.second,choices=[...$('#partner').options].map(o=>o.value);
+    const valid=data.filter(d=>d.uid===uid&&d.id!==id).map(d=>d.id);
+    if(!choices.includes('original')||valid.length+1!==choices.length||!valid.every(v=>choices.includes(v))||
+      !choices.includes(right)||target&&right!==target)
+      throw Error('Tenue de comparaison '+uid+' '+id+' '+right);
+    const alpha=art.getContext('2d').getImageData(0,0,art.width,art.height).data;
+    const painted=[0,0];
+    for(let i=3;i<alpha.length;i+=40)if(alpha[i]>=64)painted[Number(Math.floor(i/4)%art.width>=art.width/2)]++;
+    if(Math.min(...painted)<24)throw Error('Comparaison vide '+uid+' '+id);
+    const closed=new Promise(resolve=>pair.addEventListener('close',resolve,{once:true}));
+    $('#leave-pair').click();
+    await closed;
+    if(target)both++;
+    pairs++;
+  }
   for(const uid of actors){
     const button=[...document.querySelectorAll('#list button')].find(b=>b.dataset.uid===uid);
     if(!button)throw Error('Absent '+uid);
@@ -58,11 +82,19 @@ async function gallery() {
     links+=other.length;
     const entries=data.filter(row=>row.uid===uid);
     if($('#ages').hidden!==(entries.length<2))throw Error('Choix '+uid);
+    let previous=false;
     for(const row of entries){
       const id=row.id;
       const choice=$('#ages [data-costume="'+id+'"]');
       if(!choice)throw Error('Option '+uid+' '+id);
       if(choice.getAttribute('aria-pressed')!=='true')choice.click();
+      if(previous){
+        await until(uid,'attack',id);
+        const link=new URL(location.href).searchParams;
+        if(link.get('geste')!=='attack'||link.get('pose')!=='4'||link.get('tenue')!==id)throw Error('Changement de tenue '+uid);
+        transitions++;
+        $('#motion').value='idle';$('#motion').dispatchEvent(new Event('change'));
+      }
       await until(uid,'idle',id);total++;
       if(!button.isConnected||button.getAttribute('aria-current')!=='true')throw Error('Répertoire '+uid);
       const url=new URL($('#trial').href);
@@ -81,8 +113,12 @@ async function gallery() {
         const option=$('#motion [value='+name+']');
         if(!option||option.disabled===!!match||option.hidden===!!match)throw Error('Liste des gestes '+uid+' '+id);
         if(!match)continue;
+        if(!match.label||!option.textContent.startsWith(match.label))throw Error('Intitulé '+uid+' '+name);
         $('#motion').value=name;$('#motion').dispatchEvent(new Event('change'));
         $('#frames').children[2].click();await until(uid,name,id);drawings++;
+        const help=$('#state').textContent;
+        const arcade=(CQC_AGE_CORE[uid]?.commands||[]).filter(m=>m.from&&match.slots[m.from]===m.tag);
+        if(!help.startsWith('Versus · ')||arcade.some(m=>!m.input||!help.includes(m.input)))throw Error('Touches '+uid+' '+id+' '+name);
       }
       const extras=(CQC_AGE_CORE[uid]?.extra||[]).filter(s=>s.id===id);
       const group=$('#arcade');
@@ -106,7 +142,8 @@ async function gallery() {
         await until(uid,'pilot',id);pilots++;
       }
       $('#motion').value='attack';$('#motion').dispatchEvent(new Event('change'));
-      $('#frames').children[3].click();await until(uid,'attack',id);poses++;
+      $('#frames').children[3].click();await until(uid,'attack',id);poses++;previous=true;
+      await paired(uid,id,id==='oc-child'&&entries.some(s=>s.id==='oc-elder')?'oc-elder':null);
     }
   }
   if(actors.size!==controls.length||actors.size!==new Set(data.map(row=>row.uid)).size||total!==data.length)
@@ -133,7 +170,7 @@ async function gallery() {
   await visit('core__mantis','archive__tretij','Enfance');
   await visit('core__meryl_mgs1','core__meryl_mgs4','Fiche d’origine');
   await visit('core__snake_mgs2','core__old_snake','Âge avancé');
-  return {total,comparisons,poses,pilots,links,drawings,arcadeDrawings,onFoot,visits:4};
+  return {total,comparisons,poses,pilots,links,drawings,arcadeDrawings,onFoot,visits:4,transitions,pairs,both};
 }
 
 function install() {
@@ -435,6 +472,104 @@ async function dojoTrial(){
   return data;
 }
 
+async function poseLinks(){
+  const p=await openPage();
+  await p.emulateMedia({reducedMotion:'reduce'});
+  const load=(uid,tenue,geste,pose)=>p.goto(root+'costume-ages.html?uid='+uid+'&tenue='+tenue+'&geste='+geste+'&pose='+pose,{waitUntil:'domcontentloaded'});
+  const step=(uid,id,pose)=>p.waitForFunction(([uid,id,pose])=>{
+    const d=document.getElementById('art')?.dataset;
+    return d?.uid===uid&&d?.costume===id&&d?.pose===pose;
+  },[uid,id,pose],{timeout:17000});
+  const meryl='core__meryl_mgs1',snake='core__snake_acid2',zad='archive__zadornov',pilot='core__khamsin';
+  const swap=id=>p.click('#ages [data-costume='+id+']');
+  try{
+    await load(meryl,'oc-child','attack',4);
+    await step(meryl,'oc-child','attack');
+    assert.equal(await p.getAttribute('#play','aria-pressed'),'false');
+    await swap('oc-elder');
+    await step(meryl,'oc-elder','attack');
+    await p.click('#compare');
+    await step(meryl,'oc-elder','original');
+    await p.reload({waitUntil:'domcontentloaded'});
+    await step(meryl,'oc-elder','original');
+    await p.click('#compare');
+    await step(meryl,'oc-elder','attack');
+    await p.selectOption('#category','oc-elder');
+    await step(meryl,'oc-elder','idle');
+    await p.selectOption('#motion','walk');
+    await p.locator('#frames button').nth(1).click();
+    await step(meryl,'oc-elder','passing');
+    await swap('oc-child');
+    await step(meryl,'oc-child','passing');
+    await load(zad,'oc-elder','launch',3);
+    await step(zad,'oc-elder','launch');
+    await swap('oc-young');
+    await step(zad,'oc-young','shoot');
+    await p.setViewportSize({width:390,height:844});
+    await load(snake,'oc-child','arcade0',3);
+    await step(snake,'oc-child','arcade0');
+    await swap('oc-elder');
+    await step(snake,'oc-elder','arcade0');
+    assert.match(await p.textContent('#state'),/MK22/);
+    await load(pilot,'oc-child','pilot',1);
+    await step(pilot,'oc-child','pilot');
+    await p.click('#play');
+    await step(pilot,'oc-child','pilot-walk');
+    await p.click('#play');
+    assert.equal(await p.inputValue('#motion'),'pilot-walk');
+    await load(pilot,'oc-child','pilot-jump',3);
+    await step(pilot,'oc-child','pilot-jump');
+    await p.locator('#ages button:not([aria-pressed=true])').first().click();
+    assert.equal(await p.inputValue('#motion'),'idle');
+    await load(meryl,'oc-child','__proto__',-9);
+    await step(meryl,'oc-child','idle');
+    assert.ok(!new URL(p.url()).searchParams.has('geste'));
+    await load(meryl,'oc-child','attack',4);
+    await step(meryl,'oc-child','attack');
+    await p.click('#side-by-side');
+    const paired=(id,key)=>p.waitForFunction(([id,key])=>{
+      const d=document.getElementById('pair-art')?.dataset;
+      return d?.second===id&&d?.pose===key;
+    },[id,key],{timeout:17000});
+    await paired('oc-elder','attack');
+    await p.keyboard.press('ArrowLeft');
+    await paired('oc-elder','windup');
+    await p.click('#pair-next');await paired('oc-elder','attack');
+    await p.selectOption('#partner','original');
+    await paired('original','attack');
+    await p.reload({waitUntil:'domcontentloaded'});
+    await paired('original','attack');
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(()=>!location.href.includes('duo='));
+    await p.setViewportSize({width:390,height:844});
+    await p.goto(root+'costume-ages.html?uid='+snake+'&tenue=oc-child&duo=oc-elder&geste=arcade0&pose=3',
+      {waitUntil:'domcontentloaded'});
+    await paired('oc-elder','arcade0');
+    await p.selectOption('#partner','oc-young');
+    await paired('oc-young','arcade0');
+    assert.match(await p.textContent('#pair-view'),/Étoile/);
+    await p.selectOption('#pair-motion','walk');
+    await paired('oc-young','walk');
+    await p.click('#pair-next');await paired('oc-young','passing');
+    for(const [width,height] of [[320,602],[740,375],[1366,768]]){
+      await p.setViewportSize({width,height});
+      assert.ok(await p.evaluate(()=>{
+        const d=document.getElementById('pair');
+        return d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1;
+      }));
+    }
+    await p.click('#leave-pair');await step(snake,'oc-child','passing');
+    await p.evaluate(()=>localStorage.setItem('cqc-v048-bindings',JSON.stringify({p1:{special:'KeyV',super:'Space'},p2:{}})));
+    await load(snake,'oc-child','shoot',3);
+    await step(snake,'oc-child','shoot');
+    assert.match(await p.textContent('#state'),/^Versus · V\n/);
+    await load(snake,'oc-child','launch',3);
+    await step(snake,'oc-child','launch');
+    assert.match(await p.textContent('#state'),/^Versus · Bas \+ V ou Espace\n/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }finally{await p.close();}
+}
+
 async function openPage(){
   const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference',hasTouch:true});
   page.setDefaultTimeout(139000);
@@ -456,7 +591,8 @@ try {
   const galleryChecks=await page.evaluate(gallery);
   await page.close();
   console.log('Galerie',galleryChecks);
-  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length,pilots:animated.filter(r=>r.pilote).length,links:500,drawings:launches.length,arcadeDrawings:arcade.planches.flatMap(p=>p.acteurs).length,onFoot:6,visits:4});
+  assert.deepEqual(galleryChecks,{total:eligible.length,comparisons:eligible.length,poses:animated.length,pilots:animated.filter(r=>r.pilote).length,links:500,drawings:launches.length,arcadeDrawings:arcade.planches.flatMap(p=>p.acteurs).length,onFoot:6,visits:4,transitions:eligible.length-new Set(eligible.map(a=>a.uid)).size,pairs:animated.length,both:241});
+  await poseLinks();
   const trial=await fitted(),dojo=await dojoTrial();
   const versus=await actors(false),core=await actors(true);
   assert.deepEqual(errors,[]);

@@ -233,7 +233,7 @@ test('The wardrobe offers completed looks only. Its walk has four real steps and
     const {walk}=sprite.actions;
     assert.equal(walk.frames.length,4);
     assert.deepEqual(plain(walk.frames.map(x=>x.rect)),poses.slice(0,4).map(n=>{
-      const {x,y,w,h}=sheet.cells[n];return [x,y,w,h];
+      const {x,y,w,h}=row.revisions?.[n]||sheet.cells[n];return [x,y,w,h];
     }));
     const keys=new Set(Object.values(sprite.actions).flatMap(a=>a.frames.map(f=>f.file+'@'+f.rect.join())));
     assert.equal(keys.size,13,uid);
@@ -662,9 +662,9 @@ test('Replacement poses use their own scale and the original owner. Every page l
       }
     }
   }
-  assert.equal(people.size,41);
-  assert.equal(seen.size,64);
-  assert.equal(seen.size,expansion.rows.reduce((a,r)=>a+Object.keys(r.revisions||{}).length,0));
+  assert.equal(people.size,98);
+  assert.equal(seen.size,124);
+  assert.equal(seen.size,[...dossier.values()].reduce((a,r)=>a+Object.keys(r.revisions||{}).length,0));
 });
 
 test('Corrupt replacement frames cannot hide a valid costume or leak a neighbouring image into the fight',()=>{
@@ -888,4 +888,53 @@ test('Flight effects respect reduced motion, countdowns and the canvas transform
     }
   }
   assert.equal(seen.size,51);
+});
+
+test('Age comparisons retain the projection scale and the collision profile of each fighter',()=>{
+  const sizes=JSON.parse(readFileSync(root+'gabarits.json'));
+  assert.equal(sizes.length,dossier.size);
+  assert.equal(new Set(sizes.map(v=>v.uid+':'+v.costume)).size,dossier.size);
+  for(const row of sizes){
+    const look=dossier.get(row.uid+':'+row.costume);
+    assert.equal(look.heightCm,row.taille);
+    assert.equal(row.collision,row.collisionOrigine);
+    const cm=row.costume==='oc-young'?row.origine:look.bodyCm||look.heightCm;
+    assert.ok(Math.abs(cm-row.visuel)<.02,row.uid+' '+row.costume+' '+cm+'/'+row.visuel);
+  }
+});
+
+test('Frame links in the workbook follow the same shot order as the gallery and the active Arcade card',()=>{
+  const sequence=new Map(),shapes=new Map();
+  function next(mode,row){
+    const k=mode+':'+row.uid+':'+row.tenue;
+    const i=sequence.get(k)||0;
+    sequence.set(k,i+1);
+    return i;
+  }
+  for(const page of launches)for(const record of page.acteurs){
+    const {uid,tenue,commandes}=record;
+    const frame=shots[uid].filter(r=>r.id===tenue)[next('versus',record)];
+    assert.equal(frame.file,page.file);
+    assert.deepEqual(frame.slots,Object.fromEntries(commandes.map(m=>[m.slot,m.tag])));
+    assert.ok(frame.label&&frame.label.trim()===frame.label);
+    if(tenue==='oc-child'){
+      const shape=items[uid].versus[commandes[0].slot][1];
+      if(shapes.has(shape))assert.equal(shapes.get(shape),frame.label);
+      shapes.set(shape,frame.label);
+    }else assert.equal(frame.label,commandes[0].nom.replace(/ — adaptation$/,''));
+  }
+  for(const page of coreProof.planches)for(const record of page.acteurs){
+    const {uid,tenue,objet}=record;
+    const frame=arcade[uid].extra.filter(r=>r.id===tenue)[next('arcade',record)];
+    assert.equal(frame.file,page.file);
+    assert.equal(frame.kind,objet);
+  }
+  const slots={special:'D',super:'Super',specialBack:'Arrière + D',specialDown:'Bas + D'};
+  const cards={pistol:'SOCOM',precision:'PSG-1',tranq:'MK22',burst:'Rafale',grenade:'Grenade'};
+  for(const {uid,name,kind,card,from,slot} of coreProof.commandes){
+    if(!from)continue;
+    const cue=arcade[uid].commands.find(c=>c.move===name&&c.kind===kind&&c.card===card&&c.from===from);
+    assert.ok(cue&&slots[slot]&&(!card||cards[card]),uid+' '+name);
+    assert.equal(cue.input,(card?'Bas + D pour choisir '+cards[card]+', puis ':'')+slots[slot]);
+  }
 });

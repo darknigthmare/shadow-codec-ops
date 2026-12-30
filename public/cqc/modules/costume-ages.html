@@ -48,6 +48,10 @@
           <button id="directory-toggle" type="button" aria-controls="directory" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg> Personnages
           </button>
+          <button id="side-by-side" type="button" aria-haspopup="dialog" aria-controls="pair" aria-label="Comparer côte à côte" title="Comparer côte à côte">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V9h6v10zm12 0V4h6v15zM1 22h22"/></svg>
+            <span>Côte à côte</span>
+          </button>
           <button id="compare" type="button" aria-pressed="false">Voir l’original</button>
         </div>
         <div class="stage">
@@ -114,6 +118,39 @@
       </div>
     </section>
   </main>
+  <dialog id="pair" aria-labelledby="pair-title">
+    <div class="pair-heading">
+      <div>
+        <span class="kicker" id="pair-mission"></span>
+        <h2 id="pair-title"></h2>
+      </div>
+      <button id="leave-pair" aria-label="Fermer la comparaison" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        <span>Fermer</span>
+      </button>
+    </div>
+    <div class="pair-labels">
+      <div><b id="pair-age"></b><span id="pair-first"></span></div>
+      <div><select id="partner" aria-label="Âge à comparer"></select><span id="pair-second"></span></div>
+    </div>
+    <div class="pair-field">
+      <canvas id="pair-art" width="1600" height="760" role="img"></canvas>
+      <div class="feedback" role="status">
+        <span id="pair-error"></span><button hidden id="pair-retry">Réessayer</button>
+      </div>
+    </div>
+    <div class="pair-info"><span id="pair-view"></span><span id="pair-note"></span></div>
+    <div class="pair-buttons">
+      <select id="pair-motion" aria-label="Mouvement à comparer"></select>
+      <button id="pair-prev" aria-label="Pose précédente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7z"/></svg>
+      </button>
+      <button id="pair-play" aria-pressed="false">Lire</button>
+      <button id="pair-next" aria-label="Pose suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg>
+      </button>
+    </div>
+  </dialog>
   <noscript>Active JavaScript pour ouvrir les dessins du vestiaire.</noscript>
 </body>
 </html>

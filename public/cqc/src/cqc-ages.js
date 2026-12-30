@@ -75,8 +75,8 @@
   let results=rows,current,track=tracks.idle,index=0,timer=0,playing=false,serial=0;
   let compare=false,flip=false,zoom=false;
   const canvas=$('art'),ctx=canvas.getContext('2d');
-  function atlasCell(row,key){
-    if(compare){
+  function atlasCell(row,key,source=compare){
+    if(source){
       const o=row.original,[x,y,w,h]=o.rect;
       return {...o,x,y,w,h,pivot:[.5,1],stature:h};
     }
@@ -96,6 +96,25 @@
     const sheet=look.sheet;
     return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
   }
+  function envelope(all){
+    let span=0,head=0;
+    for(const f of all){
+      const pivot=f.previewDatumX??f.w*f.pivot[0];
+      span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
+      head=Math.max(head,f.pivot[1]*f.h/f.stature);
+    }
+    return {span,head};
+  }
+  function stamp(ctx,c,image,scale,center,y,x){
+    ctx.save();ctx.translate(center,y);ctx.scale(flip?-scale:scale,scale);ctx.translate(-x,0);
+    if(c.clipPolygon){
+      ctx.beginPath();
+      c.clipPolygon.forEach(([u,v],i)=>i?ctx.lineTo(u*c.w,v*c.h):ctx.moveTo(u*c.w,v*c.h));
+      ctx.closePath();ctx.clip();
+    }
+    ctx.drawImage(image,c.x,c.y,c.w,c.h,0,0,c.w,c.h);
+    ctx.restore();
+  }
   function draw(row,key,c,image){
     const ratio=Math.min(2,Math.max(1,devicePixelRatio||1));
     const W=Math.round(canvas.clientWidth*ratio),H=Math.round(canvas.clientHeight*ratio);
@@ -106,12 +125,7 @@
     // Fit the whole sequence once. A landing, a hit and a step keep their
     // shared scale, so a change of pose cannot enlarge a crouching body.
     const all=compare?[c]:track.map(([pose])=>atlasCell(row,pose));
-    let span=0,head=0;
-    for(const f of all){
-      const pivot=f.previewDatumX??f.w*f.pivot[0];
-      span=Math.max(span,Math.max(pivot,f.w-pivot)/f.stature);
-      head=Math.max(head,f.pivot[1]*f.h/f.stature);
-    }
+    const {span,head}=envelope(all);
     const relative=compare?c.relativeHeight:onFoot(key)?1:row.relativeHeight;
     const size=Math.min(.895*H/head,.451*W/span)*(zoom?1.69:relative||1);
     const scale=size/c.stature;
@@ -133,7 +147,9 @@
   }
   function playState(yes){
     clearTimeout(timer);playing=yes;
-    $('play').setAttribute('aria-pressed',String(yes));$('play').textContent=yes?'Pause':'Lire';
+    for(const id of ['play','pair-play']){
+      $(id).setAttribute('aria-pressed',String(yes));$(id).textContent=yes?'Pause':'Lire';
+    }
   }
   async function paint(){
     if(!current)return;
@@ -147,18 +163,31 @@
     if(canvas.dataset.uid!==row.uid||canvas.dataset.costume!==row.look.id||compare!==(canvas.dataset.pose==='original')){
       ctx.clearRect(0,0,canvas.width,canvas.height);delete canvas.dataset.uid;
     }
-    const pending=setTimeout(()=>{if(request===serial)$('feedback').textContent='Ouverture du dessin…';},250);
+    const feedback=pair.open?$('pair-error'):$('feedback');
+    $('pair-retry').hidden=true;$('pair-error').textContent='';
+    if(pair.open){
+      pairMotion.value=$('motion').value;
+      $('pair-prev').disabled=$('pair-next').disabled=track.length<2;
+    }
+    const pending=setTimeout(()=>{if(request===serial)feedback.textContent='Ouverture du dessin…';},250);
     try{
       const image=await bitmap(c.file);
       if(request!==serial)return;
       $('feedback').textContent='';
       draw(row,key,c,image);
+      if(pair.open)await drawPair(row,key,request);
+      if(request!==serial)return;
+      feedback.textContent='';
       if(playing&&!compare&&!document.hidden)timer=setTimeout(()=>{index=(index+1)%track.length;paint();},delay);
     }catch{
       if(request!==serial)return;
       playState(false);ctx.clearRect(0,0,canvas.width,canvas.height);
       delete canvas.dataset.uid;delete canvas.dataset.pose;
-      $('feedback').textContent='Dessin indisponible.';$('retry').hidden=false;
+      feedback.textContent='Dessin indisponible.';
+      if(pair.open){
+        pairCtx.clearRect(0,0,pairArt.width,pairArt.height);delete pairArt.dataset.pose;
+        $('pair-retry').hidden=false;
+      }else $('retry').hidden=false;
     }finally{clearTimeout(pending);}
   }
   function viewLink(){
@@ -167,6 +196,14 @@
     view.searchParams.set('tenue',current.look.id);
     if(compare)view.searchParams.set('origine','1');
     else view.searchParams.delete('origine');
+    const name=$('motion').value;
+    if(name&&name!=='idle')view.searchParams.set('geste',name);
+    else view.searchParams.delete('geste');
+    if(index>0&&!playing&&name!=='idle')view.searchParams.set('pose',String(index+1));
+    else view.searchParams.delete('pose');
+    if(pair.open)view.searchParams.set('duo',partner.value);
+    else view.searchParams.delete('duo');
+    if(view.href===location.href)return;
     try{history.replaceState(null,'',view);}catch{}
   }
   function showIncarnations(row){
@@ -205,6 +242,7 @@
     $('note').textContent=on?'Cette incarnation a sa propre fiche de combat.':current.note;
     $('ages').hidden=!on&&$('ages').children.length<2;
     for(const b of $('ages').children)b.setAttribute('aria-pressed',String(!on&&b.dataset.costume===current.look.id));
+    $('side-by-side').hidden=on;
     $('compare').textContent=on?'Voir la création':'Voir l’original';
     $('compare').setAttribute('aria-pressed',String(on));
     $('studio').hidden=on||!current.look.sheet;
@@ -213,13 +251,44 @@
     trialHint();
     viewLink();
   }
+  // Versus and the Dojo can use the same drawing with different inputs.
+  // Read only player 1's bindings. An absent profile uses the game defaults.
+  function keyLabels(){
+    function settings(key){
+      try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
+    }
+    const duel=settings('cqc-v048-bindings'),controls=settings('cqc-versus.profile.v1')?.controls;
+    const vs=duel?.p1&&duel.p2?duel.p1:null;
+    const core=controls?.schema===1&&controls.players?.length===2?controls.players[0]:null;
+    const fr={KeyA:'Q',KeyQ:'A',KeyW:'Z',KeyZ:'W',KeyM:',',Semicolon:'M',Comma:';',Period:':',Slash:'!'};
+    const names={Space:'Espace',ArrowUp:'↑',ArrowLeft:'←',ArrowRight:'→',ArrowDown:'↓',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite'};
+    function key(code,normal,french=false){
+      if(typeof code!=='string'||!/^[a-zA-Z0-9]{1,14}$/.test(code))return normal;
+      return (french&&Object.hasOwn(fr,code)&&fr[code])||(Object.hasOwn(names,code)&&names[code])||
+        code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Pavé ');
+    }
+    const special=key(vs?.special,'I'),azerty=controls?.layout==='azerty';
+    return {special,specialDown:'Bas + '+special,specialForward:'Avant + '+special,specialBack:'Arrière + '+special,
+      super:key(vs?.super,'O'),D:key(core?.d,'I',azerty),Super:key(core?.super,'O',azerty)};
+  }
+  const keys=keyLabels();
   function trialHint(){
     const name=$('motion').value;
     const special=name.startsWith('arcade')&&current.extras[Number(name.slice(6))];
-    const dojo=special&&special.input&&!special.input.startsWith('Mission');
-    $('dojo').parentElement.classList.toggle('arcade',!!dojo);
+    const shot=(name==='shoot'||name==='launch')&&current.shots[name==='shoot'?0:1];
+    const core=(root.CQC_AGE_CORE?.[current.uid]?.commands||[]).filter(m=>shot&&m.from&&shot.slots[m.from]===m.tag);
+    const alts=[...new Set(core.map(m=>m.input).filter(Boolean))];
+    const input=special?.input||alts.join(alts.some(x=>x.includes('puis'))?' / ':' ou ');
+    const dojo=input&&!input.startsWith('Mission');
+    const hints=[];
+    if(shot)hints.push('Versus · '+Object.keys(shot.slots).map(k=>keys[k]).join(' ou '));
+    if(input){
+      const legends=['D','Super'].filter(action=>input.split(' ').includes(action)).map(action=>action+'\u00a0sur\u00a0'+keys[action]);
+      hints.push((dojo?'Dojo · ':'')+input+(legends.length?' ('+legends.join(', ')+')':''));
+    }
+    $('dojo').parentElement.classList.toggle('arcade',!!special&&!!dojo);
     $('state').textContent=compare?'Choisis une création pour découvrir ses gestes et l’essayer en duel.':
-      special?.input?(dojo?'Dojo · ':'')+special.input+'. Essai sur J1 sans sauvegarde.':
+      hints.length?hints.join('\n')+'\nEssai sur J1 sans sauvegarde.':
       current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
   }
   function chooseTrack(name){
@@ -230,7 +299,7 @@
     $('frames').replaceChildren(...track.map(([key],i)=>{
       const b=document.createElement('button');b.type='button';
       b.title=poseName(key);b.setAttribute('aria-label','Pose '+(i+1)+' · '+poseName(key));
-      b.addEventListener('click',()=>{playState(false);index=i;paint();});
+      b.addEventListener('click',()=>{playState(false);index=i;viewLink();paint();});
       return b;
     }));
     $('frames').hidden=track.length<2;
@@ -255,7 +324,7 @@
     const rect=selected.getBoundingClientRect(),box=list.getBoundingClientRect();
     if(rect.top<box.top||rect.bottom>box.bottom)list.scrollTop+=rect.top-box.top-Math.floor((box.height-rect.height)/2/rect.height)*rect.height;
   }
-  function pick(row,original=false){
+  function pick(row,original=false,moment){
     if(!row)return;
     current=row;
     const pilot=$('motion').querySelector('[value=pilot]');
@@ -265,7 +334,13 @@
     for(const option of foot.children)option.disabled=foot.disabled;
     for(const [i,name] of ['shoot','launch'].entries()){
       const option=$('motion').querySelector('[value='+name+']');
-      option.hidden=option.disabled=!row.shots[i];
+      const shot=row.shots[i];
+      option.hidden=option.disabled=!shot;
+      if(shot){
+        const name=shot.label,duplicate=row.shots.some(s=>s!==shot&&s.label===name);
+        poses[option.value]=name;
+        option.textContent=name+(duplicate?' · '+keys[Object.keys(shot.slots)[0]]:'');
+      }
     }
     const arcade=$('arcade');
     arcade.replaceChildren();
@@ -277,7 +352,12 @@
       arcade.append(new Option(item.label,key));
     }
     changePeriod(row);showIncarnations(row);
-    zoomState(false);chooseTrack('idle');setCompare(original);
+    zoomState(!!moment?.zoom);
+    chooseTrack(moment?.name||'idle');
+    if(moment?.name===$('motion').value&&Number.isInteger(moment.step)&&moment.step>=0&&moment.step<track.length)
+      index=moment.step;
+    setCompare(original);
+    if(moment?.playing&&!compare&&track.length>1)playState(true);
     for(const b of $('list').children){
       const on=b.dataset.uid===row.uid;
       if(b.getAttribute('aria-current')!==String(on)){
@@ -303,6 +383,25 @@
     const n=(results.indexOf(current)+amount+results.length)%results.length;
     pick(results[n]);if(focus)$('list').children[n].focus({preventScroll:true});
   }
+  // Keep the moment of the movement across age changes. Sheet order alone is
+  // ambiguous, e.g. a paired card can share the other gesture in one costume.
+  function sameMoment(choice){
+    const was=$('motion').value;
+    let name=was;
+    if(was==='shoot'||was==='launch'){
+      const shot=current.shots[was==='shoot'?0:1];
+      const slot=Object.keys(shot.slots).find(k=>choice.shots.some(s=>s.slots[k]===shot.slots[k]));
+      const n=choice.shots.findIndex(s=>slot&&s.slots[slot]===shot.slots[slot]);
+      name=['shoot','launch'][n];
+    }else if(was.startsWith('arcade')){
+      const kind=current.extras[Number(was.slice(6))].kind;
+      const n=choice.extras.findIndex(s=>s.kind===kind);
+      name=n>=0?'arcade'+n:null;
+    }
+    if(!name)return;
+    const step=name===was?index:index===2?2:index===0?0:1;
+    return {name,step,playing,zoom};
+  }
   function changePeriod(row){
     const choices=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
     const box=$('ages');
@@ -313,9 +412,10 @@
       b.setAttribute('aria-pressed',String(choice===row));
       b.addEventListener('click',()=>{
         if(row===choice&&!compare)return;
+        const moment=sameMoment(choice);
         if(!$('category').value&&!terms().length){
           results[results.indexOf(current)]=choice;
-          pick(choice);
+          pick(choice,false,moment);
           box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
           return;
         }
@@ -324,16 +424,124 @@
         if($('category').value)$('category').value=choice.look.id;
         if(!terms().every(w=>choice.text.includes(w)))$('search').value='';
         current=choice;
-        search();
+        search(false,moment);
         box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
       });
       return b;
     }));
   }
+  // Pair only costumes of this exact fighter. An original portrait is a
+  // separate reference, never a body to which we can assign a height.
+  const pair=$('pair'),partner=$('partner'),pairArt=$('pair-art'),pairMotion=$('pair-motion');
+  const pairCtx=pairArt.getContext('2d');
+  const pairOther=()=>byActor.get(current.uid).find(row=>row.look.id===partner.value);
+  function pairFrame(row,key){
+    if(!row)return atlasCell(current,key,true);
+    if(onFoot(key)&&!row.look.pilot)return atlasCell(row,'idle');
+    if(key==='shoot'||key==='launch'||key.startsWith('arcade')){
+      const target=row===current?key:sameMoment(row)?.name;
+      return atlasCell(row,target||'idle');
+    }
+    return atlasCell(row,key);
+  }
+  function fitPair(other){
+    return [current,other].map(row=>{
+      const cells=track.map(([pose])=>pairFrame(row,pose));
+      const c=cells[index],foot=!!row?.look.pilot&&onFoot(track[index][0]);
+      const relative=!row?c.relativeHeight:foot?row.look.heightCm/expansion.heightCm[row.uid]*row.relativeHeight:row.relativeHeight;
+      // Use full width including asymmetrical silhouettes and extended arms.
+      const dims=envelope(cells),r=relative||1;
+      const anchors=cells.map(f=>(f.previewDatumX??f.w*f.pivot[0])/f.stature);
+      const left=Math.max(...anchors),right=Math.max(...cells.map((f,i)=>f.w/f.stature-anchors[i]));
+      return {c,r,width:(left+right)*r,head:dims.head*r,offset:(left-right)*r/2};
+    });
+  }
+  async function drawPair(row,key,ticket){
+    const other=pairOther(),both=fitPair(other);
+    const images=await Promise.all(both.map(s=>bitmap(s.c.file)));
+    if(ticket!==serial||!pair.open)return;
+    const density=Math.min(2,Math.max(1,devicePixelRatio||1));
+    const W=Math.round(pairArt.clientWidth*density),H=Math.round(pairArt.clientHeight*density);
+    if(W<1||H<1)return;
+    if(pairArt.width!==W||pairArt.height!==H){pairArt.width=W;pairArt.height=H;}
+    pairCtx.clearRect(0,0,W,H);
+    pairCtx.imageSmoothingEnabled=true;pairCtx.imageSmoothingQuality='high';
+    const fit=({head,width})=>Math.min(.86*H/head,.46*W/width);
+    const actors=both.filter(a=>!a.c.portrait);
+    const scale=Math.min(...actors.map(fit));
+    const floor=Math.min(H*.93,H*.5+scale*Math.max(...actors.map(a=>a.head))*.5);
+    pairArt.parentElement.style.setProperty('--floor',100*floor/H+'%');
+    for(const [side,entry] of both.entries()){
+      const {c,r,offset}=entry;
+      const size=c.portrait?fit(entry):scale;
+      const factor=size*r/c.stature;
+      const base=c.portrait?(H+c.h*factor)/2:floor;
+      const jumping=(!side||other)&&(key==='jump'||key==='pilot-jump'&&(!side||other.look.pilot));
+      const rise=jumping?Math.min(.115*H,Math.max(0,base-c.h*factor-H*.02)):0;
+      const x=c.previewDatumX??c.pivot[0]*c.w;
+      const mid=W*(side ? .75 : .25)+offset*size*(flip?-1:1);
+      stamp(pairCtx,c,images[side],factor,mid,base-c.pivot[1]*c.h*factor-rise,x);
+    }
+    const original=other?null:both[1].c;
+    const idleRight=other&&(onFoot(key)&&!other.look.pilot||
+      (key==='shoot'||key==='launch'||key.startsWith('arcade'))&&!sameMoment(other));
+    const displayed=other&&!idleRight?both[1].c.label:null;
+    $('pair-view').textContent=poseName(key)+(displayed&&displayed!==poseName(key)?' / '+displayed:'');
+    $('pair-note').textContent=original?.portrait?'Portrait d’origine hors échelle.':
+      original?'Original au repos.':idleRight?'Cette tenue reste au repos pour ce geste.':'Même échelle, même ligne de sol.';
+    pairArt.dataset.uid=row.uid;pairArt.dataset.first=row.look.id;
+    pairArt.dataset.second=partner.value;pairArt.dataset.pose=key;
+    pairArt.setAttribute('aria-label',[row.name,row.age,other?.age||'Original',$('pair-view').textContent].join(' · '));
+  }
+  function preparePair(){
+    const other=pairOther();
+    $('pair-second').textContent=other?.title||current.ep;
+    pairCtx.clearRect(0,0,pairArt.width,pairArt.height);
+    delete pairArt.dataset.second;
+    viewLink();paint();
+  }
+  function openPair(wanted){
+    if(compare||pair.open||!current)return;
+    const rest=byActor.get(current.uid).filter(r=>r!==current)
+      .sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
+    const original=new Option(current.original.portrait?'Portrait original':'Tenue d’origine','original');
+    partner.replaceChildren(...rest.map(r=>new Option(r.age,r.look.id)),original);
+    if(wanted==='original'||rest.some(r=>r.look.id===wanted))partner.value=wanted;
+    else if(rest.length)partner.value=(current.look.id==='oc-elder'?rest[0]:rest.at(-1)).look.id;
+    partner.disabled=!rest.length;
+    $('pair-mission').textContent=current.dossier.title;
+    $('pair-title').textContent=current.name;
+    $('pair-age').textContent=current.age;
+    $('pair-first').textContent=current.title;
+    pairMotion.replaceChildren(...[...$('motion').options].filter(o=>!o.disabled&&!o.hidden).map(o=>o.cloneNode(true)));
+    pairMotion.value=$('motion').value;
+    pair.showModal();
+    preparePair();
+  }
+  function stepPair(delta){
+    if(track.length<2)return;
+    playState(false);index=(index+delta+track.length)%track.length;
+    viewLink();paint();
+  }
+  $('side-by-side').onclick=()=>openPair();
+  $('pair-retry').onclick=paint;
+  $('leave-pair').onclick=()=>pair.close();
+  partner.onchange=preparePair;
+  pairMotion.onchange=()=>{
+    $('motion').value=pairMotion.value;
+    $('motion').dispatchEvent(new Event('change'));
+  };
+  $('pair-prev').onclick=()=>stepPair(-1);
+  $('pair-next').onclick=()=>stepPair(1);
+  $('pair-play').onclick=()=>$('play').click();
+  pair.addEventListener('close',()=>{
+    playState(false);viewLink();paint();
+  });
+  new ResizeObserver(()=>{if(pair.open)paint();}).observe(pairArt.parentElement);
   function terms(){
     return fold($('search').value).split(' ').filter(Boolean);
   }
-  function search(original=false){
+  function search(original=false,moment){
     const words=terms();
     const category=$('category').value,mission=$('episode').value;
     const found=new Map();
@@ -356,7 +564,7 @@
     $('found').textContent=results.length>1?results.length+' personnages':results.length?'Un personnage':'Aucun personnage';
     $('empty').hidden=!!results.length;
     if(results.length){
-      pick(results.includes(current)?current:results[0],original===true);
+      pick(results.includes(current)?current:results[0],original===true,moment);
     }else{
       playState(false);$('file').hidden=!phone.matches;
     }
@@ -384,11 +592,11 @@
   $('zoom').onclick=()=>{zoomState(!zoom);paint();};
   $('motion').onchange=()=>{
     chooseTrack($('motion').value);
-    playState(track.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches);paint();
+    playState(track.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches);viewLink();paint();
   };
   $('play').onclick=()=>{
-    if(track.length===1)chooseTrack('walk');
-    playState(!playing);paint();
+    if(track.length===1)chooseTrack($('motion').value==='pilot'?'pilot-walk':'walk');
+    playState(!playing);viewLink();paint();
   };
   $('directory-toggle').onclick=()=>directory($('directory').dataset.open!=='true',true);
   $('command').onclick=event=>{
@@ -396,6 +604,13 @@
     event.preventDefault();root.parent.postMessage({type:'cqc-admin-close'},location.origin);
   };
   document.addEventListener('keydown',event=>{
+    if(pair.open){
+      if(event.target.tagName!=='SELECT'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&
+        (event.key==='ArrowRight'||event.key==='ArrowLeft')){
+        event.preventDefault();stepPair(event.key==='ArrowRight'?1:-1);
+      }
+      return;
+    }
     if(event.key==='Escape'&&$('directory').dataset.open==='true'){event.preventDefault();directory(false,true);return;}
     if(event.defaultPrevented||event.ctrlKey||event.altKey||event.metaKey||event.target.matches('input,select'))return;
     if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
@@ -412,5 +627,9 @@
   const versions=byActor.get(params.get('uid'))||[];
   current=versions.find(r=>r.look.id===params.get('tenue'))||versions[0]||
     rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
-  search(versions.length>0&&params.get('origine')==='1');
+  const moment=versions.includes(current)&&current.look.id===params.get('tenue')?
+    {name:params.get('geste'),step:Number(params.get('pose'))-1}:null;
+  search(versions.length>0&&params.get('origine')==='1',moment);
+  const partnerId=params.get('duo');
+  if(moment&&(partnerId==='original'||versions.some(r=>r!==current&&r.look.id===partnerId)))openPair(partnerId);
 })(globalThis);
