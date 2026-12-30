@@ -939,7 +939,7 @@ test('Frame links in the workbook follow the same shot order as the gallery and 
   }
 });
 
-for(const part of ['ages-mains','ages-depart','ages-suivi','ages-lancer','pass18-vfx-catalog',
+for(const part of ['ages-commandes','ages-mains','ages-depart','ages-suivi','ages-lancer','pass18-vfx-catalog',
   'pass19-new-vfx-catalog','pass18-vfx-bridge','projectile-flight','ages-vol']){
   new Script(readFileSync(dir+'cqc-'+part+'.js','utf8')).runInContext(ctx);
 }
@@ -1071,7 +1071,7 @@ test('Post-release drawings, unready pages and devices keep the exact launcher, 
       }
     }
   }
-  assert.deepEqual([groups.size,linked,total,devices],[11,40,80,6]);
+  assert.deepEqual([groups.size,linked,total,devices],[15,56,112,6]);
   assert.equal(linked,Object.keys(ctx.CQC_AGE_FOLLOW).length);
   assert.equal(groups.size,Object.keys(proofs).length);
   for(const [file,cells] of groups){
@@ -1203,7 +1203,7 @@ test('All release previews fit their measured reference, with and without a load
       n++;
     }
   }
-  assert.deepEqual([n,follows],[3784,120]);
+  assert.deepEqual([n,follows],[3784,168]);
 });
 
 test('Shared effect boundaries use complementary cuts and planted devices stop at the ground',()=>{
@@ -1248,4 +1248,67 @@ test('The register follows the same Versus and Arcade indexes as the game, inclu
     return {uid,tenue:id,geste,nom:label,objet:gear?'pose':r?.[1].length?'lâcher':'conservé',dessins:poses.map(p=>p.file)};
   });
   assert.deepEqual(list,plain(annotated));
+  const drops=list.filter(r=>r.geste.startsWith('arcade')&&r.objet!=='conservé');
+  assert.equal(drops.length,45);
+  assert.ok(drops.every(r=>r.dessins.length===2));
+});
+
+test('The gallery selects the exact mode, card and controller slot for every workbook link, even when poses are shared',()=>{
+  let duel=0,dojo=0,otherDuel=0,otherDojo=0;
+  const differences=new Set();
+  const names=new Map(launches.flatMap(page=>page.acteurs.flatMap(a=>a.commandes.map(c=>
+    [a.uid+'::'+c.slot,c.nom.replace(/ — adaptation$/,'')]))));
+  assert.equal(names.size,579);
+  const commands=new Map(coreProof.commandes.map(c=>
+    [[c.uid,c.tenue,c.name,c.card].join(':'),c]));
+  assert.equal(commands.size,391);
+  for(const s of gestures){
+    const {uid,id}=s,choices=preview.orders(s);
+    const fallback=preview.inspect(s);
+    assert.ok(choices.length);
+    assert.equal(preview.inspect(s,'invalid'),fallback);
+    assert.equal(preview.inspect(s,'__proto__'),fallback);
+    assert.equal(new Set(choices.map(c=>c.code)).size,choices.length);
+    for(const choice of choices){
+      const shot=preview.inspect(s,choice.code);
+      assert.equal(shot.order,choice);
+      const {slot,cmd}=choice;
+      let expected,prop;
+      if(slot){
+        duel++;
+        const tag=s.slots[slot];
+        assert.equal(choice.code,'vs.'+slot);
+        assert.equal(choice.title,names.get(uid+'::'+slot));
+        const owner=uid==='archive__xof_hospital_1984'?'npc53__mosquito_tpp':uid;
+        expected=ctx.CQC_PASS18_VFX.versusEffect({def:{kind:'projectile',tag,id:owner+'::'+slot},x:50,y:18});
+        prop=items[uid]?.versus?.[slot];
+      }else{
+        dojo++;
+        const key=[uid,id,cmd.move,cmd.card].join(':'),row=commands.get(key);
+        assert.ok(row&&commands.delete(key),key);
+        assert.equal(choice.code,'dojo.'+row.name+(row.card?'.'+row.card:''));
+        assert.equal(choice.button,row.slot);
+        assert.ok(choice.input);
+        if(row.from)assert.equal(s.slots[row.from],row.tag);
+        else assert.equal(s.kind,row.kind);
+        expected=ctx.CQC_PASS18_VFX.coreEffect({kind:row.kind,move:row.name,m:{acidCard:row.card},x:50,y:18},{id:uid.slice(6)});
+        prop=items[uid]?.arcade?.[row.name+':'+(row.card||'')];
+      }
+      if(id===child){
+        assert.ok(prop);
+        assert.deepEqual(plain(shot.toy),prop);
+        assert.equal(shot.label,s.label);
+      }else{
+        assert.equal(shot.effect,expected);
+        assert.ok(shot.gear||shot.atlas?.file);
+        assert.ok(shot.label);
+      }
+      if(shot.effect!==fallback.effect||shot.toy?.[1]!==fallback.toy?.[1]){
+        differences.add(uid);
+        if(slot)otherDuel++;else otherDojo++;
+      }
+    }
+  }
+  assert.deepEqual([duel,dojo,commands.size],[1421,391,0]);
+  assert.deepEqual([otherDuel,otherDojo,differences.size],[40,29,32]);
 });

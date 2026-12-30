@@ -211,3 +211,21 @@ body:has(#pair[open]){overflow:hidden}
  #pair-motion{width:46%}
  #pair-play{min-width:70px}
 }
+
+/* Une pose peut servir à plusieurs techniques et à plusieurs cartes. */
+#order,#pair-order{text-overflow:ellipsis;color:var(--gold);font-size:.87rem}
+#order{margin-top:7px}
+#pair-order{width:min(380px,39%)}
+.pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:min(294px,calc(56% - 194px))}
+@media(max-width:800px){
+ .pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:calc(44% - 4px)}
+ #pair-order{width:calc(56% - 4px)}
+}
+@media(max-width:520px) and (min-height:521px){
+ #pair:has(#pair-order:not([hidden])){height:min(100dvh,calc(77vw + 364px))}
+ .pair-buttons:has(#pair-order:not([hidden])) #pair-motion,#pair-order{width:100%}
+}
+@media(max-height:520px) and (min-width:560px){
+ .pair-buttons:has(#pair-order:not([hidden])) #pair-motion{width:calc(45% - 91px)}
+ #pair-order{width:calc(55% - 106px)}
+}

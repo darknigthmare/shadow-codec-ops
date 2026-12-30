@@ -24,6 +24,7 @@
   <script defer src="../src/cqc-pass18-vfx-bridge.js"></script>
   <script defer src="../src/cqc-projectile-flight.js"></script>
   <script defer src="../src/cqc-optique-options.js"></script>
+  <script defer src="../src/cqc-ages-commandes.js"></script>
   <script defer src="../src/cqc-ages-vol.js"></script>
   <script defer src="../src/cqc-ages.js"></script>
 </head>
@@ -118,6 +119,7 @@
             </select>
             <button type="button" id="play" aria-pressed="false">Lire</button>
           </div>
+          <select id="order" hidden aria-label="Technique et mode de jeu"></select>
           <div id="frames" role="group" aria-label="Poses du mouvement"></div>
         </div>
         <div class="launch">
@@ -154,6 +156,7 @@
     <div class="pair-info"><span id="pair-view"></span><span id="pair-note"></span></div>
     <div class="pair-buttons">
       <select id="pair-motion" aria-label="Mouvement à comparer"></select>
+      <select id="pair-order" hidden aria-label="Technique à comparer"></select>
       <button id="pair-prev" aria-label="Pose précédente">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7z"/></svg>
       </button>

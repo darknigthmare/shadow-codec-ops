@@ -106,6 +106,7 @@ extra = {}
 uses = Counter()
 gestures = Counter()
 cartouches = []
+order_codes = {}
 views = {}
 pose_map = {
     'walk': ('walk', 1), 'passing': ('walk', 2), 'stride': ('walk', 3), 'passingBack': ('walk', 4),
@@ -126,6 +127,7 @@ for table, role in [(versus,'Versus'), (arcade['planches'],'Arcade')]:
                     slot = order['slot']
                     assert (*key, slot) not in base
                     views[key+(slot,)]=track
+                    order_codes[key+('Versus',slot,'')]='vs.'+slot
                     base[key + (slot,)] = (p['file'], order['tag'], order['nom'])
                     uses[role, key] += 1
                     cartouches.append((key, role, buttons[slot], order['nom'], '', p['file'],
@@ -145,8 +147,10 @@ for c in arcade['commandes']:
         sheet, button, title = extra[key + (c['kind'],)]
         shared = 'Arcade'
     card = cards[c['card']] if c['card'] else ''
+    order_codes[key+('Arcade',c['name'],card)]='dojo.'+c['name']+('.'+c['card'] if c['card'] else '')
     track=views[key+(c.get('from',c['kind']),)]
     cartouches.append((key,'Arcade',button,title,card,sheet,shared,c['name'],c['kind'],track))
+assert len(order_codes) == len(cartouches) == release['commandes'] == 1812
 assert len(base) == len({(i[0], i[7]) for i in cartouches if i[1] == 'Versus'})
 assert len(extra) == sum(len(p['acteurs']) for p in arcade['planches'])
 heights = {(r['uid'],r['costume']): r for r in load('gabarits')}
@@ -348,8 +352,10 @@ s.set_column(14,14,34,None,{'level':1})
 s.set_column(15,15,16,None,{'level':1})
 s.set_column(16,17,30,None,{'level':1})
 s.conditional_format(4,12,3+len(outfits),12,{'type':'cell','criteria':'>','value':0,'format':available})
-def pose_link(s,i,j,uid,age,track,step,label='Voir'):
+def pose_link(s,i,j,uid,age,track,step,label='Voir',code=None):
     query=f'?uid={uid}&tenue={age}&geste={track}&pose={step}'
+    if code:
+        query+='&ordre='+code
     s.write_formula(i,j,f'=HYPERLINK(\'Aperçu\'!$B$26&"{query}","{label}")',style(i,'url'),label)
 
 
@@ -366,8 +372,8 @@ for i,((uid,age),mode,command,name,card,page,source,slot,tag_id,track) in enumer
     write_row(s,i,[names[uid],ages[age],mode,command,name,'','','',hand_names[detail['objet']],
                    detail['nom'],drawings,card or '—',source,Path(page).name,uid,slot,tag_id],
               widths,{0:'name',1:'mid',2:'mid',8:'mid',10:'count',12:'mid',13:'id',14:'id',15:'id',16:'id'})
-    for j,(step,label) in enumerate([(3,'Prêt'),(4,'Lancer' if detail['objet']!='conservé' else 'Départ'),(6,'Suite')],5):
-        pose_link(s,i,j,uid,age,track,step,label)
+    for j,(step,label) in enumerate([(3,'Prêt'),(4,'Poser' if detail['objet']=='pose' else 'Lancer' if detail['objet']=='lâcher' else 'Départ'),(6,'Suite')],5):
+        pose_link(s,i,j,uid,age,track,step,label,order_codes[(uid,age,mode,slot,card)])
 s.set_column(13,16,31,None,{'level':1})
 s.conditional_format(4,10,3+len(cartouches),10,{'type':'cell','criteria':'>','value':0,'format':available})
 for term,form in [('Versus',tag),('Arcade',available)]:
@@ -424,6 +430,8 @@ summary=[
 ]
 source_file=['controle.json']*(len(summary)-4)+['equite.json']*4
 release_checks=[
+    ('Galerie','Commandes et tenues',release['commandes'],'Chaque commande pointe vers son geste et son projectile dans le bon mode. Une commande peut emprunter la pose d’une autre.'),
+    ('Galerie','Projectiles différents',release['variantes'],'Ces commandes donnent un autre projectile que le premier choix associé à la même pose. La galerie conserve la commande choisie.'),
     ('Galerie','Gestes à distance',release['gestes'],'Tous les dessins de départ des tenues concernées. Plusieurs commandes peuvent partager un dessin.'),
     ('Galerie','Départs avec main libérée',release['empreintes'],'Le personnage lâche l’objet. La main ouverte remplace la main qui le tenait.'),
     ('Galerie','Gestes avec deux poses de plus',release['accompagnements'],'Deux dessins du corps entier prolongent le lâcher. Les autres mouvements gardent leur animation de main.'),
@@ -482,7 +490,7 @@ overview.merge_range('A16:H16','02     /     OUVRIR UN REGISTRE',stripe)
 registers=[
     ('Personnages',f'{len(actors)} fiches. Comparer deux âges côte à côte. Les alias et les âges existants sont indiqués.'),
     ('Tenues',f'{len(outfits)} créations. Ouvrir la galerie, lire les intentions et comparer les tailles.'),
-    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Trois liens par commande pour voir le geste avant, pendant et après le lancer.'),
+    ('Commandes',f'{len(base)} commandes en Versus et {len(arcade["commandes"])} en Arcade. Chaque lien ouvre la technique, le mode et la carte à l’instant choisi.'),
     ('Accessoires',f'{len(toys["dessins"])} dessins pour les enfants. Les {len(shapes)} formes en vol reprennent les couleurs des objets tenus.'),
     ('Retouches',f'{sum(retouches.values())} poses corrigées sur {len(retouches)} tenues, sans double comptage.'),
     ('Contrôles','Rendus sur navigateur, essais au format mobile, collisions, duels et relecture contre Gander.'),

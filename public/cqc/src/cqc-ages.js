@@ -56,6 +56,32 @@
   function onFoot(key){return key==='pilot'||key.startsWith('pilot-');}
   function poseName(key){return key.startsWith('pilot-')?'À pied · '+poses[key.slice(6)]:poses[key];}
   const cache=new Map();
+  // A pair can span eleven atlas pages. Keep only the pages that can be
+  // used by this loop, and return to six entries as soon as playback stops.
+  let sequence=null,retryPlayback=false;
+  function trimImages(){
+    if(sequence){
+      for(const file of cache.keys())if(!sequence.files.has(file))cache.delete(file);
+    }
+    const limit=sequence?Math.min(14,sequence.files.size):6;
+    while(cache.size>limit)cache.delete(cache.keys().next().value);
+  }
+  function plan(){
+    const other=pair.open?pairOther():null;
+    const files=new Set();
+    for(const [pose,,tick] of track){
+      const cells=pair.open?[pairFrame(current,pose),pairFrame(other,pose)]:[atlasCell(current,pose)];
+      for(const c of cells){
+        files.add(c.file);
+        if(tick==null||!c.shot)continue;
+        const {gear,atlas,poses}=c.shot;
+        if(gear||atlas)files.add(gear?gear.page.file:atlas.file);
+        for(const p of poses)files.add(p.file);
+      }
+    }
+    sequence={files};
+    trimImages();
+  }
   function bitmap(file){
     if(cache.has(file)){
       const hit=cache.get(file);
@@ -69,7 +95,7 @@
       throw error;
     });
     cache.set(file,pending);
-    while(cache.size>6)cache.delete(cache.keys().next().value);
+    trimImages();
     return pending;
   }
   let results=rows,current,track=tracks.idle,index=0,timer=0,playing=false,serial=0;
@@ -83,7 +109,7 @@
     const {look}=row;
     if(key==='shoot'||key==='launch'||key.startsWith('arcade')){
       const shot=key.startsWith('arcade')?row.extras[Number(key.slice(6))]:row.shots[key==='shoot'?0:1];
-      return {...shot,stature:shot.standingHeight,shot:flight.inspect(shot)};
+      return {...shot,stature:shot.standingHeight,shot:flight.inspect(shot,order)};
     }
     if(key==='pilot')return {...look.pilot,stature:look.pilot.h};
     if(onFoot(key)){
@@ -150,23 +176,26 @@
     const y=zoom?Math.max(.018*H,top):top;
     const center=W/2+(flip?-1:1)*size*offset;
     stamp(ctx,c,image,scale,center,y,x,detail);
+    canvas.dataset.order=compare?'':order;
     canvas.dataset.phase=detail?String(detail.tick):'';
     canvas.dataset.uid=row.uid;canvas.dataset.costume=row.look.id;canvas.dataset.pose=compare?'original':key;
     canvas.setAttribute('aria-label',row.name+' · '+$('view').textContent);
   }
   function playState(yes){
     clearTimeout(timer);playing=yes;
+    sequence=null;retryPlayback=false;
+    if(!yes)trimImages();
     for(const id of ['play','pair-play']){
       $(id).setAttribute('aria-pressed',String(yes));$(id).textContent=yes?'Pause':'Lire';
     }
   }
-  async function paint(){
-    if(!current)return;
+  async function paint(due=0){
+    if(!current||document.hidden)return;
     clearTimeout(timer);
     const row=current,request=++serial,[key,delay,tick]=track[index];
     const c=atlasCell(row,key);
     const view=compare?(c.portrait?'Portrait d’origine':'Tenue d’origine'):momentLabel(key);
-    $('view').textContent=view;
+    $('view').textContent=tick!=null&&c.shot?view+' · '+c.shot.label:view;
     $('retry').hidden=true;$('feedback').textContent='';
     for(const [i,button] of [...$('frames').children].entries())button.setAttribute('aria-current',i===index?'step':'false');
     if(canvas.dataset.uid!==row.uid||canvas.dataset.costume!==row.look.id||compare!==(canvas.dataset.pose==='original')){
@@ -178,19 +207,45 @@
       pairMotion.value=$('motion').value;
       $('pair-prev').disabled=$('pair-next').disabled=track.length<2;
     }
-    const pending=setTimeout(()=>{if(request===serial)feedback.textContent='Ouverture du dessin…';},250);
+    let buffering=false;
+    const pending=setTimeout(()=>{
+      if(request===serial)feedback.textContent=buffering?'Préparation du geste…':'Ouverture du dessin…';
+    },250);
     try{
-      const [image,detail]=await Promise.all([bitmap(c.file),flight.prepare(c,tick,bitmap)]);
-      if(request!==serial)return;
-      $('feedback').textContent='';
-      draw(row,key,c,image,detail);
+      if(playing&&!compare&&!document.hidden&&!sequence)plan();
       if(pair.open)await drawPair(row,key,request);
+      else{
+        const [image,detail]=await Promise.all([bitmap(c.file),flight.prepare(c,tick,bitmap)]);
+        if(request!==serial)return;
+        draw(row,key,c,image,detail);
+      }
       if(request!==serial)return;
       feedback.textContent='';
-      if(playing&&!compare&&!document.hidden)timer=setTimeout(()=>{index=(index+1)%track.length;paint();},delay);
+      if(playing&&!compare&&!document.hidden&&sequence){
+        // Show the first pose immediately and decode the rest before
+        // advancing. A late response cannot restart a paused or replaced loop.
+        buffering=true;
+        const start=performance.now();
+        if(!sequence.ready)sequence.ready=Promise.all([...sequence.files].map(bitmap));
+        await sequence.ready;
+        if(request!==serial||!sequence||document.hidden)return;
+        buffering=false;feedback.textContent='';
+        // Keep authored timing on a warm loop. Never skip a drawing after
+        // a slow decode, even when the previous deadline is far behind.
+        const first=!Number.isFinite(due)||!due;
+        const next=first?start+delay:Math.max(due+delay,start+delay*.8);
+        timer=setTimeout(()=>{index=(index+1)%track.length;paint(next);},Math.max(0,next-performance.now()));
+      }
     }catch{
       if(request!==serial)return;
-      playState(false);ctx.clearRect(0,0,canvas.width,canvas.height);
+      playState(false);
+      if(buffering){
+        retryPlayback=true;
+        feedback.textContent='Geste incomplet. La lecture est en pause.';
+        $(pair.open?'pair-retry':'retry').hidden=false;
+        return;
+      }
+      ctx.clearRect(0,0,canvas.width,canvas.height);
       delete canvas.dataset.uid;delete canvas.dataset.pose;
       feedback.textContent='Dessin indisponible.';
       if(pair.open){
@@ -198,6 +253,10 @@
         $('pair-retry').hidden=false;
       }else $('retry').hidden=false;
     }finally{clearTimeout(pending);}
+  }
+  function retry(){
+    if(retryPlayback&&!compare&&track.length>1)playState(true);
+    paint();
   }
   function viewLink(){
     const view=new URL(location.href);
@@ -208,6 +267,8 @@
     const name=$('motion').value;
     if(name&&name!=='idle')view.searchParams.set('geste',name);
     else view.searchParams.delete('geste');
+    if(!compare&&order)view.searchParams.set('ordre',order);
+    else view.searchParams.delete('ordre');
     if(index>0&&!playing&&name!=='idle')view.searchParams.set('pose',String(index+1));
     else view.searchParams.delete('pose');
     if(pair.open)view.searchParams.set('duo',partner.value);
@@ -281,6 +342,41 @@
       super:key(vs?.super,'O'),D:key(core?.d,'I',azerty),Super:key(core?.super,'O',azerty)};
   }
   const keys=keyLabels();
+  let order='';
+  function recordFor(row,name){
+    if(name==='shoot'||name==='launch')return row.shots[name==='shoot'?0:1];
+    if(name.startsWith('arcade'))return row.extras[Number(name.slice(6))];
+  }
+  function orderName(o){
+    if(o.slot)return 'Versus · '+keys[o.slot]+' · '+o.title;
+    const card={pistol:'SOCOM',precision:'PSG-1',tranq:'MK22',burst:'Rafale',grenade:'Grenade',
+      shotgun:'Dispersion',carbine2:'Carabine double',shuriken2:'Shurikens'}[o.cmd.card];
+    if(card)return 'Dojo · '+card+' · ↓ + '+keys.D+' puis '+keys.D;
+    const binding=o.input?.replace(/\b(Super|D)\b/g,key=>keys[key])||'';
+    return binding.startsWith('Mission')?binding:'Dojo · '+binding;
+  }
+  function showOrders(name,wanted){
+    const s=recordFor(current,name),choices=s?flight.orders(s):[];
+    order=choices.find(o=>o.code===wanted)?.code||choices[0]?.code||'';
+    for(const select of [$('order'),$('pair-order')]){
+      select.replaceChildren(...choices.map(o=>new Option(orderName(o),o.code)));
+      select.hidden=choices.length<2;
+      select.value=order;
+      select.title=select.selectedOptions[0]?.textContent||'';
+    }
+  }
+  function changeOrder(wanted){
+    const name=$('motion').value;
+    if(!recordFor(current,name))return;
+    const at=index,active=playing;
+    playState(false);
+    chooseTrack(name,wanted);
+    index=at;
+    if(active)playState(true);
+    viewLink();paint();
+  }
+  $('order').onchange=event=>changeOrder(event.target.value);
+  $('pair-order').onchange=event=>changeOrder(event.target.value);
   function trialHint(){
     const name=$('motion').value;
     const special=name.startsWith('arcade')&&current.extras[Number(name.slice(6))];
@@ -300,9 +396,10 @@
       hints.length?hints.join('\n')+'\nEssai sur J1 sans sauvegarde.':
       current.look.sheet?'Essai sur J1. Ta tenue enregistrée reste intacte.':'Dessin disponible. Les mouvements de cette tenue sont en préparation.';
   }
-  function chooseTrack(name){
+  function chooseTrack(name,wanted){
     const choice=[...$('motion').options].find(o=>o.value===name&&!o.disabled);
     if(!choice)name='idle';
+    showOrders(name,wanted);
     track=name.startsWith('pilot-') ? tracks[name.slice(6)].map(([key,ms])=>[key==='idle'?'pilot':'pilot-'+key,ms]) : tracks[name];
     if(name==='shoot'||name==='launch'||name.startsWith('arcade')){
       const s=atlasCell(current,name,false).shot;
@@ -371,7 +468,7 @@
     }
     changePeriod(row);showIncarnations(row);
     zoomState(!!moment?.zoom);
-    chooseTrack(moment?.name||'idle');
+    chooseTrack(moment?.name||'idle',moment?.order);
     if(moment?.name===$('motion').value&&Number.isInteger(moment.step)&&moment.step>=0&&moment.step<track.length)
       index=moment.step;
     setCompare(original);
@@ -406,19 +503,18 @@
   function sameMoment(choice){
     const was=$('motion').value;
     let name=was;
-    if(was==='shoot'||was==='launch'){
-      const shot=current.shots[was==='shoot'?0:1];
-      const slot=Object.keys(shot.slots).find(k=>choice.shots.some(s=>s.slots[k]===shot.slots[k]));
-      const n=choice.shots.findIndex(s=>slot&&s.slots[slot]===shot.slots[slot]);
-      name=['shoot','launch'][n];
-    }else if(was.startsWith('arcade')){
-      const kind=current.extras[Number(was.slice(6))].kind;
-      const n=choice.extras.findIndex(s=>s.kind===kind);
-      name=n>=0?'arcade'+n:null;
+    if(recordFor(current,was)){
+      // Match the exact input across ages, even if a different drawing
+      // is used for it on the other side. An absent input stays at rest.
+      const names=['shoot','launch',...choice.extras.map((_,i)=>'arcade'+i)];
+      name=names.find(key=>{
+        const shot=recordFor(choice,key);
+        return shot&&flight.orders(shot).some(o=>o.code===order);
+      });
     }
     if(!name)return;
     const step=name===was||index<=6?index:1;
-    return {name,step,playing,zoom};
+    return {name,step,playing,zoom,order};
   }
   function changePeriod(row){
     const choices=byActor.get(row.uid).slice().sort((a,b)=>periods.indexOf(a.look.id)-periods.indexOf(b.look.id));
@@ -504,15 +600,18 @@
       (key==='shoot'||key==='launch'||key.startsWith('arcade'))&&!sameMoment(other));
     const displayed=other&&!idleRight?both[1].c.label:null;
     $('pair-view').textContent=momentLabel(key)+(tick==null&&displayed&&displayed!==poseName(key)?' / '+displayed:'');
+    const names=[...new Set(both.map(side=>side.c.shot?.label).filter(Boolean))].join(' / ');
     $('pair-note').textContent=original?.portrait?'Portrait d’origine hors échelle.':
       original?'Original au repos.':idleRight?'Cette tenue reste au repos pour ce geste.':
-      tick!=null?'Même échelle. Trajet raccourci pour observer le geste.':'Même échelle, même ligne de sol.';
+      tick!=null?names+' · Trajet abrégé.':'Même échelle, même ligne de sol.';
+    pairArt.dataset.order=order;
     pairArt.dataset.phase=tick==null?'':String(tick);
     pairArt.dataset.uid=row.uid;pairArt.dataset.first=row.look.id;
     pairArt.dataset.second=partner.value;pairArt.dataset.pose=key;
     pairArt.setAttribute('aria-label',[row.name,row.age,other?.age||'Original',$('pair-view').textContent].join(' · '));
   }
   function preparePair(){
+    sequence=null;
     const other=pairOther();
     $('pair-second').textContent=other?.title||current.ep;
     pairCtx.clearRect(0,0,pairArt.width,pairArt.height);
@@ -543,7 +642,7 @@
     viewLink();paint();
   }
   $('side-by-side').onclick=()=>openPair();
-  $('pair-retry').onclick=paint;
+  $('pair-retry').onclick=retry;
   $('leave-pair').onclick=()=>pair.close();
   partner.onchange=preparePair;
   pairMotion.onchange=()=>{
@@ -605,7 +704,7 @@
     move(relative,true);
   });
   $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-  $('retry').onclick=paint;
+  $('retry').onclick=retry;
   $('compare').onclick=()=>{setCompare(!compare);paint();};
   $('face').onclick=()=>{flip=!flip;$('face').setAttribute('aria-pressed',String(flip));paint();};
   $('zoom').onclick=()=>{zoomState(!zoom);paint();};
@@ -638,7 +737,8 @@
   });
   document.addEventListener('visibilitychange',()=>{
     clearTimeout(timer);
-    if(!document.hidden)paint();
+    if(document.hidden){serial++;sequence=null;trimImages();}
+    else paint();
   });
   phone.addEventListener('change',()=>{directory(false,false);$('file').hidden=!phone.matches&&!results.length;revealSelected();});
   new ResizeObserver(()=>paint()).observe(canvas.parentElement);
@@ -647,7 +747,7 @@
   current=versions.find(r=>r.look.id===params.get('tenue'))||versions[0]||
     rows.find(r=>r.uid==='roster50__sunny_mgs4')||rows[0];
   const moment=versions.includes(current)&&current.look.id===params.get('tenue')?
-    {name:params.get('geste'),step:Number(params.get('pose'))-1}:null;
+    {name:params.get('geste'),order:params.get('ordre'),step:Number(params.get('pose'))-1}:null;
   search(versions.length>0&&params.get('origine')==='1',moment);
   const partnerId=params.get('duo');
   if(moment&&(partnerId==='original'||versions.some(r=>r!==current&&r.look.id===partnerId)))openPair(partnerId);

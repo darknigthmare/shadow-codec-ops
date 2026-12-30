@@ -17,10 +17,10 @@ const orders=launches.flatMap(a=>a.commandes);
 const arcade=JSON.parse(await read('gestes-arcade.json'));
 const store=process.argv.includes('--write');
 const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
-const sources=['accompagnements.json','accessoires.json','gestes-arcade.json','tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
+const sources=['detail-lancers.json','accompagnements.json','accessoires.json','gestes-arcade.json','tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
   ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
       'src/cqc-ages.js','src/cqc-ages-generations.js','src/cqc-ages-memoire.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
-      'src/cqc-ages-mains.js','src/cqc-ages-depart.js','src/cqc-ages-lancer.js','src/cqc-ages-suivi.js','src/cqc-ages-vol.js',
+      'src/cqc-ages-commandes.js','src/cqc-ages-mains.js','src/cqc-ages-depart.js','src/cqc-ages-lancer.js','src/cqc-ages-suivi.js','src/cqc-ages-vol.js',
       'src/cqc-pass18-vfx-bridge.js','src/cqc-ages-objets.js','src/cqc-ages-accessoires.js','src/cqc-ages-core.js','src/cqc-pass17-core-costumes.js','src/cqc-ages-tirs.js','src/cqc-projectile-flight.js','src/cqc-cadence.js',
       'src/cqc-zombie-archive.js','src/cqc-pass17-costumes.js','src/cqc-sprite-renderer.js',
       'src/cqc-pass19-versus-spatial.js','src/cqc-pass19-world-scale.js'].map(f=>'../../../../public/cqc/'+f)];
@@ -97,6 +97,7 @@ async function gallery() {
         $('#motion').value='idle';$('#motion').dispatchEvent(new Event('change'));
       }
       await until(uid,'idle',id);total++;
+      if(total%50===0)console.log('Tenues contrôlées',total,'/',data.length);
       if(!button.isConnected||button.getAttribute('aria-current')!=='true')throw Error('Répertoire '+uid);
       const url=new URL($('#trial').href);
       if(url.searchParams.get('essai')!==uid||url.searchParams.get('tenue')!==id||$('#trial').hidden===!!row.sheet)
@@ -387,7 +388,10 @@ async function actors(core) {
   const scope=animated.filter(row=>!core||row.uid.startsWith('core__')).map(row=>row.uid+':'+row.tenue);
   assert.deepEqual([...keys].sort(),scope.sort());
   const attempts=[],duels=[];
-  for(const uid of keys)attempts.push(await page.evaluate(k=>ageQA.check(k),uid));
+  for(const uid of keys){
+    attempts.push(await page.evaluate(k=>ageQA.check(k),uid));
+    if(attempts.length%50===0)console.log(core?'Arcade':'Versus',attempts.length,'/',keys.length);
+  }
   if(!core) {
     for(let i=0;i<keys.length;i+=2){
       duels.push(await page.evaluate(pair=>ageQA.match(pair),[keys[i],keys[(i+1)%keys.length]]));
@@ -589,6 +593,7 @@ try {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(root+'costume-ages.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.getElementById('art')?.dataset?.uid);
+  page.on('console',m=>{if(m.text().startsWith('Tenues contrôlées '))console.log(m.text());});
   const galleryChecks=await page.evaluate(gallery);
   await page.close();
   console.log('Galerie',galleryChecks);

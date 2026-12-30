@@ -20,7 +20,7 @@ async function install(){
     }
   }
   rows.sort((a,b)=>a.s.uid.localeCompare(b.s.uid)||a.s.id.localeCompare(b.s.id));
-  const stats={gestes:0,images:0,accompagnements:0,retours:0,depots:0,accessoires:0,
+  const stats={commandes:0,variantes:0,gestes:0,images:0,accompagnements:0,retours:0,depots:0,accessoires:0,
     empreintes:0,personnages:0,minimum:1,bords:[]};
   const draw=g.drawImage,cut=g.clip,erase=g.clearRect,fill=g.fill;
   let frames=[],cuts=0,fills=0,stamps=0;
@@ -106,6 +106,37 @@ async function install(){
         stats.images++;
       }
     }
+    const menu=$('order'),orders=flight.orders(s);
+    if(menu.hidden!==(orders.length<2)||menu.options.length!==orders.length)throw Error('Choix '+q);
+    for(const [j,o] of orders.entries()){
+      if(menu.options[j].value!==o.code||!menu.options[j].textContent)throw Error('Commande '+q+' '+j);
+      if(!j){
+        if(art.dataset.order!==o.code)throw Error('Commande initiale '+q);
+      }else{
+        const before=stamps,start=time();
+        const trial=flight.inspect(s,o.code);
+        menu.value=o.code;menu.dispatchEvent(new Event('change'));
+        for(let i=0;;i++){
+          if(stamps>before&&art.dataset.order===o.code&&art.dataset.phase==='8')break;
+          if(!$('retry').hidden||time()-start>36000)throw Error('Commande inactive '+q+' '+o.code);
+          if(i<8)await Promise.resolve();
+          else await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+        if(trial.toy){
+          if(!fills)throw Error('Accessoire absent '+q+' '+o.code);
+        }else if(trial.atlas){
+          const src=CQC_PROJECTILE_FLIGHT.cell(trial.atlas,1,false)||trial.atlas.frames[1];
+          const [x,y,w,h]=src.rect;
+          if(!frames.some(f=>f.x===x&&f.y===y&&f.w===w&&f.h===h&&f.file===trial.atlas.file))
+            throw Error('Effet '+q+' '+o.code);
+        }
+        if(!$('view').textContent.includes(trial.label))throw Error('Nom '+q+' '+o.code);
+        if(trial.effect!==record.effect||trial.toy?.[1]!==record.toy?.[1])stats.variantes++;
+        const n=exposed();
+        if(n)stats.bords.push([q,8,o.code,n]);
+      }
+      stats.commandes++;
+    }
     stats.gestes++;
     seen.add(uid);
     if(cut)stats.empreintes++;
@@ -139,7 +170,7 @@ try{
   assert.deepEqual(errors,[]);
   const {minimum,...receipt}=result;
   assert.ok(minimum>.002);
-  assert.deepEqual(receipt,{gestes:946,images:7568,accompagnements:40,retours:240,depots:48,
+  assert.deepEqual(receipt,{commandes:1812,variantes:69,gestes:946,images:7568,accompagnements:56,retours:336,depots:48,
     accessoires:3032,empreintes:607,personnages:221,bords:[]});
   if(process.argv.includes('--write')){
     const data={...receipt,navigateur:browser.version(),largeur:980,hauteur:676};

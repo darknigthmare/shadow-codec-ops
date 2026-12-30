@@ -7,13 +7,46 @@
   const arc=new Set(['ball','marble','balloon','bear','football','cube','duck','bag','top','snowball']);
   const air=new Set(['frag-grenade','launcher-grenade','pineapple-grenade','telekinetic-fragment']);
   const flash=new Set(['pistol-tracer','rifle-tracer','sniper-tracer','shotgun-pellets','tranquilizer-dart']);
-  const cache=new WeakMap();
-  function inspect(s){
-    if(cache.has(s))return cache.get(s);
+  const effects={
+    'rifle-tracer':'Tir de fusil','psychic-distortion':'Onde psychique','launcher-grenade':'Grenade propulsée',
+    'frag-grenade':'Grenade à fragmentation','fortune-rail':'Canon sur rail','sniper-tracer':'Tir de précision',
+    'pistol-tracer':'Balle de pistolet','thrown-knife':'Couteau de jet','stinger-missile':'Missile Stinger',
+    'red-laser':'Rayon laser','acid-card':'Carte AC!D','tranquilizer-dart':'Fléchette tranquillisante',
+    'shotgun-pellets':'Chevrotine','flamethrower-stream':'Jet de flammes','boomerang':'Boomerang',
+    'pineapple-grenade':'Grenade quadrillée','four-point-shuriken':'Shuriken','nitrogen-cloud':'Nuage d’azote',
+    'hawk-dive':'Faucon','owl-puppet':'Marionnette','magnetic-metal':'Éclats de métal','hornet-swarm':'Essaim',
+    'crossbow-bolt':'Carreau','plastic-charge':'Charge de plastique','volgin-lightning':'Éclair',
+    'rocket-arm':'Bras propulsé','parasite-mist':'Brume','chaff-cloud':'Paillettes de brouillage',
+    'telekinetic-fragment':'Fragment en lévitation','ground-flame':'Nappe de feu','claymore-mine':'Mine',
+    'small-drone':'Éclaireur','ground-fissure':'Faille'
+  };
+  const labels={wire:'Bobine de fil',coldField:'Disque réfrigérant',charge:'Mallette'};
+  // One drawing can have several commands. The card and mode belong to
+  // the selected command, even when it borrows a Versus gesture.
+  const entries=new WeakMap(),cache=new WeakMap();
+  function orders(s){
+    if(entries.has(s))return entries.get(s);
+    const list=Object.keys(s.slots||{}).map(slot=>({
+      code:'vs.'+slot,slot,title:root.CQC_AGE_DUEL_NAMES?.[s.uid]?.[slot]||s.label
+    }));
+    for(const cmd of root.CQC_AGE_CORE?.[s.uid]?.commands||[]){
+      if(cmd.from?s.slots?.[cmd.from]!==cmd.tag:s.slots||s.kind!==cmd.kind)continue;
+      const name=cmd.move+(cmd.card?'.'+cmd.card:'');
+      const button=root.CQC_AGE_ARCADE_KEYS?.[s.uid]?.[name];
+      const input=cmd.input||(button==='super'?'Super':s.input?.replace(/ ou Super$/,''));
+      list.push({code:'dojo.'+name,cmd,input,button});
+    }
+    entries.set(s,list);
+    return list;
+  }
+  function inspect(s,wanted){
+    const choices=orders(s);
+    const order=choices.find(o=>o.code===wanted)||choices[0];
+    if(cache.has(order))return cache.get(order);
     const {uid,id,file,sha256,x,y,w,h,tip,pivot,clipPolygon}=s;
     const frame={file,sha256,rect:[x,y,w,h],pivot,clipPolygon,muzzleLocal:true,muzzle:[x+tip[0],y+tip[1],tip[2]]};
-    const slot=Object.keys(s.slots||{})[0],tag=slot?s.slots[slot]:s.kind;
-    const cmd=!slot&&root.CQC_AGE_CORE?.[uid]?.commands.find(c=>!c.from&&c.kind===s.kind);
+    const slot=order?.slot,cmd=order?.cmd;
+    const tag=slot?s.slots[slot]:cmd?.kind||s.kind;
     let toy,effect;
     if(id==='oc-child'){
       const items=root.CQC_AGE_TOYS?.[uid];
@@ -23,14 +56,16 @@
       const owner=uid==='archive__xof_hospital_1984'?'npc53__mosquito_tpp':uid;
       const vfx=root.CQC_PASS18_VFX;
       effect=slot?vfx.versusEffect({def:{kind:'projectile',tag,id:owner+'::'+slot},x:0,y:0}):
-        vfx.coreEffect({kind:s.kind,move:cmd?.move,x:0,y:0},{id:uid.slice(6)});
+        vfx.coreEffect({kind:tag,move:cmd?.move,m:{acidCard:cmd?.card},x:0,y:0},{id:uid.slice(6)});
     }
     const gear=cmd&&root.CQC_AGE_PROPS?.device(uid,id,cmd.move,tag);
     const atlas=!gear&&root.CQC_PASS18_VFX_CATALOG?.effects?.[effect];
     const anchored=fall.has(tag),lob=!anchored&&(toy?arc.has(toy[1]):air.has(effect));
     const poses=release.follow(frame)?.poses||[];
-    const shot={uid,id,gear,frame,poses,tag,toy,atlas,effect,anchored,lob,tip,base:s.standingHeight};
-    cache.set(s,shot);return shot;
+    const label=toy?s.label:gear?labels[tag]:effects[effect]||s.label;
+    const shot={uid,id,order,label,gear,frame,poses,tag,toy,atlas,effect,anchored,lob,tip,base:s.standingHeight};
+    if(order)cache.set(order,shot);
+    return shot;
   }
   function position(c,tick,still){
     const {base,tip:[x,y,angle],anchored,lob,toy,tag,atlas}=c.shot;
@@ -130,5 +165,5 @@
       g.restore();
     }
   }
-  root.CQC_AGE_FLIGHT_PREVIEW=Object.freeze({inspect,settings,prepare,margins,illustrate,fly});
+  root.CQC_AGE_FLIGHT_PREVIEW=Object.freeze({orders,inspect,settings,prepare,margins,illustrate,fly});
 })(globalThis);
