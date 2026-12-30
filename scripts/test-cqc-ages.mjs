@@ -356,6 +356,7 @@ test('Child and elder decisions cover the roster. A playable incarnation at a gi
         assert.ok(roster.get(other)?.[stage].existing.includes(other),other);
       }
       if(!eligible||existing.length)assert.equal(design,undefined,key);
+      if(eligible)assert.ok(design,key);
       if(!design){assert.equal(look,undefined,key);continue;}
       assert.ok(look,key);
       assert.equal(look.label,label+' · '+design.nom);
@@ -375,6 +376,12 @@ test('Child and elder decisions cover the roster. A playable incarnation at a gi
         assert.equal(look.bodyCm,memory.heightCm[uid]);
       }
     }
+  }
+  assert.equal(looks.size,562);
+  for(const uid of ['roster50__huey_pw','npc53__zero_2014_mgs4']){
+    const child=looks.get(uid+':oc-child');
+    assert.ok(child.bodyCm<child.heightCm&&child.bodyCm<memory.heightCm[uid],uid);
+    assert.ok(child.bodyCm>100);
   }
   const sources=new Set(rows.map(r=>r.uid));
   for(const r of memory.actors){
