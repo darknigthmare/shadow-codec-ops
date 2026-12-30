@@ -27,6 +27,13 @@
  function height(value,options={}){
   const d=descriptor(value,options),{uid,costume,sourceUID,entry,mapped,scoped}=d,explicit=scoped&&Number.isFinite(scoped.metres)?scoped:records.get(sourceUID)||mapped&&records.get(mapped);
   const oldPixels=finite(options.originalPixels,entry?.displayHeight||historicalMachineHeight(mapped||sourceUID));
+  // Adult projections can grow out of the original child silhouette.
+  // Neither early-service clothes nor projections change collision units.
+  if(!options.simulation && costume==='oc-adult' && Number.isFinite(d.option?.heightCm)){
+    const metres=d.option.heightCm/100, pixels=metres*pixelsPerMetre;
+    return {uid,costume,sourceUID,metres,pixels,originalPixels:oldPixels,ratio:pixels/oldPixels,
+      evidence:'original-design-estimate',sources:[],scope:'Projection adulte, taille estimée pour le dessin.'};
+  }
   if(explicit)return {...explicit,uid,costume,sourceUID,pixels:explicit.metres*pixelsPerMetre,originalPixels:oldPixels,ratio:explicit.metres*pixelsPerMetre/oldPixels};
   // A drawn chassis can have no base sprite. Retain its own rig's standing
   // height on screen, but keep the historical scale of contacts and replays.

@@ -79,8 +79,22 @@
       if(active)available++;
       for(const control of [ui.controls[slot],ui.mobile[slot]]){
         control.label.hidden=!active;
-        control.select.replaceChildren(...options.map(option=>{const node=ui.document.createElement('option');node.value=option.id;node.textContent=displayLabel(option);return node;}));
-        control.select.value=chosen(slot,fighter?.uid);control.select.disabled=!active;
+        const current=chosen(slot,fighter?.uid);
+        let title='';
+        control.select.replaceChildren(...options.map(option=>{
+          const node=ui.document.createElement('option');
+          const full=displayLabel(option);
+          node.value=option.id;
+          // The name and its dossier remain in the wardrobe. Fit the age
+          // choice on the two small controls beside each portrait.
+          const age=option.id==='oc-adult'||option.id==='oc-young';
+          node.textContent=age?full.split(' · ')[0]:full;
+          if(age)node.title=full;
+          if(current===option.id)title=full;
+          return node;
+        }));
+        control.select.title=title;
+        control.select.value=current;control.select.disabled=!active;
       }
     }
     ui.bar.hidden=!available;

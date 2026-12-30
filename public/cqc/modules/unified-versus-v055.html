@@ -38,7 +38,7 @@ body.story55 .game-head,body.story55 .game-help,body.story55 #touch45{display:no
 @media(prefers-reduced-motion:reduce){.hud-reprise-track i{transition:none}}
 /* Portrait buffers follow their real boxes; native artwork keeps one uniform scale. */
 .portrait{height:auto;flex:1 1 0;min-height:180px;overflow:hidden}
-.portrait .portraitZoom{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;width:36px;height:36px;padding:0;color:#e0d397;background:#06110dea;border:1px solid #77866b;cursor:zoom-in}
+.portrait .portraitZoom{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:36px;height:36px;padding:0;color:#e0d397;background:#06110dea;border:1px solid #77866b;cursor:zoom-in}
 .portrait .portraitZoom:is(:hover,:focus-visible,[aria-pressed=true]){background:#d4c383;color:#142218;border-color:#f3e7b4}
 .portrait .portraitZoom[aria-pressed=true]{cursor:zoom-out}
 .portrait .portraitZoom[aria-pressed=true] .plus{display:none}
@@ -287,6 +287,7 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-transfert-reperes.js"></script>
 <script src="../src/cqc-retombees.js"></script>
 <script src="../src/cqc-recalage.js"></script>
+<script src="../src/cqc-ages-pages.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>

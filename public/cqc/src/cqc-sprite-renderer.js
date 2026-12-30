@@ -546,6 +546,18 @@
   }
   function selectFrame(entry, pose = {}) {
     const source=sourceFrame(entry,pose);
+    // Keep the command's original contact. Insert the drawn anticipation
+    // and follow-through strictly inside its existing timing windows.
+    if (entry.heightCm && pose.animationActive===true && pose.moveKind==='melee' &&
+        entry.actionMap?.[pose.moveSlot]==='attack' && !pose.ko && !pose.hit &&
+        !pose.getup && !pose.jump && !pose.reducedMotion && pose.motion!==false &&
+        Number.isFinite(pose.phaseProgress) && pose.phaseProgress>=0 && pose.phaseProgress<1) {
+      const phase=pose.attackPhase;
+      const poseName=phase==='startup' && pose.phaseProgress>=.55 ? 'windup'
+        : phase==='recovery' && pose.phaseProgress<.42 ? 'follow' : null;
+      const frame=poseName && entry.actions[poseName]?.frames[0];
+      if (frame) return {...source,phase,frame,action:poseName,index:0,transition:true};
+    }
     const base=root.CQC_ENCHAINEMENT?.select(entry,pose,source,walkEnabled) || source;
     return root.CQC_TALON?.select(entry,pose,base,walkEnabled) || base;
   }
@@ -670,7 +682,7 @@
     const physical = root.CQC_PASS19_WORLD_SCALE?.height?.(fighter);
     const pixels = finite(physical?.pixels) && physical.pixels > 0 ? physical.pixels : entry.displayHeight;
     // A mechanical reinterpretation is a separately sized body, not an enlarged coat.
-    const transformed = entry.costumeConcept?.family === 'metalgear';
+    const transformed = entry.costumeConcept?.family === 'metalgear' || fighter?.costume === 'oc-adult';
     return { pixels, statureUID: transformed ? `${entry.uid}:${fighter?.costume || 'metalgear'}` : entry.uid,
       evidence: physical?.evidence || 'preserved-display-height' };
   }
