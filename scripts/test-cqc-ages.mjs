@@ -481,7 +481,7 @@ test('New looks are separate lossless drawings. Each atlas, pilot and motion cel
     assert.equal(option.provenance.canonicalAppearanceAttested,false);
     assert.equal(option.sprite.actions.walk.frames.length,4);
     const frames=Object.values(option.sprite.actions).flatMap(a=>a.frames);
-    assert.equal(new Set(frames.filter(f=>f.file===sheet.file||f.file===r.file).map(f=>[f.file,...f.rect].join())).size,13,uid);
+    assert.equal(new Set(frames.filter(f=>f.file===sheet.file||f.file===r.file||Object.values(r.revisions||{}).some(v=>v.file===f.file)).map(f=>[f.file,...f.rect].join())).size,13,uid);
   }
   assert.equal(used.size,manifest.length);
 });
@@ -564,7 +564,7 @@ test('Each launch drawing owns its pixels, its measured socket and the exact lis
     }
   }
   assert.equal(evidence.size,Object.values(shots).flat().length);
-  assert.equal(marked.size,415);
+  assert.equal(marked.size,1421);
 });
 
 test('Versus selects a drawn release only for its own costume, actor, command, phase and tag',()=>{
@@ -612,5 +612,67 @@ test('Bad or duplicate launch metadata never replaces a valid movement cycle',()
     assert.equal(actor.ageLaunch,undefined);
     assert.equal(actor.actions.shoot,undefined);
     assert.equal(actor.actions.walk.frames.length,4);
+  }
+});
+
+const repairs=JSON.parse(readFileSync(root+'reprises.json'));
+test('Replacement poses use their own scale and the original owner. Every page loads once and stays inside its cut',()=>{
+  const {archive}=game(rows,{CQC_GENERATIONS:expansion,CQC_AGE_SHOTS:shots});
+  const seen=new Set(),people=new Set(),pages=new Set();
+  for(const page of repairs){
+    const file=readFileSync('public/cqc/'+page.file);
+    assert.ok(!pages.has(page.sha256));
+    pages.add(page.sha256);
+    assert.equal(file.length,page.bytes);
+    assert.equal(createHash('sha256').update(file).digest('hex'),page.sha256);
+    assert.equal(file.toString('ascii',8,16),'WEBPVP8L');
+    assert.match(page.pngSha256,/^[a-f0-9]{64}$/);
+    const size=file.readUInt32LE(21);
+    assert.deepEqual([(size&16383)+1,((size>>>14)&16383)+1],[page.width,page.height]);
+    const samples=[];
+    for(const {uid,tenue,pose,repere} of page.acteurs){
+      const key=uid+':'+tenue;
+      const owner=dossier.get(key),cell=owner.revisions[pose];
+      const who=key+':'+pose;
+      assert.ok(!seen.has(who)&&poses.includes(pose),who);
+      assert.ok(owner.sheet.file.endsWith('/gestes-'+repere.split(':')[0]+'.webp'));
+      assert.deepEqual([cell.file,cell.sha256,cell.width,cell.height],[page.file,page.sha256,page.width,page.height]);
+      const actor=archive.optionFor(uid,tenue)?.sprite;
+      assert.ok(actor,who);
+      const n=poses.indexOf(pose);
+      const actual=n<4?actor.actions.walk.frames[n]:actor.actions[pose].frames[0];
+      assert.equal(actual.file,cell.file,who);
+      assert.deepEqual(plain(actual.rect),[cell.x,cell.y,cell.w,cell.h]);
+      assert.equal(actor.sourceFrameHeights[cell.file],cell.standingHeight);
+      const files=Object.values(actor.actions).flatMap(a=>a.frames.map(f=>f.file));
+      assert.deepEqual(plain(actor.agePages.map(v=>v.file)),[...new Set(files)]);
+      samples.push(cell);seen.add(who);people.add(key);
+    }
+    for(let y=.5;y<page.height;y++){
+      const spans=samples.flatMap(s=>photoSpans(s,y)).sort((a,b)=>a[0]-b[0]);
+      for(let j=1;j<spans.length;j++){
+        assert.ok(spans[j-1][1]-spans[j][0]<.001,page.file+' @ '+y);
+      }
+    }
+  }
+  assert.equal(people.size,41);
+  assert.equal(seen.size,64);
+  assert.equal(seen.size,expansion.rows.reduce((a,r)=>a+Object.keys(r.revisions||{}).length,0));
+});
+
+test('Corrupt replacement frames cannot hide a valid costume or leak a neighbouring image into the fight',()=>{
+  const sample=expansion.rows.find(v=>v.revisions);
+  const [pose,cell]=Object.entries(sample.revisions)[0];
+  const other=poses.find(v=>v!==pose);
+  const bad=[
+    {idle:cell},{[pose]:null},{[pose]:{...cell,file:'assets/ages/../reprise-12.webp'}},
+    {[pose]:{...cell,x:cell.width}},{[pose]:{...cell,standingHeight:0}},
+    {[pose]:{...cell,previewDatumX:-1}},{[pose]:{...cell,sha256:sample.sheet.sha256}},
+    {[pose]:cell,[other]:cell},{[pose]:cell,[other]:{...cell,x:cell.x+1,standingHeight:cell.standingHeight-1}}
+  ];
+  for(const revisions of bad){
+    const {archive}=game(rows,{CQC_GENERATIONS:{rows:[{...sample,revisions}]}});
+    assert.equal(archive.optionFor(sample.uid,sample.id),null);
+    assert.ok(archive.optionFor(rows[0].uid,rows[0].id));
   }
 });

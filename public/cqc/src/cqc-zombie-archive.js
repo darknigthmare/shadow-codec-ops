@@ -3533,6 +3533,29 @@
     sprite.review.limits=['Création originale. Treize poses et '+(sheets.length===1?'un geste de lancement':'deux gestes de lancement')+' vers la droite, reflet à gauche.'];
   }
 
+  // A corrected pose can live on a different page from the other eleven.
+  // Validate the entire set before changing any frame or its source scale.
+  function revisedFrames(row,frames) {
+    if (!row.revisions) return {};
+    const heights={},seen=new Set(),patched={};
+    for (const [action,cell] of Object.entries(row.revisions)) {
+      if (!ageCells.includes(action) || !cell || !validCell(cell)) return;
+      const {file,sha256,width,height,x,y,w,h,standingHeight,previewDatumX}=cell;
+      const key=[file,x,y,w,h].join();
+      if (!/^assets\/ages\/reprise-\d+\.webp$/.test(file) ||
+          !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
+          ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
+          x+w>width || y+h>height || standingHeight>height || cell.contour || seen.has(key) ||
+          (heights[file] && heights[file]!==standingHeight) || !paintedCell(cell) ||
+          !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w) return;
+      seen.add(key);
+      heights[file]=standingHeight;
+      patched[action]=frameFor(cell);
+    }
+    Object.assign(frames,patched);
+    return heights;
+  }
+
   function ageEntry(row) {
     if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !row.sheet ||
         row.origin!=='invented' || row.family!=='alternate' ||
@@ -3554,7 +3577,8 @@
     const frames=readCells(sheet,row.sha256,ageCells);
     if (!frames || row.file===sheet.file) return;
     const score=ageScore(row.uid);
-    if (score) return {frames,score};
+    const pages=revisedFrames(row,frames);
+    if (score&&pages) return {frames,score,pages};
   }
   // These two actors have an articulated original and no base sprite.
   // Never apply the adult human default when swapping to their drawn costumes.
@@ -3588,6 +3612,7 @@
     if (age) {
       applyCells(sprite,row.sheet,row.file,age.frames);
       Object.assign(sprite,age.score,{heightCm:row.heightCm});
+      Object.assign(sprite.sourceFrameHeights,age.pages);
       const {actions}=sprite;
       // A jab that uses a planted leg must not advance the walking clock.
       actions.walk={fps:10,loop:true,frames:ageWalk.map(k=>age.frames[k])};
@@ -3595,6 +3620,13 @@
       for (const pose of ['jump','windup','follow']) actions[pose]={fps:0,loop:false,frames:[age.frames[pose]]};
       sprite.review.limits=['Création originale. Treize dessins vers la droite, reflet à gauche.'];
       attachLaunch(sprite,row);
+      if (sprite.ageLaunch || row.revisions) {
+        const pages=new Map();
+        for (const action of Object.values(actions)) {
+          for (const f of action.frames) if (!pages.has(f.file)) pages.set(f.file,f);
+        }
+        sprite.agePages=[...pages.values()];
+      }
     } else addActionSheet(sprite,row,choice);
     // Keep Cimes' original signed entries and their provenance visible to
     // the wardrobe. The renderer augments only the selected incarnation.

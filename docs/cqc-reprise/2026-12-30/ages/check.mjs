@@ -16,7 +16,7 @@ const launches=launchPages.flatMap(p=>p.acteurs);
 const orders=launches.flatMap(a=>a.commandes);
 const store=process.argv.includes('--write');
 const digest=async file=>createHash('sha256').update(await read(file)).digest('hex');
-const sources=['tirs.json','registre.json','planches.json','generations.json','planches-generations.json',
+const sources=['tirs.json','reprises.json','registre.json','planches.json','generations.json','planches-generations.json',
   ...['modules/costume-ages.html','modules/unified-versus-v055.html','modules/core-v032.html',
       'src/cqc-ages.js','src/cqc-ages-generations.js','src/cqc-ages-memoire.js','src/cqc-ages-pages.js','src/cqc-ages-references.js','src/cqc-ages.css',
       'src/cqc-ages-tirs.js','src/cqc-projectile-flight.js','src/cqc-cadence.js',
@@ -146,8 +146,9 @@ function install() {
     return painted;
   };
   function stamp(canvas,row,face,k) {
-    const cell=k==='idle'?row:row.sheet.cells[k];
-    const file=k==='idle'?row.file:row.sheet.file;
+    const correction=row.revisions?.[k];
+    const cell=k==='idle'?row:(correction||row.sheet.cells[k]);
+    const file=k==='idle'?row.file:(correction?.file||row.sheet.file);
     const shot=seen.get(canvas)?.find(s=>s.file===file&&s.face===face&&s.rect===[cell.x,cell.y,cell.w,cell.h].join());
     if(!shot)throw Error([row.uid,canvas.id,face,k,file,JSON.stringify(seen.get(canvas))].join(' '));
     return shot.bounds;
@@ -219,7 +220,7 @@ function install() {
         expect(bounds[2]>bounds[0]&&bounds[3]>bounds[1]&&bounds[0]<canvas.width&&bounds[3]>0,'visibilité '+name);
         heights.push(bounds[3]-bounds[1]);
       }
-      if(game&&['oc-young','oc-adult'].includes(id)){
+      if(game){
         const records=(CQC_AGE_SHOTS[uid]||[]).filter(s=>s.id===id);
         for(const m of Object.values(actor.combat.moves).filter(m=>m.kind==='projectile')){
           const key=m.slot,shot=records.find(s=>s.slots[key]===m.tag);

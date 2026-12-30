@@ -632,9 +632,8 @@
   function framesFor(entry, options = {}) {
     // Both authored action directions must be ready before a match starts.
     // Portrait-only requests still load just their historical idle view.
-    if (entry.ageLaunch && options.action !== 'idle') {
-      return [...entry.actions.idle.frames,entry.archiveActionFrame,
-        entry.actions.shoot.frames[0],...(entry.actions.launch?.frames || [])];
+    if (entry.agePages && options.action !== 'idle') {
+      return entry.agePages;
     }
     if (entry.techniqueFrames && options.action !== 'idle') {
       return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),

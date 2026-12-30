@@ -32,7 +32,9 @@ Chaque série jouable comprend un repos, quatre temps de marche, un saut, une ga
 
 Les 790 créations sont jouables, soit 10 270 dessins de base. Les deux pilotes possèdent en plus une silhouette et douze poses à pied pour l’étude en galerie. Choisir le mouvement dans la liste pour l’observer image par image.
 
-Les [gestes de tir et de lancer](tirs.json) ajoutent 250 dessins aux 154 tenues de jeune adulte et d’âge adulte dotées de techniques à distance en Versus. Les 415 commandes sont vérifiées dans les deux orientations. Le repère d’émission est mesuré sur l’objet ou l’arme du dessin. Une seconde pose permet par exemple de distinguer un lancer d’un tir. Les commandes de mêlée et les autres tenues conservent leurs gestes.
+Les [gestes de tir et de lancer](tirs.json) ajoutent 874 dessins aux 528 tenues dotées de techniques à distance en Versus. Les 1 421 commandes sont vérifiées dans les deux orientations. Le repère d’émission est mesuré sur l’objet ou l’arme du dessin. Une seconde pose permet par exemple de distinguer un lancer d’un tir. Les commandes de mêlée et les autres tenues conservent leurs gestes.
+
+Les [retouches de poses](reprises.json) remplacent 64 dessins dans 41 tenues. Elles concernent notamment la garde, les appuis et les chutes. Ce sont des corrections du cycle principal. Elles ne s’ajoutent pas au nombre de poses.
 
 La taille affichée et les règles de collision sont indépendantes. La hauteur visible des personnages en fauteuil tient compte de la position assise. Pour Chris âgé et Huey enfant dans *Peace Walker*, la roue arrière sert de repère lorsque le buste se déplace. Les pilotes de Khamsin et de Big Boss dans *Snake’s Revenge* utilisent le gabarit de leur machine en combat. Le menu des poses donne accès aux pilotes à pied. La caméra des équipes tient compte des remplaçants géants dès la mise en place. Les parties de Core conservent leurs choix dans le replay.
 

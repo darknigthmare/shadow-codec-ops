@@ -89,6 +89,8 @@
       return {...sheet.cells[key.slice(6)],file:sheet.file,stature:sheet.standingHeight};
     }
     if(key==='idle')return {...look,stature:look.h};
+    const revision=look.revisions?.[key];
+    if(revision)return {...revision,stature:revision.standingHeight};
     const sheet=look.sheet;
     return {...sheet.cells[key],file:sheet.file,stature:sheet.standingHeight};
   }
