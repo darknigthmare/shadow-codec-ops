@@ -50,11 +50,11 @@ function rig(){
   const page=createContext({...target(),document:{...doc(),getElementById:()=>frame}});
   runInContext(lib('codex-ecoute'),page);
   const reader=page.CQC_CODEX_ECOUTE.bind(button,dialog);
-  function paint(f,p,t,before,max,gait,rate=1){
+  function paint(f,p,t,before,max,gait,rate=1,study){
     tick=t;
     time+=Math.max(1,t-before)/60/rate;
     for(const node of live)if(node.end<=time){live.delete(node);node.onended?.()}
-    reader.step(view,f,p,t,before,max,gait);
+    reader.step(view,f,p,t,before,max,gait,study);
   }
   function move(f,slot,face=1,stride=1,rate=1){
     reader.stop();
@@ -217,7 +217,8 @@ test('Le viseur, la capsule et le camouflage suivent les événements de la tech
     const cut=r.move(r.who('raiden'),'throw',face);
     assert.deepEqual(cut.map(v=>v.tick),[12]);r.is(cut[0],face===1?'hf':'swipe');
   }
-  assert.equal(r.move(r.who('crying_wolf'),'specialForward').length,0);
+  const search=r.move(r.who('crying_wolf'),'specialForward');
+  assert.equal(search.length,1);r.is(search[0],'dial');
 });
 
 test('Le curseur privé ne modifie aucun événement projeté et respecte le mode de mouvement réduit',()=>{
@@ -258,5 +259,135 @@ test('Le changement de tenue remplace le tir par le couteau de gala sur les deux
     const standard=r.move({...m,costume:'original'},'specialDown',face);
     assert.deepEqual(standard.map(v=>v.tick),blade.map(v=>v.tick));
     assert.notEqual(standard[0].buffer.duration,blade[0].buffer.duration);
+  }
+});
+
+test('La préécoute suit le geste de recherche, le soin et le fourreau sans confirmer leur résultat',()=>{
+  const r=rig();r.button.fire('click');
+  for(const [id,slot,clip] of [
+    ['crying_wolf','specialForward','dial'],['snake_acid','specialForward','cardSlip'],
+    ['vamp','specialBack','cloth'],['sam','specialForward','scabbard']
+  ])for(const face of [-1,1]){
+    const f=r.who(id),frame=f.combat.moves[slot].startup;
+    const out=r.move(f,slot,face);
+    assert.deepEqual(out.map(v=>v.tick),[frame]);
+    r.is(out[0],clip);
+  }
+});
+
+test('La pression de la vanne vient du même opérateur que la technique isolée',()=>{
+  const r=rig();r.button.fire('click');
+  for(const id of ['raven','khamsin','python_mpo'])for(const face of [-1,1]){
+    const f=r.who(id),m=f.combat.moves.utility,t=m.startup;
+    const shot=r.view.CQC_CODEX_VISEE.sample(f,'utility',t-1,face);
+    assert.equal(shot.actor.r,0);
+    const out=r.move(f,'utility',face);
+    assert.deepEqual(out.map(v=>v.tick),[t]);
+    r.is(out[0],'latch');
+    r.reader.stop();
+    const start=r.voices.length;
+    r.paint(f,{moveSlot:'utility',face},t,t-1,t+m.active+m.recovery-1);
+    assert.equal(r.voices.length,start+1);
+    r.is(r.voices[start],'latch');
+  }
+});
+
+function studyRoom(){
+  const r=rig();r.button.fire('click');
+  for(const module of ['garde','choc'])runInContext(lib(module),r.view);
+  return {...r,study:key=>r.view.CQC_CHOC.study(key).frames};
+}
+function studyTick(r,f,a,t,before,face=1,rate=1,options={}){
+  r.paint(f,{...a[t],face,...options},t,before,a.length-1,null,rate,a);
+}
+
+test('Les douze réactions du Codex suivent l’impulsion montrée, dans les deux sens et aux quatre vitesses',()=>{
+  const r=studyRoom(),f=r.who('solid');
+  for(const [id,clips] of Object.entries({
+    cover:[[4,'strap'],[15,'guard']],brace:[[4,'kneel'],[15,'guard']],duck:[[5,'hem']],
+    break:[[0,'breach']],power:[[0,'slam']],high:[[0,'hit']],low:[[0,'shin']],
+    shock:[[0,'discharge']],round:[[0,'snap']],blade:[[0,'cut']],throw:[[0,'lift']],lift:[[0,'vault']]
+  })){
+    const a=r.study(id),snapshot=JSON.stringify(a);
+    for(const face of [1,-1])for(const rate of [1,.5,.25,.125]){
+      r.reader.stop();
+      const start=r.voices.length;
+      for(let i=0;i<a.length;i++)studyTick(r,f,a,i,i-1,face,rate);
+      const heard=r.voices.slice(start);
+      assert.deepEqual(heard.map(v=>v.tick),clips.map(c=>c[0]),id);
+      heard.forEach((v,i)=>{r.is(v,clips[i][1]);assert.equal(v.pan,0);});
+      if(heard.length>1)assert.ok(Math.abs((heard[1].at-heard[0].at)*60*rate-11)<1e-6);
+    }
+    assert.equal(JSON.stringify(a),snapshot);
+  }
+  assert.equal(r.devices.length,1);
+});
+
+test('Une pression traversée entre deux dessins sonne une fois, sans écho après une pause',()=>{
+  const r=studyRoom(),f=r.who('raiden'),a=r.study('cover');
+  for(const [t,before]of [[3,0],[9,3],[14,9],[20,14],[20,14],[20,20]])studyTick(r,f,a,t,before);
+  assert.deepEqual(r.voices.map(v=>v.tick),[9,20]);
+  r.is(r.voices[1],'guardPlate');
+  r.reader.stop();
+  assert.equal(r.live.size,0);
+  studyTick(r,f,a,21,20);
+  studyTick(r,f,a,40,39);
+  assert.equal(r.voices.length,2);
+  const blade=r.study('blade');
+  studyTick(r,f,blade,1,0);
+  assert.equal(r.voices.length,2);
+  studyTick(r,f,blade,0,blade.length-1);
+  assert.equal(r.voices.length,3);r.is(r.voices.at(-1),'clash');
+  r.page.fire('blur');
+  studyTick(r,f,blade,0,blade.length-1);
+  assert.equal(r.voices.length,3);
+  assert.equal(r.live.size,0);
+});
+
+test('Aucun contact à partir d’un dessin masqué ou retiré par le mouvement réduit',()=>{
+  const r=studyRoom(),f=r.who('solid'),a=r.study('round');
+  studyTick(r,f,a,0,-1,1,1,{reducedMotion:true});
+  r.paint(f,{...a[0],face:1},0,-1,a.length-1);
+  assert.equal(r.voices.length,0);
+  const js=lib('codex-tenues');
+  assert.match(js,/sound\?\.step\(runtime,fighter,p,t,before,\+timeline.max,gait,studyAction\)/);
+  assert.match(js,/sound\?\.step\(runtime,fighter,pose\(0\),0,-1,\+timeline.max,gait,studyAction\)/);
+});
+
+test('Le rappel à vide garde son poussoir et la mine attend réellement une immobilité en démonstration',()=>{
+  const r=rig();r.button.fire('click');
+  for(const name of ['original-fighters-reprise','canonical-combat-reprise'])runInContext(lib(name),r.view);
+  const [pilot]=r.view.CQC_ORIGINAL_FIGHTERS.clone();
+  const fixture=[r.who('viper')];
+  r.view.CQC_CANONICAL_COMBAT_REPRISE.apply(fixture);
+  const viper=fixture[0],slot='specialDown';
+  for(const face of [-1,1]){
+    const heard=r.move(pilot,slot,face);
+    assert.deepEqual(heard.map(v=>v.tick),[pilot.combat.moves[slot].startup]);
+    r.is(heard[0],'plunger');
+    const {startup,requiresStillFrames}=viper.combat.moves[slot];
+    assert.ok(requiresStillFrames>startup);
+    const pose=r.view.CQC_CODEX_VISEE.sample(viper,slot,startup,face);
+    assert.ok(pose.activation);
+    const before=r.view.CQC_CODEX_VISEE.sample(viper,slot,startup-1,face);
+    assert.equal(before.traps.length,0);
+    assert.equal(pose.tick,startup);
+    assert.equal(pose.traps.length,1);
+    assert.equal(pose.traps[0].x,pose.actor.x+face*148);
+    const markers=pose.events.filter(e=>e.type==='trapPlaced');
+    assert.equal(markers.length,1);
+    assert.equal(markers[0].frame,startup);
+    assert.equal(markers[0].targetPosition,pose.traps[0].x);
+    const mine=r.move(viper,slot,face);
+    assert.deepEqual(mine.map(s=>s.tick),[startup]);
+    r.is(mine[0],'latch');
+    // Without a stationary target the ordinary duel still refuses the mine.
+    const engine=r.view.CQCCombat048Pass8;
+    const state=engine.create(viper,viper,{training:true,freeMeter:true,freeResource:true});
+    const owner=face>0?state.a:state.b;
+    assert.ok(engine.start(state,owner,slot));
+    for(let i=0;i<startup;i++)engine.step(state,[engine.empty(),engine.empty()]);
+    assert.equal(state.traps.length,0);
+    assert.equal(state.events.some(e=>e.type==='trapPlaced'),false);
   }
 });

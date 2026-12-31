@@ -71,7 +71,7 @@ try {
       await page.waitForFunction(enabled => document.body.classList.contains('cqc-team-match') === enabled, team);
       await page.waitForTimeout(1700);
       assert.equal(layers.size, 6);
-      for (const [width, height] of [[844,390],[667,375],[568,272],[390,844]]) {
+      for (const [width, height] of [[844,390],[667,375],[568,272],[390,844],[768,1024],[1366,768]]) {
         await page.setViewportSize({width,height});
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
         const layout = await page.evaluate(measure);
@@ -79,7 +79,7 @@ try {
         assert.equal(layout.controls, team ? 18 : 14);
         assert.ok(layout.fight[2] >= 350 && layout.fight[3] >= 190);
         assert.deepEqual(layout.failures, [], JSON.stringify(layout));
-        if (width === 844 || width === 390) await page.screenshot({
+        if (width === 844 || width === 390 || width === 1366) await page.screenshot({
           path:path.join(evidence, 'versus-' + (team ? 'duo-' : 'solo-') + width + '.jpg'), quality:92
         });
       }
@@ -93,5 +93,5 @@ try {
     } finally { await page.close(); }
   }
   await writeFile(path.join(evidence, 'versus-touch.json'), JSON.stringify(report,null,2) + '\n');
-  console.log('Versus OK — 2 matches, 8 layouts, 6 train layers, pause and resume');
+  console.log('Versus OK — 2 matches, 12 layouts, 6 train layers, pause and resume');
 } finally { await browser.close(); }

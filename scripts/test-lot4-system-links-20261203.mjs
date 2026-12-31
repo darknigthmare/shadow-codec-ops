@@ -133,11 +133,18 @@ test('Chronicles admits the real reviewed Raptor only with its native source, as
 
 test('all four shared mode pages load the Raptor source and native adapter before roster linking', async () => {
   for (const page of ['chronicles-v056.html', 'arcade-chronicles-v055.html', 'combat-academy-v053.html', 'finisher-archive-v053.html']) {
-    const source = await read('modules/' + page);
+    let source = await read('modules/' + page);
+    const archive=page==='finisher-archive-v053.html';
+    if(archive){
+      assert.ok(source.includes('src/cqc-relecture.js'));
+      assert.ok((await read('src/cqc-relecture.js')).includes('unified-versus-v055.html?embed=conclusions'));
+      source=await read('modules/unified-versus-v055.html');
+      assert.ok(source.includes('window.CQC_RELECTURE=Object.freeze('));
+    }
     const catalog = source.indexOf('src/cqc-pass39-raptor-sprite-catalog.js');
     const native = source.indexOf('src/cqc-pass39-raptor-native.js');
     const combat = source.indexOf('src/cqc-pass19-combat-additions.js');
-    const links = source.indexOf('src/cqc-pass26-mode-roster-links.js');
+    const links = source.indexOf(archive?'CQC_PASS19_ROSTER_NATIVE.install(FIGHTERS)':'src/cqc-pass26-mode-roster-links.js');
     assert.ok(catalog >= 0 && native > catalog && native > combat && links > native, page);
   }
 });

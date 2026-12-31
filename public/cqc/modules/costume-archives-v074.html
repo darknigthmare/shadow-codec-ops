@@ -5,10 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CQC — Vestiaire d’archives</title>
 <link rel="stylesheet" href="../src/cqc-reconciled-static-costumes-20261210.css">
+<style>
+.archive-tabs{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.archive-tabs>*{padding:.75rem 1rem;display:flex;align-items:center;gap:.45rem;min-height:44px;flex-wrap:wrap}
+.archive-tabs strong{border-bottom:2px solid #daca7d}
+.archive-tabs a{background:#152c22;border:1px solid #72896c;text-decoration:none;font-weight:bold}
+.archive-tabs a:is(:hover,:focus-visible){background:#233e2e;border-color:#e4cc81}
+.archive-tabs span{color:#c3d6c6;font-weight:400;font-size:.89rem}
+</style>
 </head>
 <body data-costume-archive-viewer>
 <main class="archive-shell">
   <header class="archive-heading"><div><div class="archive-kicker">Réseau d’opérations</div><h1>Vestiaire d’archives</h1></div><a id="archive-command" href="../index.html">Retour au commandement</a></header>
+  <nav class="archive-tabs" aria-label="Collections du vestiaire">
+    <strong aria-current="page">Archives</strong>
+    <a id="open-ages" href="costume-ages.html">Autres vies <span>Versions jeunes et adultes</span></a>
+  </nav>
   <p class="archive-intro">Consulte les dessins des tenues, de leurs silhouettes d’origine aux créations CQC. Chaque dossier conserve son incarnation et son état de relecture.</p>
   <form class="archive-filters" onsubmit="return false">
     <label>Rechercher un dossier<input id="archive-query" type="search" placeholder="Personnage, tenue ou époque" autocomplete="off"></label>

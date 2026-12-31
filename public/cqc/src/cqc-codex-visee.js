@@ -25,21 +25,31 @@
     if(move.kind==='melee'&&move.requiresStagger&&move.tag==='zandatsu'&&move.level!=='throw'){
       reference.lastHit=state.frame;reference.hit=1;
     }
+    // Only the isolated demonstration needs an established observation.
+    // Wait with both actors at rest. The real engine still checks the
+    // target's distance, movement, ground contact and cloak on activation.
+    // Put the reference inside the inspection frame, with room for its feet.
+    if(move.kind==='stationaryMine'&&move.requiresStillFrames===60){
+      reference.x=owner.x+face*148;
+      for(let t=0;t<move.requiresStillFrames;t++)
+        engine.step(state,[engine.empty(),engine.empty()]);
+    }
+    const lead=state.frame;
     owner.meter=100;
     if(!engine.start(state,owner,slot))return null;
     if(move.kind==='projectile')root.CQC_PASS19_NATIVE_AIM?.prepare?.(owner,move,
       engine.box(reference),{frame:state.frame});
-    return {engine,fighter,costume:fighter.costume,slot,face,move,state,owner,frames:[],pending:new Map(),turns:[]};
+    return {engine,fighter,costume:fighter.costume,slot,face,move,state,owner,lead,frames:[],pending:new Map(),turns:[]};
   }
 
   function capture(run){
     const {state:s,owner:p,move,slot,face,pending}=run;
-    const tick=s.frame,events=[],shots=[],projectiles=[];
+    const tick=s.frame-run.lead,events=[],shots=[],projectiles=[];
     for(const e of s.events){
-      if(e.frame!==tick||e.actor!==p.slot)continue;
+      if(e.frame!==s.frame||e.actor!==p.slot)continue;
       if(emission(e))pending.set(e.id,e);
       else if(actions.has(e.type)||e.type.startsWith('buff:')&&e.target===p.slot){
-        events.push(e);
+        events.push(run.lead?{...e,frame:tick}:e);
         if(e.type==='return'||e.type==='ricochet')run.turns=run.turns.concat(e);
       }
     }
@@ -63,7 +73,7 @@
     const release=p.attack&&move.kind==='projectile'&&root.CQC_PASS19_NATIVE_AIM?.releaseActor?.(p,move);
     const attack=release?.attack||(p.attack&&{...p.attack});
     if(release)attack.t=p.attack.t;
-    const actor={f:p.f,slot:p.slot,x:p.x,y:p.y,vx:p.vx,vy:p.vy,face:p.face,life:p.life,hit:p.hit,
+    const actor={f:p.f,slot:p.slot,x:p.x,y:p.y,vx:p.vx,vy:p.vy,face:p.face,life:p.life,hit:p.hit,r:p.r,
       crouch:p.crouch,onGround:p.onGround,attack,projectiles};
     const fx=s.fx.filter(f=>f.t>0&&(f.kind==='blast'||f.kind==='smoke-cloud')).map(f=>({...f}));
     const traps=s.traps.filter(t=>!t.dead&&t.owner===p.slot).map(t=>({...t}));

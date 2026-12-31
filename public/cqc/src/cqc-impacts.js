@@ -2,7 +2,7 @@
  * only as long as its effect, outside the match and the replay stream. */
 (function(root){
   'use strict';
-  const contacts=new WeakMap(),rounds=new WeakMap();
+  const contacts=new WeakMap(),rounds=new WeakMap(),deflections=new WeakMap();
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const edge='#10202dcc',white='#fffee6';
   const colours={
@@ -73,6 +73,9 @@
     const metal=d.f.visual?.kind==='machine'||!!d.f.combat.passive?.machine||
       d.f.visual?.outfit==='cyborg'||/cyborg|chassis|mecha|metal[-_]gear/.test(d.f.costume||'');
     let rim=near,x=near,y=b.y+b.h*(low?.8:.45),angle=0;
+    // A point-blank reflection can relocate the projectile on its first tick.
+    const incomingX=q&&q.x-(q.vx||0),incomingY=q&&q.y-(q.vy||0);
+    let inbound;
     if(q){
       // Project the leading edge onto the tick's swept segment. A short hold
       // or a subsequent side switch must not drag the spark to the torso.
@@ -80,6 +83,14 @@
       x=clamp(q.x-distance*(q.vx||0),b.x,b.x+b.w);
       y=clamp(q.y-distance*(q.vy||0),b.y,b.y+b.h);
       angle=Math.atan2(q.vy||0,Math.abs(q.vx||0));
+      // A straight shot can start inside the guard. Measure its path from
+      // launch or reflection before the next parry overwrites the velocity.
+      const start=q.reflections?deflections.get(q):0;
+      if(q.age>start&&q.vx&&!q.returned&&!m.gravity&&!m.homing&&!m.fuse&&!(q.bounces<m.bounces)){
+        const speed=Math.hypot(q.vx,q.vy||0);
+        const along=((x-incomingX)*q.vx+(y-incomingY)*(q.vy||0))/speed;
+        inbound=Math.max(0,(q.age-start-1)*speed+along);
+      }
     }else if(h){
       const top=Math.max(h.y,b.y),bottom=Math.min(h.y+h.h,b.y+b.h);
       if(top<=bottom)y=clamp(line(h,m),top,bottom);
@@ -117,6 +128,11 @@
       // Keep its identity off the effect and retain the original point.
       if(q){
         rounds.set(f,q);
+        if(inbound!==undefined)mark.inbound=inbound;
+        if(result==='reflect'){
+          deflections.set(q,q.age);
+          mark.approach={x:incomingX,y:incomingY};
+        }
         if(tag==='ballistic'&&root.CQC_PASS18_VFX_CATALOG?.versusMoveEffects?.[m.id]?.effect==='shotgun-pellets')mark.spread=7;
       }
       else if(m.fuse||m.kind==='trap'||m.kind==='stationaryMine')mark.device=true;

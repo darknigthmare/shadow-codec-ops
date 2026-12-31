@@ -170,3 +170,28 @@ test('Core distingue la météo native du décor hérité et laisse les surfaces
     assert.deepEqual(heard,[expected]);
   }
 });
+
+test('La vitre lance du verre et le mât un éclat d’acier au premier point de contact',()=>{
+  for(const [slot,glass] of [['light',true],['low',false]]){
+    const hits=[];
+    duel('torture_room',180,{slot,n:116,times:[1,40,80],observe(s,i){
+      for(const q of D.sounds(s)||[]){
+        if(q.type!=='lamp')continue;
+        if(q.kind==='drop'){
+          assert.equal(q.glass,glass);
+          assert.ok(D.splashes(s,2).some(f=>f.x===q.x&&f.age>=0&&f.age<1));
+        }
+        hits.push([i,q]);
+      }
+    }});
+    const arriving=hits.filter(([,q])=>q.kind==='drop');
+    assert.equal(arriving.length,1);
+    const [frame,q]=arriving[0];
+    assert.deepEqual(ticks(glass?'glassDrop':'metalDrop'),[frame]);
+    assert.deepEqual(ticks(glass?'metalDrop':'glassDrop'),[]);
+    assert.ok(voices.some(v=>v.frame===frame&&Math.abs(v.pan-(q.x-640)/800)<1e-5));
+    const breakAt=hits.find(([,q])=>q.kind==='break')[1];
+    if(glass)assert.notEqual(breakAt.x,breakAt.centre);
+    else assert.equal(breakAt.x,breakAt.centre);
+  }
+});

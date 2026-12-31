@@ -38,7 +38,7 @@ body.story55 .game-head,body.story55 .game-help,body.story55 #touch45{display:no
 @media(prefers-reduced-motion:reduce){.hud-reprise-track i{transition:none}}
 /* Portrait buffers follow their real boxes; native artwork keeps one uniform scale. */
 .portrait{height:auto;flex:1 1 0;min-height:180px;overflow:hidden}
-.portrait .portraitZoom{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;width:36px;height:36px;padding:0;color:#e0d397;background:#06110dea;border:1px solid #77866b;cursor:zoom-in}
+.portrait .portraitZoom{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:36px;height:36px;padding:0;color:#e0d397;background:#06110dea;border:1px solid #77866b;cursor:zoom-in}
 .portrait .portraitZoom:is(:hover,:focus-visible,[aria-pressed=true]){background:#d4c383;color:#142218;border-color:#f3e7b4}
 .portrait .portraitZoom[aria-pressed=true]{cursor:zoom-out}
 .portrait .portraitZoom[aria-pressed=true] .plus{display:none}
@@ -98,6 +98,8 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-pass9-projectile-art.js"></script>
 <script src="../src/cqc-impacts.js"></script>
 <script src="../src/cqc-eclats-fin.js"></script>
+<script src="../src/cqc-meridien.js"></script>
+<script src="../src/cqc-legende-fin.js"></script>
 <script src="../src/cqc-tranchant.js"></script>
 <script src="../src/cqc-tranchant-reperes.js"></script>
 <script src="../src/cqc-tranchant-tenues.js"></script>
@@ -284,7 +286,17 @@ body.original-reprise .roster{grid-auto-rows:minmax(130px,1fr);align-content:str
 <script src="../src/cqc-transfert.js"></script>
 <script src="../src/cqc-transfert-reperes.js"></script>
 <script src="../src/cqc-retombees.js"></script>
+<script src="../src/cqc-ages-appuis.js"></script>
 <script src="../src/cqc-recalage.js"></script>
+<script src="../src/cqc-ages-pages.js"></script>
+<script src="../src/cqc-ages-generations.js"></script>
+<script src="../src/cqc-ages-tirs.js"></script>
+<script src="../src/cqc-ages-objets.js"></script>
+<script src="../src/cqc-ages-accessoires.js"></script>
+<script src="../src/cqc-ages-mains.js"></script>
+<script src="../src/cqc-ages-depart.js"></script>
+<script src="../src/cqc-ages-suivi.js"></script>
+<script src="../src/cqc-ages-lancer.js"></script>
 <script src="../src/cqc-zombie-archive.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-library.js"></script>
 <script src="../src/cqc-pass19-native-wardrobe-static-compat.js"></script>
@@ -1142,7 +1154,9 @@ function resetDojo(){if(!state||!dojo.on)return;window.CQC_BRUITAGES?.silence();
 const Combat=window.CQCCombat048Pass8||window.CQCCombat046||window.CQCCombat045;window.CQC_PASS7_COMBAT_FIDELITY?.attachEngine(Combat);window.CQC_PASS19_VERSUS_SPATIAL?.registerRenderer('pass19-world-camera-v1');let lastMatchNotified=false,trial45=null;
 const dojoGuide=window.CQC_DOJO_GUIDE.attach($('#dojoGuide'),()=>{if(!paused&&trial45)resetDojo();});
 const FIN46=window.CQC_FINISHERS_053;window.CQC_PASS19_ROSTER_NATIVE.finishers(FIN46,FIGHTERS);window.CQC_CANONICAL_COMBAT_REPRISE?.applyFinishers(FIN46);window.CQC_PASS6_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS7_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS8_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS9_COMBAT_FIDELITY?.applyFinishers(FIN46,FIGHTERS);window.CQC_PASS10_COMBAT_FIDELITY.applyFinishers(FIN46,FIGHTERS);
-window.CQC_XOF_1984?.finishers(FIN46,FIGHTERS);let finishSettings46={mode:'stylized',window:300,captions:true};let finishProgress46={done:{},history:[]};try{finishSettings46={...finishSettings46,...JSON.parse(localStorage.getItem('cqc-v046-finisher-settings')||'{}')};finishProgress46={...finishProgress46,...JSON.parse(localStorage.getItem('cqc-v046-finishers')||'{}')}}catch{}let finishWindow46=null,finishScene46=null,finishOpen46=false,finishWho46=0,finishPaused46=false,finishLast46=0;
+window.CQC_XOF_1984?.finishers(FIN46,FIGHTERS);
+if(originalModeReprise)window.CQC_MERIDIEN.install(FIN46,FIGHTERS);
+let finishSettings46={mode:'stylized',window:300,captions:true};let finishProgress46={done:{},history:[]};try{finishSettings46={...finishSettings46,...JSON.parse(localStorage.getItem('cqc-v046-finisher-settings')||'{}')};finishProgress46={...finishProgress46,...JSON.parse(localStorage.getItem('cqc-v046-finishers')||'{}')}}catch{}let finishWindow46=null,finishScene46=null,finishOpen46=false,finishWho46=0,finishPaused46=false,finishLast46=0;
 function saveFinish46(){try{localStorage.setItem('cqc-v046-finisher-settings',JSON.stringify(finishSettings46));localStorage.setItem('cqc-v046-finishers',JSON.stringify(finishProgress46))}catch{}}
 function finishProfile46(actor){return FIN46.profiles[actor?.f?.uid]||null}
 function beginFinishWindow46(w){if(dojo.on||finishSettings46.mode==='off'||!w)return false;const p=finishProfile46(w);if(!p)return false;finishWindow46={winner:w.slot,loser:w.slot?0:1,t:0,max:Number(finishSettings46.window)||300,profile:p};$('#finishPromptText46').textContent=`${fighterLabelPass18(w.f)} peut choisir une conclusion avec ${commands45(w.slot).super}, seul ou avec bas, avant ou arrière.`;$('#finishOptions46').innerHTML=p.finishers.map((f,i)=>`<button class="finish-option46" data-fin="${i}"><kbd>${escape45(finishCommand45(w.slot,i))}</kbd><b>${escape45(f.name)}</b><small>${f.family.toUpperCase()} · ${f.tone.toUpperCase()}</small></button>`).join('');for(const b of $$('#finishOptions46 [data-fin]'))b.onclick=()=>startFinisher46(Number(b.dataset.fin));$('#finishPrompt46').classList.remove('hidden');$('#finishMeter46').style.width='100%';return true}
@@ -1160,13 +1174,28 @@ function startFinisher46(index){if(!finishWindow46)return;const fin=finishWindow
 function standardWin46(){const w=state.winner===0?state.a:state.b;finishWindow46=null;finishScene46=null;$('#finishPrompt46').classList.add('hidden');$('#finisherCaption46').classList.add('hidden');showResult(w)}
 function advanceFinisher46(ms){if(finishWindow46){finishWindow46.t+=ms/(1000/60);const left=clamp(1-finishWindow46.t/finishWindow46.max,0,1);$('#finishMeter46').style.width=(left*100)+'%';if(left<=0)standardWin46();return}if(finishScene46){finishScene46.frame+=ms/(1000/60);window.CQC_BRUITAGES?.finisher(finishScene46);if(finishScene46.frame>=finishScene46.duration){const scene=finishScene46;finishScene46=null;$('#finisherCaption46').classList.add('hidden');showResult(scene.winner===0?state.a:state.b,scene.fin)}}}
 function familyColor46(f){return({cqc:'#ead8a4',ballistic:'#f1d58c',sniper:'#c8e6f2',blade:'#dbe9ec',explosive:'#ff9b55',psychic:'#c59adf',fire:'#ff7044',electric:'#75ddff',mechanical:'#aebec8',beast:'#d2bd93',card:'#d4afe5',capture:'#80d1a7',trap:'#ddb06d',cold:'#b5efff',tactical:'#9bc4b2'}[f]||'#e2c46f')}
-function drawFinisher46(){const sc=finishScene46;if(!sc)return;const c=$('#game').getContext('2d'),s=state,t=clamp(sc.frame/sc.duration,0,1),phase=sc.fin.phases[Math.min(sc.fin.phases.length-1,Math.floor(t*sc.fin.phases.length))],winner=sc.winner===0?s.a:s.b,loser=sc.winner===0?s.b:s.a,col=familyColor46(sc.fin.family);const dir=sc.winner===0?1:-1,ax=640-dir*(160-120*Math.min(1,t*2.1)),vx=640+dir*120;let aPose={time:s.frame/60,attack:false,guard:false,hit:false},vPose={time:s.frame/60,attack:false,guard:false,hit:false},vy=568,alpha=1;if(['approach','dash','stalk','mark','aim','steady','deal','bait','lock','charge','freeze','ignite','flank'].includes(phase))aPose.attack=t>.05;if(['grapple','crosscut','volley','shot','trigger','arc','barrage','chain','pounce','fracture','confirm','crush','takedown'].includes(phase)){aPose.attack=true;vPose.hit=true}if(['fall','drop','shutdown','extract','sheath','fade','secure','embers','discard','howl','mist','clear'].includes(phase)){vPose.ko=true;vPose.hit=false;vy=568;const phaseIndex=Math.min(sc.fin.phases.length-1,Math.floor(t*sc.fin.phases.length)),phaseStart=Math.floor(sc.duration*phaseIndex/sc.fin.phases.length);vPose.actionTime=Math.max(0,sc.frame-phaseStart)/60}if(['lift','orbit'].includes(phase))vy=450-Math.sin(t*Math.PI)*70;aPose=window.CQC_PASS6_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS7_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS8_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS9_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS10_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;const sceneState={frame:s.frame,a:{...winner,x:ax,y:568,face:dir},b:{...loser,x:vx,y:vy,face:-dir}},sceneCamera=window.CQC_PASS19_VERSUS_SPATIAL?.camera(sceneState,1,0,{top:132,spriteMultiplier:1.23})||{zoom:1};drawStage(c,s.stage,s.frame/60,0,false,{zoom:sceneCamera.zoom});c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,1280,720);c.save();c.translate(640,568);c.scale(sceneCamera.zoom,sceneCamera.zoom);c.translate(-640,-568);aPose=window.CQC_RITUELS_MATCH.finish(c,winner.f,dir,ax,568,t,phase,aPose,!stageMotionReprise());drawFighter(c,winner.f,ax,568,dir,1.23,{...aPose});drawFighter(c,loser.f,vx,vy,-dir,1.17,{...vPose});const nativeFinish=window.CQC_PASS10_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS9_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS6_PROP_ART?.drawFinisher(c,{uid:winner.f.uid,fin:sc.fin,phase,t,ax,vx,vy,dir})||window.CQC_PASS7_COMBAT_FIDELITY?.drawFinisher(c,{uid:winner.f.uid,fin:sc.fin,phase,t,ax,vx,vy,dir})||window.CQC_PASS7_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS8_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid);
+function drawFinisher46(){
+ if(finishScene46)presentConclusion46($('#game').getContext('2d'),finishScene46,state,null);
+}
+function presentConclusion46(c,sc,s,preview){
+ const t=clamp(sc.frame/sc.duration,0,1),phase=sc.fin.phases[Math.min(sc.fin.phases.length-1,Math.floor(t*sc.fin.phases.length))],winner=sc.winner===0?s.a:s.b,loser=sc.winner===0?s.b:s.a,col=familyColor46(sc.fin.family);const dir=sc.winner===0?1:-1;
+ const special=window.CQC_MERIDIEN?.frame(sc,winner.f,loser.f,{reducedMotion:!stageMotionReprise(),noFlash:!!s.options?.noFlash55,spray:window.CQC_OPTIQUE_OPTIONS?.get?.()?.spray!==false});
+ const ax=special?.ax??640-dir*(160-120*Math.min(1,t*2.1)),vx=special?.vx??640+dir*120;
+ let aPose={time:s.frame/60,attack:false,guard:false,hit:false},vPose={time:s.frame/60,attack:false,guard:false,hit:false},vy=568,alpha=1;if(['approach','dash','stalk','mark','aim','steady','deal','bait','lock','charge','freeze','ignite','flank'].includes(phase))aPose.attack=t>.05;if(['grapple','crosscut','volley','shot','trigger','arc','barrage','chain','pounce','fracture','confirm','crush','takedown'].includes(phase)){aPose.attack=true;vPose.hit=true}if(['fall','drop','shutdown','extract','sheath','fade','secure','embers','discard','howl','mist','clear'].includes(phase)){vPose.ko=true;vPose.hit=false;vy=568;const phaseIndex=Math.min(sc.fin.phases.length-1,Math.floor(t*sc.fin.phases.length)),phaseStart=Math.floor(sc.duration*phaseIndex/sc.fin.phases.length);vPose.actionTime=Math.max(0,sc.frame-phaseStart)/60}if(['lift','orbit'].includes(phase))vy=450-Math.sin(t*Math.PI)*70;aPose=window.CQC_PASS6_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS7_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS8_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS9_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;aPose=window.CQC_PASS10_COMBAT_FIDELITY?.finisherPose(winner.f.uid,sc.fin,phase,aPose,t)||aPose;const sceneState={frame:s.frame,a:{...winner,x:ax,y:568,face:dir},b:{...loser,x:vx,y:vy,face:-dir}},sceneCamera=window.CQC_PASS19_VERSUS_SPATIAL?.camera(sceneState,1,0,{top:132,spriteMultiplier:1.23})||{zoom:1};drawStage(c,s.stage,s.frame/60,0,!!preview,{zoom:sceneCamera.zoom});c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,1280,720);c.save();c.translate(640,568);c.scale(sceneCamera.zoom,sceneCamera.zoom);c.translate(-640,-568);
+ if(special){
+   window.CQC_MERIDIEN.behind(c,special);
+   aPose=special.aPose;
+   vPose=special.vPose;
+ }else aPose=window.CQC_RITUELS_MATCH.finish(c,winner.f,dir,ax,568,t,phase,aPose,!stageMotionReprise());
+ drawFighter(c,winner.f,ax,568,dir,1.23,{...aPose});drawFighter(c,loser.f,vx,vy,-dir,1.17,{...vPose});const nativeFinish=!!special||window.CQC_PASS10_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS9_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS6_PROP_ART?.drawFinisher(c,{uid:winner.f.uid,fin:sc.fin,phase,t,ax,vx,vy,dir})||window.CQC_PASS7_COMBAT_FIDELITY?.drawFinisher(c,{uid:winner.f.uid,fin:sc.fin,phase,t,ax,vx,vy,dir})||window.CQC_PASS7_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid)||window.CQC_PASS8_COMBAT_FIDELITY?.hasSourceFinisher(winner.f.uid);
+ if(special)window.CQC_MERIDIEN.draw(c,special);
  if(!nativeFinish)window.CQC_ECLATS_FIN?.draw(c,{fin:sc.fin,phase,t,col,dir,ax,vx,vy,
    winner:winner.f,loser:loser.f,targetPose:vPose,zoom:sceneCamera.zoom,noFlash:!!s.options?.noFlash55,
    reducedMotion:!stageMotionReprise(),spray:window.CQC_OPTIQUE_OPTIONS?.get?.()?.spray!==false});
  c.restore();
- if(finishSettings46.mode==='cinematic')window.CQC_ECLATS_FIN?.matte(c);
- window.CQC_STAGE_LAYERS?.drawForeground(c,s.stage,{time:s.frame/60,camera:0,zoom:sceneCamera.zoom,motion:stageMotionReprise(),preview:false});c.fillStyle='#040907de';c.fillRect(0,0,1280,120);c.textAlign='center';c.fillStyle=col;c.font='900 11px ui-monospace';c.fillText('FINISHER · '+sc.fin.family.toUpperCase()+' · '+phase.toUpperCase(),640,35);c.fillStyle='#f2f3ed';c.font='900 46px Segoe UI';c.fillText(shorten45(c,sc.fin.name,850),640,85);$('#finisherPhase46').textContent=phase.toUpperCase()}
+ if(preview?preview.cinematic:finishSettings46.mode==='cinematic')window.CQC_ECLATS_FIN?.matte(c);
+ window.CQC_STAGE_LAYERS?.drawForeground(c,s.stage,{time:s.frame/60,camera:0,zoom:sceneCamera.zoom,motion:stageMotionReprise(),preview:!!preview});if(preview)return special?.label||phase;
+ c.fillStyle='#040907de';c.fillRect(0,0,1280,120);c.textAlign='center';c.fillStyle=col;c.font='900 11px ui-monospace';c.fillText('TECHNIQUE DÉCISIVE · '+(window.CQC_LEGENDE_FIN?.phase(special?.label||phase)||special?.label||phase).toUpperCase(),640,35);c.fillStyle='#f2f3ed';c.font='900 46px Segoe UI';c.fillText(shorten45(c,sc.fin.name,850),640,85);$('#finisherPhase46').textContent=(window.CQC_LEGENDE_FIN?.phase(special?.label||phase)||special?.label||phase).toUpperCase()}
 function openFinishers46(who=0){finishWho46=who;finishOpen46=true;for(const el of $$('.screen'))el.inert=true;finishPaused46=paused;if(running&&!state?.finished){pause43(true);$('#pause43').classList.add('hidden')}$('#finishers46').classList.remove('hidden');$('#finishers46').setAttribute('aria-hidden','false');buildFinishers46();$('#finishClose46').focus()}
 function closeFinishers46(resume=true){if(!finishOpen46)return;finishOpen46=false;for(const el of $$('.screen'))el.inert=false;$('#finishers46').classList.add('hidden');$('#finishers46').setAttribute('aria-hidden','true');if(running&&resume&&!state?.finished){pause43(finishPaused46);last=performance.now()}keys.clear();pressed.clear()}
 function buildFinishers46(){const f=dossierFighter45(finishWho46),p=FIN46.profiles[f.uid];$('#finishFighter46').textContent=fighterLabelPass18(f);$('#finishPortrait46').dataset.side=finishWho46?'2':'1';drawPortrait($('#finishPortrait46'),f);$('#finishBasis46').textContent=p?.basis||f.combat?.basis||'';$('#finishTone46').textContent=`${p?.episode||f.ep} · ${p?.tone?.toUpperCase()||'STYLIZED'} · 4 FINISHERS`;$('#finishP146').classList.toggle('chosen',finishWho46===0);$('#finishP246').classList.toggle('chosen',finishWho46===1);$('#finishList46').innerHTML=(p?.finishers||[]).map((fin,i)=>`<article class="finish-row46 ${finishProgress46.done[fin.id]?'executed':''}"><kbd>${escape45(finishCommand45(finishWho46,i))}</kbd><h3>${escape45(fin.name)}</h3><p>${escape45(fin.description)}</p><div class="tags"><span>${fin.family.toUpperCase()}</span><span>${fin.tone.toUpperCase()}</span><span>${fin.duration} IMAGES</span></div></article>`).join('')}
@@ -1298,6 +1327,7 @@ function drawGame(){const s=state;if(!s)return;
   const restFrame=free&&p.onGround&&Math.abs(p.vx)<=.5?s.frame:undefined;
   const airVelocity=free&&!p.onGround&&!vfxOptionsPass18.reducedMotion?p.vy:undefined;
   const nativePosePass22={time,frame:s.frame,restFrame,airVelocity,airSpeed:12.6,nativeSpriteMotion:{worldX:p.x,velocityX:p.vx,nativeWorldScale:1.12*(window.CQC_PASS19_WORLD_SCALE?.height?.(p.f)?.ratio||1),source:'engine-versus-owner'},machineMotion:window.CQC_PASS18_MACHINES?.motionContext?.(p,1.12),machineAim:window.CQC_PASS19_NATIVE_AIM?.solve?.(p,m,{frame:s.frame})?.machineAim,jump:p.y<568-1,walk:Math.abs(p.vx)>.5||m?.kind==='mobility',crouch:p.crouch||m?.lowProfile,guard:p.block||m?.kind==='parry',attack:attackPose,animationActive:!!a,attackPhase:a?(a.t<m.startup?'startup':a.t<m.startup+m.active?'active':'recovery'):null,phaseProgress:a?clamp(a.t<m.startup?a.t/m.startup:a.t<m.startup+m.active?(a.t-m.startup)/m.active:(a.t-m.startup-m.active)/m.recovery,0,1):0,moveSlot:a?.name,versusMove:m,versusAttack:a,moveKind:m?.kind,moveTag:m?.tag,attackTime:a?a.t/60:0,boxFireAge:window.CQC_PASS35_PW_BOX_ARTICULATION?.fireAge?.(p),ko:p.life<=0,hit:p.hit>0,hitTime:(s.frame-p.lastHit)/60,optic:!!p.buffs.optic,weaponAim:window.CQC_PASS19_NATIVE_AIM?.weaponAim(p,m,{frame:s.frame})??0,entityKey:'player-'+(p.actorId||p.slot)};
+  if(m?.kind==='projectile')nativePosePass22.ageRelease=window.CQC_AGE_RELEASE?.versus(s,p,zoom,vfxOptionsPass18);
   window.CQC_GARDE?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
   window.CQC_CHOC?.versus(s,p,nativePosePass22,vfxOptionsPass18.reducedMotion);
   if(!window.CQC_PASS22_NATIVE_PROJECTILE_PRESENTATION?.drawNative(body,p,rendered,px,py,p.face,1.12*zoom,nativePosePass22))drawFighter(body,rendered,px,py,p.face,1.12*zoom,nativePosePass22);body.restore();
@@ -1317,8 +1347,9 @@ function drawGame(){const s=state;if(!s)return;
    const {age:muzzleAge,angle:shotAngle}=window.CQC_PROJECTILE_FLIGHT.release(p,s.projectiles);
    const p46Origins=window.CQC_PASS46_NATIVE_ORIGINS,p46=p46Origins?.owns?.(p)===true;
    const p46Muzzle=p46&&['ballistic','precision','tranq'].includes(m.tag)&&muzzleAge>=0&&muzzleAge<=8?p46Origins.presentationOrigin(p,m,{frame:s.frame}):null;
-   if((!p46||p46Muzzle)&&!nativePosePass22.nativeSpriteMotion.muzzleHidden){
-    const tip=muzzleAge>0&&muzzleAge<=8&&nativePosePass22.nativeSpriteMotion.barrel;
+   if(p.f.costume!=='oc-child'&&(!p46||p46Muzzle)&&!nativePosePass22.nativeSpriteMotion.muzzleHidden){
+    const tip=(muzzleAge>0||muzzleAge===0&&nativePosePass22.nativeSpriteMotion.drawnRelease)&&
+     muzzleAge<=8&&nativePosePass22.nativeSpriteMotion.barrel;
     const mounted=!tip&&!p46&&window.CQC_PROJECTILE_FLIGHT.displayMuzzle?.(p,m,muzzleAge,s.frame);
     const visualOrigin=tip?{forward:(tip.x-px)*p.face/zoom,height:(py-tip.y)/zoom}:
      p46?p46Muzzle:mounted||window.CQC_PASS19_VERSUS_SPATIAL?.projectileOrigin(p,m,{h:Combat.box(p).h/(window.CQC_PASS19_VERSUS_SPATIAL?.ratio(p)||1)},{frame:s.frame});
@@ -1343,6 +1374,7 @@ function drawGame(){const s=state;if(!s)return;
   if(q.dead||q.delay>0||q.age===0)continue;
   const owner=window.CQC_PROJECTILE_FLIGHT.source(s,q,Combat.owner(s,q)),col=tagColors45[q.def.tag]||'#ddd6b0';
   c.save();c.translate(toX(q.x),toY(q.y));
+  if(window.CQC_AGE_PROPS?.versus(c,q,owner,zoom,shotView,s)){c.restore();continue;}
   window.CQC_PROJECTILE_FLIGHT.versus(c,q,owner,zoom,shotView,s);
   const prop=shotView.reducedMotion?{...q,age:0}:q;
   if(window.CQC_PASS9_PROJECTILE_ART?.drawProjectile(c,prop,zoom,owner)){c.restore();continue;}
@@ -1667,7 +1699,8 @@ function prepareExercise45(type){
 function infoHTML(f,who){const p=f.combat;return`<div class="ep">${escape45(window.CQC_SELECTION_DOSSIERS.label(f))}</div><h2>${escape45(fighterLabelPass18(f))}</h2><p class="combat-role45">${escape45(p.role)}</p><p><b>${escape45(p.resource.label)}</b> · ${p.resource.max}</p><p>${escape45(p.passive.name)}</p><button class="read-tech45" data-uid="${escape45(f.uid)}">VOIR LES TECHNIQUES</button>${p.signature?.name?'<p class="trait-summary45"><b>'+escape45(p.signature.name)+'</b> · <span class="trait-command45">'+escape45(traitCommand45(p,who))+'</span></p>':''}`;}
 function wire45(){
 
- $('#finishSelect46').onclick=()=>openFinishers46(activeSlot===1?0:1);$('#finishFight46').onclick=()=>openFinishers46(0);$('#finishClose46').onclick=()=>closeFinishers46(true);$('#finishP146').onclick=()=>{finishWho46=0;buildFinishers46()};$('#finishP246').onclick=()=>{finishWho46=1;buildFinishers46()};$('#finishArchive46').onclick=()=>{localStorage.setItem('cqc-v046-selected-finisher-fighter',(running&&state?(finishWho46?state.b.f.uid:state.a.f.uid):FIGHTERS[finishWho46?p2:p1].uid));parent!==window?parent.postMessage({type:'cqc-open-module',module:'finishers'},'*'):location.href='finisher-archive-v046.html'};$('#skipFinish46').onclick=standardWin46;$('#finishMode46').value=finishSettings46.mode;$('#finishMode46').onchange=e=>{finishSettings46.mode=e.target.value;saveFinish46()};
+ $('#finishSelect46').onclick=()=>openFinishers46(activeSlot===1?0:1);$('#finishFight46').onclick=()=>openFinishers46(0);$('#finishClose46').onclick=()=>closeFinishers46(true);$('#finishP146').onclick=()=>{finishWho46=0;buildFinishers46()};$('#finishP246').onclick=()=>{finishWho46=1;buildFinishers46()};$('#finishArchive46').onclick=()=>{const uid=dossierFighter45(finishWho46).uid;try{localStorage.setItem('cqc-v046-selected-finisher-fighter',uid)}catch{}
+  parent!==window?parent.postMessage({type:'cqc-open-module',module:'finishers',query:{uid}},'*'):location.href='finisher-archive-v053.html?uid='+encodeURIComponent(uid)};$('#skipFinish46').onclick=standardWin46;$('#finishMode46').value=finishSettings46.mode;$('#finishMode46').onchange=e=>{finishSettings46.mode=e.target.value;saveFinish46()};
  $('#techClose45').onclick=()=>closeTech45(true);$('#techP145').onclick=()=>{techWho45=0;buildTech45();};$('#techP245').onclick=()=>{techWho45=1;buildTech45();};$('#techFight45').onclick=()=>openTech45(0);$('#techSelect45').onclick=()=>openTech45(activeSlot===1?0:1);
  $('#practice45').onclick=()=>prepareExercise45('execute');
  $('#confirm45').onclick=()=>prepareExercise45('confirm');
@@ -1686,6 +1719,64 @@ function wire45(){
  for(const b of $$('#touch45 button')){const release=e=>{if(e.cancelable)e.preventDefault();const code=touchPointersReprise.get(e.pointerId);touchPointersReprise.delete(e.pointerId);if(code&&![...touchPointersReprise.values()].includes(code))keys.delete(code);};b.onpointerdown=e=>{e.preventDefault();const action=Object.keys(DEFAULT_BINDINGS48.p1).find(k=>DEFAULT_BINDINGS48.p1[k]===b.dataset.code),code=bindings48.p1[action]||b.dataset.code;touchPointersReprise.set(e.pointerId,code);b.setPointerCapture(e.pointerId);if(!keys.has(code))pressed.add(code);keys.add(code);};b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release;}
 }
 
+/* CQC · Relecture d'une technique décisive dans le moteur du Versus.
+ * Only mounted in the same-origin archive frame. No fight, score, clock,
+ * bindings, sound or saved match are started or changed by the reader. */
+if(window.frameElement?.dataset?.conclusions==='1'&&new URLSearchParams(location.search).get('embed')==='conclusions'){
+ const roster=new Map(FIGHTERS.map(f=>[f.uid,f]));
+ const index=new Map(),normal=s=>String(s||'').trim().toUpperCase();
+ function locationFor(f){
+   const ep=normal(f.ep);
+   return STAGES.find(st=>normal(st.ep)===ep)||STAGES.find(st=>ep.startsWith(normal(st.ep)+' '))||STAGES[0];
+ }
+ function partnerFor(f){
+   // A rehearsal uses a different, human-scale sparring partner of
+   // the same episode when available. It never writes a story result.
+   const peers=FIGHTERS.filter(g=>g!==f&&g.visual?.kind==='human');
+   return peers.find(g=>g.ep===f.ep)||peers.find(g=>locationFor(g)===locationFor(f))||peers[0]||f;
+ }
+ for(const f of FIGHTERS)index.set(f.uid,{stage:locationFor(f),partner:partnerFor(f)});
+ function cancel(){
+   if(!matchRequestPass10)return;
+   matchRequestPass10.cancelled=true;
+   matchRequestPass10=null;
+   window.CQC_NATIVE_WARDROBE?.cancelPreparation('versus-native-wardrobe-launch');
+ }
+ async function load(uid,rival,retry=false){
+   const f=roster.get(uid),place=index.get(uid);
+   if(!f||!place||!FIN46.profiles[uid])throw Error('Profil inconnu');
+   const b=roster.get(rival)||place.partner;
+   cancel();
+   const request={fighters:[f,b].map(g=>({...g,costume:'original'})),stage:place.stage};
+   matchRequestPass10=request;
+   try{
+     const ready=await matchAssetsPass10(request,retry);
+     if(request.cancelled||request!==matchRequestPass10)return null;
+     if(!ready)throw Error('Planche non disponible');
+     const [a,z]=request.fighters;
+     const actors=Combat.create(a,z,{skipIntro:true});
+     const draw=(canvas,slot,tick,side,cinematic,noFlash)=>{
+       const fin=FIN46.profiles[uid].finishers[slot];
+       if(!fin||!Number.isFinite(tick))return;
+       const sc={fin,winner:side===1?1:0,duration:fin.duration,frame:clamp(Math.trunc(tick),0,fin.duration-1)};
+       const s={a:side===1?actors.b:actors.a,b:side===1?actors.a:actors.b,
+         frame:sc.frame,stage:place.stage,options:{noFlash55:noFlash}};
+       const c=canvas.getContext('2d');
+       c.save();
+       try{
+         c.setTransform(1,0,0,1,0,0);
+         return presentConclusion46(c,sc,s,{cinematic});
+       }finally{c.restore();}
+     };
+     return Object.freeze({uid,opponent:b.uid,stage:place.stage.name,draw});
+   }finally{
+     if(matchRequestPass10===request)matchRequestPass10=null;
+   }
+ }
+ window.CQC_BRUITAGES?.mount($('#resume43'));
+ window.CQC_RELECTURE=Object.freeze({catalog:FIN46,load,cancel,command:finishCommand45});
+ return;
+}
 wire45();refreshHelp45();try{const uid=localStorage.getItem('cqc-v046-selected-finisher-fighter');const i=FIGHTERS.findIndex(f=>f.uid===uid);if(i>=0){p1=i;localStorage.removeItem('cqc-v046-selected-finisher-fighter')}}catch{}
 window.CQC_COSTUMES_PASS17.mount({document,getFighters:()=>[FIGHTERS[p1],FIGHTERS[p2]],onChange:()=>{cancelPreparedMatchPass10(false);updateSides();}});
 const dossierSearch=window.CQC_DOSSIER_SEARCH.create({fighterAt:slot=>FIGHTERS[slot?p2:p1],displayName:fighterLabelPass18,onIndexReady:buildRoster});
@@ -1707,7 +1798,7 @@ const matchFlowPass17=window.CQC_MATCH_FLOW_PASS17.mount({
  document,stages:STAGES,
  getSelection:()=>({stageIndex,p1Name:FIGHTERS[p1].name,p2Name:FIGHTERS[p2].name}),
  getSettings:()=>({mode:$('#mode').value,rounds:Number($('#rounds').value),seconds:Number($('#timer').value),finishers:$('#finishMode46').value,captions:finishSettings46.captions,...matchUISettingsPass17}),
- commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,machineDamage:value.machineDamage,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=originalModeReprise?'off':value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();if(originalModeReprise)$('#finishMode46').closest('label').hidden=true;},
+ commitSettings:value=>{matchUISettingsPass17={difficulty:value.difficulty,aiProfile:value.aiProfile,machineDamage:value.machineDamage,noFlash:value.noFlash};$('#mode').value=value.mode;$('#rounds').value=String(value.rounds);$('#timer').value=String(value.seconds);finishSettings46.mode=value.finishers;finishSettings46.captions=value.captions;$('#finishMode46').value=finishSettings46.mode;saveFinish46();},
  setStage:index=>{stageIndex=index;},
  preloadStage:stage=>{const api=window.CQC_STAGE_LAYERS;if(api?.status(stage)?.approved)api.preload(stage).catch(()=>{});},
  renderStage:(canvas,stage)=>{const context=canvas.getContext('2d'),time=performance.now()/1000,camera=stageMotionReprise()?Math.sin(performance.now()/2200)*130:0;drawStage(context,stage,time,camera,false);window.CQC_STAGE_LAYERS?.drawForeground(context,stage,{time,camera,motion:stageMotionReprise(),preview:false});},
@@ -1746,13 +1837,24 @@ commands:commands45,getBindings:getBindings48,setBinding:setBinding48,resetBindi
 getReplays:replayHistory48,clearReplays:clearReplays48,getLastReplay:()=>replay48.last,startReplay:(rep)=>prepareReplayPass10(rep,null),startGhost:(rep,ghostSlot=1)=>prepareReplayPass10(rep,ghostSlot)};
 window.__CQC053Versus.getLoadingState=()=>matchRequestPass10?{id:matchRequestPass10.id,status:matchRequestPass10.status,attempt:matchRequestPass10.attempt,fighters:matchRequestPass10.fighters.map(f=>f.uid),stage:matchRequestPass10.stage.id}:null;window.__CQC053Versus.aiProfiles=AI_PROFILES49;window.__CQC053Versus.mutators=MUTATORS49;window.__CQC048Versus=window.__CQC053Versus;window.__V040=window.__CQC053Versus;window.__V043=window.__CQC053Versus;window.__CQC044Versus=window.__CQC053Versus;window.__CQC045Versus=window.__CQC053Versus;window.__CQC046Versus=window.__CQC053Versus;window.__CQC047Versus=window.__CQC053Versus;
 const story55=new URLSearchParams(location.search).get('embed')==='story55'||window.frameElement?.dataset?.story55==='1',link55={token:null,starts:0,results:0,rejected:0};const q48=new URLSearchParams(location.search),externalEmbed48=story55||['arcade','battle','replay','academy','story55'].includes(q48.get('embed'))||window.frameElement?.dataset?.arcade==='1';
+// An archive trial selects an exact roster incarnation. Campaigns, replays
+// and embedded game sessions always keep their supplied participants.
+if(!externalEmbed48 && !q48.has('embed') && q48.has('essai')){
+ const uid=q48.get('essai'),index=FIGHTERS.findIndex(f=>f.uid===uid);
+ if(index>=0 && window.CQC_COSTUMES_PASS17.tryAge(uid,q48.get('tenue'))){
+  p1=index;
+  filter=FIGHTERS[p1].source==='ORIGINAL'?'ORIGINAL':'TOUS';
+  page=Math.floor(FIGHTERS.slice(0,p1).filter(matches).length/PAGE);
+  buildRoster();updateSides();
+ }
+}
 function findFighter47(value){return FIGHTERS.findIndex(f=>f.uid===value||f.id===value||f.name===value)}
 function findStage47(value){if(typeof value==='number')return clamp(value,0,STAGES.length-1);const q=String(value||'').toUpperCase();const i=STAGES.findIndex(x=>x.name.toUpperCase()===q||x.id===value);return i<0?0:i}
 function startExternal48(cfg={}){const a=findFighter47(cfg.p1),b=findFighter47(cfg.p2);if(a<0||b<0)throw Error('Fighter not found');p1=a;p2=b;stageIndex=findStage47(cfg.stage);$('#mode').value=(cfg.mode==='academy'||cfg.mode==='training')?'training':cfg.mode==='local'?'local':'cpu';$('#rounds').value=String(cfg.rounds||2);$('#timer').value=String(cfg.seconds??99);finishSettings46.mode=cfg.finishers||'off';$('#finishMode46').value=finishSettings46.mode;saveFinish46();trial45=null;externalConfig48={...cfg,source:cfg.source||q48.get('embed')||'external'};$('#arcadeWait47')?.classList.add('hidden');startMatch();if(state){state.options.arcade=q48.get('embed')==='arcade';state.options.battle=q48.get('embed')==='battle';state.options.academy=q48.get('embed')==='academy'||!!cfg.academy;state.options.arcadeDifficulty=cfg.difficulty||'normal';state.options.arcadeMatch=cfg.match||1;state.options.arcadeRoute=cfg.route||'';emitTelemetry49(state,Combat.empty(),Combat.empty(),true);}return state}
 addEventListener('message',e=>{if(story55||e.source!==parent)return;const d=e.data||{};if(d.type==='cqc-versus-ping'&&externalEmbed48){window.parent?.postMessage({type:'cqc-versus-ready',version:'0.53',fighters:FIGHTERS.length,stages:STAGES.length,replays:true,bindings:true,academy:true,aiProfiles:AI_PROFILES49,mutators:MUTATORS49},'*');return}if(d.type==='cqc-versus-start'){try{prepareExternalPass10(d.config||d,null,error=>parent.postMessage({type:'cqc-versus-error',message:String(error.message||error)},'*'))}catch(err){window.parent?.postMessage({type:'cqc-versus-error',message:String(err)},'*')}}if(d.type==='cqc-versus-replay'){try{prepareReplayPass10(d.replay,null)}catch(err){window.parent?.postMessage({type:'cqc-versus-error',message:String(err)},'*')}}if(d.type==='cqc-versus-ghost'){try{prepareReplayPass10(d.replay,d.liveSlot===1?0:1)}catch(err){window.parent?.postMessage({type:'cqc-versus-error',message:String(err)},'*')}}if(d.type==='cqc-versus-pause'&&matchRequestPass10)matchRequestPass10.pauseOnStart=true;if(d.type==='cqc-versus-resume'&&matchRequestPass10)matchRequestPass10.pauseOnStart=false;if(d.type==='cqc-versus-pause'&&running){pause43(true)}if(d.type==='cqc-versus-resume'&&running){pause43(false)}if(d.type==='cqc-versus-reset'&&state&&dojo.on){resetDojo();emitTelemetry49(state,Combat.empty(),Combat.empty(),true)}if(d.type==='cqc-versus-abort'){abort55()}});
 if(externalEmbed48){document.body.classList.add('arcade-embed47');$('#selectScreen').classList.add('hidden');$('#arcadeWait47').classList.remove('hidden');setTimeout(()=>window.parent?.postMessage({type:'cqc-versus-ready',version:'0.53',fighters:FIGHTERS.length,stages:STAGES.length,replays:true,bindings:true,academy:true,aiProfiles:AI_PROFILES49,mutators:MUTATORS49},'*'),120)}
 window.__CQC053Versus.startExternal=cfg=>prepareExternalPass10(cfg);window.__CQC053Versus.externalEmbed=externalEmbed48;window.__CQC048Versus=window.__CQC053Versus;
-if(window.CQC_CANONICAL_COMBAT_REPRISE)SOURCES45.viper_canonical_reprise=window.CQC_CANONICAL_COMBAT_REPRISE.source;const q46=new URLSearchParams(location.search);if(originalModeReprise){$('#finishMode46').value='off';$('#finishSelect46').hidden=true;$('#finishFight46').hidden=true;if(q46.get('start')==='1')setTimeout(()=>prepareExternalPass10({p1:'oc__parallaxe',p2:'oc__parallaxe',mode:q46.get('mode')==='training'?'training':'cpu',rounds:1,seconds:99,finishers:'off',source:'original-parallaxe'}),0);}if(q46.get('mode')==='training')$('#mode').value='training';if(q46.get('mode')==='finishers')setTimeout(()=>openFinishers46(0),0);
+if(window.CQC_CANONICAL_COMBAT_REPRISE)SOURCES45.viper_canonical_reprise=window.CQC_CANONICAL_COMBAT_REPRISE.source;const q46=new URLSearchParams(location.search);if(originalModeReprise){if(q46.get('start')==='1')setTimeout(()=>prepareExternalPass10({p1:'oc__parallaxe',p2:'oc__parallaxe',mode:q46.get('mode')==='training'?'training':'cpu',rounds:1,seconds:99,finishers:q46.get('mode')==='training'?'off':finishSettings46.mode,source:'original-parallaxe'}),0);}if(q46.get('mode')==='training')$('#mode').value='training';if(q46.get('mode')==='finishers')setTimeout(()=>openFinishers46(0),0);
 
 function abort55(){window.CQC_BRUITAGES?.silence();cancelPreparedMatchPass10(false);running=false;paused=false;cancelAnimationFrame(raf43);raf43=0;acc43=0;keys.clear();pressed.clear();finishWindow46=null;finishScene46=null;academySession49=null;state=null;link55.token=null;$('#finishPrompt46').classList.add('hidden');$('#finisherCaption46').classList.add('hidden');$('#pause43').classList.add('hidden');$('#fightScreen').classList.add('hidden');if(externalEmbed48)$('#arcadeWait47')?.classList.remove('hidden');}
 function emitResult55(w,fin){if(!link55.token||!state)return;link55.results++;const l=w.slot?state.a:state.b;parent.postMessage({type:'cqc55.result',token:link55.token,winner:w.f.uid,loser:l.f.uid,stage:state.stage.id,rounds:[state.a.wins,state.b.wins],life:w.life,maxLife:w.max,timer:state.timer,finisher:fin?.name||null},'*');}

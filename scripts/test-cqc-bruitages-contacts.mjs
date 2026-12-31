@@ -11,7 +11,7 @@ const fighter = id => roster.find(f => f.uid === 'core__' + id);
 
 // Use the two actual post-step callbacks, including the Core sample bank.
 // Time advances only on a game tick. Let short sources end between contacts.
-function room(isCore) {
+function room(isCore,markers=false) {
   const events = {}, active = new Set(), graph = () => ({connect(v){this.target=v;},disconnect(){}});
   let time=0, ctx, heard;
   class Device {
@@ -43,6 +43,11 @@ function room(isCore) {
   const scripts=isCore?['pass18-vfx-catalog','pass18-vfx-bridge']:['pass7-combat-fidelity',
     'pass8-combat-fidelity','impacts','pass18-vfx-catalog','pass19-new-vfx-catalog','pass18-vfx-bridge',
     'projectile-flight','pass19-smoke-mechanics','pass19-new-vfx-routes','p74-tag-team','pass8-combat-engine'];
+  if(markers){
+    if(isCore)scripts.push('impacts','projectile-flight');
+    else scripts.unshift('pass19-world-scale','pass19-versus-spatial');
+    scripts.push('tranchant','tranchant-reperes','tranchant-tenues','frappe','frappe-reperes');
+  }
   for(const name of [...scripts,'bruitages'])runInContext(read('src/cqc-'+name+'.js'),h,{filename:name});
   const fx=h.CQC_BRUITAGES,E=h.CQCCombat048Pass8;
   if(isCore){
@@ -50,9 +55,11 @@ function room(isCore) {
       part('const AUDIO_EVENTS=','const audioBank=createAudioBank()')+
       'const audioBank=createAudioBank(), renderer={camera:{x:640,zoom:1}}, soundOn=true, presentationEra=()=>"mgs3"; let match;\n'+
       part('function stageAudioX(x){','// Both embedded challenges borrow')+
-      'function relay(s){match=s;for(const e of match.events){'+
+      'function relay(s){match=s;const state=s,events=s.events;'+
+      (markers?part('const arrivals=window.CQC_PROJECTILE_FLIGHT','visualTime+=dt'):'')+
+      'for(const e of match.events){'+
       part("if(AUDIO_EVENTS.includes(e.type)","if(e.type==='ko')announce")+
-      '}window.CQC_BRUITAGES?.observeCore?.(match,getMove,combatEffect);}\n'+
+      '}'+core.match(/window\.CQC_BRUITAGES\?\.observeCore\?\.\(match,[^;]*;/)[0]+'}\n'+
       'audioBank.setEnabled(true);globalThis.bank=audioBank;',h);
   } else {
     h.CQC_PASS19_NEW_EFFECTS.registerFighters(roster);
@@ -205,7 +212,7 @@ test('Magnetic volleys retain the impact one tick after a release on either side
 });
 
 test('Electric shots announce a discharge on contact, a guard or a break, never all three',()=>{
-  for(const [guard,clip] of [[0,'discharge'],[100,'guard'],[1,'breach']]){
+  for(const [guard,clip] of [[0,'discharge'],[100,'guardLive'],[1,'breach']]){
     const s=v.duel('volgin');s.b.guard=guard||100;
     for(let n=1;n<=25;n++){
       const out=v.tick(s,n===1?{slot:'special'}:{},{guard:!!guard});
@@ -322,4 +329,285 @@ test('Breaking the last module has a single point of impact before the delayed v
     if(id==='mgd')c.expect(out,'debris','blast');else c.expect(out,'debris');
     assert.ok(Math.abs(640+out[0].pan*800-c.h.stageAudioX(x))<1e-6);
   }
+});
+
+const vc=room(false,true),cc=room(true,true);
+const raidenNative=(()=>{
+  // The inline roster has a generic low strike before the actual PASS10
+  // command is installed. Exercise both directions of the loaded move.
+  const native=createContext({}),fighters=structuredClone(roster);
+  const raw=read('src/cqc-sprite-catalog.js');
+  native.CQC_COMBAT_SPRITE_CATALOG=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+  for(const module of ['source-origins','source-contracts','combat-fidelity'])
+    runInContext(read('src/cqc-pass10-'+module+'.js'),native);
+  native.CQC_PASS10_COMBAT_FIDELITY.apply(fighters);
+  const raiden=fighters.find(f=>f.uid==='core__raiden_mgs4');
+  runInContext(read('src/cqc-pass19-pw-box-sprite-catalog.js'),native);
+  const entries={};
+  for(const id of ['core__solid','core__meryl_mgs1','core__raiden_mgs4','core__raiden','roster50__miller_mg2','pass19__love_box_pw'])
+    entries[id]=native.CQC_COMBAT_SPRITE_CATALOG.entries[id];
+  vc.h.CQC_COMBAT_SPRITE_CATALOG={entries};
+  vc.h.CQC_PASS19_VERSUS_SPATIAL.registerRenderer('pass19-world-camera-v1');
+  return raiden;
+})();
+const includes=(r,out,key)=>out.filter(a=>a.buffer===r.fx.effect(r.ctx,key));
+function duelAt(r,id,side,gap=84,target='solid'){
+  const s=r.duel(...(side?[target,id]:[id,target]));
+  const actors=s.fighters||[s.a,s.b];
+  actors[0].x=640-gap/2;actors[1].x=640+gap/2;
+  return {s,p:actors[side],d:actors[1-side]};
+}
+
+test('Versus suit les deux surfaces réelles d’un même coup bas, du talon à la lame',()=>{
+  for(const [side,voice] of [[0,'guardHeel'],[1,'guardArc']]){
+    const {s,p}=duelAt(vc,'raiden_mgs4',side);
+    p.f=raidenNative;
+    let count=0;
+    for(let i=1;i<=38;i++){
+      const input=[i===1?{slot:'low'}:{},{guard:true,down:true}];
+      const out=vc.tick(s,...(side?input.reverse():input));
+      const hit=s.events.find(e=>e.frame===s.frame&&e.type==='damage'&&e.blocked);
+      const played=includes(vc,out,voice);
+      if(!hit){assert.equal(played.length,0);continue;}
+      const mark=vc.h.CQC_IMPACTS.point(s.fx.find(v=>v.kind==='guard'&&v.t===v.max));
+      assert.equal(mark.part,side?'hf':'kick');
+      assert.equal(played.length,1);
+      assert.equal(includes(vc,out,'guard').length,0);
+      assert.ok(Math.abs((mark.x-640)/800-played[0].pan)<1e-5);
+      count++;
+    }
+    assert.equal(count,1);
+  }
+});
+
+test('Les couteaux de gala et les vraies balles ne changent pas de matière au blocage',()=>{
+  const E=vc.h.CQCCombat048Pass8;
+  const miller=roster.find(f=>f.uid==='roster50__miller_mg2');
+  for(const side of [0,1])for(const gala of [false,true]){
+    const pair=side?[fighter('solid'),miller]:[miller,fighter('solid')];
+    const s=E.create(...pair,{skipIntro:true,freeMeter:true,freeResource:true});
+    s.a.x=435;s.b.x=845;
+    const p=side?s.b:s.a;
+    if(gala)p.f={...p.f,costume:'tuxedo'};
+    let blocked=0,hits=0;
+    for(let i=1;i<=88;i++){
+      const input=[i===1?{slot:'specialDown'}:{},{guard:true}];
+      const out=vc.tick(s,...(side?input.reverse():input));
+      const contact=s.events.some(e=>e.frame===s.frame&&e.type==='damage'&&e.blocked);
+      assert.equal(includes(vc,out,gala?'guardEdge':'guardShot').length,Number(contact));
+      assert.equal(includes(vc,out,gala?'guardShot':'guardEdge').length,0);
+      blocked+=Number(contact);
+      hits+=includes(vc,out,gala?'cut':'snap').length;
+    }
+    // The following two rounds actually hit during blockstun.
+    assert.equal(blocked,1);
+    assert.equal(hits,2);
+  }
+});
+
+test('Core emploie la source de l’effet sur le même pas, en mêlée et à distance',()=>{
+  for(const [id,slot,clip,gap]of [
+    ['raiden','heavy','guardArc',84],['blade_wolf','heavy','guardTeeth',84],
+    ['meryl_mgs1','sweep','guardHeel',84],['olga_ninja','heavy','guardEdge',84],
+    ['raven','heavy','guardStock',84],['meryl_mgs1','lg_meryl_mgs1_D','guardShot',405]
+  ])for(const side of [0,1]){
+    const {s,p}=duelAt(cc,id,side,gap);
+    assert.ok(cc.h.beginMove(s,p,slot));
+    let blocked=0;
+    for(let i=1;i<=64;i++){
+      const input=[{},{guard:true,down:slot==='sweep'}];
+      const out=cc.tick(s,...(side?input.reverse():input));
+      const event=s.events.find(e=>e.type==='block');
+      const heard=includes(cc,out,clip);
+      if(!event){assert.equal(heard.length,0);continue;}
+      const {hurtbox,hitbox,getMove,CQC_IMPACTS,CQC_PROJECTILE_FLIGHT}=cc.h;
+      const shot=CQC_PROJECTILE_FLIGHT.coreFrame(s,s.events,hurtbox)?.get(event);
+      const hit=CQC_IMPACTS.blows(s,s.events,hurtbox,hitbox,getMove)?.get(event);
+      assert.notEqual(!!shot,!!hit);
+      const point=shot||hit;
+      assert.equal(!!shot,gap>100);
+      assert.equal(heard.length,1,id+' '+slot+' '+side);
+      assert.ok(Math.abs(heard[0].pan-(point.x-640)/800)<1e-5);
+      assert.equal(includes(cc,out,'guard').length,0);
+      assert.ok(!('guardPoint' in event));
+      blocked++;
+    }
+    assert.ok(blocked>0,id+' '+slot);
+  }
+});
+
+test('Les pistes contradictoires et les absences de mesure laissent le signal générique',()=>{
+  const {h,fx}=cc;
+  const s=cc.duel('sam');
+  const e={type:'block',slot:1,x:634,y:146,frame:s.frame};
+  s.events=[e];
+  const args=[s,h.hurtbox,h.hitbox,h.getMove];
+  const old=[h.CQC_IMPACTS,h.CQC_PROJECTILE_FLIGHT];
+  try{
+    h.CQC_IMPACTS={blows:()=>new Map([[e,{part:'hf',x:730}]])};
+    h.CQC_PROJECTILE_FLIGHT={coreFrame:()=>new Map([[e,{projectile:true,kind:'bullet',x:665}]])};
+    assert.equal(fx.coreCue(e,...args),e);
+    assert.equal(fx.core(cc.ctx,'block',e,s,h.getMove),fx.effect(cc.ctx,'guard'));
+    delete h.CQC_IMPACTS;delete h.CQC_PROJECTILE_FLIGHT;
+    assert.equal(fx.coreCue(e,...args),e);
+    const perfect={...e,type:'justguard'},broken={...e,type:'guardbreak'};
+    s.events=[perfect,broken];
+    assert.equal(fx.coreCue(perfect,...args),undefined);
+    const heard=[];
+    fx.observeCore(s,h.getMove,name=>heard.push(name),null,h.hurtbox,h.hitbox);
+    assert.deepEqual(heard,['breach']);
+  }finally{[h.CQC_IMPACTS,h.CQC_PROJECTILE_FLIGHT]=old;}
+});
+
+test('Core donne la priorité à la rupture sur la parade tardive, au point du contact',()=>{
+  const {h}=cc;
+  for(const side of [0,1])for(const [guard,name] of [[100,'parry'],[2,'breach']]){
+    const {s,d}=duelAt(cc,'solid',side);
+    let heard;
+    for(let i=1;i<=16;i++){
+      if(i===16)d.guard=guard;
+      const input=[i===1?{press:['c']}:{},{guard:i===16}];
+      heard=cc.tick(s,...(side?input.reverse():input));
+    }
+    const e=s.events.find(e=>e.type===(guard===2?'guardbreak':'justguard'));
+    assert.ok(e);
+    const point=h.CQC_IMPACTS.blows(s,s.events,h.hurtbox,h.hitbox,h.getMove)?.get(e);
+    assert.ok(point);
+    cc.expect(heard,name);
+    assert.ok(Math.abs(heard[0].pan-(point.x-640)/800)<1e-5);
+  }
+});
+
+test('Versus distingue le carton et le métal du défenseur sans seconde voix',()=>{
+  const E=vc.h.CQCCombat048Pass8;
+  const tmp=createContext({});
+  for(const name of ['roster-additions-v2','combat-additions'])
+    runInContext(read('src/cqc-pass19-'+name+'.js'),tmp);
+  const [box]=tmp.CQC_PASS19_COMBAT_ADDITIONS.prepare(roster,{uids:['pass19__love_box_pw']});
+  // The high shot passes over the box. Only a low hit reaches its guard.
+  for(const [d,slot,key] of [[box,'low','guardBox'],[box,'special',null],[fighter('raiden'),'special','guardPlate']]){
+    const s=E.create(fighter('meryl_mgs1'),d,{skipIntro:true,freeMeter:true,freeResource:true});
+    const half=slot==='low'?42:202.5;
+    s.a.x=640-half;s.b.x=640+half;
+    let count=0;
+    for(let i=1;i<=64;i++){
+      const heard=vc.tick(s,i===1?{slot}:{},{guard:true,down:slot==='low'});
+      const blocked=s.events.some(e=>e.frame===s.frame&&e.type==='damage'&&e.blocked);
+      const voices=['guard','guardShot','guardBox','guardHeel','guardPlate'].filter(k=>includes(vc,heard,k).length);
+      assert.deepEqual(voices,blocked?[key]:[],d.uid+' '+i);
+      count+=Number(blocked);
+    }
+    assert.equal(count,key?1:0);
+  }
+});
+
+function measuredCore(r,s,e,played){
+  const {hurtbox,hitbox,getMove,CQC_IMPACTS,CQC_PROJECTILE_FLIGHT,stageAudioX}=r.h;
+  const shot=CQC_PROJECTILE_FLIGHT.coreFrame(s,s.events,hurtbox)?.get(e);
+  const blow=CQC_IMPACTS.blows(s,s.events,hurtbox,hitbox,getMove)?.get(e);
+  assert.notEqual(!!shot,!!blow,e.type);
+  const point=shot||blow;
+  assert.ok(Math.abs((stageAudioX(point.x)-640)/800-played.pan)<1e-5,e.type);
+  assert.ok(!('reportX' in e)&&!('contact' in e)&&!('shock' in e));
+  return point;
+}
+
+test('Core emploie le point touché même quand la vigilance et la blessure partagent leur son',()=>{
+  for(const [id,slot,clip,gap]of [
+    ['meryl_mgs1','lg_meryl_mgs1_D','snap',405],['snake_mgs2','lg_snake_mgs2_D','puncture',405],
+    ['venom','bionicStun','discharge',84],['hawk','gbHawkDive','scratch',405],['sam','super','cut',405]
+  ])for(const side of [0,1]){
+    const {s,p}=duelAt(cc,id,side,gap);
+    assert.ok(cc.h.beginMove(s,p,slot));
+    let count=0;
+    for(let i=1;i<=74;i++){
+      const out=cc.tick(s);
+      const event=s.events.find(e=>e.type==='hit');
+      if(!event)continue;
+      cc.expect(out,clip);
+      measuredCore(cc,s,event,out[0]);
+      const paired=s.events.some(e=>e.type==='tranquilize');
+      assert.equal(paired,id==='venom'||id==='snake_mgs2');
+      count++;
+    }
+    assert.equal(count,1,id+' '+slot);
+  }
+});
+
+test('Le super de Meryl garde sa munition après le renvoi de Fox, sur les deux caméras',()=>{
+  const {h}=cc;
+  const camera=runInContext('renderer.camera',h),original={...camera};
+  try{
+    for(const side of [0,1]){
+      camera.x=side?713:581;camera.zoom=side ? .94 : 1.15;
+      const {s,p,d}=duelAt(cc,'meryl_mgs1',side,305,'fox');
+      assert.ok(h.beginMove(s,p,'super'));
+      const defense=h.getMove(p,'super').startup-5;
+      let tried=false,returned=0,arrived=0;
+      for(let tick=1;tick<=81;tick++){
+        if(!tried&&p.attack?.t>=defense){tried=true;assert.ok(h.beginMove(s,d,'deflect'));}
+        const out=cc.tick(s);
+        for(const e of s.events){
+          if(e.type==='deflect'){
+            cc.expect(out,'redirect');
+            assert.ok(measuredCore(cc,s,e,out[0]).reflected);
+            returned++;
+          }else if(e.type==='hit'&&e.slot===d.slot){
+            cc.expect(out,'snap');
+            assert.equal(measuredCore(cc,s,e,out[0]).kind,'bullet');
+            arrived++;
+          }
+        }
+      }
+      assert.equal(returned,1);
+      assert.equal(arrived,1);
+    }
+  }finally{Object.assign(camera,original);}
+});
+
+test('La machette, le champ et les frelons arrêtent le tir sur leur propre surface',()=>{
+  const {h}=cc;
+  for(const side of [0,1])for(const [id,action,signal,key,cut]of [
+    ['fortune','magneticField','fieldDeflect','guardLive'],
+    ['pain','hornetGuard','swarmBlock','guardWing'],
+    ['null_mpo','poMachete','deflect','clash',true]
+  ]){
+    const {s,p,d}=duelAt(cc,cut?'snake_mgs2':'meryl_mgs1',side,405,id);
+    assert.ok(h.beginMove(s,p,p.special));
+    const defense=h.getMove(p,p.special).startup-h.getMove(d,action).startup-2;
+    let tried=false,blocked=0;
+    for(let tick=1;tick<=70;tick++){
+      if(!tried&&p.attack?.t>=defense){tried=true;assert.ok(h.beginMove(s,d,action));}
+      const out=cc.tick(s);
+      const e=s.events.find(e=>e.type===signal);
+      if(!e)continue;
+      cc.expect(out,key);
+      const pt=measuredCore(cc,s,e,out[0]);
+      assert.ok(pt.projectile&&!pt.reflected);
+      blocked++;
+    }
+    assert.equal(blocked,1,id);
+  }
+});
+
+test('Le regroupement de l’explosion conserve la distance du rapport moteur',()=>{
+  const {h,fx}=cc,s=cc.duel('solid');
+  const args=[s,h.hurtbox,h.hitbox,h.getMove];
+  const e={type:'hit',slot:0,x:610,target:1,damage:980,move:'test'};
+  const old=h.CQC_PROJECTILE_FLIGHT;
+  try{
+    h.CQC_PROJECTILE_FLIGHT={coreFrame:()=>new Map([[e,{projectile:true,kind:'grenade',x:580}]])};
+    const blast={type:'explosion',slot:0,x:750};
+    s.events=[blast,e];
+    const cue=fx.coreCue(e,...args);
+    assert.equal(cue.x,580);
+    assert.equal(e.x,610);
+    assert.ok(fx.coveredHit(cue,s));
+    blast.x=461;
+    assert.equal(fx.coveredHit(cue,s),false);
+    const sleep={type:'tranquilize',slot:0,x:620,target:1,amount:1500};
+    const hit={...e,damage:0,vigilanceDamage:1500};
+    s.events=[sleep,hit,{...hit}];
+    assert.equal(fx.coreCue(sleep,...args),sleep);
+  }finally{h.CQC_PROJECTILE_FLIGHT=old;}
 });

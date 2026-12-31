@@ -67,6 +67,7 @@
    else if(action==='shoot'||action==='punch'){
     const slot=Object.entries(value?.actionMap||{}).find(([,mapped])=>mapped===action)?.[0];
     if(slot&&value?.actions?.[action])Object.assign(pose,{moveSlot:slot,attack:true,animationActive:true});
+    else if(value?.heightCm && value.actions?.attack)pose.attack=true;
    }
    const actual=sprites?.actionName?.(pose,value)||'idle';
    return {...pose,action:actual};

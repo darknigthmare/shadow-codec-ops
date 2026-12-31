@@ -52,20 +52,35 @@
  function projectileOrigin(p,m,baseBody,options={}){const nativeMachine=machineSource(p,m,options);if(nativeMachine&&!nativeMachine.unsupportedFacing)return nativeMachine;const hooked=nativeMachine?.unsupportedFacing?null:root.CQC_PASS19_NATIVE_ORIGINS?.projectile?.(p,m,options);if(hooked&&Number.isFinite(hooked.forward)&&Number.isFinite(hooked.height)&&hooked.height>=0){const sourceRatio=root.CQC_PASS19_WORLD_SCALE?.height(p.f,{simulation:true}).ratio||1;return{...hooked,forward:hooked.forward*1.12*sourceRatio,height:hooked.height*1.12*sourceRatio,evidence:hooked.evidence||'guarded-source-display-anchor',coordinateSpace:'world',sourceScaleAppliedOnce:true};}const reviewed=reviewedOrigin(p,m);if(reviewed)return reviewed;const o=m.projectileOrigin?.[p.face||1],native=o&&Number.isFinite(o.forward)&&o.forward>=0&&o.forward<=220&&Number.isFinite(o.height)&&o.height>0&&o.height<=330,r=ratio(p);return{forward:(native?o.forward:52)*r,height:(native?o.height:m.height||Math.min(145,finite(baseBody?.h,230)*.75))*r,evidence:native?'authored-origin-scaled':'historical-origin-scaled'};}
  function projectilePoint(p,m,baseBody,options={}){const o=projectileOrigin(p,m,baseBody,options);return{x:p.x+(p.face||1)*o.forward,y:p.y-o.height,origin:o};}
  function machineBounds(p,multiplier=1.12){if(root.CQC_PASS19_MACHINE_COSTUME_ROUTING?.native?.(p.f)===true)return null;const machine=root.CQC_PASS18_MACHINES?.physical?.(p.f,p.face||1),b=machine&&root.CQC_PASS18_MACHINES.bounds(machine),h=(root.CQC_PASS19_WORLD_SCALE?.height(p.f).pixels||288)*multiplier;if(!b)return null;const scale=h/b.height;return{left:p.x-b.width*scale/2,right:p.x+b.width*scale/2,top:p.y-h,bottom:p.y,machine};}
- function frameBounds(p,frame=0,multiplier=1.12,visual=true){const w=root.CQC_PASS19_WORLD_SCALE,machine=machineBounds(p,multiplier);if(machine)return machine;
+ // Age costumes may change the picture, never the reach, the body or
+ // the size of the arena. Use the same actor for both physical facings.
+ // A painted pilot can still be driving his original heavy chassis.
+ function physicalActor(p){
+  if(!['oc-young','oc-adult','oc-child','oc-elder'].includes(p?.f?.costume))return p;
+  const f={...p.f};
+  delete f.costume;
+  return {...p,f};
+ }
+ function frameBounds(p,frame=0,multiplier=1.12,visual=true){
+  if(!visual)p=physicalActor(p);
+  const w=root.CQC_PASS19_WORLD_SCALE,machine=machineBounds(p,multiplier);if(machine)return machine;
   const source=selectedSource(p,frame,visual);if(source){const{entry,frame:f}=source,k=(w?.height(p.f,{simulation:!visual}).pixels||entry.displayHeight)*multiplier/(entry.sourceFrameHeights?.[f.file]||entry.baseFrameHeight||f.rect[3]),width=f.rect[2]*k,height=f.rect[3]*k,mirror=(p.face!==entry.facing&&(!entry.oppositeActions||visual&&f.reflected===true));const a=-f.pivot[0]*width,b=(1-f.pivot[0])*width;return{left:p.x+(mirror?-b:a),right:p.x+(mirror?-a:b),top:p.y-f.pivot[1]*height,bottom:p.y+(1-f.pivot[1])*height};}
   const b=w?.worldBounds(p.f,{x:p.x,y:p.y},p.face||1);return b?{left:p.x+(b.left-p.x)*multiplier,right:p.x+(b.right-p.x)*multiplier,top:p.y+(b.top-p.y)*multiplier,bottom:p.y+(b.bottom-p.y)*multiplier}:{left:p.x-90,right:p.x+90,top:p.y-260,bottom:p.y};}
 
  // A stable arena is chosen from both source facings before the round starts.
  // Native silhouettes place launch/camera; damage uses the selected body contract.
- function machineEnvelope(p){const left=machineBounds({...p,x:0,face:-1}),right=machineBounds({...p,x:0,face:1});return left&&right?{width:Math.max(left.right-left.left,right.right-right.left),height:Math.max(left.bottom-left.top,right.bottom-right.top)}:null;}
+ function machineEnvelope(p,visual=false){
+  if(!visual)p=physicalActor(p);
+  const left=machineBounds({...p,x:0,face:-1}),right=machineBounds({...p,x:0,face:1});return left&&right?{width:Math.max(left.right-left.left,right.right-right.left),height:Math.max(left.bottom-left.top,right.bottom-right.top)}:null;}
 
  // Reviewed authored silhouettes/contact attacks disagree with their inherited
  // gameplay boxes. Native hull, pelvis, legs and feet supply projected body AABBs;
  // Gekko guns, optics and missile pods stay out, as do rotors, wings and axes.
  // The prior Hammerhead contract retains its short mounted gun assembly.
  const bodyParts={pass19__hammerhead_mgr:['fuselage','near_engine','far_engine','gun','near_wheel','far_wheel','rear_wheel'],pass19__hammerhead_mgr_right:['fuselage','near_engine','far_engine','gun','near_wheel','far_wheel','rear_wheel'],khamsin_mgr2013_left:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],khamsin_mgr2013_right:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],gekko_mgs4_ps3_2008:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],gekko_mgs4_right:['hull','pelvis','near_upper','near_lower','near_foot_other','far_upper','far_lower','far_foot'],pass19__gekko_missile_mgs4:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],pass19__gekko_missile_mgs4_right:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],pass19__gekko_mgr:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot'],pass19__gekko_mgr_right:['hull','pelvis','near_upper','near_lower','near_foot','far_upper','far_lower','far_foot']},bodyCache=new Map();
- function mechanicalBody(p){if(root.CQC_PASS19_MACHINE_COSTUME_ROUTING?.native?.(p.f)===true)return null;const id=root.CQC_PASS18_MACHINES?.physical?.(p.f,p.face||1),names=bodyParts[id],parts=root.CQC_MACHINE_PARTS,geometry=root.CQC_PASS28_MACHINE_GEOMETRY;if(!names||!parts||!geometry)return null;let local=bodyCache.get(id);if(!local){const machine=parts.normalizeCatalog(root.CQC_MACHINE_PARTS_CATALOG).get(id);if(!machine)return null;const selected={...machine,paintOrder:machine.paintOrder.filter(part=>names.includes(part.id))};local=geometry.bounds(selected,parts);if(!local)return null;bodyCache.set(id,local);}const base=root.CQC_PASS18_MACHINES.bounds(id),scale=root.CQC_PASS19_WORLD_SCALE.height(p.f).pixels*1.12/base.height,x=p.x-scale*(base.left+base.width/2),y=p.y-scale*base.bottom;return{x:x+local.left*scale,y:y+local.top*scale,w:local.width*scale,h:local.height*scale,source:'native-rigid-body-envelope',machine:id};}
+ function mechanicalBody(p){
+  p=physicalActor(p);
+  if(root.CQC_PASS19_MACHINE_COSTUME_ROUTING?.native?.(p.f)===true)return null;const id=root.CQC_PASS18_MACHINES?.physical?.(p.f,p.face||1),names=bodyParts[id],parts=root.CQC_MACHINE_PARTS,geometry=root.CQC_PASS28_MACHINE_GEOMETRY;if(!names||!parts||!geometry)return null;let local=bodyCache.get(id);if(!local){const machine=parts.normalizeCatalog(root.CQC_MACHINE_PARTS_CATALOG).get(id);if(!machine)return null;const selected={...machine,paintOrder:machine.paintOrder.filter(part=>names.includes(part.id))};local=geometry.bounds(selected,parts);if(!local)return null;bodyCache.set(id,local);}const base=root.CQC_PASS18_MACHINES.bounds(id),scale=root.CQC_PASS19_WORLD_SCALE.height(p.f).pixels*1.12/base.height,x=p.x-scale*(base.left+base.width/2),y=p.y-scale*base.bottom;return{x:x+local.left*scale,y:y+local.top*scale,w:local.width*scale,h:local.height*scale,source:'native-rigid-body-envelope',machine:id};}
  function contactBox(p,b){const native=mechanicalBody(p);return native?{x:native.x,y:native.y,w:native.w,h:native.h}:b;}
  function contactAttack(p,b){const native=mechanicalBody(p);if(!native||p.attack?.def.kind!=='melee')return b;const edge=(p.face||1)>0?native.x+native.w:native.x;return{...b,x:edge+((p.face||1)>0?0:-b.w)};}
  function bodyDistance(p,o){const a=mechanicalBody(p),b=mechanicalBody(o);if(!a&&!b)return Math.abs(o.x-p.x)/ratio(p);const direction=o.x>=p.x?1:-1,from=a?(direction>0?a.x+a.w:a.x):p.x,to=b?(direction>0?b.x:b.x+b.w):o.x;return Math.max(0,(to-from)*direction)/ratio(p);}
@@ -77,9 +92,21 @@
  function actorLimits(s,p){const area=arena(s);if(!extended(s))return{left:65,right:1215};const envelope=machineEnvelope(p),b=envelope?{left:-envelope.width/2,right:envelope.width/2}:simulationBounds({...p,x:0});return{left:area.left-Math.min(0,b.left),right:area.right-Math.max(0,b.right)};}
  function clampActor(s,p,x){const range=actorLimits(s,p);return clamp(x,range.left,range.right);}
  function placeRound(s){
-  const env=[machineEnvelope(s.a),machineEnvelope(s.b)];if(!env.some(e=>e&&(e.width>450||e.height>400))){delete s.spatialArena;return s;}
-  const footprints=[s.a,s.b].map((p,i)=>env[i]?{left:-env[i].width/2,right:env[i].width/2}:simulationBounds({...p,x:0}));
-  const margin=120,clearance=300,width=Math.max(1150,footprints.reduce((n,b)=>n+b.right-b.left,0)+2*margin+clearance),area={left:640-width/2,right:640+width/2,extended:true,source:'native-facing-envelope',clearance};s.spatialArena=area;
+  // Fit the widest pair that can enter this round. A reserve may be
+  // larger than both leads. Tagging must not resize or recenter the arena.
+  const sides=s.teams?.map(team=>team.members)||[[s.a],[s.b]];
+  const profiles=sides.map(side=>side.map(p=>({p,rig:machineEnvelope(p)})));
+  if(!profiles.some(side=>side.some(({rig})=>rig&&(rig.width>450||rig.height>400)))){
+   delete s.spatialArena;
+   return s;
+  }
+  const spans=profiles.map(side=>Math.max(...side.map(({p,rig})=>{
+   if(rig)return rig.width;
+   const box=simulationBounds({...p,x:0});
+   return box.right-box.left;
+  })));
+  const margin=120,clearance=300,width=Math.max(1150,spans[0]+spans[1]+2*margin+clearance);
+  s.spatialArena={left:640-width/2,right:640+width/2,extended:true,source:'native-facing-envelope',clearance};
   const a=simulationBounds({...s.a,x:0}),b=simulationBounds({...s.b,x:0}),distance=Math.max(520,a.right-b.left+clearance),centerOffset=(a.left+distance+b.right)/2;
   s.a.x=clampActor(s,s.a,640-centerOffset);s.b.x=clampActor(s,s.b,640+distance-centerOffset);return s;
  }
@@ -112,7 +139,7 @@
  // Reserve the entire swing and jump before the round. None of these
  // presentation extents feed actorLimits(), projectiles or worldCeiling().
  function framing(p,multiplier){
-  const rig=machineEnvelope(p);
+  const rig=machineEnvelope(p,true);
   const height=(root.CQC_PASS19_WORLD_SCALE?.height(p.f)?.pixels||260)*multiplier;
   if(rig){
    // Maximum projections of the two authored views over all move phases.
@@ -138,7 +165,7 @@
  function camera(s,requested=1,cam=0,options={}){
   if(extended(s)||machineActor(s.a)||machineActor(s.b)){
    const floor=568,top=finite(options.top,112),bottom=finite(options.bottom,696),padding=22,multiplier=finite(options.spriteMultiplier,1.12);
-   const area=arena(s),actors=[s.a,s.b],owner=extended(s)?area:s;
+   const area=arena(s),actors=s.teams?.flatMap(team=>team.members)||[s.a,s.b],owner=extended(s)?area:s;
    const key=[top,bottom,multiplier,...actors.flatMap(p=>[p.f.uid,p.f.costume])].join('/');
    let views=giantArenaCameras.get(owner);if(!views){views=new Map();giantArenaCameras.set(owner,views);}
    if(!views.has(key)){

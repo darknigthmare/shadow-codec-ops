@@ -80,6 +80,47 @@
   #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:1px;left:auto;right:6px;height:32px;padding:0 }
   #fightScreen.pass17-pause>.game-help { padding-right:56px }
 }
+/* On a large touch screen the phone arrows would be hidden and the taunt
+   would cover J2's name. Give both thumbs an unobstructed command strip. */
+@media (min-width:761px) and (min-height:561px) and (pointer:coarse){
+  body:not(.story55) #fightScreen.pass17-pause {
+    --pad-key:clamp(44px,6.6svh,64px);
+    --pad-margin:calc(6px + env(safe-area-inset-bottom,0px));
+    --pad-strip:calc(var(--pad-key) * 2 + 12px + var(--pad-margin));
+  }
+  body:not(.story55) #fightScreen.pass17-pause>.game-help { display:none }
+  body:not(.story55) #fightScreen.pass17-pause>.canvas-wrap { bottom:var(--pad-strip) }
+  body.cqc-team-match:not(.story55) #fightScreen.pass17-pause>.canvas-wrap { bottom:calc(var(--pad-strip) + 68px)!important }
+  body.cqc-team-match:not(.story55) #fightScreen #teamHudP74 { bottom:var(--pad-strip) }
+  body:not(.story55) #fightScreen.pass17-pause>#tauntBtn,
+  body:not(.story55) #fightScreen.pass17-pause>#pauseBtn {
+    left:calc(50% - 50px);top:auto;bottom:var(--pad-margin);right:auto;
+    width:100px;height:var(--pad-key);padding:0;
+  }
+  body:not(.story55) #fightScreen.pass17-pause>#pauseBtn {
+    bottom:calc(var(--pad-margin) + var(--pad-key) + 6px);
+  }
+  body:not(.story55) #touch45 {
+    position:absolute;display:grid;z-index:5;pointer-events:none;
+    inset:auto 0 0;height:var(--pad-strip);background:#06120e;
+    grid-template-columns:repeat(3,min(12.5vw,136px)) minmax(112px,1fr) repeat(3,min(12.5vw,136px));
+    grid-template-rows:repeat(2,var(--pad-key));gap:6px;padding:6px 10px var(--pad-margin);
+  }
+  #touch45:before { content:"";grid-column:4;grid-row:1/3 }
+  #touch45 button {
+    pointer-events:auto;touch-action:none;user-select:none;min-width:0;
+    padding:0;background:#142b22;border:1px solid #536b51;color:#f0eddd;
+    font:800 clamp(12px,1.3vw,15px) ui-monospace,monospace;
+  }
+  #touch45 button:active { background:#456346;border-color:#e2d59a }
+  #touch45 button:nth-child(-n+4) { font-size:22px }
+  #touch45 [data-code="ArrowLeft"] { grid-area:2/1 }
+  #touch45 [data-code="ArrowRight"] { grid-area:2/3 }
+  #touch45 [data-code="ArrowUp"] { grid-area:1/2 }
+  #touch45 [data-code="ArrowDown"] { grid-area:2/2 }
+  #touch45 [data-code="Space"] { grid-area:1/1 }
+  #touch45 [data-code="ShiftRight"] { grid-area:1/3 }
+}
 body.story55 #fightScreen.pass17-pause>#pauseBtn { top:auto;bottom:6px;left:auto;right:6px }
 
 /* Short landscape screens keep the two thumb pads outside the 16:9 lane.

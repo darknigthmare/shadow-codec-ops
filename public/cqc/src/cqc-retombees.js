@@ -104,6 +104,7 @@
   const cuts=new Map(),loaded=new WeakMap();
   function install(sheets){
     for(const [sha,...rows]of sheets){
+      if(cuts.has(sha))continue;
       const table=new Map();
       for(const row of rows)table.set(row.slice(0,4).join(','),row);
       cuts.set(sha,table);
@@ -173,7 +174,7 @@
       fold(c,sample,rig,1,air);
     }};
   }
-  root.CQC_RETOMBEES=Object.freeze({observe,attach,settle,prepare});
+  root.CQC_RETOMBEES=Object.freeze({observe,attach,settle,prepare,register:install});
   install([
     ["001d9a0fba1dcb1ea8f0aafd5e1f95b88860c094f46107f54d485270414d4554",[360,56,241,369,-136,106,95,80,139,86],[50,56,243,369,-132,102,94,79,133,86],[666,57,247,368,-136,106,94,80,139,92],[990,56,242,369,-132,105,95,82,136,81]],
     ["00ef398e86979c8b605dfd1cb1501d96a0db3939384e0eddb1a375e44dbce827",[65,42,149,329,-139,98,92,80,116,100]],
