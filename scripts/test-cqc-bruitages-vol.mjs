@@ -482,3 +482,84 @@ test('Natural and mechanical strokes keep their actual implement on the body',()
     }
   }
 });
+
+function propRoom(core){
+  const r=room(core);
+  for(const name of ['ages-objets','ages-accessoires'])runInContext(read('src/cqc-'+name+'.js'),r.h);
+  return r;
+}
+
+test('A paper plane, a ball and a wooden glider keep their own releases in both directions',()=>{
+  const r=propRoom(false);
+  for(const side of [0,1]){
+    for(const [id,key,sound] of [
+      ['meryl_mgs1','special','paperFold'],['meryl_mgs1','specialDown','rubber'],
+      ['fortune','special','balsa'],['snake_acid2','specialDown','fan']
+    ]){
+      const duel=r.duel(id,540,side);
+      duel.p.f={...duel.p.f,costume:'oc-child'};
+      const m=duel.p.f.combat.moves[key];
+      r.run(duel,m.startup+10,key,crouch);
+      assert.equal(r.hits(sound).length,1,id+' '+key+' '+side);
+      for(const quiet of ['rifle','rail','pistol','sniper','rocket','dart','sear']){
+        assert.deepEqual(r.times(quiet),[],id+' '+key+' '+quiet);
+      }
+    }
+    const original=r.duel('fortune',540,side);
+    original.p.f={...original.p.f,costume:'oc-elder'};
+    r.run(original,70,'special',crouch);
+    assert.deepEqual(r.times('balsa'),[]);
+    assert.equal(r.hits('rail').length,1);
+  }
+});
+
+test('A child glider carries the near-miss pan through a ricochet and leaves ordinary shots alone',()=>{
+  const r=propRoom(true);
+  for(const side of [0,1]){
+    const duel=r.duel('ocelot_mgsv',520,side);
+    duel.p.costume='oc-child';
+    r.run(duel,130,'lg_ocelot_mgsv_D',crouch);
+    const turns=r.hits('ricochet'),passes=r.hits('paperPass');
+    assert.equal(r.hits('balsa').length,1);
+    assert.equal(turns.length,1);assert.equal(passes.length,2);
+    assert.ok(passes[0].tick<turns[0].tick&&turns[0].tick<passes[1].tick);
+    passes.forEach((v,i)=>travel(v,i===side?1:-1));
+    assert.deepEqual(r.times('whizz'),[]);
+    const ordinary=r.duel('ocelot_mgsv',520,side);
+    r.run(ordinary,130,'lg_ocelot_mgsv_D',crouch);
+    assert.deepEqual(r.times('balsa'),[]);assert.equal(r.hits('whizz').length,2);
+  }
+});
+
+test('All 51 props have finite, short, distinct material cues including a consumed card and a point-blank throw',()=>{
+  const r=propRoom(true),ctx={sampleRate:48000,createBuffer(_,n,hz){
+    const array=new Float32Array(n);return{duration:n/hz,getChannelData:()=>array};
+  }};
+  const voices=['paperFold','balsa','rubber','tin','curl','clothToy','fan','fizz','paperPass','softPass'];
+  const heard=voices.map(key=>{
+    const clip=r.fx.effect(ctx,key),data=clip.getChannelData(0);
+    assert.ok(clip.duration<.25&&clip.duration>.06&&data.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+    assert.ok(data.reduce((s,x)=>s+x*x,0)>1);
+    return clip;
+  });
+  assert.equal(new Set(heard.map(a=>[...a.getChannelData(0).slice(0,320)].join(','))).size,voices.length);
+  const shapes=new Set();
+  for(const bundle of Object.values(r.h.CQC_AGE_TOYS)){
+    for(const m of [...Object.values(bundle.versus),...Object.values(bundle.arcade)])shapes.add(m[1]);
+  }
+  assert.equal(shapes.size,51);
+  const collected=new Set();
+  for(const [uid,{arcade}] of Object.entries(r.h.CQC_AGE_TOYS)){
+    for(const [key,[kind,shape]] of Object.entries(arcade)){
+      const [name,acidCard]=key.split(':');
+      const p={costume:'oc-child',id:uid.slice(6),attack:{name,cardKey:acidCard}};
+      const match={fighters:[p],projectiles:[]};
+      const sound=r.fx.core(ctx,'shot',{slot:0,x:100,y:160},match,()=>({acidCard:acidCard||undefined,projectile:{kind}}));
+      assert.ok(heard.slice(0,8).includes(sound),uid+' '+shape);
+      if(uid==='core__snake_acid2'&&acidCard==='tranq')assert.equal(sound,heard[4]);
+      if(uid==='core__snake_acid'&&acidCard==='tranq')assert.equal(sound,heard[0]);
+      collected.add(sound);
+    }
+  }
+  assert.equal(collected.size,8);
+});

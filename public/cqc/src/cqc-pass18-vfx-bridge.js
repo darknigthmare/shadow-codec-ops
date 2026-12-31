@@ -49,6 +49,7 @@
     unit=a.displayWidth/a.sourceScaleReferenceWidth*scale,dw=w*unit,dh=h*unit;
    c.save();
    if(shot)root.CQC_PROJECTILE_FLIGHT?.seat?.(c,a,index,scale,opts,shot);
+   if(frame.masks)root.CQC_PROJECTILE_FLIGHT?.clipCell?.(c,frame,unit);
    // Bright artwork remains localized; noFlash dims it instead of replacing it with flashes.
    // The steel source has a white centre even without the bright flag.
    const bright=a.bright||impact&&id==='steel-slash';

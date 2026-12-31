@@ -214,7 +214,12 @@
       const value = typeof fighter === 'string' ? {uid:fighter} : fighter;
       const entry = getPlayableEntry(value?.uid, value || {});
       if (!entry) continue;
-      for (const frame of framesFor(entry)) retainedFiles.add(frame.file);
+      const gear=root.CQC_PASS17_CORE_COSTUMES&&root.CQC_AGE_PROPS?.devicePage?.(entry.uid,entry.coreLaunch?.id);
+      if(gear)retainedFiles.add(gear.file);
+      for (const frame of framesFor(entry)) {
+        retainedFiles.add(frame.file);
+        if(frame.muzzleLocal)for(const step of root.CQC_AGE_RELEASE?.follow(frame)?.poses||[])retainedFiles.add(step.file);
+      }
       const extra=root.CQC_TALON?.page(entry,value);
       if(extra)retainedFiles.add(extra.file);
     }
@@ -544,8 +549,56 @@
     cache.set(key,plan);
     return plan;
   }
+  function launchFrame(entry,pose) {
+    if (pose.animationActive!==true || pose.ko || pose.hit || pose.getup || pose.jump) return;
+    if (pose.coreRelease) {
+      const {uid,id,name,move,t}=pose.coreRelease;
+      if (!entry.coreLaunch || uid!==entry.uid || id!==entry.coreLaunch.id || !move?.projectile) return;
+      const cue=entry.coreLaunch.commands.find(c=>c.move===name &&
+        c.card===(move.acidCard??null) && c.kind===move.projectile.kind);
+      return cue && releaseDuring(pose,cue,move,move.projectile,t);
+    }
+    if (!entry.ageLaunch || pose.moveKind!=='projectile') return;
+    const cue=entry.ageLaunch.slots[pose.moveSlot],move=pose.versusMove;
+    if (!cue || cue.tag!==pose.moveTag || !move || move.kind!=='projectile' ||
+        move.slot!==pose.moveSlot || move.tag!==cue.tag ||
+        (move.id && move.id!==entry.uid+'::'+move.slot)) return;
+    return releaseDuring(pose,cue,move,move,pose.attackTime*60);
+  }
+  function releaseDuring(pose,cue,move,burst,t) {
+    // Keep a readable release for one-tick shots and for every round in
+    // a burst. Preserve the command's original preparation and recovery.
+    const phase=pose.attackPhase;
+    if (phase!=='active') {
+      if (pose.reducedMotion || pose.motion===false) return;
+      if (phase==='startup') {
+        if (!(pose.phaseProgress>=(move.telegraph ? .55 : .78) && pose.phaseProgress<1)) return;
+      } else if (phase==='recovery') {
+        const age=Number.isFinite(t) ? t-move.startup
+          : pose.phaseProgress*move.recovery+move.active;
+        const last=Math.max(0,(burst.count||1)-1)*(burst.interval||0);
+        if (!(age>=0 && age<last+9)) return;
+      } else return;
+    }
+    return cue.action;
+  }
+
   function selectFrame(entry, pose = {}) {
     const source=sourceFrame(entry,pose);
+    const release=launchFrame(entry,pose);
+    if(release)return {...source,phase:pose.attackPhase,action:release,frame:entry.actions[release].frames[0],index:0};
+    // Keep the command's original contact. Insert the drawn anticipation
+    // and follow-through strictly inside its existing timing windows.
+    if (entry.heightCm && pose.animationActive===true && pose.moveKind==='melee' &&
+        entry.actionMap?.[pose.moveSlot]==='attack' && !pose.ko && !pose.hit &&
+        !pose.getup && !pose.jump && !pose.reducedMotion && pose.motion!==false &&
+        Number.isFinite(pose.phaseProgress) && pose.phaseProgress>=0 && pose.phaseProgress<1) {
+      const phase=pose.attackPhase;
+      const poseName=phase==='startup' && pose.phaseProgress>=.55 ? 'windup'
+        : phase==='recovery' && pose.phaseProgress<.42 ? 'follow' : null;
+      const frame=poseName && entry.actions[poseName]?.frames[0];
+      if (frame) return {...source,phase,frame,action:poseName,index:0,transition:true};
+    }
     const base=root.CQC_ENCHAINEMENT?.select(entry,pose,source,walkEnabled) || source;
     return root.CQC_TALON?.select(entry,pose,base,walkEnabled) || base;
   }
@@ -594,6 +647,9 @@
   function framesFor(entry, options = {}) {
     // Both authored action directions must be ready before a match starts.
     // Portrait-only requests still load just their historical idle view.
+    if (entry.agePages && options.action !== 'idle') {
+      return entry.agePages;
+    }
     if (entry.techniqueFrames && options.action !== 'idle') {
       return [...entry.actions.idle.frames,...(entry.oppositeActions?.idle.frames || []),
         entry.archiveActionFrame,entry.techniqueFrames.light];
@@ -632,6 +688,21 @@
       }
     }
     for (const frame of frames) records.add(getImage(frame));
+    if(root.CQC_PASS17_CORE_COSTUMES && entry.coreLaunch && options.action!=='idle'){
+      const device=root.CQC_AGE_PROPS?.devicePage?.(entry.uid,entry.coreLaunch.id);
+      if(device&&options.retry===true&&['failed','unavailable'].includes(images.get(device.file)?.state))images.delete(device.file);
+      root.CQC_AGE_PROPS?.prepare?.(entry.uid,entry.coreLaunch.id,getImage);
+    }
+    // These optional pages complete a gesture. A slow or missing download
+    // must not delay the match or take away the hand-drawn launch pose.
+    if(!options.reducedMotion && options.motion!==false && entry.agePages) {
+      for(const frame of frames)if(frame.muzzleLocal){
+        for(const extra of root.CQC_AGE_RELEASE?.follow(frame)?.poses||[]){
+          if(options.retry===true && ['failed','unavailable'].includes(images.get(extra.file)?.state))images.delete(extra.file);
+          getImage(extra);
+        }
+      }
+    }
     return [...records];
   }
   function preload(uid, options = {}) {
@@ -670,7 +741,7 @@
     const physical = root.CQC_PASS19_WORLD_SCALE?.height?.(fighter);
     const pixels = finite(physical?.pixels) && physical.pixels > 0 ? physical.pixels : entry.displayHeight;
     // A mechanical reinterpretation is a separately sized body, not an enlarged coat.
-    const transformed = entry.costumeConcept?.family === 'metalgear';
+    const transformed = entry.costumeConcept?.family === 'metalgear' || ['oc-adult','oc-child','oc-elder'].includes(fighter?.costume);
     return { pixels, statureUID: transformed ? `${entry.uid}:${fighter?.costume || 'metalgear'}` : entry.uid,
       evidence: physical?.evidence || 'preserved-display-height' };
   }
@@ -3503,6 +3574,8 @@
         root.CQC_BRUITAGES?.markFoot?.(pose.nativeSpriteMotion,directionalEntry.actions.walk,relative,selected.index);
       const walkMotion=requested==='walk' && directionalEntry.actions.walk?.frames.length>1 &&
         walkEnabled() && root.CQC_CADENCE_MARCHE?.sample(entry,directionalEntry.actions.walk,selected,pose,face,relative);
+      if(frame.muzzleLocal && pose.ageRelease && fighter.costume===pose.ageRelease.costume &&
+          root.CQC_AGE_RELEASE?.paint(c,image,frame,factor,pose.ageRelease,reflect?-scale:scale,getImage))return true;
       const sourceArgs={entry,frame,image,factor,pose:nativeFramePose(pose,factor),face,requested,costume:fighter.costume,cadence,air,walkMotion,
         resolveSource:getImage,poseForNativeFactor:sourceFactor=>nativeFramePose(pose,sourceFactor)};
       if(root.CQC_PASS35_BLADEWOLF_ARTICULATION?.drawSourceParts(c,sourceArgs)

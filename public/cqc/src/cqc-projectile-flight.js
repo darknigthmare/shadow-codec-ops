@@ -28,6 +28,63 @@
     'dust-plume':[null,[0,760],[0,761]],'nitrogen-cloud':[null,[760],[761]],
     'stealth-distortion':[null,[151],[151],[153]]
   };
+  // Individual silhouettes share rows at different heights. A folded
+  // Claymore is directly below the charge, and a puppet's heel reaches
+  // between the rocks of a fissure. The measurements are source pixels.
+  // Optional width changes keep the horizontal anchor of the catalogue.
+  const exposures={
+    'plastic-charge':[[742,848,838],[742,848,830],[742,848,829],[742,848,841]],
+    'claymore-mine':[[855,1005,997],[855,1004,995],[855,1003,994],[855,1006,997]],
+    'crossbow-bolt':[null,null,[262,334,299]],
+    'four-point-shuriken':[null,null,[334,485,409]],
+    'acid-card':[null,[480,595,538],[485,598,541,936,987],[478,593,537]],
+    'hornet-swarm':[[582,707,645],[585,710,648],[586,708,648],[592,709,649]],
+    'hawk-dive':[[698,886,795],[700,884,795]],
+    'owl-puppet':[[377,519,448],[378,519,448],[373,519,448],[371,519,448]],
+    'mantis-doll':[[519,660,587],[519,652,587],[519,659,587],[519,661,587]],
+    'ground-fissure':[[660,768,762],[624,768,765,399,740],[619,768,764,748,1134],[661,768,763]],
+    'parasite-mist':[[768,888,828],[768,888,828],[768,888,828],[768,882,828]],
+    'parasite-crystal':[[882,1021,950],[888,1022,950],[888,1023,950],[871,1024,950]],
+    'ground-flame':[[256,369,366.08],[256,369,366.08]],
+    'rocket-smoke':[[366,469,424],[366,464,424],[366,462,424],[366,473,424]],
+    'chaff-cloud':[null,[24,150,78],[24,150,78],[25,150,78]],
+    'track-dust':[[768,871,861],[777,871,855],[783,871,852],[785,871,851]]
+  };
+  // Each shared boundary is traversed from left to right. Adjacent cells
+  // read opposite sides of the very same seam, never the other subject.
+  const seams=[
+    ['acid-card','hornet-swarm',1,[[531,584],[531,594],[642,594],[642,585]]],
+    ['acid-card','hornet-swarm',2,[[936,584],[936,597],[985,597],[985,584]]],
+    ['acid-card','hornet-swarm',3,[[1300,591],[1300,593],[1390,593],[1390,591]]],
+    ['hornet-swarm','hawk-dive',0,[[228,693],[228,709]]],
+    ['hornet-swarm','hawk-dive',1,[[602,695],[602,710]]],
+    ['mantis-doll','ground-fissure',1,[[633,650],[633,635],[675,635],[675,620]]],
+    ['mantis-doll','ground-fissure',2,[[884,617],[890,632],[912,632],[929,624],[943,630],[958,636],[980,645],[992,650],[999,656],[1012,656],[1020,635]]],
+    ['parasite-mist','parasite-crystal',0,[[158,884],[175,881],[215,882],[240,888]]],
+    ['parasite-mist','parasite-crystal',3,[[1295,882],[1318,875],[1374,871],[1395,882]]]
+  ];
+  function exposure(id,frame,i){
+    const row=exposures[id]?.[i];
+    if(!row)return frame;
+    const [sx,,sw]=frame.rect,[top,bottom,anchor,l=sx,r=sx+sw]=row;
+    const pivot=[(sx+frame.pivot[0]*sw-l)/(r-l),(anchor-top)/(bottom-top)];
+    const cell={rect:[l,top,r-l,bottom-top],pivot};
+    for(const [a,b,n,seam] of seams){
+      if(n!==i||(a!==id&&b!==id))continue;
+      const far=id===a?top:bottom;
+      const points=[[l,far],[l,seam[0][1]],...seam,[r,seam[seam.length-1][1]],[r,far]];
+      (cell.masks??=[]).push(points.map(([x,y])=>[x-l-pivot[0]*(r-l),y-anchor]));
+    }
+    return cell;
+  }
+  function clipCell(c,frame,unit){
+    if(!frame.masks)return;
+    for(const contour of frame.masks){
+      c.beginPath();
+      contour.forEach(([x,y],i)=>i?c.lineTo(x*unit,y*unit):c.moveTo(x*unit,y*unit));
+      c.closePath();c.clip();
+    }
+  }
   const views=new WeakMap(),impacts=new WeakMap();
   for(const a of Object.values(root.CQC_PASS18_VFX_CATALOG?.effects||{})){
     const id=a.sourceEffectID||a.id,band=bands[id];
@@ -38,8 +95,10 @@
       const [x,y,w,h]=frame.rect,top=cut[0]||y,height=(cut[1]||y+h)-top;
       return {rect:[x,top,w,height],pivot:[frame.pivot[0],(frame.pivot[1]*h+y-top)/height]};
     }));
-    if(!band)continue;
+    if(!band&&!exposures[id])continue;
     views.set(a,a.frames.map((frame,i)=>{
+      if(exposures[id]?.[i])return exposure(id,frame,i);
+      if(!band)return frame;
       let [x,,w]=frame.rect,[y,h]=band,pivot=frame.pivot;
       if(id==='boomerang'&&i===1){x=527;w=120;}
       if(id==='boomerang'&&i===2){x=913;w=104;}
@@ -158,6 +217,15 @@
     if(!q.def&&(q.kind==='coldField'&&q.coldActive||q.kind==='flamePatch'&&q.hot)){
       field(c,q,index,opts);return;
     }
+    // The trigger volumes and their labels are above the ground. Only
+    // bring the painted feet of a stationary device to the floor.
+    if(!q.def&&!q.exploding&&q.y>=0&&q.y<=42&&
+       ((a.id==='plastic-charge'&&(q.kind==='charge'||q.kind==='ohPlastic'))||
+        (a.id==='claymore-mine'&&q.kind==='zgMine')||
+        (a.id==='ground-fissure'&&q.kind==='fissure'))){
+      c.translate(0,q.y);
+      return;
+    }
     const tip=noses.get(a)?.[index];
     if(tip){
       if(opts.reducedMotion&&q.kind==='ohBuckshot'&&q.size>=10&&q.travel>0){
@@ -196,7 +264,7 @@
     return root.CQC_PASS18_VFX?.versusEffect(q)||null;
   }
   function armed(p,m){
-    if(!p?.f||gala(p.f,m))return false;
+    if(!p?.f||p.f.costume==='oc-child'||gala(p.f,m))return false;
     const entry=root.CQC_COMBAT_SPRITES?.getEntry?.(p.f.uid,p.f);
     return entry?.visualFirearmPresent!==false&&entry?.visualBallisticMuzzlePresent!==false;
   }
@@ -276,8 +344,10 @@
   const archiveGunners=new Set(Object.values(racks).map(item=>item[0]));
   function rack(fighter,move,face){
     const uid=fighter?.uid;
-    if(!archiveGunners.has(uid)||!fighter.costume||fighter.costume==='original'||
-       move?.kind!=='projectile'||!['ballistic','precision','tranq','rail','rocket'].includes(move.tag))return null;
+    if(typeof fighter?.costume!=='string'||!fighter.costume||fighter.costume==='original'||move?.kind!=='projectile')return null;
+    const age=root.CQC_AGE_SHOTS?.[uid]?.some?.(s=>s?.id===fighter.costume);
+    if(!age&&(!archiveGunners.has(uid)||
+       !['ballistic','precision','tranq','rail','rocket'].includes(move.tag)))return null;
     const sprites=root.CQC_COMBAT_SPRITES,entry=sprites?.getPlayableEntry?.(uid,fighter);
     if(!entry||!sprites.selectFrame)return null;
     const opposite=face!==entry.facing&&entry.oppositeActions;
@@ -285,6 +355,16 @@
     const frame=sprites.selectFrame(source,{face,animationActive:true,attack:true,attackPhase:'active',
       moveSlot:move.slot,moveKind:move.kind,moveTag:move.tag,versusMove:move,time:move.startup/60,
       attackTime:move.startup/60,phaseProgress:0,actionTime:0})?.frame;
+    if(age){
+      const cue=entry.ageLaunch?.slots[move.slot];
+      if(!cue||entry.ageLaunch.id!==fighter.costume||cue.tag!==move.tag||
+         !frame?.muzzleLocal||frame!==entry.actions[cue.action].frames[0])return null;
+      const [x,y,w,h]=frame.rect,[px,py]=frame.pivot;
+      const unit=entry.displayHeight/entry.sourceFrameHeights[frame.file];
+      const [tx,ty]=frame.muzzle;
+      return {frame,point:frame.muzzle,local:true,dark:fighter.costume==='oc-child',
+        dx:(tx-x-w*px)*unit*(face===entry.facing?1:-1),dy:(ty-y-h*py)*unit};
+    }
     const owner=frame&&racks[frame.sha256+':'+frame.rect];
     if(!owner||owner[0]!==uid||owner[1]!==fighter.costume)return null;
     const mark=owner[2][move.tag];
@@ -302,7 +382,8 @@
   function displayMuzzle(p,m,age,frame){
     const f=p?.f;
     if(!f||!(age>=0&&age<=8)||m?.kind!=='projectile'||
-       !['ballistic','precision','tranq'].includes(m.tag)||!archiveGunners.has(f.uid))return;
+       !['ballistic','precision','tranq'].includes(m.tag)||
+       !archiveGunners.has(f.uid)&&!root.CQC_AGE_SHOTS?.[f.uid])return;
     const spatial=root.CQC_PASS19_VERSUS_SPATIAL;
     if(f.costume&&f.costume!=='original'){
       const point=rack(f,m,p.face);
@@ -311,6 +392,7 @@
       const scale=1.12*(root.CQC_PASS19_WORLD_SCALE?.height?.(f)?.ratio||1);
       return {forward:p.face*point.dx*scale,height:-point.dy*scale};
     }
+    if(!archiveGunners.has(f.uid))return;
     // The historical dart starts inside the chassis. The separate rotary
     // cannon is not a dart tube. Keep the dart itself and omit that flare.
     if(f.uid==='archive__dwalker'&&m.tag==='tranq'&&!m.projectileOrigin?.[p.face])return {dark:true};
@@ -1405,5 +1487,5 @@
     }
     draw(c,id,q,q.age,zoom,opts,ticks,1,s);
   }
-  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,seat,coreFrame,guided,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
+  root.CQC_PROJECTILE_FLIGHT=Object.freeze({cell,clipCell,seat,coreFrame,guided,armed,effect,release,authoredTip,rack,displayMuzzle,muzzle,canister,draw,versus,source,trap,arrivals,chaffCut,coreShot,toward,elapsed,hostile});
 })(globalThis);

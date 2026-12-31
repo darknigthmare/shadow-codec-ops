@@ -20,6 +20,18 @@
     ({from, to, ms, gain, offset, rise, width, teeth});
   const brace = [air(3890,710,57,.445), tone(591,435,106,.151), tone(201,93,135,.264,5)];
   const sounds = {
+    // Schoolyard props. Dry transients for the release, a short stereo pass
+    // only when the simulation reports a real near miss.
+    paperFold: [air(4920,970,49,.35), air(1150,3950,114,.25,17,14), air(5260,1860,50,.17,56)],
+    balsa: [air(1340,3280,71,.34,0,17), tone(520,319,66,.094,16,1.2,.7), air(3100,670,156,.21,33,26)],
+    rubber: [tone(320,86,120,.32,0,1.4,.32), air(3900,1090,52,.24,1), tone(596,337,98,.104,5,3), air(920,2680,71,.17,52,15)],
+    tin: [air(1300,5200,64,.28), tone(1543,1106,81,.104,6,1,1.28), tone(421,218,87,.133,10), air(4310,880,43,.32,37)],
+    curl: [air(4900,840,115,.26,0,7), wake(1240,2600,136,.096,6,23,180,51), air(1240,450,116,.19,73,9)],
+    clothToy: [air(2630,830,95,.331,0,12), tone(238,117,87,.132,12,2,.61), air(3980,820,81,.19,45,5)],
+    fan: [air(5130,1680,40,.35), air(4380,875,48,.26,22), air(3530,6430,76,.225,45,15)],
+    fizz: [air(2970,6330,139,.126,0,10), tone(580,1440,64,.16,2,1.3,.35), tone(711,1920,41,.134,53), air(3380,900,59,.144,65)],
+    paperPass: [wake(2720,1190,151,.118,0,50,215,35), air(3170,1620,132,.167,26,17)],
+    softPass: [air(1610,410,193,.263,0,51), wake(599,256,134,.124,28,21,128)],
     // Low-level costume and movement sounds. One gesture gets one accent.
     cloth: [air(570,3490,139,.304,0,45), air(3990,730,108,.239,42,18), air(1140,2140,73,.169,86,24)],
     strap: [air(690,3690,138,.261,0,28), air(4880,1280,52,.29,39), tone(427,278,54,.075,40,1.3,1.24), air(2840,660,89,.183,64,5)],
@@ -811,7 +823,23 @@
     fire:'jet', emp:'emp', electric:'spark', cold:'mist', mist:'mist', swarm:'swarm', psychic:'pulse',
     bind:'pulse', voice:'pulse', object:'throw', hawk:'flutter', puppet:'winch', metal:'magnet', chaff:'throw'
   };
+  const toys=new Map();
+  for(const [sound,forms] of Object.entries({
+    paperFold:['plane','bird','leaf','kite','butterfly','boat','luna','ship'],
+    balsa:['glider','biplane','prop','seaplane','chute','crow','hawk','heli'],
+    rubber:['ball','snowball','frog','football','whale','heart','burger'],
+    tin:['cube','marker','lantern','hand','robot','mantis','bee'],
+    curl:['moon','disc','star','sun','ring','frost','boomerang','saturn','top'],
+    clothToy:['bag','bear','cat','owl','fox','squid','parcel'],
+    fan:['card','triangle','prism'],
+    fizz:['marble','bubble'],
+  }))for(const form of forms)toys.set(form,sound);
+  const toyVoice=prop=>prop&&toys.get(prop[1]);
   function launch(q, owner, move) {
+    if (owner?.f?.costume==='oc-child') {
+      const voice=toyVoice(root.CQC_AGE_PROPS?.versusItem?.({def:move},owner));
+      if(voice)return voice;
+    }
     // An EMP grenade releases its charge at the fuse.
     if (move?.tag === 'emp' && move.fuse && move.gravity) return 'throw';
     // On contact in the release tick, the simulation may already have removed the round.
@@ -1197,6 +1225,10 @@
     heard.set(a, a.t);
     // Some rail-tagged shots use an ordinary scope and rifle in the atlas.
     const family = m.kind === 'melee' ? 'blade' : launch(null, p, m);
+    if(p.f.costume==='oc-child'&&m.kind==='projectile'&&root.CQC_AGE_PROPS?.versusItem?.({def:m},p)){
+      play(early?'cloth':'slip',screen(p.x),p.slot,frame,'detail');
+      return;
+    }
     const hand = m.kind === 'melee' && root.CQC_TRANCHANT?.material?.(p.f, a.name, m.tag, p.face);
     const clip = blunt(hand) ? early ? 'cloth' : 'strap' :
       hand === 'claw' ? early ? 'cloth' : 'skid' :
@@ -1301,6 +1333,8 @@
     return bodyBlow(motion(p.f, e.slot, tag, p.face, broad), hit);
   }
   const slipstreams = {
+    paperFold:'paperPass', balsa:'paperPass', rubber:'softPass', tin:'softPass',
+    curl:'paperPass', clothToy:'softPass', fan:'paperPass', fizz:'softPass',
     pistol:'whizz', rifle:'whizz', scatter:'whizz', sniper:'streak', rail:'streak',
     dart:'quill', bolt:'quill', blade:'knifePass', spin:'revolve', winch:'revolve', card:'leaflet',
     rocket:'drive', beam:'current', spark:'current', pulse:'ripple', magnet:'tumble', throw:'tumble'
@@ -1340,10 +1374,11 @@
         s.frame - trail.tick < 18 || q.def?.returnAt && Math.abs(q.age - q.def.returnAt) < 5) return;
     let index = side * 2 + (dx > 0 ? 1 : 0);
     let d = versus ? (side ? s.a : s.b) : s.fighters[1 - side];
-    const motor = cruising[q.kind];
+    const source = versus ? (root.CQC_P74_TEAMS?.owner(s,q) || (side ? s.b : s.a)) : s.fighters[q.resourceOwner ?? side];
+    const prop = versus ? root.CQC_AGE_PROPS?.versusItem?.(q,source,s) : root.CQC_AGE_PROPS?.arcadeItem?.(q,source);
+    const motor = !prop && cruising[q.kind];
     const support = s.teams?.[1 - side]?.assist?.actor;
     if (!motor && !crossing && !support && ((d?.x - from) * dx <= 0 || (q.x - d?.x) * dx < 0)) return;
-    const source = versus ? (root.CQC_P74_TEAMS?.owner(s,q) || (side ? s.b : s.a)) : s.fighters[q.resourceOwner ?? side];
     const centre = (source?.x + d?.x) * .5;
     // Listen only after a sustained traversal of open space, with enough
     // travel left before the turn or expiry. One pulse per powered salvo.
@@ -1383,7 +1418,7 @@
     const voice = versus ?
       launch(q, root.CQC_PROJECTILE_FLIGHT?.source?.(s,q,source) || source, q.def) :
       launches[root.CQC_PASS18_VFX?.coreEffect?.(q, source)];
-    const clip = slipstreams[voice];
+    const clip = slipstreams[toyVoice(prop)||voice];
     if (!clip) return;
     // At most one close pass in a burst, with another chance on the
     // returning leg. Centre the short stereo tail on this crossing.
@@ -2841,7 +2876,10 @@
       const def = !boss && firing && (firing === pose?.attack ? pose.move : moveFor?.(owner, firing.name));
       const p = def?.projectile ? {kind:def.projectile.kind,move:firing.name,x:details.x,y:details.y} : shot;
       const type = root.CQC_PASS18_VFX?.coreEffect?.(p, owner);
-      if (hand) name = 'throw';
+      const toy = !boss && owner?.costume==='oc-child' && toyVoice(root.CQC_AGE_PROPS?.arcadeItem?.(
+        def?.projectile ? {...p,m:def} : p,owner));
+      if (toy) name = toy;
+      else if (hand) name = 'throw';
       else if (!slot && boss?.id === 'rex' && (current?.name === 'socom' || !current && coreHistory.get(match)?.sidearm)) name = 'pistol';
       else name = launches[type] || name;
     }

@@ -264,7 +264,10 @@
     if(!motion||!c.getTransform||!frame.muzzle)return;
     const [sx,sy,sw,sh]=frame.rect,[tipX,tipY,angle]=frame.muzzle;
     const x=left+(tipX-sx)*width/sw,y=top+(tipY-sy)*height/sh;
-    const dx=face*Math.cos(angle),dy=Math.sin(angle),m=c.getTransform();
+    // A mirrored right-facing cell already carries the horizontal flip
+    // in the canvas transform. Painted left-facing cells use world signs.
+    const dx=(frame.muzzleLocal?1:face)*Math.cos(angle),dy=Math.sin(angle),m=c.getTransform();
+    if(frame.muzzleLocal)motion.drawnRelease=true;
     motion.barrel={x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,
       angle:Math.atan2(m.b*dx+m.d*dy,face*(m.a*dx+m.c*dy))};
   }

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1513">
+  <title>Autres vies · Vestiaire CQC</title>
+  <link rel="stylesheet" href="../src/cqc-ages.css">
+  <script defer src="../src/cqc-pass16-selection-dossiers.js"></script>
+  <script defer src="../src/cqc-ages-pages.js"></script>
+  <script defer src="../src/cqc-ages-generations.js"></script>
+  <script defer src="../src/cqc-ages-tirs.js"></script>
+  <script defer src="../src/cqc-ages-core.js"></script>
+  <script defer src="../src/cqc-ages-references.js"></script>
+  <script defer src="../src/cqc-ages-memoire.js"></script>
+  <script defer src="../src/cqc-ages-objets.js"></script>
+  <script defer src="../src/cqc-ages-accessoires.js"></script>
+  <script defer src="../src/cqc-ages-mains.js"></script>
+  <script defer src="../src/cqc-ages-depart.js"></script>
+  <script defer src="../src/cqc-ages-suivi.js"></script>
+  <script defer src="../src/cqc-ages-lancer.js"></script>
+  <script defer src="../src/cqc-pass18-vfx-catalog.js"></script>
+  <script defer src="../src/cqc-pass19-new-vfx-catalog.js"></script>
+  <script defer src="../src/cqc-pass18-vfx-bridge.js"></script>
+  <script defer src="../src/cqc-projectile-flight.js"></script>
+  <script defer src="../src/cqc-optique-options.js"></script>
+  <script defer src="../src/cqc-ages-commandes.js"></script>
+  <script defer src="../src/cqc-ages-vol.js"></script>
+  <script defer src="../src/cqc-gestes.js"></script>
+  <script defer src="../src/cqc-cadence.js"></script>
+  <script defer src="../src/cqc-cadence-marche.js"></script>
+  <script defer src="../src/cqc-transfert.js"></script>
+  <script defer src="../src/cqc-retombees.js"></script>
+  <script defer src="../src/cqc-envol.js"></script>
+  <script defer src="../src/cqc-ages-appuis.js"></script>
+  <script defer src="../src/cqc-ages-coups.js"></script>
+  <script defer src="../src/cqc-ages-etude.js"></script>
+  <script defer src="../src/cqc-ages.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="return" href="costume-archives-v074.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Vestiaire</a>
+    <h1>Autres vies</h1>
+    <a class="command" id="command" href="../index.html">Commandement</a>
+  </header>
+  <main>
+    <section class="directory" id="directory" aria-label="Recherche des personnages">
+      <div class="filters">
+        <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="search" autocomplete="off" placeholder="Nom, tenue ou mission" aria-label="Nom, tenue ou mission">
+        </label>
+        <div class="selects">
+          <select id="category" aria-label="Version d’âge">
+            <option value="">Tous les âges</option>
+            <optgroup label="Créations CQC">
+              <option value="oc-child">Enfance</option>
+              <option value="oc-young">Jeune adulte</option>
+              <option value="oc-adult">Âge adulte</option>
+              <option value="oc-elder">Âge avancé</option>
+            </optgroup>
+            <optgroup label="Fiches d’origine">
+              <option value="source-child">Enfance · original</option>
+              <option value="source-elder">Âge avancé · original</option>
+            </optgroup>
+          </select>
+          <select id="episode" aria-label="Opération"><option value="">Opérations</option></select>
+        </div>
+      </div>
+      <p class="sr" id="found" role="status"></p>
+      <div id="list" aria-label="Personnages"></div>
+      <div id="empty" hidden><p>Aucun dossier ne correspond.</p><button id="reset">Effacer les filtres</button></div>
+    </section>
+    <section id="file" class="file" aria-label="Dossier de la tenue">
+      <div class="viewer">
+        <div class="top-tools">
+          <button id="directory-toggle" type="button" aria-controls="directory" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg> Personnages
+          </button>
+          <button id="side-by-side" type="button" aria-haspopup="dialog" aria-controls="pair" aria-label="Comparer côte à côte" title="Comparer côte à côte">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V9h6v10zm12 0V4h6v15zM1 22h22"/></svg>
+            <span>Côte à côte</span>
+          </button>
+          <button id="compare" type="button" aria-pressed="false">Voir l’original</button>
+        </div>
+        <div class="stage">
+          <div class="gauge" aria-hidden="true"></div>
+          <canvas width="1040" height="1120" id="art" role="img"></canvas>
+          <div class="feedback" role="status"><span id="feedback"></span><button hidden id="retry">Réessayer</button></div>
+        </div>
+        <div class="reflect">
+          <button id="face" type="button" aria-pressed="false" aria-label="Changer de côté" title="Changer de côté">
+            <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M14 1v22M9 5 2 19h7zM19 5l7 14h-7z"/></svg>
+          </button>
+          <div class="detail"><span id="view"></span>
+            <input id="inspect" type="range" min="0" max="1" value="0" step="1" aria-label="Décomposer le geste image par image" hidden>
+          </div>
+          <button id="zoom" type="button" aria-pressed="false" aria-label="Agrandir le dessin" title="Agrandir le dessin">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8"/><path class="plus" d="M10 6v8"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="record">
+        <div class="arrows">
+          <button id="prev" aria-label="Personnage précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <span id="mission"></span>
+          <button id="next" aria-label="Personnage suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="identity" aria-live="polite" aria-atomic="true">
+          <div class="kicker" id="kind"></div>
+          <h2 id="name"></h2>
+          <h3 id="costume"></h3>
+        </div>
+        <div id="ages" role="group" aria-label="Âges du personnage" hidden></div>
+        <button id="canonical" type="button" hidden>
+          <span id="canonical-title"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+        </button>
+        <select id="related" aria-label="Ouvrir la fiche d’origine d’une autre incarnation" hidden></select>
+        <p id="note"></p>
+        <div id="studio">
+          <div class="motion">
+            <select id="motion" aria-label="Mouvement">
+              <option value="idle">Au repos</option>
+              <option value="breath">Respiration</option>
+              <option value="pilot" hidden disabled>Hors du cockpit</option>
+              <option value="walk">Marche</option>
+              <option value="attack">Frappe en trois temps</option>
+              <option value="technique">Techniques du Versus</option>
+              <option value="shoot" hidden disabled>À distance</option>
+              <option value="launch" hidden disabled>Second lancer</option>
+              <option value="guard">Garde et esquive</option>
+              <option value="jump">Saut</option>
+              <option value="hit">Recul et chute</option>
+              <optgroup label="Hors du cockpit" hidden disabled>
+                <option value="pilot-walk">À pied · marche</option>
+                <option value="pilot-attack">À pied · geste</option>
+                <option value="pilot-guard">À pied · garde</option>
+                <option value="pilot-jump">À pied · saut</option>
+                <option value="pilot-hit">À pied · chute</option>
+              </optgroup>
+              <optgroup id="arcade" label="Gestes d’arcade" hidden disabled></optgroup>
+            </select>
+            <button type="button" id="speed" hidden aria-label="Vitesse de lecture">1×</button>
+            <button type="button" id="play" aria-pressed="false">Lire</button>
+          </div>
+          <select id="order" hidden aria-label="Technique et mode de jeu"></select>
+          <div id="frames" role="group" aria-label="Poses du mouvement"></div>
+        </div>
+        <div class="launch">
+          <div class="destinations">
+            <a id="trial" href="unified-versus-v055.html">Essayer en Versus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+            <a id="dojo" href="core-v032.html?mode=training" hidden>Dojo</a>
+          </div>
+          <small id="state"></small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="pair" aria-labelledby="pair-title">
+    <div class="pair-heading">
+      <div>
+        <span class="kicker" id="pair-mission"></span>
+        <h2 id="pair-title"></h2>
+      </div>
+      <button id="leave-pair" aria-label="Fermer la comparaison" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        <span>Fermer</span>
+      </button>
+    </div>
+    <div class="pair-labels">
+      <div><b id="pair-age"></b><span id="pair-first"></span></div>
+      <div><select id="partner" aria-label="Âge à comparer"></select><span id="pair-second"></span></div>
+    </div>
+    <div class="pair-field">
+      <canvas id="pair-art" width="1600" height="760" role="img"></canvas>
+      <div class="feedback" role="status">
+        <span id="pair-error"></span><button hidden id="pair-retry">Réessayer</button>
+      </div>
+    </div>
+    <div class="pair-info"><span id="pair-view"></span>
+      <input id="pair-inspect" type="range" min="0" max="1" value="0" step="1" aria-label="Comparer image par image" hidden>
+      <span id="pair-note"></span></div>
+    <div class="pair-buttons">
+      <select id="pair-motion" aria-label="Mouvement à comparer"></select>
+      <select id="pair-order" hidden aria-label="Technique à comparer"></select>
+      <button type="button" id="pair-speed" hidden aria-label="Vitesse de lecture">1×</button>
+      <button id="pair-prev" aria-label="Pose précédente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7z"/></svg>
+      </button>
+      <button id="pair-play" aria-pressed="false">Lire</button>
+      <button id="pair-next" aria-label="Pose suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l10 7-10 7z"/></svg>
+      </button>
+    </div>
+  </dialog>
+  <noscript>Active JavaScript pour ouvrir les dessins du vestiaire.</noscript>
+</body>
+</html>

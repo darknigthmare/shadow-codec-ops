@@ -39,7 +39,9 @@
     } else if (dite) {
       if (!/^assets\/dite-archive\/p[0-9]+\.png$/.test(row.file)) return false;
     } else if (!/^assets\/zombie-archive\/[a-zA-Z0-9_-]+\.png$/.test(row.file)) return false;
-    const {x, y, w, h, pivot} = row;
+    return validCell(row);
+  }
+  function validCell({x, y, w, h, pivot}) {
     return [x, y, w, h].every(Number.isInteger) && x >= 0 && y >= 0 && w > 0 && h > 0 &&
       Array.isArray(pivot) && pivot.length === 2 && pivot.every(v => Number.isFinite(v) && v >= 0 && v <= 1);
   }
@@ -150,6 +152,29 @@
     if (source===row.file && sourceSHA256===row.sha256 &&
         sheet?.file==='assets/wardrobe-archive/releve-actions-'+pair[1]+'.png') return sheet;
   }
+  // A long blade may pass over a neighbouring boot. The two painted regions
+  // must still be disjoint even when their source rectangles intersect.
+  function paintedCell({x,y,w,h,clipPolygon}) {
+    const points=clipPolygon===undefined ? [[0,0],[1,0],[1,1],[0,1]] : clipPolygon;
+    if (!Array.isArray(points) || points.length<3 || points.length>12 ||
+        !points.every(p=>Array.isArray(p) && p.length===2 && p.every(v=>Number.isFinite(v) && v>=0 && v<=1))) return;
+    const poly=points.map(([u,v])=>[x+u*w,y+v*h]);
+    if (clipPolygon!==undefined) {
+      // Require a strictly convex, clockwise polygon in image coordinates.
+      // Testing every other vertex also rejects a self-intersecting star.
+      for (let i=0;i<poly.length;i++) {
+        const a=poly[i],next=(i+1)%poly.length,b=poly[next];
+        if (poly.some((p,j)=>j!==i && j!==next && side(a,b,p)<=0)) return;
+      }
+    }
+    return poly;
+  }
+  function side(a,b,p) {
+    return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+  }
+  function separated(a,b) {
+    return a.some((p,i)=>b.every(q=>side(p,a[(i+1)%a.length],q)<=0));
+  }
   function readCells(sheet,sourceSHA,slots) {
     if (!sheet) return;
     const {file,sha256,width,height,standingHeight,cells} = sheet;
@@ -162,21 +187,28 @@
       if (!Object.hasOwn(cells,action) || !cells[action]) return;
       // Some gestures carry a measured torso axis independent of the foot
       // pivot. Older sheets continue using the renderer’s decoded image.
-      const {x,y,w,h,pivot,previewDatumX} = cells[action];
+      const {x,y,w,h,pivot,previewDatumX,clipPolygon} = cells[action];
       if (previewDatumX!==undefined &&
           (!Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w)) return;
       if (![x,y,w,h].every(Number.isSafeInteger) || x<0 || y<0 || w<=0 || h<=0 ||
           x+w>width || y+h>height || !Array.isArray(pivot) || pivot.length!==2 ||
           ![pivot[0],pivot[1]].every(n=>Number.isFinite(n) && n>=0 && n<=1) ||
-          bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h)) return;
-      bounds.push({left:x,top:y,right:x+w,bottom:y+h});
-      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX});
+          (clipPolygon!==undefined && slots!==ageCells)) return;
+      const poly=paintedCell(cells[action]);
+      if (!poly || bounds.some(b=>x<b.right && b.left<x+w && y<b.bottom && b.top<y+h &&
+          !separated(poly,b.poly) && !separated(b.poly,poly))) return;
+      bounds.push({left:x,top:y,right:x+w,bottom:y+h,poly});
+      frames[action] = frameFor({file,sha256,x,y,w,h,pivot,previewDatumX,clipPolygon});
     }
     return frames;
   }
   function attachCells(sprite,sheet,source,sourceSHA) {
     const frames=readCells(sheet,sourceSHA,sheetActions);
     if (!frames) return;
+    applyCells(sprite,sheet,source,frames);
+    return true;
+  }
+  function applyCells(sprite,sheet,source,frames) {
     const {file,standingHeight}=sheet;
     const actions={};
     for (const name of sheetActions) actions[name]={fps:0,loop:false,frames:[frames[name]]};
@@ -185,7 +217,6 @@
     sprite.coverage = 'action-frames';
     sprite.sourceFrameHeights = {[source]:sprite.baseFrameHeight, ...sprite.sourceFrameHeights, [file]:standingHeight};
     sprite.archiveActionFrame = actions.attack.frames[0];
-    return true;
   }
   // The signed native options must remain identical to the objects admitted
   // by the wardrobe. Derive the playable clips without mutating those options.
@@ -3125,12 +3156,63 @@
       if (!attachCells(opposite,oppositeSheet,source,sourceSHA256)) return entry;
       copy.sourceFrameHeights=opposite.sourceFrameHeights;
     }
-    // A quick step, retreat and preparation should not look like the attack.
-    copy.actionMap={
-      light:'attack',heavy:'attack',low:'crouch',throw:'attack',
-      special:'attack',specialDown:'crouch',specialForward:'walk',specialBack:'walk',
-      super:'attack',utility:'guard'
-    };
+    copy.actionMap=contactPoses(entry.uid);
+    // Only the seven Envol outfits use a low utility pose. The earlier
+    // MGS4 next-gen drawing holds its guard through the same cue.
+    if(entry.uid==='archive__screaming_beauty' && outfit?.index>=918 && outfit.index<=924)
+      copy.actionMap.utility='crouch';
+    if (entry.uid==='archive__captain' && outfit?.index>=939 && outfit.index<=965) {
+      copy.actionMap.specialBack='crouch';
+      copy.actionMap.utility='crouch';
+    }
+    // Null braces low after guarding. His selection score combines G and u.
+    if(entry.uid==='core__null_mpo' && outfit?.index>=306 && outfit.index<=310)
+      copy.actionMap.utility='crouch';
+    // The historical epilogue portrait is a hospital bed. Keep it in
+    // the gallery, but return to the standing silhouette between moves.
+    if (outfit?.index===214 && entry.uid==='core__raiden_mgs4' && id==='official--epilogue-human-shell') {
+      copy.combatRest={file:'assets/wardrobe-archive/epilogue-standing.png',
+        sha256:'18dbfc34934dce74fb6e75a852e804b84fef6bea94d7ad067993c5f9b17bffc3',
+        rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
+      copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
+    }
+    if (target.index<=501) copy.versusBeats=earlyBeats(copy);
+    else if (target.index<=1189) copy.versusBeats=versusBeats[entry.uid];
+    if (outfit?.track) {
+      copy.actionMap={...outfit.track.actionMap};
+      copy.versusBeats=Object.fromEntries(hordeSlots.map(k=>[k,{...outfit.track.versusBeats[k]}]));
+    }
+    if (opposite) {
+      // Three older costumes have only one rest drawing. Its existing left
+      // reflection stays exact; none of the twelve new action drawings reflect.
+      const idle=entry.oppositeActions?.idle || {...entry.actions.idle,
+        frames:entry.actions.idle.frames.map(frame=>({...frame,reflected:true}))};
+      copy.oppositeActions={idle,...opposite.actions};
+      copy.archiveOppositeActionFrame=opposite.archiveActionFrame;
+      copy.mirror=false;
+      if (typeof rows[0].incarnation==='string' && rows[0].incarnation.trim())
+        copy.incarnation=rows[0].incarnation;
+      copy.anatomy={...rows[0].anatomy};
+      copy.directionalReview={...rows[0].directionalReview};
+    } else if (paired) {
+      copy.oppositeActions={...entry.oppositeActions};
+      for (const name of sheetActions) {
+        const clip=copy.actions[name];
+        copy.oppositeActions[name]={...clip,frames:[{...clip.frames[0],reflected:true}]};
+      }
+    }
+    copy.review.limits=opposite ? [paired ?
+      'Deux repos natifs conservés. Six poses distinctes par direction, sans reflet des actions.' :
+      'Repos historique et son reflet conservés. Six poses distinctes par direction, sans reflet des actions.',
+      'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
+      [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
+        leftNative?'Un repos et six poses à gauche avec reflet à droite.':
+        'Un repos et six poses à droite avec reflet à gauche.'];
+    attachTechniques(copy,id,outfit?.index,sheet.sha256);
+    extras.set(entry,copy);
+    return copy;
+  }
+  function contactPoses(uid) {
     const special={
       pass19__gekko_mgr:{specialForward:'attack'},
       pass19__gekko_missile_mgs4:{utility:'crouch'},
@@ -3324,61 +3406,12 @@
       completion44__diamond_dogs_scout_44:{specialDown:'walk',specialForward:'guard',utility:'crouch'},
       archive__xof_hospital_1984:{specialForward:'attack',utility:'crouch'}
     };
-    Object.assign(copy.actionMap,special[entry.uid]);
-    // Only the seven Envol outfits use a low utility pose. The earlier
-    // MGS4 next-gen drawing holds its guard through the same cue.
-    if(entry.uid==='archive__screaming_beauty' && outfit?.index>=918 && outfit.index<=924)
-      copy.actionMap.utility='crouch';
-    if (entry.uid==='archive__captain' && outfit?.index>=939 && outfit.index<=965) {
-      copy.actionMap.specialBack='crouch';
-      copy.actionMap.utility='crouch';
-    }
-    // Null braces low after guarding. His selection score combines G and u.
-    if(entry.uid==='core__null_mpo' && outfit?.index>=306 && outfit.index<=310)
-      copy.actionMap.utility='crouch';
-    // The historical epilogue portrait is a hospital bed. Keep it in
-    // the gallery, but return to the standing silhouette between moves.
-    if (outfit?.index===214 && entry.uid==='core__raiden_mgs4' && id==='official--epilogue-human-shell') {
-      copy.combatRest={file:'assets/wardrobe-archive/epilogue-standing.png',
-        sha256:'18dbfc34934dce74fb6e75a852e804b84fef6bea94d7ad067993c5f9b17bffc3',
-        rect:[0,0,1024,1536],pivot:[505/1024,1495/1536]};
-      copy.sourceFrameHeights={...copy.sourceFrameHeights,[copy.combatRest.file]:1470};
-    }
-    if (target.index<=501) copy.versusBeats=earlyBeats(copy);
-    else if (target.index<=1189) copy.versusBeats=versusBeats[entry.uid];
-    if (outfit?.track) {
-      copy.actionMap={...outfit.track.actionMap};
-      copy.versusBeats=Object.fromEntries(hordeSlots.map(k=>[k,{...outfit.track.versusBeats[k]}]));
-    }
-    if (opposite) {
-      // Three older costumes have only one rest drawing. Its existing left
-      // reflection stays exact; none of the twelve new action drawings reflect.
-      const idle=entry.oppositeActions?.idle || {...entry.actions.idle,
-        frames:entry.actions.idle.frames.map(frame=>({...frame,reflected:true}))};
-      copy.oppositeActions={idle,...opposite.actions};
-      copy.archiveOppositeActionFrame=opposite.archiveActionFrame;
-      copy.mirror=false;
-      if (typeof rows[0].incarnation==='string' && rows[0].incarnation.trim())
-        copy.incarnation=rows[0].incarnation;
-      copy.anatomy={...rows[0].anatomy};
-      copy.directionalReview={...rows[0].directionalReview};
-    } else if (paired) {
-      copy.oppositeActions={...entry.oppositeActions};
-      for (const name of sheetActions) {
-        const clip=copy.actions[name];
-        copy.oppositeActions[name]={...clip,frames:[{...clip.frames[0],reflected:true}]};
-      }
-    }
-    copy.review.limits=opposite ? [paired ?
-      'Deux repos natifs conservés. Six poses distinctes par direction, sans reflet des actions.' :
-      'Repos historique et son reflet conservés. Six poses distinctes par direction, sans reflet des actions.',
-      'Une image par pose. Les gestes sont adaptés au duel 2D ; fidélité graphique absolue non certifiée.'] :
-      [paired?'Deux repos natifs. Six poses à droite avec reflet à gauche.':
-        leftNative?'Un repos et six poses à gauche avec reflet à droite.':
-        'Un repos et six poses à droite avec reflet à gauche.'];
-    attachTechniques(copy,id,outfit?.index,sheet.sha256);
-    extras.set(entry,copy);
-    return copy;
+    // A quick step, retreat and preparation should not look like the attack.
+    return {
+      light:'attack',heavy:'attack',low:'crouch',throw:'attack',
+      special:'attack',specialDown:'crouch',specialForward:'walk',specialBack:'walk',
+      super:'attack',utility:'guard',...special[uid]
+    };
   }
   function addActionSheet(sprite, row, choice) {
     if (row.origin !== 'invented' || sprite.facing !== 1 || !sprite.mirror) return;
@@ -3414,16 +3447,196 @@
     sprite.versusBeats=earlyBeats(sprite);
     sprite.review.limits = ['Repos et six poses distinctes à droite, reflet à gauche. Une image par pose.'];
   }
+  // Keep the fighter's own contact and timing. When two commands use the
+  // same three drawings, vary only the wind-up or the return. A rest is
+  // available for the few scores with more than six strikes.
+  function ageScore(uid) {
+    const track=fighterScores.get(uid);
+    const actionMap=track ? {...track.actionMap} : contactPoses(uid);
+    const beats=track ? {...track.versusBeats} : earlyBeats({uid});
+    if (uid==='archive__captain') Object.assign(actionMap,{specialBack:'crouch',utility:'crouch'});
+    if (uid==='core__null_mpo') actionMap.utility='crouch';
+    if (uid==='archive__raiden_vr') Object.assign(actionMap,{specialBack:'walk',utility:'guard'});
+    const used=new Set(), repeated=[];
+    for (const slot of hordeSlots) {
+      const beat=beats[slot];
+      if (!beat) return;
+      const triplet=[beat.startup,actionMap[slot],beat.recovery];
+      if (new Set(triplet).size!==3 || !triplet.every(pose=>sheetActions.includes(pose))) return;
+      const key=triplet.join();
+      if (used.has(key)) repeated.push(slot);
+      used.add(key);
+    }
+    for (const slot of repeated) {
+      const contact=actionMap[slot], {startup,recovery}=beats[slot];
+      const ready=['guard','walk','crouch'].filter(pose=>pose!==contact);
+      const pairs=[
+        ...ready.map(end=>[startup,end]), ...ready.map(start=>[start,recovery]),
+        ...ready.flatMap(start=>ready.map(end=>[start,end])),
+        ...ready.map(start=>[start,'idle']), ...ready.map(end=>['idle',end])
+      ];
+      const pair=pairs.find(([a,b])=>a!==b && !used.has([a,contact,b].join()));
+      if (!pair) return;
+      beats[slot]={startup:pair[0],recovery:pair[1]};
+      used.add([pair[0],contact,pair[1]].join());
+    }
+    return {actionMap,versusBeats:beats};
+  }
+
+  // Admission requires four walking frames, an aerial pose and a complete
+  // strike. The gallery can display the portrait before the motion is ready.
+  const ageWalk=['walk','passing','stride','passingBack'];
+  const ageCells=[...ageWalk,'jump','guard','crouch','windup','attack','follow','hit','ko'];
+  const agePath=/^assets\/ages\/[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\.(?:png|webp)$/;
+  // A launch drawing belongs to one costume, one source and the actual
+  // command slots. It must not replace a melee strike or an unarmed ability.
+  const launchTags=new Set(['ballistic','precision','rail','tranq','rocket','fire','explosive',
+    'psychic','bind','knife','laser','card','boomerang','shuriken','cold','voice','hawk',
+    'puppet','metal','swarm','bolt','electric','mist','emp']);
+  function releaseCell(row,shot) {
+    const {file,sha256,width,height,x,y,w,h,tip,standingHeight,previewDatumX,clipPolygon}=shot;
+    if (shot.uid!==row.uid || shot.source!==row.sha256 || !validCell(shot) ||
+        !/^assets\/ages\/distance-[a-z0-9-]+\.webp$/.test(file) ||
+        !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
+        ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
+        x+w>width || y+h>height || standingHeight>height ||
+        !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w ||
+        !Array.isArray(tip) || tip.length!==3 || !tip.every(Number.isFinite) ||
+        tip[0]<0 || tip[0]>w || tip[1]<0 || tip[1]>h || Math.abs(tip[2])>Math.PI ||
+        shot.contour) return;
+    // Sleeves and boots in neighbouring cells can require a stepped
+    // outline. The shipping audit checks separation for these cuts too.
+    if (clipPolygon!==undefined && (!Array.isArray(clipPolygon) ||
+        clipPolygon.length<3 || clipPolygon.length>12 ||
+        !clipPolygon.every(p=>Array.isArray(p) && p.length===2 &&
+          p.every(v=>Number.isFinite(v) && v>=0 && v<=1)))) return;
+    const frame=frameFor(shot);
+    frame.muzzle=[x+tip[0],y+tip[1],tip[2]];
+    frame.muzzleLocal=true;
+    return frame;
+  }
+  function attachLaunch(sprite,row) {
+    const list=root.CQC_AGE_SHOTS?.[row.uid];
+    if (!Array.isArray(list)) return;
+    const sheets=list.filter(s=>s?.id===row.id);
+    if (!sheets.length || sheets.length>2) return;
+    const slots={},actions={},heights={};
+    for (const [i,shot] of sheets.entries()) {
+      if (!shot.slots || !Object.keys(shot.slots).length) return;
+      const {file,standingHeight}=shot,action=i?'launch':'shoot';
+      const frame=releaseCell(row,shot);
+      if (!frame) return;
+      for (const [slot,tag] of Object.entries(shot.slots)) {
+        if (!/^(special(Down|Forward|Back)?|super)$/.test(slot) || !launchTags.has(tag) || slots[slot]) return;
+        slots[slot]={tag,action};
+      }
+      if (heights[file]) return;
+      heights[file]=standingHeight;
+      actions[action]={fps:0,loop:false,frames:[frame]};
+    }
+    Object.assign(sprite.actions,actions);
+    Object.assign(sprite.sourceFrameHeights,heights);
+    sprite.ageLaunch={id:row.id,slots};
+    sprite.review.limits=['Création originale. Treize poses et '+(sheets.length===1?'un geste de lancement':'deux gestes de lancement')+' vers la droite, reflet à gauche.'];
+  }
+
+  // Arcade names can represent a deck, not a single animation. Bind each
+  // card and projectile to a drawing of this exact incarnation. A missing
+  // or inconsistent table leaves the original movement cycle available.
+  function attachCore(sprite,row) {
+    const data=root.CQC_AGE_CORE?.[row.uid];
+    if (!Array.isArray(data?.extra) || !Array.isArray(data.commands) || !data.commands.length) return;
+    const sheets=data.extra.filter(s=>s?.id===row.id);
+    const byKind=new Map(),commands=[],seen=new Set(),actions={},heights={};
+    for (const [i,shot] of sheets.entries()) {
+      if (!/^[a-zA-Z][a-zA-Z0-9]+$/.test(shot.kind) || byKind.has(shot.kind)) return;
+      const frame=releaseCell(row,shot),action='arcade'+i;
+      if (!frame || sprite.sourceFrameHeights[shot.file] ||
+          (heights[shot.file] && heights[shot.file]!==shot.standingHeight)) return;
+      heights[shot.file]=shot.standingHeight;
+      actions[action]={fps:0,loop:false,frames:[frame]};
+      byKind.set(shot.kind,action);
+    }
+    for (const cmd of data.commands) {
+      if (!cmd || typeof cmd.move!=='string' || !cmd.move || typeof cmd.kind!=='string' ||
+          (cmd.move==='acPlay' ? typeof cmd.card!=='string' || !cmd.card : cmd.card!==null)) return;
+      const {move,card,kind,from,tag}=cmd;
+      const key=move+':'+(card||'');
+      if (seen.has(key)) return;
+      seen.add(key);
+      const cue=sprite.ageLaunch?.slots[from];
+      const action=from===undefined && tag===undefined ? byKind.get(kind)
+        : cue && cue.tag===tag && launchTags.has(tag) ? cue.action : null;
+      if (!action) return;
+      commands.push({move,card,kind,action});
+    }
+    if ([...byKind.values()].some(a=>!commands.some(c=>c.action===a))) return;
+    Object.assign(sprite.actions,actions);
+    Object.assign(sprite.sourceFrameHeights,heights);
+    sprite.coreLaunch={id:row.id,commands};
+    if (sheets.length) sprite.review.limits.push('Gestes additionnels en arcade, selon la commande et la carte.');
+  }
+
+  // A corrected pose can live on a different page from the other eleven.
+  // Validate the entire set before changing any frame or its source scale.
+  function revisedFrames(row,frames) {
+    if (!row.revisions) return {};
+    const heights={},seen=new Set(),patched={};
+    for (const [action,cell] of Object.entries(row.revisions)) {
+      if (!ageCells.includes(action) || !cell || !validCell(cell)) return;
+      const {file,sha256,width,height,x,y,w,h,standingHeight,previewDatumX}=cell;
+      const key=[file,x,y,w,h].join();
+      if (!/^assets\/ages\/reprise-\d+\.webp$/.test(file) ||
+          !/^[0-9a-f]{64}$/.test(sha256) || [row.sha256,row.sheet.sha256].includes(sha256) ||
+          ![width,height,standingHeight].every(v=>Number.isSafeInteger(v) && v>0) ||
+          x+w>width || y+h>height || standingHeight>height || cell.contour || seen.has(key) ||
+          (heights[file] && heights[file]!==standingHeight) || !paintedCell(cell) ||
+          !Number.isFinite(previewDatumX) || previewDatumX<0 || previewDatumX>w) return;
+      seen.add(key);
+      heights[file]=standingHeight;
+      patched[action]=frameFor(cell);
+    }
+    Object.assign(frames,patched);
+    return heights;
+  }
+
+  function ageEntry(row) {
+    if (!/^[a-z0-9]+__[a-z0-9_]+$/.test(row?.uid) || !row.sheet ||
+        row.origin!=='invented' || row.family!=='alternate' ||
+        !['oc-child','oc-young','oc-adult','oc-elder'].includes(row.id) || typeof row.label!=='string' || !row.label.trim() ||
+        !Number.isFinite(row.heightCm) || row.heightCm<100 || row.heightCm>500 || row.left || (row.facing??1)!==1 ||
+        row.scale!==undefined || row.clipPolygon || row.contour || !validCell(row) ||
+        !agePath.test(row.file) || !agePath.test(row.sheet.file) || !/^[0-9a-f]{64}$/.test(row.sha256) ||
+        !Number.isFinite(row.previewDatumX) || row.previewDatumX<0 || row.previewDatumX>row.w) return;
+    const {left,top,right,bottom}=row.previewStatureBounds || {};
+    if (![left,top,right,bottom].every(Number.isFinite) || left<0 || top<0 ||
+        right<=left || bottom<=top || right>row.w || bottom>row.h) return;
+    if (row.id==='oc-child'||row.id==='oc-elder') {
+      // The owner's standing height and the size of a piloted machine
+      // or a seated silhouette are independent visual measurements.
+      if (!Number.isFinite(row.bodyCm) || row.bodyCm<90 || row.bodyCm>500 ||
+          (row.id==='oc-child' && row.heightCm>175)) return;
+    }
+    const {sheet}=row;
+    const frames=readCells(sheet,row.sha256,ageCells);
+    if (!frames || row.file===sheet.file) return;
+    const score=ageScore(row.uid);
+    const pages=revisedFrames(row,frames);
+    if (score&&pages) return {frames,score,pages};
+  }
   // These two actors have an articulated original and no base sprite.
   // Never apply the adult human default when swapping to their drawn costumes.
   const compactRigs=new Map([['completion__dwarf_gekko_mgs4',133],['completion__mk2_mgs4',155]]);
-  function build(row, choice = id) {
+  function build(row, choice = id, age) {
     const {uid} = row;
     const base = root.CQC_COMBAT_SPRITES?.getEntry(uid) || root.CQC_COMBAT_SPRITE_CATALOG?.entries?.[uid];
     const record = root.CQC_PASS19_COSTUME_REQUEST_DATA?.entries?.[uid];
     const frame = frameFor(row), left = row.left && frameFor(row.left);
-    const rigHeight=compactRigs.has(uid)
-      ? root.CQC_PASS19_WORLD_SCALE?.height?.(uid)?.originalPixels || compactRigs.get(uid)
+    // Khamsin's age variant still rides his heavy biped. Its pilot's
+    // estimated height must never become the chassis' collision height.
+    const fallbackRigHeight=age && uid==='core__khamsin' ? 420 : compactRigs.get(uid);
+    const rigHeight=fallbackRigHeight
+      ? root.CQC_PASS19_WORLD_SCALE?.height?.(uid)?.originalPixels || fallbackRigHeight
       : null;
     const height = f => f.previewStatureBounds ? f.previewStatureBounds.bottom - f.previewStatureBounds.top : f.rect[3];
     const idle = f => ({idle: {fps: 0, loop: true, frames: [f]}});
@@ -3440,7 +3653,26 @@
       sprite.oppositeActions = idle(left);
       sprite.sourceFrameHeights = {[frame.file]:height(frame), [left.file]:height(left)};
     }
-    addActionSheet(sprite,row,choice);
+    if (age) {
+      applyCells(sprite,row.sheet,row.file,age.frames);
+      Object.assign(sprite,age.score,{heightCm:row.heightCm});
+      Object.assign(sprite.sourceFrameHeights,age.pages);
+      const {actions}=sprite;
+      // A jab that uses a planted leg must not advance the walking clock.
+      actions.walk={fps:10,loop:true,frames:ageWalk.map(k=>age.frames[k])};
+      sprite.phaseMap={walk:{startup:[0],active:[0],recovery:[0]}};
+      for (const pose of ['jump','windup','follow']) actions[pose]={fps:0,loop:false,frames:[age.frames[pose]]};
+      sprite.review.limits=['Création originale. Treize dessins vers la droite, reflet à gauche.'];
+      attachLaunch(sprite,row);
+      attachCore(sprite,row);
+      if (sprite.ageLaunch || sprite.coreLaunch || row.revisions) {
+        const pages=new Map();
+        for (const action of Object.values(actions)) {
+          for (const f of action.frames) if (!pages.has(f.file)) pages.set(f.file,f);
+        }
+        sprite.agePages=[...pages.values()];
+      }
+    } else addActionSheet(sprite,row,choice);
     // Keep Cimes' original signed entries and their provenance visible to
     // the wardrobe. The renderer augments only the selected incarnation.
     if (row.origin==='invented' && additions.get(uid)?.id===choice) sprite=supplement(sprite,choice);
@@ -3450,6 +3682,7 @@
     const label=uid==='archive__man_on_fire' && choice==='official--extinguished'
       ? 'État non enflammé' : row.label || (survival?'Dité':'Zombie');
     return freeze({id:choice, family:row.family || (survival?'survive':'zombie'), label, sprite,
+      ...(age ? {heightCm:row.heightCm,bodyCm:row.bodyCm??row.heightCm} : {}),
       provenance: {kind: sprite.archiveActionFrame ? 'archived-action-costume' : 'archived-static-costume', sourceUID: uid, sourceSpriteUID: uid,
         originalDesign: row.origin !== 'official', canonicalAppearanceAttested: false, mirrored: !left}});
   }
@@ -3487,11 +3720,30 @@
         (uid==='archive__raiden_vr' && choice==='oc-alternate-simulation'));
     const custom = origin==='invented' && (collection || field || ((families.has(family) || extraZombie) &&
       (choice==='oc-'+family+'-archive' || choice==='oc-'+family+'-atelier')));
-    if ((!official && !custom) || reserved.has(uid+':'+choice) ||
-        root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) continue;
+    if (official || custom) addWardrobe(row);
+  }
+  const ages=new Map();
+  // A second period for the same actor is valid. Two definitions of
+  // the same option quarantine that option only.
+  for (const source of [root.CQC_AGES,root.CQC_GENERATIONS]) {
+    if (!Array.isArray(source?.rows)) continue;
+    for (const row of source.rows) {
+      if (!row?.uid || !row.id) continue;
+      const key=row.uid+':'+row.id;
+      ages.set(key,ages.has(key)?null:row);
+    }
+  }
+  for (const row of ages.values()) {
+    const age=ageEntry(row);
+    if (age) addWardrobe(row,age);
+  }
+  function addWardrobe(row,age) {
+    const {uid,id:choice}=row;
+    if (reserved.has(uid+':'+choice) ||
+        root.CQC_COMBAT_COSTUME_CATALOG?.entries?.[uid]?.options?.some(o=>o.id===choice)) return;
     if (!wardrobe.has(uid)) wardrobe.set(uid,new Map());
     const options=wardrobe.get(uid);
-    if (!options.has(choice)) options.set(choice,{row:freeze(row)});
+    if (!options.has(choice)) options.set(choice,{row:freeze(row),age});
   }
   function optionsFor(uid) {
     const result=[optionFor(uid,id),optionFor(uid,'dite-archive')].filter(Boolean);
@@ -3501,7 +3753,7 @@
   }
   function optionFor(uid, choice) {
     const item=wardrobe.get(uid)?.get(choice);
-    if (item) return item.option ||= build(item.row,choice);
+    if (item) return item.option ||= build(item.row,choice,item.age);
     if (choice==='dite-archive' && survivalPages.has(uid)) {
       if (!survivalOptions.has(uid)) survivalOptions.set(uid,build(survivalPages.get(uid),choice));
       return survivalOptions.get(uid);
